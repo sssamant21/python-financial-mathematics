@@ -1899,3 +1899,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-293 checkpoint — 11.6 exact projection contracts
 
 [Evidence](ch11-projection-contracts-2026-11-28/README.md):strict observer0/13 retained; refined baseline2 pass/11 failures;13 corrected predicates pass twice. Exact represented dot/coefficient/projection/residual and final range gates repair cancellation,collinear false residual and underflow/overflow. Two Python files compile, checker/CLI pass, ten old report fields retained within tolerance. Next11.6 full answer/report crosswalk then full refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.11.
+
+
+## V-294 checkpoint — 11.6 answer/report crosswalk
+
+[Evidence](ch11-projection-crosswalk-2026-11-28/README.md):615 supplemental predicates pass twice; two source files compile, CLI/checker pass. Fourteen answers dispositioned,36 feed-order pairs/two signed scales, all ten report fields, units/axis/labels and rejection checked. No numerical source changes, V293 failures retained. Next full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.12.

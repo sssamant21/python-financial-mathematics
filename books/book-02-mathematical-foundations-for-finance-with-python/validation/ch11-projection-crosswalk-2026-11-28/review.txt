@@ -1,0 +1,47 @@
+from pathlib import Path
+from itertools import permutations
+from fractions import Fraction as F
+import sys,math,subprocess,json,hashlib
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p));import section_11_06 as m
+print('source',hashlib.sha256((p/'section_11_06.py').read_bytes()).hexdigest())
+count=0
+def near(a,b):
+ global count
+ assert math.isclose(a,b,rel_tol=1e-12,abs_tol=1e-12),(a,b);count+=1
+def check(p):
+ global count
+ assert p;count+=1
+def reject(fn):
+ try:fn()
+ except (ValueError,TypeError):check(True);return
+ raise AssertionError('expected rejection')
+def v(xs,u):return m.Vector(tuple('ABC'[:len(xs)]),xs,u)
+for x,d,pj,r,coef,scalar in [([3,4],[1,0],[3,0],[0,4],3,3),([3,4],[1,1],[3.5,3.5],[-.5,.5],3.5,7/math.sqrt(2)),([0,5],[1,0],[0,0],[0,5],0,0),([2,0],[-1,0],[2,0],[0,0],-2,-2),([3,4],[0,2],[0,4],[3,0],2,4)]:
+ z=m.projection(v(x,'USD'),v(d,'dimensionless'))
+ check(z['projection'].values==tuple(pj));check(z['residual'].values==tuple(r));near(z['coefficient'],coef);near(z['scalar_projection'],scalar)
+ near(sum(a*b for a,b in zip(r,d)),0)
+a={'ALPHA':100,'BETA':50,'GAMMA':-20};b={'ALPHA':1,'BETA':1,'GAMMA':0}
+for oa in permutations(a):
+ for ob in permutations(b):
+  for scale in [1,-2]:
+   u=m.Vector(oa,[a[k] for k in oa],'USD');v1=m.Vector(ob,[b[k]*scale for k in ob],'dimensionless')
+   z=m.projection(u,v1);proj=z['projection'];res=z['residual']
+   check(dict(zip(oa,proj.values))=={'ALPHA':75,'BETA':75,'GAMMA':0})
+   check(dict(zip(oa,res.values))=={'ALPHA':25,'BETA':-25,'GAMMA':-20})
+   check(proj.labels==res.labels==oa and proj.unit==res.unit=='USD' and proj.axis==res.axis=='asset')
+   near(z['coefficient'],75/scale);near(z['scalar_projection'],math.copysign(150/math.sqrt(2),scale))
+   near(sum(x*x for x in res.values),1650)
+   near(sum(x*y for x,y in zip(res.values,v1.align(oa).values)),0)
+   near(sum(x*x for x in proj.values)+sum(x*x for x in res.values),12900)
+reject(lambda:m.projection(v([3,4],'USD'),v([0,0],'dimensionless')))
+reject(lambda:m.projection(v([3,4],'USD'),v([1,0],'USD')))
+reject(lambda:m.projection(v([3,4],'USD'),m.Vector(('A','C'),(1,0),'dimensionless')))
+reject(lambda:m.projection(v([3,4],'USD'),m.Vector(('A','B'),(1,0),'dimensionless','factor')))
+report=json.loads(subprocess.check_output([sys.executable,'-B',str(p/'section_11_06.py')]))
+for k,z in [('projection_coefficient_USD',75),('signed_scalar_projection_USD',150/math.sqrt(2)),('residual_norm_USD',math.sqrt(1650)),('relative_residual_norm',math.sqrt(1650/12900)),('residual_dot_direction',0),('pythagorean_squared_error',0)]:near(report[k],z)
+check(report['projected_exposures_USD']=={'ALPHA':75,'BETA':75,'GAMMA':0})
+check(report['residual_exposures_USD']=={'ALPHA':25,'BETA':-25,'GAMMA':-20})
+check(report['runtime_certified'] is False);check(report['independent_review_completed'] is False)
+for f in p.glob('*11_06.py'):compile(f.read_bytes(),str(f),'exec')
+subprocess.run([sys.executable,'-B',str(p/'check_section_11_06.py')],check=True)
+print(count,'supplemental predicates passed')
