@@ -1,0 +1,7 @@
+# V286 — Full pinned Book2 valuation-contract runtime refresh
+
+Executed source revision `068b43b1b7ecf7d1eb7330a15c5fef1c7f49d2a7`. [Runtime record (gzip JSON)](runtime.json.gz), [execution log](run.log), [independent manifest verification](verification.json). Run `python -B review.txt <repository> 068b43b1b7ecf7d1eb7330a15c5fef1c7f49d2a7 <output-directory>` then `python -B verify.txt` from this folder with the runtime record beside it. The runner is the unchanged V282 runner (its internal historical label remains V282); the source pin, log and verification identify this V286 execution. The verifier also reads the compressed record.
+
+**643/643 Python files compiled, 429/429 check/test scripts passed, 644/644 required Python/fixture blobs verified before and after.** Elapsed 455.742 seconds. Fresh path sets matched the pinned tree; the additional V285 supplemental review.py is compiled but not a check_/test_ script. Each script had a 60-second limit. No full-run failures. Per-script logs, results and timing retained. The V283/V284 baseline failures and corrected numerical predicates, and V285 answer/report crosswalk, remain separate evidence.
+
+The selected runtime gate is met. Book1 checkpoints published during this execution did not change Book2 paths. Next substantive Book2 item 11.4 norms and distances. All38 COV categories remain partial, none closed; no supported-platform, independent mathematical/editorial/model reviewer, release or canonical acceptance.

@@ -2033,3 +2033,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-285 checkpoint — 11.3 answer/report/navigation crosswalk
 
 [Evidence](ch11-valuation-crosswalk-2026-11-28/README.md):25 supplemental predicates pass twice; two files compile, CLI/checker pass each run. Fourteen answers dispositioned, five numerical report values and two false acceptance flags verified; applied alignment/units/model assumptions scoped. Navigation/runtime status updated. No numerical source change. Next full pinned runtime refresh after V283/V284; V282 counts remain historical. All38 COV categories partial, none closed; broader acceptance open. Book1 separately advanced13.8.
+
+
+## V-286 checkpoint — Full pinned valuation-contract runtime refresh
+
+[Evidence](full-runtime-valuation-2026-11-28/README.md) at `068b43b1b7ecf7d1eb7330a15c5fef1c7f49d2a7`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Fresh exact path sets verified; supplemental V285 review.py compiled separately from checker inventory. V283/V284 failures and corrected predicates retained. Runtime gate met; next11.4 norms and distances. All38 COV partial,none closed; independent reviewer/platform/model/release/canonical acceptance open. Book1 separately advanced13.11/13.13/13.14.
