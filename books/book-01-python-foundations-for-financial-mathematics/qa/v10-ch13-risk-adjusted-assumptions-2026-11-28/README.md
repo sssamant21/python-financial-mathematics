@@ -1,0 +1,7 @@
+# V10 — 13.13 risk-adjusted performance assumptions
+
+Source pin `068b43b1b7ecf7d1eb7330a15c5fef1c7f49d2a7` (unchanged in subsequent Book1 checkpoint). Run `python -B review.py`. [First run](results.txt), [repeat](repeat.txt): formal listing compiled and 12 existing native methods passed per run; 51 supplemental predicates passed per run.
+
+Independent rational pairwise variance and downside sums validate Sharpe, Sortino and information ratios for positive, zero and negative excess means, multiple constant targets and a declared 12-period scale. Zero denominators reject. Variable matched risk-free rates are a separate model obligation: asset returns .02,.04,.01 and rates .01,.03,0 give constant .01 excess and undefined Sharpe, unlike a constant-rate shift. The helper takes a scalar risk-free rate; caller must construct matched excess returns when rates vary. Beta on equal-length but reversed benchmark dates flips from +2 to −2; the helper cannot infer dates. Separate rational running-peak calculations show identical marginals can produce different drawdowns (.36 vs .20) and Calmar ratios. Source Calmar takes a supplied annualized return; window and annualization alignment remain caller obligations.
+
+Prior [worked-answer and lab review](../chapter-13-risk-adjusted-review/README.md) remains separate. No new source defect substantiated or historical method/workflow/answer/step totals. Independent forecast/model calibration, metadata and platform acceptance remain open. Next 13.14 then remaining queue; V10 and F28/F32/F209/F165/F185 remain open.

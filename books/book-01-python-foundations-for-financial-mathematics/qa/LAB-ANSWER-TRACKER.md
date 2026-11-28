@@ -743,3 +743,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section13.11 volatility assumptions
 
 [Evidence](v10-ch13-volatility-assumptions-2026-11-28/README.md):59 supplemental predicates pass twice; exact data/formal listing compiles and 12 existing methods pass each run. Finite covariance/compounding/return-convention laws separated from source rolling/downside/stress/signed-exposure checks. F105 original failures and answer/project evidence retained. No source change/new historical/workflow/answer/step totals. Next13.13 then remaining queue. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section13.13 risk-adjusted performance assumptions
+
+[Evidence](v10-ch13-risk-adjusted-assumptions-2026-11-28/README.md):51 supplemental predicates pass twice; 12 existing native methods pass per run. Exact pairwise variance, downside, rate alignment, benchmark date association and path-dependent drawdown laws distinguished from source calls. No source change or new historical/workflow/answer/step totals. Next13.14 then remaining queue. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
