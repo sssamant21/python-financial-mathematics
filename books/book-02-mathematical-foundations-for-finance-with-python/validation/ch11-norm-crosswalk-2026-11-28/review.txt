@@ -1,0 +1,41 @@
+from pathlib import Path
+from itertools import permutations
+import hashlib, math, subprocess, sys, json
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p))
+import section_11_04 as m
+print('source SHA256',hashlib.sha256((p/'section_11_04.py').read_bytes()).hexdigest())
+count=0
+def near(a,b):
+ global count
+ assert math.isclose(a,b,rel_tol=1e-12,abs_tol=1e-12),(a,b)
+ count+=1
+def reject(fn):
+ global count
+ try:fn()
+ except (ValueError,TypeError):count+=1;return
+ raise AssertionError('expected rejection')
+def v(xs):return m.Vector(tuple('ABC'[:len(xs)]),tuple(xs),'USD')
+for k,z in [('l1',19),('l2',13),('linf',12)]:near(m.norm(v([3,-4,12]),k),z)
+near(m.norm(v([0,0])),0);near(m.norm(v([6,-8])),10);near(m.norm(v([-3,4]),'l1'),7)
+for k,z in [('l1',7),('l2',5),('linf',4)]:near(m.distance(v([1,2]),v([4,6]),k),z)
+a={'A':100000,'B':-20000,'C':40000};b={'A':90000,'B':-10000,'C':50000}
+def feed(d,order):return m.Vector(tuple(order),tuple(d[k] for k in order),'USD')
+for oa in permutations(a):
+ for ob in permutations(b):
+  x,y=feed(a,oa),feed(b,ob)
+  d=m.difference(x,y)
+  assert dict(zip(d.labels,d.values))=={'A':10000,'B':-10000,'C':-10000};count+=1
+  near(m.distance(x,y,'l1'),30000);near(m.distance(x,y),10000*math.sqrt(3));near(m.distance(x,y,'linf'),10000)
+  near(m.relative_distance(x,y),math.sqrt(3/107))
+  assert m.norm(d,'linf')<=10000;count+=1
+reject(lambda:m.Vector(('A','A'),(1,2),'USD'))
+reject(lambda:m.Vector(('A',),(float('nan'),),'USD'))
+reject(lambda:m.relative_distance(v([1,2]),v([0,0])))
+reject(lambda:m.distance(v([1,2]),m.Vector(('A','B'),(1,2),'EUR')))
+report=json.loads(subprocess.check_output([sys.executable,'-B',str(p/'section_11_04.py')]))
+for k,z in [('l1_distance_USD',30000),('l2_distance_USD',10000*math.sqrt(3)),('linf_distance_USD',10000),('relative_l2_distance',math.sqrt(3/107))]:near(report[k],z)
+assert report['deviation_USD']=={'ALPHA':10000,'BETA':-10000,'GAMMA':-10000};count+=1
+assert report['per_asset_limit_10000_USD_satisfied'] and report['runtime_certified'] is False and report['independent_review_completed'] is False;count+=3
+subprocess.run([sys.executable,'-B',str(p/'check_section_11_04.py')],check=True)
+for f in p.glob('*11_04.py'):compile(f.read_bytes(),str(f),'exec')
+print(count,'supplemental predicates passed')

@@ -1869,3 +1869,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-287 checkpoint — 11.4 norm/distance range contracts
 
 [Evidence](ch11-norm-range-2026-11-28/README.md):11 passes/9 baseline failures retained;20 corrected predicates pass twice. Exact represented differences/norm measures and ratio before final reporting repair intermediate overflow and false-zero relative underflow;14 range regressions in checker. Two files compile, checker/CLI pass; ordinary report fields retained within tolerance, acceptance flags false. Next11.4 full answer/report crosswalk then full pinned refresh; V286 counts historical. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced13.15.
+
+
+## V-288 checkpoint — 11.4 full answer/report crosswalk
+
+[Evidence](ch11-norm-crosswalk-2026-11-28/README.md):237 supplemental predicates pass twice; two Python files compile, CLI/checker pass. Fourteen answers dispositioned; all36 feed-order pairs, eight report fields/false acceptance flags, units/limit/rejection contracts checked. No numerical source change; V287 failures retained. Next full pinned runtime refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.4.

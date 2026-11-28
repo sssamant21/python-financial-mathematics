@@ -1,0 +1,7 @@
+# V10 — Section16.4 expected-return assumptions
+
+Source pin `2859cc27445fca360b3d6058533ba6f9f53f6a36`. Run `python -B review.py`. [First](results.txt), [repeat](repeat.txt): formal listing compiles and all12 existing native methods pass per run;73 supplemental predicates pass each run.
+
+Three finite joint laws have identical zero asset means, but different portfolio variances. Actual source scenario returns/means/variance/SD and asset-mean routes checked for three weight vectors including explicitly signed exposure. Independent pairwise squared-difference identity yields each variance. Same ±10% marginal returns over two periods yield expected compounded returns zero, +1%, −1% under independent, perfectly shared and opposed laws; source historical means are zero in all three. Exact finite sampling-mean variance is .005, .01, zero respectively, demonstrating why IID uncertainty cannot be inferred from marginal returns alone. Compounded expectation and sampling-mean variance are supplemental finite enumerations, not source forecasting models. Source forecast error checked in percentage-point units. Date availability, horizon, funding, estimation/model calibration remain caller obligations.
+
+Prior [F145](../chapter-16-expectation-review/README.md) retains12 baseline failures,47 corrected predicates and24 local answers/twelve lab steps. No source changes/new historical method/workflow/answer/step totals. Next16.5 covariance matrices, compare prior V10 14.11 covariance scope before proceeding. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
