@@ -1952,3 +1952,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-294 checkpoint — 11.6 answer/report crosswalk
 
 [Evidence](ch11-projection-crosswalk-2026-11-28/README.md):615 supplemental predicates pass twice; two source files compile, CLI/checker pass. Fourteen answers dispositioned,36 feed-order pairs/two signed scales, all ten report fields, units/axis/labels and rejection checked. No numerical source changes, V293 failures retained. Next full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.12.
+
+
+## V-295 checkpoint — Full pinned projection-contract runtime refresh
+
+[Evidence](full-runtime-projection-2026-11-28/README.md) at `9192b15c24f57a0095f8184a26c282b5b07152ad`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V293 numerical fixes and V294 text-only crosswalk retained. Runtime gate met; next11.7 portfolio weights/exposure constraints. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.12/16.15/16.16.
