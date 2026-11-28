@@ -1,0 +1,7 @@
+# V10 — Section16.7 volatility and risk-budget assumptions
+
+Source pin `5395cd9af67ee5654c3b84c17be98870f57002a0`. Run `python -B review.py`. [First](results.txt), [repeat](repeat.txt):127 supplemental predicates pass each run; exact formal listing compiles and12 existing methods pass.
+
+Independent rational covariance-weighted exposures and quadratic forms check marginal/component/percentage volatility for signed weights 1.2/−.2, four correlations and three covariance scales. Absolute volatility/component outputs scale by the square root of covariance scaling; percentage budgets remain unchanged. Signed contributions may be negative. Zero-volatility contributions reject, and the annualization helper explicitly rejects a false independence declaration. A supplemental nonlinear payoff R² under finite return fixtures has variance dependent on higher moments; realized sample-volatility source checks that payoff series, while a zero linear-exposure covariance model has zero volatility. This is a finite model illustration, not source nonlinear valuation or derivative pricing. Frequency, model calibration, funding and portfolio-risk forecasts remain external obligations.
+
+Prior [F148](../chapter-16-volatility-review/README.md) retains20 baseline failures,61 corrected predicates,30 answers and twelve lab steps. No source changes/new historical method/workflow/answer/step totals. Next16.8 diversification. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

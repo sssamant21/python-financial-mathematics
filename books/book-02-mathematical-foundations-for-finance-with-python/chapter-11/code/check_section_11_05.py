@@ -12,7 +12,19 @@ def rejects(exc,fn,*args):
         return
     raise AssertionError("expected "+exc.__name__)
 
+def check_exact_geometry():
+    def v(xs):
+        return Vector(tuple("ABC"[:len(xs)]),xs,"exposure")
+    x,y=v([1,3,5]),v([3,-1,0])
+    assert cosine(x,y)==0 and orthogonal(x,y,0)
+    x,y=v([1e308,1e308,1e-10]),v([1e308,-1e308,1e-10])
+    rejects(ValueError,cosine,x,y)
+    assert not orthogonal(x,y,0) and orthogonal(x,y,1e-12)
+    assert angle_degrees(x,y)==90
+    assert angle_degrees(v([1e308,5e-18]),v([1e308,0]))==5e-324
+
 def run():
+    check_exact_geometry()
     x=Vector(("X","Y"),(1,0),"exposure")
     y=Vector(("Y","X"),(1,0),"exposure")
     close(cosine(x,y),0)

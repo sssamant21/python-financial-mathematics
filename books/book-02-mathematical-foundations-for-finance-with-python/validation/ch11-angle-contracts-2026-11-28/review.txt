@@ -1,0 +1,32 @@
+from pathlib import Path
+import sys,math,hashlib
+from fractions import Fraction as F
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p))
+from section_11_05 import Vector,cosine,angle_degrees,orthogonal
+print('source',hashlib.sha256((p/'section_11_05.py').read_bytes()).hexdigest())
+def v(xs):return Vector(tuple('ABC'[:len(xs)]),xs,'USD')
+passed=failed=0
+def check(name,fn,expected):
+ global passed,failed
+ try:
+  try:a=fn()
+  except ValueError:a='reject'
+  assert a==expected if type(expected) in (bool,str) or expected==0 else isinstance(a,(float,int)) and math.isclose(a,expected,rel_tol=1e-12,abs_tol=0),(a,expected)
+ except Exception as e: failed+=1;print('FAIL',name,repr(e))
+ else:passed+=1;print('PASS',name)
+x,y=v([1,3,5]),v([3,-1,0])
+check('exact cancellation cosine',lambda:cosine(x,y),0)
+check('exact cancellation tolerance zero',lambda:orthogonal(x,y,0),True)
+check('exact cancellation angle',lambda:angle_degrees(x,y),90)
+x,y=v([1e308,1e308,1e-10]),v([1e308,-1e308,1e-10])
+check('tiny nonzero cosine',lambda:cosine(x,y),'reject')
+check('tiny nonzero exact orthogonality',lambda:orthogonal(x,y,0),False)
+check('tiny nonzero approximate orthogonality',lambda:orthogonal(x,y,1e-12),True)
+check('tiny nonzero near-right angle',lambda:angle_degrees(x,y),90)
+x,y=v([1e308,5e-18]),v([1e308,0])
+check('subnormal degree angle',lambda:angle_degrees(x,y),5e-324)
+for x,y,deg,cos in [(v([3,4]),v([6,8]),0,1),(v([3,4]),v([-6,-8]),180,-1),(v([1,0]),v([1,1]),45,1/math.sqrt(2))]:
+ check('ordinary angle',lambda:angle_degrees(x,y),deg)
+ check('ordinary cosine',lambda:cosine(x,y),cos)
+print('SUMMARY',passed,failed)
+raise SystemExit(bool(failed))

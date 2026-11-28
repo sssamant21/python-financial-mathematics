@@ -2053,3 +2053,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-289 checkpoint — Full pinned norm-contract runtime refresh
 
 [Evidence](full-runtime-norm-2026-11-28/README.md) at `2859cc27445fca360b3d6058533ba6f9f53f6a36`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V287 numerical fixes and V288 text-only crosswalk separately retained. Runtime gate met; next11.5 orthogonality and angles. All38 COV partial,none closed; reviewer/platform/model/release/canonical acceptance open. Book1 separately advanced16.4/16.5/16.6.
+
+
+## V-290 checkpoint — 11.5 exact geometry contracts
+
+[Evidence](ch11-angle-contracts-2026-11-28/README.md):9 pass/5 baseline failures retained;14 corrected predicates pass twice. Exact dot/Gram and squared-tolerance gate fix cancellation/false-zero orthogonality; tiny degree conversion preserves subnormal angle. Two Python files compile, checker/CLI pass, old report fields preserved within tolerance. Next11.5 full answer/report crosswalk then full refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.7.

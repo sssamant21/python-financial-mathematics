@@ -1189,3 +1189,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.6 variance assumptions
 
 [Evidence](v10-ch16-variance-assumptions-2026-11-28/README.md):72 supplemental predicates pass twice;12 existing methods pass each run. Exact finite-state variance/contribution oracles across signed weights and three joint laws, temporal dependence scaling separated from one-period native risk. Prior numerical/answer evidence retained. No source change/new historical/workflow/answer/step totals. Next16.7. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.7 volatility and risk-budget assumptions
+
+[Evidence](v10-ch16-volatility-assumptions-2026-11-28/README.md):127 supplemental predicates pass twice;12 existing methods pass each run. Signed risk budgets under covariance scaling, zero-volatility and independence gates, nonlinear finite payoff versus linear model separated. Prior F148 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.8 diversification. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
