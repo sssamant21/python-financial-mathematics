@@ -1,0 +1,9 @@
+# V10 — 13.11 volatility model assumptions
+
+Source pin `068b43b1b7ecf7d1eb7330a15c5fef1c7f49d2a7`. Run `python -B review.py`. [First run](results.txt), [repeat](repeat.txt): exact data and formal fences, compilation and all 12 existing native methods executed per run; 59 supplemental predicates passed per run.
+
+Independent pairwise rational variance identity and four equally likely paths distinguish model laws from source execution. Equal marginal ±10% draws give sum variance .02 under independence, .04 under perfect positive dependence and zero under perfect negative dependence; the helper returns sqrt(.02) under the declared scale regardless of dependence. Independent compounded simple returns instead have variance .0201. Simple returns −50%, +100% have population volatility .75; their log returns have volatility ln(2). These are finite model counterexamples to unconditional annualization or interchangeable return conventions, not calibrated forecasts.
+
+Actual source checks cover both positive and negative 15% stress, all complete rolling windows, total-observation downside denominator and signed portfolio exposures. Positive stress leaves the downside numerator unchanged while changing the denominator; signed exposures flip the covariance term. The helper accepts supplied exposures, not necessarily normalized portfolio weights. Frequency, observation pairing, adjusted data and forecast calibration remain external assumptions. No new source defect substantiated.
+
+Prior [F105 review](../chapter-13-volatility-review/README.md) retains 11 initial manuscript failures, 47 corrected predicates, 18 worked answers and the eight-task project/CSV evidence separately. No new historical method, workflow, answer or step totals. Next 13.13 then remaining queued interfaces; V10, F28/F32/F209/F165/F185 and broader acceptance remain open.
