@@ -803,3 +803,13 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.12 efficient portfolio assumptions
 
 [Evidence](v10-ch16-efficiency-assumptions-2026-11-28/README.md):281 supplemental predicates pass twice;12 existing methods pass each run. Independent rational Pareto scans, two covariance regimes/resolutions, target constraints and discrete-versus-continuous minimum checked. Prior F153 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.15. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.15 portfolio engine assumptions
+
+[Evidence](v10-ch16-engine-assumptions-2026-11-28/README.md):114 supplemental predicates pass twice;12 existing methods pass each run. Two-period drift/rebalance/cap ledger, six aligned historical covariance permutations and three stress scales checked; hypothetical costs supplemental. Prior F156 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.16. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.16 applied model assumptions
+
+[Evidence](v10-ch16-applied-assumptions-2026-11-28/README.md):initial observer field mismatch retained;54 corrected supplemental predicates pass twice;12 existing methods pass each run. Target-constrained variance, globally infeasible combined mandate and three drift/threshold cases checked. Prior F157/50 answer records retained. No source change/new historical/workflow/answer/step totals. Next17.6 constrained optimization after prior-evidence disposition. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
