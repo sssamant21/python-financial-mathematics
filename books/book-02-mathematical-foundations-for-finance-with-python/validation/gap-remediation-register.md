@@ -1817,3 +1817,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-291 checkpoint — 11.5 answer/report crosswalk
 
 [Evidence](ch11-angle-crosswalk-2026-11-28/README.md):65 pass/1 baseline failure retained;66 corrected predicates pass twice. Fourteen answers dispositioned; four feed-order pairs/four scales, report fields/flags and validation checked. Added declared orthogonality tolerance to report/checker. Old-source runtime interrupted and log retained, no full pass; next full pinned refresh then11.6. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.8.
+
+
+## V-292 checkpoint — Full pinned angle-contract runtime refresh
+
+[Evidence](full-runtime-angle-2026-11-28/README.md) at `2c5369053cbe1a11e8f51e4a896fbb71e1a4eff6`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets; V290 geometry fixes and V291 tolerance report/crosswalk retained. Runtime gate met; next11.6 projection. All38 COV partial,none closed; reviewer/platform/model/release/canonical acceptance open. Book1 separately advanced16.8/16.9/16.10.
