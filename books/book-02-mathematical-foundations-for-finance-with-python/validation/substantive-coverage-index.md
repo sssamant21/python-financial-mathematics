@@ -1874,3 +1874,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-288 checkpoint — 11.4 full answer/report crosswalk
 
 [Evidence](ch11-norm-crosswalk-2026-11-28/README.md):237 supplemental predicates pass twice; two Python files compile, CLI/checker pass. Fourteen answers dispositioned; all36 feed-order pairs, eight report fields/false acceptance flags, units/limit/rejection contracts checked. No numerical source change; V287 failures retained. Next full pinned runtime refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.4.
+
+
+## V-289 checkpoint — Full pinned norm-contract runtime refresh
+
+[Evidence](full-runtime-norm-2026-11-28/README.md) at `2859cc27445fca360b3d6058533ba6f9f53f6a36`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V287 numerical fixes and V288 text-only crosswalk separately retained. Runtime gate met; next11.5 orthogonality and angles. All38 COV partial,none closed; reviewer/platform/model/release/canonical acceptance open. Book1 separately advanced16.4/16.5/16.6.
