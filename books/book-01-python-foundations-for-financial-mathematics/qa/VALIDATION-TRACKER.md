@@ -1179,3 +1179,13 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.4 expected-return assumptions
 
 [Evidence](v10-ch16-expectation-assumptions-2026-11-28/README.md):73 supplemental predicates pass twice;12 existing methods pass each run. Three joint scenario laws, signed exposures, finite dependent compounding/sample-mean uncertainty and forecast-error units checked. Prior F145 failures/answers retained. No source change/new historical/workflow/answer/step totals. Next16.5 covariance matrices. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.5 covariance assumptions
+
+[Evidence](v10-ch16-covariance-assumptions-2026-11-28/README.md):49 supplemental predicates pass twice;12 existing methods pass each run. Multi-asset rank bound, signed null directions, inconsistent pairwise sample assembly, complete-row selection and calendar association checked. Prior F146 and14.11 evidence retained separately. No source change/new historical/workflow/answer/step totals. Next16.6. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.6 variance assumptions
+
+[Evidence](v10-ch16-variance-assumptions-2026-11-28/README.md):72 supplemental predicates pass twice;12 existing methods pass each run. Exact finite-state variance/contribution oracles across signed weights and three joint laws, temporal dependence scaling separated from one-period native risk. Prior numerical/answer evidence retained. No source change/new historical/workflow/answer/step totals. Next16.7. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

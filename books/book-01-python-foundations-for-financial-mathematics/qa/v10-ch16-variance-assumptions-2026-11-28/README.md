@@ -1,0 +1,7 @@
+# V10 — Section16.6 variance model assumptions
+
+Source pin `2859cc27445fca360b3d6058533ba6f9f53f6a36` (unchanged by later checkpoints). Run `python -B review.py`. [First](results.txt), [repeat](repeat.txt): exact listing compiles and12 existing native methods pass;72 supplemental predicates pass per run.
+
+Three equally weighted finite joint laws use fixed ±10% asset marginals, with independent, positively coupled and negatively coupled components. For three portfolio allocations (including explicitly signed exposure), source variance and volatility match exact enumeration of portfolio-return squared values, and component contributions match E[w_i R_i R_p]. Source contribution sum reconciles even with negative contributions. For each one-period portfolio law, independent, shared and opposed temporal coupling produces two-period sum variance respectively 2,4,0 times one-period variance. The latter are supplemental exact finite-state calculations, not source multi-period forecasting or compounded-wealth risk. This checks the stated time-horizon assumption without treating square-root scaling as unconditional. No market calibration or financing/margin inference.
+
+Prior [variance review](../chapter-16-variance-review/README.md) retains original 24 failures, 61 corrected predicates, 30 answers and12 lab steps including directional derivatives and reporting reconciliation. No source change/new historical method/workflow/answer/step totals. Next16.7 volatility. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
