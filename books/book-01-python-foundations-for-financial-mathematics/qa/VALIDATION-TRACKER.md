@@ -1199,3 +1199,13 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.8 diversification assumptions
 
 [Evidence](v10-ch16-diversification-assumptions-2026-11-28/README.md):51 supplemental predicates pass twice;12 existing methods pass each run. Finite common-factor/independent residual laws, concentration and drift, FX caller identities separated from native risk methods. F149 original/transition failures and historical answers retained. No source change/new historical/workflow/answer/step totals. Next16.9. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.9 two-asset model assumptions
+
+[Evidence](v10-ch16-two-asset-assumptions-2026-11-28/README.md):263 supplemental predicates pass twice;12 existing methods pass each run. Four finite factor laws,21-point actual frontiers, minimum-risk grid comparison, conditional dominance and target return reconstruction. Prior F150 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.10. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.10 multi-asset model assumptions
+
+[Evidence](v10-ch16-multi-asset-assumptions-2026-11-28/README.md):114 supplemental predicates pass twice;12 existing methods pass each run. Nonuniform finite scenario and covariance reconciliation, signed/cash exposures, all six aligned permutations and buy-and-hold/rebalanced NAV distinction checked. Prior F151 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.11. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
