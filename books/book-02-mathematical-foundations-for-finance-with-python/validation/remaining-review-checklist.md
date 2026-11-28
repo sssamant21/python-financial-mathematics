@@ -1942,3 +1942,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-292 checkpoint — Full pinned angle-contract runtime refresh
 
 [Evidence](full-runtime-angle-2026-11-28/README.md) at `2c5369053cbe1a11e8f51e4a896fbb71e1a4eff6`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets; V290 geometry fixes and V291 tolerance report/crosswalk retained. Runtime gate met; next11.6 projection. All38 COV partial,none closed; reviewer/platform/model/release/canonical acceptance open. Book1 separately advanced16.8/16.9/16.10.
+
+
+## V-293 checkpoint — 11.6 exact projection contracts
+
+[Evidence](ch11-projection-contracts-2026-11-28/README.md):strict observer0/13 retained; refined baseline2 pass/11 failures;13 corrected predicates pass twice. Exact represented dot/coefficient/projection/residual and final range gates repair cancellation,collinear false residual and underflow/overflow. Two Python files compile, checker/CLI pass, ten old report fields retained within tolerance. Next11.6 full answer/report crosswalk then full refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.11.

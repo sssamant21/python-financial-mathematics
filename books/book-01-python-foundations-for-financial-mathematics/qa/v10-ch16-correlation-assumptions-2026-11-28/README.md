@@ -1,0 +1,7 @@
+# V10 — Section16.11 correlation and diversification assumptions
+
+Source pin `631a0324a2fa5a1bdaa534185c995b6ec608426b`. Run `python -B review.py`. [First](results.txt), [repeat](repeat.txt):27 supplemental predicates pass each run; exact formal listing compiles and12 existing native methods pass.
+
+Two equal-size regimes have equal marginals and correlations +1 and −1; pooling yields zero correlation. Pairwise rational covariance identity, actual source correlation matrices and covariance-based portfolio volatility agree with independently computed realized portfolio sample spread in each regime and pooled sample. This demonstrates that a pooled estimate can disguise regime dependence. The symmetric finite x / x² fixture has zero correlation despite deterministic dependence; an extreme opposite-sign paired observation changes correlation substantially. These are finite synthetic illustrations, not empirical prediction or tail calibration. Source does not infer timestamps, regime membership or missing-data policy. Prior [F152](../chapter-16-correlation-review/README.md) retains16 initial failures,59 corrected predicates,30 answers and12 steps, plus observer error. Prior14.11 and18.11 dependence laws remain separate; this review targets actual16.11 sample/regime and outlier interfaces.
+
+No source change/new historical method/workflow/answer/step totals. Next16.12 efficient portfolios. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

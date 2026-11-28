@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
+from decimal import Decimal, localcontext
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -42,24 +44,38 @@ class Vector:
         mapping=dict(zip(self.labels,self.values))
         return Vector(target,tuple(mapping[k] for k in target),self.unit,self.axis)
 
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError(f"{name} outside reportable float range")
+    return result
+
 def projection(vector,direction):
     if not isinstance(vector,Vector) or not isinstance(direction,Vector):
         raise TypeError("expected Vector")
     if vector.axis!=direction.axis or direction.unit!="dimensionless":
         raise ValueError("expected matching axis and dimensionless direction")
     aligned=direction.align(vector.labels)
-    maximum=max(abs(v) for v in aligned.values)
-    if maximum==0:
+    x=tuple(map(Fraction,vector.values))
+    d=tuple(map(Fraction,aligned.values))
+    norm_squared=sum(v*v for v in d)
+    if not norm_squared:
         raise ValueError("zero direction")
-    scaled=tuple(v/maximum for v in aligned.values)
-    length=math.hypot(*scaled)
-    unit_direction=tuple(v/length for v in scaled)
-    signed_length=finite(math.fsum(x*u for x,u in zip(vector.values,unit_direction)),"scalar projection")
-    projected=Vector(vector.labels,tuple(finite(signed_length*u,"projection component") for u in unit_direction),vector.unit,vector.axis)
-    residual=Vector(vector.labels,tuple(finite(x-p,"residual component") for x,p in zip(vector.values,projected.values)),vector.unit,vector.axis)
-    # The direction norm can overflow even when the coefficient is representable.
-    coefficient=finite((signed_length/length)/maximum,"projection coefficient")
-    return {"coefficient":coefficient,"scalar_projection":signed_length,
+    dot=sum(a*b for a,b in zip(x,d))
+    coefficient=dot/norm_squared
+    exact_projection=tuple(coefficient*v for v in d)
+    exact_residual=tuple(a-b for a,b in zip(x,exact_projection))
+    squared_scalar=dot*dot/norm_squared
+    with localcontext() as ctx:
+        ctx.prec=100
+        magnitude=(Decimal(squared_scalar.numerator)/Decimal(squared_scalar.denominator)).sqrt()
+    signed_length=_report(-magnitude if dot<0 else magnitude,"scalar projection")
+    projected=Vector(vector.labels,tuple(_report(v,"projection component") for v in exact_projection),vector.unit,vector.axis)
+    residual=Vector(vector.labels,tuple(_report(v,"residual component") for v in exact_residual),vector.unit,vector.axis)
+    return {"coefficient":_report(coefficient,"projection coefficient"),"scalar_projection":signed_length,
             "projection":projected,"residual":residual}
 
 def assessment():

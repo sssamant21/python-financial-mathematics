@@ -1209,3 +1209,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.10 multi-asset model assumptions
 
 [Evidence](v10-ch16-multi-asset-assumptions-2026-11-28/README.md):114 supplemental predicates pass twice;12 existing methods pass each run. Nonuniform finite scenario and covariance reconciliation, signed/cash exposures, all six aligned permutations and buy-and-hold/rebalanced NAV distinction checked. Prior F151 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.11. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.11 correlation assumptions
+
+[Evidence](v10-ch16-correlation-assumptions-2026-11-28/README.md):27 supplemental predicates pass twice;12 existing methods pass each run. Actual regime versus pooled correlations/covariance and risk, deterministic nonlinear dependence, paired outlier sensitivity checked. Prior F152 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.12. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

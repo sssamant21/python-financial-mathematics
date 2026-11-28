@@ -46,7 +46,23 @@ def check_independent_projection():
     close(report["residual_norm_USD"],math.sqrt(1650))
     close(report["relative_residual_norm"],math.sqrt(1650/12900))
 
+def check_exact_projection():
+    def run(x,d):
+        labels=tuple("ABC"[:len(x)])
+        return projection(Vector(labels,x,"USD"),Vector(labels,d,"dimensionless"))
+    r=run([1,3,5],[3,-1,0])
+    assert r["coefficient"]==0 and r["projection"].values==(0,0,0)
+    assert r["residual"].values==(1,3,5)
+    for x in ([1e308,1e308],[1e308,1e-308]):
+        r=run(x,x)
+        assert r["coefficient"]==1 and r["projection"].values==tuple(x)
+        assert r["residual"].values==(0,0)
+    rejects(ValueError,run,[1e-308],[1e308])
+    rejects(ValueError,run,[1e308,0],[1e308,1e-308])
+    rejects(ValueError,run,[1.7e308,1.7e308],[1,1])
+
 def run():
+    check_exact_projection()
     check_independent_projection()
     x=Vector(("X","Y"),(3,4),"USD")
     horizontal=Vector(("Y","X"),(0,1),"dimensionless")
