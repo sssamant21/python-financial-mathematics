@@ -1149,3 +1149,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section6.17 companion assumptions
 
 [Evidence](v10-ch06-companion-2026-11-28/README.md):13 supplemental predicates pass twice; four commands/40 invocations of20 existing methods. Prompt/answer and source identities retained; RNG replay and exact scenario/label assumptions separated. No source/new historical totals. Next13.8 return aggregation, then remaining queue. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section13.8 average-return assumptions
+
+[Evidence](v10-ch13-mean-assumptions-2026-11-28/README.md):66 supplemental predicates pass twice; 12 existing native methods pass each run, six illustration executions per run. Independent rational factor/variance checks and scenario versus serial/rebalanced portfolio distinctions retained. No source change or new historical/workflow/answer/step totals. Next13.11 volatility, then remaining queue. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

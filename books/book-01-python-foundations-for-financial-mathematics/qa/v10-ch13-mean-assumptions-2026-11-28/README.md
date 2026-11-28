@@ -1,0 +1,9 @@
+# V10 — 13.8 average-return assumptions
+
+Source pin: `e08ff2142f17d886cb1f8014657faf8de05c17e8`. Run `python -B review.py` from this directory. [First run](results.txt), [repeat](repeat.txt): exact formal listing compiles and all 12 existing methods pass per run; 66 supplemental predicates pass per run, including six executions of the illustrative expression on strictly positive factors. No new historical unique methods or workflow/exercise totals.
+
+Independent decimal-rational factor, average and population-variance calculations cover seven sequences, including recovery, constant returns, severe loss, order invariance and the six-month assessment. The latter gives factor 1.06210548864, wealth 21242.1097728, monthly geometric 0.010092800190825, variance 0.003180555555556, approximation 0.010076388888889 and annual equivalent 0.128068068999213. All printed checkpoints agree to their stated precision.
+
+Assumption review: equal-duration simple returns and a self-financing/no-external-flow model support linking. Identical marginal asset compound returns do not imply identical portfolio compound returns: two assets with opposite sequences +100%/-50% each compound to zero; equal-weight rebalancing gives +25% each period. Equally probable single-period scenarios +100%/-50% have expected arithmetic +25%, whereas serial linking gives zero geometric growth. The variance approximation is not a forecast and can fail for large returns; zero gross factors require explicit handling. These are supplemental finite-model demonstrations, not independent review, stochastic calibration, or supported-platform validation. No manuscript defect substantiated in this scope.
+
+Prior [worked-answer evidence](../chapter-13-mean-returns-review/README.md) remains separate; no answer/step totals advanced. Next 13.11 volatility assumptions, then remaining 13/16/17/21 queue. V10, F28/F32/F209/F165/F185 and broader acceptance remain open.

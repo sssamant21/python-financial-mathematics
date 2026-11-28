@@ -2028,3 +2028,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-284 checkpoint — Partial11.3 gross/weight contracts
 
 [Evidence](ch11-gross-weights-2026-11-28/README.md):5/5 baseline retained;10 corrected predicates pass twice. Exact absolute-product aggregation and exact represented net-weight tolerance gate fix underflow/overflow; prior report identical. CLI/checker and two-file compilation pass. Next11.3 full answer/report/navigation then full runtime refresh; V282 counts remain pinned. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced6.17.
+
+
+## V-285 checkpoint — 11.3 answer/report/navigation crosswalk
+
+[Evidence](ch11-valuation-crosswalk-2026-11-28/README.md):25 supplemental predicates pass twice; two files compile, CLI/checker pass each run. Fourteen answers dispositioned, five numerical report values and two false acceptance flags verified; applied alignment/units/model assumptions scoped. Navigation/runtime status updated. No numerical source change. Next full pinned runtime refresh after V283/V284; V282 counts remain historical. All38 COV categories partial, none closed; broader acceptance open. Book1 separately advanced13.8.
