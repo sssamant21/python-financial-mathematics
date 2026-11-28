@@ -67,12 +67,20 @@ def gross_notional(prices,holdings):
     if prices.unit!="USD/share" or holdings.unit!="shares" or prices.axis!="asset" or holdings.axis!="asset":
         raise ValueError("expected asset prices USD/share and holdings shares")
     aligned=holdings.align(prices.labels)
-    return finite(math.fsum(abs(finite(p*q,"position value")) for p,q in zip(prices.values,aligned.values)),"gross")
+    exact=sum(abs(Fraction(p)*Fraction(q)) for p,q in zip(prices.values,aligned.values))
+    try:
+        value=float(exact)
+    except OverflowError as exc:
+        raise ValueError("gross outside float range") from exc
+    if exact and value==0:
+        raise ValueError("gross outside reportable float range")
+    return finite(value,"gross")
 
 def weighted_return(weights,returns):
     if weights.unit!="weight" or returns.unit!="simple_return" or weights.axis!="asset" or returns.axis!="asset":
         raise ValueError("expected asset weights and simple returns")
-    if not math.isclose(math.fsum(weights.values),1.0,rel_tol=1e-10,abs_tol=1e-10):
+    total=sum(map(Fraction,weights.values))
+    if abs(total-1)>Fraction(1e-10)*max(abs(total),Fraction(1)):
         raise ValueError("weights must sum to one")
     return dot(weights,returns)
 

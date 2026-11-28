@@ -46,6 +46,11 @@ def run():
     assert dot(huge,Vector(("A","B"),(2,-1),"unit"))==1e308
     assert dot(tiny,Vector(("A","B"),(.5,.5),"unit"))==5e-324
     rejects(ValueError,dot,Vector(("A",),(5e-324,),"unit"),Vector(("A",),(.5,),"unit"))
+    tiny_prices=Vector(("A","B"),(5e-324,5e-324),"USD/share")
+    assert gross_notional(tiny_prices,Vector(("A","B"),(.5,-.5),"shares"))==5e-324
+    rejects(ValueError,gross_notional,Vector(("A",),(5e-324,),"USD/share"),Vector(("A",),(.5,),"shares"))
+    labels=("A","B","C","D","E")
+    assert weighted_return(Vector(labels,(1e308,1e308,-1e308,-1e308,1),"weight"),Vector(labels,(1,1,1,1,1),"simple_return"))==1
     report=assessment()
     close(report["portfolio_value_USD"],650)
     close(report["weighted_simple_return"],0.015)

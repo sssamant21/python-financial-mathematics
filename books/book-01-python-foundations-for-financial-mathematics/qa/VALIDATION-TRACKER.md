@@ -1144,3 +1144,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section 6.13 RNG assumptions
 
 [Evidence](v10-ch06-rng-2026-11-28/README.md):21 predicates pass twice; six commands/16 invocations of eight existing methods; source replay/chunk/scale checks separated from finite dependence laws. No source change or historical totals. Next6.17 companion. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section6.17 companion assumptions
+
+[Evidence](v10-ch06-companion-2026-11-28/README.md):13 supplemental predicates pass twice; four commands/40 invocations of20 existing methods. Prompt/answer and source identities retained; RNG replay and exact scenario/label assumptions separated. No source/new historical totals. Next13.8 return aggregation, then remaining queue. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

@@ -1777,3 +1777,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-283 checkpoint — Partial 11.3 aligned dot product
 
 [Evidence](ch11-dot-2026-11-28/README.md):37/4 baseline retained;41 corrected predicates pass twice; complete represented product accumulation fixes cancellation/underflow. Old report values agree within1e-12; exact equality observer expectation rejected. Two-file compilation and CLI/checker pass twice. Next11.3 gross notional/weight normalization then full answer/report/navigation crosswalk and reevaluate full refresh. V282 full counts remain tied to its pin. All38 COV partial, none closed; acceptance open. Book1 separately advanced6.13.
+
+
+## V-284 checkpoint — Partial11.3 gross/weight contracts
+
+[Evidence](ch11-gross-weights-2026-11-28/README.md):5/5 baseline retained;10 corrected predicates pass twice. Exact absolute-product aggregation and exact represented net-weight tolerance gate fix underflow/overflow; prior report identical. CLI/checker and two-file compilation pass. Next11.3 full answer/report/navigation then full runtime refresh; V282 counts remain pinned. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced6.17.
