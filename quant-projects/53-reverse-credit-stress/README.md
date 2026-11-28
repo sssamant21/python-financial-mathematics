@@ -27,6 +27,21 @@ The example uses invented EAD/PD/LGD observations. The JSON reports baseline los
 
 ## Guardrails and validation
 
-Require 1–10,000 aligned borrowers; finite nonnegative EAD, PD and LGD; PD/LGD <= 1; positive finite budget and multiplier; 1–200 bisection iterations; reject booleans and overflow. The portfolio and threshold are predeclared: no optimization or selection on observed outcomes. Tests cover exact arithmetic, saturation, monotonicity, threshold identity, unreachable cases and invalid inputs. Two analytical cases check a piecewise-linear PD-cap kink (threshold m=3) and exact search-bound reachability. Two further tests use predeclared borrower-specific PD inputs (analytical baseline EL 31.5, threshold m=2 for budget 63) and confirm that a zero-exposure borrower cannot change the threshold. These checks have not been executed on the newly published revision.
+Require 1–10,000 aligned borrowers; finite nonnegative EAD, PD and LGD; PD/LGD <= 1; positive finite budget and multiplier; 1–200 bisection iterations; reject booleans and overflow. The portfolio and threshold are predeclared: no optimization or selection on observed outcomes. Tests cover exact arithmetic, saturation, monotonicity, threshold identity, unreachable cases and invalid inputs. Two analytical cases check a piecewise-linear PD-cap kink (threshold m=3) and exact search-bound reachability. Two further tests use predeclared borrower-specific PD inputs (analytical baseline EL 31.5, threshold m=2 for budget 63) and confirm that a zero-exposure borrower cannot change the threshold. These checks are included in the verified suite below.
 
-**Validation status:** twelve synthetic tests authored; exact published-revision CI and independent model review are unverified until checked. No historical market data, real-world calibration, regulatory capital validation, production certification, financial advice or broker connection. Future extension: an explicit borrower-specific shock-vector interface and concentration contributions; the current fixed-PD example is a fixture, not a general shock-vector API.
+## Borrower-specific forward stress
+
+`borrower_stress(exposures, pds, lgds, multipliers)` applies a predeclared multiplier of at least 1 to each borrower, caps PD at 1, and reports baseline, stressed and incremental loss per borrower and in aggregate. It is a forward scenario, not a reverse optimization over vectors. Example:
+
+```python
+from reverse_stress import borrower_stress
+r = borrower_stress([100, 200, 300], [.5, .1, 0], [.5, .25, 1], [3, 2, 100])
+print(r['baseline_loss'], r['stressed_loss'], r['incremental_loss'])
+# 30.0, 60.0, 30.0
+```
+
+The incremental contributions are 25, 5 and 0. Four additional tests cover attribution, common-multiplier equivalence, invalid vectors and overflow. Floating-point totals may differ by rounding. No market data or broker connection.
+
+## Validation evidence
+
+On 2026-11-26, [GitHub Actions run 45779990471](https://github.com/sssamant21/python-financial-mathematics/actions/runs/45779990471/job/139772830626) at commit `61c06b7c9114d0d45bcdb2ddfe08e8bce44a75a6` ran **16/16 tests successfully** in 0.003 s on Python 3.11.18; compilation and CLI threshold reconciliation (baseline 22.5, budget 25) passed. Both workflow jobs succeeded. On 2026-11-28 the implementation and test blob SHAs were confirmed identical at `4e294861f03e0674b85ae169708a39cece7b8f0a`. This is source-equivalence evidence, not a new CI run on that revision. Historical calibration, independent model review and production certification remain unverified.
