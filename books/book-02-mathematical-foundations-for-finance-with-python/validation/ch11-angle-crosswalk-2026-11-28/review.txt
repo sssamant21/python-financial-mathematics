@@ -1,0 +1,44 @@
+from pathlib import Path
+from itertools import permutations
+import sys,math,subprocess,json,hashlib
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p));import section_11_05 as m
+print('source',hashlib.sha256((p/'section_11_05.py').read_bytes()).hexdigest())
+passed=failed=0
+def near(name,actual,expected):
+ global passed,failed
+ if math.isclose(actual,expected,rel_tol=1e-12,abs_tol=1e-12):passed+=1
+ else:failed+=1;print('FAIL',name,actual,expected)
+def check(name,predicate):
+ global passed,failed
+ if predicate:passed+=1
+ else:failed+=1;print('FAIL',name)
+def reject(fn):
+ try:fn()
+ except (ValueError,TypeError):check('reject',True);return
+ check('reject',False)
+def v(xs):return m.Vector(tuple('AB'[:len(xs)]),xs,'normalized_exposure')
+x=v([1,0]);y=v([0,1])
+near('right cosine',m.cosine(x,y),0);near('right angle',m.angle_degrees(x,y),90)
+near('same angle',m.angle_degrees(x,x),0);near('opposite',m.angle_degrees(x,v([-1,0])),180)
+near('diagonal cosine',m.cosine(v([1,1]),x),1/math.sqrt(2));near('diagonal angle',m.angle_degrees(v([1,1]),x),45)
+check('3-4 orthogonal',m.orthogonal(v([3,4]),v([4,-3]),0))
+check('2-1 orthogonal',m.orthogonal(v([2,1]),v([1,-2]),0))
+for oa in permutations(('RATE','CREDIT')):
+ for ob in permutations(('RATE','CREDIT')):
+  for unit_scale in [1,2,1e300,1e-300]:
+   a={'RATE':2,'CREDIT':1};b={'RATE':1,'CREDIT':-2}
+   u=m.Vector(oa,[a[k]*unit_scale for k in oa],'normalized_exposure')
+   w=m.Vector(ob,[b[k]*unit_scale for k in ob],'normalized_exposure')
+   near('cos',m.cosine(u,w),0);near('angle',m.angle_degrees(u,w),90);check('orth',m.orthogonal(u,w,0))
+reject(lambda:m.angle_degrees(x,v([0,0])))
+reject(lambda:m.cosine(x,m.Vector(('A','C'),(1,2),'normalized_exposure')))
+reject(lambda:m.cosine(x,m.Vector(x.labels,x.values,'USD')))
+reject(lambda:m.cosine(x,m.Vector(x.labels,x.values,x.unit,'asset')))
+report=json.loads(subprocess.check_output([sys.executable,'-B',str(p/'section_11_05.py')]))
+for k,z in [('cosine_orthogonal',0),('angle_orthogonal_degrees',90),('angle_positive_rescale_degrees',0),('angle_opposite_degrees',180)]:near(k,report[k],z)
+check('acceptance flags',report['is_orthogonal'] and report['runtime_certified'] is False and report['independent_review_completed'] is False)
+check('orthogonality tolerance recorded',report.get('orthogonality_tolerance')==1e-12)
+for f in p.glob('*11_05.py'):compile(f.read_bytes(),str(f),'exec')
+subprocess.run([sys.executable,'-B',str(p/'check_section_11_05.py')],check=True)
+print('SUMMARY',passed,failed)
+raise SystemExit(bool(failed))

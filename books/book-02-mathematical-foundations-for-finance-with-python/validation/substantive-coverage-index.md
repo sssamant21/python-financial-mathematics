@@ -1884,3 +1884,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-290 checkpoint — 11.5 exact geometry contracts
 
 [Evidence](ch11-angle-contracts-2026-11-28/README.md):9 pass/5 baseline failures retained;14 corrected predicates pass twice. Exact dot/Gram and squared-tolerance gate fix cancellation/false-zero orthogonality; tiny degree conversion preserves subnormal angle. Two Python files compile, checker/CLI pass, old report fields preserved within tolerance. Next11.5 full answer/report crosswalk then full refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.7.
+
+
+## V-291 checkpoint — 11.5 answer/report crosswalk
+
+[Evidence](ch11-angle-crosswalk-2026-11-28/README.md):65 pass/1 baseline failure retained;66 corrected predicates pass twice. Fourteen answers dispositioned; four feed-order pairs/four scales, report fields/flags and validation checked. Added declared orthogonality tolerance to report/checker. Old-source runtime interrupted and log retained, no full pass; next full pinned refresh then11.6. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.8.

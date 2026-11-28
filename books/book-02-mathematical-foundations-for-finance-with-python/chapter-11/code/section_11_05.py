@@ -105,9 +105,11 @@ def assessment():
     second=Vector(("CREDIT","RATE"),(-2,1),"normalized_exposure")
     same=Vector(first.labels,(4,2),"normalized_exposure")
     opposite=Vector(first.labels,(-2,-1),"normalized_exposure")
-    return {"cosine_orthogonal":cosine(first,second),
+    tolerance=1e-12
+    return {"orthogonality_tolerance":tolerance,
+            "cosine_orthogonal":cosine(first,second),
             "angle_orthogonal_degrees":angle_degrees(first,second),
-            "is_orthogonal":orthogonal(first,second),
+            "is_orthogonal":orthogonal(first,second,tolerance),
             "angle_positive_rescale_degrees":angle_degrees(first,same),
             "angle_opposite_degrees":angle_degrees(first,opposite),
             "runtime_certified":False,"independent_review_completed":False}

@@ -778,3 +778,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.7 volatility and risk-budget assumptions
 
 [Evidence](v10-ch16-volatility-assumptions-2026-11-28/README.md):127 supplemental predicates pass twice;12 existing methods pass each run. Signed risk budgets under covariance scaling, zero-volatility and independence gates, nonlinear finite payoff versus linear model separated. Prior F148 evidence retained. No source change/new historical/workflow/answer/step totals. Next16.8 diversification. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section16.8 diversification assumptions
+
+[Evidence](v10-ch16-diversification-assumptions-2026-11-28/README.md):51 supplemental predicates pass twice;12 existing methods pass each run. Finite common-factor/independent residual laws, concentration and drift, FX caller identities separated from native risk methods. F149 original/transition failures and historical answers retained. No source change/new historical/workflow/answer/step totals. Next16.9. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

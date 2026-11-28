@@ -48,6 +48,7 @@ def run():
     rejects(ValueError,Vector,("X","X"),(1,2),"exposure")
     rejects(TypeError,finite,True,"value")
     report=assessment()
+    assert report["orthogonality_tolerance"]==1e-12
     close(report["angle_orthogonal_degrees"],90)
     close(report["angle_positive_rescale_degrees"],0)
     close(report["angle_opposite_degrees"],180)
