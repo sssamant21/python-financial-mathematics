@@ -1,0 +1,28 @@
+from pathlib import Path
+import sys, math, hashlib
+p=Path(__file__).resolve().parents[2]/'chapter-11/code'
+sys.path.insert(0,str(p))
+from section_11_04 import Vector,norm,difference,distance,relative_distance
+print('source',hashlib.sha256((p/'section_11_04.py').read_bytes()).hexdigest())
+def v(xs):return Vector(tuple('ABC'[:len(xs)]),tuple(xs),'USD')
+passed=failed=0
+def check(name,fn,expected):
+ global passed,failed
+ try:
+  try:actual=fn()
+  except ValueError:actual='reject'
+  assert actual==expected if isinstance(expected,str) else isinstance(actual,(int,float)) and math.isclose(actual,expected,rel_tol=1e-14,abs_tol=0),(actual,expected)
+ except Exception as e:
+  failed+=1;print('FAIL',name,repr(e))
+ else:passed+=1;print('PASS',name)
+for kind in ('l1','l2','linf'):
+ check(kind+' opposite large',lambda:relative_distance(v([1e308]),v([-1e308]),kind),2)
+ check(kind+' large common scale',lambda:relative_distance(v([0,0]),v([1.7e308,1.7e308]),kind),1)
+ check(kind+' tiny relative nonzero',lambda:relative_distance(v([5e-324,1e308]),v([0,1e308]),kind),'reject')
+ check(kind+' tiny common scale',lambda:relative_distance(v([0,0]),v([5e-324,5e-324]),kind),1)
+ check(kind+' typical',lambda:distance(v([1,2]),v([4,6]),kind),{'l1':7,'l2':5,'linf':4}[kind])
+ check(kind+' zero benchmark',lambda:relative_distance(v([0]),v([0]),kind),'reject')
+check('absolute l1 overflow',lambda:norm(v([1.7e308,1.7e308]),'l1'),'reject')
+check('absolute difference overflow',lambda:distance(v([1e308]),v([-1e308])),'reject')
+print('SUMMARY',passed,failed)
+raise SystemExit(bool(failed))

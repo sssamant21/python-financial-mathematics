@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
+from decimal import Decimal, localcontext
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -42,35 +44,55 @@ class Vector:
         mapping=dict(zip(self.labels,self.values))
         return Vector(target,tuple(mapping[k] for k in target),self.unit,self.axis)
 
+def _measure(values,kind):
+    # L2 is retained as squared magnitude until final reporting.
+    if kind=="l1":
+        return sum(abs(x) for x in values)
+    if kind=="l2":
+        return sum(x*x for x in values)
+    if kind=="linf":
+        return max(abs(x) for x in values)
+    raise ValueError("kind must be l1, l2, or linf")
+
+def _report(value,kind):
+    if kind=="l2":
+        with localcontext() as ctx:
+            ctx.prec=100
+            value=(Decimal(value.numerator)/Decimal(value.denominator)).sqrt()
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError("result outside reportable float range")
+    return result
+
 def norm(vector,kind="l2"):
     if not isinstance(vector,Vector):
         raise TypeError("expected Vector")
-    if kind=="l1":
-        value=math.fsum(abs(x) for x in vector.values)
-    elif kind=="l2":
-        value=math.hypot(*vector.values)
-    elif kind=="linf":
-        value=max(abs(x) for x in vector.values)
-    else:
-        raise ValueError("kind must be l1, l2, or linf")
-    return finite(value,"norm")
+    return _report(_measure(tuple(map(Fraction,vector.values)),kind),kind)
 
-def difference(left,right):
+def _delta(left,right):
     if not isinstance(left,Vector) or not isinstance(right,Vector):
         raise TypeError("expected Vector")
     if left.axis!=right.axis or left.unit!=right.unit:
         raise ValueError("axis or unit mismatch")
     aligned=right.align(left.labels)
-    return Vector(left.labels,tuple(finite(x-y,"difference") for x,y in zip(left.values,aligned.values)),left.unit,left.axis)
+    return tuple(Fraction(x)-Fraction(y) for x,y in zip(left.values,aligned.values))
+
+def difference(left,right):
+    delta=_delta(left,right)
+    return Vector(left.labels,tuple(_report(x,"l1") for x in delta),left.unit,left.axis)
 
 def distance(left,right,kind="l2"):
-    return norm(difference(left,right),kind)
+    return _report(_measure(_delta(left,right),kind),kind)
 
 def relative_distance(actual,benchmark,kind="l2"):
-    denominator=norm(benchmark,kind)
+    delta=_delta(actual,benchmark)
+    denominator=_measure(tuple(map(Fraction,benchmark.values)),kind)
     if denominator==0:
         raise ValueError("relative distance undefined for zero benchmark")
-    return finite(distance(actual,benchmark,kind)/denominator,"relative distance")
+    return _report(_measure(delta,kind)/denominator,kind)
 
 def assessment():
     a=Vector(("ALPHA","BETA","GAMMA"),(100000,-20000,40000),"USD")

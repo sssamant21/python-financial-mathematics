@@ -1,0 +1,7 @@
+# V10 — 13.15 chapter assessment assumptions
+
+Source pin `0281cde03cc8d9c8fc9b0147b67e0add63492670`. Run `python -B review.py`. [First](results.txt) and [repeat](repeat.txt): formal listing compiles and all 12 existing native methods pass; 38 supplemental predicates pass per run.
+
+Exact rational cash-ledger calculations distinguish holding $2 dividends as cash ($103 terminal wealth) from reinvesting at $104 ($102.9423077). Both linked return paths are checked using the correct second-period opening denominator. On both strategy paths, independent rational compounding, pairwise sample variance, running wealth peaks and scalar risk-free rates reconcile the actual lab. Benchmark-date permutation changes an independently derived information ratio while leaving the active mean unchanged; information ratio remains supplemental, not a feature of this listing. Three cash-flow scales verify IRR invariance, residual relative to scale and TWR neutrality. A dated scorecard, metadata/exception handling and operational runbook remain project design obligations.
+
+Prior [F109 assessment](../chapter-13-applied-answers-review/README.md) retains 12 original failures, 60 corrected predicates, 30 worked answers, five applied problems and the twelve-deliverable rubric. No new source defect substantiated, no new historical method/workflow/answer/step totals. Next queued interfaces in Chapters16/17/21 subject to fresh marker/prior-evidence disposition. V10/Book1, F28/F32/F209/F165/F185 and broader acceptance open.

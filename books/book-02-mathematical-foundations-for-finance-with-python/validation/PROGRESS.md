@@ -2038,3 +2038,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-286 checkpoint — Full pinned valuation-contract runtime refresh
 
 [Evidence](full-runtime-valuation-2026-11-28/README.md) at `068b43b1b7ecf7d1eb7330a15c5fef1c7f49d2a7`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Fresh exact path sets verified; supplemental V285 review.py compiled separately from checker inventory. V283/V284 failures and corrected predicates retained. Runtime gate met; next11.4 norms and distances. All38 COV partial,none closed; independent reviewer/platform/model/release/canonical acceptance open. Book1 separately advanced13.11/13.13/13.14.
+
+
+## V-287 checkpoint — 11.4 norm/distance range contracts
+
+[Evidence](ch11-norm-range-2026-11-28/README.md):11 passes/9 baseline failures retained;20 corrected predicates pass twice. Exact represented differences/norm measures and ratio before final reporting repair intermediate overflow and false-zero relative underflow;14 range regressions in checker. Two files compile, checker/CLI pass; ordinary report fields retained within tolerance, acceptance flags false. Next11.4 full answer/report crosswalk then full pinned refresh; V286 counts historical. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced13.15.

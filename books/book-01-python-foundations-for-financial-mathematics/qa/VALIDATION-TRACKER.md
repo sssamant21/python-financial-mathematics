@@ -1169,3 +1169,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section13.14 analyzer assumptions
 
 [Evidence](v10-ch13-analyzer-assumptions-2026-11-28/README.md):24 initial observer predicates retained; tightened residual gate gives28 pass twice. Exact formal listing compiles and12 existing methods pass each run. Rational return/risk report, flow neutrality versus IRR, multiple-root brackets and loss/undefined-ratio boundaries checked. No source change/new historical/workflow/answer/step totals. Next13.15 then remaining queue. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section13.15 chapter assessment assumptions
+
+[Evidence](v10-ch13-applied-assumptions-2026-11-28/README.md):38 supplemental predicates pass twice; exact listing compiles and12 existing methods pass each run. Dividend cash/reinvested paths, two strategy ledgers, benchmark association and IRR/TWR scale checks separated from supplemental scorecard design. F109 original failures and30 answers/five applied problems retained. No source change/new historical/workflow/answer/step totals. Next queued16/17/21 interfaces after fresh prior-evidence disposition. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

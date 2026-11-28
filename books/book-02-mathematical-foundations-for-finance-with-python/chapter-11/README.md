@@ -11,7 +11,7 @@
 | 11.1 | [Vectors, Components, and Labels](11.01-vectors-components-and-labels.md) | Draft — scoped label/unit/lab review and candidate runtime recorded;broader acceptance open |
 | 11.2 | [Vector Addition and Scalar Multiplication](11.02-vector-addition-and-scalar-multiplication.md) | Draft — scoped arithmetic/lab review and V282 runtime recorded;broader acceptance open |
 | 11.3 | [Inner Products and Valuation](11.03-inner-products-and-valuation.md) | Draft — [scoped runtime recorded](../validation/ch11-valuation-crosswalk-2026-11-28/README.md) |
-| 11.4 | [Norms and Distances](11.04-norms-and-distances.md) | Draft — runtime validation pending |
+| 11.4 | [Norms and Distances](11.04-norms-and-distances.md) | Draft — [scoped runtime recorded](../validation/ch11-norm-range-2026-11-28/README.md) |
 | 11.5 | [Orthogonality and Angles](11.05-orthogonality-and-angles.md) | Draft — runtime validation pending |
 | 11.6 | [Projection onto a Direction](11.06-projection-onto-a-direction.md) | Draft — runtime validation pending |
 | 11.7 | [Portfolio Weights and Exposure Constraints](11.07-portfolio-weights-and-exposure-constraints.md) | Draft — runtime validation pending |

@@ -41,7 +41,19 @@ def check_relative_distance_contract():
     assert report["deviation_USD"]=={"ALPHA":10000,"BETA":-10000,"GAMMA":-10000}
     close(report["relative_l2_distance"],math.sqrt(3/107))
 
+def check_range_contract():
+    def v(xs):
+        return Vector(tuple("AB"[:len(xs)]),tuple(xs),"USD")
+    for kind in ("l1","l2","linf"):
+        assert relative_distance(v([1e308]),v([-1e308]),kind)==2
+        assert relative_distance(v([0,0]),v([1.7e308,1.7e308]),kind)==1
+        assert relative_distance(v([0,0]),v([5e-324,5e-324]),kind)==1
+        rejects(ValueError,relative_distance,v([5e-324,1e308]),v([0,1e308]),kind)
+    rejects(ValueError,norm,v([1.7e308,1.7e308]),"l1")
+    rejects(ValueError,distance,v([1e308]),v([-1e308]))
+
 def run():
+    check_range_contract()
     check_relative_distance_contract()
     v=Vector(("A","B","C"),(3,-4,12),"USD")
     close(norm(v,"l1"),19)
