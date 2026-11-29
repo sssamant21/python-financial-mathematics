@@ -2068,3 +2068,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-321 checkpoint — 12.5 answer/report crosswalk
 
 [Evidence](ch12-rank-crosswalk-2026-11-29/README.md):30738 supplemental predicates pass twice,5103 determinant-minor fixtures,18 answers dispositioned, report/flags and CLI/checker pass. Manuscript command markup/evidence link corrected; no executable change. Next full pinned refresh then12.6. All38 COV partial,none closed; broader acceptance open.
+
+## V-322 checkpoint — Full pinned rank runtime refresh
+
+[Evidence](full-runtime-rank-2026-11-29/README.md) at `38cb83b968a2b205a258bfa4459ff49c886eca43`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V320 fixes and V321 crosswalk retained. Runtime gate met; next12.6. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced time-value and loan/bond reportability/installed integration.
