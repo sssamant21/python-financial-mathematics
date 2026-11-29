@@ -2056,3 +2056,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-348 checkpoint — Chapter18 numerical DefaultContext isolation
 
 [Evidence](ch18-default-context-2026-11-29/README.md):6/10 baseline pass,4 inherited traps;10/10 corrected twice,4 files compile,2 scripts pass. Next Chapter19/20/21 default contexts and eventual full refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-349 checkpoint — full pinned sensitivity context runtime
+
+[Evidence](full-runtime-sensitivity-context-2026-11-29/README.md):643/643 compiled,429/429 scripts pass,644/644 blobs verified at dbb1ea7abc8ea24c6a857ee114c0985bdc911a3a; manifest verification twice. V346–V348 newer and outside pin. Next Chapter19/20/21 DefaultContext and eventual refresh. All38 COV partial, none closed; broader acceptance open.
