@@ -1345,3 +1345,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Installed time-value integration
 
 [Evidence](v10-toolkit-installed-tvm-2026-11-29/README.md):11 offline commands pass;127 methods each editable/clean wheel suite (254 invocations),42 installed predicates pass; exact wheel source bytes verified. No new historical/workflow/answer totals. Next shared-input loan/bond valuation/reportability. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Section21.7/21.8 loan and bond reportability
+
+[Evidence](v10-toolkit-fixed-income-reportability-2026-11-29/README.md):9 pass/4 baseline failures retained;13 corrected predicates pass twice. Exact represented-input annuity and bond price formulas, final guards; two ordinary loan rounding-policy differences and two substantive bond range cases. Two source methods added separately; no new historical/workflow/answer totals. Next fresh installed integration; F28/F32/F209/F165 and broader acceptance remain open.
