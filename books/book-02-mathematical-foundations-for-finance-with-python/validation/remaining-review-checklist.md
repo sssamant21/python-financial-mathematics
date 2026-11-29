@@ -2020,3 +2020,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-309 checkpoint — 12.1 answer/report crosswalk
 
 [Evidence](ch12-factor-crosswalk-2026-11-29/README.md):initial escaped-fence runner failure and normalized runs retained;384 final supplemental predicates pass twice,72 independent order triples,14 answers dispositioned, exact NumPy snippet and CLI/checker pass. Corrected manuscript fence rendering and expected-factor completeness scope; no executable code change. Next full pinned runtime refresh then12.2. All38 COV partial,none closed; broader acceptance open.
+
+## V-310 checkpoint — Full pinned factor arithmetic runtime refresh
+
+[Evidence](full-runtime-factor-2026-11-29/README.md) at `44ca83eac223d841d4d37039982fcc7d2c6713b2`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V308 fixes and V309 crosswalk retained. Runtime gate met; next12.2. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced dependent and mixture tail-risk assumptions.
