@@ -1980,3 +1980,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-329 checkpoint — 12.8 residual and tolerance arithmetic
 
 [Evidence](ch12-residual-arithmetic-2026-11-29/README.md): 2/6 baseline pass, 4 discrepancies; 6/6 corrected twice. Exact represented-input exposure/residual and tolerance comparison, final-only reportability, normalized ratios; 21 chapter files compile, 11 checks pass, CLI executes. Full refresh at prior pin 360d9ad29cc908b1642f39a66779b7f53838477a initiated separately; no full pass claimed here. Next 12.8 worked-answer/report crosswalk and full runtime refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-330 checkpoint — full pinned condition/perturbation runtime
+
+[Evidence](full-runtime-condition-2026-11-29/README.md): 643/643 compiled,429/429 check/test scripts pass,644/644 required blobs verified at 360d9ad29cc908b1642f39a66779b7f53838477a; manifest/path verification twice. V329 residual correction newer and outside pin. Next 12.8 answer/report crosswalk and eventual runtime refresh. All38 COV partial, none closed; broader acceptance open.

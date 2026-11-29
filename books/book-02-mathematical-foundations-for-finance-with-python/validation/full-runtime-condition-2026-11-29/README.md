@@ -1,0 +1,5 @@
+# V330 — Full pinned condition/perturbation runtime refresh
+
+Executed revision `360d9ad29cc908b1642f39a66779b7f53838477a`. [Runtime record](runtime.json.gz), [log](run.log), [manifest verification](verification.json). Run `python -B review.txt <repository> 360d9ad29cc908b1642f39a66779b7f53838477a <output-directory>` then `python -B verify.txt` beside the runtime record. Historical V282 runner identifier retained. Actual pin and logs identify this run.
+
+643/643 Python files compile, 429/429 check/test scripts pass, 644/644 required blobs verified before and after. 450.470 seconds, 60-second per-script timeout. Independent manifest and exact path verification ran twice including compressed record. This covers V326–327 arithmetic corrections; V328 manuscript-only crosswalk did not change executable source. V329 residual correction is newer and separately scoped, excluded from this run. Next 12.8 answer/report crosswalk then refresh when accumulated code changes warrant. All 38 COV partial, none closed; candidate Linux only, no independent/platform/release/canonical acceptance.
