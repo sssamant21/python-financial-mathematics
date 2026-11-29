@@ -1,0 +1,31 @@
+from pathlib import Path
+from decimal import Context,localcontext,Inexact,Rounded,ROUND_DOWN
+import math,sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-11/code";sys.path.insert(0,str(src))
+import section_11_04 as n,section_11_05 as a,section_11_06 as p
+for name in ("section_11_04.py","section_11_05.py","section_11_06.py"):print(name,hashlib.sha256((src/name).read_bytes()).hexdigest())
+def vector(m,values,unit="u"):return m.Vector(("x","y"),values,unit)
+def norm():
+    assert n.norm(vector(n,(3,4)))==5
+    assert math.isclose(n.norm(vector(n,(1e-200,1e-200))),math.sqrt(2)*1e-200,rel_tol=1e-15)
+def angle():
+    x=vector(a,(1,0));y=vector(a,(1,1))
+    assert math.isclose(a.cosine(x,y),1/math.sqrt(2),rel_tol=1e-15)
+    assert math.isclose(a.angle_degrees(x,y),45,rel_tol=1e-15)
+    t=vector(a,(1,1e-200));assert math.isclose(a.angle_degrees(x,t),math.degrees(1e-200),rel_tol=1e-15)
+def proj():
+    r=p.projection(vector(p,(1,2)),vector(p,(1,1),"dimensionless"))
+    assert math.isclose(r["scalar_projection"],3/math.sqrt(2),rel_tol=1e-15)
+    assert r["projection"].values==(1.5,1.5)
+contexts=[("default",Context()),("inexact",Context(traps=[Inexact])),("rounded",Context(traps=[Rounded])),("restricted",Context(Emin=-9,Emax=9)),("rounding",Context(prec=3,rounding=ROUND_DOWN))]
+fail=0
+for name,ctx in contexts:
+    for label,fn in (("norm",norm),("angle",angle),("projection",proj)):
+        try:
+            with localcontext(ctx) as z:
+                before=(z.prec,z.Emin,z.Emax,z.rounding,dict(z.flags),dict(z.traps));fn()
+                assert before==(z.prec,z.Emin,z.Emax,z.rounding,dict(z.flags),dict(z.traps))
+        except Exception as exc:fail+=1;print("FAIL",name,label,repr(exc))
+        else:print("PASS",name,label)
+print("SUMMARY",15-fail,fail)
+raise SystemExit(bool(fail))

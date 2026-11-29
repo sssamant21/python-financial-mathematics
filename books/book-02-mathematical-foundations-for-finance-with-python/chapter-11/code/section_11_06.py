@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import json
 import math
 from fractions import Fraction
-from decimal import Decimal, localcontext
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -69,8 +69,7 @@ def projection(vector,direction):
     exact_projection=tuple(coefficient*v for v in d)
     exact_residual=tuple(a-b for a,b in zip(x,exact_projection))
     squared_scalar=dot*dot/norm_squared
-    with localcontext() as ctx:
-        ctx.prec=100
+    with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         magnitude=(Decimal(squared_scalar.numerator)/Decimal(squared_scalar.denominator)).sqrt()
     signed_length=_report(-magnitude if dot<0 else magnitude,"scalar projection")
     projected=Vector(vector.labels,tuple(_report(v,"projection component") for v in exact_projection),vector.unit,vector.axis)

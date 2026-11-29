@@ -2084,3 +2084,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-337 checkpoint — full pinned exposure matching project runtime
 
 [Evidence](full-runtime-project-2026-11-29/README.md):643/643 compiled,429/429 checks passed,644/644 required blobs verified at 5475d1e194add572c72fc880ac8bcbe65a9969e2; exact manifest verification twice. V335 newer assessment correction outside pin, V336 crosswalk retained. Next remaining Chapter11 numerical contracts and eventual fresh runtime. All38 COV partial, none closed; broader acceptance open.
+
+## V-338 checkpoint — Chapter11 geometry context isolation
+
+[Evidence](ch11-geometry-context-2026-11-29/README.md):7/15 baseline pass,8 caller-context failures;15/15 corrected twice. Explicit context in 11.4–11.6;21 chapter files compile,11 checks pass. COV-60 still partial; all38 COV partial, none closed. Next full pinned refresh including V335 and V338, then remaining numerical contracts. Broader acceptance open.

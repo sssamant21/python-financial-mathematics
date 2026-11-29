@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import json
 import math
 from fractions import Fraction
-from decimal import Decimal, localcontext
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(x,name):
     if type(x) not in (int,float):
@@ -60,8 +60,7 @@ def _geometry(left,right):
     return dot,xx*yy
 
 def _root_ratio(value):
-    with localcontext() as ctx:
-        ctx.prec=100
+    with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         return (Decimal(value.numerator)/Decimal(value.denominator)).sqrt()
 
 def cosine(left,right):
@@ -85,8 +84,7 @@ def angle_degrees(left,right):
     if ratio<Decimal("1e-150"):
         # atan(r) = r + O(r^3); convert to degrees before float
         # rounding so representable subnormal degree results survive.
-        with localcontext() as ctx:
-            ctx.prec=100
+        with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             degrees=float(ratio*Decimal.from_float(math.degrees(1)))
         if dot>0 and degrees==0:
             raise ValueError("nonzero angle outside reportable float range")

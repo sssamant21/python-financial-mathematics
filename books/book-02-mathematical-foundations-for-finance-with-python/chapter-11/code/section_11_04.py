@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import json
 import math
 from fractions import Fraction
-from decimal import Decimal, localcontext
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -56,8 +56,7 @@ def _measure(values,kind):
 
 def _report(value,kind):
     if kind=="l2":
-        with localcontext() as ctx:
-            ctx.prec=100
+        with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             value=(Decimal(value.numerator)/Decimal(value.denominator)).sqrt()
     try:
         result=float(value)
