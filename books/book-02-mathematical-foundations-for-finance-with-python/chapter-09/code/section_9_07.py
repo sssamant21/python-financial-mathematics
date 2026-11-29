@@ -1,7 +1,7 @@
 """Section 9.7: kinks, one-sided derivatives, and payoff scenarios."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -100,7 +100,7 @@ def call_scenario(spot,strike,shock,rate=0,years=0):
     shifted=s+h
     call_payoff(shifted,k)
     S,K,P,R,T=map(Fraction,(s,k,shifted,r,t))
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
         def report(value):
             result=float(value)

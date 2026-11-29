@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -31,7 +31,7 @@ def baseline(flows, rate):
     items = validate_flows(flows)
     r = finite(rate, "rate")
     R = Fraction(r)
-    with localcontext(Context(prec=1500)):
+    with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):
             return Decimal(value.numerator) / Decimal(value.denominator)
         def reported(value):
@@ -70,7 +70,7 @@ def scenario(flows, rate, shock_bp):
     # Keep the finite reported shifted-rate gate above, but form the
     # mathematical endpoint and bounds from exact represented R + H.
     R, H = map(Fraction, (r, h))
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):
             return Decimal(value.numerator) / Decimal(value.denominator)
         def amount(C, exponent):

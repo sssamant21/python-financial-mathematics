@@ -2048,3 +2048,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-346 checkpoint — Chapter9 sensitivity/Taylor DefaultContext isolation
 
 [Evidence](ch09-sensitivity-default-context-2026-11-29/README.md):8/20 baseline pass,12 default trap/range failures;20/20 corrected twice,8 files compile,4 checks pass. Next 9.6–9.9 context contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-347 checkpoint — Chapter9 portfolio/scenario DefaultContext isolation
+
+[Evidence](ch09-scenario-default-context-2026-11-29/README.md):9/20 baseline pass,11 inherited default failures;20/20 corrected twice,8 files compile,4 scripts pass. Next remaining Chapter18/19/20/21 default context contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.

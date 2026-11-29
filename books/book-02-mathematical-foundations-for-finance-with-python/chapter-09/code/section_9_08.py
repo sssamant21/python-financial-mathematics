@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -44,7 +44,7 @@ def scenario_from_terms(terms,years,shocks):
         raise ValueError("term, time and shock vectors must have equal lengths")
     if any(x<0 for x in values) or any(x<0 for x in times):
         raise ValueError("terms and years must be nonnegative")
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
         def reported(value):
             result=float(value)
@@ -75,7 +75,7 @@ def scenario_from_terms(terms,years,shocks):
 def _parallel_baseline(items,rate):
     """Complete positive baseline fields; latent normalization before conversion."""
     R=Fraction(rate)
-    with localcontext(Context(prec=1500)):
+    with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
         def reported(value):
             result=float(value)
@@ -99,7 +99,7 @@ def _parallel_baseline(items,rate):
 def _parallel_row(items,rate,shock):
     """Complete facade row from original cash/rate inputs, before rounding."""
     R,H=map(Fraction,(rate,shock))
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
         def amount(C,exponent):
             if exponent>10000:
@@ -163,7 +163,7 @@ def spot_scenario(flows,spot_rates,shock_bp):
         raise ValueError("one spot rate and shock required per cash flow")
     # Form the complete report from original cash/rate inputs. Rounded
     # baseline coefficients cannot recover a rescued scenario endpoint.
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
         def amount(C,exponent):
             if exponent>10000:

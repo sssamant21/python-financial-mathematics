@@ -1,7 +1,7 @@
 """Section 9.6: discounted-value sensitivity under continuous compounding."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -44,7 +44,7 @@ def portfolio_sensitivity(flows, rate):
     r = finite(rate,"rate")
     items = validate_flows(flows)
     R = Fraction(r)
-    with localcontext(Context(prec=1500)):
+    with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         terms = [];cash_derivatives = [];value = first = second = Decimal(0)
         for c,t in items:
@@ -75,7 +75,7 @@ def parallel_shock(flows, rate, shock):
     r,h = finite(rate,"rate"),finite(shock,"shock")
     portfolio_sensitivity(items,r)
     R,H = map(Fraction,(r,h))
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         def amount(C,exponent):
             if exponent > 10000:
@@ -103,7 +103,7 @@ def spot_curve_sensitivity(flows, spot_rates):
     rates = [finite(x,"spot_rate") for x in spot_rates]
     if len(items)!=len(rates):
         raise ValueError("one spot rate is required per cash flow")
-    with localcontext(Context(prec=1500)):
+    with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         value = Decimal(0); derivatives = []
         for (c,t),z in zip(items,rates):
@@ -127,7 +127,7 @@ def spot_shock(flows, spot_rates, shocks):
     if len(items)!=len(rates) or len(items)!=len(bumps):
         raise ValueError("rates and shocks must match cash-flow count")
     spot_curve_sensitivity(items,rates)
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         def amount(C,exponent):
             if exponent > 10000:
