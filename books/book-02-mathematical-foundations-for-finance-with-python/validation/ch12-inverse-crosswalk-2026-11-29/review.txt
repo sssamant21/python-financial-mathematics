@@ -1,0 +1,65 @@
+from pathlib import Path
+from fractions import Fraction as F
+from itertools import product,permutations
+import sys,math,json,subprocess,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_06 import Matrix2,Vector2,determinant,inverse,solve_exposures,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_06.py").read_bytes()).hexdigest())
+n=0
+def ck(a,b):
+    global n
+    assert a==b,(a,b);n+=1
+def close(a,b):
+    global n
+    assert math.isclose(float(a),float(b),rel_tol=1e-14,abs_tol=1e-14),(a,b);n+=1
+def mat(rows,eq=("E1","E2"),un=("X","Y")):return Matrix2(eq,un,rows,"standardized_sensitivity")
+def det(rows):
+    return sum((-1)**sum(p[i]>p[j] for i in range(len(p)) for j in range(i+1,len(p)))*math.prod(row[p[i]] for i,row in enumerate(rows)) for p in permutations(range(len(rows))))
+def mm(a,b):return tuple(tuple(sum(F(v)*F(b[k][j]) for k,v in enumerate(row)) for j in range(len(b[0]))) for row in a)
+def reject(fn):
+    try:fn()
+    except (ValueError,TypeError):ck(True,True)
+    else:raise AssertionError("expected rejection")
+matrices=solutions=0
+for a,b,c,d in product(range(-2,3),repeat=4):
+    rows=((a,b),(c,d));m=mat(rows);dd=det(rows);ck(determinant(m),dd);matrices+=1
+    if not dd:
+        reject(lambda:inverse(m));continue
+    inv=inverse(m);ck(inv.row_labels,m.column_labels);ck(inv.column_labels,m.row_labels)
+    for left,right in ((rows,inv.rows),(inv.rows,rows)):
+        for i,row in enumerate(mm(left,right)):
+            for j,x in enumerate(row):close(x,1 if i==j else 0)
+    for x in product((-1,0,1),repeat=2):
+        target=tuple(sum(v*q for v,q in zip(row,x)) for row in rows)
+        r=solve_exposures(m,Vector2(("E2","E1"),target[::-1],"standardized_exposure"))
+        ck(tuple(r["quantities"].values()),x);ck(tuple(r["residual"].values()),(0.,0.));solutions+=1
+# Worked answers 1–12, native 2x2 plus supplemental determinant permutation formula for 3x3.
+a=((2,1),(1,-1));m=mat(a);ck(determinant(m),-3);ck(determinant(mat(((1,2),(2,4)))),0)
+for row,want in zip(inverse(m).rows,((F(1,3),F(1,3)),(F(1,3),F(-2,3)))):
+    for x,y in zip(row,want):close(x,y)
+i3=((1,0,0),(0,1,0),(0,0,1));ck(det(i3),1)
+at=tuple(zip(*a));ck(determinant(mat(at)),det(a))
+b=((2,0),(1,3));ck(determinant(mat(tuple(tuple(float(x) for x in row) for row in mm(a,b)))),det(a)*det(b))
+ck(determinant(mat(a[::-1])),-det(a));ck(det(((2,0,0),(0,3,0),(0,0,4))),24)
+k=((1,2,0),(0,1,2),(2,0,1));ck(det(tuple(tuple(2*v for v in row) for row in k)),8*det(k))
+reject(lambda:mat(((1,2,3),(4,5,6))))
+# Determinant scale versus conditioning: equal condition number1 despite determinant spread.
+for s in (1e-100,1.,1e100):
+    ck(determinant(mat(((s,0),(0,s)))),float(F(s)**2))
+# Selected perturbation witness, tiny determinant nonzero but large allocation change.
+e=2**-30;near=((1,1),(1,1+e));ck(determinant(mat(near)),e)
+r=solve_exposures(mat(near),Vector2(("E1","E2"),(0,e),"standardized_exposure"));ck(r["quantities"],{"X":-1.,"Y":1.})
+# Financial row/unknown/RHS permutations.
+eq=("RATE","CREDIT");un=("BOND_A","BOND_B");data=dict(zip(eq,(dict(zip(un,(2,1))),dict(zip(un,(1,-1))))));rhs=dict(zip(eq,(5,1)))
+for eo,uo,bo in product(permutations(eq),permutations(un),permutations(eq)):
+    M=mat(tuple(tuple(data[e][u] for u in uo) for e in eo),eo,uo)
+    r=solve_exposures(M,Vector2(bo,tuple(rhs[e] for e in bo),"standardized_exposure"))
+    ck(r["quantities"],dict(zip(un,(2.,1.))));ck(r["residual"],dict(zip(eq,(0.,0.))));ck(r["runtime_certified"],False)
+reject(lambda:Matrix2(("E","E"),un,a,"standardized_sensitivity"))
+reject(lambda:solve_exposures(m,Vector2(("E1","OTHER"),(5,1),"standardized_exposure")))
+reject(lambda:mat(((math.nan,1),(1,2))))
+reject(lambda:inverse(m,0))
+r=assessment();ck(r["determinant"],-3.);ck(r["inverse"],inverse(m).rows);ck(r["exposure_match"]["quantities"],dict(zip(un,(2.,1.))));ck(r["exposure_match"]["residual"],dict(zip(eq,(0.,0.))));ck(r["exposure_match"]["runtime_certified"],False);ck(r["independent_review_completed"],False)
+ck(json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_12_06.py")],text=True)),json.loads(json.dumps(r)))
+subprocess.run([sys.executable,"-B",str(src/"check_section_12_06.py")],check=True)
+print("PASS",n,"predicates;",matrices,"matrix fixtures;",solutions,"known-solution fixtures")

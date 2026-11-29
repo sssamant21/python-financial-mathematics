@@ -1956,3 +1956,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-323 checkpoint — 12.6 exact determinant/inverse/direct solve
 
 [Evidence](ch12-inverse-arithmetic-2026-11-29/README.md):4 pass/7 baseline failures retained;11 corrected predicates pass twice. Exact determinant/inverse/direct Cramer quantities and rounded-solution residuals, unchanged relative gate, six checker regressions. CLI/checker pass,21 chapter files compile. Next18-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced return reportability.
+
+## V-324 checkpoint — 12.6 answer/report crosswalk
+
+[Evidence](ch12-inverse-crosswalk-2026-11-29/README.md):initial supplemental fixture-type failure retained;14695 predicates pass twice,625 determinant/inverse fixtures and4464 known-solution fixtures,18 answers dispositioned,CLI/checker pass. Manuscript markup/evidence link corrected; executable source unchanged. Next full pinned refresh then12.7. All38 COV partial,none closed; broader acceptance open.

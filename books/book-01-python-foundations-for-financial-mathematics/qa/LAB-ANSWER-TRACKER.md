@@ -941,3 +941,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Section21.9 price and linked-return reportability
 
 [Evidence](v10-toolkit-returns-reportability-2026-11-29/README.md):3 pass/9 baseline failures retained;12 corrected predicates pass twice. Exact represented-input price/linked-return arithmetic, true total loss versus unreportable positive wealth, nonzero-to-zero and overflow guards. One added source method separately. Next fresh installed integration; F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10/F32 — Installed price and linked-return integration
+
+[Evidence](v10-toolkit-installed-returns-2026-11-29/README.md):11 offline commands pass,130 methods each editable/clean wheel suite (260 invocations),61 installed predicates pass, exact wheel source bytes verified. No new historical/workflow/answer totals. Next shared-input validation reconciliation/resource compatibility. F28/F32/F209/F165 and broader acceptance open.
