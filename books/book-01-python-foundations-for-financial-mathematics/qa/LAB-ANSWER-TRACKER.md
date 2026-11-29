@@ -1049,3 +1049,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Remaining descriptive/applied statistics context isolation
 
 [Evidence](v10-remaining-statistics-context-2026-11-29/README.md):5/10 baseline pass,5 context failures;10/10 corrected twice,24 native methods pass. Explicit context and caller preserved. Next shared-input and process DefaultContext contracts; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Research/package inflow DefaultContext isolation
+
+[Evidence](v10-inflow-default-context-2026-11-29/README.md):6/10 initial,4/10 expanded baseline pass;6 template failures;10/10 corrected twice,9 research and7 source-package methods pass (installed metadata excluded). Explicit context and caller/template preservation. Next broader DefaultContext/shared-input integration; F28/F32/F209/F165 and broader acceptance open.
