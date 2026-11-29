@@ -1001,3 +1001,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Probability moment context isolation
 
 [Evidence](v10-probability-context-2026-11-29/README.md):5/10 baseline pass,5 caller-context failures;10/10 corrected twice,24 native methods pass. Explicit local 50-digit context and caller preservation. Next Chapter13 context and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Investment performance context isolation
+
+[Evidence](v10-performance-context-2026-11-29/README.md):initial supplemental fence-selection error retained;8/20 baseline pass,12 caller-context failures;20/20 corrected twice,48 native methods pass. Explicit local root/power context and caller preservation. Next Chapter5 context and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
