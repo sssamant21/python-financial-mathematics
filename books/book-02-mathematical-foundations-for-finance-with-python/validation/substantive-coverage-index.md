@@ -2156,3 +2156,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-355 checkpoint — Chapters14–16 rendered commands
 
 [Evidence](ch14-16-rendered-fences-2026-11-29/README.md):0/30 initial Pandoc GFM command-block checks pass;30/30 corrected twice. Selected local link regression2435/2435. Executable source unchanged. Next17/18 and other escaped chapter fences; G2 open. All38 COV partial, none closed; broader acceptance open.
+
+## V-356 checkpoint — Chapters2/10/11/17/18/20 rendered fence repair
+
+[Evidence](ch02-17-18-20-rendered-fences-2026-11-29/README.md):0/18 initial blocks render,18/18 corrected twice with exact original bodies/classes; source unchanged. Next remaining Chapters3–8 escaped blocks and broader G2. All38 COV partial, none closed; broader acceptance open.

@@ -1,0 +1,3 @@
+# V356 — Chapters2/10/11/17/18/20 rendered fence repair
+
+Baseline pin `c96145163fae8ee8a9f70cad8cfc99c924470411` (files unchanged through V355). [Manifest](manifest.json) preserves actual original escaped block bodies/classes before editing; [review](review.txt) uses Pandoc GFM AST and verifies exact bodies rendered as code blocks. [Baseline](baseline.txt) 0/18 pass, [corrected](results.txt), [repeat](repeat.txt) 18/18 pass. Corrected markers and inline run-directory markup only; commands/source unchanged. Remaining escaped fences in Chapters3–8; local parser is not browser/visual acceptance. G2 and38 COV categories remain partially addressed, none closed.
