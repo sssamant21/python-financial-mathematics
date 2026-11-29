@@ -1,0 +1,40 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib,math
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_07 import Matrix2,Vector2,inverse_rows,condition_inf,solve
+print("source SHA256",hashlib.sha256((src/"section_12_07.py").read_bytes()).hexdigest())
+def mat(rows):return Matrix2(("E1","E2"),("X","Y"),rows,"standardized_sensitivity")
+def norm(rows):return max(sum(abs(x) for x in row) for row in rows)
+def cond(rows):
+    (a,b),(c,d)=tuple(tuple(map(F,r)) for r in rows);det=a*d-b*c
+    expected=norm(((a,b),(c,d)))*norm(((d/det,-b/det),(-c/det,a/det)))
+    got=condition_inf(mat(rows));assert got==float(expected),(got,expected)
+def sol(rows,b):
+    (a,q),(c,d)=tuple(tuple(map(F,r)) for r in rows);u,v=map(F,b);det=a*d-q*c
+    expected=tuple(map(float,((u*d-q*v)/det,(a*v-u*c)/det)))
+    r=solve(mat(rows),Vector2(("E1","E2"),b,"standardized_exposure"));x=tuple(r["positions"].values())
+    assert x==expected,(x,expected)
+    residual=tuple(float(F(y)-sum(F(z)*F(t) for z,t in zip(row,x))) for row,y in zip(rows,b))
+    assert tuple(r["residual"].values())==residual,(r["residual"],residual)
+    assert r["gross"]==float(sum(map(abs,map(F,x)))) and r["net"]==float(sum(map(F,x)))
+def reject(fn,*a):
+    try:fn(*a)
+    except ValueError:return
+    raise AssertionError("unreportable result accepted")
+tests=[("ordinary condition",lambda:cond(((2,1),(1,-1)))),
+("tiny identity condition",lambda:cond(((5e-324,0),(0,5e-324)))),
+("large row norm condition",lambda:cond(((1e308,1e308),(1e308,-1e308)))),
+("ordinary solve",lambda:sol(((2,1),(1,-1)),(5,1))),
+("tiny coefficient solve",lambda:sol(((5e-324,0),(0,5e-324)),(5e-324,5e-324))),
+("rounded residual",lambda:sol(((3,0),(0,3)),(1,1))),
+("inverse nonzero underflow",lambda:reject(inverse_rows,mat(((1e308,1e-308),(0,1e308))))),
+("solution nonzero underflow",lambda:reject(solve,mat(((1e308,0),(0,1e308))),Vector2(("E1","E2"),(5e-324,0),"standardized_exposure"))),
+("singular",lambda:reject(condition_inf,mat(((1,2),(2,4)))))]
+fail=0
+for name,fn in tests:
+    try:fn()
+    except Exception as e:fail+=1;print("FAIL",name,repr(e))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))

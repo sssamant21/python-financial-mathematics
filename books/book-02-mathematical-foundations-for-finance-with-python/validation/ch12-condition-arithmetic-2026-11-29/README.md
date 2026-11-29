@@ -1,0 +1,7 @@
+# V326 — Section 12.7 condition and solve arithmetic
+
+Baseline source from pin `8b7697265ee042460f63e306f73cadf2b3d42535`; exact source SHA256 recorded by [review](review.txt). [Initial result](baseline.txt): 2 pass, 7 fail. [Corrected](corrected.txt) and [repeat](rerun.txt): 9 pass, 0 fail. Run `python -B review.txt` from this directory; the checker imports the actual section module. [Chapter runtime](chapter-runtime.txt): 21 Python files compile, 11 check scripts pass (updated native regression checker included). [CLI output](assessment.json).
+
+Independent expectations use exact rational arithmetic on the represented binary64 inputs: the infinity norm product of the matrix and its algebraic inverse, Cramer's rule, and residual/gross/net calculated using the reported rounded positions. The condition product may be reportable even if individual inverse entries or row norms are not; a solve need not materialize a rounded inverse. The normalized determinant cutoff remains 1e-15, now compared without intermediate rounding. Final nonzero quantities that round to zero and overflowing quantities are rejected. Ordinary solve (2,1) is recovered exactly; tiny and huge coefficient cases and the actual rounded 1/3 residual are covered.
+
+This batch does not validate the full perturbation computation, all twenty exercises, coefficients outside the specified 2x2 teaching contract, or platform/reviewer/release/canonical acceptance. Next: perturbation arithmetic and answer/report crosswalk. V325 full runtime refers to the prior pinned source, not this correction.

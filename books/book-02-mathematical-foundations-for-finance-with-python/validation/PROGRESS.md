@@ -2210,3 +2210,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-325 checkpoint — full pinned inverse runtime
 
 [Evidence](full-runtime-inverse-2026-11-29/README.md): 643/643 compiled, 429/429 check/test scripts passed, 644/644 required blobs verified; pinned at 8b7697265ee042460f63e306f73cadf2b3d42535. Independent manifest/path verification passed twice. Selected candidate Linux runtime gate; all38 COV partial, none closed. Next 12.7 condition/solve and perturbation arithmetic. Broader acceptance open.
+
+## V-326 checkpoint — 12.7 condition and solve arithmetic
+
+[Evidence](ch12-condition-arithmetic-2026-11-29/README.md): 2/9 baseline pass, 7 discrepancies; corrected 9/9 twice. Exact represented-input determinant, inverse norm product and direct solve; residual/gross/net based on reported positions; unreportable final quantities rejected. 21 chapter Python files compile, 11 check scripts pass, assessment CLI runs. V325 full runtime pertains to the previous pin; refresh after accumulated corrections. Next 12.7 perturbation arithmetic and twenty-answer/report crosswalk. All38 COV partial, none closed; independent/platform/release/canonical acceptance open.

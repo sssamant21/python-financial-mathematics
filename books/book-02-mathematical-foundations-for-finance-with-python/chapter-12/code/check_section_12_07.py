@@ -1,6 +1,6 @@
 """Independent reference checks for Book 02 Section 12.7."""
 import math
-from section_12_07 import Matrix2,Vector2,finite,condition_inf,solve,perturbation_study,assessment
+from section_12_07 import Matrix2,Vector2,finite,inverse_rows,condition_inf,solve,perturbation_study,assessment
 
 def close(a,b,rel=1e-8,abs_tol=1e-8):
     assert math.isclose(a,b,rel_tol=rel,abs_tol=abs_tol),(a,b)
@@ -40,6 +40,17 @@ def run():
     rejects(ValueError,Matrix2,("RATE","CREDIT"),("A","B"),((1,2),(3,)),"standardized_sensitivity")
     rejects(ValueError,Vector2,("RATE","CREDIT"),(1,float("nan")),"standardized_exposure")
     rejects(TypeError,finite,True,"entry")
+    def matrix(rows):
+        return Matrix2(("RATE","CREDIT"),("A","B"),rows,"standardized_sensitivity")
+    def vector(values):
+        return Vector2(("RATE","CREDIT"),values,"standardized_exposure")
+    tiny=matrix(((5e-324,0),(0,5e-324)))
+    assert condition_inf(tiny)==1
+    assert solve(tiny,vector((5e-324,5e-324)))["positions"]=={"A":1.0,"B":1.0}
+    assert condition_inf(matrix(((1e308,1e308),(1e308,-1e308))))==2
+    assert solve(matrix(((3,0),(0,3))),vector((1,1)))["residual"]=={"RATE":2**-54,"CREDIT":2**-54}
+    rejects(ValueError,inverse_rows,matrix(((1e308,1e-308),(0,1e308))))
+    rejects(ValueError,solve,matrix(((1e308,0),(0,1e308))),vector((5e-324,0)))
     print("PASS: Section 12.7 independent reference checks")
 
 if __name__=="__main__":

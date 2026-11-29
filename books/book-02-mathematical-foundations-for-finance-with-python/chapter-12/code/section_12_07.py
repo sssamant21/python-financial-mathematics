@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -61,37 +62,62 @@ class Vector2:
         lookup=dict(zip(self.labels,self.values))
         return Vector2(target,tuple(lookup[x] for x in target),"standardized_exposure")
 
-def inverse_rows(a):
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value != 0 and result == 0):
+        raise ValueError(f"{name} not reportable as float")
+    return result
+
+def _parts(a):
     if not isinstance(a,Matrix2):
         raise TypeError("expected Matrix2")
-    (u,v),(w,z)=a.rows
+    rows=tuple(tuple(Fraction(x) for x in row) for row in a.rows)
+    (u,v),(w,z)=rows
     scale=max(abs(u),abs(v),abs(w),abs(z))
-    if scale==0:
-        raise ValueError("singular matrix")
-    uu,vv,ww,zz=u/scale,v/scale,w/scale,z/scale
-    normalized=uu*zz-vv*ww
-    if abs(normalized)<=1e-15:
+    det=u*z-v*w
+    if scale==0 or abs(det)<=Fraction(1e-15)*scale*scale:
         raise ValueError("singular or numerically unresolved matrix")
-    return ((finite((zz/normalized)/scale,"inverse"),finite((-vv/normalized)/scale,"inverse")),
-            (finite((-ww/normalized)/scale,"inverse"),finite((uu/normalized)/scale,"inverse")))
+    return rows,det
+
+def _inverse_exact(rows,det):
+    (u,v),(w,z)=rows
+    return ((z/det,-v/det),(-w/det,u/det))
+
+def _norm(rows):
+    return max(sum(abs(x) for x in row) for row in rows)
+
+def inverse_rows(a):
+    rows,det=_parts(a)
+    return tuple(tuple(_report(x,"inverse") for x in row)
+                 for row in _inverse_exact(rows,det))
 
 def infinity_norm(rows):
-    return finite(max(math.fsum(abs(x) for x in row) for row in rows),"infinity norm")
+    return _report(_norm(tuple(tuple(Fraction(finite(x,"coefficient")) for x in row)
+                               for row in rows)),"infinity norm")
 
 def condition_inf(a):
-    return finite(infinity_norm(a.rows)*infinity_norm(inverse_rows(a)),"condition number")
+    rows,det=_parts(a)
+    return _report(_norm(rows)*_norm(_inverse_exact(rows,det)),"condition number")
 
 def solve(a,b):
     if not isinstance(a,Matrix2) or not isinstance(b,Vector2):
         raise TypeError("expected Matrix2 and Vector2")
     target=b.align(a.row_labels)
-    inv=inverse_rows(a)
-    x=tuple(finite(math.fsum(inv[i][j]*target.values[j] for j in range(2)),"solution") for i in range(2))
-    residual=tuple(finite(target.values[i]-math.fsum(a.rows[i][j]*x[j] for j in range(2)),"residual") for i in range(2))
+    rows,det=_parts(a)
+    (u,v),(w,z)=rows
+    t1,t2=map(Fraction,target.values)
+    x=tuple(_report(value,"solution") for value in
+            ((z*t1-v*t2)/det,(u*t2-w*t1)/det))
+    reported=tuple(map(Fraction,x))
+    residual=tuple(_report(t-sum(c*p for c,p in zip(row,reported)),"residual")
+                   for t,row in zip((t1,t2),rows))
     return {"positions":dict(zip(a.column_labels,x)),
             "residual":dict(zip(a.row_labels,residual)),
-            "gross":finite(math.fsum(abs(v) for v in x),"gross"),
-            "net":finite(math.fsum(x),"net")}
+            "gross":_report(sum(abs(v) for v in reported),"gross"),
+            "net":_report(sum(reported),"net")}
 
 def perturbation_study(a,b,delta):
     if not isinstance(delta,Vector2):
