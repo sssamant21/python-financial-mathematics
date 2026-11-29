@@ -2044,3 +2044,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-315 checkpoint — 12.3 answer/report crosswalk
 
 [Evidence](ch12-diagonal-crosswalk-2026-11-29/README.md):1649 supplemental predicates pass twice,72 order triples,343 PSD fixtures,16 answers dispositioned,CLI/checker pass; manuscript fences/status corrected, no executable source change. Next full pinned refresh then12.4. All38 COV partial,none closed; broader acceptance open.
+
+## V-316 checkpoint — Full pinned diagonal-matrix runtime refresh
+
+[Evidence](full-runtime-diagonal-2026-11-29/README.md) at `6642da70004d1098f0abdb5491d8a383bb1fb452`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V314 fixes and V315 crosswalk retained. Runtime gate met; next12.4. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced installed simulation/statistics support and reportability.
