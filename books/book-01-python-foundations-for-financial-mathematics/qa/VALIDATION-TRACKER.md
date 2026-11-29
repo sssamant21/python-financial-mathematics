@@ -1309,3 +1309,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Section21.12 positive-probability terminal support
 
 [Evidence](v10-toolkit-terminal-support-2026-11-29/README.md):5 pass/4 baseline policy failures retained;9 corrected predicates pass twice. Exact represented-float terminal arithmetic, prevalidation of positive-probability support, zero-probability endpoints preserved;13 source methods pass (one added separately), answers33–35 clarified. Prior355 installed predicates historical; new installed integration pending. No new workflow/answer/step totals. Next installed integration and statistical/resource assumptions. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Installed toolkit terminal-support integration
+
+[Evidence](v10-toolkit-installed-support-2026-11-29/README.md):11 offline packaging commands pass,123 source-defined methods in each editable/clean wheel suite (246 invocations; one added method separately), exact wheel source-member bytes verified,12 installed predicates pass including seed42 count-derived mean/variance. Prior aggregate installed predicate counts remain historical. Next V10 statistical/reportability and shared-input integration. F28/F32/F209/F165 and broader acceptance remain open.

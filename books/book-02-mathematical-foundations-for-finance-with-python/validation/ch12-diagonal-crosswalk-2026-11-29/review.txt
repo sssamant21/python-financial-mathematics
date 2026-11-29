@@ -1,0 +1,62 @@
+from pathlib import Path
+from fractions import Fraction as F
+from itertools import permutations,product
+import sys,math,json,subprocess,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_03 import Matrix,transpose,identity,diagonal,multiply,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_03.py").read_bytes()).hexdigest())
+n=0
+def ck(a,b):
+    global n
+    if isinstance(b,F):assert math.isclose(a,float(b),rel_tol=1e-14,abs_tol=1e-14),(a,b)
+    else:assert a==b,(a,b)
+    n+=1
+def mat(r,c,v,ra="r",ca="c",unit="dimensionless"):return Matrix(r,c,v,unit,ra,ca)
+a=mat(("1","2"),("a","b","c"),((1,2,3),(4,5,6)))
+ck(transpose(a).rows,((1,4),(2,5),(3,6)));ck(transpose(a).row_axis,"c");ck(transpose(a).column_axis,"r")
+ck(transpose(mat(tuple("1234"),tuple("ab"),((1,2),)*4)).shape,(2,4))
+ck(transpose(transpose(a)),a)
+ck(identity(tuple("123"),"r").rows,((1,0,0),(0,1,0),(0,0,1)))
+b=mat(("1","2"),("a","b"),((1,4),(2,5)))
+ck(multiply(identity(b.row_labels,"r"),b),b)
+ck(multiply(diagonal(b.row_labels,(2,3),"r"),b).rows,((2,8),(6,15)))
+ck(multiply(b,diagonal(b.column_labels,(2,3),"c")).rows,((2,12),(4,15)))
+z=mat(("a","b","c"),("x","y"),((2,1),(0,3),(1,4)),"c","z")
+ck(transpose(multiply(a,z)),multiply(transpose(z),transpose(a)))
+# PSD check independent of native Gram output: x^T A^T A x = ||Ax||^2.
+gram=multiply(transpose(a),a)
+for x in product(range(-3,4),repeat=3):
+    norm2=sum(sum(F(v)*i for v,i in zip(row,x))**2 for row in a.rows)
+    quadratic=sum(F(gram.rows[i][j])*x[i]*x[j] for i in range(3) for j in range(3))
+    ck(quadratic,norm2);ck(quadratic>=0,True)
+assets=("ALPHA","BETA","GAMMA");factors=("RATE","CREDIT")
+s=dict(zip(assets,(dict(zip(factors,(2,1))),dict(zip(factors,(-1,3))),dict(zip(factors,(0,4))))))
+w=dict(zip(assets,map(F,(".5",".3",".2"))))
+expected={f:sum(w[a]*s[a][f] for a in assets) for f in factors}
+for ro,wo,co in product(permutations(assets),permutations(assets),permutations(factors)):
+    S=mat(ro,co,tuple(tuple(s[a][f] for f in co) for a in ro),"asset","factor")
+    D=diagonal(wo,tuple(float(w[a]) for a in wo),"asset")
+    result=multiply(D,S);ck(result.row_labels,wo);ck(result.column_labels,co)
+    ck(transpose(transpose(S)),S)
+    for a,row in zip(result.row_labels,result.rows):
+        for f,val in zip(co,row):ck(val,w[a]*s[a][f])
+    for j,f in enumerate(co):ck(math.fsum(row[j] for row in result.rows),expected[f])
+    left=multiply(identity(wo,"asset"),S)
+    ck(dict(zip(left.row_labels,left.rows)),dict(zip(S.row_labels,S.rows)))
+    ck(multiply(S,identity(co,"factor")),S)
+def reject(fn):
+    try:fn()
+    except (ValueError,TypeError):ck(True,True)
+    else:raise AssertionError("expected rejection")
+reject(lambda:multiply(identity(("ALPHA","BETA"),"asset"),S))
+reject(lambda:identity(("A","A"),"asset"))
+reject(lambda:diagonal(("A","B"),(1,),"asset"))
+reject(lambda:mat(("a",),("b",),((math.nan,),)))
+r=assessment();ck(r["transpose_shape"],(2,3));ck(r["identity_preserves_matrix"],True)
+for a,row in r["weighted_rows"].items():
+    for f,x in zip(factors,row):ck(x,w[a]*s[a][f])
+for f in factors:ck(r["factor_exposures"][f],expected[f])
+ck(r["runtime_certified"],False);ck(r["independent_review_completed"],False)
+ck(json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_12_03.py")],text=True)),json.loads(json.dumps(r)))
+subprocess.run([sys.executable,"-B",str(src/"check_section_12_03.py")],check=True)
+print("PASS",n,"predicates; 72 label-order triples; 343 PSD fixtures")

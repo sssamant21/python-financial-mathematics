@@ -1,0 +1,24 @@
+from fractions import Fraction as F
+from pathlib import Path
+import sys,math,financial_toolkit as m
+assert Path(m.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+n=0
+def ck(a,b):
+    global n
+    assert a==b,(a,b);n+=1
+for initial,rate in [(100.,.1),(1e308,-.5),(100.,-1.),(5e-324,0.)]:
+    ck(m.simulate_two_outcome(initial,rate,0.,1.,2,1).terminal_values,(float(F(initial)*(1+F(rate))),)*2)
+for args in [(1e308,1.,0.,1e-10,2,1),(5e-324,-.75,0.,1.,2,1)]:
+    try:m.simulate_two_outcome(*args)
+    except ValueError:n+=1
+    else:raise AssertionError(args)
+ck(m.simulate_two_outcome(1e308,1.,0.,0.,2,1).terminal_values,(1e308,)*2)
+r=m.simulate_two_outcome(100.,.1,-.1,.5,1000,42)
+up=float(F(100.)*(1+F(.1)));down=float(F(100.)*(1+F(-.1)))
+k=r.terminal_values.count(up);ck(k+r.terminal_values.count(down),1000);ck(k,480)
+mean=(k*F(up)+(1000-k)*F(down))/1000
+variance=F(k*(1000-k),1000*999)*(F(up)-F(down))**2
+s=m.summarize_sample(r.terminal_values)
+ck(s.count,1000);assert math.isclose(s.mean,float(mean),rel_tol=5e-14);n+=1
+assert math.isclose(s.sample_variance,float(variance),rel_tol=5e-14);n+=1
+print("PASS",n,"installed predicates; up/down",k,1000-k,"mean",s.mean,"variance",s.sample_variance)

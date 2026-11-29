@@ -1992,3 +1992,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-314 checkpoint — 12.3 exact matrix entry arithmetic
 
 [Evidence](ch12-diagonal-arithmetic-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input product entries/final guards; four checker regressions, CLI/checker pass,21 chapter files compile. Next12.3 sixteen-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced21.12 terminal support reportability.
+
+## V-315 checkpoint — 12.3 answer/report crosswalk
+
+[Evidence](ch12-diagonal-crosswalk-2026-11-29/README.md):1649 supplemental predicates pass twice,72 order triples,343 PSD fixtures,16 answers dispositioned,CLI/checker pass; manuscript fences/status corrected, no executable source change. Next full pinned refresh then12.4. All38 COV partial,none closed; broader acceptance open.
