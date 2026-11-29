@@ -1,0 +1,3 @@
+# V10/F32 — Integration, interpolation and curve context isolation
+
+Baseline pin `e6919c6b86562eb31eccb5a8bdc00eae69d99ce3` (these sources unchanged in intervening commits). [Review](review.py) extracts actual 17.8/17.9/17.10 listings. [Baseline](baseline.txt) 9/15 pass, six inherited trap failures; [corrected](results.txt), [repeat](repeat.txt) 15/15 pass. Independent discounted constant payoff 2exp(-.2), midpoint geometric discount sqrt(.72), zero-rate and discount inversion. Explicit local contexts retain original precision and caller state. [Native](native.txt) 36 methods pass. No arbitrary quadrature/curve/model/platform acceptance. Next remaining 17.11/17.12 contexts and shared-input integration; F28/F32/F209/F165 open.
