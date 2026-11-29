@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(x,name):
     if type(x) not in (int,float):
@@ -72,9 +73,15 @@ def aggregate_factors(weights,sensitivities):
     w=weights.align(sensitivities.row_labels)
     results=[]
     for j in range(sensitivities.shape[1]):
-        terms=(finite(w.values[i]*sensitivities.rows[i][j],"factor contribution")
-               for i in range(sensitivities.shape[0]))
-        results.append(finite(math.fsum(terms),"factor exposure"))
+        exact=sum(Fraction(w.values[i])*Fraction(sensitivities.rows[i][j])
+                  for i in range(sensitivities.shape[0]))
+        try:
+            value=float(exact)
+        except OverflowError as exc:
+            raise ValueError("factor exposure outside float range") from exc
+        if not math.isfinite(value) or (exact and value==0):
+            raise ValueError("factor exposure outside reportable float range")
+        results.append(value)
     return Vector(sensitivities.column_labels,tuple(results),"standardized_exposure")
 
 def assessment():

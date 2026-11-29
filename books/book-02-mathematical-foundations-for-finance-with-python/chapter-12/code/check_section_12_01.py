@@ -28,6 +28,13 @@ def run():
     rejects(ValueError,aggregate_factors,Vector(a.labels,a.values,"USD"),s)
     rejects(TypeError,finite,True,"component")
     rejects(ValueError,Matrix,("A",),("R",),((float("nan"),),),"standardized_sensitivity")
+    def factors(w,rows):
+        labels=tuple(str(i) for i in range(len(w)))
+        return aggregate_factors(Vector(labels,w,"weight"),Matrix(labels,("R",),rows,"standardized_sensitivity")).values
+    assert factors((1e308,1e308,1),((2,),(-2,),(1,)))==(1,)
+    assert factors((1e-200,1e-200),((2e-124,),(2e-124,)))==(5e-324,)
+    assert factors((1e16,1e16,1),((1.0000000000000002,),(-1,),(1,)))==(3.220446049250313,)
+    rejects(ValueError,factors,(1e-200,),((1e-200,),))
     assert report["runtime_certified"] is False
     print("PASS: Section 12.1 independent reference checks")
 

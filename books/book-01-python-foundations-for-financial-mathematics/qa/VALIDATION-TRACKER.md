@@ -1289,3 +1289,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Exact rare-loss empirical tail sampling law
 
 [Evidence](v10-empirical-tail-sampling-2026-11-29/README.md):1692 supplemental predicates pass twice against exact Section18.12 for all possible counts under a hypothetical IID two-atom law, four sample sizes and three confidence levels; independent exact binomial sampling distributions quantify selected empirical VaR/ES uncertainty, not general coverage or calibration. No source change/new historical/workflow/answer/step totals. Next model assumption gaps including dependent-draw tail uncertainty. F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10 — Dependent-draw empirical tail uncertainty
+
+[Evidence](v10-dependent-tail-sampling-2026-11-29/README.md):2196 supplemental predicates pass twice; exact Section18.12 with independently enumerated block-shock sampling law, two nominal counts, five block sizes and three confidence levels; identical marginals do not imply identical empirical tail uncertainty. No source changes/new historical/workflow/answer/step totals. Next V10 model uncertainty/integration scope. F28/F32/F209/F165 and broader acceptance remain open.

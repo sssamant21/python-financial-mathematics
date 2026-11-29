@@ -2138,3 +2138,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-307 checkpoint — Full pinned final assessment runtime refresh
 
 [Evidence](full-runtime-assessment-2026-11-29/README.md) at `42cec39594eb09b71a303284972a488e85424738`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V305 fixes and V306 crosswalk retained. Runtime gate met; next Chapter12 section12.1. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F209 native count bound and V10 discrete empirical tail sampling.
+
+## V-308 checkpoint — 12.1 exact factor exposure arithmetic
+
+[Evidence](ch12-factor-arithmetic-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input product aggregation and final output guards; four checker regressions added, CLI/checker/compilation pass. Next12.1 worked-answer/report crosswalk then full pinned runtime refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced dependent tail sampling.
