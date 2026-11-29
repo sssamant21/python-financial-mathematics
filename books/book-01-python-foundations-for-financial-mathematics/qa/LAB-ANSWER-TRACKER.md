@@ -885,3 +885,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Empirical risk observation collection contract
 
 [Evidence](v10-risk-collection-contract-2026-11-29/README.md):5 pass/20 baseline failures retained;25 corrected predicates pass twice, four risk APIs share count/shape guard and late exception propagation;13 source methods pass (one added, separate), prior1692/2196/799 sampling checks pass. Broader F32/F209 provenance/resource and V10 model input integration remain open; F28/F165 and external acceptance retained. Next risk-estimator resource/model integration semantics.
+
+## V10/F32 — Project observation and simulation count compatibility
+
+[Evidence](v10-project-collection-contract-2026-11-29/README.md):5 pass/31 baseline failures retained;36 corrected predicates pass twice. Section18.14 shares18.12 native count/shape policy;13 source methods pass (one added separately),2520 prior integration predicates pass against current sources. Broader model/provenance/resource governance remains open. Next21.12 reporting resource/statistical assumptions. F28/F32/F209/F165 and broader acceptance retained.
