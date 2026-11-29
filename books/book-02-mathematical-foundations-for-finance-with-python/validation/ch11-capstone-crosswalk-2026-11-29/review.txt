@@ -1,0 +1,55 @@
+from pathlib import Path
+import sys, itertools, math, hashlib, json, subprocess
+from fractions import Fraction as F
+root=Path(__file__).resolve().parents[2]
+src=root/"chapter-11/code"
+sys.path.insert(0,str(src))
+from section_11_09 import Vector, Policy, calculate, assessment
+print("source SHA256",hashlib.sha256((src/"section_11_09.py").read_bytes()).hexdigest())
+keys=("ALPHA","BETA","GAMMA")
+p=dict(zip(keys,(100,50,25))); q=dict(zip(keys,(500,-200,800)))
+a=dict(zip(keys,map(F,("0.02","-0.01","0.04"))))
+b=dict(zip(keys,map(F,("-0.03","0.02","-0.01"))))
+v={k:p[k]*q[k] for k in keys}; w={k:F(v[k],100000) for k in keys}
+orders=list(itertools.permutations(keys))
+count=0
+def check(actual,expected):
+    global count
+    if isinstance(expected,F):
+        assert math.isclose(actual,float(expected),rel_tol=1e-14,abs_tol=1e-14),(actual,expected)
+    else: assert actual==expected,(actual,expected)
+    count+=1
+def vector(order,data,unit):return Vector(order,tuple(float(data[k]) for k in order),unit)
+def verify(r,order):
+    check(r["assets"],list(order))
+    check(r["position_values_USD"],v)
+    for k in keys:check(r["weights"][k],w[k])
+    signed=sum(v.values());check(r["signed_risky_position_value_USD"],signed)
+    check(r["unexplained_nav_difference_USD"],100000-signed)
+    for k,x in dict(long=sum(max(x,0) for x in w.values()),short=sum(max(-x,0) for x in w.values()),net=sum(w.values()),gross=sum(abs(x) for x in w.values())).items():check(r["exposures"][k],F(x))
+    for name,returns in (("A",a),("B",b)):
+        pnl=sum(v[k]*returns[k] for k in keys)
+        check(r["scenarios"][name]["pnl_USD"],pnl)
+        check(r["scenarios"][name]["nav_return_contribution"],pnl/100000)
+    check(r["policy"],dict(feasible=True,breaches=[],limits=dict(gross_cap=1.,absolute_name_cap=.6,max_unexplained_nav_gap_usd=40000.),comparison_tolerances=dict(exposure=1e-10,nav_gap_USD=1e-8)))
+    check("not assumed to be cash" in r["assumptions"],True)
+    check(r["runtime_certified"],False);check(r["independent_review_completed"],False)
+for po,qo,ao,bo in itertools.product(orders,repeat=4):
+    verify(calculate(vector(po,p,"USD/share"),vector(qo,q,"shares"),100000,{"A":vector(ao,a,"simple_return"),"B":vector(bo,b,"simple_return")}),po)
+verify(assessment(),keys)
+r=json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_11_09.py")],text=True))
+verify(r,keys)
+prices=vector(keys,p,"USD/share");holds=vector(keys,q,"shares");sc={"A":vector(keys,a,"simple_return")}
+for policy,breach in [(Policy(gross_cap=.7),"gross_cap"),(Policy(absolute_name_cap=.4),"absolute_name_cap:ALPHA"),(Policy(max_unexplained_nav_gap_usd=39999),"unexplained_nav_gap")]:
+    gate=calculate(prices,holds,100000,sc,policy)["policy"];check(gate["feasible"],False);check(gate["breaches"],[breach])
+for args in [(vector(keys,p,"EUR/share"),holds,100000,sc),(prices,holds,0,sc),(prices,holds,100000,{}),(prices,Vector(("ALPHA","BETA"),(500,-200),"shares"),100000,sc),(prices,holds,100000,{"A":vector(keys,a,"percent")})]:
+    try:calculate(*args)
+    except (ValueError,TypeError):count+=1
+    else:raise AssertionError(args)
+for args in [(("A","A"),(1,2),"shares"),(("A",),(float("nan"),),"shares")]:
+    try:Vector(*args)
+    except ValueError:count+=1
+    else:raise AssertionError(args)
+for f in (src/"section_11_09.py",src/"check_section_11_09.py"):compile(f.read_bytes(),str(f),"exec")
+subprocess.run([sys.executable,"-B",str(src/"check_section_11_09.py")],check=True)
+print("PASS",count,"supplemental predicates; 1296 four-order fixtures; 2 files compiled; CLI/checker passed")

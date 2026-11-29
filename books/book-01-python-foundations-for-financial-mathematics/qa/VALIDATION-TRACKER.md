@@ -1269,3 +1269,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Decimal caller-context isolation
 
 [Evidence](f32-decimal-context-2026-11-28/README.md):1/5 initial,1/6 expanded baseline retained;7 corrected predicates pass twice. Local explicit28-digit half-even policy isolates ambient precision/traps/flags and prevents premature target attainment; prior34-case/256-predicate regression passes against new exact source. Context sub-scope resolved, F32 parsing/currency/provenance/magnitude/resource/integration remains OPEN. No new historical/workflow/answer/step totals. Next F32 external parsing/context adapter boundary, then F209. V10/Book1,F28/F32/F209/F165 and broader acceptance open.
+
+## F32 — Bounded external-input fixture adapter
+
+[Evidence](f32-external-input-2026-11-29/README.md):37 supplemental checks pass twice; seven exact-source fixture scenario rows,21 rejected variants,nine missing fields. Explicit bounded text/units/date/source-label policy composes with unchanged 2.12 source; no claim of authenticated provenance, FX or actual external integration. F32 remains open beyond the fixture boundary. No new historical/workflow/answer/step totals. Next F209 upstream order/resource boundary. F28/F165/V10 and broader acceptance remain open.

@@ -1992,3 +1992,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-302 checkpoint — 11.9 capstone exact arithmetic
 
 [Evidence](ch11-capstone-arithmetic-2026-11-28/README.md):1 pass/8 baseline failures retained;9 corrected predicates pass twice. Local edit failure and rounded-threshold checker transition retained; exact represented position/weight/PnL/NAV gap and policy comparison fixes, eight checker regressions. Two files compile, checker/CLI pass,11 old report fields preserved within tolerance. Next11.9 sixteen-answer/project rubric/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F32 context isolation.
+
+## V-303 checkpoint — 11.9 worked-answer/project report crosswalk
+
+[Evidence](ch11-capstone-crosswalk-2026-11-29/README.md):24,675 supplemental predicates pass twice;1,296 combinations of four independent label orders,16 answers dispositioned,11 report fields,policy limits/tolerances and flags checked. Two files compile, CLI/checker pass. No executable source change; V302 initial failures retained. Next full pinned runtime refresh, then 11.10. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F32 bounded fixture adapter.
