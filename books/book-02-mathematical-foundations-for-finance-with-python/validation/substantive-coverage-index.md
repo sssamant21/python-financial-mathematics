@@ -1929,3 +1929,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-299 checkpoint — 11.8 exact aligned arithmetic
 
 [Evidence](ch11-shape-arithmetic-2026-11-28/README.md):2 pass/8 baseline failures retained;10 corrected predicates pass twice. Exact represented product accumulation repairs intermediate overflow/underflow and exact budget gate fixes rounded policy acceptance/rejection; eight regressions in checker. Two files compile, checker/CLI pass, six old report fields preserved within tolerance. Next11.8 full answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced21.18 and selected queue disposition.
+
+
+## V-300 checkpoint — 11.8 answer/report crosswalk
+
+[Evidence](ch11-shape-crosswalk-2026-11-28/README.md):712 supplemental predicates pass twice;441 shape pairs,36 label-order pairs and both date orders,14 answers and six report fields/flags checked. Two files compile, checker/CLI pass. No numerical source change; V299 failures retained. Next full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F185 signed converter compatibility.

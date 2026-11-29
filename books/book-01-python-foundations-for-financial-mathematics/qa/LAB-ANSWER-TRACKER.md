@@ -838,3 +838,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section21.18 transition assumptions and queue disposition
 
 [Evidence](v10-ch21-transition-assumptions-2026-11-28/README.md):36 supplemental predicates pass twice;12 existing standalone methods pass each run. Finite longitudinal/cross-sectional, IID/shared mean uncertainty and conditional PV sensitivity distinguished. [Queue disposition](v10-queue-disposition-2026-11-28/README.md):330 source identities/current path sets and26 selected candidate evidence dispositions verified twice; static only, prior results not recounted. All selected marker candidates dispositioned, broader V10 remains open. No source change/new historical/workflow/answer/step totals. Next F185 negative-terminal simulation/loss-conversion integration. F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## F185 — Explicit signed terminal loss-conversion interface
+
+[Evidence](f185-signed-terminal-integration-2026-11-28/README.md):5 pass/7 missing-opt-in baseline probes retained;30 corrected supplemental predicates pass twice; both exact listings compile and24 existing methods pass each run. Explicit Boolean signed model-loss opt-in preserves all paths/default negative-terminal rejection; finite and actual128 seeded high-volatility paths, exact tail/frequency/mean oracles. Scoped F185 compatibility resolved; economic/model/provenance F32 and broader gates remain open. No new historical/workflow/answer/step totals. Next F165 CDF tail bounds, then F32/F209 remaining scope. V10/Book1,F28/F32/F209/F165 and broader acceptance open.
