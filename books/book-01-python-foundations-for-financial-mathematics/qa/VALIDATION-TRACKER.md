@@ -1361,3 +1361,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Installed price and linked-return integration
 
 [Evidence](v10-toolkit-installed-returns-2026-11-29/README.md):11 offline commands pass,130 methods each editable/clean wheel suite (260 invocations),61 installed predicates pass, exact wheel source bytes verified. No new historical/workflow/answer totals. Next shared-input validation reconciliation/resource compatibility. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Supplemental labeled price-to-portfolio fixture
+
+[Evidence](v10-labeled-price-portfolio-integration-2026-11-29/README.md):47 initial passes, expanded fixture schema failure retained,50 corrected predicates pass twice. Exact21.9/21.10/21.13 source with bounded supplemental named/temporal/currency/basis/source fixture policy;36 order pairs and rational staged expectation. Real feed/weights/adjustment/provenance remain open; no native source change/new historical/workflow/answer totals. Next multi-period point-in-time linking and resource scope. F28/F32/F209/F165 and broader acceptance open.
