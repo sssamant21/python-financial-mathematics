@@ -997,3 +997,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Regression, return and rolling context isolation
 
 [Evidence](v10-regression-return-rolling-context-2026-11-29/README.md):7/15 baseline pass,8 caller-context failures;15/15 corrected twice,36 native methods pass. Explicit 80-digit root/log/geometric contexts preserve caller state. Next Chapter13/14 context and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Probability moment context isolation
+
+[Evidence](v10-probability-context-2026-11-29/README.md):5/10 baseline pass,5 caller-context failures;10/10 corrected twice,24 native methods pass. Explicit local 50-digit context and caller preservation. Next Chapter13 context and shared-input integration; F28/F32/F209/F165 and broader acceptance open.

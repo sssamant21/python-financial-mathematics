@@ -1,0 +1,3 @@
+# V10/F32 — Probability moment context isolation
+
+Baseline pin `8811995b999ae1aa6b0258df11113eb425edc1ac`, these sections unchanged in intervening commits. [Review](review.py) extracts exact 14.10/14.11 listings. [Baseline](baseline.txt) 5/10 pass, five inherited trap/range failures; [corrected](results.txt), [repeat](repeat.txt) 10/10 pass. Equal-probability and unequal-probability SD, tiny PMF SD, signed correlation independently checked; caller state preserved. Explicit local 50-digit policy; [native](native.txt) 24 methods pass. No model/precision/platform certification. Next Chapter13 context and remaining shared-input integration; F28/F32/F209/F165 open.
