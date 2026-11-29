@@ -1,0 +1,35 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib,math
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_08 import ExposureMatrix,Vector,evaluate,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_08.py").read_bytes()).hexdigest())
+a=((F(2),F(1)),(F(1),F(-1)));b=(F(5),F(1));x=(F(2),F(1));y=(F(19,10),F(11,10))
+def mv(v):return tuple(sum(c*t for c,t in zip(row,v)) for row in a)
+def sub(u,v):return tuple(c-d for c,d in zip(u,v))
+def norm(v):return max(map(abs,v))
+assert mv(x)==b and sub(b,mv(x))==(0,0)
+z=mv(y);r=sub(b,z)
+assert z==(F(49,10),F(4,5)) and r==(F(1,10),F(1,5))
+assert norm(r)==F(1,5) and norm(b)==5 and norm(r)/norm(b)==F(1,25)
+an=max(sum(map(abs,row)) for row in a);yn=norm(y)
+assert an==3 and yn==F(19,10) and norm(r)/(an*yn+norm(b))==F(2,107)
+assert sub(y,x)==(F(-1,10),F(1,10))
+assert (abs(r[0])<=F(15,100),abs(r[1])<=F(1,10))==(True,False)
+print("decimal exercise arithmetic 3–13,16–18 pass")
+report=assessment();assert not report["independent_review_completed"]
+for key,v in (("exact",x),("imperfect",y)):
+    result=report[key];rv=sub(b,mv(v))
+    for got,want in zip(result["achieved"].values(),mv(v)):assert math.isclose(got,float(want),abs_tol=1e-12)
+    for got,want in zip(result["residual_target_minus_actual"].values(),rv):assert math.isclose(got,float(want),abs_tol=1e-12)
+    for field,want in [("residual_inf",norm(rv)),("relative_target_residual_inf",norm(rv)/norm(b)),("normwise_backward_error_inf",norm(rv)/(an*norm(v)+norm(b)))]:
+        assert math.isclose(result[field],float(want),abs_tol=1e-12)
+    assert result["accepted"]==(key=="exact") and not result["runtime_certified"]
+    assert tuple(result["factor_pass"].values())==((True,True) if key=="exact" else (True,False))
+    print(key,result)
+m=ExposureMatrix(("r","c"),("a","b"),((2,1),(1,-1)),"standardized_sensitivity")
+p=Vector(("a","b"),(1.9,1.1),"quantity");target=Vector(("r","c"),(5,1),"standardized_exposure");t=Vector(("r","c"),(.15,.1),"standardized_exposure")
+assert evaluate(m,p,target,t)==evaluate(m,p.align(("b","a")),target.align(("c","r")),t.align(("c","r")))
+zero=Vector(("r","c"),(0,0),"standardized_exposure")
+assert evaluate(m,p,zero,t)["relative_target_residual_inf"] is None
+print("label permutation and zero-target contract pass")

@@ -2230,3 +2230,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-330 checkpoint — full pinned condition/perturbation runtime
 
 [Evidence](full-runtime-condition-2026-11-29/README.md): 643/643 compiled,429/429 check/test scripts pass,644/644 required blobs verified at 360d9ad29cc908b1642f39a66779b7f53838477a; manifest/path verification twice. V329 residual correction newer and outside pin. Next 12.8 answer/report crosswalk and eventual runtime refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-331 checkpoint — 12.8 twenty-answer/report crosswalk
+
+[Evidence](ch12-residual-crosswalk-2026-11-29/README.md): twenty answer dispositions, exact decimal algebra and native reports agree within 1e-12, label permutation/zero-target and native checker pass. Manuscript markup, inclusive tolerance and scoped runtime status corrected; source unchanged. Next 12.9 project numerical contract and eventual pinned refresh. All38 COV partial, none closed; broader acceptance open.
