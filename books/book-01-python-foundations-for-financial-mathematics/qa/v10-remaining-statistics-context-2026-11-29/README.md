@@ -1,0 +1,3 @@
+# V10/F32 — Remaining descriptive and applied statistics context isolation
+
+Baseline pin `c96145163fae8ee8a9f70cad8cfc99c924470411` (listings unchanged in intervening commits). [Review](review.py) extracts actual 15.3/15.15 listings. [Baseline](baseline.txt) 5/10 pass, five inherited Decimal trap/range failures; [corrected](results.txt), [repeat](repeat.txt) 10/10 pass. Independent sample SD sqrt(7/3), annualized scaling, tiny SD and correlation. Explicit 80-digit contexts with fixed rounding/range/traps/clamp, caller preserved. [Native](native.txt) 24 methods pass. No general precision, model or independent platform acceptance. Next remaining shared-input and process DefaultContext contracts; F28/F32/F209/F165 open.

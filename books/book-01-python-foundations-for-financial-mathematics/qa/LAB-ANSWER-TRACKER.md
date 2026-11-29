@@ -1045,3 +1045,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Stability and convergence context isolation
 
 [Evidence](v10-stability-convergence-context-2026-11-29/README.md):6/10 baseline pass,4 caller-trap failures;10/10 corrected twice,20 native methods pass. Explicit contexts and caller preservation. Next remaining Chapter10/15/19/21 numerical contexts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Remaining descriptive/applied statistics context isolation
+
+[Evidence](v10-remaining-statistics-context-2026-11-29/README.md):5/10 baseline pass,5 context failures;10/10 corrected twice,24 native methods pass. Explicit context and caller preserved. Next shared-input and process DefaultContext contracts; F28/F32/F209/F165 and broader acceptance open.
