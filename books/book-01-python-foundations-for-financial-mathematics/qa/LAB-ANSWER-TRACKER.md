@@ -953,3 +953,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Multi-period point-in-time weight and return fixture
 
 [Evidence](v10-multiperiod-weight-linking-2026-11-29/README.md):initial aliased-fixture failure retained;24 corrected predicates pass twice,16 independent order quadruples and eight temporal/flow/label guards; exact native source and staged rational return/link oracle. Supplemental caller policy only; real weight/price provenance, costs, rebalancing and model assumptions remain open. Next shared-input provenance/resource and empirical risk reporting reconciliation. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Empirical project mean/SD/SE reportability
+
+[Evidence](v10-risk-report-moments-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input moments, separately evaluated SD/SE and nonzero-to-zero guards;14 native methods pass (one added separately),2520 integration predicates pass. No all-root rounding, model independence or provenance guarantee. Next resource/precision/shared model-report reconciliation. F28/F32/F209/F165 and broader acceptance open.
