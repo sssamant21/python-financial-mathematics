@@ -905,3 +905,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Installed exact mean/variance integration
 
 [Evidence](v10-toolkit-installed-statistics-2026-11-29/README.md):11 offline commands pass,124 methods in each editable/clean wheel suite (248 invocations),24 installed predicates pass; exact wheel source-member bytes verified. No new historical/workflow/answer totals. Next V10 shared-input integration/statistical assumptions; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Section21.10 portfolio return reportability and budget gate
+
+[Evidence](v10-toolkit-portfolio-reportability-2026-11-29/README.md):3 pass/4 baseline failures retained,7 corrected predicates pass twice. Exact represented-input budget gate and weighted return, final reportability guard; one new source method separately. Next fresh installed integration; broader F32 alignment/provenance/model, F28/F209/F165/V10 and external acceptance open.

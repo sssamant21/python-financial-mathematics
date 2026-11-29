@@ -30,6 +30,13 @@ def run():
     rejects(ValueError,Matrix,("E1",),("X",),((float("nan"),),),"standardized_sensitivity")
     rejects(TypeError,finite,True,"value")
     rejects(ValueError,solve,a,Vector(("RATE","CREDIT"),(5,1),"USD"))
+    def system(rows,b):
+        labels=tuple(str(i) for i in range(len(rows)))
+        return solve(Matrix(labels,labels,rows,"standardized_sensitivity"),Vector(labels,b,"standardized_exposure"))
+    assert system(((1e308,1e308),(1e308,-1e308)),(1e308,0))["solution"]=={"0":.5,"1":.5}
+    assert system(((1e308,),),(1e308,))["relative_residual_inf"]==0
+    assert system(((3,),),(1,))["residual"]["0"]==2**-54
+    rejects(ValueError,system,((1e308,),),(5e-324,))
     assert result["financial_match"]["runtime_certified"] is False
     print("PASS: Section 12.4 independent reference checks")
 

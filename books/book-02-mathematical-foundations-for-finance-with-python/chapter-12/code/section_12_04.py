@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -73,34 +74,47 @@ def solve(matrix,target,pivot_tolerance=1e-12):
     if n!=len(matrix.equation_labels):
         raise ValueError("square system required")
     rhs=target.align(matrix.equation_labels)
-    a=[list(row) for row in matrix.rows]
-    b=list(rhs.values)
+    a=[list(map(Fraction,row)) for row in matrix.rows]
+    b=list(map(Fraction,rhs.values))
     scale=max(abs(v) for row in a for v in row)
     if scale==0:
         raise ValueError("singular matrix")
+    threshold=Fraction(tolerance)*scale
     for k in range(n):
         pivot=max(range(k,n),key=lambda i:abs(a[i][k]))
-        if abs(a[pivot][k])<=tolerance*scale:
+        if abs(a[pivot][k])<=threshold:
             raise ValueError("singular or numerically unresolved pivot")
         if pivot!=k:
             a[k],a[pivot]=a[pivot],a[k]
             b[k],b[pivot]=b[pivot],b[k]
         for i in range(k+1,n):
-            multiplier=finite(a[i][k]/a[k][k],"elimination multiplier")
-            a[i][k]=0.0
+            multiplier=a[i][k]/a[k][k]
+            a[i][k]=Fraction(0)
             for j in range(k+1,n):
-                a[i][j]=finite(a[i][j]-multiplier*a[k][j],"elimination entry")
-            b[i]=finite(b[i]-multiplier*b[k],"elimination RHS")
-    x=[0.0]*n
+                a[i][j]-=multiplier*a[k][j]
+            b[i]-=multiplier*b[k]
+    exact_x=[Fraction(0)]*n
     for i in range(n-1,-1,-1):
-        tail=math.fsum(finite(a[i][j]*x[j],"back-substitution term") for j in range(i+1,n))
-        x[i]=finite((b[i]-tail)/a[i][i],"solution component")
-    residual=[finite(rhs.values[i]-math.fsum(finite(matrix.rows[i][j]*x[j],"residual term") for j in range(n)),"residual") for i in range(n)]
-    matrix_norm=max(math.fsum(abs(v) for v in row) for row in matrix.rows)
-    x_norm=max(abs(v) for v in x)
-    rhs_norm=max(abs(v) for v in rhs.values)
-    denominator=finite(matrix_norm*x_norm+rhs_norm,"residual denominator")
-    relative=finite(max(abs(v) for v in residual)/denominator if denominator else 0.0,"relative residual")
+        exact_x[i]=(b[i]-sum(a[i][j]*exact_x[j] for j in range(i+1,n)))/a[i][i]
+
+    def report(value,name):
+        try:
+            result=float(value)
+        except OverflowError as exc:
+            raise ValueError(f"{name} outside float range") from exc
+        if not math.isfinite(result) or (value and result==0):
+            raise ValueError(f"{name} outside reportable float range")
+        return result
+
+    x=[report(v,"solution component") for v in exact_x]
+    represented_x=list(map(Fraction,x))
+    residual_exact=[Fraction(rhs.values[i])-sum(Fraction(matrix.rows[i][j])*represented_x[j] for j in range(n)) for i in range(n)]
+    matrix_norm=max(sum(abs(Fraction(v)) for v in row) for row in matrix.rows)
+    x_norm=max(map(abs,represented_x))
+    rhs_norm=max(abs(Fraction(v)) for v in rhs.values)
+    denominator=matrix_norm*x_norm+rhs_norm
+    relative=report(max(map(abs,residual_exact))/denominator if denominator else 0,"relative residual")
+    residual=[report(v,"residual") for v in residual_exact]
     return {"solution":dict(zip(matrix.unknown_labels,x)),
             "residual":dict(zip(matrix.equation_labels,residual)),
             "relative_residual_inf":relative,

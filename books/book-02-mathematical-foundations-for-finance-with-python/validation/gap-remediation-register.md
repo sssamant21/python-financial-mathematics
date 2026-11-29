@@ -1928,3 +1928,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-316 checkpoint — Full pinned diagonal-matrix runtime refresh
 
 [Evidence](full-runtime-diagonal-2026-11-29/README.md) at `6642da70004d1098f0abdb5491d8a383bb1fb452`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V314 fixes and V315 crosswalk retained. Runtime gate met; next12.4. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced installed simulation/statistics support and reportability.
+
+## V-317 checkpoint — 12.4 exact elimination and residual arithmetic
+
+[Evidence](ch12-elimination-arithmetic-2026-11-29/README.md):5 pass/4 baseline failures retained;9 corrected predicates pass twice. Exact represented-input pivot/elimination, rounded solution and exact residual/denominator, final guards; four checker regressions added, CLI/checker pass,21 chapter files compile. Next12.4 worked-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced portfolio budget/reportability.
