@@ -1,7 +1,7 @@
 """Boundary input examples: educational draft."""
 import math
 import sys
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from fractions import Fraction
 from numbers import Real
 
@@ -74,7 +74,7 @@ def present_value(amount, rate, years):
             raise OverflowError("present value exceeds numerical range") from exc
     if years <= 128:
         return _rounded_value(Fraction(amount) / gross**years, "present value")
-    with localcontext(Context(prec=1800)):
+    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         exponent = _discount_exponent(rate, years)
         if exponent > 4000:
             raise OverflowError("present value exceeds numerical range")
@@ -97,7 +97,7 @@ def annuity_pv(payment, rate, periods):
     if periods <= 128:
         r = Fraction(rate)
         return _rounded_value(Fraction(payment) * (1 - (1 + r)**(-periods)) / r, "annuity")
-    with localcontext(Context(prec=1800)):
+    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         exponent = _discount_exponent(rate, periods)
         if exponent > 4000:
             raise OverflowError("annuity exceeds numerical range")

@@ -1,7 +1,7 @@
 """Book 02 Section 19.4: equilibria and local stability."""
 import json
 import math
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from section_19_02 import logistic as _logistic
 
 def finite(value,name):
@@ -31,7 +31,7 @@ def mean_reversion(initial,target,speed,years):
         raise ValueError("speed must be positive and years nonnegative")
     if t==0 or a==target:
         return a
-    with localcontext(Context(prec=1800)):
+    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         exponent=Decimal(k)*Decimal(t)
         if exponent>2000:
             # Even the largest finite endpoint difference cannot affect
@@ -44,7 +44,7 @@ def half_life(speed):
     k=finite(speed,"speed")
     if k<=0:
         raise ValueError("speed must be positive")
-    with localcontext(Context(prec=100)):
+    with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         return finite(float(Decimal(2).ln()/Decimal(k)),"half-life")
 
 def account_equilibrium(rate,flow):

@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -24,7 +24,7 @@ def _scaled_exponential(initial,integral,*,reject_underflow=True):
         return math.copysign(0.0,initial)
     if abs(integral)>2000:
         raise ValueError("growth result outside floating-point range")
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         exponent=Decimal(integral.numerator)/Decimal(integral.denominator)
         result=float(Decimal(initial)*exponent.exp())
     if not math.isfinite(result) or (reject_underflow and result==0):
@@ -57,7 +57,7 @@ def logistic(initial,rate,capacity,years):
         return k
     # Keep both positive weights, avoiding k/a and subtraction of a ratio
     # rounded to one. Tiny products need more range than binary64 supplies.
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         da,dk=Decimal(a),Decimal(k)
         decay=(-Decimal(r)*Decimal(t)).exp()
         denominator=dk*decay+da*(1-decay)

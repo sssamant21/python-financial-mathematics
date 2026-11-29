@@ -3,7 +3,7 @@ import json
 import math
 from section_19_02 import _scaled_exponential
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -35,7 +35,7 @@ def nominal_to_continuous(nominal,frequency):
     if abs(q)<=Fraction(1,2**26):
         # ln(1+q)/q; omitted relative tail is below 2^-103.
         return _rounded_rate(Fraction(j)*(1-q/2+q*q/3-q**3/4))
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         dm=Decimal(frequency)
         value=dm*((dm+Decimal(j))/dm).ln()
     return _rounded_rate(value)
@@ -52,7 +52,7 @@ def continuous_to_nominal(rate,frequency):
         raise ValueError("converted rate outside floating-point range")
     if q < -800:
         return _rounded_rate(-frequency)
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         dm=Decimal(frequency)
         value=dm*((Decimal(r)/dm).exp()-1)
     return _rounded_rate(value)
@@ -75,7 +75,7 @@ def discrete_growth(initial,nominal,frequency,periods):
     if abs(q)<=Fraction(1,2**26):
         integral=periods*q*(1-q/2+q*q/3-q**3/4)
     else:
-        with localcontext(Context(prec=850)):
+        with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             dm=Decimal(frequency)
             logarithm=((dm+Decimal(j))/dm).ln()
         integral=periods*Fraction(logarithm)
@@ -161,7 +161,7 @@ def _continuous_balance(a,r,u,t,*,reject_underflow=True):
         return _limiting_balance(offset,1 if coefficient>0 else -1,
                                  reject_underflow=reject_underflow)
     # Deep but finite decay can resolve a subnormal rounding tie.
-    with localcontext(Context(prec=2600 if x < -1000 else 1100)):
+    with localcontext(Context(prec=2600 if x < -1000 else 1100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         if abs(x)<=Fraction(1,2**26):
             value=Fraction(a)+coefficient*x*_exprel_fraction(x)
         else:
@@ -188,7 +188,7 @@ def end_period_contributions(initial,rate,flow,years,periods):
     # On deep decay, preserve the growth term and the tiny correction
     # to the geometric sum; either can decide a final rounding midpoint.
     precision=3200 if x < -1000 else 1100
-    with localcontext(Context(prec=precision)):
+    with localcontext(Context(prec=precision,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         if abs(x)<=Fraction(1,2**26):
             growth_minus_one=x*_exprel_fraction(x)
             growth=1+growth_minus_one
@@ -262,7 +262,7 @@ def _depletion_elapsed(a,r,w,*,for_order=False):
         return Fraction(a)/Fraction(w)*series
     # For ordering, retain the difference from one even for a ratio
     # formed from two minimum subnormals divided by a maximum float.
-    with localcontext(Context(prec=1200 if for_order else 850)):
+    with localcontext(Context(prec=1200 if for_order else 850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         logarithm=_decimal_fraction(1-ratio).ln()
         return -logarithm/Decimal(r)
 

@@ -1,0 +1,37 @@
+from pathlib import Path
+from decimal import DefaultContext, getcontext, Inexact,Rounded,ROUND_DOWN
+import math,sys,hashlib
+base=Path(__file__).resolve().parents[2]; src=base/"chapter-19/code"; sys.path[:0]=[str(src),str(base/"chapter-20/code")]
+import section_19_02 as a,section_19_04 as b,section_19_08 as c,section_20_04 as d
+for m in (a,b,c,d):print(Path(m.__file__).name,hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest())
+def pv():
+    assert math.isclose(a.growth(100,.1,2),100*math.exp(.2),rel_tol=1e-15)
+def product():
+    assert math.isclose(b.mean_reversion(100,80,.1,2),80+20*math.exp(-.2),rel_tol=1e-15)
+    assert math.isclose(b.half_life(.1),math.log(2)/.1,rel_tol=1e-15)
+def circle():
+    assert math.isclose(c.nominal_to_continuous(.12,12),12*math.log1p(.01),rel_tol=1e-15)
+    assert math.isclose(c.continuous_contributions(100,.1,5,2),100*math.exp(.2)+50*math.expm1(.2),rel_tol=1e-15)
+def sensitivity():
+    assert math.isclose(d.present_value(100,.01,200),100/(1.01**200),rel_tol=1e-14)
+    assert math.isclose(d.annuity_pv(5,.01,200),5*(1-1.01**-200)/.01,rel_tol=1e-14)
+def policy(name):
+    if name=="inexact":DefaultContext.traps[Inexact]=True
+    if name=="rounded":DefaultContext.traps[Rounded]=True
+    if name=="restricted":DefaultContext.Emin=-9;DefaultContext.Emax=1
+    if name=="rounding":DefaultContext.rounding=ROUND_DOWN
+def restore(old):
+    for k in ("prec","Emin","Emax","rounding","clamp","capitals"):setattr(DefaultContext,k,getattr(old,k))
+    DefaultContext.traps=old.traps.copy();DefaultContext.flags=old.flags.copy()
+fail=0
+for name in ("default","inexact","rounded","restricted","rounding"):
+    for label,fn in (("PV",pv),("product",product),("cash flow",circle),("sensitivity",sensitivity)):
+        old=DefaultContext.copy();caller=getcontext().copy()
+        try:
+            policy(name);fn()
+            assert str(getcontext())==str(caller)
+        except Exception as exc:fail+=1;print("FAIL",name,label,repr(exc))
+        else:print("PASS",name,label)
+        finally:restore(old)
+print("SUMMARY",20-fail,fail)
+raise SystemExit(bool(fail))
