@@ -1377,3 +1377,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Streaming demonstration count compatibility
 
 [Evidence](v10-streaming-count-contract-2026-11-29/README.md):4 pass/3 baseline failures retained;7 corrected predicates pass twice. Native stream/batch/accumulator count bound100000, before-RNG and atomic update guards. Prior1465 streaming and2520 project predicates pass;13 native stream methods executed (one added separately). Existing Welford precision/resource/model limitations remain open. Next streaming precision/common report conventions. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Streaming report precision
+
+[Evidence](v10-streaming-report-precision-2026-11-29/README.md): 1/4 baseline pass, 3 discrepancies; corrected 4/4 twice. Separate variance and SE reportability on represented M2; native 13 methods, 1465 order and 2520 integration predicates pass. Welford accumulated precision not certified. Next accumulated precision/shared report reconciliation; F28/F32/F209/F165 and broader acceptance remain open.
