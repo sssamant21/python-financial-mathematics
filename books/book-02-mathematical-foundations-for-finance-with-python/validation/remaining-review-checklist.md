@@ -2028,3 +2028,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-311 checkpoint — 12.2 exact matrix product arithmetic
 
 [Evidence](ch12-multiply-arithmetic-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input product entry arithmetic and final guards; four checker regressions, CLI/checker pass,21 chapter files compile. Next12.2 worked-answer/report crosswalk then full pinned runtime refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced risk observation collection contract.
+
+## V-312 checkpoint — 12.2 answer/report crosswalk
+
+[Evidence](ch12-multiply-crosswalk-2026-11-29/README.md):initial manuscript BA answer failure retained; corrected BA bottom-right22→14 in example and answer2, markup/stale arithmetic prose corrected;2903 final predicates pass twice,288 order combinations,14 answers dispositioned, exact NumPy fence and CLI/checker pass. No executable source change after V311. Next full pinned refresh then12.3. All38 COV partial,none closed; broader acceptance open.

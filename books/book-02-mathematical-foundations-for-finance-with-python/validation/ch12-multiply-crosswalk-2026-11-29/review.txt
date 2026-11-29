@@ -1,0 +1,60 @@
+from pathlib import Path
+from itertools import permutations,product
+from fractions import Fraction as F
+import sys,math,json,subprocess,re,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_02 import Matrix,multiply,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_02.py").read_bytes()).hexdigest())
+n=0
+def ck(a,b):
+    global n
+    if isinstance(b,F):assert math.isclose(a,float(b),rel_tol=1e-14,abs_tol=1e-14),(a,b)
+    else:assert a==b,(a,b)
+    n+=1
+def mat(rows,cols,data,ra,ca):return Matrix(rows,cols,data,"dimensionless",ra,ca)
+a=mat(("1","2"),("1","2"),((1,2),(3,4)),"x","x");b=mat(("1","2"),("1","2"),((2,0),(1,3)),"x","x")
+ck(multiply(a,b).rows,((4,6),(10,12)));ck(multiply(b,a).rows,((2,4),(10,14)));ck(multiply(a,b).rows==multiply(b,a).rows,False)
+def ones(m,n):
+    return mat(tuple(str(i) for i in range(m)),tuple(str(i) for i in range(n)),tuple((1,)*n for _ in range(m)),"x","x")
+ck(multiply(ones(3,2),ones(2,4)).shape,(3,4))
+try:multiply(ones(3,2),ones(3,4))
+except ValueError:ck(True,True)
+else:raise AssertionError("incompatible dimensions accepted")
+ck(multiply(ones(4,3),ones(3,1)).shape,(4,1))
+# Composition rightmost first, with independently applied vectors.
+x=mat(("1","2"),("x",),((1,),(0,)),"x","v")
+ck(multiply(a,multiply(b,x)).rows,((4,),(10,)));ck(multiply(multiply(a,b),x).rows,((4,),(10,)))
+assets=("ALPHA","BETA","GAMMA");factors=("RATE","CREDIT");scenarios=("BASE","STRESS")
+w=dict(zip(assets,map(F,(".5",".3",".2"))))
+s=dict(zip(assets,(dict(zip(factors,(2,1))),dict(zip(factors,(-1,3))),dict(zip(factors,(0,4))))))
+t={"RATE":{"BASE":1,"STRESS":2},"CREDIT":{"BASE":3,"STRESS":-1}}
+fe={f:sum(w[a]*s[a][f] for a in assets) for f in factors}
+se={c:sum(fe[f]*t[f][c] for f in factors) for c in scenarios}
+for wo,so,fo,to,co in product(permutations(assets),permutations(assets),permutations(factors),permutations(factors),permutations(scenarios)):
+    W=mat(("P",),wo,(tuple(float(w[a]) for a in wo),),"portfolio","asset")
+    S=mat(so,fo,tuple(tuple(s[a][f] for f in fo) for a in so),"asset","factor")
+    T=mat(to,co,tuple(tuple(t[f][c] for c in co) for f in to),"factor","scenario")
+    fs=multiply(W,S);p=multiply(fs,T);q=multiply(W,multiply(S,T))
+    ck(fs.column_labels,fo);ck(p.column_labels,co);ck(p.row_axis,"portfolio");ck(p.column_axis,"scenario")
+    for f,v in zip(fo,fs.rows[0]):ck(v,fe[f])
+    for c,v,u in zip(co,p.rows[0],q.rows[0]):ck(v,se[c]);ck(u,se[c])
+def reject(fn):
+    try:fn()
+    except (ValueError,TypeError):ck(True,True)
+    else:raise AssertionError("expected rejection")
+reject(lambda:multiply(a,mat(("1",),("1",),((1,),),"x","x")))
+reject(lambda:mat(("1","1"),("1",),((1,),(2,)),"x","x"))
+reject(lambda:multiply(a,Matrix(("1","2"),("1",),((1,),(2,)),"USD","x","x")))
+reject(lambda:multiply(a,mat(("1","2"),("1",),((1,),(2,)),"wrong","x")))
+# Algebraic associativity does not imply each finite-floating intermediate is reportable.
+def single(v):return mat(("1",),("1",),((v,),),"x","x")
+reject(lambda:multiply(single(1e308),single(2)))
+ck(multiply(single(1e308),multiply(single(2),single(.5))).rows,((1e308,),))
+p=src.parent/"12.02-matrix-multiplication-and-transformations.md"
+code=re.findall(r"```python\n(.*?)\n```",p.read_text(),re.S)[0];exec(compile(code,str(p),"exec"),{})
+r=assessment();ck(r["runtime_certified"],False);ck(r["independent_review_completed"],False)
+for f in factors:ck(r["factor_exposures"][f],fe[f])
+for c in scenarios:ck(r["scenario_coordinates"][c],se[c]);ck(r["associative_path"][c],se[c])
+ck(json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_12_02.py")],text=True)),json.loads(json.dumps(r)))
+subprocess.run([sys.executable,"-B",str(src/"check_section_12_02.py")],check=True)
+print("PASS",n,"predicates; 288 independent label-order combinations")
