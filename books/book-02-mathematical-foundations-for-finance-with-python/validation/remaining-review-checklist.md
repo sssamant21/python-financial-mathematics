@@ -2140,3 +2140,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-339 checkpoint — 2.5 quadratic approximation context isolation
 
 [Evidence](ch02-quadratic-context-2026-11-29/README.md):2/5 baseline pass,3 caller-context failures;5/5 corrected twice. Explicit context, exact classification unchanged;20 chapter files compile,10 checks pass,CLI. Full refresh at earlier V338 pin underway, excludes this change. Next remaining numerical contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-340 checkpoint — 1.2 representation lab context isolation
+
+[Evidence](ch01-number-context-2026-11-29/README.md):3/6 baseline pass,3 caller-trap failures;6/6 corrected twice. Explicit local context and preserved caller state;27 native representation checks,408 allocation scenarios,16 invalid cases,CLI pass. Newer than full runtime pin. Next remaining numerical contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.

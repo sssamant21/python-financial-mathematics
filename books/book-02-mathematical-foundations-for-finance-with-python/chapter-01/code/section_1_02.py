@@ -1,4 +1,4 @@
-from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP, localcontext
+from decimal import Decimal, Context, ROUND_HALF_EVEN, ROUND_HALF_UP, InvalidOperation, DivisionByZero, Overflow, localcontext
 from fractions import Fraction
 from math import isclose, isfinite
 
@@ -33,9 +33,7 @@ def main():
     assert isclose(0.1 + 0.2, 0.3, rel_tol=1e-12)
     assert isfinite(0.05) and not isfinite(float("nan"))
     assert isinstance(True, int)  # explains the explicit count policy
-    with localcontext() as context:
-        context.prec = 28
-        context.rounding = ROUND_HALF_EVEN
+    with localcontext(Context(prec=28,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         decimal_total = Decimal("0.1") + Decimal("0.2")
         assert decimal_total == Decimal("0.3")
         assert Decimal(0.1) != Decimal("0.1")
