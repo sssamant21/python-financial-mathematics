@@ -1,0 +1,5 @@
+# V337 — Full pinned exposure matching project runtime refresh
+
+Executed revision `5475d1e194add572c72fc880ac8bcbe65a9969e2`. [Runtime record](runtime.json.gz), [log](run.log), [manifest verification](verification.json). Run `python -B review.txt <repository> 5475d1e194add572c72fc880ac8bcbe65a9969e2 <output-directory>` and `python -B verify.txt` beside the record. Historical V282 runner label preserved.
+
+643/643 Python files compile,429/429 check/test scripts pass,644/644 required blobs verified before and after. Elapsed450.622 seconds;60-second per-script timeout. Exact manifest/path verification passed twice including compressed record. Covers V329 residual and V332/V333 project arithmetic; V334 manuscript-only crosswalk unchanged executable source. V335 cumulative assessment arithmetic is newer and excluded from this runtime pin; V336 answer crosswalk retained. Next full refresh at latest code when justified and remaining Chapter11 numerical contracts. All38 COV partial, none closed; candidate Linux only, no independent/platform/release/canonical acceptance.
