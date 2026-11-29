@@ -2088,3 +2088,11 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-356 checkpoint — Chapters2/10/11/17/18/20 rendered fence repair
 
 [Evidence](ch02-17-18-20-rendered-fences-2026-11-29/README.md):0/18 initial blocks render,18/18 corrected twice with exact original bodies/classes; source unchanged. Next remaining Chapters3–8 escaped blocks and broader G2. All38 COV partial, none closed; broader acceptance open.
+
+## V-357 checkpoint — Chapters3–4 rendered fences
+
+[Evidence](ch03-04-rendered-fences-2026-11-29/README.md):0/28 baseline blocks render;28/28 corrected twice across18 pages, exact original bodies retained. Source unchanged. Next Chapters5–8 escaped blocks and broader G2. All38 COV partial, none closed.
+
+## V-358 checkpoint — incomplete full runtime attempt
+
+[Evidence](full-runtime-context-attempt-2026-11-29/README.md):644 required blobs staged/verified; log reached100 scripts,0 failures, then execution session unavailable with no final runtime record. No full pass claimed; V353 remains latest complete run. Retry full pinned current executable tree; continue Chapters5–8 escaped fences independently. All38 COV partial, none closed; broader acceptance open.

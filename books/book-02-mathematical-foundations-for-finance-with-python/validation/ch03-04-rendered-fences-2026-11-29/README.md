@@ -1,0 +1,3 @@
+# V357 — Chapters3–4 rendered fence repair
+
+Baseline pin `c96145163fae8ee8a9f70cad8cfc99c924470411` (these manuscripts unchanged in intervening commits). [Manifest](manifest.json) preserves original block bodies/classes. [Review](review.txt) uses Pandoc GFM AST; [baseline](baseline.txt) 0/28, [corrected](results.txt), [repeat](repeat.txt) 28/28 pass across18 files. Corrected only escaped fence markers and run-directory inline markup; body/commands preserved, executable source unchanged. Next Chapters5–8 remaining escaped fences. G2 and all38 COV categories remain partially addressed, none closed; no browser/visual/independent acceptance.
