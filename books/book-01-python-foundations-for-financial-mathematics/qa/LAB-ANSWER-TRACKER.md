@@ -1017,3 +1017,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Loan interest, balloon and balance context isolation
 
 [Evidence](v10-loan-context-2026-11-29/README.md):12/24 baseline pass,12 caller-trap failures;24/24 corrected twice,48 native methods pass. Explicit 750-digit context retains cancellation guard and caller state. Next remaining Chapter16/18/17 numerical contexts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Portfolio volatility and multi-asset sibling context isolation
+
+[Evidence](v10-portfolio-sibling-context-2026-11-29/README.md):10/20 baseline pass,10 caller-context failures;20/20 corrected twice,48 native methods pass. Explicit context and caller state retained. Next Chapter16 efficient portfolio/project context and remaining shared-input contracts; F28/F32/F209/F165 and broader acceptance open.

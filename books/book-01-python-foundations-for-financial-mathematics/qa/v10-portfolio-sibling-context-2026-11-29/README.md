@@ -1,0 +1,3 @@
+# V10/F32 — Portfolio volatility and multi-asset sibling context isolation
+
+Baseline pin `dbb1ea7abc8ea24c6a857ee114c0985bdc911a3a`. [Review](review.py) extracts exact 16.7/16.9/16.10/16.11 listings. [Baseline](baseline.txt) 10/20 pass, ten inherited traps/range failures; [corrected](results.txt), [repeat](repeat.txt) 20/20 pass. Independent weight/covariance variance .0336, expected return .14, tiny volatility 1e-150; caller context unchanged. Explicit context retains original precision and fixes rounding/range/traps/clamp. [Native](native.txt) 48 methods pass. No independent model or platform acceptance. Next Chapter16 efficient portfolio/project and remaining context/shared-input contracts; F28/F32/F209/F165 open.
