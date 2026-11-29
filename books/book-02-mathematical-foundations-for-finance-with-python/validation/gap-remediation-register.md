@@ -1960,3 +1960,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-324 checkpoint — 12.6 answer/report crosswalk
 
 [Evidence](ch12-inverse-crosswalk-2026-11-29/README.md):initial supplemental fixture-type failure retained;14695 predicates pass twice,625 determinant/inverse fixtures and4464 known-solution fixtures,18 answers dispositioned,CLI/checker pass. Manuscript markup/evidence link corrected; executable source unchanged. Next full pinned refresh then12.7. All38 COV partial,none closed; broader acceptance open.
+
+## V-325 checkpoint — full pinned inverse runtime
+
+[Evidence](full-runtime-inverse-2026-11-29/README.md): 643/643 compiled, 429/429 check/test scripts passed, 644/644 required blobs verified; pinned at 8b7697265ee042460f63e306f73cadf2b3d42535. Independent manifest/path verification passed twice. Selected candidate Linux runtime gate; all38 COV partial, none closed. Next 12.7 condition/solve and perturbation arithmetic. Broader acceptance open.
