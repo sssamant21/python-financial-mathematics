@@ -1,0 +1,32 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib,math
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_09 import ExposureSystem,Vector,evaluate,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_09.py").read_bytes()).hexdigest())
+def calc(a,b):
+    (u,v),(w,z)=a;det=u*z-v*w
+    inv=((z/det,-v/det),(-w/det,u/det))
+    x=tuple(sum(c*t for c,t in zip(r,b)) for r in inv)
+    y=tuple(sum(c*t for c,t in zip(r,x)) for r in a)
+    norm=lambda rows:max(sum(map(abs,r)) for r in rows)
+    return det,x,y,norm(a)*norm(inv)
+a=tuple(tuple(map(F,r)) for r in ((2,1),(1,-1)));b=tuple(map(F,(5,1)))
+ref=calc(a,b);assert ref==(-3,(2,1),(5,1),3)
+c=((F(1),F(1)),(F(1),F(10001,10000)));q=(F(2),F(20001,10000));frag=calc(c,q)
+assert frag[0]==F(1,10000) and frag[1]==(1,1) and frag[3]==F(400040001,10000)
+print("exact decimal determinant, allocations, exposure and condition calculations pass")
+r=assessment()
+for key,o in (("reference",ref),("near_duplicate",frag)):
+    v=r[key];assert v["decision"]==("ACCEPT" if key=="reference" else "REJECT")
+    assert v["reason"]==("accepted" if key=="reference" else "condition_guardrail_exceeded")
+    assert not v["runtime_certified"] and not v["independent_review_completed"]
+    for got,want in zip(v["positions"].values(),o[1]):assert math.isclose(got,float(want),abs_tol=1e-10)
+    assert math.isclose(v["condition_number_inf"],float(o[3]),rel_tol=1e-10)
+    assert all(v["factor_pass"].values())
+    print(key,v)
+labels=("r","c");instruments=("a","b")
+m=ExposureSystem(labels,instruments,((2,1),(1,-1)),"standardized_sensitivity")
+t=Vector(labels,(5,1),"standardized_exposure");limits=Vector(labels,(.15,.1),"standardized_exposure")
+assert evaluate(m,t,limits)==evaluate(m,t.align(labels[::-1]),limits.align(labels[::-1]))
+print("label permutation pass")

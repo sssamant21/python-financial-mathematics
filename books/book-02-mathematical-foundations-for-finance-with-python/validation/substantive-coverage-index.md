@@ -2068,3 +2068,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-333 checkpoint — 12.9 project residual and guardrail report
 
 [Evidence](ch12-project-report-2026-11-29/README.md): 2/5 baseline pass, 3 discrepancies; corrected 5/5 twice. Exact residual on reported positions, pre-rounding tolerance/condition guardrails, final-only reportability. 21 chapter files compile,11 checks pass,8 prior solver checks pass,CLI. Next 12.9 answer/report crosswalk and pinned full refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-334 checkpoint — 12.9 twenty-answer/project crosswalk
+
+[Evidence](ch12-project-crosswalk-2026-11-29/README.md): 20 answer dispositions, exact decimal algebra and both native reports/label permutation pass twice; native checker passes. Manuscript markup and pivot/acceptance wording corrected, source unchanged. Next pinned full refresh then12.10. All38 COV partial, none closed; broader acceptance open.
