@@ -1,6 +1,6 @@
 """Educational continuous-discount sensitivity calculations."""
 import math
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from fractions import Fraction
 from numbers import Real
 
@@ -31,7 +31,7 @@ def _scaled_terms(coefficients, exponent):
         raise OverflowError("result exceeds float range")
     if exponent < -5000:
         return tuple(-0. if c < 0 else 0. for c in coefficients)
-    with localcontext(Context(prec=1800)):
+    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         factor = (Decimal(exponent.numerator) / Decimal(exponent.denominator)).exp()
         return tuple(checked(float(Decimal(c.numerator) * factor / Decimal(c.denominator)))
                      for c in coefficients)
@@ -67,7 +67,7 @@ def central_difference(amount, rate, years, step):
         raise OverflowError("result exceeds float range")
     if exponent < -10000:
         return math.copysign(0., -amount)
-    with localcontext(Context(prec=1800)):
+    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(q):
             return Decimal(q.numerator)/Decimal(q.denominator)
         difference = Decimal(1) if gap > 10000 else 1-(-dec(gap)).exp()

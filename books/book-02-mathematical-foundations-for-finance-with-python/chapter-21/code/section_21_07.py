@@ -1,6 +1,6 @@
 """Constant-coefficient continuous-account model; educational draft."""
 import math
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from fractions import Fraction
 from numbers import Real
 
@@ -56,7 +56,7 @@ def transition(initial, rate, flow, years):
         raise OverflowError("transition exceeds float range")
     if exponent < -4000:
         return _negative_limit(equilibrium, coefficient)
-    with localcontext(Context(prec=2400)):
+    with localcontext(Context(prec=2400,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         growth = _decimal(exponent).exp()
         if abs(exponent) <= Fraction(1, 2):
             value = _decimal(a) + _decimal(coefficient)*(growth - 1)

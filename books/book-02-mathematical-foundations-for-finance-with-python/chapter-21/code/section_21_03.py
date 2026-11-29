@@ -1,6 +1,6 @@
 """Educational cash-flow and rate functions; not production valuation."""
 import math
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from fractions import Fraction
 from numbers import Real
 
@@ -29,7 +29,7 @@ def _validated_rate(rate, convention):
 def _scaled_discount(amount, rate, years, convention, name):
     if not amount or not years or not rate:
         return amount
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         annual = Decimal(rate)
         if convention == "effective_annual":
             annual = (1 + annual).ln()

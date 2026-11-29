@@ -2136,3 +2136,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-350 checkpoint — Chapter19/20 growth/boundary DefaultContext isolation
 
 [Evidence](ch19-20-default-context-2026-11-29/README.md):9/20 baseline pass,11 inherited default failures;20/20 corrected twice,8 files compile,4 checks pass. Next Chapter21 default contexts and eventual refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-351 checkpoint — Chapter21 application DefaultContext isolation
+
+[Evidence](ch21-default-context-2026-11-29/README.md):8/15 baseline pass,7 inherited default failures;15/15 corrected twice,6 files compile,3 scripts pass. Next remaining Decimal template inventory and substantive numerical/report obligations; eventual refresh. All38 COV partial, none closed; broader acceptance open.
