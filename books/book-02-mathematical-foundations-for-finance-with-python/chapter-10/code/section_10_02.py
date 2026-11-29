@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -65,7 +65,7 @@ def exponential_definite(scale,growth,a,b):
         raise ValueError("nonfinite integral")
     if hi < -10000:
         return 0.0
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def decimal(value):
             return Decimal(value.numerator)/Decimal(value.denominator)
         tail = Decimal(1) if gap > 10000 else Decimal(1)-(-decimal(gap)).exp()

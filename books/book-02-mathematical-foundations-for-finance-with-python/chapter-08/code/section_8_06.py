@@ -1,7 +1,7 @@
 """Section 8.6: higher derivatives, curvature, and PV convexity."""
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from section_8_01 import _scaled_pv
 
 def finite(value, name):
@@ -138,7 +138,7 @@ def _cash_flow_component(groups):
         try:return finite(float(groups[0]), "cash-flow aggregate")
         except OverflowError as exc:raise ValueError("cash-flow aggregate outside finite float range") from exc
     pivot=max(groups)
-    with localcontext(Context(prec=1600)):
+    with localcontext(Context(prec=1600,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         # Group equal exponents exactly first; sum complete signed contributions
         # relative to a common exponent before converting any term to float.

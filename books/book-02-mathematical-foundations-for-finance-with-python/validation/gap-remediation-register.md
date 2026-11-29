@@ -2068,3 +2068,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-351 checkpoint — Chapter21 application DefaultContext isolation
 
 [Evidence](ch21-default-context-2026-11-29/README.md):8/15 baseline pass,7 inherited default failures;15/15 corrected twice,6 files compile,3 scripts pass. Next remaining Decimal template inventory and substantive numerical/report obligations; eventual refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-352 checkpoint — Remaining section Decimal template context contracts
+
+[Evidence](remaining-template-context-2026-11-29/README.md):7/15 baseline pass,8 default trap/range failures;15/15 corrected twice,6 files compile,3 scripts pass. Direct Context inventory211 section files,70 calls,0 missing core explicit settings; not a completeness claim. Next remaining substantive numerical/report obligations, fresh runtime after accumulated changes. All38 COV partial, none closed; broader acceptance open.

@@ -1,6 +1,6 @@
 """Section 8.4: chain rule and financial sensitivity."""
 import math
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from fractions import Fraction
 from section_8_01 import _scaled_pv
 from section_8_01 import centered_difference as _centered_difference
@@ -93,7 +93,7 @@ def _discrete_result(value):
 def _scaled_discrete(coefficient, base, exponent):
     if base == 1 or exponent == 0:
         return _discrete_result(coefficient)
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):
             return Decimal(value.numerator)/Decimal(value.denominator)
         log_power = dec(exponent)*Decimal.from_float(base).ln()
