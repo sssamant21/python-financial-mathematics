@@ -949,3 +949,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Supplemental labeled price-to-portfolio fixture
 
 [Evidence](v10-labeled-price-portfolio-integration-2026-11-29/README.md):47 initial passes, expanded fixture schema failure retained,50 corrected predicates pass twice. Exact21.9/21.10/21.13 source with bounded supplemental named/temporal/currency/basis/source fixture policy;36 order pairs and rational staged expectation. Real feed/weights/adjustment/provenance remain open; no native source change/new historical/workflow/answer totals. Next multi-period point-in-time linking and resource scope. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Multi-period point-in-time weight and return fixture
+
+[Evidence](v10-multiperiod-weight-linking-2026-11-29/README.md):initial aliased-fixture failure retained;24 corrected predicates pass twice,16 independent order quadruples and eight temporal/flow/label guards; exact native source and staged rational return/link oracle. Supplemental caller policy only; real weight/price provenance, costs, rebalancing and model assumptions remain open. Next shared-input provenance/resource and empirical risk reporting reconciliation. F28/F32/F209/F165 and broader acceptance open.
