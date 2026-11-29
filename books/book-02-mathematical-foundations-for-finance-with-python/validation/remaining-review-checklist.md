@@ -2032,3 +2032,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-312 checkpoint — 12.2 answer/report crosswalk
 
 [Evidence](ch12-multiply-crosswalk-2026-11-29/README.md):initial manuscript BA answer failure retained; corrected BA bottom-right22→14 in example and answer2, markup/stale arithmetic prose corrected;2903 final predicates pass twice,288 order combinations,14 answers dispositioned, exact NumPy fence and CLI/checker pass. No executable source change after V311. Next full pinned refresh then12.3. All38 COV partial,none closed; broader acceptance open.
+
+## V-313 checkpoint — Full pinned matrix product runtime refresh
+
+[Evidence](full-runtime-multiply-2026-11-29/README.md) at `ca08e25d98e562d5c39b7dab0df89a7ba4a23305`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V311 fixes and V312 worked-answer correction/crosswalk retained. Runtime gate met; next12.3. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced risk and project observation contracts.
