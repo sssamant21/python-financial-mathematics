@@ -12,7 +12,24 @@ def rejects(exc,fn,*args):
         return
     raise AssertionError("expected "+exc.__name__)
 
+def check_exact_arithmetic():
+    def v(xs,unit):
+        return Vector(tuple("ABC"[:len(xs)]),xs,unit)
+    def mv(p,q):
+        return market_value(v(p,"USD/share"),v(q,"shares"))
+    def pr(row,w):
+        return portfolio_returns(Matrix(("D",),tuple("ABC"[:len(row)]),(row,),"simple_return"),v(w,"weight"))["D"]
+    assert mv([1e308,1e308,1],[2,-2,1])==1
+    assert mv([5e-324,5e-324],[.5,.5])==5e-324
+    rejects(ValueError,mv,[5e-324],[.5])
+    assert pr([1e308,1e308,1],[2,-2,1])==1
+    assert pr([5e-324,5e-324],[.5,.5])==5e-324
+    rejects(ValueError,pr,[5e-324,0],[.5,.5])
+    assert pr([0,0],[1,1e-12])==0
+    rejects(ValueError,pr,[0,0],[1,-1.00001e-12])
+
 def run():
+    check_exact_arithmetic()
     assert broadcast_shape((4,3),(3,))==(4,3)
     assert broadcast_shape((4,1),(1,3))==(4,3)
     assert broadcast_shape((3,1),(3,))==(3,3)

@@ -1,0 +1,7 @@
+# V10 — Section21.18 transition assumptions
+
+Source pin `232e9027701a13e537da671e16f44ea8edc76a73`. Run `python -B review.py`. [Initial](initial-results.txt)36 passes; strengthened supplemental PV example from equality to strictly increasing PV with changed cash flow. [Corrected](results.txt), [repeat](repeat.txt):36 supplemental predicates each; exact standalone listing compiles and12 existing methods pass per run.
+
+Exact cross-sectional mean .025, sample variance9/800 and weighted portfolio return .04 distinguish different quantities. Two hypothetical longitudinal portfolio histories sharing the same first return give sample variances zero and .0032. Exhaustive equally likely 90/110 finite sample paths for n=1,2,4,8 have mean100 and mean variance100/n, but not every sample mean equals100; perfectly shared draws have mean variance100 for all n. These are supplemental finite model laws, not installed simulation checks. Fixed-payment PV derivative sign follows exact difference quotient; payment changes can invert the comparison. Two Book2 link targets exist; no full prerequisite or rendered-navigation approval.
+
+Prior [transition review](../chapter-21-transition-review/README.md) retains40 answers,12 lab steps and standalone observer records separately. No source change/new historical method/workflow/answer/step totals. Next refresh V10 candidate dispositions; broader V10,F28/F32/F209/F165/F185 and independent acceptance remain open.

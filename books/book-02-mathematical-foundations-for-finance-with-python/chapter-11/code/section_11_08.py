@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -76,13 +77,25 @@ def broadcast_shape(left,right):
     result.extend(reversed(longer[:abs(len(left)-len(right))]))
     return tuple(reversed(result))
 
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError(f"{name} outside reportable float range")
+    return result
+
+def _dot(left,right):
+    return sum(Fraction(a)*Fraction(b) for a,b in zip(left,right))
+
 def market_value(prices,holdings):
     if not isinstance(prices,Vector) or not isinstance(holdings,Vector):
         raise TypeError("expected vectors")
     if prices.unit!="USD/share" or holdings.unit!="shares":
         raise ValueError("price/holdings unit mismatch")
     aligned=holdings.align(prices.labels)
-    return finite(math.fsum(finite(p*q,"position value") for p,q in zip(prices.values,aligned.values)),"market value")
+    return _report(_dot(prices.values,aligned.values),"market value")
 
 def portfolio_returns(matrix,weights):
     if not isinstance(matrix,Matrix) or not isinstance(weights,Vector):
@@ -90,9 +103,10 @@ def portfolio_returns(matrix,weights):
     if matrix.unit!="simple_return" or weights.unit!="weight":
         raise ValueError("return/weight unit mismatch")
     aligned=weights.align(matrix.column_labels)
-    if not math.isclose(math.fsum(aligned.values),1,rel_tol=1e-12,abs_tol=1e-12):
+    total=sum(map(Fraction,aligned.values))
+    if abs(total-1)>Fraction(1e-12)*max(abs(total),Fraction(1)):
         raise ValueError("weights must sum to one")
-    values=tuple(finite(math.fsum(finite(r*w,"weighted return component") for r,w in zip(row,aligned.values)),"portfolio return") for row in matrix.rows)
+    values=tuple(_report(_dot(row,aligned.values),"portfolio return") for row in matrix.rows)
     return dict(zip(matrix.row_labels,values))
 
 def assessment():

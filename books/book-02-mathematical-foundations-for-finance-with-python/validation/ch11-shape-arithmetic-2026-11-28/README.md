@@ -1,0 +1,7 @@
+# V299 — 11.8 exact aligned arithmetic
+
+Baseline pin `232e9027701a13e537da671e16f44ea8edc76a73`. [Baseline](baseline.txt):2 pass/8 failures; [corrected](results.txt), [repeat](repeat.txt):10/10 pass each run. Run `python -B review.txt`; source hash printed. Two files compile, [checker](checker.txt)/[CLI](report.json) pass; all six old report fields agree with [baseline](baseline-report.json) within1e-12 tolerance, flags false.
+
+Complete represented products 2*1e308−2*1e308+1 sum to1 despite intermediate overflow; two half-minimum subnormal products sum to the minimum subnormal, whereas a single such product has no nonzero reportable result and rejects. Both market-value and row-wise portfolio-return paths checked. The exact weight sum 1+1e-12 satisfies the existing relative/absolute tolerance but rounded sum was rejected; 1−1.00001e-12 exceeded the exact allowed deviation but rounded sum passed. Exact represented-float dot accumulation and budget comparison repair these cases; final nonfinite or nonzero-to-zero totals reject. Eight regression cases added to checker. Zero-axis broadcasting unchanged.
+
+Manuscript numerics/fence/navigation scoped update. Next14-answer/report crosswalk including shape/axis/label validation, then full pinned refresh after code changes. V298 full counts remain historical. All38 COV partial,none closed; broader model/platform/reviewer/release/canonical acceptance open.

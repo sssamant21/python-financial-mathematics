@@ -1852,3 +1852,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-298 checkpoint — Full pinned weight-contract runtime refresh
 
 [Evidence](full-runtime-weight-2026-11-28/README.md) at `29435703efc76b36a6b95a321815dfa06be056e4`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V296 numerical fixes and V297 text-only crosswalk retained. Runtime gate met; next11.8 shape/broadcast/alignment. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced17.7/17.8/21.14 with prior21.11–13 source disposition.
+
+
+## V-299 checkpoint — 11.8 exact aligned arithmetic
+
+[Evidence](ch11-shape-arithmetic-2026-11-28/README.md):2 pass/8 baseline failures retained;10 corrected predicates pass twice. Exact represented product accumulation repairs intermediate overflow/underflow and exact budget gate fixes rounded policy acceptance/rejection; eight regressions in checker. Two files compile, checker/CLI pass, six old report fields preserved within tolerance. Next11.8 full answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced21.18 and selected queue disposition.

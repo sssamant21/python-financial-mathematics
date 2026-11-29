@@ -1249,3 +1249,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — 21.11–13 prior disposition and 21.14 chart assumptions
 
 [Evidence](v10-ch21-visualization-assumptions-2026-11-28/README.md):three earlier executable fence sets match prior V10 installed evidence;12 supplemental predicates pass twice,12 existing chart methods and exact PNG example execute per run in temporary minimal package. Chart basis/authenticity and UTC/ownership boundaries checked; no new visual or full-wheel acceptance. No source change/new historical/workflow/answer/step totals. Next21.18 then remaining V10 scope refresh. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section21.18 transition assumptions and queue disposition
+
+[Evidence](v10-ch21-transition-assumptions-2026-11-28/README.md):36 supplemental predicates pass twice;12 existing standalone methods pass each run. Finite longitudinal/cross-sectional, IID/shared mean uncertainty and conditional PV sensitivity distinguished. [Queue disposition](v10-queue-disposition-2026-11-28/README.md):330 source identities/current path sets and26 selected candidate evidence dispositions verified twice; static only, prior results not recounted. All selected marker candidates dispositioned, broader V10 remains open. No source change/new historical/workflow/answer/step totals. Next F185 negative-terminal simulation/loss-conversion integration. F28/F32/F209/F165/F185 and broader acceptance open.

@@ -15,7 +15,7 @@
 | 11.5 | [Orthogonality and Angles](11.05-orthogonality-and-angles.md) | Draft — [scoped runtime recorded](../validation/ch11-angle-contracts-2026-11-28/README.md) |
 | 11.6 | [Projection onto a Direction](11.06-projection-onto-a-direction.md) | Draft — [scoped runtime recorded](../validation/ch11-projection-contracts-2026-11-28/README.md) |
 | 11.7 | [Portfolio Weights and Exposure Constraints](11.07-portfolio-weights-and-exposure-constraints.md) | Draft — [scoped runtime recorded](../validation/ch11-weight-contracts-2026-11-28/README.md) |
-| 11.8 | [Shape, Broadcasting, and Alignment Checks](11.08-shape-broadcasting-and-alignment-checks.md) | Draft — runtime validation pending |
+| 11.8 | [Shape, Broadcasting, and Alignment Checks](11.08-shape-broadcasting-and-alignment-checks.md) | Draft — [scoped runtime recorded](../validation/ch11-shape-arithmetic-2026-11-28/README.md) |
 | 11.9 | [Chapter Project — Vectorized Portfolio Exposure Calculator](11.09-chapter-project-vectorized-portfolio-exposure-calculator.md) | Draft — runtime validation pending |
 | 11.10 | [Exercises and Applied Problems](11.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
 

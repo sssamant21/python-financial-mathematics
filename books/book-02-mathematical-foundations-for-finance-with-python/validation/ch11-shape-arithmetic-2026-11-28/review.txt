@@ -1,0 +1,29 @@
+from pathlib import Path
+import sys,math,hashlib
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p))
+from section_11_08 import Vector,Matrix,market_value,portfolio_returns,broadcast_shape
+print('source',hashlib.sha256((p/'section_11_08.py').read_bytes()).hexdigest())
+def v(xs,unit):return Vector(tuple('ABC'[:len(xs)]),xs,unit)
+def mv(p,q):return market_value(v(p,'USD/share'),v(q,'shares'))
+def pr(row,w):return portfolio_returns(Matrix(('D',),tuple('ABC'[:len(row)]),(row,),'simple_return'),v(w,'weight'))['D']
+passed=failed=0
+def check(name,fn,expected):
+ global passed,failed
+ try:
+  try:a=fn()
+  except ValueError:a='reject'
+  assert a==expected,(a,expected)
+ except Exception as e:failed+=1;print('FAIL',name,repr(e))
+ else:passed+=1;print('PASS',name)
+check('market intermediate overflow',lambda:mv([1e308,1e308,1],[2,-2,1]),1)
+check('market subnormal aggregation',lambda:mv([5e-324,5e-324],[.5,.5]),5e-324)
+check('market final underflow',lambda:mv([5e-324],[.5]),'reject')
+check('return intermediate overflow',lambda:pr([1e308,1e308,1],[2,-2,1]),1)
+check('return subnormal aggregation',lambda:pr([5e-324,5e-324],[.5,.5]),5e-324)
+check('return final underflow',lambda:pr([5e-324,0],[.5,.5]),'reject')
+check('budget true upper boundary',lambda:pr([0,0],[1,1e-12]),0)
+check('budget false lower pass',lambda:pr([0,0],[1,-1.00001e-12]),'reject')
+check('ordinary market',lambda:mv([100,50],[2,4]),400)
+check('zero-axis broadcast',lambda:broadcast_shape((0,3),(1,3)),(0,3))
+print('SUMMARY',passed,failed)
+raise SystemExit(bool(failed))
