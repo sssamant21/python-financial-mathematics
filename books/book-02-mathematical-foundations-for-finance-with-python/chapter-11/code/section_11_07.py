@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(x,name):
     if type(x) not in (int,float):
@@ -39,13 +40,22 @@ class Vector:
         lookup=dict(zip(self.labels,self.values))
         return Vector(target,tuple(lookup[k] for k in target),self.unit)
 
+def _report(x,name):
+    try:
+        value=float(x)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError(f"{name} outside reportable float range")
+    return value
+
 def weights_from_values(values,nav):
     if not isinstance(values,Vector) or values.unit!="USD":
         raise ValueError("expected USD position values")
     nav=finite(nav,"NAV")
     if nav<=0:
         raise ValueError("NAV must be positive")
-    return Vector(values.labels,tuple(finite(v/nav,"weight") for v in values.values),"weight")
+    return Vector(values.labels,tuple(_report(Fraction(v)/Fraction(nav),"weight") for v in values.values),"weight")
 
 def values_from_holdings(prices,holdings):
     if not isinstance(prices,Vector) or not isinstance(holdings,Vector):
@@ -53,16 +63,18 @@ def values_from_holdings(prices,holdings):
     if prices.unit!="USD/share" or holdings.unit!="shares":
         raise ValueError("expected USD/share and shares")
     aligned=holdings.align(prices.labels)
-    return Vector(prices.labels,tuple(finite(p*q,"position value") for p,q in zip(prices.values,aligned.values)),"USD")
+    return Vector(prices.labels,tuple(_report(Fraction(p)*Fraction(q),"position value") for p,q in zip(prices.values,aligned.values)),"USD")
 
-def exposures(weights):
+def _exposures(weights):
     if not isinstance(weights,Vector) or weights.unit!="weight":
         raise ValueError("expected weights")
-    long=math.fsum(max(w,0) for w in weights.values)
-    short=math.fsum(max(-w,0) for w in weights.values)
-    return {"net":finite(math.fsum(weights.values),"net"),
-            "long":finite(long,"long"),"short":finite(short,"short"),
-            "gross":finite(long+short,"gross")}
+    w=tuple(map(Fraction,weights.values))
+    long=sum(max(x,0) for x in w)
+    short=sum(max(-x,0) for x in w)
+    return {"net":long-short,"long":long,"short":short,"gross":long+short}
+
+def exposures(weights):
+    return {k:_report(v,k) for k,v in _exposures(weights).items()}
 
 def check_constraints(weights,budget=1.0,long_only=False,absolute_cap=None,gross_cap=None,tolerance=1e-10):
     if not isinstance(weights,Vector) or weights.unit!="weight":
@@ -81,15 +93,17 @@ def check_constraints(weights,budget=1.0,long_only=False,absolute_cap=None,gross
         gross_cap=finite(gross_cap,"gross cap")
         if gross_cap<0:
             raise ValueError("gross cap must be nonnegative")
-    exp=exposures(weights)
+    exact_exp=_exposures(weights)
+    exp={k:_report(v,k) for k,v in exact_exp.items()}
+    budget,tolerance=Fraction(budget),Fraction(tolerance)
     breaches=[]
-    if abs(exp["net"]-budget)>tolerance:
+    if abs(exact_exp["net"]-budget)>tolerance:
         breaches.append("budget")
     if long_only:
-        breaches.extend(f"long_only:{label}" for label,w in zip(weights.labels,weights.values) if w< -tolerance)
+        breaches.extend(f"long_only:{label}" for label,w in zip(weights.labels,weights.values) if Fraction(w)< -tolerance)
     if absolute_cap is not None:
-        breaches.extend(f"absolute_cap:{label}" for label,w in zip(weights.labels,weights.values) if abs(w)>absolute_cap+tolerance)
-    if gross_cap is not None and exp["gross"]>gross_cap+tolerance:
+        breaches.extend(f"absolute_cap:{label}" for label,w in zip(weights.labels,weights.values) if abs(Fraction(w))>Fraction(absolute_cap)+tolerance)
+    if gross_cap is not None and exact_exp["gross"]>Fraction(gross_cap)+tolerance:
         breaches.append("gross_cap")
     return {"feasible":not breaches,"breaches":breaches,"exposures":exp}
 

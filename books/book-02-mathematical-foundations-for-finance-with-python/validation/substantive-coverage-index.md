@@ -1909,3 +1909,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-295 checkpoint — Full pinned projection-contract runtime refresh
 
 [Evidence](full-runtime-projection-2026-11-28/README.md) at `9192b15c24f57a0095f8184a26c282b5b07152ad`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V293 numerical fixes and V294 text-only crosswalk retained. Runtime gate met; next11.7 portfolio weights/exposure constraints. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced16.12/16.15/16.16.
+
+
+## V-296 checkpoint — 11.7 exact weight/exposure constraints
+
+[Evidence](ch11-weight-contracts-2026-11-28/README.md):3/6 initial,2/7 refined baseline retained;9 corrected predicates pass twice. Exact represented products/ratios/exposure sums and policy gates repair false rounded boundary acceptance and range errors; seven checker regressions. Two files compile, checker/CLI pass, seven old report fields retained within tolerance. Next11.7 full answer/report crosswalk then full refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced17.6.

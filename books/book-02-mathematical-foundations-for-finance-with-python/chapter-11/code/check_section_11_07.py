@@ -47,7 +47,20 @@ def check_isolated_budget_and_boundaries():
         else:
             raise AssertionError(control)
 
+def check_exact_range_and_constraints():
+    def v(xs,unit="weight"):
+        return Vector(tuple("ABC"[:len(xs)]),xs,unit)
+    assert check_constraints(v([1,2**-54]),tolerance=0)["breaches"]==["budget"]
+    assert check_constraints(v([1,2**-54]),gross_cap=1,tolerance=0)["breaches"]==["budget","gross_cap"]
+    x=math.nextafter(1,math.inf)
+    assert check_constraints(v([x]),budget=x,absolute_cap=1,tolerance=3*2**-54)["breaches"]==["absolute_cap:A"]
+    assert check_constraints(v([1,-2**-54]),long_only=True,tolerance=0)["breaches"]==["budget","long_only:B"]
+    rejects(ValueError,weights_from_values,v([1e-308],"USD"),1e308)
+    rejects(ValueError,values_from_holdings,v([1e-308],"USD/share"),v([1e-308],"shares"))
+    rejects(ValueError,exposures,v([1.7e308,1.7e308]))
+
 def run():
+    check_exact_range_and_constraints()
     check_isolated_budget_and_boundaries()
     p=Vector(("A","B","C"),(100,50,25),"USD/share")
     q=Vector(("C","A","B"),(800,500,600),"shares")

@@ -1,0 +1,26 @@
+from pathlib import Path
+import sys,math,hashlib
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p))
+from section_11_07 import Vector,weights_from_values,values_from_holdings,exposures,check_constraints
+print('source',hashlib.sha256((p/'section_11_07.py').read_bytes()).hexdigest())
+def v(xs,unit='weight'):return Vector(tuple('ABC'[:len(xs)]),xs,unit)
+passed=failed=0
+def check(name,fn,expected):
+ global passed,failed
+ try:
+  try:a=fn()
+  except ValueError:a='reject'
+  assert a==expected,(a,expected)
+ except Exception as e:failed+=1;print('FAIL',name,repr(e))
+ else:passed+=1;print('PASS',name)
+check('net rounding hides breach',lambda:check_constraints(v([1,2**-54]),tolerance=0)['breaches'],['budget'])
+check('gross rounding hides breach',lambda:check_constraints(v([1,2**-54]),budget=1,tolerance=0,gross_cap=1)['breaches'],['budget','gross_cap'])
+check('absolute cap rounded upward',lambda:check_constraints(v([math.nextafter(1,math.inf)]),budget=math.nextafter(1,math.inf),absolute_cap=1,tolerance=3*2**-54)['breaches'],['absolute_cap:A'])
+check('weight underflow',lambda:weights_from_values(v([1e-308],'USD'),1e308),'reject')
+check('position underflow',lambda:values_from_holdings(v([1e-308],'USD/share'),v([1e-308],'shares')),'reject')
+check('sum overflow',lambda:exposures(v([1.7e308,1.7e308])),'reject')
+check('ordinary net',lambda:exposures(v([.5,.3,.2]))['net'],1)
+check('ordinary gross',lambda:exposures(v([.5,.3,.2]))['gross'],1)
+check('long-only tiny negative',lambda:check_constraints(v([1,-2**-54]),tolerance=0,long_only=True)['breaches'],['budget','long_only:B'])
+print('SUMMARY',passed,failed)
+raise SystemExit(bool(failed))

@@ -1229,3 +1229,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section16.16 applied model assumptions
 
 [Evidence](v10-ch16-applied-assumptions-2026-11-28/README.md):initial observer field mismatch retained;54 corrected supplemental predicates pass twice;12 existing methods pass each run. Target-constrained variance, globally infeasible combined mandate and three drift/threshold cases checked. Prior F157/50 answer records retained. No source change/new historical/workflow/answer/step totals. Next17.6 constrained optimization after prior-evidence disposition. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section17.6 constrained optimization assumptions
+
+[Evidence](v10-ch17-constrained-assumptions-2026-11-28/README.md):138 supplemental predicates pass twice;12 existing methods and exact SciPy snippet pass each run. Five finite KKT directional cases, actual analytic/grid comparisons and penalty-versus-hard-cap counterexample checked. Prior F163 evidence retained. No source change/new historical/workflow/answer/step totals. Next17.7. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
