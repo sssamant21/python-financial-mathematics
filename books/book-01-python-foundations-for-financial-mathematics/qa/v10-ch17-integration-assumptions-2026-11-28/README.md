@@ -1,0 +1,7 @@
+# V10 — Section17.8 numerical integration assumptions
+
+Source pin `29435703efc76b36a6b95a321815dfa06be056e4` (unchanged by later checkpoints). Run `python -B review.py`. [First](results.txt), [repeat](repeat.txt):31 supplemental predicates pass each run; exact formal listing compiles and12 existing methods pass. Exact SciPy quadrature snippet also executes.
+
+For a uniform density .5 on [0,2], full expectation of x is1, truncated [0,1] contribution .25, and conditional normalized density expectation .5; actual source matches each after separate discount at rates0,+.05,−.05. The density helper does not normalize or establish risk-neutral calibration. A positive indicator over (.201,.209) has integral .008, yet all three 10-panel rules miss it and agree on zero: resolution agreement does not prove accuracy for narrow/discontinuous payoffs. Selected CDF values z=−6 through6 at n=200/2000 compare with math.erfc, with recorded absolute and relative errors. At z=−6, n=200 absolute error about5.33e−15 but relative error about5.40e−6; n=2000 relative error about5.64e−8. Outside |z|<=6 rejects. These selected observations are not a uniform error bound or F165 closure.
+
+Prior [F165](../chapter-17-integration-review/README.md) retains22 baseline failures,52 corrected predicates,40 answers/twelve steps. No source changes/new historical method/workflow/answer/step totals. Next21.11 statistical module; reconcile prior installed interfaces before further work. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

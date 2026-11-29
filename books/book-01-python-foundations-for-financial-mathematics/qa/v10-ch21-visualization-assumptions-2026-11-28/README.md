@@ -1,0 +1,9 @@
+# V10 — Installed-interface disposition and 21.14 chart assumptions
+
+Source pin `29435703efc76b36a6b95a321815dfa06be056e4` (unchanged by later checkpoint). Run `python -B review.py`. [First](results.txt), [repeat](repeat.txt):12 supplemental predicates pass each run; exact visualization module and test fences compiled, 12 existing methods and exact PNG example execute in temporary minimal package on Matplotlib Agg. This is an isolated source module namespace with supplemental minimal export, not a fresh full installed-wheel acceptance.
+
+Prior 21.11/21.12 executable fence sets match `7e98df4194191241042e19c5dba66873a8b4a852` and 21.13 matches `c13faeefbb83044100436a01e6190c3439018743`. [Installed simulation/statistics](../v10-installed-simulation/README.md), [small-value limits](../v10-installed-boundaries/README.md), [validation model boundary](../v10-validation-model-boundary/README.md) and [revision/basis boundary](../v10-revision-basis-boundary/README.md) already cover the selected assumptions; these prior results were not rerun/recounted or closed. Three fence comparisons separate from new predicates.
+
+Actual chart coordinates and UTC conversion preserve the caller series and basis label. The identical 100→50 fictional series accepts either Adjusted or Unadjusted labels, showing no basis authentication. A hypothetical caller split adjustment to50→50 gives distinct plot data; no automatic corporate-action processing inferred. Figure lifecycle checked; PNG existence only, no new visual/accessibility/platform acceptance. Prior [F215 installed visualization](../chapter-21-visualization-review/README.md) retains native tests and visual evidence separately. No source changes/new historical method/workflow/answer/step totals.
+
+Next21.18 transition assumptions, then refresh remaining V10 scope and disposition candidate markers. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

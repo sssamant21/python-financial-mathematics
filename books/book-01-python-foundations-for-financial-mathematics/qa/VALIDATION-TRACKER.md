@@ -1239,3 +1239,13 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section17.7 portfolio optimization assumptions
 
 [Evidence](v10-ch17-portfolio-assumptions-2026-11-28/README.md):63 supplemental predicates pass twice;12 existing methods and exact SciPy snippet pass each run. Signed Sharpe ranking across three models/resolutions, zero-risk skip and both target slope directions checked. Prior F164 evidence retained. No source change/new historical/workflow/answer/step totals. Next17.8. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section17.8 integration assumptions
+
+[Evidence](v10-ch17-integration-assumptions-2026-11-28/README.md):31 supplemental predicates pass twice;12 existing methods and exact SciPy snippet pass each run. Truncated versus conditional expectation, missed narrow payoff and selected CDF absolute/relative error recorded. F165 remains open; prior failure evidence retained. No source change/new historical/workflow/answer/step totals. Next21.11 statistical module/prior installed interface disposition. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — 21.11–13 prior disposition and 21.14 chart assumptions
+
+[Evidence](v10-ch21-visualization-assumptions-2026-11-28/README.md):three earlier executable fence sets match prior V10 installed evidence;12 supplemental predicates pass twice,12 existing chart methods and exact PNG example execute per run in temporary minimal package. Chart basis/authenticity and UTC/ownership boundaries checked; no new visual or full-wheel acceptance. No source change/new historical/workflow/answer/step totals. Next21.18 then remaining V10 scope refresh. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
