@@ -2218,3 +2218,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-327 checkpoint — 12.7 perturbation arithmetic
 
 [Evidence](ch12-perturbation-arithmetic-2026-11-29/README.md): 2/6 baseline pass, 4 discrepancies; corrected 6/6 twice. Effective represented RHS shift and exact algebraic solution/bound comparison; final reports rounded separately. 21 chapter files compile, 11 checks pass, CLI and 9 prior arithmetic checks pass. Next twenty-answer/report crosswalk then full pinned refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-328 checkpoint — 12.7 twenty-answer/report crosswalk
+
+[Evidence](ch12-condition-crosswalk-2026-11-29/README.md): all twenty answer dispositions; rational decimal teaching examples and native assessment compared twice, identity/singular checks and residual counterexample; conceptual/design items distinguished. Corrected manuscript markup, sufficient bound condition and runtime status. Source unchanged. Next pinned full refresh. All38 COV partial, none closed; broader acceptance open.
