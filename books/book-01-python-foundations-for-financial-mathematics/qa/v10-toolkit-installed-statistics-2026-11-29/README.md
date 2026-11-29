@@ -1,0 +1,5 @@
+# V10/F32 — Installed exact mean/variance integration
+
+Pin `eec84d02962f9c35ceafff5b26c7efd378ad4831`. Run `python -B review.py eec84d02962f9c35ceafff5b26c7efd378ad4831`. [Command log](run.log), [package record](package-results.json), [installed probe](probe.py). Same offline scaffold procedure through21.13 verifies prior unchanged source fence hashes except four deliberately changed simulation/statistics source/test files, exact wheel member source bytes, clean isolated consumer outside hidden source.
+
+All11 commands pass; both editable and wheel suites124 methods each,248 invocations, separately one newly added statistics method (simulation method previously added).24 installed predicates pass including prior12 support/count-derived checks and twelve exact mean/variance/SD reportability checks. Native seeded count480/520 retained; no independent distribution or market model claim. No binary artifact publication. Prior snapshots remain historical. Next V10 shared-input integration and statistical assumptions, F28/F32/F209/F165 and broader independent/platform/release/canonical acceptance remain open.

@@ -901,3 +901,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Section21.11 mean and variance reportability
 
 [Evidence](v10-toolkit-statistical-reportability-2026-11-29/README.md):3 pass/5 baseline failures retained;8 corrected predicates pass twice. Exact represented-input centered moments and nonzero-to-zero guards; SD derived from reported variance.26 exact-source statistics/simulation methods pass; one new method separately counted. Prior installed suite historical after source change; next fresh installed integration. F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10/F32 — Installed exact mean/variance integration
+
+[Evidence](v10-toolkit-installed-statistics-2026-11-29/README.md):11 offline commands pass,124 methods in each editable/clean wheel suite (248 invocations),24 installed predicates pass; exact wheel source-member bytes verified. No new historical/workflow/answer totals. Next V10 shared-input integration/statistical assumptions; F28/F32/F209/F165 and broader acceptance open.
