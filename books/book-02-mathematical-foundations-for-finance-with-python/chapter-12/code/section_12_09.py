@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -61,9 +62,27 @@ class ExposureSystem:
         object.__setattr__(self,"instruments",instruments)
         object.__setattr__(self,"rows",tuple(tuple(finite(v,"coefficient") for v in row) for row in data))
 
-def gaussian_solve(rows,rhs,relative_pivot_tolerance):
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError(f"{name} not reportable")
+    return result
+
+def _rows_and_tolerance(rows,tolerance):
     n=len(rows)
-    if n==0 or any(len(row)!=n for row in rows) or len(rhs)!=n:
+    if n==0 or any(len(row)!=n for row in rows):
+        raise ValueError("square system required")
+    tol=Fraction(finite(tolerance,"pivot tolerance"))
+    if not 0<tol<1:
+        raise ValueError("invalid pivot tolerance")
+    return tuple(tuple(Fraction(finite(v,"coefficient")) for v in row) for row in rows),tol
+
+def _solve_exact(rows,rhs,tolerance):
+    n=len(rows)
+    if len(rhs)!=n:
         raise ValueError("square system required")
     a=[list(row) for row in rows]
     b=list(rhs)
@@ -72,32 +91,41 @@ def gaussian_solve(rows,rhs,relative_pivot_tolerance):
         raise ValueError("singular matrix")
     for k in range(n):
         pivot=max(range(k,n),key=lambda i:abs(a[i][k]))
-        if abs(a[pivot][k])<=relative_pivot_tolerance*scale:
+        if abs(a[pivot][k])<=tolerance*scale:
             raise ValueError("singular or numerically unresolved pivot")
         if pivot!=k:
             a[k],a[pivot]=a[pivot],a[k]
             b[k],b[pivot]=b[pivot],b[k]
         for i in range(k+1,n):
-            factor=finite(a[i][k]/a[k][k],"elimination multiplier")
-            a[i][k]=0.0
+            factor=a[i][k]/a[k][k]
+            a[i][k]=Fraction(0)
             for j in range(k+1,n):
-                a[i][j]=finite(a[i][j]-factor*a[k][j],"elimination entry")
-            b[i]=finite(b[i]-factor*b[k],"elimination RHS")
-    x=[0.0]*n
+                a[i][j]-=factor*a[k][j]
+            b[i]-=factor*b[k]
+    x=[Fraction(0)]*n
     for i in range(n-1,-1,-1):
-        tail=math.fsum(finite(a[i][j]*x[j],"back-substitution product") for j in range(i+1,n))
-        x[i]=finite((b[i]-tail)/a[i][i],"solution")
+        tail=sum(a[i][j]*x[j] for j in range(i+1,n))
+        x[i]=(b[i]-tail)/a[i][i]
     return tuple(x)
 
-def condition_inf(rows,tolerance):
+def gaussian_solve(rows,rhs,relative_pivot_tolerance):
+    exact,tol=_rows_and_tolerance(rows,relative_pivot_tolerance)
+    target=tuple(Fraction(finite(v,"target")) for v in rhs)
+    return tuple(_report(v,"solution") for v in _solve_exact(exact,target,tol))
+
+def _condition_exact(rows,tolerance):
     n=len(rows)
-    norm_a=max(math.fsum(abs(v) for v in row) for row in rows)
+    norm_a=max(sum(abs(v) for v in row) for row in rows)
     inverse_columns=[]
     for j in range(n):
-        basis=tuple(1.0 if i==j else 0.0 for i in range(n))
-        inverse_columns.append(gaussian_solve(rows,basis,tolerance))
-    norm_inv=max(math.fsum(abs(inverse_columns[j][i]) for j in range(n)) for i in range(n))
-    return finite(norm_a*norm_inv,"condition number")
+        basis=tuple(Fraction(i==j) for i in range(n))
+        inverse_columns.append(_solve_exact(rows,basis,tolerance))
+    norm_inv=max(sum(abs(inverse_columns[j][i]) for j in range(n)) for i in range(n))
+    return norm_a*norm_inv
+
+def condition_inf(rows,tolerance):
+    exact,tol=_rows_and_tolerance(rows,tolerance)
+    return _report(_condition_exact(exact,tol),"condition number")
 
 def evaluate(system,target,tolerances,condition_limit=1000.0,pivot_tolerance=1e-12):
     if not isinstance(system,ExposureSystem) or not isinstance(target,Vector) or not isinstance(tolerances,Vector):
