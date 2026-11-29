@@ -1,0 +1,37 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_09 import ExposureSystem,Vector,evaluate
+print("source SHA256",hashlib.sha256((src/"section_12_09.py").read_bytes()).hexdigest())
+def check(a,b,t,limit=1000):
+    labels=("r","s");ins=("x","y")
+    report=evaluate(ExposureSystem(labels,ins,a,"standardized_sensitivity"),Vector(labels,b,"standardized_exposure"),Vector(labels,t,"standardized_exposure"),limit)
+    (u,v),(w,z)=tuple(tuple(map(F,r)) for r in a);p,q=map(F,b);det=u*z-v*w
+    x=tuple(map(float,((p*z-v*q)/det,(u*q-p*w)/det)))
+    assert tuple(report["positions"].values())==x
+    got=tuple(sum(F(c)*F(y) for c,y in zip(row,x)) for row in a)
+    r=tuple(F(p)-y for p,y in zip(b,got))
+    norm=lambda v:max(map(abs,v))
+    norm_a=max(sum(abs(F(v)) for v in row) for row in a)
+    k=norm_a*max(abs(z)+abs(v),abs(w)+abs(u))/abs(det)
+    decisions=tuple(abs(v)<=F(t) for v,t in zip(r,t))
+    assert tuple(report["achieved"].values())==tuple(map(float,got))
+    assert tuple(report["residual_target_minus_actual"].values())==tuple(map(float,r))
+    assert tuple(report["factor_pass"].values())==decisions
+    assert report["decision"]==("ACCEPT" if all(decisions) and k<=F(limit) else "REJECT")
+    assert report["residual_inf"]==float(norm(r))
+    assert report["normwise_backward_error_inf"]==float(norm(r)/(norm_a*norm(tuple(map(F,x)))+norm(tuple(map(F,b)))) if any(b) else 0)
+    assert report["gross_position"]==float(sum(abs(F(v)) for v in x)) and report["net_position"]==float(sum(map(F,x)))
+tests=[("ordinary",lambda:check(((2,1),(1,-1)),(5,1),(0,0))),
+("rounded solution residual",lambda:check(((3,0),(0,3)),(1,1),(0,0))),
+("large norm",lambda:check(((1e308,1e308),(1e308,-1e308)),(1e308,0),(0,0))),
+("rounded condition boundary",lambda:check(((1,0),(0,.7)),(1,.7),(0,0),float(1/F(.7)))),
+("zero target",lambda:check(((1,0),(0,1)),(0,0),(0,0)))]
+fail=0
+for name,fn in tests:
+    try:fn()
+    except Exception as exc:fail+=1;print("FAIL",name,repr(exc))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))

@@ -2064,3 +2064,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-332 checkpoint — 12.9 project solver/condition arithmetic
 
 [Evidence](ch12-project-solver-2026-11-29/README.md): 2/8 baseline pass, 6 discrepancies; corrected 8/8 twice,162 known-solution fixtures and6 condition permutations pass. Exact represented-input partial pivoting/inverse norm product; 21 chapter files compile,11 checks pass,CLI. Next project residual/guardrail reporting and answer crosswalk, then full refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-333 checkpoint — 12.9 project residual and guardrail report
+
+[Evidence](ch12-project-report-2026-11-29/README.md): 2/5 baseline pass, 3 discrepancies; corrected 5/5 twice. Exact residual on reported positions, pre-rounding tolerance/condition guardrails, final-only reportability. 21 chapter files compile,11 checks pass,8 prior solver checks pass,CLI. Next 12.9 answer/report crosswalk and pinned full refresh. All38 COV partial, none closed; broader acceptance open.

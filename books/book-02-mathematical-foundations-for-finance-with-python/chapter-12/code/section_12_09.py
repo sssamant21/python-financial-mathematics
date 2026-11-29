@@ -144,17 +144,23 @@ def evaluate(system,target,tolerances,condition_limit=1000.0,pivot_tolerance=1e-
     if any(v<0 for v in allowed.values):
         raise ValueError("negative tolerance")
     x=gaussian_solve(system.rows,b.values,pivot)
-    condition=condition_inf(system.rows,pivot)
-    achieved=tuple(finite(math.fsum(finite(a*v,"exposure product") for a,v in zip(row,x)),"achieved exposure") for row in system.rows)
-    residual=tuple(finite(b.values[i]-achieved[i],"residual") for i in range(n))
-    factor_pass={label:abs(residual[i])<=allowed.values[i] for i,label in enumerate(system.factors)}
-    norm_a=max(math.fsum(abs(v) for v in row) for row in system.rows)
-    norm_x=max(abs(v) for v in x)
-    norm_b=max(abs(v) for v in b.values)
-    norm_r=max(abs(v) for v in residual)
-    denominator=finite(norm_a*norm_x+norm_b,"normalizer")
-    backward=finite(norm_r/denominator if denominator else 0.0,"backward error")
-    condition_pass=condition<=limit
+    rows,tol=_rows_and_tolerance(system.rows,pivot)
+    condition_exact=_condition_exact(rows,tol)
+    condition=_report(condition_exact,"condition number")
+    quantities=tuple(map(Fraction,x))
+    targets=tuple(map(Fraction,b.values))
+    achieved_exact=tuple(sum(a*v for a,v in zip(row,quantities)) for row in rows)
+    residual_exact=tuple(t-y for t,y in zip(targets,achieved_exact))
+    achieved=tuple(_report(v,"achieved exposure") for v in achieved_exact)
+    residual=tuple(_report(v,"residual") for v in residual_exact)
+    factor_pass={label:abs(residual_exact[i])<=Fraction(allowed.values[i]) for i,label in enumerate(system.factors)}
+    norm_a=max(sum(map(abs,row)) for row in rows)
+    norm_x=max(map(abs,quantities))
+    norm_b=max(map(abs,targets))
+    norm_r=max(map(abs,residual_exact))
+    denominator=norm_a*norm_x+norm_b
+    backward=_report(norm_r/denominator if denominator else 0,"backward error")
+    condition_pass=condition_exact<=Fraction(limit)
     accepted=all(factor_pass.values()) and condition_pass
     reason="accepted" if accepted else ("condition_guardrail_exceeded" if not condition_pass else "factor_tolerance_exceeded")
     return {"decision":"ACCEPT" if accepted else "REJECT","reason":reason,
@@ -165,9 +171,9 @@ def evaluate(system,target,tolerances,condition_limit=1000.0,pivot_tolerance=1e-
             "factor_pass":factor_pass,
             "factor_tolerances":dict(zip(system.factors,allowed.values)),
             "condition_number_inf":condition,"condition_limit":limit,
-            "residual_inf":norm_r,"normwise_backward_error_inf":backward,
-            "gross_position":finite(math.fsum(abs(v) for v in x),"gross position"),
-            "net_position":finite(math.fsum(x),"net position"),
+            "residual_inf":_report(norm_r,"residual norm"),"normwise_backward_error_inf":backward,
+            "gross_position":_report(sum(map(abs,quantities)),"gross position"),
+            "net_position":_report(sum(quantities),"net position"),
             "pivot_tolerance":pivot,
             "runtime_certified":False,"independent_review_completed":False}
 
