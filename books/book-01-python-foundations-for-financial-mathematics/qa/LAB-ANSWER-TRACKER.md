@@ -865,3 +865,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Native teaching resource envelope
 
 [Evidence](f32-native-resource-2026-11-29/README.md):4 pass/9 baseline failures retained;13 corrected predicates pass twice; explicit Decimal coefficient/exponent bounds and list/tuple scenario count guard, bounded finite-rate rejection diagnostic. Prior34-case/256-predicate regression and37 external adapter checks pass. F32 broader provenance/FX/resource governance remains open. No new historical/workflow/answer/step totals. Next F209 native bounded collection contract and V10 model boundary; F28/F165 and external acceptance remain open.
+
+## F209 — Native bounded cash-flow materialization
+
+[Evidence](f209-native-resource-2026-11-29/README.md):7 pass/2 baseline failures retained;9 corrected predicates pass twice. Native count bound1000, at most1001 items consumed; added source test, retained45 source predicates,one supplemental predicate,five command passes and34 prior adapter cases; three design observations remain open. Upstream order/provenance/blocking and broader resource governance remain open. No new historical/workflow/answer totals. Next V10 model boundary; F28/F32/F165 and broader acceptance open.

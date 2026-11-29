@@ -1,0 +1,58 @@
+from pathlib import Path
+from fractions import Fraction as F
+from itertools import permutations, product
+import sys, math, json, subprocess, hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-11/code"
+sys.path.insert(0,str(src))
+from section_11_10 import Vector,add,norm,project,portfolio,assessment
+print("source SHA256",hashlib.sha256((src/"section_11_10.py").read_bytes()).hexdigest())
+n=0
+def ck(a,b):
+    global n
+    if isinstance(b,(float,F)):assert math.isclose(a,float(b),rel_tol=1e-14,abs_tol=1e-14),(a,b)
+    else:assert a==b,(a,b)
+    n+=1
+a=(2,-1,3);b=(-4,5,1);keys=("A","B","C")
+# Worked answers 1–12: exact arithmetic independent of supplied solutions.
+r=assessment()
+ck(r["vector_sum"],tuple(x+y for x,y in zip(a,b)))
+ck(tuple(-2*x for x in a),(-4,2,-6))
+ck(sum(x*y for x,y in zip(a,b)),-10)
+ck(r["l1_norm"],sum(map(abs,a)));ck(r["l2_norm"],math.sqrt(sum(x*x for x in a)));ck(r["linf_norm"],max(map(abs,a)))
+ck(sum((x-y)**2 for x,y in zip(a,b)),76)
+ck(sum(x*y for x,y in zip((2,1),(1,-2))),0)
+ck(math.degrees(math.acos(1/math.sqrt(2))),45.)
+ck(r["projection"],(3.,3.));res=tuple(x-y for x,y in zip((4,2),r["projection"]));ck(res,(1.,-1.));ck(sum(res),0.)
+ck(sum(x*x for x in (4,2)),sum(x*x for x in r["projection"]+res))
+# 13–23: permute independent input orders, derive values and exposure using exact named inputs.
+p=dict(zip(keys,(100,50,25)));q=dict(zip(keys,(500,-200,800)));rr=dict(zip(keys,map(F,(".02","-.01",".04"))))
+v={k:p[k]*q[k] for k in keys};w={k:F(v[k],100000) for k in keys}
+pnl=sum(v[k]*rr[k] for k in keys)
+orders=list(permutations(keys))
+def vec(order,data,unit):return Vector(order,tuple(float(data[k]) for k in order),unit)
+def check_port(x):
+    ck(x["values_USD"],v)
+    for k in keys:ck(x["weights"][k],w[k])
+    for name,value in dict(net=sum(w.values()),gross=sum(abs(x) for x in w.values()),long=sum(max(x,0) for x in w.values()),short=sum(max(-x,0) for x in w.values()),unexplained_nav_gap_USD=100000-sum(v.values()),scenario_pnl_USD=pnl,nav_return_contribution=pnl/100000).items():ck(x[name],value)
+    ck(max(abs(x) for x in x["weights"].values())<=.4,False);ck(x["gross"]<=.75,False)
+for po,qo,ro in product(orders,repeat=3):check_port(portfolio(vec(po,p,"USD/share"),vec(qo,q,"shares"),100000,vec(ro,rr,"simple_return")))
+ck(sum(v.values()),60000);ck(100*800+50*500+25*(-200),100000)
+# 24: matrix dates as rows, exact independent dot products.
+weights=list(map(F,(".5",".3",".2")))
+for row,want in [((".01","-.02",".03"),F(".005")),((".02",".01","-.01"),F(".011"))]:ck(sum(x*F(y) for x,y in zip(weights,row)),want)
+# Mandatory rubric paths and report flags.
+def reject(fn):
+    try:fn()
+    except (ValueError,TypeError):ck(True,True)
+    else:raise AssertionError("required rejection")
+prices=vec(keys,p,"USD/share");hold=vec(keys,q,"shares");returns=vec(keys,rr,"simple_return")
+reject(lambda:portfolio(prices,Vector(("A","B"),(1,2),"shares"),100000,returns))
+reject(lambda:portfolio(prices,hold,0,returns))
+reject(lambda:Vector(keys,(1,2,math.nan),"shares"))
+reject(lambda:project(Vector(("X","Y"),(4,2),"USD"),Vector(("X","Y"),(0,0),"dimensionless")))
+reject(lambda:portfolio(prices,hold,100000,vec(keys,rr,"percent")))
+ck(r["runtime_certified"],False);ck(r["independent_review_completed"],False)
+cli=json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_11_10.py")],text=True))
+ck(cli,json.loads(json.dumps(r,allow_nan=False)))
+subprocess.run([sys.executable,"-B",str(src/"check_section_11_10.py")],check=True)
+print("PASS",n,"predicates; 216 portfolio order triples; 24 numerical answers and six conceptual dispositions")

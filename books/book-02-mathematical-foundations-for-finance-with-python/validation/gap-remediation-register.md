@@ -1884,3 +1884,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-305 checkpoint — 11.10 final assessment arithmetic
 
 [Evidence](ch11-assessment-arithmetic-2026-11-29/README.md):2/8 initial,1/9 expanded baseline retained;10 corrected predicates pass twice; seven substantive range/rejection failures and two ordinary rounding-policy differences. Exact represented-input projection and portfolio intermediates, final output guards; seven added checker regressions, CLI/checker pass,21 chapter files compile. Next 11.10 answer/rubric/report crosswalk then full runtime refresh. All38 COV partial,none closed. Book1 separately advanced F32 native resource envelope.
+
+## V-306 checkpoint — 11.10 final assessment crosswalk
+
+[Evidence](ch11-assessment-crosswalk-2026-11-29/README.md):2833 supplemental predicates pass twice,216 independent input-order triples,30 answers dispositioned (24 numerical,6 conceptual),five rubric criteria and mandatory rejects reviewed; CLI/checker pass, flags false. No executable source change. Next full pinned runtime refresh then Chapter12. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F209 native count bound.
