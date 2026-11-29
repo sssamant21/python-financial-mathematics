@@ -2124,3 +2124,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-335 checkpoint — 12.10 cumulative assessment arithmetic
 
 [Evidence](ch12-assessment-arithmetic-2026-11-29/README.md): 2/8 baseline pass,6 discrepancies; corrected8/8 twice. Exact represented-input solver and residual/guardrail comparisons, final-only reportability. 21 chapter files compile,11 checks pass,CLI. Full refresh initiated at prior pin (not claimed here). Next forty-answer crosswalk and fresh runtime after accumulated changes. All38 COV partial, none closed; broader acceptance open.
+
+## V-336 checkpoint — 12.10 forty-answer crosswalk
+
+[Evidence](ch12-assessment-crosswalk-2026-11-29/README.md): forty answer dispositions, supplemental rational algebra and native 12.10/12.8 reports pass twice, native checker passes. Source unchanged; manuscript markup/status clarified. Next full runtime evidence and Chapter11 obligations. All38 COV partial, none closed; broader acceptance open.
