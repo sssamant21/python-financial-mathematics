@@ -1,7 +1,7 @@
 """Section 9.5: Taylor remainder and guaranteed rate-shock bounds."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -44,7 +44,7 @@ def portfolio_report(flows, rate, shock):
     items = validated_flows(flows)
     r,h = finite(rate,"rate"),finite(shock,"shock")
     R,H = map(Fraction,(r,h))
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         def amount(C,exponent):
             if exponent > 10000:

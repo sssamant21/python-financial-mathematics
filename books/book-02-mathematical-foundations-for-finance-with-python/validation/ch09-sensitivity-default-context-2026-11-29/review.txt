@@ -1,0 +1,39 @@
+from pathlib import Path
+from decimal import DefaultContext, getcontext, Inexact,Rounded,ROUND_DOWN
+import math,sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-09/code";sys.path.insert(0,str(src))
+import section_9_01 as a,section_9_03 as b,section_9_04 as c,section_9_05 as d
+for n in ("section_9_01.py","section_9_03.py","section_9_04.py","section_9_05.py"):print(n,hashlib.sha256((src/n).read_bytes()).hexdigest())
+def pv():
+    assert math.isclose(a.discounted_value(100,.1,2),100*math.exp(-.2),rel_tol=1e-15)
+    assert math.isclose(a.demand_quantity(4),50,rel_tol=1e-15)
+def product():
+    r=b.discount_shock(100,2,.1,.01)
+    assert math.isclose(r["exact_change"],100*math.exp(-.2)*math.expm1(-.02),rel_tol=1e-15)
+def circle():
+    r=c.single_cash_flow(100,2,.1)
+    assert math.isclose(r["value"],100*math.exp(-.2),rel_tol=1e-15)
+def sensitivity():
+    r=d.single_report(100,2,.1,.01)
+    assert math.isclose(r["baseline_value"],100*math.exp(-.2),rel_tol=1e-15)
+    assert math.isclose(r["exact_change"],100*math.exp(-.2)*math.expm1(-.02),rel_tol=1e-15)
+def policy(name):
+    if name=="inexact":DefaultContext.traps[Inexact]=True
+    if name=="rounded":DefaultContext.traps[Rounded]=True
+    if name=="restricted":DefaultContext.Emin=-9;DefaultContext.Emax=1
+    if name=="rounding":DefaultContext.rounding=ROUND_DOWN
+def restore(old):
+    for k in ("prec","Emin","Emax","rounding","clamp","capitals"):setattr(DefaultContext,k,getattr(old,k))
+    DefaultContext.traps=old.traps.copy();DefaultContext.flags=old.flags.copy()
+fail=0
+for name in ("default","inexact","rounded","restricted","rounding"):
+    for label,fn in (("PV",pv),("product",product),("cash flow",circle),("sensitivity",sensitivity)):
+        old=DefaultContext.copy();caller=getcontext().copy()
+        try:
+            policy(name);fn()
+            assert str(getcontext())==str(caller)
+        except Exception as exc:fail+=1;print("FAIL",name,label,repr(exc))
+        else:print("PASS",name,label)
+        finally:restore(old)
+print("SUMMARY",20-fail,fail)
+raise SystemExit(bool(fail))

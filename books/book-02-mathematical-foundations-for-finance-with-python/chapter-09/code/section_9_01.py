@@ -1,7 +1,7 @@
 """Book 02 Section 9.1: absolute and relative financial sensitivity."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -33,7 +33,7 @@ def _scaled_discount(coefficient, exponent, gap=None, zero=0.0):
         return -0.0 if coefficient < 0 else 0.0
     if exponent == 0 and gap is None:
         return _report(coefficient)
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         factor = Decimal(1) if gap is None or gap > 10000 else 1-(-dec(gap)).exp()
         return _report(dec(coefficient)*dec(exponent).exp()*factor)
@@ -82,7 +82,7 @@ def _scaled_power(coefficient, price, exponent, zero=0.0):
         return zero
     if price == 1 or exponent == 0:
         return _report(coefficient)
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         amplitude = abs(dec(coefficient)).ln()+dec(exponent)*Decimal(price).ln()
         if amplitude > 10000:

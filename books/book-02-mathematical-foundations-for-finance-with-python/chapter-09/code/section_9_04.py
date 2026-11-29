@@ -1,7 +1,7 @@
 """Section 9.4: second-order Taylor approximation and rate convexity."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -48,7 +48,7 @@ def _single_amount(coefficient, exponent, zero=0.0):
         return -0.0 if coefficient < 0 else 0.0
     if exponent == 0:
         return _single_report(coefficient)
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         return _single_report(dec(coefficient)*dec(exponent).exp())
 
@@ -76,7 +76,7 @@ def cash_flow_portfolio(cash_flows, rate):
     flows = list(cash_flows)
     if not flows:
         raise ValueError("at least one cash flow is required")
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):
             q = Fraction(x)
             return Decimal(q.numerator)/Decimal(q.denominator)
@@ -115,7 +115,7 @@ def single_shock(cash, years, rate, shock):
     h = finite(shock,"shock")
     single_cash_flow(cash,years,rate)  # retained explicit baseline prerequisite
     C,T,R,H = map(Fraction,(float(cash),float(years),float(rate),h))
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         baseline = dec(C)*dec(-T*R).exp()
         shifted_exponent = -T*(R+H)
@@ -141,7 +141,7 @@ def portfolio_shock(cash_flows, rate, shock):
     flows = list(cash_flows)
     cash_flow_portfolio(flows,r)  # retained aggregate prerequisite
     R,H = map(Fraction,(r,h))
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         exact = linear = quadratic = Decimal(0)
         for cash, years in flows:

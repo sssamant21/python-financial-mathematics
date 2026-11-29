@@ -1,7 +1,7 @@
 """Book 02 Section 9.3: first-order Taylor approximation."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -60,7 +60,7 @@ def discount_value(cash_flow, years, rate):
         raise ValueError("discounted value outside finite float range")
     if exponent < -10000:
         return 0.0
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         power = Decimal(exponent.numerator)/Decimal(exponent.denominator)
         result = float(Decimal(c)*power.exp())
     if not math.isfinite(result):
@@ -80,7 +80,7 @@ def discount_shock(cash_flow, years, rate, shock):
                 "linear_change":zero, "linear_value":v0+zero,
                 "signed_error":0.0, "absolute_error":0.0,
                 "relative_change_error":None}
-    with localcontext(Context(prec=1700)):
+    with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
         def report(value):
             result = float(value)
