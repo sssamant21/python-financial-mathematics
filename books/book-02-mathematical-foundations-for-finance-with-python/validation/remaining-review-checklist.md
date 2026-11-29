@@ -2072,3 +2072,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-322 checkpoint — Full pinned rank runtime refresh
 
 [Evidence](full-runtime-rank-2026-11-29/README.md) at `38cb83b968a2b205a258bfa4459ff49c886eca43`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V320 fixes and V321 crosswalk retained. Runtime gate met; next12.6. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced time-value and loan/bond reportability/installed integration.
+
+## V-323 checkpoint — 12.6 exact determinant/inverse/direct solve
+
+[Evidence](ch12-inverse-arithmetic-2026-11-29/README.md):4 pass/7 baseline failures retained;11 corrected predicates pass twice. Exact determinant/inverse/direct Cramer quantities and rounded-solution residuals, unchanged relative gate, six checker regressions. CLI/checker pass,21 chapter files compile. Next18-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced return reportability.

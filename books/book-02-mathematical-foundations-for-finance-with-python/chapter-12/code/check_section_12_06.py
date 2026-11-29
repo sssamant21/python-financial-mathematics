@@ -41,6 +41,14 @@ def run():
     rejects(ValueError,Matrix2,("RATE","CREDIT"),("A","B"),((1,2),(3,)),"standardized_sensitivity")
     rejects(ValueError,Matrix2,("RATE","CREDIT"),("A","B"),((1,float("nan")),(3,4)),"standardized_sensitivity")
     rejects(TypeError,finite,True,"entry")
+    def matrix(rows):
+        return Matrix2(("E1","E2"),("X","Y"),rows,"standardized_sensitivity")
+    assert determinant(matrix(((1e308,1e308),(1e308,1e308))))==0
+    rejects(ValueError,determinant,matrix(((1e-200,0),(0,1e-200))))
+    rejects(ValueError,inverse,matrix(((1e308,1e-308),(0,1e308))))
+    assert solve_exposures(matrix(((5e-324,0),(0,5e-324))),Vector2(("E1","E2"),(5e-324,5e-324),"standardized_exposure"))["quantities"]=={"X":1.,"Y":1.}
+    assert solve_exposures(matrix(((3,0),(0,3))),Vector2(("E1","E2"),(1,1),"standardized_exposure"))["residual"]=={"E1":2**-54,"E2":2**-54}
+    rejects(ValueError,solve_exposures,matrix(((1e308,0),(0,1e308))),Vector2(("E1","E2"),(5e-324,0),"standardized_exposure"))
     assert result["runtime_certified"] is False
     print("PASS: Section 12.6 independent reference checks")
 

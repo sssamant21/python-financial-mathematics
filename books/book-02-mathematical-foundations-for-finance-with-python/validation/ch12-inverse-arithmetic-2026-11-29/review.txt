@@ -1,0 +1,32 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib,math
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_06 import Matrix2,Vector2,determinant,inverse,solve_exposures
+print("source SHA256",hashlib.sha256((src/"section_12_06.py").read_bytes()).hexdigest())
+def mat(rows):return Matrix2(("E1","E2"),("X","Y"),rows,"standardized_sensitivity")
+def detcheck(rows):
+    (a,b),(c,d)=tuple(tuple(map(F,r)) for r in rows);v=a*d-b*c;got=determinant(mat(rows));assert got==float(v),(got,v)
+def invcheck(rows):
+    (a,b),(c,d)=tuple(tuple(map(F,r)) for r in rows);v=a*d-b*c
+    expected=((float(d/v),float(-b/v)),(float(-c/v),float(a/v)))
+    got=inverse(mat(rows));assert got.rows==expected,(got.rows,expected)
+def solcheck(rows,b):
+    (a,q),(c,d)=tuple(tuple(map(F,r)) for r in rows);u,v=map(F,b);det=a*d-q*c
+    expected=(float((u*d-q*v)/det),float((a*v-u*c)/det))
+    result=solve_exposures(mat(rows),Vector2(("E1","E2"),b,"standardized_exposure"))
+    x=tuple(result["quantities"].values());assert x==expected,(x,expected)
+    residual=tuple(float(F(y)-sum(F(z)*F(t) for z,t in zip(row,x))) for row,y in zip(rows,b))
+    assert tuple(result["residual"].values())==residual,(result["residual"],residual)
+def reject(fn,*args):
+    try:fn(*args)
+    except ValueError:return
+    raise AssertionError("unreportable required result accepted")
+tests=[("det ordinary",lambda:detcheck(((2,1),(1,-1)))),("det overflowing terms cancel",lambda:detcheck(((1e308,1e308),(1e308,1e308)))),("det nonzero underflow",lambda:reject(determinant,mat(((1e-200,0),(0,1e-200))))),("inverse ordinary",lambda:invcheck(((2,1),(1,-1)))),("inverse large",lambda:invcheck(((1e308,0),(0,1e308)))),("inverse nonzero underflow",lambda:reject(inverse,mat(((1e308,1e-308),(0,1e308))))),("solve ordinary",lambda:solcheck(((2,1),(1,-1)),(5,1))),("solve tiny coefficients",lambda:solcheck(((5e-324,0),(0,5e-324)),(5e-324,5e-324))),("solve rounded residual",lambda:solcheck(((3,0),(0,3)),(1,1))),("solve nonzero underflow",lambda:reject(solve_exposures,mat(((1e308,0),(0,1e308))),Vector2(("E1","E2"),(5e-324,0),"standardized_exposure"))),("singular",lambda:reject(inverse,mat(((1,2),(2,4)))))]
+fail=0
+for name,fn in tests:
+    try:fn()
+    except Exception as e:fail+=1;print("FAIL",name,repr(e))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))

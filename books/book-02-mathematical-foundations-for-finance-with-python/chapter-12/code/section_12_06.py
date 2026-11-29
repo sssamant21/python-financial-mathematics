@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -61,48 +62,56 @@ class Vector2:
         lookup=dict(zip(self.labels,self.values))
         return Vector2(target,tuple(lookup[x] for x in target),self.unit)
 
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError(f"{name} outside reportable float range")
+    return result
+
+
 def determinant(matrix):
     if not isinstance(matrix,Matrix2):
         raise TypeError("expected Matrix2")
-    (a,b),(c,d)=matrix.rows
-    return finite(a*d-b*c,"determinant")
+    (a,b),(c,d)=tuple(tuple(map(Fraction,row)) for row in matrix.rows)
+    return _report(a*d-b*c,"determinant")
 
-def inverse(matrix,relative_tolerance=1e-12):
+
+def _parts(matrix,relative_tolerance):
     if not isinstance(matrix,Matrix2):
         raise TypeError("expected Matrix2")
     tol=finite(relative_tolerance,"relative tolerance")
     if not 0<tol<1:
         raise ValueError("relative tolerance must be between zero and one")
-    (a,b),(c,d)=matrix.rows
+    (a,b),(c,d)=tuple(tuple(map(Fraction,row)) for row in matrix.rows)
     scale=max(abs(a),abs(b),abs(c),abs(d))
-    if scale==0:
-        raise ValueError("singular matrix")
-    # Normalized determinant avoids overflow in the determinant test.
-    aa,bb,cc,dd=(a/scale,b/scale,c/scale,d/scale)
-    normalized_det=aa*dd-bb*cc
-    if abs(normalized_det)<=tol:
+    det=a*d-b*c
+    if not scale or abs(det)<=Fraction(tol)*scale*scale:
         raise ValueError("singular or numerically unresolved matrix")
-    # A = scale * normalized_A; invert the normalized matrix first.
-    # The unscaled determinant may overflow/underflow even when A^-1 exists
-    # and every inverse entry is representable.
-    result=((finite((dd/normalized_det)/scale,"inverse entry"),finite((-bb/normalized_det)/scale,"inverse entry")),
-            (finite((-cc/normalized_det)/scale,"inverse entry"),finite((aa/normalized_det)/scale,"inverse entry")))
+    return a,b,c,d,det
+
+
+def inverse(matrix,relative_tolerance=1e-12):
+    a,b,c,d,det=_parts(matrix,relative_tolerance)
+    result=((_report(d/det,"inverse entry"),_report(-b/det,"inverse entry")),
+            (_report(-c/det,"inverse entry"),_report(a/det,"inverse entry")))
     return Matrix2(matrix.column_labels,matrix.row_labels,result,"inverse_standardized_sensitivity")
+
 
 def solve_exposures(matrix,target):
     if not isinstance(matrix,Matrix2) or not isinstance(target,Vector2):
         raise TypeError("expected Matrix2 and Vector2")
     if matrix.unit!="standardized_sensitivity" or target.unit!="standardized_exposure":
         raise ValueError("unit mismatch")
-    b=target.align(matrix.row_labels)
-    inv=inverse(matrix)
-    quantities=[]
-    for row in inv.rows:
-        quantities.append(finite(math.fsum(finite(x*y,"solution term") for x,y in zip(row,b.values)),"quantity"))
-    residual={}
-    for i,label in enumerate(matrix.row_labels):
-        fitted=math.fsum(finite(matrix.rows[i][j]*quantities[j],"fitted term") for j in range(2))
-        residual[label]=finite(b.values[i]-fitted,"residual")
+    rhs=target.align(matrix.row_labels)
+    a,b,c,d,det=_parts(matrix,1e-12)
+    u,v=map(Fraction,rhs.values)
+    quantities=(_report((u*d-b*v)/det,"quantity"),_report((a*v-u*c)/det,"quantity"))
+    x,y=map(Fraction,quantities)
+    residual={matrix.row_labels[0]:_report(u-a*x-b*y,"residual"),
+              matrix.row_labels[1]:_report(v-c*x-d*y,"residual")}
     return {"quantities":dict(zip(matrix.column_labels,quantities)),
             "residual":residual,"runtime_certified":False}
 
