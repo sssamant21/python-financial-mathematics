@@ -969,3 +969,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Streaming accumulation and common report crosswalk
 
 [Evidence](v10-streaming-accumulation-2026-11-29/README.md): 15 selected count/seed fixtures pass exact source stream/batch and project comparisons twice; 4 adversarial precision exposures retained as explicit Welford limitations. Manuscript clarifies numerical limitations, different project policy and prior native runtime. Source code unchanged. Next shared report/model conventions and F32 integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Toolkit statistics and project report crosswalk
+
+[Evidence](v10-statistics-project-crosswalk-2026-11-29/README.md): initial supplemental negative-terminal fixture error retained; 360 ordered payoff fixtures and 3 contract distinctions pass twice. 36 last-bit SD differences follow documented rounding policies; variance reportability and collection caps differ. Manuscript clarified; source unchanged. Next remaining F32 context/provenance/shared report boundaries; F28/F32/F209/F165 and broader acceptance open.
