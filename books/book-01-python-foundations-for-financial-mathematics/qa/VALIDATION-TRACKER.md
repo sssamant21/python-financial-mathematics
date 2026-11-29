@@ -1393,3 +1393,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Streaming standard-error context isolation
 
 [Evidence](v10-streaming-context-2026-11-29/README.md): 3/6 baseline pass, 3 caller-context failures retained; 6/6 corrected twice. Explicit local Decimal policy with caller context preserved; 13 native methods, 1465 order and 2520 integration predicates pass. Welford limitations unchanged. Next additional context/provenance/shared report boundaries; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Statistical project context isolation
+
+[Evidence](v10-statistical-project-context-2026-11-29/README.md): 2/5 baseline pass, 3 caller-context failures; 5/5 corrected twice, 12 native methods pass. Explicit 80-digit root and CI contexts preserve caller state. Next remaining statistical context contracts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
