@@ -1381,3 +1381,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Streaming report precision
 
 [Evidence](v10-streaming-report-precision-2026-11-29/README.md): 1/4 baseline pass, 3 discrepancies; corrected 4/4 twice. Separate variance and SE reportability on represented M2; native 13 methods, 1465 order and 2520 integration predicates pass. Welford accumulated precision not certified. Next accumulated precision/shared report reconciliation; F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10/F32 — Streaming accumulation and common report crosswalk
+
+[Evidence](v10-streaming-accumulation-2026-11-29/README.md): 15 selected count/seed fixtures pass exact source stream/batch and project comparisons twice; 4 adversarial precision exposures retained as explicit Welford limitations. Manuscript clarifies numerical limitations, different project policy and prior native runtime. Source code unchanged. Next shared report/model conventions and F32 integration; F28/F32/F209/F165 and broader acceptance open.
