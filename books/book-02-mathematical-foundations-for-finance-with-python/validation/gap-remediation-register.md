@@ -1876,3 +1876,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-303 checkpoint — 11.9 worked-answer/project report crosswalk
 
 [Evidence](ch11-capstone-crosswalk-2026-11-29/README.md):24,675 supplemental predicates pass twice;1,296 combinations of four independent label orders,16 answers dispositioned,11 report fields,policy limits/tolerances and flags checked. Two files compile, CLI/checker pass. No executable source change; V302 initial failures retained. Next full pinned runtime refresh, then 11.10. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F32 bounded fixture adapter.
+
+## V-304 checkpoint — Full pinned capstone runtime refresh
+
+[Evidence](full-runtime-capstone-2026-11-29/README.md) at `1d94fb00038e83f0b7e07eb0f2e7e6fd1491ea0a`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V302 numerical fixes and V303 supplemental crosswalk retained. Runtime gate met; next11.10 exercises and applied problems. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F32 bounded fixture and F209 period-index fixture.
