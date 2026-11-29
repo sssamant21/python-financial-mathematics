@@ -1285,3 +1285,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F209 — Native bounded cash-flow materialization
 
 [Evidence](f209-native-resource-2026-11-29/README.md):7 pass/2 baseline failures retained;9 corrected predicates pass twice. Native count bound1000, at most1001 items consumed; added source test, retained45 source predicates,one supplemental predicate,five command passes and34 prior adapter cases; three design observations remain open. Upstream order/provenance/blocking and broader resource governance remain open. No new historical/workflow/answer totals. Next V10 model boundary; F28/F32/F165 and broader acceptance open.
+
+## V10 — Exact rare-loss empirical tail sampling law
+
+[Evidence](v10-empirical-tail-sampling-2026-11-29/README.md):1692 supplemental predicates pass twice against exact Section18.12 for all possible counts under a hypothetical IID two-atom law, four sample sizes and three confidence levels; independent exact binomial sampling distributions quantify selected empirical VaR/ES uncertainty, not general coverage or calibration. No source change/new historical/workflow/answer/step totals. Next model assumption gaps including dependent-draw tail uncertainty. F28/F32/F209/F165 and broader acceptance remain open.
