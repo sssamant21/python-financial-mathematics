@@ -1449,3 +1449,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Simulation confidence and portfolio context isolation
 
 [Evidence](v10-simulation-confidence-context-2026-11-29/README.md):6/15 baseline pass,9 trap/ambient Wilson failures;15/15 corrected twice,24 native methods pass. Explicit contexts and rational Wilson complement preserve caller state. Next Chapter17 and remaining shared-input numerical contracts; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Algebra, dated yield and optimization context isolation
+
+[Evidence](v10-method-yield-portfolio-context-2026-11-29/README.md):9/15 baseline pass,6 caller-trap failures;15/15 corrected twice,36 native methods pass. Explicit context; caller preserved. Next Chapter17 integration/interpolation and shared-input contracts; F28/F32/F209/F165 and broader acceptance open.
