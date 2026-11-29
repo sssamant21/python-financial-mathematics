@@ -2246,3 +2246,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-334 checkpoint — 12.9 twenty-answer/project crosswalk
 
 [Evidence](ch12-project-crosswalk-2026-11-29/README.md): 20 answer dispositions, exact decimal algebra and both native reports/label permutation pass twice; native checker passes. Manuscript markup and pivot/acceptance wording corrected, source unchanged. Next pinned full refresh then12.10. All38 COV partial, none closed; broader acceptance open.
+
+## V-335 checkpoint — 12.10 cumulative assessment arithmetic
+
+[Evidence](ch12-assessment-arithmetic-2026-11-29/README.md): 2/8 baseline pass,6 discrepancies; corrected8/8 twice. Exact represented-input solver and residual/guardrail comparisons, final-only reportability. 21 chapter files compile,11 checks pass,CLI. Full refresh initiated at prior pin (not claimed here). Next forty-answer crosswalk and fresh runtime after accumulated changes. All38 COV partial, none closed; broader acceptance open.

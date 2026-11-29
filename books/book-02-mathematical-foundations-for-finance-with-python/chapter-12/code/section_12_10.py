@@ -1,6 +1,7 @@
 """Book 02 Section 12.10: cumulative matrix and finance assessment."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -36,41 +37,70 @@ def matrix_checked(rows,n):
         raise ValueError("square matrix required")
     return tuple(tuple(finite(x,"matrix entry") for x in row) for row in rows)
 
-def gaussian_solve(rows,b,relative_tolerance=1e-12):
-    tol=finite(relative_tolerance,"pivot tolerance")
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError(f"{name} not reportable")
+    return result
+
+def _rows_and_tolerance(rows,tolerance):
+    n=len(rows)
+    if n==0 or any(len(row)!=n for row in rows):
+        raise ValueError("square system required")
+    tol=Fraction(finite(tolerance,"pivot tolerance"))
     if not 0<tol<1:
         raise ValueError("invalid pivot tolerance")
-    n=len(b)
-    a=[list(row) for row in matrix_checked(rows,n)]
-    rhs=[finite(v,"target") for v in b]
+    return tuple(tuple(Fraction(finite(v,"coefficient")) for v in row) for row in rows),tol
+
+def _solve_exact(rows,rhs,tolerance):
+    n=len(rows)
+    if len(rhs)!=n:
+        raise ValueError("square system required")
+    a=[list(row) for row in rows]
+    b=list(rhs)
     scale=max(abs(v) for row in a for v in row)
     if scale==0:
         raise ValueError("singular matrix")
     for k in range(n):
-        p=max(range(k,n),key=lambda i:abs(a[i][k]))
-        if abs(a[p][k])<=tol*scale:
+        pivot=max(range(k,n),key=lambda i:abs(a[i][k]))
+        if abs(a[pivot][k])<=tolerance*scale:
             raise ValueError("singular or numerically unresolved pivot")
-        a[k],a[p]=a[p],a[k]
-        rhs[k],rhs[p]=rhs[p],rhs[k]
+        if pivot!=k:
+            a[k],a[pivot]=a[pivot],a[k]
+            b[k],b[pivot]=b[pivot],b[k]
         for i in range(k+1,n):
-            factor=finite(a[i][k]/a[k][k],"elimination factor")
-            a[i][k]=0.0
+            factor=a[i][k]/a[k][k]
+            a[i][k]=Fraction(0)
             for j in range(k+1,n):
-                a[i][j]=finite(a[i][j]-factor*a[k][j],"elimination entry")
-            rhs[i]=finite(rhs[i]-factor*rhs[k],"elimination target")
-    x=[0.0]*n
+                a[i][j]-=factor*a[k][j]
+            b[i]-=factor*b[k]
+    x=[Fraction(0)]*n
     for i in range(n-1,-1,-1):
-        tail=math.fsum(a[i][j]*x[j] for j in range(i+1,n))
-        x[i]=finite((rhs[i]-tail)/a[i][i],"solution")
+        tail=sum(a[i][j]*x[j] for j in range(i+1,n))
+        x[i]=(b[i]-tail)/a[i][i]
     return tuple(x)
 
-def condition_inf(rows):
+def gaussian_solve(rows,rhs,relative_tolerance=1e-12):
+    exact,tol=_rows_and_tolerance(rows,relative_tolerance)
+    target=tuple(Fraction(finite(v,"target")) for v in rhs)
+    return tuple(_report(v,"solution") for v in _solve_exact(exact,target,tol))
+
+def _condition_exact(rows,tolerance):
     n=len(rows)
-    rows=matrix_checked(rows,n)
-    norm_a=max(math.fsum(abs(v) for v in row) for row in rows)
-    columns=[gaussian_solve(rows,tuple(float(i==j) for i in range(n))) for j in range(n)]
-    norm_inv=max(math.fsum(abs(columns[j][i]) for j in range(n)) for i in range(n))
-    return finite(norm_a*norm_inv,"condition number")
+    norm_a=max(sum(abs(v) for v in row) for row in rows)
+    inverse_columns=[]
+    for j in range(n):
+        basis=tuple(Fraction(i==j) for i in range(n))
+        inverse_columns.append(_solve_exact(rows,basis,tolerance))
+    norm_inv=max(sum(abs(inverse_columns[j][i]) for j in range(n)) for i in range(n))
+    return norm_a*norm_inv
+
+def condition_inf(rows):
+    exact,tol=_rows_and_tolerance(rows,1e-12)
+    return _report(_condition_exact(exact,tol),"condition number")
 
 def assess(rows,factors,instruments,target_labels,target_values,tolerance_labels,tolerance_values,condition_limit=1000.0):
     factors=checked_labels(factors,"factor labels")
@@ -86,16 +116,23 @@ def assess(rows,factors,instruments,target_labels,target_values,tolerance_labels
     if guardrail<1:
         raise ValueError("condition guardrail must be at least one")
     x=gaussian_solve(a,b)
-    achieved=tuple(finite(math.fsum(a[i][j]*x[j] for j in range(len(x))),"achieved") for i in range(len(b)))
-    residual=tuple(finite(b[i]-achieved[i],"residual") for i in range(len(b)))
-    passed={factor:abs(residual[i])<=limits[i] for i,factor in enumerate(factors)}
-    kappa=condition_inf(a)
-    accepted=all(passed.values()) and kappa<=guardrail
+    exact,tol=_rows_and_tolerance(a,1e-12)
+    quantities=tuple(map(Fraction,x))
+    targets=tuple(map(Fraction,b))
+    achieved_exact=tuple(sum(c*v for c,v in zip(row,quantities)) for row in exact)
+    residual_exact=tuple(t-y for t,y in zip(targets,achieved_exact))
+    achieved=tuple(_report(v,"achieved") for v in achieved_exact)
+    residual=tuple(_report(v,"residual") for v in residual_exact)
+    passed={factor:abs(residual_exact[i])<=Fraction(limits[i]) for i,factor in enumerate(factors)}
+    kappa_exact=_condition_exact(exact,tol)
+    kappa=_report(kappa_exact,"condition number")
+    condition_pass=kappa_exact<=Fraction(guardrail)
+    accepted=all(passed.values()) and condition_pass
     return {"positions":dict(zip(instruments,x)),"achieved":dict(zip(factors,achieved)),
             "residual":dict(zip(factors,residual)),"factor_pass":passed,
             "condition_number_inf":kappa,
             "decision":"ACCEPT" if accepted else "REJECT",
-            "reason":"accepted" if accepted else ("condition_guardrail_exceeded" if kappa>guardrail else "factor_tolerance_exceeded"),
+            "reason":"accepted" if accepted else ("condition_guardrail_exceeded" if not condition_pass else "factor_tolerance_exceeded"),
             "runtime_certified":False}
 
 def assessment():

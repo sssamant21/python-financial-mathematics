@@ -1,0 +1,43 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_10 import gaussian_solve,condition_inf,assess
+print("source SHA256",hashlib.sha256((src/"section_12_10.py").read_bytes()).hexdigest())
+def solve(a,b):
+    (u,v),(w,z)=tuple(tuple(map(F,r)) for r in a);p,q=map(F,b);det=u*z-v*w
+    x=tuple(map(float,((p*z-v*q)/det,(u*q-p*w)/det)))
+    assert gaussian_solve(a,b)==x
+    k=max(abs(u)+abs(v),abs(w)+abs(z))*max(abs(z)+abs(v),abs(w)+abs(u))/abs(det)
+    assert condition_inf(a)==float(k)
+def report(a,b,t,limit=1000):
+    (u,v),(w,z)=tuple(tuple(map(F,r)) for r in a);p,q=map(F,b);det=u*z-v*w
+    x=tuple(map(float,((p*z-v*q)/det,(u*q-p*w)/det)))
+    k=max(abs(u)+abs(v),abs(w)+abs(z))*max(abs(z)+abs(v),abs(w)+abs(u))/abs(det)
+    y=tuple(sum(F(c)*F(v) for c,v in zip(r,x)) for r in a);r=tuple(F(v)-w for v,w in zip(b,y))
+    flags=tuple(abs(v)<=F(l) for v,l in zip(r,t))
+    out=assess(a,("r","s"),("x","y"),("r","s"),b,("r","s"),t,limit)
+    assert tuple(out["positions"].values())==x
+    assert tuple(out["achieved"].values())==tuple(map(float,y))
+    assert tuple(out["residual"].values())==tuple(map(float,r))
+    assert tuple(out["factor_pass"].values())==flags
+    assert out["decision"]==("ACCEPT" if all(flags) and k<=F(limit) else "REJECT")
+def reject():
+    try:gaussian_solve(((1e308,0),(0,1e308)),(5e-324,0))
+    except ValueError:return
+    raise AssertionError("nonzero solution underflow accepted")
+tests=[("ordinary",lambda:solve(((2,1),(1,-1)),(5,1))),
+("large solve and condition",lambda:solve(((1e308,1e308),(1e308,-1e308)),(1e308,0))),
+("tiny solve and condition",lambda:solve(((5e-324,0),(0,5e-324)),(5e-324,5e-324))),
+("solution underflow",reject),
+("rounded residual",lambda:report(((3,0),(0,3)),(1,1),(0,0))),
+("large report",lambda:report(((1e308,1e308),(1e308,-1e308)),(1e308,0),(0,0))),
+("rounded condition guardrail",lambda:report(((1,0),(0,.7)),(1,.7),(0,0),float(1/F(.7)))),
+("ordinary report",lambda:report(((2,1),(1,-1)),(5,1),(0,0)))]
+fail=0
+for name,fn in tests:
+    try:fn()
+    except Exception as exc:fail+=1;print("FAIL",name,repr(exc))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))
