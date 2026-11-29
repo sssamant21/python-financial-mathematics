@@ -1013,3 +1013,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Simulation root and exponential context isolation
 
 [Evidence](v10-simulation-context-2026-11-29/README.md):9/15 baseline pass,6 inherited trap failures;15/15 corrected twice,30 native methods pass. Explicit contexts preserve input-dependent precision and caller state. Next remaining Chapter16/18/11 numerical contracts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Loan interest, balloon and balance context isolation
+
+[Evidence](v10-loan-context-2026-11-29/README.md):12/24 baseline pass,12 caller-trap failures;24/24 corrected twice,48 native methods pass. Explicit 750-digit context retains cancellation guard and caller state. Next remaining Chapter16/18/17 numerical contexts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
