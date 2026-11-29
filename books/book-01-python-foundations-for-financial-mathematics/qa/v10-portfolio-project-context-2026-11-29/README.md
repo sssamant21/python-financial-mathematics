@@ -1,0 +1,3 @@
+# V10/F32 — Efficient portfolio, project and assessment context isolation
+
+Baseline pin `dbb1ea7abc8ea24c6a857ee114c0985bdc911a3a` (source unchanged in intervening commits). [Review](review.py) extracts actual 16.12/16.15/16.16 listings. [Baseline](baseline.txt) 9/15 pass, six inherited Inexact/Rounded trap failures; [corrected](results.txt), [repeat](repeat.txt) 15/15 pass. Independent portfolio variance .0336, root and expected return .14, volatility contribution reconciliation. Caller context intact. Explicit Decimal policies retain original precision; [native](native.txt) 36 methods pass. No independent model or platform acceptance. Next Chapter18 remaining simulation contexts and shared-input integration; F28/F32/F209/F165 open.
