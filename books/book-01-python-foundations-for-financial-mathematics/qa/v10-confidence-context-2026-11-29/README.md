@@ -1,0 +1,3 @@
+# V10/F32 — Confidence interval Decimal context isolation
+
+Baseline pin `5475d1e194add572c72fc880ac8bcbe65a9969e2`. [Review](review.py) extracts actual 15.8 listing. [Baseline](baseline.txt) 2 pass/3 caller-context failures; [corrected](results.txt) and [repeat](repeat.txt) 5/5 pass. Independent sample SE (1/sqrt(3)), tiny SE (5e-201), supplied-critical interval and center/radius Wilson calculation; unchanged caller context, flags and traps. Explicit 80-digit half-even arithmetic context with explicit exponent range and traps for root, mean interval, and Wilson report. [Native](native.txt) 12 methods pass. No full coverage or arbitrary-range interval guarantee. Next remaining statistical context and shared integration; F28/F32/F209/F165 open.
