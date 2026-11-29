@@ -2032,3 +2032,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-342 checkpoint — Chapter10 DefaultContext isolation
 
 [Evidence](ch10-default-context-2026-11-29/README.md):5/10 baseline pass,5 default-context failures;10/10 corrected twice. Explicit contexts in 10.6/10.8; chapter runtime retained. Next similar DefaultContext contracts and fresh runtime. All38 COV partial, none closed; broader acceptance open.
+
+## V-343 checkpoint — Chapter10 integral/engine DefaultContext isolation
+
+[Evidence](ch10-integral-default-context-2026-11-29/README.md):9/15 baseline pass,6 default trap failures; initial correction import failure retained;15/15 corrected twice. Six files compile,3 check scripts pass. Full refresh at earlier V342 pin underway, excludes this change. Next Chapter8/9 DefaultContext follow-up and eventual full refresh. All38 COV partial, none closed; broader acceptance open.

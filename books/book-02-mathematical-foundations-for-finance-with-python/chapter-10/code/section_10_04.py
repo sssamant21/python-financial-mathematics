@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -36,7 +36,7 @@ def exponential_growth_integral(scale, growth, horizon):
         high, gap = max(Fraction(0),exponent), abs(exponent)
         if high > 10000:
             raise ValueError("nonfinite integral")
-        with localcontext(Context(prec=800)):
+        with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             def decimal(value):
                 return Decimal(value.numerator)/Decimal(value.denominator)
             tail = Decimal(1) if gap > 10000 else Decimal(1)-(-decimal(gap)).exp()
@@ -81,14 +81,14 @@ def _moment_decimal(x):
 
 def phi(x):
     value = Fraction(finite(x,"x"))
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         return _moment_report(_moment_decimal(value))
 
 def time_weighted_discount_integral(rate,horizon):
     r, t = Fraction(finite(rate,"rate")), Fraction(nonnegative_horizon(horizon))
     if not t:
         return 0.0
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         result = _fraction_decimal(t*t)*_moment_decimal(r*t)
         return _moment_report(result)
 
@@ -118,7 +118,7 @@ def linear_cashflow_pv(intercept,slope,rate,horizon):
         return _pv_report(constant/denominator)
     if exponent < -10000:
         raise ValueError("nonfinite present value")
-    with localcontext(Context(prec=2000)):
+    with localcontext(Context(prec=2000,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         numerator = (_fraction_decimal(constant)
                      -_fraction_decimal(exponential)*(-_fraction_decimal(exponent)).exp())
         return _pv_report(numerator/_fraction_decimal(denominator))

@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -37,7 +37,7 @@ def _exponential_integral(c,k,t):
         high,gap=max(Fraction(0),exponent),abs(exponent)
         if high>10000:
             raise ValueError("nonfinite exponential integral")
-        with localcontext(Context(prec=800)):
+        with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             def decimal(value):
                 return Decimal(value.numerator)/Decimal(value.denominator)
             tail=Decimal(1) if gap>10000 else Decimal(1)-(-decimal(gap)).exp()
@@ -93,7 +93,7 @@ def time_weighted_factor(rate,T):
     r, t = Fraction(finite(rate,"rate")), Fraction(horizon(T))
     if not t:
         return 0.0
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         result = _fraction_decimal(t*t)*_moment_decimal(r*t)
         return _moment_report(result)
 
@@ -127,7 +127,7 @@ def _linear_pv(a,b,r,t):
         return _pv_report(constant/denominator)
     if exponent < -10000:
         raise ValueError("nonfinite present value")
-    with localcontext(Context(prec=2000)):
+    with localcontext(Context(prec=2000,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         numerator = (_fraction_decimal(constant)
                      -_fraction_decimal(exponential)*(-_fraction_decimal(exponent)).exp())
         return _pv_report(numerator/_fraction_decimal(denominator))
@@ -184,7 +184,7 @@ def variable_curve_pv(payment_rate,base_rate,slope,T,n=2000):
     terms={x:c for x,c in terms.items() if c}
     if not terms:
         return 0.0
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         total=Decimal(0)
         retained=False
         for exponent,coefficient in terms.items():
@@ -206,7 +206,7 @@ def growing_pv_rate_derivative(initial_rate,growth,discount,T):
         return 0.0
     # Differentiate the entire scaled PV, preserving the exact represented
     # rate difference and coefficient before one final float report.
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         value=-_fraction_decimal(c*t*t)*_moment_decimal((r-g)*t)
         return _moment_report(value)
 

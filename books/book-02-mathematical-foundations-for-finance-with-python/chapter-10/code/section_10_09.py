@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import json
 import math
 from fractions import Fraction
-from decimal import Decimal,Context,localcontext
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from section_10_07 import integrate as _shared_integrate,MAX_PANELS
 from section_10_08 import (_discounted_sum as _shared_discounted_sum,
                            MAX_SCHEDULE_PAYMENTS)
@@ -45,7 +45,7 @@ def _scaled_exp(scale,exponent):
     # node. Outside this range retain complete Decimal scaling before reporting.
     if abs(exponent)<=1 and Fraction(1,10**200)<=abs(scale)<=10**200:
         return _scalar_report(float(scale)*math.exp(float(exponent)))
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         coefficient=Decimal(scale.numerator)/Decimal(scale.denominator)
         power=Decimal(exponent.numerator)/Decimal(exponent.denominator)
         return _scalar_report(coefficient*power.exp())
