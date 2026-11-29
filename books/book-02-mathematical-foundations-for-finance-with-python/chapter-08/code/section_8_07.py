@@ -1,7 +1,7 @@
 """Section 8.7: implicit differentiation and financial sensitivity."""
 import math
 from fractions import Fraction
-from decimal import Decimal, Context, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -23,7 +23,7 @@ def circle_upper(x, radius=5):
     if x == 0:
         return radius
     radicand = (Fraction(radius)-Fraction(x))*(Fraction(radius)+Fraction(x))
-    with localcontext(Context(prec=100)):
+    with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         exact_scale = Decimal(radicand.numerator)/Decimal(radicand.denominator)
         return finite(float(exact_scale.sqrt()), "circle height")
 

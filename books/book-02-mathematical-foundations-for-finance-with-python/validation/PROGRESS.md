@@ -2282,3 +2282,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-343 checkpoint — Chapter10 integral/engine DefaultContext isolation
 
 [Evidence](ch10-integral-default-context-2026-11-29/README.md):9/15 baseline pass,6 default trap failures; initial correction import failure retained;15/15 corrected twice. Six files compile,3 check scripts pass. Full refresh at earlier V342 pin underway, excludes this change. Next Chapter8/9 DefaultContext follow-up and eventual full refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-344 checkpoint — Chapter8 derivative/sensitivity DefaultContext isolation
+
+[Evidence](ch08-default-context-2026-11-29/README.md):initial supplemental circle name failure retained;10/20 baseline pass,10 default trap/range failures;20/20 corrected twice,8 files compile,4 scripts pass. Explicit context; next Chapter9 DefaultContext and eventual runtime refresh. All38 COV partial, none closed; broader acceptance open.

@@ -2,7 +2,7 @@
 import math
 import sys
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from section_8_01 import _scaled_pv
 
 def finite(value, name):
@@ -111,7 +111,7 @@ def rate_sensitivity(cash_flow, years, rate, step):
     down_gap = -Fraction(t)*(Fraction(r-h)-Fraction(r))
     if down_gap > 10000:
         raise ValueError("normalized sensitivity outside finite float range")
-    with localcontext(Context(prec=1600)):
+    with localcontext(Context(prec=1600,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
         up = Decimal(0) if up_gap < -10000 else dec(up_gap).exp()
         down = dec(down_gap).exp()

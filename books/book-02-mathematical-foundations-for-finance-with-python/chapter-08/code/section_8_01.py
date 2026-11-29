@@ -1,7 +1,7 @@
 """Section 8.1: the derivative as a limit."""
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -82,7 +82,7 @@ def _scaled_pv(coefficient, exponent, gap=None):
         return -0. if coefficient < 0 else 0.
     if exponent == 0 and gap is None:
         return _pv_result(coefficient)
-    with localcontext(Context(prec=1300)):
+    with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         def dec(value):
             return Decimal(value.numerator)/Decimal(value.denominator)
         difference = Decimal(1) if gap is None or gap > 10000 else 1-(-dec(gap)).exp()

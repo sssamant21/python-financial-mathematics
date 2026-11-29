@@ -2,7 +2,7 @@
 import math
 from section_8_01 import centered_difference as _centered_difference
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value, name):
     if type(value) not in (int, float):
@@ -109,7 +109,7 @@ def _scaled_payment(coefficient, exponent):
         raise ValueError("discounted result outside finite float range")
     if exponent < -5000:
         return -0. if coefficient < 0 else 0.
-    with localcontext(Context(prec=1100)):
+    with localcontext(Context(prec=1100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         factor = (Decimal(exponent.numerator)/Decimal(exponent.denominator)).exp()
         result = Decimal(coefficient.numerator)*factor/Decimal(coefficient.denominator)
         return _financial_result(result)
