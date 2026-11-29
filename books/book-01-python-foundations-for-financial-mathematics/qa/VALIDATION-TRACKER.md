@@ -1405,3 +1405,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Sampling and hypothesis test context isolation
 
 [Evidence](v10-sampling-test-context-2026-11-29/README.md): 5/10 baseline pass, five caller-context failures; 10/10 corrected twice,24 native methods pass. Explicit root context for SE/FPC and t statistic, caller state preserved. Next remaining statistical context and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Descriptive, shape and correlation context isolation
+
+[Evidence](v10-descriptive-correlation-context-2026-11-29/README.md):12/20 baseline pass,8 inherited trap failures;20/20 corrected twice,48 native methods pass. Explicit context preserves calculation precision and caller state. Next regression/rolling and shared-input context review; F28/F32/F209/F165 and broader acceptance open.
