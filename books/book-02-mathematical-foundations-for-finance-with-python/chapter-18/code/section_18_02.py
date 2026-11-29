@@ -2,7 +2,7 @@
 import json
 import math
 import sys
-from decimal import Context, Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
+from decimal import Context, Decimal, InvalidOperation, ROUND_HALF_EVEN, DivisionByZero, Overflow, localcontext
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -34,7 +34,7 @@ def _compound_result(rate,periods,*,inverse=False,change=False):
         return -1.0
     if abs(exponent)>800:
         raise ValueError("compound result outside floating-point range")
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         power=(1+Decimal(r))**(Decimal(-n) if inverse else Decimal(n))
         result=float(power-1 if change else power)
     if not math.isfinite(result) or result==0:
@@ -68,7 +68,7 @@ def annuity_present_value(payment,rate,periods):
             raise ValueError("annuity PV outside floating-point range")
         # Keep tiny discount changes and the complete scaling in a wider
         # format. Even two minimum subnormal inputs give a change near 1e-647.
-        with localcontext(Context(prec=850)):
+        with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             dr=Decimal(r)
             numerator=(Decimal(1) if exponent < -2000
                        else 1-(1+dr)**(-Decimal(n)))
@@ -81,7 +81,7 @@ def decimal_cents(text):
     if not isinstance(text,str):
         raise TypeError("pass exact decimal text")
     # Preserve the default 28-digit output limit independently of the caller.
-    with localcontext(Context(prec=28,rounding=ROUND_HALF_EVEN)):
+    with localcontext(Context(prec=28,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         try:
             d=Decimal(text)
             if not d.is_finite():

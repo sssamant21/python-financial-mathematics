@@ -2298,3 +2298,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-347 checkpoint — Chapter9 portfolio/scenario DefaultContext isolation
 
 [Evidence](ch09-scenario-default-context-2026-11-29/README.md):9/20 baseline pass,11 inherited default failures;20/20 corrected twice,8 files compile,4 scripts pass. Next remaining Chapter18/19/20/21 default context contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-348 checkpoint — Chapter18 numerical DefaultContext isolation
+
+[Evidence](ch18-default-context-2026-11-29/README.md):6/10 baseline pass,4 inherited traps;10/10 corrected twice,4 files compile,2 scripts pass. Next Chapter19/20/21 default contexts and eventual full refresh. All38 COV partial, none closed; broader acceptance open.

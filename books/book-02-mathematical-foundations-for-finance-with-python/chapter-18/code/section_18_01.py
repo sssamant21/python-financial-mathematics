@@ -1,7 +1,7 @@
 """Book 02 Section 18.1: financial numerical error taxonomy lab."""
 import json
 import math
-from decimal import Context, Decimal, ROUND_HALF_EVEN, localcontext
+from decimal import Context, Decimal, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow, localcontext
 from fractions import Fraction
 
 def finite(value,name):
@@ -34,7 +34,7 @@ def present_value(payment,rate,periods):
     # This coarse bound is beyond the combined payment and result ranges.
     if abs(n*math.log1p(r))>2000:
         raise ValueError("present value outside floating-point range")
-    with localcontext(Context(prec=850)):
+    with localcontext(Context(prec=850,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         value=Decimal(c)*(1+Decimal(r))**(-Decimal(n))
     return _round_result(value,"present value")
 
@@ -74,7 +74,7 @@ def cancellation_demo(x=1e-12):
 def money_cents(value):
     v=finite(value,"value")
     # A finite binary64 can need 309 integer digits and two cent digits.
-    with localcontext(Context(prec=311,rounding=ROUND_HALF_EVEN)):
+    with localcontext(Context(prec=311,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         return str(Decimal(str(v)).quantize(Decimal("0.01")))
 
 def assessment():

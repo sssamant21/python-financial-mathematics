@@ -1,0 +1,32 @@
+from pathlib import Path
+from decimal import DefaultContext, getcontext, Inexact,Rounded,ROUND_DOWN
+import math,sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-18/code";sys.path.insert(0,str(src))
+import section_18_01 as a,section_18_02 as b
+for n in ("section_18_01.py","section_18_02.py"):print(n,hashlib.sha256((src/n).read_bytes()).hexdigest())
+def pv():
+    assert math.isclose(a.present_value(100,.1,2),100/1.1**2,rel_tol=1e-15)
+    assert a.money_cents(2.685)=="2.68"
+def product():
+    assert math.isclose(b.growth_factor(.1,3),1.1**3,rel_tol=1e-15)
+    assert b.decimal_cents("2.685")=="2.68"
+def policy(name):
+    if name=="inexact":DefaultContext.traps[Inexact]=True
+    if name=="rounded":DefaultContext.traps[Rounded]=True
+    if name=="restricted":DefaultContext.Emin=-9;DefaultContext.Emax=1
+    if name=="rounding":DefaultContext.rounding=ROUND_DOWN
+def restore(old):
+    for k in ("prec","Emin","Emax","rounding","clamp","capitals"):setattr(DefaultContext,k,getattr(old,k))
+    DefaultContext.traps=old.traps.copy();DefaultContext.flags=old.flags.copy()
+fail=0
+for name in ("default","inexact","rounded","restricted","rounding"):
+    for label,fn in (("PV",pv),("compound",product)):
+        old=DefaultContext.copy();caller=getcontext().copy()
+        try:
+            policy(name);fn()
+            assert str(getcontext())==str(caller)
+        except Exception as exc:fail+=1;print("FAIL",name,label,repr(exc))
+        else:print("PASS",name,label)
+        finally:restore(old)
+print("SUMMARY",10-fail,fail)
+raise SystemExit(bool(fail))
