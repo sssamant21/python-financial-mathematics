@@ -1968,3 +1968,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-308 checkpoint — 12.1 exact factor exposure arithmetic
 
 [Evidence](ch12-factor-arithmetic-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input product aggregation and final output guards; four checker regressions added, CLI/checker/compilation pass. Next12.1 worked-answer/report crosswalk then full pinned runtime refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced dependent tail sampling.
+
+## V-309 checkpoint — 12.1 answer/report crosswalk
+
+[Evidence](ch12-factor-crosswalk-2026-11-29/README.md):initial escaped-fence runner failure and normalized runs retained;384 final supplemental predicates pass twice,72 independent order triples,14 answers dispositioned, exact NumPy snippet and CLI/checker pass. Corrected manuscript fence rendering and expected-factor completeness scope; no executable code change. Next full pinned runtime refresh then12.2. All38 COV partial,none closed; broader acceptance open.

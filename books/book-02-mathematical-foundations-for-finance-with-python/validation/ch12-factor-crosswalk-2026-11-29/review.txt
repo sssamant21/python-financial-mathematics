@@ -1,0 +1,56 @@
+from pathlib import Path
+from itertools import permutations, product
+from fractions import Fraction as F
+import sys,math,json,subprocess,hashlib,re
+src=Path(__file__).resolve().parents[2]/"chapter-12/code"
+sys.path.insert(0,str(src))
+from section_12_01 import Vector,Matrix,aggregate_factors,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_01.py").read_bytes()).hexdigest())
+n=0
+def ck(a,b):
+    global n
+    if isinstance(b,F):assert math.isclose(a,float(b),rel_tol=1e-14,abs_tol=1e-14),(a,b)
+    else:assert a==b,(a,b)
+    n+=1
+M=((1,2,3),(4,5,6))
+ck((len(M),len(M[0])),(2,3));ck(M[1][2],6);ck(4*5,20)
+ck(tuple(reversed((3,2))),(2,3))
+ck((3,2)==(3,2),True);ck((3,2)==(2,3),False)
+ck(3==3,True);ck(2,2);ck(2==3,False)
+assets=("ALPHA","BETA","GAMMA"); factors=("RATE","CREDIT")
+w=dict(zip(assets,map(F,(".5",".3",".2"))))
+data=dict(zip(assets,(dict(zip(factors,(2,1))),dict(zip(factors,(-1,3))),dict(zip(factors,(0,4))))))
+expected={f:sum(w[a]*data[a][f] for a in assets) for f in factors}
+for ro,wo,co in product(permutations(assets),permutations(assets),permutations(factors)):
+    m=Matrix(ro,co,tuple(tuple(data[a][f] for f in co) for a in ro),"standardized_sensitivity")
+    v=Vector(wo,tuple(float(w[a]) for a in wo),"weight")
+    out=aggregate_factors(v,m)
+    ck(m.shape,(3,2));ck(out.labels,co);ck(out.unit,"standardized_exposure")
+    for f,x in zip(out.labels,out.values):ck(x,expected[f])
+def reject(fn):
+    try:fn()
+    except (ValueError,TypeError):ck(True,True)
+    else:raise AssertionError("expected reject")
+m=Matrix(assets,factors,((2,1),(-1,3),(0,4)),"standardized_sensitivity")
+v=Vector(assets,(.5,.3,.2),"weight")
+reject(lambda:Matrix(assets,factors,((1,2),(3,),(4,5)),"standardized_sensitivity"))
+reject(lambda:Matrix(("A","A"),factors,((1,2),(3,4)),"standardized_sensitivity"))
+reject(lambda:Matrix(assets,("R","R"),((1,2),(3,4),(5,6)),"standardized_sensitivity"))
+reject(lambda:Matrix(assets,factors,((1,2),(3,4),(5,float("inf"))),"standardized_sensitivity"))
+reject(lambda:aggregate_factors(Vector(("ALPHA","BETA"),(.5,.3),"weight"),m))
+reject(lambda:aggregate_factors(Vector(assets,(.5,.3,.2),"USD"),m))
+reject(lambda:aggregate_factors(v,Matrix(factors,assets,((2,-1,0),(1,3,4)),"standardized_sensitivity")))
+# Explicit omission boundary: no expected-factor schema supplied to native API.
+one=Matrix(assets,("RATE",),((2,),(-1,),(0,)),"standardized_sensitivity")
+out=aggregate_factors(v,one);ck(out.labels,("RATE",));ck(set(out.labels)==set(factors),False)
+# Manuscript NumPy fence executed exactly, separately from companion lab.
+p=src.parent/"12.01-matrices-and-dimensions.md"
+code=re.findall(r"```python\n(.*?)\n```",p.read_text(),re.S)[0]
+exec(compile(code,str(p),"exec"),{})
+print("exact NumPy fence passed")
+r=assessment();ck(r["matrix_shape"],(3,2))
+for f in factors:ck(r["factor_exposures"][f],expected[f])
+ck(r["runtime_certified"],False);ck(r["independent_review_completed"],False)
+ck(json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_12_01.py")],text=True)),json.loads(json.dumps(r)))
+subprocess.run([sys.executable,"-B",str(src/"check_section_12_01.py")],check=True)
+print("PASS",n,"predicates; 72 independent row/weight/factor permutations")
