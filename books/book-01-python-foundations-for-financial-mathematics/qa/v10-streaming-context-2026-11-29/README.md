@@ -1,0 +1,5 @@
+# V10/F32 — Streaming standard-error Decimal context isolation
+
+Baseline pin `627d54ad6660980f76d0bd9a6f6363af5a7116ff`. [Review](review.py) extracts the exact 18.13 listing. [Baseline](baseline.txt) 3 pass/3 fail: inherited Inexact/Rounded traps and restricted exponent range caused failure even for reportable SE. [Corrected](results.txt) and [repeat](repeat.txt) 6/6 pass, including low caller precision/rounding, zero and unchanged caller context/flags/traps. Expected SE from represented M2 with separate 150-digit Decimal oracle. Set explicit 100-digit context, rounding, exponent range and traps to match the 18.14 project policy; no arbitrary irrational-root rounding guarantee or Welford accuracy claim.
+
+[Native](native.txt) 13 methods pass. [Order](order.log) 1465 predicates, [integration](integration.log) 2520 predicates pass. Run copied runners in this directory: `python -B order-regression.py order-results`, `python -B integration.py integration-results`. Compressed records retain source hashes. No new historical counts. Next other context/provenance/shared report boundaries; F28/F32/F209/F165 remain open.

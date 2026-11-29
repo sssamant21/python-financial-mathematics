@@ -973,3 +973,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Toolkit statistics and project report crosswalk
 
 [Evidence](v10-statistics-project-crosswalk-2026-11-29/README.md): initial supplemental negative-terminal fixture error retained; 360 ordered payoff fixtures and 3 contract distinctions pass twice. 36 last-bit SD differences follow documented rounding policies; variance reportability and collection caps differ. Manuscript clarified; source unchanged. Next remaining F32 context/provenance/shared report boundaries; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Streaming standard-error context isolation
+
+[Evidence](v10-streaming-context-2026-11-29/README.md): 3/6 baseline pass, 3 caller-context failures retained; 6/6 corrected twice. Explicit local Decimal policy with caller context preserved; 13 native methods, 1465 order and 2520 integration predicates pass. Welford limitations unchanged. Next additional context/provenance/shared report boundaries; F28/F32/F209/F165 and broader acceptance open.
