@@ -1,0 +1,29 @@
+from pathlib import Path
+from decimal import Context,localcontext,Decimal,Inexact,Rounded,ROUND_DOWN
+import sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-02/code";sys.path.insert(0,str(src))
+from section_2_05 import approximate_roots,solve_quadratic
+print("source SHA256",hashlib.sha256((src/"section_2_05.py").read_bytes()).hexdigest())
+def check(ctx):
+    with localcontext(Context(prec=100)):
+        expect=Decimal(2).sqrt()
+        tiny=(Decimal(2)*Decimal("1e-400")).sqrt()
+    with localcontext(ctx) as z:
+        before=(z.prec,z.Emin,z.Emax,z.rounding,dict(z.flags),dict(z.traps))
+        a,b=approximate_roots(a=1,b=0,c=-2,precision=40)
+        u,v=approximate_roots(a=1,b=0,c="-2e-400",precision=40)
+        exact=approximate_roots(a=3,b=-1,c=0,precision=40)
+        assert a<0<b and u<0<v and exact[0]==0
+        assert before==(z.prec,z.Emin,z.Emax,z.rounding,dict(z.flags),dict(z.traps))
+    with localcontext(Context(prec=100)):
+        assert abs(b-expect)<Decimal("1e-39") and abs(a+expect)<Decimal("1e-39")
+        assert abs(v/tiny-1)<Decimal("1e-39") and abs(u/tiny+1)<Decimal("1e-39")
+        assert abs(exact[1]-Decimal(1)/3)<Decimal("1e-39")
+tests=[("default",Context()),("inexact",Context(traps=[Inexact])),("rounded",Context(traps=[Rounded])),("restricted",Context(Emin=-9,Emax=9)),("rounding",Context(prec=3,rounding=ROUND_DOWN))]
+fail=0
+for name,ctx in tests:
+    try:check(ctx)
+    except Exception as exc:fail+=1;print("FAIL",name,repr(exc))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))

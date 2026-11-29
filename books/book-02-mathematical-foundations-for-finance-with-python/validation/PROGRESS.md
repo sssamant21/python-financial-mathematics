@@ -2262,3 +2262,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-338 checkpoint — Chapter11 geometry context isolation
 
 [Evidence](ch11-geometry-context-2026-11-29/README.md):7/15 baseline pass,8 caller-context failures;15/15 corrected twice. Explicit context in 11.4–11.6;21 chapter files compile,11 checks pass. COV-60 still partial; all38 COV partial, none closed. Next full pinned refresh including V335 and V338, then remaining numerical contracts. Broader acceptance open.
+
+## V-339 checkpoint — 2.5 quadratic approximation context isolation
+
+[Evidence](ch02-quadratic-context-2026-11-29/README.md):2/5 baseline pass,3 caller-context failures;5/5 corrected twice. Explicit context, exact classification unchanged;20 chapter files compile,10 checks pass,CLI. Full refresh at earlier V338 pin underway, excludes this change. Next remaining numerical contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.

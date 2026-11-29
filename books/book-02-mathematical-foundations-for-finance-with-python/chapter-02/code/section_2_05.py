@@ -1,5 +1,5 @@
 """Exact quadratic classification and optional Decimal root approximations."""
-from decimal import Decimal, localcontext
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow, Underflow
 from fractions import Fraction
 from math import isqrt
 
@@ -42,8 +42,7 @@ def approximate_roots(*, a, b, c, precision=40):
     result = solve_quadratic(a=a, b=b, c=c)
     def decimal_value(value):
         return Decimal(value.numerator) / Decimal(value.denominator)
-    with localcontext() as context:
-        context.prec = precision
+    with localcontext(Context(prec=precision,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow,Underflow])):
         if result["exact_roots"] is not None:
             return tuple(decimal_value(root) for root in result["exact_roots"])
         center = decimal_value(result["center"])
