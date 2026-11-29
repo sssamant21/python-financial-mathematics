@@ -889,3 +889,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Project observation and simulation count compatibility
 
 [Evidence](v10-project-collection-contract-2026-11-29/README.md):5 pass/31 baseline failures retained;36 corrected predicates pass twice. Section18.14 shares18.12 native count/shape policy;13 source methods pass (one added separately),2520 prior integration predicates pass against current sources. Broader model/provenance/resource governance remains open. Next21.12 reporting resource/statistical assumptions. F28/F32/F209/F165 and broader acceptance retained.
+
+## V10/F32 — Section21.12 positive-probability terminal support
+
+[Evidence](v10-toolkit-terminal-support-2026-11-29/README.md):5 pass/4 baseline policy failures retained;9 corrected predicates pass twice. Exact represented-float terminal arithmetic, prevalidation of positive-probability support, zero-probability endpoints preserved;13 source methods pass (one added separately), answers33–35 clarified. Prior355 installed predicates historical; new installed integration pending. No new workflow/answer/step totals. Next installed integration and statistical/resource assumptions. F28/F32/F209/F165 and broader acceptance open.

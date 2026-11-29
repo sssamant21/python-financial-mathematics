@@ -2162,3 +2162,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-313 checkpoint — Full pinned matrix product runtime refresh
 
 [Evidence](full-runtime-multiply-2026-11-29/README.md) at `ca08e25d98e562d5c39b7dab0df89a7ba4a23305`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V311 fixes and V312 worked-answer correction/crosswalk retained. Runtime gate met; next12.3. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced risk and project observation contracts.
+
+## V-314 checkpoint — 12.3 exact matrix entry arithmetic
+
+[Evidence](ch12-diagonal-arithmetic-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input product entries/final guards; four checker regressions, CLI/checker pass,21 chapter files compile. Next12.3 sixteen-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced21.12 terminal support reportability.
