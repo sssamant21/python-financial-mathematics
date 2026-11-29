@@ -1,0 +1,28 @@
+from pathlib import Path
+import sys,math,hashlib
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p))
+from section_11_09 import Vector,Policy,calculate
+print('source',hashlib.sha256((p/'section_11_09.py').read_bytes()).hexdigest())
+def run(p,q,nav,r,policy=Policy()):
+ l=tuple('ABC'[:len(p)])
+ return calculate(Vector(l,p,'USD/share'),Vector(l,q,'shares'),nav,{'S':Vector(l,r,'simple_return')},policy)
+passed=failed=0
+def check(name,fn,expected):
+ global passed,failed
+ try:
+  try:a=fn()
+  except ValueError:a='reject'
+  assert a==expected,(a,expected)
+ except Exception as e:failed+=1;print('FAIL',name,repr(e))
+ else:passed+=1;print('PASS',name)
+check('scenario intermediate overflow',lambda:run([1e308,1e308,1],[1,-1,1],1e308,[2,2,1])['scenarios']['S']['pnl_USD'],1)
+check('scenario subnormal aggregation',lambda:run([5e-324,5e-324],[1,1],1,[.5,.5])['scenarios']['S']['pnl_USD'],5e-324)
+check('final scenario underflow',lambda:run([5e-324],[1],1,[.5]),'reject')
+check('position underflow',lambda:run([1e-308],[1e-308],1,[0]),'reject')
+check('weight underflow',lambda:run([1e-308],[1],1e308,[0]),'reject')
+check('gross cap rounded upward',lambda:'gross_cap' in run([1+1e-10],[1],1,[0],Policy(1,2,2))['policy']['breaches'],True)
+check('name cap rounded upward',lambda:'absolute_name_cap:A' in run([1+1e-10],[1],1,[0],Policy(2,1,2))['policy']['breaches'],True)
+check('gap cap rounded upward',lambda:'unexplained_nav_gap' in run([1.000000001e-8],[-1],1,[0],Policy(2,2,1))['policy']['breaches'],True)
+check('ordinary scenario',lambda:run([100,50],[2,-1],1000,[.5,0])['scenarios']['S']['pnl_USD'],100)
+print('SUMMARY',passed,failed)
+raise SystemExit(bool(failed))

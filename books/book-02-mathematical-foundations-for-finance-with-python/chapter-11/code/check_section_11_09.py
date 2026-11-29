@@ -1,6 +1,7 @@
 """Independent reference checks for Section 11.9."""
 import json
 import math
+from fractions import Fraction
 from section_11_09 import Vector,Policy,finite,calculate,assessment
 
 def close(a,b):
@@ -23,8 +24,8 @@ def check_policy_audit():
         limits[field]=0.5
         policy=Policy(**limits)
         threshold=0.5+1e-10
-        for holding,expected in ((math.nextafter(threshold,0),[]),(threshold,[]),
-                                 (math.nextafter(threshold,math.inf),[breach])):
+        for holding in (math.nextafter(threshold,0),threshold,math.nextafter(threshold,math.inf)):
+            expected=[breach] if Fraction(holding)>Fraction(limits[field])+Fraction(1e-10) else []
             result=report(holding,policy)
             assert result["policy"]["limits"]==limits
             assert result["policy"]["comparison_tolerances"]=={"exposure":1e-10,"nav_gap_USD":1e-8}
@@ -36,7 +37,8 @@ def check_policy_audit():
     gap_limit=1-1e-8
     assert gap_limit+1e-8==1
     policy=Policy(gross_cap=2,absolute_name_cap=2,max_unexplained_nav_gap_usd=gap_limit)
-    for holding,expected in ((2.0**-52,[]),(0,[]),(-2.0**-52,["unexplained_nav_gap"])):
+    for holding in (2.0**-52,0,-2.0**-52):
+        expected=["unexplained_nav_gap"] if abs(1-Fraction(holding))>Fraction(gap_limit)+Fraction(1e-8) else []
         result=report(holding,policy)
         assert result["policy"]["breaches"]==expected
         assert result["policy"]["feasible"] is (not expected)
@@ -56,7 +58,22 @@ def check_policy_audit():
     rejects(ValueError,calculate,prices,Vector(("A",),(1,),"shares"),1,
             {"bad":Vector(("A",),(0,),"USD")})
 
+def check_exact_arithmetic():
+    def run(p,q,nav,r,policy=Policy()):
+        labels=tuple("ABC"[:len(p)])
+        return calculate(Vector(labels,p,"USD/share"),Vector(labels,q,"shares"),nav,
+                         {"S":Vector(labels,r,"simple_return")},policy)
+    assert run([1e308,1e308,1],[1,-1,1],1e308,[2,2,1])["scenarios"]["S"]["pnl_USD"]==1
+    assert run([5e-324,5e-324],[1,1],1,[.5,.5])["scenarios"]["S"]["pnl_USD"]==5e-324
+    rejects(ValueError,run,[5e-324],[1],1,[.5])
+    rejects(ValueError,run,[1e-308],[1e-308],1,[0])
+    rejects(ValueError,run,[1e-308],[1],1e308,[0])
+    assert "gross_cap" in run([1+1e-10],[1],1,[0],Policy(1,2,2))["policy"]["breaches"]
+    assert "absolute_name_cap:A" in run([1+1e-10],[1],1,[0],Policy(2,1,2))["policy"]["breaches"]
+    assert "unexplained_nav_gap" in run([1.000000001e-8],[-1],1,[0],Policy(2,2,1))["policy"]["breaches"]
+
 def run():
+    check_exact_arithmetic()
     check_policy_audit()
     result=assessment()
     for asset,expected in {"ALPHA":50000,"BETA":-10000,"GAMMA":20000}.items():

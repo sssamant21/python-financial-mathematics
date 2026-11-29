@@ -2113,3 +2113,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-301 checkpoint — Full pinned shape-contract runtime refresh
 
 [Evidence](full-runtime-shape-2026-11-28/README.md) at `83a7e1f89d1c45cfab5b4ebb036c6210d8434c29`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V299 numerical fixes and V300 text-only crosswalk retained. Runtime gate met; next11.9 chapter project. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F185 explicit signed converter and F165 analytic/observed tail-error split.
+
+
+## V-302 checkpoint — 11.9 capstone exact arithmetic
+
+[Evidence](ch11-capstone-arithmetic-2026-11-28/README.md):1 pass/8 baseline failures retained;9 corrected predicates pass twice. Local edit failure and rounded-threshold checker transition retained; exact represented position/weight/PnL/NAV gap and policy comparison fixes, eight checker regressions. Two files compile, checker/CLI pass,11 old report fields preserved within tolerance. Next11.9 sixteen-answer/project rubric/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F32 context isolation.

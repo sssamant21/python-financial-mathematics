@@ -1264,3 +1264,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F165 — Analytic quadrature and observed tail-error split
 
 [Evidence](f165-tail-error-bound-2026-11-28/README.md):29 supplemental predicates pass twice;12 existing methods pass each run. Analytic Simpson truncation bound for ideal normal density distinguished from observed float error at12 grids, separate specialized tail comparison and omitted mass. Actual relative-tail error certification remains OPEN. No source change/new historical/workflow/answer/step totals. Next F32 shared-input representation/context/provenance scope. V10/Book1,F28/F32/F209/F165 and broader acceptance open.
+
+
+## F32 — Decimal caller-context isolation
+
+[Evidence](f32-decimal-context-2026-11-28/README.md):1/5 initial,1/6 expanded baseline retained;7 corrected predicates pass twice. Local explicit28-digit half-even policy isolates ambient precision/traps/flags and prevents premature target attainment; prior34-case/256-predicate regression passes against new exact source. Context sub-scope resolved, F32 parsing/currency/provenance/magnitude/resource/integration remains OPEN. No new historical/workflow/answer/step totals. Next F32 external parsing/context adapter boundary, then F209. V10/Book1,F28/F32/F209/F165 and broader acceptance open.
