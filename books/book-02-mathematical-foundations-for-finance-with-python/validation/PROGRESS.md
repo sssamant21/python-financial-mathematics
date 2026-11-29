@@ -2134,3 +2134,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-306 checkpoint — 11.10 final assessment crosswalk
 
 [Evidence](ch11-assessment-crosswalk-2026-11-29/README.md):2833 supplemental predicates pass twice,216 independent input-order triples,30 answers dispositioned (24 numerical,6 conceptual),five rubric criteria and mandatory rejects reviewed; CLI/checker pass, flags false. No executable source change. Next full pinned runtime refresh then Chapter12. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F209 native count bound.
+
+## V-307 checkpoint — Full pinned final assessment runtime refresh
+
+[Evidence](full-runtime-assessment-2026-11-29/README.md) at `42cec39594eb09b71a303284972a488e85424738`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V305 fixes and V306 crosswalk retained. Runtime gate met; next Chapter12 section12.1. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F209 native count bound and V10 discrete empirical tail sampling.
