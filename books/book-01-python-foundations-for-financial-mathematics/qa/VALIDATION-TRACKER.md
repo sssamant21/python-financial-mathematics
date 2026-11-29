@@ -1313,3 +1313,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Installed toolkit terminal-support integration
 
 [Evidence](v10-toolkit-installed-support-2026-11-29/README.md):11 offline packaging commands pass,123 source-defined methods in each editable/clean wheel suite (246 invocations; one added method separately), exact wheel source-member bytes verified,12 installed predicates pass including seed42 count-derived mean/variance. Prior aggregate installed predicate counts remain historical. Next V10 statistical/reportability and shared-input integration. F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10/F32 — Section21.11 mean and variance reportability
+
+[Evidence](v10-toolkit-statistical-reportability-2026-11-29/README.md):3 pass/5 baseline failures retained;8 corrected predicates pass twice. Exact represented-input centered moments and nonzero-to-zero guards; SD derived from reported variance.26 exact-source statistics/simulation methods pass; one new method separately counted. Prior installed suite historical after source change; next fresh installed integration. F28/F32/F209/F165 and broader acceptance remain open.
