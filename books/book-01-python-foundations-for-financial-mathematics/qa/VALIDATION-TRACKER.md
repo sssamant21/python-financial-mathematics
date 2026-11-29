@@ -1293,3 +1293,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Dependent-draw empirical tail uncertainty
 
 [Evidence](v10-dependent-tail-sampling-2026-11-29/README.md):2196 supplemental predicates pass twice; exact Section18.12 with independently enumerated block-shock sampling law, two nominal counts, five block sizes and three confidence levels; identical marginals do not imply identical empirical tail uncertainty. No source changes/new historical/workflow/answer/step totals. Next V10 model uncertainty/integration scope. F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10 — Mixture model versus average conditional tail risk
+
+[Evidence](v10-model-mixture-tail-2026-11-29/README.md):799 supplemental predicates pass twice; actual Section18.12 tail functionals against exact conditional/mixture atom laws, independent versus shared regime choice and total variance. No calibration or general confidence claim; no source changes/new historical/workflow/answer/step totals. Next V10 remaining integration/model assumptions. F28/F32/F209/F165 and broader acceptance remain open.
