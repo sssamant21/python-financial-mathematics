@@ -2093,3 +2093,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-297 checkpoint — 11.7 answer/report crosswalk
 
 [Evidence](ch11-weight-crosswalk-2026-11-28/README.md):741 initial passes retained;749 expanded supplemental predicates pass twice. Fourteen answers dispositioned,36 order pairs each for long-only/signed portfolios, all seven report fields and nested exposure/flags checked. Two source files compile, CLI/checker pass; no numerical source changes. Next full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced17.7.
+
+
+## V-298 checkpoint — Full pinned weight-contract runtime refresh
+
+[Evidence](full-runtime-weight-2026-11-28/README.md) at `29435703efc76b36a6b95a321815dfa06be056e4`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V296 numerical fixes and V297 text-only crosswalk retained. Runtime gate met; next11.8 shape/broadcast/alignment. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced17.7/17.8/21.14 with prior21.11–13 source disposition.
