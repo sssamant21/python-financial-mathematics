@@ -1,0 +1,3 @@
+# V10/F32 — Stability and convergence context isolation
+
+Baseline pin `c96145163fae8ee8a9f70cad8cfc99c924470411`. [Review](review.py) extracts actual 17.11/17.12 listings. [Baseline](baseline.txt) 6/10 pass, four inherited trap failures; [corrected](results.txt), [repeat](repeat.txt) 10/10 pass. Independent continuous discount and annuity, log return, compound growth, quadratic roots, Richardson-type fine error 1/(2^1.5-1). Explicit local contexts preserve original input-dependent precision and caller policy. [Native](native.txt) 20 methods pass. No arbitrary precision/convergence, model or platform acceptance. Next remaining Chapter10/15/19/21 numerical contexts and broader shared-input integration; F28/F32/F209/F165 open.
