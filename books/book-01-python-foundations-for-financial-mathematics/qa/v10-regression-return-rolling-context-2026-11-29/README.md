@@ -1,0 +1,3 @@
+# V10/F32 — Regression, return and rolling context isolation
+
+Baseline pin `8811995b999ae1aa6b0258df11113eb425edc1ac` (these listings unchanged in intervening commits). [Review](review.py) extracts actual 15.10/15.11/15.12 code. [Baseline](baseline.txt) 7/15 pass, eight inherited trap/range failures; [corrected](results.txt), [repeat](repeat.txt) 15/15 pass. Independent slope 1.5/SE sqrt(1/12), ordinary/tiny sample SD, log(3), geometric sqrt(6)-1 and rolling SD checked; caller flags/traps unchanged. Explicit local 80-digit context for roots/logs/geometric report. [Native](native.txt) 36 methods pass. No arbitrary numerical precision, model calibration or platform acceptance. Next Chapter13/14 context and F32 shared-input integration; F28/F32/F209/F165 open.
