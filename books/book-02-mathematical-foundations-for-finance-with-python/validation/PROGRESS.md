@@ -2178,3 +2178,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-317 checkpoint — 12.4 exact elimination and residual arithmetic
 
 [Evidence](ch12-elimination-arithmetic-2026-11-29/README.md):5 pass/4 baseline failures retained;9 corrected predicates pass twice. Exact represented-input pivot/elimination, rounded solution and exact residual/denominator, final guards; four checker regressions added, CLI/checker pass,21 chapter files compile. Next12.4 worked-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced portfolio budget/reportability.
+
+## V-318 checkpoint — 12.4 answer/report crosswalk
+
+[Evidence](ch12-elimination-crosswalk-2026-11-29/README.md):1342 supplemental predicates pass twice,432 Cramer fixtures,eight order triples,16 answers dispositioned,CLI/checker pass. Manuscript command fence/evidence link corrected; no executable change. Next full pinned refresh then12.5. All38 COV partial,none closed; broader acceptance open.
