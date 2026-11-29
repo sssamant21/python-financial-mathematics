@@ -1,0 +1,69 @@
+from pathlib import Path
+from itertools import product,combinations,permutations
+from fractions import Fraction as F
+import sys,math,json,subprocess,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_05 import Matrix,Vector,classify,assessment
+print("source SHA256",hashlib.sha256((src/"section_12_05.py").read_bytes()).hexdigest())
+n=0
+def ck(a,b):
+    global n
+    assert a==b,(a,b);n+=1
+# Independent determinant-minor oracle, without elimination or tolerance.
+def det(rows):
+    if len(rows)==1:return rows[0][0]
+    return sum((-1)**j*v*det(tuple(tuple(row[k] for k in range(len(row)) if k!=j) for row in rows[1:])) for j,v in enumerate(rows[0]))
+def rank(rows):
+    m=len(rows);n=len(rows[0])
+    for k in range(min(m,n),0,-1):
+        for i,j in product(combinations(range(m),k),combinations(range(n),k)):
+            if det(tuple(tuple(rows[r][c] for c in j) for r in i)):return k
+    return 0
+def run(rows,b,eq=None,un=None,order=None,tol=1e-12):
+    eq=eq or tuple("e"+str(i) for i in range(len(rows)))
+    un=un or tuple("u"+str(i) for i in range(len(rows[0])))
+    order=order or eq;lookup=dict(zip(eq,b))
+    return classify(Matrix(eq,un,rows,"standardized_sensitivity"),Vector(order,tuple(lookup[k] for k in order),"standardized_exposure"),tol)
+def verify(rows,b):
+    r=run(rows,b);a=rank(rows);aug=rank(tuple(row+(v,) for row,v in zip(rows,b)));cols=len(rows[0])
+    want="no_solution" if aug>a else ("unique" if a==cols else "infinitely_many")
+    ck(r["rank_A"],a);ck(r["rank_augmented"],aug);ck(r["classification"],want)
+    ck(r["free_variables"],None if aug>a else cols-a);ck(r["unknown_count"],cols)
+    ck(r["runtime_certified"],False)
+cases=0
+for m,k in ((2,2),(2,3),(3,2)):
+    targets=list(product((-1,0,1),repeat=m)) if m==k else [tuple([0]*m),tuple([1]+[0]*(m-1)),tuple([1]*m)]
+    for flat in product((-1,0,1),repeat=m*k):
+        rows=tuple(tuple(flat[i*k:(i+1)*k]) for i in range(m))
+        for b in targets:verify(rows,b);cases+=1
+# Worked answers and explicit rectangular cases.
+for rows,b in [(((1,0,0,0,0),(0,1,0,0,0),(0,0,1,0,0)),(0,0,0)),
+               (((1,0),(0,1)),(0,0)),(((0,0),(0,0),(0,0)),(0,0,0)),
+               (((1,2),(2,4)),(3,6)),(((1,0,0),(0,1,0),(0,0,1)),(1,2,3)),
+               (((1,0,0,0),(0,1,0,0)),(1,2)),(((1,2),(2,4)),(3,7)),
+               (((1,1),),(4,)),(((1,),(2,)),(2,4)),(((1,),(2,)),(2,5))]:
+    verify(rows,b)
+for t in range(-5,6):ck((3-2*t)+2*t,3)
+eq=("RATE","CREDIT");un=("A","B");data={"RATE":{"A":1,"B":2},"CREDIT":{"A":2,"B":4}}
+for eo,uo,bo in product(permutations(eq),permutations(un),permutations(eq)):
+    rows=tuple(tuple(data[e][u] for u in uo) for e in eo)
+    for b,status in [(dict(zip(eq,(3,6))),"infinitely_many"),(dict(zip(eq,(3,7))),"no_solution")]:
+        ck(run(rows,tuple(b[e] for e in eo),eo,uo,bo)["classification"],status)
+eps=2**-52;tol=math.nextafter(eps,0.);near=((1,1),(1,1+eps))
+ck(run(near,(0,0),tol=tol)["rank_A"],1)
+ck(run(near,(0,0),tol=math.nextafter(math.nextafter(tol,0.),0.))["rank_A"],2)
+def reject(fn):
+    try:fn()
+    except (ValueError,TypeError):ck(True,True)
+    else:raise AssertionError("expected rejection")
+reject(lambda:Matrix(eq,un,((1,2),(3,)),"standardized_sensitivity"))
+reject(lambda:Matrix(("E","E"),un,((1,2),(3,4)),"standardized_sensitivity"))
+reject(lambda:Matrix(eq,un,((1,2),(3,math.nan)),"standardized_sensitivity"))
+reject(lambda:classify(Matrix(eq,un,((1,2),(3,4)),"standardized_sensitivity"),Vector(("RATE","OTHER"),(3,4),"standardized_exposure")))
+reject(lambda:run(((1,2),(3,4)),(1,2),tol=0))
+r=assessment();ck(r["independent_review_completed"],False)
+for name,status,ranks,free in [("unique","unique",(2,2),0),("redundant_consistent","infinitely_many",(1,1),1),("redundant_inconsistent","no_solution",(1,2),None)]:
+    q=r[name];ck(q["classification"],status);ck((q["rank_A"],q["rank_augmented"]),ranks);ck(q["free_variables"],free);ck(q["unknown_count"],2);ck(q["relative_tolerance"],1e-12);ck(q["runtime_certified"],False);ck("normalized" in q["rank_scaling"],True);ck("not an SVD" in q["numerical_rank_warning"],True)
+ck(json.loads(subprocess.check_output([sys.executable,"-B",str(src/"section_12_05.py")],text=True)),r)
+subprocess.run([sys.executable,"-B",str(src/"check_section_12_05.py")],check=True)
+print("PASS",n,"predicates;",cases,"determinant-minor fixtures")

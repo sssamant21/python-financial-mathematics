@@ -1944,3 +1944,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-320 checkpoint — 12.5 exact normalized rank threshold
 
 [Evidence](ch12-rank-arithmetic-2026-11-29/README.md):6 pass/2 baseline failures retained;8 corrected predicates pass twice. Exact represented-input normalized elimination and threshold decisions, three checker regressions, CLI/checker pass,21 chapter files compile. Next12.5 worked-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced toolkit time-value reportability.
+
+## V-321 checkpoint — 12.5 answer/report crosswalk
+
+[Evidence](ch12-rank-crosswalk-2026-11-29/README.md):30738 supplemental predicates pass twice,5103 determinant-minor fixtures,18 answers dispositioned, report/flags and CLI/checker pass. Manuscript command markup/evidence link corrected; no executable change. Next full pinned refresh then12.6. All38 COV partial,none closed; broader acceptance open.
