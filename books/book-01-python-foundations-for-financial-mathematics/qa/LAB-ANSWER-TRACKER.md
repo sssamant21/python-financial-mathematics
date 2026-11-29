@@ -1009,3 +1009,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Portfolio moment and diversification context isolation
 
 [Evidence](v10-portfolio-context-2026-11-29/README.md):10/20 baseline pass,10 context/threshold failures;20/20 corrected twice,48 native methods pass. Explicit contexts and exact correlation threshold, caller preserved. Next remaining Chapter16/18 context and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Simulation root and exponential context isolation
+
+[Evidence](v10-simulation-context-2026-11-29/README.md):9/15 baseline pass,6 inherited trap failures;15/15 corrected twice,30 native methods pass. Explicit contexts preserve input-dependent precision and caller state. Next remaining Chapter16/18/11 numerical contracts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
