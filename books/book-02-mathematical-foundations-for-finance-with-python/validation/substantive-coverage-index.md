@@ -2112,3 +2112,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-344 checkpoint — Chapter8 derivative/sensitivity DefaultContext isolation
 
 [Evidence](ch08-default-context-2026-11-29/README.md):initial supplemental circle name failure retained;10/20 baseline pass,10 default trap/range failures;20/20 corrected twice,8 files compile,4 scripts pass. Explicit context; next Chapter9 DefaultContext and eventual runtime refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-345 checkpoint — full pinned DefaultContext runtime
+
+[Evidence](full-runtime-default-context-2026-11-29/README.md):643/643 compiled,429/429 scripts pass,644/644 blobs verified at 2b7dca0ae8224a1a5693d1854ca461d475fd586d; manifest/path verification twice. V343/V344 outside pin. Next Chapter9 DefaultContext numerical contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.
