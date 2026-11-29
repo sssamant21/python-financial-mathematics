@@ -2040,3 +2040,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-326 checkpoint — 12.7 condition and solve arithmetic
 
 [Evidence](ch12-condition-arithmetic-2026-11-29/README.md): 2/9 baseline pass, 7 discrepancies; corrected 9/9 twice. Exact represented-input determinant, inverse norm product and direct solve; residual/gross/net based on reported positions; unreportable final quantities rejected. 21 chapter Python files compile, 11 check scripts pass, assessment CLI runs. V325 full runtime pertains to the previous pin; refresh after accumulated corrections. Next 12.7 perturbation arithmetic and twenty-answer/report crosswalk. All38 COV partial, none closed; independent/platform/release/canonical acceptance open.
+
+## V-327 checkpoint — 12.7 perturbation arithmetic
+
+[Evidence](ch12-perturbation-arithmetic-2026-11-29/README.md): 2/6 baseline pass, 4 discrepancies; corrected 6/6 twice. Effective represented RHS shift and exact algebraic solution/bound comparison; final reports rounded separately. 21 chapter files compile, 11 checks pass, CLI and 9 prior arithmetic checks pass. Next twenty-answer/report crosswalk then full pinned refresh. All38 COV partial, none closed; broader acceptance open.

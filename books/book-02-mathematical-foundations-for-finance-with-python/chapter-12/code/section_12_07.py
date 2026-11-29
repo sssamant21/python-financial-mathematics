@@ -120,28 +120,40 @@ def solve(a,b):
             "net":_report(sum(reported),"net")}
 
 def perturbation_study(a,b,delta):
-    if not isinstance(delta,Vector2):
-        raise TypeError("expected Vector2 perturbation")
+    if not isinstance(a,Matrix2) or not isinstance(b,Vector2) or not isinstance(delta,Vector2):
+        raise TypeError("expected Matrix2 and Vector2 targets")
     base=b.align(a.row_labels)
     change=delta.align(a.row_labels)
-    shifted=Vector2(base.labels,tuple(finite(base.values[i]+change.values[i],"shifted target") for i in range(2)),"standardized_exposure")
+    original=tuple(map(Fraction,base.values))
+    shifted=Vector2(base.labels,tuple(_report(v+Fraction(d),"shifted target")
+                     for v,d in zip(original,change.values)),"standardized_exposure")
+    effective=tuple(map(Fraction,shifted.values))
     before=solve(a,base)
     after=solve(a,shifted)
-    x=tuple(before["positions"][label] for label in a.column_labels)
-    dx=tuple(after["positions"][label]-x[i] for i,label in enumerate(a.column_labels))
-    norm_b=max(abs(v) for v in base.values)
-    norm_x=max(abs(v) for v in x)
+    rows,det=_parts(a)
+    inv=_inverse_exact(rows,det)
+    def exact_positions(target):
+        return tuple(sum(c*t for c,t in zip(row,target)) for row in inv)
+    x=exact_positions(original)
+    y=exact_positions(effective)
+    norm=lambda values:max(map(abs,values))
+    norm_b=norm(original)
+    norm_x=norm(x)
     if norm_b==0 or norm_x==0:
         raise ValueError("relative perturbation requires nonzero target and solution")
-    observed=finite(max(abs(v) for v in dx)/norm_x,"observed relative change")
-    input_change=finite(max(abs(v) for v in change.values)/norm_b,"relative target change")
-    kappa=condition_inf(a)
-    bound=finite(kappa*input_change,"condition bound")
+    observed_exact=norm(tuple(v-u for u,v in zip(x,y)))/norm_x
+    input_exact=norm(tuple(v-u for u,v in zip(original,effective)))/norm_b
+    kappa_exact=_norm(rows)*_norm(inv)
+    bound_exact=kappa_exact*input_exact
+    observed=_report(observed_exact,"observed relative change")
+    input_change=_report(input_exact,"relative target change")
+    kappa=_report(kappa_exact,"condition number")
+    bound=_report(bound_exact,"condition bound")
     return {"condition_number_inf":kappa,"before":before,"after":after,
             "relative_target_change_inf":input_change,
             "relative_position_change_inf":observed,
             "worst_case_bound":bound,
-            "bound_satisfied":observed<=bound+1e-10,
+            "bound_satisfied":observed_exact<=bound_exact,
             "high_sensitivity_warning":kappa>=1000,
             "runtime_certified":False}
 
