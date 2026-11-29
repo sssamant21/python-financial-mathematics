@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -71,26 +72,39 @@ def evaluate(matrix,positions,target,tolerances):
     limits=tolerances.align(matrix.factors)
     if any(value<0 for value in limits.values):
         raise ValueError("tolerances must be nonnegative")
-    achieved=tuple(finite(math.fsum(finite(a*x,"exposure product") for a,x in zip(row,p.values)),"achieved exposure") for row in matrix.rows)
-    residual=tuple(finite(b.values[i]-achieved[i],"residual") for i in range(len(matrix.factors)))
-    abs_residual=tuple(abs(v) for v in residual)
+    rows=tuple(tuple(Fraction(v) for v in row) for row in matrix.rows)
+    quantities=tuple(map(Fraction,p.values))
+    targets=tuple(map(Fraction,b.values))
+    achieved_exact=tuple(sum(a*x for a,x in zip(row,quantities)) for row in rows)
+    residual_exact=tuple(t-y for t,y in zip(targets,achieved_exact))
+    def report(value,name):
+        try:
+            result=finite(float(value),name)
+        except OverflowError as exc:
+            raise ValueError(f"{name} outside float range") from exc
+        if value and result==0:
+            raise ValueError(f"{name} not reportable")
+        return result
+    achieved=tuple(report(v,"achieved exposure") for v in achieved_exact)
+    residual=tuple(report(v,"residual") for v in residual_exact)
+    abs_residual=tuple(abs(v) for v in residual_exact)
     residual_inf=max(abs_residual)
-    target_inf=max(abs(v) for v in b.values)
-    matrix_inf=max(math.fsum(abs(v) for v in row) for row in matrix.rows)
-    positions_inf=max(abs(v) for v in p.values)
-    denominator=finite(matrix_inf*positions_inf+target_inf,"normalizer")
+    target_inf=max(map(abs,targets))
+    matrix_inf=max(sum(map(abs,row)) for row in rows)
+    positions_inf=max(map(abs,quantities))
+    denominator=matrix_inf*positions_inf+target_inf
     relative_target=residual_inf/target_inf if target_inf else (0.0 if residual_inf==0 else None)
     backward=residual_inf/denominator if denominator else (0.0 if residual_inf==0 else None)
-    passed={label:abs_residual[i]<=limits.values[i] for i,label in enumerate(matrix.factors)}
+    passed={label:abs_residual[i]<=Fraction(limits.values[i]) for i,label in enumerate(matrix.factors)}
     return {"positions":dict(zip(matrix.instruments,p.values)),
             "target":dict(zip(matrix.factors,b.values)),
             "achieved":dict(zip(matrix.factors,achieved)),
             "residual_target_minus_actual":dict(zip(matrix.factors,residual)),
             "tolerances":dict(zip(matrix.factors,limits.values)),
             "factor_pass":passed,"accepted":all(passed.values()),
-            "residual_inf":finite(residual_inf,"residual norm"),
-            "relative_target_residual_inf":finite(relative_target,"relative residual") if relative_target is not None else None,
-            "normwise_backward_error_inf":finite(backward,"backward error") if backward is not None else None,
+            "residual_inf":report(residual_inf,"residual norm"),
+            "relative_target_residual_inf":report(relative_target,"relative residual") if relative_target is not None else None,
+            "normwise_backward_error_inf":report(backward,"backward error") if backward is not None else None,
             "runtime_certified":False}
 
 def assessment():

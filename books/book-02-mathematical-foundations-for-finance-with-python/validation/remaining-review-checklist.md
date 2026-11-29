@@ -2096,3 +2096,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-328 checkpoint — 12.7 twenty-answer/report crosswalk
 
 [Evidence](ch12-condition-crosswalk-2026-11-29/README.md): all twenty answer dispositions; rational decimal teaching examples and native assessment compared twice, identity/singular checks and residual counterexample; conceptual/design items distinguished. Corrected manuscript markup, sufficient bound condition and runtime status. Source unchanged. Next pinned full refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-329 checkpoint — 12.8 residual and tolerance arithmetic
+
+[Evidence](ch12-residual-arithmetic-2026-11-29/README.md): 2/6 baseline pass, 4 discrepancies; 6/6 corrected twice. Exact represented-input exposure/residual and tolerance comparison, final-only reportability, normalized ratios; 21 chapter files compile, 11 checks pass, CLI executes. Full refresh at prior pin 360d9ad29cc908b1642f39a66779b7f53838477a initiated separately; no full pass claimed here. Next 12.8 worked-answer/report crosswalk and full runtime refresh. All38 COV partial, none closed; broader acceptance open.

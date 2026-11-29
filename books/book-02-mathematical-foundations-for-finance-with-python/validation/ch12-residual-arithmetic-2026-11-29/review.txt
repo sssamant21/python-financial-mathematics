@@ -1,0 +1,39 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_08 import ExposureMatrix,Vector,evaluate
+print("source SHA256",hashlib.sha256((src/"section_12_08.py").read_bytes()).hexdigest())
+def fixtures(rows,p,b,t):
+    fs=tuple(f"f{i}" for i in range(len(rows)));ins=tuple(f"i{i}" for i in range(len(p)))
+    return (ExposureMatrix(fs,ins,rows,"standardized_sensitivity"),Vector(ins,p,"quantity"),Vector(fs,b,"standardized_exposure"),Vector(fs,t,"standardized_exposure"))
+def oracle(rows,p,b,t):
+    a=tuple(tuple(map(F,r)) for r in rows);x=tuple(map(F,p));target=tuple(map(F,b));limits=tuple(map(F,t))
+    y=tuple(sum(c*v for c,v in zip(r,x)) for r in a)
+    residual=tuple(u-v for u,v in zip(target,y));norm=lambda v:max(map(abs,v))
+    r=norm(residual);bn=norm(target);den=max(sum(map(abs,row)) for row in a)*norm(x)+bn
+    report=evaluate(*fixtures(rows,p,b,t))
+    assert tuple(report["achieved"].values())==tuple(map(float,y))
+    assert tuple(report["residual_target_minus_actual"].values())==tuple(map(float,residual))
+    assert tuple(report["factor_pass"].values())==tuple(abs(v)<=w for v,w in zip(residual,limits))
+    assert report["accepted"]==all(abs(v)<=w for v,w in zip(residual,limits))
+    assert report["residual_inf"]==float(r)
+    assert report["relative_target_residual_inf"]==(float(r/bn) if bn else (0. if not r else None))
+    assert report["normwise_backward_error_inf"]==(float(r/den) if den else (0. if not r else None))
+def rejects():
+    try:evaluate(*fixtures(((1e-308,),),(1e-308,),(0.,),(0.,)))
+    except ValueError:return
+    raise AssertionError("unreportable nonzero accepted")
+tests=[("ordinary",lambda:oracle(((2,1),(1,-1)),(2,1),(5,1),(.1,.1))),
+("rounded-away residual",lambda:oracle(((1,2**-54),),(1,1),(1,),(0.,))),
+("overflow products cancel",lambda:oracle(((1e308,1e308,1),),(2,-2,1),(1,),(0.,))),
+("overflow normalizer",lambda:oracle(((1e308,1e308),),(1,-1),(1,),(1.,))),
+("zero target",lambda:oracle(((1,),),(1,),(0,),(1,))),
+("nonzero achieved underflow",rejects)]
+fail=0
+for name,fn in tests:
+    try:fn()
+    except Exception as exc:fail+=1;print("FAIL",name,repr(exc))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))
