@@ -1,0 +1,3 @@
+# V354 — Selected whole-manuscript relative-link refresh
+
+Baseline pin `c96145163fae8ee8a9f70cad8cfc99c924470411`. [Review](review.txt) scans inline Markdown links outside ordinary fences in 238 book-root and chapter manuscript Markdown files; local target existence only. [Baseline](baseline.txt) and [rerun](results.txt) 2435/2435 local link occurrences resolved, 535 external occurrences excluded and zero fragments in this selected syntax. Chapter13 fence corrections preserved all these links. This is not a full Markdown/reference/fragment or external-link/browser validation; escaped fences remain elsewhere and may affect scan interpretation. G2 and broader acceptance remain open.

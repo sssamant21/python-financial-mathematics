@@ -2322,3 +2322,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-353 checkpoint — full pinned scenario context runtime
 
 [Evidence](full-runtime-scenario-context-2026-11-29/README.md):643/643 compiled,429/429 checks pass,644/644 blobs verified at e6919c6b86562eb31eccb5a8bdc00eae69d99ce3; manifest/path verification twice. V350–352 outside pin. Next substantive numerical/report obligations and eventual full refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-354 checkpoint — Chapter13 rendered markup and link refresh
+
+[Evidence](ch13-rendered-fence-2026-11-29/README.md):0/11 initial Pandoc GFM code-block checks pass;11/11 corrected twice (ten command blocks and architecture). [Relative-link refresh](manuscript-link-refresh-2026-11-29/README.md):2435/2435 selected occurrences exist across238 manuscript files,535 external occurrences excluded. Source unchanged. Next Chapter14/other escaped fences, broader G2 acceptance open. All38 COV partial, none closed.

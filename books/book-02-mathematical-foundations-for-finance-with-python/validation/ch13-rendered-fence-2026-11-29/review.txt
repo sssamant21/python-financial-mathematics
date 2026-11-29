@@ -1,0 +1,22 @@
+from pathlib import Path
+import json,subprocess,re
+root=Path(__file__).resolve().parents[2]
+files=sorted((root/'chapter-13').glob('13.*.md'))
+assert len(files)==10
+fail=0;count=0
+for p in files:
+    raw=p.read_text()
+    tree=json.loads(subprocess.check_output(['pandoc','-f','gfm','-t','json',str(p)]))
+    blocks=[v['c'] for v in tree['blocks'] if v['t']=='CodeBlock']
+    expected=[f'python section_13_{p.name[3:5]}.py',f'python check_section_13_{p.name[3:5]}.py']
+    count+=1
+    ok=any(b[0][1]==['bash'] and all(x in b[1] for x in expected) for b in blocks)
+    if not ok:fail+=1;print('FAIL command fence',p.name)
+    else:print('PASS command fence',p.name)
+    if p.name.startswith('13.09'):
+        count+=1
+        ok=any('text' in b[0][1] for b in blocks)
+        if not ok:fail+=1;print('FAIL project architecture fence')
+        else:print('PASS project architecture fence')
+print('SUMMARY',count-fail,fail)
+raise SystemExit(bool(fail))
