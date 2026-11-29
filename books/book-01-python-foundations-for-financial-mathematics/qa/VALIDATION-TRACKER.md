@@ -1329,3 +1329,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Installed portfolio return/budget integration
 
 [Evidence](v10-toolkit-installed-portfolio-2026-11-29/README.md):11 offline commands pass;125 methods in each editable/clean wheel suite (250 invocations);30 installed predicates pass, exact source-member bytes verified. No new historical/workflow/answer totals. Next shared-input cash-flow valuation/reportability. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Section21.6 cash-flow valuation reportability
+
+[Evidence](v10-toolkit-npv-reportability-2026-11-29/README.md):3 pass/5 baseline failures retained;8 corrected predicates pass twice. Exact represented-input backward recurrence, final guard and1001-entry boundary; sibling PV comparison tolerance clarified, one added source method separately. Next fresh installed integration; F28/F32/F209/F165 and broader acceptance open.
