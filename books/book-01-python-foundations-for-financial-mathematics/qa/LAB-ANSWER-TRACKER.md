@@ -881,3 +881,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Mixture model versus average conditional tail risk
 
 [Evidence](v10-model-mixture-tail-2026-11-29/README.md):799 supplemental predicates pass twice; actual Section18.12 tail functionals against exact conditional/mixture atom laws, independent versus shared regime choice and total variance. No calibration or general confidence claim; no source changes/new historical/workflow/answer/step totals. Next V10 remaining integration/model assumptions. F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10/F32 — Empirical risk observation collection contract
+
+[Evidence](v10-risk-collection-contract-2026-11-29/README.md):5 pass/20 baseline failures retained;25 corrected predicates pass twice, four risk APIs share count/shape guard and late exception propagation;13 source methods pass (one added, separate), prior1692/2196/799 sampling checks pass. Broader F32/F209 provenance/resource and V10 model input integration remain open; F28/F165 and external acceptance retained. Next risk-estimator resource/model integration semantics.

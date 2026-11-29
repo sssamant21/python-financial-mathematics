@@ -1976,3 +1976,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-310 checkpoint — Full pinned factor arithmetic runtime refresh
 
 [Evidence](full-runtime-factor-2026-11-29/README.md) at `44ca83eac223d841d4d37039982fcc7d2c6713b2`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V308 fixes and V309 crosswalk retained. Runtime gate met; next12.2. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced dependent and mixture tail-risk assumptions.
+
+## V-311 checkpoint — 12.2 exact matrix product arithmetic
+
+[Evidence](ch12-multiply-arithmetic-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input product entry arithmetic and final guards; four checker regressions, CLI/checker pass,21 chapter files compile. Next12.2 worked-answer/report crosswalk then full pinned runtime refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced risk observation collection contract.

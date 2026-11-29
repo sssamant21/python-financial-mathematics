@@ -33,6 +33,13 @@ def run():
     rejects(ValueError,Matrix,("R1","R2"),("C",),((1,),(2,3)),"dimensionless","row","col")
     rejects(TypeError,finite,True,"entry")
     rejects(ValueError,Matrix,("R1",),("C",),((float("nan"),),),"dimensionless","row","col")
+    def product(a,b):
+        inner=tuple(str(i) for i in range(len(b)))
+        return multiply(Matrix(("R",),inner,(a,),"dimensionless","r","k"),Matrix(inner,("C",),b,"dimensionless","k","c")).rows
+    assert product((1e308,1e308,1),((2,),(-2,),(1,)))==((1,),)
+    assert product((1e-200,1e-200),((2e-124,),(2e-124,)))==((5e-324,),)
+    assert product((1e16,1e16,1),((1.0000000000000002,),(-1,),(1,)))==((3.220446049250313,),)
+    rejects(ValueError,product,(1e-200,),((1e-200,),))
     assert report["runtime_certified"] is False
     print("PASS: Section 12.2 independent reference checks")
 

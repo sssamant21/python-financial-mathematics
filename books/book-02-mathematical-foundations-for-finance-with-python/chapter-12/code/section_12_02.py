@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -60,8 +61,14 @@ def multiply(left,right):
     for row in left.rows:
         out=[]
         for j in range(right.shape[1]):
-            products=(finite(row[k]*right.rows[order[k]][j],"product") for k in range(left.shape[1]))
-            out.append(finite(math.fsum(products),"matrix product entry"))
+            exact=sum(Fraction(row[k])*Fraction(right.rows[order[k]][j]) for k in range(left.shape[1]))
+            try:
+                value=float(exact)
+            except OverflowError as exc:
+                raise ValueError("matrix product entry outside float range") from exc
+            if not math.isfinite(value) or (exact and value==0):
+                raise ValueError("matrix product entry outside reportable float range")
+            out.append(value)
         result.append(tuple(out))
     return Matrix(left.row_labels,right.column_labels,tuple(result),"dimensionless",left.row_axis,right.column_axis)
 
