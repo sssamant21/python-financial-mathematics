@@ -1441,3 +1441,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Efficient portfolio/project/assessment context isolation
 
 [Evidence](v10-portfolio-project-context-2026-11-29/README.md):9/15 baseline pass,6 caller-trap failures;15/15 corrected twice,36 native methods pass. Explicit context and caller preserved. Next remaining Chapter18 numerical contexts and shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Simulation estimation and convergence context isolation
+
+[Evidence](v10-simulation-estimation-context-2026-11-29/README.md):12/20 baseline pass,8 caller-trap failures;20/20 corrected twice,44 native methods pass. Explicit context and caller preserved. Next18.10/18.11 and remaining Chapter17/shared integration; F28/F32/F209/F165 and broader acceptance open.

@@ -1,0 +1,3 @@
+# V10/F32 — Simulation estimation and convergence context isolation
+
+Baseline pin `dbb1ea7abc8ea24c6a857ee114c0985bdc911a3a` (sections unchanged in intervening commits). [Review](review.py) extracts actual 18.1/18.4/18.8/18.9 listings. [Baseline](baseline.txt) 12/20 pass, eight inherited Inexact/Rounded failures; [corrected](results.txt), [repeat](repeat.txt) 20/20 pass. Independent SE sqrt(7/9), tiny SE 5e-201 and normal approximation endpoints 7/3±1.96 sqrt(7/9); caller preserved. Explicit context retains original input-dependent precision. [Native](native.txt) 44 methods pass. No model or calibration guarantee. Next 18.10/18.11 and remaining Chapter17/shared-input integration; F28/F32/F209/F165 open.
