@@ -1842,3 +1842,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-296 checkpoint — 11.7 exact weight/exposure constraints
 
 [Evidence](ch11-weight-contracts-2026-11-28/README.md):3/6 initial,2/7 refined baseline retained;9 corrected predicates pass twice. Exact represented products/ratios/exposure sums and policy gates repair false rounded boundary acceptance and range errors; seven checker regressions. Two files compile, checker/CLI pass, seven old report fields retained within tolerance. Next11.7 full answer/report crosswalk then full refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced17.6.
+
+
+## V-297 checkpoint — 11.7 answer/report crosswalk
+
+[Evidence](ch11-weight-crosswalk-2026-11-28/README.md):741 initial passes retained;749 expanded supplemental predicates pass twice. Fourteen answers dispositioned,36 order pairs each for long-only/signed portfolios, all seven report fields and nested exposure/flags checked. Two source files compile, CLI/checker pass; no numerical source changes. Next full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced17.7.

@@ -818,3 +818,8 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10 — Section17.6 constrained optimization assumptions
 
 [Evidence](v10-ch17-constrained-assumptions-2026-11-28/README.md):138 supplemental predicates pass twice;12 existing methods and exact SciPy snippet pass each run. Five finite KKT directional cases, actual analytic/grid comparisons and penalty-versus-hard-cap counterexample checked. Prior F163 evidence retained. No source change/new historical/workflow/answer/step totals. Next17.7. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.
+
+
+## V10 — Section17.7 portfolio optimization assumptions
+
+[Evidence](v10-ch17-portfolio-assumptions-2026-11-28/README.md):63 supplemental predicates pass twice;12 existing methods and exact SciPy snippet pass each run. Signed Sharpe ranking across three models/resolutions, zero-risk skip and both target slope directions checked. Prior F164 evidence retained. No source change/new historical/workflow/answer/step totals. Next17.8. V10/Book1,F28/F32/F209/F165/F185 and broader acceptance open.

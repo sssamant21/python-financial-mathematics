@@ -1,0 +1,48 @@
+from pathlib import Path
+from itertools import permutations
+import math,hashlib,sys,subprocess,json
+p=Path(__file__).resolve().parents[2]/'chapter-11/code';sys.path.insert(0,str(p));import section_11_07 as m
+print('source',hashlib.sha256((p/'section_11_07.py').read_bytes()).hexdigest())
+count=0
+def near(a,b):
+ global count
+ assert math.isclose(a,b,rel_tol=1e-12,abs_tol=1e-12),(a,b);count+=1
+def check(p):
+ global count
+ assert p;count+=1
+def reject(fn):
+ try:fn()
+ except (ValueError,TypeError):check(True);return
+ raise AssertionError('expected rejection')
+labels=('ALPHA','BETA','GAMMA');prices=dict(zip(labels,[100,50,25]))
+for holdings,expected,ex,breaches in [([500,600,800],[.5,.3,.2],(1,1,0,1),[]),([1200,-800,800],[1.2,-.4,.2],(1,1.4,.4,1.8),['long_only:BETA','absolute_cap:ALPHA','gross_cap'])]:
+ h=dict(zip(labels,holdings))
+ for op in permutations(labels):
+  for oh in permutations(labels):
+   p1=m.Vector(op,[prices[k] for k in op],'USD/share');q=m.Vector(oh,[h[k] for k in oh],'shares')
+   values=m.values_from_holdings(p1,q);w=m.weights_from_values(values,100000)
+   check(values.labels==w.labels==op and values.unit=='USD' and w.unit=='weight')
+   for k,v in zip(labels,expected):near(dict(zip(w.labels,w.values))[k],v)
+   for k,v in zip(['net','long','short','gross'],ex):near(m.exposures(w)[k],v)
+   r=m.check_constraints(w,long_only=True,absolute_cap=.6,gross_cap=1.5)
+   check(set(r['breaches'])==set(breaches));check(r['feasible']==(not breaches))
+w=m.Vector(labels,(.7,.2,.1),'weight');check(m.check_constraints(w,absolute_cap=.6)['breaches']==['absolute_cap:ALPHA'])
+check(m.check_constraints(m.Vector(labels,(.5,.3,.2),'weight'),gross_cap=1)['feasible'])
+for values,net in [([50,30],.8),([50,30,20],1)]:
+ w=m.weights_from_values(m.Vector(labels[:len(values)],values,'USD'),100);near(m.exposures(w)['net'],net);check(m.check_constraints(w)['feasible']==(net==1))
+reject(lambda:m.weights_from_values(m.Vector(('A',),(10,),'USD'),0))
+reject(lambda:m.weights_from_values(m.Vector(('A',),(10,),'shares'),100))
+reject(lambda:m.values_from_holdings(m.Vector(('A',),(10,),'USD/share'),m.Vector(('B',),(1,),'shares')))
+report=json.loads(subprocess.check_output([sys.executable,'-B',str(p/'section_11_07.py')]))
+check(report['position_values_USD']==dict(zip(labels,[50000,30000,20000])))
+check(report['long_only_weights']==dict(zip(labels,[.5,.3,.2])))
+check(report['long_only_policy']['feasible']);check(report['long_only_policy']['breaches']==[])
+check(report['long_short_policy']['breaches']==['long_only:BETA','absolute_cap:ALPHA','gross_cap'])
+check(not report['long_short_policy']['feasible'])
+for k,v in zip(['net','long','short','gross'],[1,1.4,.4,1.8]):near(report['long_short_exposures'][k],v)
+for policy,expected in [('long_only_policy',(1,1,0,1)),('long_short_policy',(1,1.4,.4,1.8))]:
+ for k,v in zip(['net','long','short','gross'],expected):near(report[policy]['exposures'][k],v)
+check(report['runtime_certified'] is False);check(report['independent_review_completed'] is False)
+for f in p.glob('*11_07.py'):compile(f.read_bytes(),str(f),'exec')
+subprocess.run([sys.executable,'-B',str(p/'check_section_11_07.py')],check=True)
+print(count,'supplemental predicates passed')
