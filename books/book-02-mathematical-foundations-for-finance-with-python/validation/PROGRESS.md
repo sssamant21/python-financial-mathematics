@@ -2182,3 +2182,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-318 checkpoint — 12.4 answer/report crosswalk
 
 [Evidence](ch12-elimination-crosswalk-2026-11-29/README.md):1342 supplemental predicates pass twice,432 Cramer fixtures,eight order triples,16 answers dispositioned,CLI/checker pass. Manuscript command fence/evidence link corrected; no executable change. Next full pinned refresh then12.5. All38 COV partial,none closed; broader acceptance open.
+
+## V-319 checkpoint — Full pinned elimination runtime refresh
+
+[Evidence](full-runtime-elimination-2026-11-29/README.md) at `ebf2d04080432cb51c233158c783aae4564c0d3b`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V317 fixes and V318 crosswalk retained. Runtime gate met; next12.5. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced portfolio/NPV reportability and installed integration.
