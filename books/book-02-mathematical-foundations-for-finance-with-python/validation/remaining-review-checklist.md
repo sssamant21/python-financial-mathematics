@@ -1982,3 +1982,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-300 checkpoint — 11.8 answer/report crosswalk
 
 [Evidence](ch11-shape-crosswalk-2026-11-28/README.md):712 supplemental predicates pass twice;441 shape pairs,36 label-order pairs and both date orders,14 answers and six report fields/flags checked. Two files compile, checker/CLI pass. No numerical source change; V299 failures retained. Next full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F185 signed converter compatibility.
+
+
+## V-301 checkpoint — Full pinned shape-contract runtime refresh
+
+[Evidence](full-runtime-shape-2026-11-28/README.md) at `83a7e1f89d1c45cfab5b4ebb036c6210d8434c29`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V299 numerical fixes and V300 text-only crosswalk retained. Runtime gate met; next11.9 chapter project. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F185 explicit signed converter and F165 analytic/observed tail-error split.
