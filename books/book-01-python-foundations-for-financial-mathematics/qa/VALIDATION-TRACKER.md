@@ -1373,3 +1373,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Empirical project mean/SD/SE reportability
 
 [Evidence](v10-risk-report-moments-2026-11-29/README.md):3 pass/4 baseline failures retained;7 corrected predicates pass twice. Exact represented-input moments, separately evaluated SD/SE and nonzero-to-zero guards;14 native methods pass (one added separately),2520 integration predicates pass. No all-root rounding, model independence or provenance guarantee. Next resource/precision/shared model-report reconciliation. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Streaming demonstration count compatibility
+
+[Evidence](v10-streaming-count-contract-2026-11-29/README.md):4 pass/3 baseline failures retained;7 corrected predicates pass twice. Native stream/batch/accumulator count bound100000, before-RNG and atomic update guards. Prior1465 streaming and2520 project predicates pass;13 native stream methods executed (one added separately). Existing Welford precision/resource/model limitations remain open. Next streaming precision/common report conventions. F28/F32/F209/F165 and broader acceptance open.
