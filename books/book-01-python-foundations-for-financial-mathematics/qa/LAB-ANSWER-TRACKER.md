@@ -933,3 +933,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Section21.7/21.8 loan and bond reportability
 
 [Evidence](v10-toolkit-fixed-income-reportability-2026-11-29/README.md):9 pass/4 baseline failures retained;13 corrected predicates pass twice. Exact represented-input annuity and bond price formulas, final guards; two ordinary loan rounding-policy differences and two substantive bond range cases. Two source methods added separately; no new historical/workflow/answer totals. Next fresh installed integration; F28/F32/F209/F165 and broader acceptance remain open.
+
+## V10/F32 — Installed loan/bond reportability integration
+
+[Evidence](v10-toolkit-installed-fixed-income-2026-11-29/README.md):11 offline commands pass,129 methods each editable/clean wheel suite (258 invocations),51 installed predicates pass; exact wheel member source bytes verified. No new historical/workflow/answer totals. Next return/linked performance reportability and shared-input integration. F28/F32/F209/F165 and broader acceptance open.
