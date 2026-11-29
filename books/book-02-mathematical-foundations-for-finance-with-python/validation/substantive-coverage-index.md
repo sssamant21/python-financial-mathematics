@@ -2100,3 +2100,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-341 checkpoint — full pinned geometry-context runtime
 
 [Evidence](full-runtime-geometry-context-2026-11-29/README.md):643/643 compiled,429/429 checks passed,644/644 required blobs verified at b6cecc2cbfaff1ee2a9c057dab75ba4e468a0711; manifest verification twice. V339/V340 newer context fixes outside pin. Next remaining numerical contracts and eventual refresh. All38 COV partial, none closed; broader acceptance open.
+
+## V-342 checkpoint — Chapter10 DefaultContext isolation
+
+[Evidence](ch10-default-context-2026-11-29/README.md):5/10 baseline pass,5 default-context failures;10/10 corrected twice. Explicit contexts in 10.6/10.8; chapter runtime retained. Next similar DefaultContext contracts and fresh runtime. All38 COV partial, none closed; broader acceptance open.

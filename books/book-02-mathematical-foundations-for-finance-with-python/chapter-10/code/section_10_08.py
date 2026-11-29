@@ -3,7 +3,7 @@ import json
 import math
 from section_10_05 import constant_pv
 from fractions import Fraction
-from decimal import Context,Decimal,localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 MAX_SCHEDULE_PAYMENTS=10000
 MAX_PAYMENT_COUNT_BITS=4096
@@ -64,7 +64,7 @@ def _discounted_sum(grouped):
         except OverflowError as exc:raise ValueError("nonfinite PV") from exc
     else:
         terms=[]
-        with localcontext(Context(prec=2000)):
+        with localcontext(Context(prec=2000,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             for exponent,amount in sorted(grouped.items()):
                 if exponent>10000:
                     raise ValueError("schedule growth outside supported range")
@@ -121,7 +121,7 @@ def equal_payment_pv(payment_rate,rate,horizon,n,timing="end"):
         raise ValueError("nonfinite PV")
     if dominant < -10000:
         return 0.0
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         value=_payment_decimal(C*T)
         if full:
             value*=_decay_average(_payment_decimal(abs(full)))/_decay_average(_payment_decimal(step))
@@ -146,7 +146,7 @@ def timing_ratio(rate,horizon,n,timing="end"):
     exponent=-magnitude*(offset if x>0 else 1-offset)
     if exponent < -10000:
         return 0.0
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         result=float(_payment_decimal(exponent).exp()/_decay_average(_payment_decimal(magnitude)))
     if not math.isfinite(result):
         raise ValueError("nonfinite ratio")

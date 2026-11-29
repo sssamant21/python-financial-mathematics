@@ -2,7 +2,7 @@
 import json
 import math
 from fractions import Fraction
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -40,7 +40,7 @@ def _finite_exponential_integral(c,k,t):
         high,gap=max(Fraction(0),exponent),abs(exponent)
         if high>10000:
             raise ValueError("nonfinite exponential integral")
-        with localcontext(Context(prec=800)):
+        with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             def decimal(value):
                 return Decimal(value.numerator)/Decimal(value.denominator)
             tail=Decimal(1) if gap>10000 else Decimal(1)-(-decimal(gap)).exp()
@@ -96,7 +96,7 @@ def tail_value(payment,growth,discount,horizon):
     elif d*t>10000:
         return 0.0
     else:
-        with localcontext(Context(prec=800)):
+        with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
             def decimal(v):
                 return Decimal(v.numerator)/Decimal(v.denominator)
             value=decimal(c/d)*(-decimal(d*t)).exp()
@@ -117,7 +117,7 @@ def horizon_for_tail_fraction(growth,discount,fraction):
         raise ValueError("require discount > growth")
     if not 0<f<1:
         raise ValueError("fraction must be between 0 and 1")
-    with localcontext(Context(prec=800)):
+    with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         decay=Decimal(d.numerator)/Decimal(d.denominator)
         value=-Decimal.from_float(f).ln()/decay
         result=float(value)

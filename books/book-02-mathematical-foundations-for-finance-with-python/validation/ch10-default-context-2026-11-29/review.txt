@@ -1,0 +1,33 @@
+from pathlib import Path
+from decimal import DefaultContext, getcontext, Inexact,Rounded,ROUND_DOWN
+import math,sys,hashlib
+src=Path(__file__).resolve().parents[2]/"chapter-10/code";sys.path.insert(0,str(src))
+import section_10_06 as a,section_10_08 as b
+for n in ("section_10_06.py","section_10_08.py"):print(n,hashlib.sha256((src/n).read_bytes()).hexdigest())
+def integral():
+    t=a.horizon_for_tail_fraction(.02,.06,.1)
+    expected=-math.log(.1)/(.06-.02)
+    assert math.isclose(t,expected,rel_tol=1e-15)
+def schedule():
+    assert math.isclose(b.equal_payment_pv(1200,.06,2,4),600*sum(math.exp(-.06*k/2) for k in range(1,5)),rel_tol=1e-15)
+    assert math.isclose(b.timing_ratio(.06,2,4),(.06*2/4)/math.expm1(.06*2/4),rel_tol=1e-15)
+def policy(name):
+    if name=="inexact":DefaultContext.traps[Inexact]=True
+    if name=="rounded":DefaultContext.traps[Rounded]=True
+    if name=="restricted":DefaultContext.Emin=-9;DefaultContext.Emax=1
+    if name=="rounding":DefaultContext.rounding=ROUND_DOWN
+def restore(old):
+    for k in ("prec","Emin","Emax","rounding","clamp","capitals"):setattr(DefaultContext,k,getattr(old,k))
+    DefaultContext.traps=old.traps.copy();DefaultContext.flags=old.flags.copy()
+fail=0
+for name in ("default","inexact","rounded","restricted","rounding"):
+    for label,fn in (("integral",integral),("schedule",schedule)):
+        old=DefaultContext.copy();caller=getcontext().copy()
+        try:
+            policy(name);fn()
+            assert str(getcontext())==str(caller)
+        except Exception as exc:fail+=1;print("FAIL",name,label,repr(exc))
+        else:print("PASS",name,label)
+        finally:restore(old)
+print("SUMMARY",10-fail,fail)
+raise SystemExit(bool(fail))
