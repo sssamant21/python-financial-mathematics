@@ -1,0 +1,19 @@
+from pathlib import Path
+import json,subprocess,re
+root=Path(__file__).resolve().parents[2]
+files=sorted(p for ch in (14,15,16) for p in (root/f'chapter-{ch}').glob(f'{ch}.*.md'))
+assert len(files)==30
+fail=0;count=0
+for p in files:
+    raw=p.read_text();ch,num=p.name[:2],p.name[3:5]
+    tree=json.loads(subprocess.check_output(['pandoc','-f','gfm','-t','json',str(p)]))
+    blocks=[v['c'] for v in tree['blocks'] if v['t']=='CodeBlock']
+    expected=[f'python section_{ch}_{num}.py',f'python check_section_{ch}_{num}.py']
+    count+=1
+    ok=any('bash' in b[0][1] and all(x in b[1] for x in expected) for b in blocks)
+    if not ok:fail+=1;print('FAIL command fence',p.name)
+    else:print('PASS command fence',p.name)
+    # Other escaped fences in the same pages are checked for absence.
+    if re.search(r'(?m)^\\`\\`\\`',raw):print('ESCAPED fence marker',p.name)
+print('SUMMARY',count-fail,fail)
+raise SystemExit(bool(fail))

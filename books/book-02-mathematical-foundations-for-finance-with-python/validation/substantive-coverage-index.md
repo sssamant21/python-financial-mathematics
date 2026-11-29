@@ -2152,3 +2152,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-354 checkpoint — Chapter13 rendered markup and link refresh
 
 [Evidence](ch13-rendered-fence-2026-11-29/README.md):0/11 initial Pandoc GFM code-block checks pass;11/11 corrected twice (ten command blocks and architecture). [Relative-link refresh](manuscript-link-refresh-2026-11-29/README.md):2435/2435 selected occurrences exist across238 manuscript files,535 external occurrences excluded. Source unchanged. Next Chapter14/other escaped fences, broader G2 acceptance open. All38 COV partial, none closed.
+
+## V-355 checkpoint — Chapters14–16 rendered commands
+
+[Evidence](ch14-16-rendered-fences-2026-11-29/README.md):0/30 initial Pandoc GFM command-block checks pass;30/30 corrected twice. Selected local link regression2435/2435. Executable source unchanged. Next17/18 and other escaped chapter fences; G2 open. All38 COV partial, none closed; broader acceptance open.
