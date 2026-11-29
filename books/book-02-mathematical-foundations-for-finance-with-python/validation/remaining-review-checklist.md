@@ -2060,3 +2060,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-319 checkpoint — Full pinned elimination runtime refresh
 
 [Evidence](full-runtime-elimination-2026-11-29/README.md) at `ebf2d04080432cb51c233158c783aae4564c0d3b`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V317 fixes and V318 crosswalk retained. Runtime gate met; next12.5. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced portfolio/NPV reportability and installed integration.
+
+## V-320 checkpoint — 12.5 exact normalized rank threshold
+
+[Evidence](ch12-rank-arithmetic-2026-11-29/README.md):6 pass/2 baseline failures retained;8 corrected predicates pass twice. Exact represented-input normalized elimination and threshold decisions, three checker regressions, CLI/checker pass,21 chapter files compile. Next12.5 worked-answer/report crosswalk then full pinned refresh. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced toolkit time-value reportability.

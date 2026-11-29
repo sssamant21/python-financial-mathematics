@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -63,12 +64,14 @@ class Vector:
 
 def column_scaled(rows):
     """Normalize each nonzero column by its maximum absolute entry."""
-    scales=tuple(max(abs(row[j]) for row in rows) for j in range(len(rows[0])))
-    return tuple(tuple(value/scale if scale else 0.0
-                       for value,scale in zip(row,scales)) for row in rows)
+    exact=tuple(tuple(map(Fraction,row)) for row in rows)
+    scales=tuple(max(abs(row[j]) for row in exact) for j in range(len(exact[0])))
+    return tuple(tuple(value/scale if scale else Fraction(0)
+                       for value,scale in zip(row,scales)) for row in exact)
 
 def echelon_rank(rows,absolute_threshold):
-    a=[list(row) for row in rows]
+    a=[list(map(Fraction,row)) for row in rows]
+    absolute_threshold=Fraction(absolute_threshold)
     m=len(a)
     n=len(a[0])
     pivot_row=0
@@ -80,10 +83,10 @@ def echelon_rank(rows,absolute_threshold):
             continue
         a[pivot_row],a[chosen]=a[chosen],a[pivot_row]
         for i in range(pivot_row+1,m):
-            factor=finite(a[i][j]/a[pivot_row][j],"elimination factor")
-            a[i][j]=0.0
+            factor=a[i][j]/a[pivot_row][j]
+            a[i][j]=Fraction(0)
             for k in range(j+1,n):
-                a[i][k]=finite(a[i][k]-factor*a[pivot_row][k],"elimination entry")
+                a[i][k]-=factor*a[pivot_row][k]
         pivot_row+=1
     return pivot_row
 

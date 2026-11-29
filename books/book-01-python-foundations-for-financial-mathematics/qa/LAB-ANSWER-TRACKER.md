@@ -921,3 +921,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Installed cash-flow valuation integration
 
 [Evidence](v10-toolkit-installed-npv-2026-11-29/README.md):11 offline commands pass,126 methods in each editable/clean wheel suite (252 invocations),35 installed predicates pass; wheel source bytes verified. No new historical/workflow/answer totals. Next shared-input time-value/reportability. F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Section21.5 time-value reportability
+
+[Evidence](v10-toolkit-tvm-reportability-2026-11-29/README.md):4 pass/7 baseline failures retained;11 corrected predicates pass twice. Exact represented-input power/product, tiny-rate accumulation and final reportability guard; one added source method separately. Prior installed evidence historical; next fresh installed integration. F28/F32/F209/F165 and broader acceptance open.

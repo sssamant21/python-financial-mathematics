@@ -1,4 +1,5 @@
 """Independent reference checks for Section 12.5 rank classification."""
+import math
 from section_12_05 import Matrix,Vector,finite,classify,assessment
 
 def rejects(exc,fn,*args):
@@ -35,6 +36,15 @@ def rank_regressions():
     b=Vector(("E1","E2"),(0,0),"standardized_exposure")
     assert classify(near,b,1e-8)["rank_A"]==1
     assert classify(near,b,1e-12)["rank_A"]==2
+
+    # A normalized exact pivot lies below this represented threshold,
+    # although its separately rounded ratio previously put it above.
+    eps=2**-52
+    near_ulp=Matrix(("E1","E2"),("X","Y"),((1,1),(1,1+eps)),"standardized_sensitivity")
+    tol=math.nextafter(eps,0.)
+    assert classify(near_ulp,b,tol)["rank_A"]==1
+    assert classify(near_ulp,Vector(("E1","E2"),(0,1),"standardized_exposure"),tol)["classification"]=="no_solution"
+    assert classify(near_ulp,b,math.nextafter(math.nextafter(tol,0.),0.))["rank_A"]==2
 
     # Independently rescaling nonzero columns preserves their directions.
     scaled=Matrix(("E1","E2"),("X","Y"),((1e-200,0),(0,1e200)),"standardized_sensitivity")

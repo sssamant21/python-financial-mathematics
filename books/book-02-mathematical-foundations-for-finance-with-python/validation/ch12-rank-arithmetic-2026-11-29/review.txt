@@ -1,0 +1,31 @@
+from pathlib import Path
+from fractions import Fraction as F
+import sys,hashlib,math
+src=Path(__file__).resolve().parents[2]/"chapter-12/code";sys.path.insert(0,str(src))
+from section_12_05 import Matrix,Vector,classify
+print("source SHA256",hashlib.sha256((src/"section_12_05.py").read_bytes()).hexdigest())
+def run(rows,b,tol=1e-12):
+    eq=tuple("e"+str(i) for i in range(len(rows)));un=tuple("u"+str(i) for i in range(len(rows[0])))
+    r=classify(Matrix(eq,un,rows,"standardized_sensitivity"),Vector(eq,b,"standardized_exposure"),tol)
+    return r["rank_A"],r["rank_augmented"],r["classification"]
+def ck(rows,b,want,tol=1e-12):
+    got=run(rows,b,tol);assert got==want,(got,want)
+eps=2**-52;high=1+eps;delta=F(1)-F(1)/F(high);tol=math.nextafter(eps,0.)
+assert delta<F(tol)<F(eps)
+below=math.nextafter(float(delta),0.)
+assert F(below)<delta
+tests=[("exact normalized threshold",lambda:ck(((1,1),(1,high)),(0,0),(1,1,"infinitely_many"),tol)),
+("below exact threshold",lambda:ck(((1,1),(1,high)),(0,0),(2,2,"unique"),below)),
+("inconsistent at threshold",lambda:ck(((1,1),(1,high)),(0,1),(1,2,"no_solution"),tol)),
+("ordinary",lambda:ck(((2,1),(1,-1)),(5,1),(2,2,"unique"))),
+("rank deficient",lambda:ck(((1,2),(2,4)),(3,6),(1,1,"infinitely_many"))),
+("inconsistent",lambda:ck(((1,2),(2,4)),(3,7),(1,2,"no_solution"))),
+("zero",lambda:ck(((0,0),(0,0)),(0,0),(0,0,"infinitely_many"))),
+("scale",lambda:ck(((1e-200,0),(0,1e200)),(0,0),(2,2,"unique")))]
+fail=0
+for name,fn in tests:
+    try:fn()
+    except Exception as e:fail+=1;print("FAIL",name,repr(e))
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))
