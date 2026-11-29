@@ -1273,3 +1273,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Bounded external-input fixture adapter
 
 [Evidence](f32-external-input-2026-11-29/README.md):37 supplemental checks pass twice; seven exact-source fixture scenario rows,21 rejected variants,nine missing fields. Explicit bounded text/units/date/source-label policy composes with unchanged 2.12 source; no claim of authenticated provenance, FX or actual external integration. F32 remains open beyond the fixture boundary. No new historical/workflow/answer/step totals. Next F209 upstream order/resource boundary. F28/F165/V10 and broader acceptance remain open.
+
+## F209 — Explicit period-index and bounded materialization fixture
+
+[Evidence](f209-indexed-input-2026-11-29/README.md):initial runner fence-index failure retained;34 corrected supplemental cases pass twice, including six order permutations at three rates against independent rational NPV and bounded limit+1 consumption, malformed/gapped labels and propagation checks. Exact 20.8 source unchanged. F209 remains open for actual upstream period provenance, blocking/resource policies and production integration; no new historical/workflow/answer/step totals. Next review remaining F32/F209 native resource/provenance and V10 model-boundary tracker; F28/F165 and broader acceptance remain open.
