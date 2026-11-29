@@ -41,8 +41,20 @@ def check_final_nonfinite_paths():
     encoded=json.dumps(assessment(),sort_keys=True,allow_nan=False)
     assert json.loads(encoded)["portfolio"]["scenario_pnl_USD"]==1900
 
+def check_exact_intermediates():
+    labels=("A","B")
+    def v(xs,unit): return Vector(labels,xs,unit)
+    assert project(v((1.7e308,1.7e308),"USD"),v((1,1),"dimensionless")).values==(1.7e308,1.7e308)
+    assert project(v((1e308,0),"USD"),v((1e308,1e-308),"dimensionless")).values==(1e308,1e-308)
+    rejects(ValueError,project,v((5e-324,0),"USD"),v((1,2),"dimensionless"))
+    assert portfolio(v((1e308,1e308),"USD/share"),v((1,-1),"shares"),1e308,v((2,2),"simple_return"))["scenario_pnl_USD"]==0
+    assert portfolio(v((1e-200,1e-200),"USD/share"),v((1,1),"shares"),1,v((2e-124,2e-124),"simple_return"))["scenario_pnl_USD"]==5e-324
+    assert portfolio(v((1e16,1),"USD/share"),v((1,-1),"shares"),1e16,v((0,0),"simple_return"))["unexplained_nav_gap_USD"]==1
+    rejects(ValueError,portfolio,v((1e-200,0),"USD/share"),v((1e-200,0),"shares"),1,v((0,0),"simple_return"))
+
 def run():
     check_final_nonfinite_paths()
+    check_exact_intermediates()
     report=assessment()
     assert tuple(report["vector_sum"])==(-2.0,4.0,4.0)
     close(report["l1_norm"],6)

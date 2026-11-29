@@ -1952,3 +1952,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-304 checkpoint — Full pinned capstone runtime refresh
 
 [Evidence](full-runtime-capstone-2026-11-29/README.md) at `1d94fb00038e83f0b7e07eb0f2e7e6fd1491ea0a`:643/643 Python files compile,429/429 check/test scripts pass,644/644 required source/fixture blobs verify before/after. Exact path sets verified; V302 numerical fixes and V303 supplemental crosswalk retained. Runtime gate met; next11.10 exercises and applied problems. All38 COV partial,none closed; broader acceptance open. Book1 separately advanced F32 bounded fixture and F209 period-index fixture.
+
+## V-305 checkpoint — 11.10 final assessment arithmetic
+
+[Evidence](ch11-assessment-arithmetic-2026-11-29/README.md):2/8 initial,1/9 expanded baseline retained;10 corrected predicates pass twice; seven substantive range/rejection failures and two ordinary rounding-policy differences. Exact represented-input projection and portfolio intermediates, final output guards; seven added checker regressions, CLI/checker pass,21 chapter files compile. Next 11.10 answer/rubric/report crosswalk then full runtime refresh. All38 COV partial,none closed. Book1 separately advanced F32 native resource envelope.

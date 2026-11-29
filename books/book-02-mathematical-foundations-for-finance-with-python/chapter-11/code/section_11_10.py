@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -58,14 +59,21 @@ def project(x,d):
     if d.unit!="dimensionless":
         raise ValueError("direction must be dimensionless")
     aligned=d.align(x.labels)
-    magnitude=max(abs(v) for v in aligned.values)
-    if magnitude==0:
+    exact=tuple(map(Fraction,aligned.values))
+    denominator=sum(v*v for v in exact)
+    if not denominator:
         raise ValueError("zero direction")
-    scaled=tuple(v/magnitude for v in aligned.values)
-    length=math.hypot(*scaled)
-    unit=tuple(v/length for v in scaled)
-    scalar=finite(math.fsum(a*b for a,b in zip(x.values,unit)),"scalar projection")
-    return Vector(x.labels,tuple(finite(scalar*v,"projection") for v in unit),x.unit)
+    scalar=sum(Fraction(v)*d for v,d in zip(x.values,exact))/denominator
+    return Vector(x.labels,tuple(_report(scalar*v,"projection") for v in exact),x.unit)
+
+def _report(value,name):
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(result) or (value and result==0):
+        raise ValueError(f"{name} outside reportable float range")
+    return result
 
 def portfolio(prices,holdings,nav,returns):
     if prices.unit!="USD/share" or holdings.unit!="shares" or returns.unit!="simple_return":
@@ -75,17 +83,19 @@ def portfolio(prices,holdings,nav,returns):
         raise ValueError("NAV must be positive")
     q=holdings.align(prices.labels)
     r=returns.align(prices.labels)
-    values=tuple(finite(p*h,"position value") for p,h in zip(prices.values,q.values))
-    weights=tuple(finite(v/nav,"weight") for v in values)
-    signed=finite(math.fsum(values),"signed value")
-    long=finite(math.fsum(max(w,0) for w in weights),"long")
-    short=finite(math.fsum(max(-w,0) for w in weights),"short")
-    pnl=finite(math.fsum(finite(v*ret,"P&L component") for v,ret in zip(values,r.values)),"P&L")
-    return {"values_USD":dict(zip(prices.labels,values)),
-            "weights":dict(zip(prices.labels,weights)),
-            "net":finite(math.fsum(weights),"net"),"gross":finite(long+short,"gross"),
-            "long":long,"short":short,"unexplained_nav_gap_USD":finite(nav-signed,"NAV gap"),
-            "scenario_pnl_USD":pnl,"nav_return_contribution":finite(pnl/nav,"return contribution")}
+    values=tuple(Fraction(p)*Fraction(h) for p,h in zip(prices.values,q.values))
+    exact_nav=Fraction(nav)
+    weights=tuple(v/exact_nav for v in values)
+    signed=sum(values)
+    long=sum(max(w,0) for w in weights)
+    short=sum(max(-w,0) for w in weights)
+    pnl=sum(v*Fraction(ret) for v,ret in zip(values,r.values))
+    return {"values_USD":dict(zip(prices.labels,(_report(v,"position value") for v in values))),
+            "weights":dict(zip(prices.labels,(_report(w,"weight") for w in weights))),
+            "net":_report(sum(weights),"net"),"gross":_report(long+short,"gross"),
+            "long":_report(long,"long"),"short":_report(short,"short"),
+            "unexplained_nav_gap_USD":_report(exact_nav-signed,"NAV gap"),
+            "scenario_pnl_USD":_report(pnl,"P&L"),"nav_return_contribution":_report(pnl/exact_nav,"return contribution")}
 
 def assessment():
     a=Vector(("A","B","C"),(2,-1,3),"units")

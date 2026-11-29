@@ -1,0 +1,40 @@
+from pathlib import Path
+import sys, math, hashlib
+from fractions import Fraction as F
+src=Path(__file__).resolve().parents[2]/"chapter-11/code"
+sys.path.insert(0,str(src))
+from section_11_10 import Vector, project, portfolio, assessment
+print("SHA256",hashlib.sha256((src/"section_11_10.py").read_bytes()).hexdigest())
+def vec(xs,u):return Vector(tuple("ABC"[:len(xs)]),xs,u)
+def proj(x,d):
+    a=tuple(map(F,x)); b=tuple(map(F,d)); scale=sum(i*j for i,j in zip(a,b))/sum(j*j for j in b)
+    want=tuple(float(scale*j) for j in b)
+    got=project(vec(x,"USD"),vec(d,"dimensionless")).values
+    assert got==want,(got,want)
+def port(p,q,n,r):
+    v=[F(a)*F(b) for a,b in zip(p,q)];w=[a/F(n) for a in v];pnl=sum(a*F(b) for a,b in zip(v,r))
+    result=portfolio(vec(p,"USD/share"),vec(q,"shares"),n,vec(r,"simple_return"))
+    expected={"net":sum(w),"gross":sum(map(abs,w)),"long":sum(max(x,0) for x in w),"short":sum(max(-x,0) for x in w),"unexplained_nav_gap_USD":F(n)-sum(v),"scenario_pnl_USD":pnl,"nav_return_contribution":pnl/F(n)}
+    for k,val in expected.items():assert result[k]==float(val),(k,result[k],float(val))
+def reject(fn):
+    try:fn()
+    except ValueError:return
+    raise AssertionError("expected unreportable output rejection")
+tests=[
+("ordinary projection",lambda:proj((4,2),(1,1))),
+("large intermediate projection",lambda:proj((1.7e308,1.7e308),(1,1))),
+("tiny direction component",lambda:proj((1e308,0),(1e308,1e-308))),
+("nonzero projection underflow",lambda:reject(lambda:project(vec((5e-324,0),"USD"),vec((1,2),"dimensionless")))),
+("PnL cancellation",lambda:port((1e308,1e308),(1,-1),1e308,(2,2))),
+("PnL underflow",lambda:port((1e-200,1e-200),(1,1),1,(2e-124,2e-124))),
+("NAV residual",lambda:port((1e16,1),(1,-1),1e16,(0,0))),
+("net cancellation",lambda:port((1e16,1e16,1),(1,-1,1),1e16,(0,0,0))),
+("nonzero position underflow",lambda:reject(lambda:portfolio(vec((1e-200,),"USD/share"),vec((1e-200,),"shares"),1,vec((0,),"simple_return")))),
+("ordinary portfolio",lambda:port((100,50,25),(500,-200,800),100000,(.02,-.01,.04)))]
+fail=0
+for name,test in tests:
+    try:test()
+    except Exception as e:print("FAIL",name,type(e).__name__,str(e));fail+=1
+    else:print("PASS",name)
+print("SUMMARY",len(tests)-fail,fail)
+raise SystemExit(bool(fail))

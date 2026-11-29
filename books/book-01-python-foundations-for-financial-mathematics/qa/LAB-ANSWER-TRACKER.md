@@ -861,3 +861,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F209 — Explicit period-index and bounded materialization fixture
 
 [Evidence](f209-indexed-input-2026-11-29/README.md):initial runner fence-index failure retained;34 corrected supplemental cases pass twice, including six order permutations at three rates against independent rational NPV and bounded limit+1 consumption, malformed/gapped labels and propagation checks. Exact 20.8 source unchanged. F209 remains open for actual upstream period provenance, blocking/resource policies and production integration; no new historical/workflow/answer/step totals. Next review remaining F32/F209 native resource/provenance and V10 model-boundary tracker; F28/F165 and broader acceptance remain open.
+
+## F32 — Native teaching resource envelope
+
+[Evidence](f32-native-resource-2026-11-29/README.md):4 pass/9 baseline failures retained;13 corrected predicates pass twice; explicit Decimal coefficient/exponent bounds and list/tuple scenario count guard, bounded finite-rate rejection diagnostic. Prior34-case/256-predicate regression and37 external adapter checks pass. F32 broader provenance/FX/resource governance remains open. No new historical/workflow/answer/step totals. Next F209 native bounded collection contract and V10 model boundary; F28/F165 and external acceptance remain open.
