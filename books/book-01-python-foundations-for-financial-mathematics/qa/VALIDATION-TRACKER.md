@@ -1445,3 +1445,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Simulation estimation and convergence context isolation
 
 [Evidence](v10-simulation-estimation-context-2026-11-29/README.md):12/20 baseline pass,8 caller-trap failures;20/20 corrected twice,44 native methods pass. Explicit context and caller preserved. Next18.10/18.11 and remaining Chapter17/shared integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Simulation confidence and portfolio context isolation
+
+[Evidence](v10-simulation-confidence-context-2026-11-29/README.md):6/15 baseline pass,9 trap/ambient Wilson failures;15/15 corrected twice,24 native methods pass. Explicit contexts and rational Wilson complement preserve caller state. Next Chapter17 and remaining shared-input numerical contracts; F28/F32/F209/F165 and broader acceptance open.
