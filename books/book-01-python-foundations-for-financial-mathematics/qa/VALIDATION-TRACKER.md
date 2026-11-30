@@ -1469,3 +1469,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Research/package inflow DefaultContext isolation
 
 [Evidence](v10-inflow-default-context-2026-11-29/README.md):6/10 initial,4/10 expanded baseline pass;6 template failures;10/10 corrected twice,9 research and7 source-package methods pass (installed metadata excluded). Explicit context and caller/template preservation. Next broader DefaultContext/shared-input integration; F28/F32/F209/F165 and broader acceptance open.
+
+## V10/F32 — Data-return context isolation
+
+[Evidence](v10-data-return-default-context-2026-11-29/README.md): Chapters 19.02/03/06/14 exact listings: 4/16 baseline, 12 failures under mutated Decimal DefaultContext; 16/16 corrected twice and 44 native tests per run. Next remaining partial contexts and shared-input integration; F28/F32/F209/F165 and external acceptance remain open.
