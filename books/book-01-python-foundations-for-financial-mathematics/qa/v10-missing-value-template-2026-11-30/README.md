@@ -1,0 +1,3 @@
+# V10/F32 — Missing-value classification template isolation
+
+Baseline 798fdfcd44999af2981a1192fd5377916c2cd960. Exact Section 19.08 listing executed, source SHA256 in logs. Run python -B review.py. Expectations follow the explicit classification contract: malformed text and whitespace are malformed, NaN nonfinite, zero nonpositive and 1.25 valid; mixed batch preserves accepted/rejected record numbers and incomplete status. Disabling DefaultContext InvalidOperation gave three failures out of twelve predicates. Explicit private context restores documented behavior; 12/12 twice and 12 native tests each run. Process template restored, caller unchanged. No general CSV/data-source or shared-input integration claim.

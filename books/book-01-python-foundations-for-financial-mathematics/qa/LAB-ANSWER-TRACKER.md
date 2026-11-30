@@ -1065,3 +1065,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Normalization and test-listing context isolation
 
 [Evidence](v10-normalization-context-2026-11-30/README.md): 4/16 baseline, 16/16 corrected twice, 50 native methods per run across 19.10/20.02/20.06/20.11. Next remaining partial contexts and shared-input integration. F28/F32/F209/F165 remain open.
+
+## V10/F32 — Missing-value classification template isolation
+
+[Evidence](v10-missing-value-template-2026-11-30/README.md): 9/12 baseline, 12/12 corrected twice, 12 native methods. Next audit partial test-oracle contexts and shared-input integration. F28/F32/F209/F165 remain open.
