@@ -2224,3 +2224,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-360 — Rendered link targets
 
 [Evidence](rendered-link-targets-2026-11-29/README.md): 238 parsed pages, 2435/2435 relative targets present, 535 external occurrences excluded, no fragments. No edits needed. Next full runtime refresh and broader manuscript/acceptance review; all 38 COV partial, none closed.
+
+## V-361 — Durable runtime checkpoint
+
+[Evidence](full-runtime-resume-support-2026-11-29/README.md): pinned attempt reached 150 scripts with no recorded failures and 644 required blobs staged; no final result at checkpoint. Synthetic runner instrumentation verifies durable partial records. V353 remains latest complete full run; retry/finish full runtime, all 38 COV partial.
