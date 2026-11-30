@@ -1,0 +1,3 @@
+# V-359 — Chapters 5–8 rendered fences
+
+Baseline main: 87cc48db053a119ced4aabe27c3c3d0745a59b0b. Manifest captured the original 40 bodies and language labels from 39 pages before changes. Pandoc GFM JSON parser initially recognized 0/40 as matching code blocks; after unescaping fence markers and inline code-directory references, 40/40 pass twice with identical output. Run `python -B review.txt` and `python -B links.py`. Relative path scan: 238 manuscript files, 2435 relative references, zero missing; 535 external references excluded. This is parser and path evidence, not browser visual, external link, or release acceptance. No executable source changed.

@@ -1,0 +1,15 @@
+from pathlib import Path
+import json,subprocess
+here=Path(__file__).resolve().parent;root=here.parents[1]
+manifest=json.loads((here/'manifest.json').read_text())
+count=fail=0
+for name,expected in manifest.items():
+    tree=json.loads(subprocess.check_output(['pandoc','-f','gfm','-t','json',str(root/name)]))
+    blocks=[v['c'] for v in tree['blocks'] if v['t']=='CodeBlock']
+    for want in expected:
+        count+=1
+        ok=any((not want['language'] or want['language'] in b[0][1]) and b[1].rstrip('\n')==want['body'] for b in blocks)
+        if not ok:fail+=1
+        print('PASS' if ok else 'FAIL',name,want['language'])
+print('SUMMARY',count-fail,fail)
+raise SystemExit(bool(fail))
