@@ -1,7 +1,9 @@
 # Book 02 — Validation Progress Tracker
 
-**Updated:** 2026-11-22
-**Overall status:** In progress — V262 Section10.8 timing/limit/units/lab crosswalk and V263 full candidate Linux runtime recorded at `d70076db68175154442acfeb934c721bd438d6ab` (642/429/643). Next10.9;broader acceptance gaps open.
+**Latest verified runtime:** [V362](full-runtime-final-context-2026-11-29/README.md), pin `87cc48db053a119ced4aabe27c3c3d0745a59b0b`: 643/643 compiled, 429/429 scripts, 644 blobs verified. Two later validation-only Python files are separately checked in V363; no new full runtime claim. All 38 selected COV partial, none closed.
+
+**Updated:** 2026-11-30
+**Overall status:** In progress — V362 full candidate Linux runtime; broader numerical, manuscript and acceptance gaps open.
 
 This tracker records evidence and open work. A passed script is not a validated chapter, an independent review, or canonical approval. Update the evidence and revision whenever a status changes; do not treat a draft, missing result, or an unchecked item as a pass.
 
@@ -10,8 +12,8 @@ This tracker records evidence and open work. A passed script is not a validated 
 | Workstream | Status | Progress / evidence |
 |---|---|---|
 | Numbered manuscript inventory | Initial inventory complete | 215/215 section files found across 21 chapters at revision `a20484672beae64e7c61037af0b11baba2fd7e54`; content completeness and index consistency not yet audited. |
-| Python compilation | Full candidate Linux pass | 642/642 at `d70076db68175154442acfeb934c721bd438d6ab`. [V263](full-runtime-timing-2026-11-22/README.md). |
-| Automated script execution | Full candidate Linux pass | 429/429 at `d70076db68175154442acfeb934c721bd438d6ab`;643 required blobs verify before/after. [V263](full-runtime-timing-2026-11-22/README.md). |
+| Python compilation | Full candidate Linux pass | 643/643 at `87cc48db053a119ced4aabe27c3c3d0745a59b0b`. [V362](full-runtime-final-context-2026-11-29/README.md). |
+| Automated script execution | Full candidate Linux pass | 429/429 at `87cc48db053a119ced4aabe27c3c3d0745a59b0b`; 644 required blobs verified before/after. [V362](full-runtime-final-context-2026-11-29/README.md). |
 | Initial failures | Fixed and rerun locally; independent review pending | Six failed checks were addressed; the follow-up pass returned zero exits. Numerical and cross-platform review remains open. |
 | Test coverage and dependencies | Mapping complete; gaps open | Filename mapping covers 215 sections; substantive mapping covers 215/215 sections (all Chapters 1–21), with ninety recorded gap categories and no coverage certification. [4.1–4.6 map](coverage-sections-04-01-06.md) · [4.7–4.8 map](coverage-sections-04-07-08.md). Focused [Chapter 21](chapter-21-capstone-review.md), [Chapter 20](chapter-20-boundary-review.md) [Chapter 19](chapter-19-continuous-time-review.md) and [Chapter 18](chapter-18-solver-boundary-review.md) reviews identified fixes; gap remediation and dependency review remain pending. [All-section coverage index](substantive-coverage-index.md). [Inventory](section-check-inventory.md). |
 | Mathematical and numerical review | Pending | Review derivations, examples, solutions, assumptions, error bounds and numerical edge cases, including the six fixes. |
@@ -2358,3 +2360,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-362 — Complete full pinned runtime
 
 [Evidence](full-runtime-final-context-2026-11-29/README.md): pin 87cc48db053a119ced4aabe27c3c3d0745a59b0b; 643/643 compiled, 429/429 scripts, 644 required blobs verified before/after and exact path sets confirmed. 455.04 s candidate Linux run. V358/V361 incomplete checkpoints retained; V362 latest full result. Next broader numerical/report/manuscript and acceptance gaps; all 38 COV partial, none closed.
+
+## V-363 — Runtime and tracker navigation reconciliation
+
+[Evidence](runtime-navigation-reconciliation-2026-11-30/README.md): V362 manifest unchanged for 644 blobs; two added validation-only scripts compile/run, current headers reconciled. No new full runtime or acceptance; all 38 COV partial. Next substantive numerical/report review.

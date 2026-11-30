@@ -1,0 +1,30 @@
+from pathlib import Path
+import subprocess,json,gzip,re
+here=Path(__file__).resolve().parent
+root=here.parents[1]
+repo=root.parents[1]
+runtime=json.loads(gzip.decompress((root/'validation/full-runtime-final-context-2026-11-29/runtime.json.gz').read_bytes()))
+prefix='books/'+root.name+'/'
+entries={}
+for row in subprocess.check_output(['git','ls-tree','-r','HEAD','--',prefix],cwd=repo,text=True).splitlines():
+    meta,path=row.split('\t',1)
+    if path.endswith('.py') or path==prefix+'chapter-01/data/section-1.14-cases.json':entries[path]=meta.split()[2]
+old={x['path']:x['sha'] for x in runtime['manifest']}
+assert all(entries.get(k)==v for k,v in old.items())
+added=sorted(entries.keys()-old.keys())
+assert len(added)==2 and all(p.startswith(prefix+'validation/') for p in added)
+for p in added:
+    print('ADDED validation-only Python',p)
+    source=repo/p
+    compile(source.read_bytes(),str(source),'exec')
+    subprocess.run(['python','-B',str(source)],check=True,cwd=repo)
+
+print('PASS current executable manifest matches V362',len(entries))
+assert all(x['passed'] for x in runtime['compiled']+runtime['scripts'])
+fail=0
+for name in ('PROGRESS.md','substantive-coverage-index.md','remaining-review-checklist.md'):
+    front=(root/'validation'/name).read_text().split('\n## ',1)[0]
+    ok='V362' in front and runtime['executable_source_revision'] in front
+    print('PASS' if ok else 'FAIL',name,'current runtime pin and evidence in header')
+    fail+=not ok
+raise SystemExit(bool(fail))

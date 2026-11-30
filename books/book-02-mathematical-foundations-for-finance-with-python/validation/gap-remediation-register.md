@@ -2112,3 +2112,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-362 — Complete full pinned runtime
 
 [Evidence](full-runtime-final-context-2026-11-29/README.md): pin 87cc48db053a119ced4aabe27c3c3d0745a59b0b; 643/643 compiled, 429/429 scripts, 644 required blobs verified before/after and exact path sets confirmed. 455.04 s candidate Linux run. V358/V361 incomplete checkpoints retained; V362 latest full result. Next broader numerical/report/manuscript and acceptance gaps; all 38 COV partial, none closed.
+
+## V-363 — Runtime and tracker navigation reconciliation
+
+[Evidence](runtime-navigation-reconciliation-2026-11-30/README.md): V362 manifest unchanged for 644 blobs; two added validation-only scripts compile/run, current headers reconciled. No new full runtime or acceptance; all 38 COV partial. Next substantive numerical/report review.

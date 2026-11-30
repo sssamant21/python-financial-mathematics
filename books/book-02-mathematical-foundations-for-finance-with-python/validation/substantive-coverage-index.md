@@ -1,12 +1,14 @@
 # Book 02 — Substantive coverage index and remediation queue
 
+**Latest verified runtime:** [V362](full-runtime-final-context-2026-11-29/README.md), pin `87cc48db053a119ced4aabe27c3c3d0745a59b0b`: 643/643 compiled, 429/429 scripts, 644 blobs verified. Two later validation-only Python files are separately checked in V363; no new full runtime claim. All 38 selected COV partial, none closed.
+
 **Date:** 2026-10-28
 **Scope:** 215/215 numbered sections across21 chapters mapped.
 **Disposition:** Mapping pass complete; coverage gaps, independent reviews and release acceptance remain open.
 
 This index consolidates source-level comparisons of manuscript claims, examples, exercise/solution tasks, labs, projects and actual assertions. “Mapped” means the evidence or its absence is documented. It does not mean every claim is tested, every solution is correct, or a reviewer has approved the material. Ninety COV categories describe recurring evidence gaps; they are not ninety confirmed software defects or a severity score.
 
-**Latest execution checkpoint:** [V263 full runtime](full-runtime-timing-2026-11-22/README.md) and [V262 timing/lab crosswalk](ch10-timing-lab-2026-11-22/README.md);next10.9. Original mapping scope retained.
+**Historical execution checkpoint:** [V263 full runtime](full-runtime-timing-2026-11-22/README.md) and [V262 timing/lab crosswalk](ch10-timing-lab-2026-11-22/README.md);next10.9. Original mapping scope retained.
 
 ## Complete section map
 
@@ -2184,3 +2186,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-362 — Complete full pinned runtime
 
 [Evidence](full-runtime-final-context-2026-11-29/README.md): pin 87cc48db053a119ced4aabe27c3c3d0745a59b0b; 643/643 compiled, 429/429 scripts, 644 required blobs verified before/after and exact path sets confirmed. 455.04 s candidate Linux run. V358/V361 incomplete checkpoints retained; V362 latest full result. Next broader numerical/report/manuscript and acceptance gaps; all 38 COV partial, none closed.
+
+## V-363 — Runtime and tracker navigation reconciliation
+
+[Evidence](runtime-navigation-reconciliation-2026-11-30/README.md): V362 manifest unchanged for 644 blobs; two added validation-only scripts compile/run, current headers reconciled. No new full runtime or acceptance; all 38 COV partial. Next substantive numerical/report review.

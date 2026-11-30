@@ -1,0 +1,3 @@
+# V363 — Runtime and tracker navigation reconciliation
+
+Baseline main 7e0f32c0324ff42b3e27bea689997453b458e85c. V362's recorded manifest initially differed from current full Python inventory: precisely two later validation-only link checkers were added, no previously verified source or fixture changed. Updated review checks the unchanged 644 blobs, 2 added files compile and run, and the three tracker headers point at the true latest pin. Initial stale headers failed; corrected headers pass. This is manifest reconciliation and scoped checker execution, not a new full runtime. Run python -B review.txt. Latest full V362 remains 643/429/644; current inventory 645 Python and 646 required blobs, 429 check/test scripts. All 38 selected COV remain partial.

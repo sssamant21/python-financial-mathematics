@@ -1,10 +1,12 @@
 # Book 02 — Remaining Review and Release Checklist
 
+**Latest verified runtime:** [V362](full-runtime-final-context-2026-11-29/README.md), pin `87cc48db053a119ced4aabe27c3c3d0745a59b0b`: 643/643 compiled, 429/429 scripts, 644 blobs verified. Two later validation-only Python files are separately checked in V363; no new full runtime claim. All 38 selected COV partial, none closed.
+
 **Date:** 2026-11-22
-**Full-runtime candidate source revision:** `d70076db68175154442acfeb934c721bd438d6ab` ([V263](full-runtime-timing-2026-11-22/README.md)).
-**Latest scoped source:** V262 Section10.8 timing/limit/units/lab crosswalk at the same executable pin;[evidence](ch10-timing-lab-2026-11-22/README.md).
-**Latest static checkpoint:** V-144 at `66ae5eaf6d8c0ea6fcd301407001c13bdab46341`;[assessment mapping and runtime blocker](chapter-08-assessment-checkpoint/README.md).
-**Disposition:** Selected10.8 source/report/proof/lab crosswalk and full-runtime gate recorded. Next10.9;broader numerical/resource/provenance/model/platform/release/independent/canonical gates open. Historical static checkpoint retains its older scope.
+**Full-runtime candidate source revision:** `87cc48db053a119ced4aabe27c3c3d0745a59b0b` ([V362](full-runtime-final-context-2026-11-29/README.md)).
+**Historical scoped source:** V262 Section10.8 timing/limit/units/lab crosswalk at the same executable pin;[evidence](ch10-timing-lab-2026-11-22/README.md).
+**Historical static checkpoint:** V-144 at `66ae5eaf6d8c0ea6fcd301407001c13bdab46341`;[assessment mapping and runtime blocker](chapter-08-assessment-checkpoint/README.md).
+**Disposition:** V362 runtime and V359–360 rendered navigation recorded; broader numerical, proof, platform, independent and release gates open.
 
 ## Reconciled evidence
 
@@ -2232,3 +2234,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-362 — Complete full pinned runtime
 
 [Evidence](full-runtime-final-context-2026-11-29/README.md): pin 87cc48db053a119ced4aabe27c3c3d0745a59b0b; 643/643 compiled, 429/429 scripts, 644 required blobs verified before/after and exact path sets confirmed. 455.04 s candidate Linux run. V358/V361 incomplete checkpoints retained; V362 latest full result. Next broader numerical/report/manuscript and acceptance gaps; all 38 COV partial, none closed.
+
+## V-363 — Runtime and tracker navigation reconciliation
+
+[Evidence](runtime-navigation-reconciliation-2026-11-30/README.md): V362 manifest unchanged for 644 blobs; two added validation-only scripts compile/run, current headers reconciled. No new full runtime or acceptance; all 38 COV partial. Next substantive numerical/report review.
