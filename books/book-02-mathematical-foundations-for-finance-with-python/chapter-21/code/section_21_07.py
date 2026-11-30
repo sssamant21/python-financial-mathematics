@@ -65,6 +65,8 @@ def transition(initial, rate, flow, years):
         return _rounded_balance(value)
 
 def scenario_report(initial, rate, flow, years):
+    initial, rate, flow, years = (finite(v, n) for v, n in
+        ((initial, "initial"), (rate, "rate"), (flow, "flow"), (years, "years")))
     result = transition(initial, rate, flow, years)
     return {"model": "constant-coefficient unconstrained account",
             "inputs": {"initial": initial, "rate": rate, "flow": flow, "years": years},

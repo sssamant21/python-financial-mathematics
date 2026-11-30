@@ -2116,3 +2116,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-363 — Runtime and tracker navigation reconciliation
 
 [Evidence](runtime-navigation-reconciliation-2026-11-30/README.md): V362 manifest unchanged for 644 blobs; two added validation-only scripts compile/run, current headers reconciled. No new full runtime or acceptance; all 38 COV partial. Next substantive numerical/report review.
+
+## V-364 — Account report represented-input contract
+
+[Evidence](ch21-report-input-representation-2026-11-30/README.md): 1/4 baseline, 4/4 corrected twice, 31 native methods and 29 account range predicates pass. Fraction JSON and converted-integer provenance corrected. COV90 remains partial; all 38 selected categories partial. Next broader report contracts; full runtime refresh when accumulated changes justify.
