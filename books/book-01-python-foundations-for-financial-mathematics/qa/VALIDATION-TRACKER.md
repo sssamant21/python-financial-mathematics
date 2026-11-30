@@ -1477,3 +1477,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Data-return context follow-up
 
 [Evidence](v10-data-return-context-followup-2026-11-29/README.md): 5/20 baseline, 20/20 corrected twice, 54 native methods per run across five additional Chapter 19 listings. Next 19.10 currency normalization and Chapter 20 partial contexts, then shared-input integration. F28/F32/F209/F165 remain open.
+
+## V10/F32 — Normalization and test-listing context isolation
+
+[Evidence](v10-normalization-context-2026-11-30/README.md): 4/16 baseline, 16/16 corrected twice, 50 native methods per run across 19.10/20.02/20.06/20.11. Next remaining partial contexts and shared-input integration. F28/F32/F209/F165 remain open.

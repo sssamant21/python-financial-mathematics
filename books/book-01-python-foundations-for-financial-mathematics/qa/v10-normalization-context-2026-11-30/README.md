@@ -1,0 +1,3 @@
+# V10/F32 — Normalization and test-listing context isolation
+
+Baseline 7e0f32c0324ff42b3e27bea689997453b458e85c. Exact fenced listings in 19.10, 20.02, 20.06 and 20.11; section hashes in logs. Run python -B review.py. Independent results: 5/100=.05, 1/10000=.0001, 100000/100=1000, 100×1.10=110, 1/3 rounded to 28 digits, cent ties 1.005 -> 1.00 or 1.01 by policy, 10000×.1=1000 and (4−3)/3=1/3. Four normal workflows passed; 12 failed under mutated template traps/ranges. Full explicit contexts correct these (first correction's missing import retained separately). 16/16 corrected twice, 50 native methods each run. Caller context checked and template restored. Synthetic source execution only; no independent acceptance or cross-book integration claim.
