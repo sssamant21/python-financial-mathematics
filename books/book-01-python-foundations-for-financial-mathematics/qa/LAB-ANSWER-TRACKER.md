@@ -1057,3 +1057,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Data-return context isolation
 
 [Evidence](v10-data-return-default-context-2026-11-29/README.md): Chapters 19.02/03/06/14 exact listings: 4/16 baseline, 12 failures under mutated Decimal DefaultContext; 16/16 corrected twice and 44 native tests per run. Next remaining partial contexts and shared-input integration; F28/F32/F209/F165 and external acceptance remain open.
+
+## V10/F32 — Data-return context follow-up
+
+[Evidence](v10-data-return-context-followup-2026-11-29/README.md): 5/20 baseline, 20/20 corrected twice, 54 native methods per run across five additional Chapter 19 listings. Next 19.10 currency normalization and Chapter 20 partial contexts, then shared-input integration. F28/F32/F209/F165 remain open.

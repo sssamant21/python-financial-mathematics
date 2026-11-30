@@ -1,0 +1,3 @@
+# Chapter 19 data-return context follow-up
+
+Source baseline 87cc48db053a119ced4aabe27c3c3d0745a59b0b (these five listings unchanged by preceding scoped commits). Exact source hashes in logs. Run `python -B review.py`. Five additional listings (19.01/04/05/07/08) independently check 1/3 to 34 significant digits, 1000 and −1. Normal policy passed; Inexact and Rounded traps and restricted exponent range inherited from mutable DefaultContext failed: 5/20 baseline. Explicit private contexts correct all 15 failures; 20/20 pass twice and 54 native test methods per run. Excel uses the listing's synthetic fixture; no external service or production data. Scope excludes platform acceptance and shared-input end-to-end workflows.
