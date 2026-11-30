@@ -2108,3 +2108,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-361 — Durable runtime checkpoint
 
 [Evidence](full-runtime-resume-support-2026-11-29/README.md): pinned attempt reached 150 scripts with no recorded failures and 644 required blobs staged; no final result at checkpoint. Synthetic runner instrumentation verifies durable partial records. V353 remains latest complete full run; retry/finish full runtime, all 38 COV partial.
+
+## V-362 — Complete full pinned runtime
+
+[Evidence](full-runtime-final-context-2026-11-29/README.md): pin 87cc48db053a119ced4aabe27c3c3d0745a59b0b; 643/643 compiled, 429/429 scripts, 644 required blobs verified before/after and exact path sets confirmed. 455.04 s candidate Linux run. V358/V361 incomplete checkpoints retained; V362 latest full result. Next broader numerical/report/manuscript and acceptance gaps; all 38 COV partial, none closed.
