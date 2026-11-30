@@ -2172,3 +2172,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-359 — Chapters 5–8 rendered fences
 
 [Evidence](ch05-08-rendered-fences-2026-11-29/README.md): 39 pages, 40 original block bodies/labels, 0/40 baseline and 40/40 corrected twice via Pandoc GFM; 2435/2435 relative paths exist across 238 manuscript files. Next remaining escaped fences and rendered/navigation checks; full runtime refresh separate. All 38 COV remain partial, none closed.
+
+## V-360 — Rendered link targets
+
+[Evidence](rendered-link-targets-2026-11-29/README.md): 238 parsed pages, 2435/2435 relative targets present, 535 external occurrences excluded, no fragments. No edits needed. Next full runtime refresh and broader manuscript/acceptance review; all 38 COV partial, none closed.
