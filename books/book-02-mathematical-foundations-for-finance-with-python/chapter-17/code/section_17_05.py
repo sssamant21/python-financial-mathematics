@@ -2,6 +2,7 @@
 import itertools
 import json
 import math
+from fractions import Fraction
 
 # x,y are thousands of dollars; benefit is in synthetic benefit units.
 A=((1.0,1.0),(2.0,1.0),(-1.0,0.0),(0.0,-1.0))
@@ -20,7 +21,17 @@ def finite(value,name):
     return v
 
 def benefit(x,y):
-    return finite(5*finite(x,"x")+4*finite(y,"y"),"benefit")
+    x,y=map(Fraction,(finite(x,"x"),finite(y,"y")))
+    return finite_result(5*x+4*y,"benefit")
+
+def finite_result(value,name):
+    try:
+        out=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside finite float range") from exc
+    if not math.isfinite(out):
+        raise ValueError(f"{name} outside finite float range")
+    return out
 
 def primal_report(x,y,budget=8.0,resource=10.0,tol=1e-9):
     x,y=finite(x,"x"),finite(y,"y")
@@ -28,9 +39,11 @@ def primal_report(x,y,budget=8.0,resource=10.0,tol=1e-9):
     tol=finite(tol,"tolerance")
     if tol<0:
         raise ValueError("tolerance must be nonnegative")
-    slacks=(b1-x-y,b2-2*x-y,x,y)
+    X,Y,B1,B2=map(Fraction,(x,y,b1,b2))
+    exact_slacks=(B1-X-Y,B2-2*X-Y,X,Y)
+    slacks=tuple(finite_result(v,"primal slack") for v in exact_slacks)
     return {"allocation":(x,y),"slacks":slacks,
-            "feasible":all(s>=-tol for s in slacks),
+            "feasible":all(s>=-Fraction(tol) for s in exact_slacks),
             "benefit":benefit(x,y)}
 
 def intersections(budget=8.0,resource=10.0):
@@ -64,10 +77,12 @@ def dual_report(u1,u2,budget=8.0,resource=10.0,tol=1e-9):
     tol=finite(tol,"tolerance")
     if tol<0:
         raise ValueError("tolerance must be nonnegative")
-    slacks=(a+2*b-5,a+b-4,a,b)
+    A1,A2,B1,B2=map(Fraction,(a,b,b1,b2))
+    exact_slacks=(A1+2*A2-5,A1+A2-4,A1,A2)
+    slacks=tuple(finite_result(v,"dual slack") for v in exact_slacks)
     return {"multipliers":(a,b),"slacks":slacks,
-            "feasible":all(v>=-tol for v in slacks),
-            "dual_objective":b1*a+b2*b}
+            "feasible":all(v>=-Fraction(tol) for v in exact_slacks),
+            "dual_objective":finite_result(B1*A1+B2*A2,"dual objective")}
 
 def certificate(x=2.0,y=6.0,u1=3.0,u2=1.0,budget=8.0,resource=10.0,tol=1e-9):
     p=primal_report(x,y,budget,resource,tol)

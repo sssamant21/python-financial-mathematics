@@ -1,0 +1,22 @@
+from pathlib import Path
+import sys,hashlib,json
+root=Path(__file__).resolve().parents[2];code=root/'chapter-17/code'
+sys.path.insert(0,str(code))
+import section_17_05 as s
+print('SOURCE',hashlib.sha256((code/'section_17_05.py').read_bytes()).hexdigest())
+cases=[('ordinary',lambda:s.primal_report(2,6), (0.,0.,2.,6.)),
+       ('cancelled_slack',lambda:s.primal_report(1e16,1.,1e16,2e16),(-1.,-1.,1e16,1.)),
+       ('dual_overflow',lambda:s.dual_report(1e308,1e308),'ValueError'),
+       ('primal_slack_overflow',lambda:s.primal_report(0.,-1e308,1e308,1e308),'ValueError')]
+cases += [('benefit_cancellation',lambda:s.benefit(1e308,-1e308),1e308),
+          ('dual_objective_cancellation',lambda:s.dual_report(2.,-2.,1e308,1e308),(-7.,-4.,2.,-2.))]
+fail=0
+for name,fn,want in cases:
+ try:
+  result=fn();json.dumps(result,allow_nan=False)
+  actual=result['slacks'] if isinstance(result,dict) else result
+  if name=='dual_objective_cancellation':assert result['dual_objective']==0.
+ except Exception as e:actual=type(e).__name__
+ ok=actual==want;fail+=not ok;print('PASS' if ok else 'FAIL',name,repr(actual),repr(want))
+print('SUMMARY',len(cases)-fail,fail)
+raise SystemExit(bool(fail))
