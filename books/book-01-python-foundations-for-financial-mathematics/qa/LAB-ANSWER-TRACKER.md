@@ -1081,3 +1081,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V11/F32 — Remaining bond and return decimal contexts
 
 [Evidence](v11-context-2026-12-01/README.md): 11/28 expanded baseline, 28/28 corrected twice; 84 native methods each run. Seven sections 12.16/17 and 13.03/04/05/06/08. Next shared-input integration; F28/F32/F209/F165 open.
+
+## F32 — Shared scenario, TVM and cash-flow fixture integration
+
+[Evidence](f32-shared-tvm-integration-2026-12-01/README.md): 88 supplemental predicates twice, 32 existing native methods per run; exact Sections 2.12/9.06/10.04/10.10 with declared fixture substitutions and explicit bounded float bridge. Source unchanged; no native adapter or external acceptance claimed. Next loan/bond convention and unit integration; F28/F32/F209/F165 remain open.
