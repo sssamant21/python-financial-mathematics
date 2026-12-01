@@ -1073,3 +1073,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Borrowing-cost solver context isolation
 
 [Evidence](v10-loan-context-2026-11-30/README.md): 4/8 baseline, 8/8 twice corrected; 24 native methods per run. Next remaining Chapter12/13 partial contexts and shared-input integration. F28/F32/F209/F165 open.
+
+## V10/F32 — Bond pricing and yield context isolation
+
+[Evidence](v10-bond-context-2026-12-01/README.md): expanded 9/20 baseline, 20/20 corrected twice, 60 native methods per run. Next 12.16/17 and Chapter13 partial contexts, then shared-input integration. F28/F32/F209/F165 open.

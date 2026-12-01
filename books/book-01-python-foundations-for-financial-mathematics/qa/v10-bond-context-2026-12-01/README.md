@@ -1,0 +1,3 @@
+# V10/F32 — Bond pricing and yield context isolation
+
+Baseline 2e5baeade2e9e64dc3c3e2ebe6c0e044a50660d2; exact source listing hashes in logs. Run python -B review.py. Independent price 120/1.5=80; nonpar coupon bond PV=25/1.5+125/2.25=650/9 and yield .5; flat annual spot .5 implies DF=2/3. Initial screen chose par shortcut for YTM, replaced with nonpar fixture before expanded baseline: 9/20 passed, 11 failed under process template traps/range. Complete explicit contexts restore 20/20 twice; 60 native methods per run. Caller context unchanged, template restored. Scope five sections 12.04/06/13/14/15 only; no independent acceptance.
