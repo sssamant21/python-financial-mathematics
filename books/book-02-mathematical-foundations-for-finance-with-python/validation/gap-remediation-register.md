@@ -2132,3 +2132,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-367 — Full runtime checkpoint (incomplete)
 
 [Evidence](full-runtime-checkpoint-2026-12-01/README.md): pinned 4fcf79f0c984d3ce9456a4274ac4a87fe58bbb15, 646 required blobs verified before execution, 229/229 compiled and 146/146 scripts passed at retained checkpoint; final audit pending. Next resume remaining full runtime and then broader reports. All 38 selected COV partial, none closed.
+
+## V-367 — Resumed runtime checkpoint
+
+[Evidence](full-runtime-resumed-checkpoint-2026-12-01/README.md): 249/249 cumulative compilations, 166/166 cumulative script passes, 646 pinned blobs staged and verified; no failures. Resume remaining runtime and final audit before broader report review. All 38 COV partial.
