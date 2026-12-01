@@ -1,0 +1,3 @@
+# V10/F32 — Borrowing-cost solver context isolation
+
+Baseline 1e24f483c91a952a7e04dc5f05dac1a0a6b0911a. Exact 11.11 and 11.14 source listings, SHA256 in logs. Run python -B review.py. At zero contractual rate, 120 principal produces two payments of 60. At q=1/4 PV=48+38.4=86.4, fee=33.6 (float representation tolerance 1e-14). Four of eight workflow combinations failed when process template Inexact/Rounded traps were enabled. Complete explicit local context corrects this: 8/8 twice; 24 native methods per run. Caller context unchanged, template restored. No legal APR or shared-input integration acceptance.
