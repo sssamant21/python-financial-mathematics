@@ -46,30 +46,36 @@ def primal_report(x,y,budget=8.0,resource=10.0,tol=1e-9):
             "feasible":all(s>=-Fraction(tol) for s in exact_slacks),
             "benefit":benefit(x,y)}
 
-def intersections(budget=8.0,resource=10.0):
-    b1,b2=finite(budget,"budget"),finite(resource,"resource")
-    rows=((1.0,1.0,b1),(2.0,1.0,b2),(-1.0,0.0,0.0),(0.0,-1.0,0.0))
-    points=[]
+def _exact_vertices(budget,resource):
+    b1,b2=map(Fraction,(finite(budget,"budget"),finite(resource,"resource")))
+    rows=((1,1,b1),(2,1,b2),(-1,0,Fraction(0)),(0,-1,Fraction(0)))
+    points=set()
     for (a,b,c),(d,e,f) in itertools.combinations(rows,2):
         determinant=a*e-b*d
-        if abs(determinant)<1e-12:
+        if not determinant:
             continue
         x=(c*e-b*f)/determinant
         y=(a*f-c*d)/determinant
-        if primal_report(x,y,b1,b2)["feasible"]:
-            point=(round(x,12),round(y,12))
-            if point not in points:
-                points.append(point)
-    return tuple(sorted(points))
+        if x>=0 and y>=0 and x+y<=b1 and 2*x+y<=b2:
+            points.add((x,y))
+    return sorted(points)
+
+def _vertex(point):
+    return tuple(finite_result(v,"vertex") for v in point)
+
+def intersections(budget=8.0,resource=10.0):
+    return tuple(dict.fromkeys(_vertex(p) for p in _exact_vertices(budget,resource)))
 
 def solve_vertices(budget=8.0,resource=10.0):
-    points=intersections(budget,resource)
+    points=_exact_vertices(budget,resource)
     if not points:
         raise ValueError("no feasible vertex found; not a general LP diagnosis")
-    best=max(points,key=lambda p:(benefit(*p),-p[0],-p[1]))
-    return {"vertices":points,"allocation":best,
-            "benefit":benefit(*best),
-            "primal":primal_report(*best,budget,resource)}
+    best=max(points,key=lambda p:(5*p[0]+4*p[1],-p[0],-p[1]))
+    allocation=_vertex(best)
+    return {"vertices":tuple(dict.fromkeys(_vertex(p) for p in points)),
+            "allocation":allocation,
+            "benefit":benefit(*allocation),
+            "primal":primal_report(*allocation,budget,resource)}
 
 def dual_report(u1,u2,budget=8.0,resource=10.0,tol=1e-9):
     a,b=finite(u1,"u1"),finite(u2,"u2")
@@ -87,13 +93,19 @@ def dual_report(u1,u2,budget=8.0,resource=10.0,tol=1e-9):
 def certificate(x=2.0,y=6.0,u1=3.0,u2=1.0,budget=8.0,resource=10.0,tol=1e-9):
     p=primal_report(x,y,budget,resource,tol)
     d=dual_report(u1,u2,budget,resource,tol)
-    gap=d["dual_objective"]-p["benefit"]
-    complementary=(u1*p["slacks"][0],u2*p["slacks"][1],
-                   x*d["slacks"][0],y*d["slacks"][1])
+    X,Y,U,V,B,R,T=map(Fraction,(p["allocation"][0],p["allocation"][1],
+                              d["multipliers"][0],d["multipliers"][1],
+                              finite(budget,"budget"),finite(resource,"resource"),
+                              finite(tol,"tolerance")))
+    exact_gap=B*U+R*V-5*X-4*Y
+    exact_products=(U*(B-X-Y),V*(R-2*X-Y),
+                    X*(U+2*V-5),Y*(U+V-4))
+    gap=finite_result(exact_gap,"duality gap")
+    complementary=tuple(finite_result(v,"complementarity") for v in exact_products)
     return {"primal":p,"dual":d,"duality_gap":gap,
             "complementarity":complementary,
             "certified_by_residuals":p["feasible"] and d["feasible"]
-            and abs(gap)<=tol and all(abs(v)<=tol for v in complementary)}
+            and abs(exact_gap)<=T and all(abs(v)<=T for v in exact_products)}
 
 def assessment():
     solution=solve_vertices()

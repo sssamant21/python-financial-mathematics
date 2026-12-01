@@ -1,0 +1,16 @@
+from pathlib import Path
+import sys,hashlib,json,math
+root=Path(__file__).resolve().parents[2];code=root/'chapter-17/code';sys.path.insert(0,str(code))
+import section_17_05 as s
+print('SOURCE',hashlib.sha256((code/'section_17_05.py').read_bytes()).hexdigest())
+cases=[('small_budget',lambda:s.solve_vertices(1e-14,2e-14)['allocation'],(1e-14,0.)),
+       ('ordinary',lambda:s.solve_vertices()['allocation'],(2.,6.)),
+       ('negative_budget',lambda:s.solve_vertices(-1e-14,1.),'ValueError'),
+       ('certificate_overflow',lambda:s.certificate(0,0,2,2,1e308,-1e308)['complementarity'],'ValueError'),('gap_cancellation',lambda:s.certificate(2e15,6e15,3,1,8e15,1e16+2)['duality_gap'],2.)]
+fail=0
+for name,fn,want in cases:
+ try:actual=fn();json.dumps(actual,allow_nan=False)
+ except Exception as e:actual=type(e).__name__
+ ok=actual==want;fail+=not ok;print('PASS' if ok else 'FAIL',name,repr(actual),repr(want))
+print('SUMMARY',len(cases)-fail,fail)
+raise SystemExit(bool(fail))

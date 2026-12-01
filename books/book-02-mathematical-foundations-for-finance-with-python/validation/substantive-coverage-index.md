@@ -2198,3 +2198,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-365 — LP report complete expressions
 
 [Evidence](ch17-lp-report-range-2026-11-30/README.md): expanded baseline 4/6; 6/6 corrected twice and native Section17.5 checker passed. Primal/dual report slacks and objectives range/cancellation corrected. Next vertex and certificate residual range; all 38 selected COV partial. Full runtime refresh after accumulated changes.
+
+## V-366 — LP vertex and certificate range
+
+[Evidence](ch17-lp-vertex-residual-2026-12-01/README.md): expanded baseline 2/5; 5/5 corrected twice and native Section17.5 checker passed. Exact vertex feasibility/order, certificate gap/products. Next full runtime refresh (accumulated changes), broader report review; all 38 selected COV partial.
