@@ -1493,3 +1493,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## V10/F32 — Bond pricing and yield context isolation
 
 [Evidence](v10-bond-context-2026-12-01/README.md): expanded 9/20 baseline, 20/20 corrected twice, 60 native methods per run. Next 12.16/17 and Chapter13 partial contexts, then shared-input integration. F28/F32/F209/F165 open.
+
+## V11/F32 — Remaining bond and return decimal contexts
+
+[Evidence](v11-context-2026-12-01/README.md): 11/28 expanded baseline, 28/28 corrected twice; 84 native methods each run. Seven sections 12.16/17 and 13.03/04/05/06/08. Next shared-input integration; F28/F32/F209/F165 open.
