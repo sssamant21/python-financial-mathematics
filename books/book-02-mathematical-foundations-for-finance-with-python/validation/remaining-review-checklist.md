@@ -2306,3 +2306,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-375 — Section 21.9 integrated component methods
 
 [Evidence](ch21-integrated-methods-2026-12-02/README.md): baseline 2/12 with ten missing-method/formula failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Added component-specific cash-flow, sensitivity, replication, allocation and account method/formula identifiers without changing results or pending states. Next substantive report/manuscript obligation. COV-90 and all 38 selected categories remain partial; none closed.
+
+## V-376 — Section 21.9 component input/output contracts
+
+[Evidence](ch21-integrated-io-contracts-2026-12-02/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Fixed-example required input/output fields are explicit, while general schema enforcement, independent review, supported-platform validation and acceptance remain open. Next substantive report/manuscript obligation; V-371 remains latest full runtime. All 38 selected COV categories remain partial, none closed.

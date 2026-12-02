@@ -22,7 +22,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_io_contracts","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -34,6 +34,13 @@ class IntegratedChecks(unittest.TestCase):
         self.assertEqual(decoded["report_schema_version"],"section-21.9-v1")
         self.assertEqual(decoded["component_conventions"]["cash_flow_rate"],"continuous annual rate")
         self.assertIn("external revision-linked",decoded["evidence_provenance"])
+        contracts=decoded["component_io_contracts"]
+        self.assertEqual(set(contracts),{"cash_flow","sensitivity","replication","allocation","account"})
+        for component in contracts.values():
+            self.assertTrue(component["required_inputs"])
+            self.assertTrue(component["required_outputs"])
+        self.assertEqual(contracts["replication"]["required_outputs"],
+                         ["solution","residual","normalized_determinant","screening_threshold"])
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])
