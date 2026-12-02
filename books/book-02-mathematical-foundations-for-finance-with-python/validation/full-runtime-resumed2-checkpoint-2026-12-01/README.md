@@ -1,0 +1,3 @@
+# V-367 — Second resumed runtime checkpoint (incomplete)
+
+Pinned executable tree 4fcf79f0c984d3ce9456a4274ac4a87fe58bbb15. The [prior checkpoint](../full-runtime-resumed-checkpoint-2026-12-01/README.md) supplied 249 compilations and 166 script passes. Resumed after matching manifest and platform and verifying all 646 blobs again. Cumulative 261/261 compiled and 178/178 scripts passed, including 12 new compilations and 12 new script passes. No failures. Final audit remains pending. Continue with ../full-runtime-checkpoint-2026-12-01/resume.txt and this partial.json.gz. All 38 selected categories remain partial, none closed. No external acceptance.
