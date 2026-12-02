@@ -2436,3 +2436,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-376 — Section 21.9 component input/output contracts
 
 [Evidence](ch21-integrated-io-contracts-2026-12-02/README.md): baseline 2/12 with ten missing-contract failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Added required input/output field registries for all five fixed teaching components without changing results or pending states. Next substantive report/manuscript obligation. V-371 remains the latest full runtime; COV-90 and all 38 selected categories remain partial, none closed.
+
+## V-377 — Section 21.9 component error contracts
+
+[Evidence](ch21-integrated-error-contracts-2026-12-02/README.md): baseline 2/12 with ten missing-error-contract failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Added represented-input, domain, convention, screening, tolerance and numerical-range failure descriptions for all five components. V-371 remains latest full runtime; COV-90 and all 38 selected categories remain partial, none closed. Next substantive report/manuscript obligation.

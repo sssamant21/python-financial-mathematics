@@ -2188,3 +2188,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-376 — Section 21.9 component input/output contracts
 
 [Evidence](ch21-integrated-io-contracts-2026-12-02/README.md): baseline 2/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. Required input/output field registries now cover cash flow, sensitivity, replication, allocation and account. This advances COV-90 but does not close it; all 38 selected categories remain partial. Next substantive report/manuscript obligation and later accumulated-change runtime refresh.
+
+## V-377 — Section 21.9 component error contracts
+
+[Evidence](ch21-integrated-error-contracts-2026-12-02/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Component-specific propagated failure descriptions advance COV-90 but do not establish exhaustive failure coverage. All 38 selected categories remain partial, none closed. Next substantive report/manuscript obligation and later runtime refresh.

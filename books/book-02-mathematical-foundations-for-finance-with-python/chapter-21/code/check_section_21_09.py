@@ -22,7 +22,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_io_contracts","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_io_contracts","component_error_contracts","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -41,6 +41,12 @@ class IntegratedChecks(unittest.TestCase):
             self.assertTrue(component["required_outputs"])
         self.assertEqual(contracts["replication"]["required_outputs"],
                          ["solution","residual","normalized_determinant","screening_threshold"])
+        errors=decoded["component_error_contracts"]
+        self.assertEqual(set(errors),{"cash_flow","sensitivity","replication","allocation","account"})
+        self.assertTrue(all(errors[name] for name in errors))
+        self.assertTrue(any("unsupported rate convention" in item for item in errors["cash_flow"]))
+        self.assertTrue(any("determinant below threshold" in item for item in errors["replication"]))
+        self.assertTrue(any("negative horizon" in item for item in errors["account"]))
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])
