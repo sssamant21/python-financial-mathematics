@@ -1513,3 +1513,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Dated payment metadata bridge
 
 [Evidence](f32-dated-payment-metadata-2026-12-02/README.md): exact Sections 7.09/10.10; 12 supplemental predicates twice and 20 native tests per run. Explicit-offset timestamps normalize to UTC; only exact 365-day multiples enter the selected integer-year valuation. No native adapter or general day-count convention claimed. Next currency/unit metadata integration; F28/F32/F209/F165 remain open.
+
+## F32 — Currency and unit metadata bridge
+
+[Evidence](f32-currency-unit-metadata-2026-12-02/README.md): exact Sections 7.01/10.10; 12 supplemental predicates twice and 20 native tests per run. Independently derived 4.5% return maps a declared USD 1000 opening balance to 1045 terminal currency and zero NPV; mismatched currency/unit metadata rejects. No FX or native shared schema claimed. Next transaction/portfolio identity metadata; F28/F32/F209/F165 remain open.

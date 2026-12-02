@@ -1097,3 +1097,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Dated payment metadata bridge
 
 [Evidence](f32-dated-payment-metadata-2026-12-02/README.md): exact 7.09/10.10 listings, 12 supplemental predicates twice and 20 native tests per run; independent 10% zero-NPV reference. Bounded supplemental 365-day mapping only. Next currency/unit metadata integration; F28/F32/F209/F165 remain open.
+
+## F32 — Currency and unit metadata bridge
+
+[Evidence](f32-currency-unit-metadata-2026-12-02/README.md): exact 7.01/10.10 listings, 12 supplemental predicates twice and 20 native tests per run; rational 4.5% and zero-NPV reference. Bounded supplemental unit bridge only. Next transaction/portfolio identity metadata; F28/F32/F209/F165 remain open.
