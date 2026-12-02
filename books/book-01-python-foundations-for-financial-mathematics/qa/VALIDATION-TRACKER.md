@@ -1533,3 +1533,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Command and environment evidence metadata
 
 [Evidence](f32-command-environment-2026-12-02/README.md): exact Sections 7.01/10.10; 16 supplemental predicates twice and 20 native tests per run. Receipt records command, Python/platform/dependency versions, full revision, source hashes and unchanged selected paths while keeping acceptance pending. Next failure/rerun linkage; F28/F32/F209/F165 remain open.
+
+## F32 — Initial-failure and corrected-rerun linkage
+
+[Evidence](f32-rerun-linkage-2026-12-02/README.md): retained baseline 13/15 plus 20 native tests; corrected 15/15 twice plus 20 native tests per run. Stable run IDs, correction link and disposition preserve the unchanged source result and pending acceptance. Next artifact-manifest linkage; F28/F32/F209/F165 remain open.
