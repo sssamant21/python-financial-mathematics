@@ -2291,3 +2291,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-372 — Section 21.9 integrated component-unit contract
 
 [Evidence](ch21-integrated-units-2026-12-02/README.md): baseline 2/12 with ten missing-unit failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Added explicit cash, sensitivity, replication, allocation and account unit registries without changing results or pending states. Next substantive report/manuscript obligation. COV-90 and all 38 selected categories remain partial; none closed.
+
+
+## V-373 — Section 21.9 integrated component assumptions
+
+[Evidence](ch21-integrated-assumptions-2026-12-02/README.md): baseline 2/12 with ten missing-assumption failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Added explicit cash-flow, sensitivity, replication, allocation and account assumption registries without changing results or pending states. Next substantive report/manuscript obligation. COV-90 and all 38 selected categories remain partial; none closed.

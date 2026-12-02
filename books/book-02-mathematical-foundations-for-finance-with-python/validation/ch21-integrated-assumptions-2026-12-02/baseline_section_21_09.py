@@ -1,0 +1,75 @@
+"""Integrated synthetic teaching scenario; validation and approval pending."""
+import math
+from section_21_03 import present_value
+from section_21_04 import derivatives, central_difference
+from section_21_05 import solve_2x2
+from section_21_06 import solve
+from section_21_07 import scenario_report
+
+def build_report():
+    analytic = derivatives(100, 0, 2)
+    step = 1e-5
+    numeric = central_difference(100, 0, 2, step)
+    error = numeric - analytic[0]
+    replication = solve_2x2([[1, 1], [1, 2]], [3, 5])
+    allocation = solve(.7, .2)
+    return {
+        "purpose": "educational synthetic scenario",
+        "report_schema_version": "section-21.9-v1",
+        "component_conventions": {
+            "cash_flow_rate": "continuous annual rate",
+            "sensitivity_rate": "decimal continuous annual rate",
+            "replication": "two-state linear payoff system",
+            "allocation": "long-only two-weight quadratic projection",
+            "account": "constant coefficients; unconstrained balance"},
+        "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
+        "component_units": {
+            "cash_flow": {"amount": "currency", "time": "years", "rate": "per year", "value": "currency"},
+            "sensitivity": {"first": "currency per decimal-rate unit",
+                            "second": "currency per squared decimal-rate unit"},
+            "replication": {"matrix": "state payoff units per position unit",
+                            "target": "state payoff units", "solution": "position units",
+                            "residual": "state payoff units", "normalized_determinant": "dimensionless"},
+            "allocation": {"targets": "dimensionless weights", "weights": "dimensionless",
+                           "objective": "squared dimensionless target distance",
+                           "constraint_residuals": "dimensionless"},
+            "account": {"balance": "currency", "rate": "per year",
+                        "flow": "currency per year", "time": "years"}},
+        "diagnostic_policy": {
+            "sensitivity": {"method": "centered first derivative", "step": step,
+                            "reference": "analytic first derivative", "acceptance_gate": None},
+            "replication": {"residual": "componentwise A*x-b on reported solution",
+                            "screening_threshold": replication["screening_threshold"]},
+            "allocation": {"feasibility_tolerance": allocation["diagnostics"]["tolerance"],
+                           "residuals": ["equality_residual", "long_only_violation"]},
+            "account": {"selected_reference": "exact zero-rate represented-input branch",
+                        "acceptance_gate": None}},
+        "cash_flow": {"inputs": {"amount": 100, "years": 1, "continuous_rate": math.log(2)},
+                      "value": present_value([(100, 1)], math.log(2), "continuous"),
+                      "units": "currency"},
+        "sensitivity": {"inputs": {"amount": 100, "rate": 0, "years": 2},
+                        "first_second": analytic,
+                        "finite_difference": {"method": "centered first derivative",
+                                              "step": step, "estimate": numeric,
+                                              "signed_error": error,
+                                              "absolute_error": abs(error),
+                                              "units": "currency per decimal-rate unit"},
+                        "units": "currency per decimal-rate unit and its square"},
+        "replication": {"inputs": {"matrix": [[1, 1], [1, 2]], "target": [3, 5]}, **replication},
+        "allocation": {"inputs": {"target_a": .7, "target_b": .2,
+                                  "constraints": "long-only; weights sum to one"}, **allocation},
+        "account": scenario_report(1000, 0, 200, 3),
+        "limitations": ["synthetic examples are separate, not one investable portfolio",
+                        "numeric results use binary64 representations and selected tolerances",
+                        "finite-difference evidence covers the first derivative at one step only",
+                        "replication solver is limited to 2x2",
+                        "allocation objective is a specific teaching example",
+                        "account is unconstrained"],
+        "validation_execution": "not run",
+        "independent_review": "pending",
+        "approval": "pending",
+    }
+
+if __name__ == "__main__":
+    import json
+    print(json.dumps(build_report(), sort_keys=True, indent=2, allow_nan=False))

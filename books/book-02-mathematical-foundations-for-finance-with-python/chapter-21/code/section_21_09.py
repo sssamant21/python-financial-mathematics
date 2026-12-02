@@ -23,6 +23,17 @@ def build_report():
             "allocation": "long-only two-weight quadratic projection",
             "account": "constant coefficients; unconstrained balance"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
+        "component_assumptions": {
+            "cash_flow": ["paired amount and nonnegative year inputs",
+                          "single stated continuous annual rate"],
+            "sensitivity": ["continuous discounting",
+                            "local centered difference at the recorded step"],
+            "replication": ["two-state linear payoff system",
+                            "screened nonsingular 2x2 matrix"],
+            "allocation": ["specific two-weight quadratic objective",
+                           "long-only weights summing to one"],
+            "account": ["constant rate and flow over the horizon",
+                        "unconstrained balance with no intervening jumps"]},
         "component_units": {
             "cash_flow": {"amount": "currency", "time": "years", "rate": "per year", "value": "currency"},
             "sensitivity": {"first": "currency per decimal-rate unit",
