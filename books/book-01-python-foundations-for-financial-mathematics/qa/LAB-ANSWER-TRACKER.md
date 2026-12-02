@@ -1105,3 +1105,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Transaction and portfolio identity bridge
 
 [Evidence](f32-transaction-identity-2026-12-02/README.md): exact 7.01/10.10 listings, 14 supplemental predicates twice and 20 native tests per run; unique transaction/portfolio/currency identities and rational zero-NPV oracle. Next scenario lineage/version metadata; F28/F32/F209/F165 remain open.
+
+## F32 — Scenario lineage and version metadata bridge
+
+[Evidence](f32-scenario-lineage-2026-12-02/README.md): exact 7.01/10.10 listings, 15 supplemental predicates twice and 20 native tests per run; canonical input fingerprint and full-revision lineage with rational zero-NPV oracle. Next evidence/status separation; F28/F32/F209/F165 remain open.

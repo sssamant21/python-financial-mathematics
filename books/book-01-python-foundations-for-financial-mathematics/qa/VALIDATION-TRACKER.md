@@ -1521,3 +1521,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Transaction and portfolio identity bridge
 
 [Evidence](f32-transaction-identity-2026-12-02/README.md): exact Sections 7.01/10.10; 14 supplemental predicates twice and 20 native tests per run. Six unique PORT-1/USD transactions preserve three asset identities and reconcile -1000/1045 to zero NPV at 4.5%. No native ledger claimed. Next scenario lineage/version metadata; F28/F32/F209/F165 remain open.
+
+## F32 — Scenario lineage and version metadata bridge
+
+[Evidence](f32-scenario-lineage-2026-12-02/README.md): exact Sections 7.01/10.10; 15 supplemental predicates twice and 20 native tests per run. Scenario identity/version/full revision and canonical input fingerprint preserve order-independent flows and zero-NPV reconciliation. No native version store claimed. Next evidence/status separation; F28/F32/F209/F165 remain open.
