@@ -1529,3 +1529,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Evidence and status separation bridge
 
 [Evidence](f32-evidence-status-2026-12-02/README.md): exact Sections 7.01/10.10; 15 supplemental predicates twice and 20 native tests per run. Scoped execution evidence retains independent review, platform validation, release acceptance and canonical approval as distinct pending fields. Next command/environment metadata; F28/F32/F209/F165 remain open.
+
+## F32 — Command and environment evidence metadata
+
+[Evidence](f32-command-environment-2026-12-02/README.md): exact Sections 7.01/10.10; 16 supplemental predicates twice and 20 native tests per run. Receipt records command, Python/platform/dependency versions, full revision, source hashes and unchanged selected paths while keeping acceptance pending. Next failure/rerun linkage; F28/F32/F209/F165 remain open.
