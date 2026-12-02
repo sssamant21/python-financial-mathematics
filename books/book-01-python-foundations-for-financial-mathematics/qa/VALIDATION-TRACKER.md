@@ -1509,3 +1509,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Prepaid and maturity fee timing
 
 [Evidence](f32-prepaid-fee-timing/README.md): 12 supplemental predicates twice; native method results in logs. Next dated payment metadata. F28/F32/F209/F165 open.
+
+## F32 — Dated payment metadata bridge
+
+[Evidence](f32-dated-payment-metadata-2026-12-02/README.md): exact Sections 7.09/10.10; 12 supplemental predicates twice and 20 native tests per run. Explicit-offset timestamps normalize to UTC; only exact 365-day multiples enter the selected integer-year valuation. No native adapter or general day-count convention claimed. Next currency/unit metadata integration; F28/F32/F209/F165 remain open.

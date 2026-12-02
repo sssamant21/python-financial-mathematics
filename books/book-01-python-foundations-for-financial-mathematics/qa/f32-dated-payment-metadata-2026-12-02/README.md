@@ -1,0 +1,7 @@
+# F32 — Dated payment metadata bridge
+
+Source revision `85ecacc54c2982f6b82d2220c1fb6acf96383de3`. Run `python -B review.py`. The supplemental adapter executes the exact Section 7.09 timestamp loader and Section 10.10 integer-period valuation listing. It normalizes explicit-offset timestamps to UTC, preserves sign metadata separately from the nonnegative observation-value contract, and maps only exact nonnegative 365-day elapsed multiples to integer annual periods. The selected `[-210, 121, 121]` schedule independently reconciles to zero at 10% because `121/1.1 + 121/1.1^2 = 110 + 100`.
+
+The first harness run is retained in `initial.log`; it exposed a zero-padded chapter-path error and did not reach a source predicate. Corrected and repeat runs each passed 12 supplemental predicates, all 8 exact Section 7.09 tests, and all 12 exact Section 10.10 tests. Reversed source rows and offset aliases produce the same periods; duplicate instants, a half-year timestamp and a naive origin reject. The exact manuscript/source SHA-256 values are printed in both passing logs.
+
+This is a bounded supplemental bridge, not a native shared adapter. It does not define ACT/365 for arbitrary dates, leap-year treatment, business calendars, legal day-counts, currency identity or external acceptance. Source files were unchanged. Next: currency/unit metadata integration. F28, F32, F209 and F165 remain open.
