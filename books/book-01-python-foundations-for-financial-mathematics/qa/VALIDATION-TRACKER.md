@@ -1525,3 +1525,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Scenario lineage and version metadata bridge
 
 [Evidence](f32-scenario-lineage-2026-12-02/README.md): exact Sections 7.01/10.10; 15 supplemental predicates twice and 20 native tests per run. Scenario identity/version/full revision and canonical input fingerprint preserve order-independent flows and zero-NPV reconciliation. No native version store claimed. Next evidence/status separation; F28/F32/F209/F165 remain open.
+
+## F32 — Evidence and status separation bridge
+
+[Evidence](f32-evidence-status-2026-12-02/README.md): exact Sections 7.01/10.10; 15 supplemental predicates twice and 20 native tests per run. Scoped execution evidence retains independent review, platform validation, release acceptance and canonical approval as distinct pending fields. Next command/environment metadata; F28/F32/F209/F165 remain open.
