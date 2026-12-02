@@ -1545,3 +1545,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Shared evidence path and role schema
 
 [Evidence](f32-evidence-path-role-schema-2026-12-02/README.md): pre-schema manifest 7/14; corrected repository-relative path/role contract 14/14 twice, with referenced bytes, sizes and SHA-256 digests verified. Exact Sections 7.01/10.10 also pass 15 supplemental predicates and 20 native tests twice. Next second-producer integration and cross-batch discovery; F28/F32/F209/F165 remain open.
+
+## F32 — Multi-producer evidence discovery
+
+[Evidence](f32-evidence-discovery-2026-12-02/README.md): one-producer baseline 13/15; corrected discovery index 15/15 twice across two manifests and eight role-labeled artifacts. The second producer reruns seven exact-source sections with 28/28 context cases and 84 native tests twice. Next append-only update/conflict behavior and duplicate-revision rejection; F28/F32/F209/F165 remain open.
