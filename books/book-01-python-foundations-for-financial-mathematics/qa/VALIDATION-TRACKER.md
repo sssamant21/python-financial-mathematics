@@ -1537,3 +1537,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Initial-failure and corrected-rerun linkage
 
 [Evidence](f32-rerun-linkage-2026-12-02/README.md): retained baseline 13/15 plus 20 native tests; corrected 15/15 twice plus 20 native tests per run. Stable run IDs, correction link and disposition preserve the unchanged source result and pending acceptance. Next artifact-manifest linkage; F28/F32/F209/F165 remain open.
+
+## F32 — Evidence artifact-manifest linkage
+
+[Evidence](f32-artifact-manifest-2026-12-02/README.md): retained 13/15 baseline and corrected 15/15 twice, each with 20 native tests; manifest verification 10/10 twice. Four role-labeled artifacts have byte sizes/SHA-256 hashes and stable correction linkage. Next evidence path/role schema; F28/F32/F209/F165 remain open.
