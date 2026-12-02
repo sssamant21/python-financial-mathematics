@@ -1541,3 +1541,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Evidence artifact-manifest linkage
 
 [Evidence](f32-artifact-manifest-2026-12-02/README.md): retained 13/15 baseline and corrected 15/15 twice, each with 20 native tests; manifest verification 10/10 twice. Four role-labeled artifacts have byte sizes/SHA-256 hashes and stable correction linkage. Next evidence path/role schema; F28/F32/F209/F165 remain open.
+
+## F32 — Shared evidence path and role schema
+
+[Evidence](f32-evidence-path-role-schema-2026-12-02/README.md): pre-schema manifest 7/14; corrected repository-relative path/role contract 14/14 twice, with referenced bytes, sizes and SHA-256 digests verified. Exact Sections 7.01/10.10 also pass 15 supplemental predicates and 20 native tests twice. Next second-producer integration and cross-batch discovery; F28/F32/F209/F165 remain open.
