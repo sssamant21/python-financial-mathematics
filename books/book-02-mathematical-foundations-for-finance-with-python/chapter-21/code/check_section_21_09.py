@@ -22,7 +22,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -34,6 +34,13 @@ class IntegratedChecks(unittest.TestCase):
         self.assertEqual(decoded["report_schema_version"],"section-21.9-v1")
         self.assertEqual(decoded["component_conventions"]["cash_flow_rate"],"continuous annual rate")
         self.assertIn("external revision-linked",decoded["evidence_provenance"])
+        exclusions=decoded["component_exclusions"]
+        self.assertEqual(len(exclusions),5)
+        self.assertIn("currency conversion",exclusions["cash_flow"])
+        self.assertIn("numerical second-derivative diagnostic",exclusions["sensitivity"])
+        self.assertIn("general-rank solver",exclusions["replication"])
+        self.assertIn("economic suitability conclusion",exclusions["allocation"])
+        self.assertIn("jumps and depletion intervention",exclusions["account"])
         assumptions=decoded["component_assumptions"]
         self.assertEqual(len(assumptions),5)
         self.assertIn("continuous annual rate",assumptions["cash_flow"][1])

@@ -23,6 +23,13 @@ def build_report():
             "allocation": "long-only two-weight quadratic projection",
             "account": "constant coefficients; unconstrained balance"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
+        "component_exclusions": {
+            "cash_flow": ["currency conversion", "dated calendar and day-count conventions"],
+            "sensitivity": ["numerical second-derivative diagnostic",
+                            "global approximation-error guarantee"],
+            "replication": ["general-rank solver", "condition-number estimate"],
+            "allocation": ["generic objective callback", "economic suitability conclusion"],
+            "account": ["trajectory or event report", "jumps and depletion intervention"]},
         "component_assumptions": {
             "cash_flow": ["paired amount and nonnegative year inputs",
                           "single stated continuous annual rate"],
