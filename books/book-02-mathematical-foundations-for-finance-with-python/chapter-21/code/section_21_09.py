@@ -52,6 +52,17 @@ def build_report():
             "account": ["TypeError or ValueError for invalid represented inputs",
                         "ValueError for a negative horizon",
                         "OverflowError when the transition exceeds binary64 range"]},
+        "component_benchmarks": {
+            "cash_flow": {"derivation": "100 * exp(-ln(2) * 1)", "expected_value": 50},
+            "sensitivity": {"derivation": ["-2 * 100", "2^2 * 100"],
+                            "expected_first_second": [-200, 400]},
+            "replication": {"derivation": "solve x1+x2=3 and x1+2*x2=5",
+                            "expected_solution": [1, 2], "expected_residual": [0, 0]},
+            "allocation": {"derivation": "project the stationary point onto w1+w2=1",
+                           "expected_weights": [0.75, 0.25],
+                           "expected_objective": {"numerator": 1, "denominator": 200}},
+            "account": {"derivation": "1000 + 200 * 3 at zero rate",
+                        "expected_ending_balance": 1600}},
         "component_methods": {
             "cash_flow": "sum(amount * exp(-continuous_rate * years))",
             "sensitivity": {"analytic": ["-years * amount * exp(-rate * years)",

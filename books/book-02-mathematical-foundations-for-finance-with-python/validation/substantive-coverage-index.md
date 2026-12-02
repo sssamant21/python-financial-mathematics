@@ -2266,3 +2266,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-377 — Section 21.9 component error contracts
 
 [Evidence](ch21-integrated-error-contracts-2026-12-02/README.md): baseline 2/12 with ten omissions; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Error behavior for invalid represented inputs, domains, screens, tolerances and numerical range is explicit for five components. COV-90 and all 38 selected categories remain partial, none closed; V-371 remains latest full runtime.
+
+## V-378 — Section 21.9 independent benchmark registry
+
+[Evidence](ch21-integrated-benchmarks-2026-12-02/README.md): baseline 2/12 with ten omissions; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Five component derivations and expected values are explicit and independently compared, including exact 1/200 allocation objective. COV-90 and all 38 selected categories remain partial, none closed; V-371 remains latest full runtime.
