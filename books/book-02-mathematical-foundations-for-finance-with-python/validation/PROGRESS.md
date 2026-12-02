@@ -2397,3 +2397,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-368 — Section 21.7 scenario report contract
 
 [Evidence](ch21-scenario-report-contract-2026-12-02/README.md): baseline 4/9, five missing-report-field failures retained; corrected 9/9 twice and four native scripts pass. Added model version and explicit binary64/output/scope limitations while preserving pending states. Next integrated report provenance/limitations review. All 38 selected COV categories partial, none closed.
+
+
+## V-369 — Section 21.9 integrated report provenance and limitations
+
+[Evidence](ch21-integrated-report-contract-2026-12-02/README.md): baseline 4/11 with seven disclosure failures retained; corrected 11/11 twice and all 19 Chapter 21 scripts pass. Added schema version, five component conventions, external evidence-provenance policy and binary64/single-step limits while preserving pending states. Next integrated diagnostics/tolerance provenance. COV-90 and all 38 selected categories remain partial; none closed.

@@ -1,0 +1,7 @@
+# V-369 — Section 21.9 integrated report provenance and limitations
+
+Baseline revision `17d1bf8ec4cf95b024fae1b1a16ed70307bc0b22`. The retained baseline passes 4/11 predicates and fails seven disclosure predicates: no report schema version, no component-convention map, no external-evidence provenance policy, four rather than six report limitations, and no explicit binary64 or single-step finite-difference limits. The independently derived cash value 50 and zero-rate account value 1600, pending states, and finite JSON serialization already pass.
+
+The corrected report adds `section-21.9-v1`, five explicit component conventions, and an external revision-linked evidence policy that disclaims embedded self-attestation. Two limitations now state binary64/selected-tolerance scope and that finite-difference evidence covers only the first derivative at one step. Corrected and repeat runs pass 11/11 predicates; all 19 Chapter 21 check scripts pass. The interface inventory and native Section 21.9 JSON assertions cover the additive fields. Existing component results and pending validation/review/approval states are preserved.
+
+This scoped Linux run is newer than V-367 and does not replace its full-runtime counts. It does not close COV-90, supply a signed receipt, establish platform support, or grant independent review, model acceptance, release acceptance or canonical approval. All 38 selected COV categories remain partial, none closed. Next: another report contract, prioritizing integrated diagnostics/tolerance provenance or a fresher tracker obligation.

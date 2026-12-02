@@ -22,7 +22,8 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","cash_flow","sensitivity","replication","allocation",
+        required={"purpose","report_schema_version","component_conventions","evidence_provenance",
+                  "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
         encoded=json.dumps(report,sort_keys=True,allow_nan=False)
@@ -30,6 +31,9 @@ class IntegratedChecks(unittest.TestCase):
         decoded=json.loads(encoded)
         self.assertEqual(decoded["sensitivity"]["first_second"],[-200,400])
         self.assertEqual(decoded["replication"]["inputs"]["target"],[3,5])
+        self.assertEqual(decoded["report_schema_version"],"section-21.9-v1")
+        self.assertEqual(decoded["component_conventions"]["cash_flow_rate"],"continuous annual rate")
+        self.assertIn("external revision-linked",decoded["evidence_provenance"])
 
     def test_numerical_failure_propagates(self):
         with patch("section_21_09.present_value",side_effect=OverflowError("reference failure")):

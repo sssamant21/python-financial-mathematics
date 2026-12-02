@@ -15,6 +15,14 @@ def build_report():
     allocation = solve(.7, .2)
     return {
         "purpose": "educational synthetic scenario",
+        "report_schema_version": "section-21.9-v1",
+        "component_conventions": {
+            "cash_flow_rate": "continuous annual rate",
+            "sensitivity_rate": "decimal continuous annual rate",
+            "replication": "two-state linear payoff system",
+            "allocation": "long-only two-weight quadratic projection",
+            "account": "constant coefficients; unconstrained balance"},
+        "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "cash_flow": {"inputs": {"amount": 100, "years": 1, "continuous_rate": math.log(2)},
                       "value": present_value([(100, 1)], math.log(2), "continuous"),
                       "units": "currency"},
@@ -31,6 +39,8 @@ def build_report():
                                   "constraints": "long-only; weights sum to one"}, **allocation},
         "account": scenario_report(1000, 0, 200, 3),
         "limitations": ["synthetic examples are separate, not one investable portfolio",
+                        "numeric results use binary64 representations and selected tolerances",
+                        "finite-difference evidence covers the first derivative at one step only",
                         "replication solver is limited to 2x2",
                         "allocation objective is a specific teaching example",
                         "account is unconstrained"],
