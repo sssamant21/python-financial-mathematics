@@ -1,0 +1,7 @@
+# V-371 — Full pinned runtime after integrated-report changes
+
+Pinned executable source revision `5798f5820baacaa7ff55bac3378a1e6dddbf7e2d`. The runner staged and Git-blob-verified every Book 2 Python source plus the required Section 1.14 fixture, compiled all 651 Python paths, executed all 429 discovered `check_*.py`/`test_*.py` scripts with a 60-second per-script timeout, and verified all 652 pinned blobs again after execution. Results: 651/651 compilations and 429/429 scripts passed; before/after hashes and exact path sets pass. Candidate Linux runtime was 463.81 seconds.
+
+`runtime.json.gz` is the complete retained result, including per-script exit status, duration and output hashes. The reused runner's internal `validation` string still says V-367; the executable revision, manifest and outcomes are the authoritative fields, and this evidence directory/tracker entry assigns V-371. `verify.py` independently reconstructs the manifest from the pinned Git tree and writes `verification.json`; `verify.log` retains its successful output.
+
+This is one candidate Linux environment. It includes V-368–V-370 Book 2 report changes; the later Book 1-only commit does not alter the pinned Book 2 subtree. It does not establish supported-platform behavior, mathematical/editorial correctness, independent review, model acceptance, release acceptance or canonical approval. All 38 selected COV categories remain partial and none are closed. Next: continue substantive report/manuscript obligations.

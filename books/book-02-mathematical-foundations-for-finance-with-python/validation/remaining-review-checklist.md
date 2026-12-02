@@ -2281,3 +2281,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-370 — Section 21.9 integrated diagnostic and tolerance provenance
 
 [Evidence](ch21-integrated-diagnostic-policy-2026-12-02/README.md): baseline 2/10 with eight policy failures retained; corrected 10/10 twice and all 19 Chapter 21 scripts pass. Added component-specific diagnostic methods, parameters, residual identities, thresholds and explicit no-gate states without changing results. Next another report contract or accumulated-change full runtime refresh. COV-90 and all 38 selected categories remain partial; none closed.
+
+
+## V-371 — Full pinned runtime after V-368–V-370
+
+[Evidence](full-runtime-v371-2026-12-02/README.md): pin `5798f5820baacaa7ff55bac3378a1e6dddbf7e2d`; 651/651 Python paths compiled, 429/429 discovered scripts passed, and 652/652 required source/fixture blobs verified before/after with exact path sets. Candidate Linux only. Next substantive report/manuscript obligations. All 38 selected COV categories remain partial, none closed.
