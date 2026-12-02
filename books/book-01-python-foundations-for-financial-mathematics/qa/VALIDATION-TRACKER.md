@@ -1501,3 +1501,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Shared scenario, TVM and cash-flow fixture integration
 
 [Evidence](f32-shared-tvm-integration-2026-12-01/README.md): 88 supplemental predicates twice, 32 existing native methods per run; exact Sections 2.12/9.06/10.04/10.10 with declared fixture substitutions and explicit bounded float bridge. Source unchanged; no native adapter or external acceptance claimed. Next loan/bond convention and unit integration; F28/F32/F209/F165 remain open.
+
+## F32 — Shared loan and bond rate conventions
+
+[Evidence](f32-loan-bond-integration-2026-12-01/README.md): 456 supplemental predicates twice, 36 native methods per run. Exact 11.02/11.05/12.06, rational payment, amortization, PV and nominal/effective convention bridges. Source unchanged. Next fee/payment-timing and date/metadata integration; F28/F32/F209/F165 open.
