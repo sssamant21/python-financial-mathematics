@@ -81,11 +81,16 @@ def main():
     account = integrated.build_report()["account"]
     expected = {
         "model": "constant-coefficient unconstrained account",
+        "model_version": "section-21.7-v1",
         "inputs": {"initial": 1000, "rate": 0, "flow": 200, "years": 3},
         "units": {"initial": "currency", "rate": "per year", "flow": "currency per year",
                   "years": "years"},
         "ending_balance": oracle(1000, 0, 200, 3),
         "boundary_policy": "unconstrained; negative balances allowed",
+        "numerical_limitations": [
+            "inputs and ending balance are represented as binary64 floats",
+            "nonzero balances may round to signed zero; nonfinite results are rejected",
+            "constant coefficients only; no jumps, fees, taxes, default or depletion event"],
         "validation_execution": "not run", "independent_review": "pending", "approval": "pending",
     }
     record("integrated_account_field", expected, account)

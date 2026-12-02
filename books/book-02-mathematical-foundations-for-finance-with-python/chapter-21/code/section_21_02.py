@@ -75,7 +75,7 @@ _IMPLEMENTED = {
         "callables": [
             {"module": "section_21_07", "name": "scenario_report",
              "signature": "(initial, rate, flow, years)", "return_kind": "mapping",
-             "fields": ["model", "inputs", "ending_balance", "units", "boundary_policy",
+             "fields": ["model", "model_version", "inputs", "ending_balance", "units", "boundary_policy", "numerical_limitations",
                         "validation_execution", "independent_review", "approval"]},
         ],
         "limits": ["Constant-coefficient unconstrained ending balance.",

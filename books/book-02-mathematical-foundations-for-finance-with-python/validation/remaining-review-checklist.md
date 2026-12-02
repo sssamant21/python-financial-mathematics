@@ -2266,3 +2266,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-367 — Final runtime evidence
 
 [Verified manifest and results](full-runtime-v367-final/README.md): 645 files compiled, 429 scripts passed, 646 pinned blobs verified before/after final segment. Supersedes V-367 partial counts. Next broader report review; 38 COV partial, none closed.
+
+
+## V-368 — Section 21.7 scenario report contract
+
+[Evidence](ch21-scenario-report-contract-2026-12-02/README.md): baseline 4/9 with five omitted-field failures; corrected 9/9 twice and four native scripts pass. Model version and numerical limitations now match the manuscript report contract. COV-90 remains partial; all 38 selected categories partial, none closed. Next integrated report provenance/limitations.

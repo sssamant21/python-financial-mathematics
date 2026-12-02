@@ -69,10 +69,15 @@ def scenario_report(initial, rate, flow, years):
         ((initial, "initial"), (rate, "rate"), (flow, "flow"), (years, "years")))
     result = transition(initial, rate, flow, years)
     return {"model": "constant-coefficient unconstrained account",
+            "model_version": "section-21.7-v1",
             "inputs": {"initial": initial, "rate": rate, "flow": flow, "years": years},
             "units": {"initial": "currency", "rate": "per year",
                       "flow": "currency per year", "years": "years"},
             "ending_balance": result, "boundary_policy": "unconstrained; negative balances allowed",
+            "numerical_limitations": [
+                "inputs and ending balance are represented as binary64 floats",
+                "nonzero balances may round to signed zero; nonfinite results are rejected",
+                "constant coefficients only; no jumps, fees, taxes, default or depletion event"],
             "validation_execution": "not run", "independent_review": "pending",
             "approval": "pending"}
 

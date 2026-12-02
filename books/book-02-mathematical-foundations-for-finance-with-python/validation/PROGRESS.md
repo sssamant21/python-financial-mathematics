@@ -1,9 +1,9 @@
 # Book 02 — Validation Progress Tracker
 
-**Latest verified runtime:** [V362](full-runtime-final-context-2026-11-29/README.md), pin `87cc48db053a119ced4aabe27c3c3d0745a59b0b`: 643/643 compiled, 429/429 scripts, 644 blobs verified. Two later validation-only Python files are separately checked in V363; no new full runtime claim. All 38 selected COV partial, none closed.
+**Latest verified runtime:** [V367](full-runtime-v367-final/README.md), pin `4fcf79f0c984d3ce9456a4274ac4a87fe58bbb15`: 645/645 compiled, 429/429 scripts, 646 blobs verified before/after. V368 is a later scoped report-contract change and is outside that full-runtime pin. All 38 selected COV partial, none closed.
 
-**Updated:** 2026-11-30
-**Overall status:** In progress — V362 full candidate Linux runtime; broader numerical, manuscript and acceptance gaps open.
+**Updated:** 2026-12-02
+**Overall status:** In progress — V367 full candidate Linux runtime; V368 report correction scoped passes; broader numerical, manuscript and acceptance gaps open.
 
 This tracker records evidence and open work. A passed script is not a validated chapter, an independent review, or canonical approval. Update the evidence and revision whenever a status changes; do not treat a draft, missing result, or an unchecked item as a pass.
 
@@ -2392,3 +2392,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-367 — Final runtime evidence
 
 [Verified manifest and results](full-runtime-v367-final/README.md): 645 files compiled, 429 scripts passed, 646 pinned blobs verified before/after final segment. Supersedes V-367 partial counts. Next broader report review; 38 COV partial, none closed.
+
+
+## V-368 — Section 21.7 scenario report contract
+
+[Evidence](ch21-scenario-report-contract-2026-12-02/README.md): baseline 4/9, five missing-report-field failures retained; corrected 9/9 twice and four native scripts pass. Added model version and explicit binary64/output/scope limitations while preserving pending states. Next integrated report provenance/limitations review. All 38 selected COV categories partial, none closed.

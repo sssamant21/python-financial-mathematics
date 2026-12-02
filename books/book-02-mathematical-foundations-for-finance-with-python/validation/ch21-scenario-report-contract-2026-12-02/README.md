@@ -1,0 +1,7 @@
+# V-368 — Section 21.7 scenario report contract
+
+Baseline revision `85ecacc54c2982f6b82d2220c1fb6acf96383de3`. `baseline.log` retains 4/9 passes and five failures: the report omitted the model version and the manuscript-required numerical limitations. The independent zero-rate oracle gives `100 - 60*2 = -20`; input conversion, JSON serialization and pending evidence states already passed.
+
+The corrected report adds a stable `section-21.7-v1` identifier and three explicit limits covering binary64 representation, signed-zero/nonfinite output policy, and the constant-coefficient/no-event scope. `corrected.log` and `repeat.log` each pass 9/9 predicates. The four directly affected native scripts pass: the 13-test Section 21.7 suite, the independently derived account-range checker, implemented-interface checks, and the 18-test integrated Section 21.9 suite. All 19 Chapter 21 check scripts also pass in a scoped regression run. The interface inventory and account-range oracle were updated for the additive report fields; prior fields and pending review/approval states are preserved.
+
+This scoped Linux run does not replace V-367, establish supported-platform behavior, close COV-90, or grant independent review, model acceptance, release acceptance or canonical approval. All 38 selected COV categories remain partial and none are closed. Next: another substantive report contract, starting with integrated report provenance/limitations unless a fresher tracker entry supersedes it.

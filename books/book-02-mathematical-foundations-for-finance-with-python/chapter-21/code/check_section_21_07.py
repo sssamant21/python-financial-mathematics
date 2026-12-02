@@ -24,6 +24,8 @@ class ScenarioChecks(unittest.TestCase):
         with self.assertRaises(OverflowError): transition(1, 1000, 0, 1)
     def test_pending(self):
         report = scenario_report(100, 0, 0, 1)
+        self.assertEqual(report["model_version"], "section-21.7-v1")
+        self.assertEqual(len(report["numerical_limitations"]), 3)
         self.assertEqual(report["validation_execution"], "not run")
         self.assertEqual(report["approval"], "pending")
 
