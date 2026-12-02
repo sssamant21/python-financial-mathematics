@@ -2262,3 +2262,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-367 — Second resumed runtime checkpoint
 
 [Evidence](full-runtime-resumed2-checkpoint-2026-12-01/README.md): 261/261 cumulative compilations, 178/178 cumulative script passes, 646 pinned blobs verified before execution. No failures. Next remaining runtime and final audit; all 38 COV partial.
+
+## V-367 — Final runtime evidence
+
+[Verified manifest and results](full-runtime-v367-final/README.md): 645 files compiled, 429 scripts passed, 646 pinned blobs verified before/after final segment. Supersedes V-367 partial counts. Next broader report review; 38 COV partial, none closed.
