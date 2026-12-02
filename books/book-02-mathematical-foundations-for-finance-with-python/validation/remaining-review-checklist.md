@@ -2276,3 +2276,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-369 — Section 21.9 integrated report provenance and limitations
 
 [Evidence](ch21-integrated-report-contract-2026-12-02/README.md): baseline 4/11 with seven disclosure failures retained; corrected 11/11 twice and all 19 Chapter 21 scripts pass. Added schema version, five component conventions, external evidence-provenance policy and binary64/single-step limits while preserving pending states. Next integrated diagnostics/tolerance provenance. COV-90 and all 38 selected categories remain partial; none closed.
+
+
+## V-370 — Section 21.9 integrated diagnostic and tolerance provenance
+
+[Evidence](ch21-integrated-diagnostic-policy-2026-12-02/README.md): baseline 2/10 with eight policy failures retained; corrected 10/10 twice and all 19 Chapter 21 scripts pass. Added component-specific diagnostic methods, parameters, residual identities, thresholds and explicit no-gate states without changing results. Next another report contract or accumulated-change full runtime refresh. COV-90 and all 38 selected categories remain partial; none closed.

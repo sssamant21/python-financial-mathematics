@@ -1,0 +1,7 @@
+# V-370 — Section 21.9 integrated diagnostic and tolerance provenance
+
+Baseline revision `9dc9bac2916bb2d20bc87bfa5e3ced104f549149`. The retained baseline passes 2/10 predicates and fails eight report-policy predicates because diagnostic methods, parameters, residual definitions and acceptance gates were only scattered among component payloads or absent. The independently derived cash/account results and pending evidence states already pass.
+
+The corrected report adds a four-component `diagnostic_policy`. It records the centered sensitivity method and 1e-5 step while explicitly setting no embedded acceptance gate; the replication component names its componentwise residual and 1e-12 screening threshold; allocation records its 1e-12 feasibility tolerance and residual identities; and the selected account reference identifies its exact zero-rate branch with no embedded acceptance gate. Corrected and repeat evidence passes 10/10; all 19 Chapter 21 check scripts pass. Existing numerical results and pending states are unchanged.
+
+This scoped Linux evidence is newer than V-367 and does not replace its full-runtime counts. It does not establish that selected thresholds are suitable for another model, close COV-90, grant independent review, or provide release/canonical approval. All 38 selected COV categories remain partial, none closed. Next: another substantive report contract or a full runtime refresh when the accumulated V-368–V-370 code changes justify it.
