@@ -1517,3 +1517,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Currency and unit metadata bridge
 
 [Evidence](f32-currency-unit-metadata-2026-12-02/README.md): exact Sections 7.01/10.10; 12 supplemental predicates twice and 20 native tests per run. Independently derived 4.5% return maps a declared USD 1000 opening balance to 1045 terminal currency and zero NPV; mismatched currency/unit metadata rejects. No FX or native shared schema claimed. Next transaction/portfolio identity metadata; F28/F32/F209/F165 remain open.
+
+## F32 — Transaction and portfolio identity bridge
+
+[Evidence](f32-transaction-identity-2026-12-02/README.md): exact Sections 7.01/10.10; 14 supplemental predicates twice and 20 native tests per run. Six unique PORT-1/USD transactions preserve three asset identities and reconcile -1000/1045 to zero NPV at 4.5%. No native ledger claimed. Next scenario lineage/version metadata; F28/F32/F209/F165 remain open.
