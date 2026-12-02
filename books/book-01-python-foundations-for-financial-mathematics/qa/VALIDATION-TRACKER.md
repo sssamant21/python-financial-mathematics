@@ -1549,3 +1549,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Multi-producer evidence discovery
 
 [Evidence](f32-evidence-discovery-2026-12-02/README.md): one-producer baseline 13/15; corrected discovery index 15/15 twice across two manifests and eight role-labeled artifacts. The second producer reruns seven exact-source sections with 28/28 context cases and 84 native tests twice. Next append-only update/conflict behavior and duplicate-revision rejection; F28/F32/F209/F165 remain open.
+
+## F32 — Append-only evidence-index conflicts
+
+[Evidence](f32-evidence-index-conflicts-2026-12-02/README.md): permissive updater 9/12; corrected append-only contract 12/12 twice. Exact duplicates are idempotent, while producer-ID conflicts and duplicate source revisions reject without mutating the index. Third-producer exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next atomic write and stale-base detection; F28/F32/F209/F165 remain open.
