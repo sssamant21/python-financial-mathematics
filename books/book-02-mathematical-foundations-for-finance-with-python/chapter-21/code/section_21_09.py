@@ -23,6 +23,18 @@ def build_report():
             "allocation": "long-only two-weight quadratic projection",
             "account": "constant coefficients; unconstrained balance"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
+        "component_units": {
+            "cash_flow": {"amount": "currency", "time": "years", "rate": "per year", "value": "currency"},
+            "sensitivity": {"first": "currency per decimal-rate unit",
+                            "second": "currency per squared decimal-rate unit"},
+            "replication": {"matrix": "state payoff units per position unit",
+                            "target": "state payoff units", "solution": "position units",
+                            "residual": "state payoff units", "normalized_determinant": "dimensionless"},
+            "allocation": {"targets": "dimensionless weights", "weights": "dimensionless",
+                           "objective": "squared dimensionless target distance",
+                           "constraint_residuals": "dimensionless"},
+            "account": {"balance": "currency", "rate": "per year",
+                        "flow": "currency per year", "time": "years"}},
         "diagnostic_policy": {
             "sensitivity": {"method": "centered first derivative", "step": step,
                             "reference": "analytic first derivative", "acceptance_gate": None},

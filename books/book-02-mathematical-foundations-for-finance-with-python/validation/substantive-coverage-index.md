@@ -2238,3 +2238,8 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-371 — Full pinned runtime after V-368–V-370
 
 [Evidence](full-runtime-v371-2026-12-02/README.md): pin `5798f5820baacaa7ff55bac3378a1e6dddbf7e2d`; 651/651 Python paths compiled, 429/429 discovered scripts passed, and 652/652 required source/fixture blobs verified before/after with exact path sets. Candidate Linux only. Next substantive report/manuscript obligations. All 38 selected COV categories remain partial, none closed.
+
+
+## V-372 — Section 21.9 integrated component-unit contract
+
+[Evidence](ch21-integrated-units-2026-12-02/README.md): baseline 2/12 with ten missing-unit failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Added explicit cash, sensitivity, replication, allocation and account unit registries without changing results or pending states. Next substantive report/manuscript obligation. COV-90 and all 38 selected categories remain partial; none closed.
