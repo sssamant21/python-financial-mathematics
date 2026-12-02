@@ -1,0 +1,3 @@
+# Prepaid versus maturity fee
+
+Source revision b8d48d53d27272166207875cb70ca57637e2d5f5. Run python -B review.py for exact manuscript listings 11.11 and 10.10. For a zero-note loan of 242 with a 32 upfront fee, proceeds are 210; two end payments of 121 discount to 110+100 at 10% per period. Moving the fee to maturity changes the borrower NPV at that same yield by 32(1−1/1.1²). One-period and no-fee controls are included. Twelve supplemental predicates passed twice; native methods counted separately in both logs. No source correction needed. This compares integer-period cash flows, not dated day-counts, legal APR or independent model acceptance. Next: dated payment metadata; F28/F32/F209/F165 remain open.

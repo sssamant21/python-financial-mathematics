@@ -1505,3 +1505,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Shared loan and bond rate conventions
 
 [Evidence](f32-loan-bond-integration-2026-12-01/README.md): 456 supplemental predicates twice, 36 native methods per run. Exact 11.02/11.05/12.06, rational payment, amortization, PV and nominal/effective convention bridges. Source unchanged. Next fee/payment-timing and date/metadata integration; F28/F32/F209/F165 open.
+
+## F32 — Prepaid and maturity fee timing
+
+[Evidence](f32-prepaid-fee-timing/README.md): 12 supplemental predicates twice; native method results in logs. Next dated payment metadata. F28/F32/F209/F165 open.
