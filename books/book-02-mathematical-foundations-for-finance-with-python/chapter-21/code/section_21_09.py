@@ -23,6 +23,14 @@ def build_report():
             "allocation": "long-only two-weight quadratic projection",
             "account": "constant coefficients; unconstrained balance"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
+        "component_methods": {
+            "cash_flow": "sum(amount * exp(-continuous_rate * years))",
+            "sensitivity": {"analytic": ["-years * amount * exp(-rate * years)",
+                                         "years^2 * amount * exp(-rate * years)"],
+                            "numeric": "centered first difference"},
+            "replication": "screened closed-form 2x2 linear solve",
+            "allocation": "closed-form projection for the stated two-weight quadratic",
+            "account": "exact constant-coefficient transition with zero-rate branch"},
         "component_exclusions": {
             "cash_flow": ["currency conversion", "dated calendar and day-count conventions"],
             "sensitivity": ["numerical second-derivative diagnostic",
