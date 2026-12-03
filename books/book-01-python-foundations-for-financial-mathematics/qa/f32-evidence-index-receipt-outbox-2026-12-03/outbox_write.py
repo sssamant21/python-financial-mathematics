@@ -83,6 +83,8 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
             receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
             receipt_module._verify_receipt(receipt, record["checkpoint"], record["idempotency_key"], receipt_key)
         except Exception as exc:
+            if record["attempts"] >= 3:
+                record["state"] = "dead-letter"
             journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
             if isinstance(exc, receipt_module.RemoteReceiptError):
                 raise
