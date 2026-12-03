@@ -2298,3 +2298,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-385 — Section 21.9 nested component contracts
 
 [Evidence](ch21-nested-contracts-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains executable nested required-field checks; it remains partial because nested types/values, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.
+
+## V-386 — Section 21.9 nested type and value contracts
+
+[Evidence](ch21-nested-value-contracts-2026-12-03/README.md): 2/13 retained baseline and 13/13 corrected twice, with four compilations and 19/19 Chapter 21 scripts. Selected fixed nested types, finite-number rules, shapes and bounds are executable; broader semantic validation, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial; none closed. V-383 remains the latest full runtime.

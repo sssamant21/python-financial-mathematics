@@ -54,6 +54,59 @@ def validate_component_contracts(report):
     return True
 
 
+def _nested_value(payload, path):
+    value = payload
+    for field in path.split("."):
+        if not isinstance(value, dict) or field not in value:
+            raise ValueError(f"missing nested value: {path}")
+        value = value[field]
+    return value
+
+
+def _finite_number(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def _matches_value_rule(value, rule):
+    kind = rule["kind"]
+    if kind == "finite-number":
+        valid = _finite_number(value)
+        if valid and rule.get("minimum") is not None:
+            valid = value >= rule["minimum"]
+        return valid
+    if kind == "nonempty-string":
+        return isinstance(value, str) and bool(value.strip())
+    if kind == "mapping":
+        return isinstance(value, dict)
+    if kind == "finite-pair":
+        return isinstance(value, (list, tuple)) and len(value) == 2 and all(_finite_number(item) for item in value)
+    if kind == "finite-2x2":
+        return (isinstance(value, (list, tuple)) and len(value) == 2 and
+                all(isinstance(row, (list, tuple)) and len(row) == 2 and
+                    all(_finite_number(item) for item in row) for row in value))
+    if kind == "nonempty-string-list":
+        return isinstance(value, list) and bool(value) and all(isinstance(item, str) and item.strip() for item in value)
+    raise ValueError(f"unsupported nested value rule: {kind}")
+
+
+def validate_component_values(report):
+    """Validate selected nested types, shapes, finiteness and domain bounds."""
+    validate_component_contracts(report)
+    rules = report.get("component_value_contracts")
+    if not isinstance(rules, dict) or set(rules) != set(_COMPONENTS):
+        raise ValueError("component value-contract registry mismatch")
+    for component in _COMPONENTS:
+        if not isinstance(rules[component], dict) or not rules[component]:
+            raise ValueError(f"{component} value contracts must be a nonempty mapping")
+        for path, rule in rules[component].items():
+            if not isinstance(rule, dict) or "kind" not in rule:
+                raise ValueError(f"invalid value contract: {component}.{path}")
+            value = _nested_value(report[component], path)
+            if not _matches_value_rule(value, rule):
+                raise ValueError(f"invalid nested value: {component}.{path}")
+    return True
+
+
 def build_report():
     analytic = derivatives(100, 0, 2)
     step = 1e-5
@@ -92,6 +145,10 @@ def build_report():
                                    "required_input_source": "component_io_contracts.required_inputs",
                                    "required_output_source": "component_io_contracts.required_outputs",
                                    "additional_component_fields": "allowed"},
+        "nested_value_policy": {"components": list(_COMPONENTS),
+                                "number_policy": "finite real; booleans excluded",
+                                "shape_policy": "declared fixed teaching shapes",
+                                "additional_component_fields": "allowed"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],
@@ -106,6 +163,42 @@ def build_report():
             "account": {"required_inputs": ["initial", "rate", "flow", "years"],
                         "required_outputs": ["ending_balance", "units", "boundary_policy",
                                              "numerical_limitations"]}},
+        "component_value_contracts": {
+            "cash_flow": {
+                "inputs.amount": {"kind": "finite-number"},
+                "inputs.years": {"kind": "finite-number", "minimum": 0},
+                "inputs.continuous_rate": {"kind": "finite-number"},
+                "value": {"kind": "finite-number"}, "units": {"kind": "nonempty-string"}},
+            "sensitivity": {
+                "inputs.amount": {"kind": "finite-number"},
+                "inputs.rate": {"kind": "finite-number"},
+                "inputs.years": {"kind": "finite-number", "minimum": 0},
+                "first_second": {"kind": "finite-pair"},
+                "finite_difference": {"kind": "mapping"},
+                "finite_difference.estimate": {"kind": "finite-number"},
+                "finite_difference.step": {"kind": "finite-number", "minimum": 0},
+                "units": {"kind": "nonempty-string"}},
+            "replication": {
+                "inputs.matrix": {"kind": "finite-2x2"},
+                "inputs.target": {"kind": "finite-pair"},
+                "solution": {"kind": "finite-pair"}, "residual": {"kind": "finite-pair"},
+                "normalized_determinant": {"kind": "finite-number", "minimum": 0},
+                "screening_threshold": {"kind": "finite-number", "minimum": 0}},
+            "allocation": {
+                "inputs.target_a": {"kind": "finite-number"},
+                "inputs.target_b": {"kind": "finite-number"},
+                "inputs.constraints": {"kind": "nonempty-string"},
+                "weights": {"kind": "finite-pair"},
+                "objective": {"kind": "finite-number", "minimum": 0},
+                "diagnostics": {"kind": "mapping"}, "method": {"kind": "nonempty-string"}},
+            "account": {
+                "inputs.initial": {"kind": "finite-number"},
+                "inputs.rate": {"kind": "finite-number"},
+                "inputs.flow": {"kind": "finite-number"},
+                "inputs.years": {"kind": "finite-number", "minimum": 0},
+                "ending_balance": {"kind": "finite-number"}, "units": {"kind": "mapping"},
+                "boundary_policy": {"kind": "nonempty-string"},
+                "numerical_limitations": {"kind": "nonempty-string-list"}}},
         "component_error_contracts": {
             "cash_flow": ["TypeError for boolean or non-real inputs",
                           "ValueError for nonfinite inputs, negative years or unsupported rate convention",

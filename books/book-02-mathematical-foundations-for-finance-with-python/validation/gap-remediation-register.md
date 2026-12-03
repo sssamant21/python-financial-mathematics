@@ -2224,3 +2224,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-385 — Section 21.9 nested component contracts
 
 [Evidence](ch21-nested-contracts-2026-12-03/README.md): baseline 2/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. Declared component input/output field presence is executable, while nested type/value validation, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-383 remains latest full runtime.
+
+## V-386 — Section 21.9 nested type and value contracts
+
+[Evidence](ch21-nested-value-contracts-2026-12-03/README.md): baseline 2/13 and corrected 13/13 twice; four files compile and all 19 Chapter 21 scripts pass. The fixed component payloads reject boolean/nonfinite numerics, malformed declared shapes, negative selected bounds, empty text and wrong mapping types. General schema migration, exhaustive semantics, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-383 remains latest full runtime.
