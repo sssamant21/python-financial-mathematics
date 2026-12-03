@@ -90,6 +90,7 @@ def _enqueue(outbox_path, outbox_key, checkpoint):
 @_serialized
 def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
     receipt_module = _receipt_module(); journal = _read_outbox(outbox_path, outbox_key)
+    first_failure = None
     for position, record in enumerate(journal["records"]):
         if record["state"] != "pending":
             continue
@@ -114,11 +115,15 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
             if record["reservations"] >= limit:
                 record["state"] = "dead-letter"
             journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
-            if isinstance(exc, receipt_module.RemoteReceiptError):
-                raise
-            raise receipt_module.RemoteReceiptError("outbox receipt reconciliation failed") from exc
+            if first_failure is None:
+                first_failure = exc
+            continue
         record["state"] = "accepted"; record["receipt"] = receipt
         journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
+    if first_failure is not None:
+        if isinstance(first_failure, receipt_module.RemoteReceiptError):
+            raise first_failure
+        raise receipt_module.RemoteReceiptError("outbox receipt reconciliation failed") from first_failure
     return journal
 
 

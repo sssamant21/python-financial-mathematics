@@ -153,11 +153,12 @@ def validate_component_semantics(report):
     policy = _nested_value(report, "diagnostic_policy.allocation.feasibility_tolerance")
     if not (_finite_number(tolerance) and tolerance >= 0 and _finite_number(policy) and policy == tolerance):
         raise ValueError("allocation feasibility tolerance invalid or inconsistent with diagnostic policy")
-    expected_first_weight = min(1.0, max(0.0, (1 + allocation_inputs["target_a"] - allocation_inputs["target_b"]) / 2))
-    _require_close("allocation", "first weight", allocation["weights"][0], expected_first_weight)
-    _require_close("allocation", "second weight", allocation["weights"][1], 1 - expected_first_weight)
-    objective = ((allocation["weights"][0] - allocation_inputs["target_a"]) ** 2 +
-                 (allocation["weights"][1] - allocation_inputs["target_b"]) ** 2)
+    a, b = (Fraction(float(allocation_inputs[name])) for name in ("target_a", "target_b"))
+    first = min(Fraction(1), max(Fraction(0), (1 + a - b) / 2))
+    _require_close("allocation", "first weight", allocation["weights"][0], float(first))
+    _require_close("allocation", "second weight", allocation["weights"][1], float(1 - first))
+    w1, w2 = map(Fraction, allocation["weights"])
+    objective = float((w1 - a)**2 + (w2 - b)**2)
     _require_close("allocation", "objective", allocation["objective"], objective)
     w1, w2 = allocation["weights"]
     residual = Fraction(w1) + Fraction(w2) - 1
