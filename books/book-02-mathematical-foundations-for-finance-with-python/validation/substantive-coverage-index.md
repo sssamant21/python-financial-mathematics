@@ -2316,3 +2316,5 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 [Evidence](ch21-schema-migration-2026-12-03/README.md): 1/13 retained baseline and 13/13 corrected twice, with four compilations and 19/19 Chapter 21 scripts. One fixed v0-to-v1 migration is executable; general compatibility, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial; none closed. V-388 remains latest full runtime.
 
 V-390: v0 migration now rejects a pre-existing migration_provenance field before it can lose caller data. Ordinary migration retains the 1600 zero-rate result. Next review nested extension preservation. V-388 remains latest full runtime; 38 categories partial, none closed. [Evidence](migration-field-loss/README.md)
+
+V-391 [nested extension check](migration-nested-extensions/review.py) at 0efc2d0: account extension survives migration without aliasing; balance 1600. Scoped pass only. Next nontrivial replication residual. Coverage classifications unchanged.

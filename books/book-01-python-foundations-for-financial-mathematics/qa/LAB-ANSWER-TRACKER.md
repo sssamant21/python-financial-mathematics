@@ -1183,3 +1183,5 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 [Evidence](f32-evidence-index-receipt-outbox-2026-12-03/README.md): retained wrapper 3/14 and corrected outbox wrapper 14/14 twice; failed publication persists a sealed pending record and later retry records one authenticated accepted receipt without duplication. Exact-source review passes 15/15 plus 20 native tests twice. Filesystem crash breadth and real network scheduling remain outside scope. Next multi-writer claiming/order or bounded dead-letter policy; F28/F32/F209/F165 remain open.
 
 F32: five reconciliation calls to an offline fixture now make three publication attempts and retain one authenticated dead-letter record; formerly five attempts remained pending. Single writer only; next explicit operator redrive. F28/F32/F165/F209 open. [Evidence](receipt-retry-limit/README.md)
+
+F32 [redrive check](receipt-redrive/review.py) at base 0efc2d0: single-writer supplemental fixture retains three failed attempts, rejects duplicate pending redrive, returns to dead-letter on fourth failure. Next concurrent claiming. Existing gaps remain.

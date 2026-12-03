@@ -110,3 +110,18 @@ def write_index(index_path, entry, repo_root, expected_sha256, owner_id, keyring
     journal = reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key)
     accepted = next(record for record in journal["records"] if record["idempotency_key"] == checkpoint["anchor_hmac_sha256"])
     return {"index_sha256": result, "receipt": accepted["receipt"]}
+
+
+def redrive(path, key, identity, reason):
+    """Authorize one more delivery attempt for a dead letter (single writer)."""
+    journal = _read_outbox(path, key)
+    for index, record in enumerate(journal["records"]):
+        if record["idempotency_key"] == identity:
+            if record["state"] != "dead-letter" or not isinstance(reason, str) or not reason.strip():
+                raise ValueError("dead letter and nonempty reason required")
+            record.setdefault("redrives", []).append({"after_attempt": record["attempts"], "reason": reason.strip()})
+            record["state"] = "pending"
+            journal["records"][index] = _seal(record, key)
+            _write_outbox(path, journal)
+            return
+    raise ValueError("unknown identity")
