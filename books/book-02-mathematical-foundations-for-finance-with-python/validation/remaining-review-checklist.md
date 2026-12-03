@@ -2350,3 +2350,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-386 — Section 21.9 nested type and value contracts
 
 [Evidence](ch21-nested-value-contracts-2026-12-03/README.md): baseline 2/13, corrected and repeat 13/13, four Python files compiled and 19/19 Chapter 21 scripts passed. The fixed payload validator covers selected nested types, finiteness, shapes and bounds. Cross-field semantic consistency, schema migration, independent review, supported platforms, release acceptance and canonical approval remain open. V-383 remains latest full runtime; all 38 selected COV categories remain partial, none closed.
+
+## V-387 — Section 21.9 cross-field semantic consistency
+
+[Evidence](ch21-cross-field-semantics-2026-12-03/README.md): baseline 2/13, corrected and repeat 13/13, four Python files compiled and 19/19 Chapter 21 scripts passed. Fixed component inputs, outputs and diagnostics reconcile under independently reconstructed formulas. General scenario semantics, independent review, supported platforms, release acceptance and canonical approval remain open. V-383 remains latest full runtime; a fresh pinned runtime after V-384–V-387 is next. All 38 selected COV categories remain partial, none closed.

@@ -1,0 +1,7 @@
+# V-387 — Section 21.9 cross-field semantic consistency
+
+Baseline revision `ff58c72fc7629be769615bf5a9f4c23c77fecd45`. The retained report passes 2/13 predicates because its fixed results and pending states remain correct, but it has no executable check that recorded inputs, outputs and diagnostics agree with one another.
+
+The corrected validator first applies the existing envelope, field and nested-value contracts, then independently recomputes the fixed represented-input relationships. It checks continuous-discount cash flow, analytic sensitivity derivatives and error identities, replication residual and normalized determinant, allocation weights/objective/equality residual, and the constant-coefficient account ending balance. Retained mutation cases cover each component. Corrected and repeat evidence passes 13/13; four changed Python files compile and all 19 Chapter 21 check scripts pass. Reported results and pending execution/review/approval states remain unchanged.
+
+This validator covers the five fixed teaching relationships and stated absolute tolerances. It does not establish economic meaning, general model correctness, exhaustive scenario behavior, independent review, supported-platform behavior, release acceptance or canonical approval. V-383 remains the latest full runtime; the executable accumulation through V-387 now makes a fresh pinned full runtime the next priority. COV-90 and all 38 selected categories remain partial; none closed.

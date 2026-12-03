@@ -2228,3 +2228,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-386 — Section 21.9 nested type and value contracts
 
 [Evidence](ch21-nested-value-contracts-2026-12-03/README.md): baseline 2/13 and corrected 13/13 twice; four files compile and all 19 Chapter 21 scripts pass. The fixed component payloads reject boolean/nonfinite numerics, malformed declared shapes, negative selected bounds, empty text and wrong mapping types. General schema migration, exhaustive semantics, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-383 remains latest full runtime.
+
+## V-387 — Section 21.9 cross-field semantic consistency
+
+[Evidence](ch21-cross-field-semantics-2026-12-03/README.md): baseline 2/13 and corrected 13/13 twice; four files compile and all 19 Chapter 21 scripts pass. Fixed represented inputs reconcile to component outputs and diagnostics, while broader model validity, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-383 remains latest full runtime. Next fresh pinned runtime after V-384–V-387.

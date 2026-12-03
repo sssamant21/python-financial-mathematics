@@ -107,6 +107,57 @@ def validate_component_values(report):
     return True
 
 
+def _require_close(component, label, actual, expected, tolerance=1e-12):
+    if not math.isclose(actual, expected, rel_tol=0.0, abs_tol=tolerance):
+        raise ValueError(f"{component} cross-field mismatch: {label}")
+
+
+def validate_component_semantics(report):
+    """Recompute fixed cross-field identities from the recorded represented inputs."""
+    validate_component_values(report)
+    cash = report["cash_flow"]; cash_inputs = cash["inputs"]
+    expected_cash = cash_inputs["amount"] * math.exp(-cash_inputs["continuous_rate"] * cash_inputs["years"])
+    _require_close("cash_flow", "discounted value", cash["value"], expected_cash)
+
+    sensitivity = report["sensitivity"]; inputs = sensitivity["inputs"]
+    discounted = inputs["amount"] * math.exp(-inputs["rate"] * inputs["years"])
+    expected_first = -inputs["years"] * discounted
+    expected_second = inputs["years"] ** 2 * discounted
+    _require_close("sensitivity", "analytic first derivative", sensitivity["first_second"][0], expected_first)
+    _require_close("sensitivity", "analytic second derivative", sensitivity["first_second"][1], expected_second)
+    diagnostic = sensitivity["finite_difference"]
+    _require_close("sensitivity", "signed error", diagnostic["signed_error"], diagnostic["estimate"] - sensitivity["first_second"][0], 0.0)
+    _require_close("sensitivity", "absolute error", diagnostic["absolute_error"], abs(diagnostic["signed_error"]), 0.0)
+
+    replication = report["replication"]; matrix = replication["inputs"]["matrix"]
+    target = replication["inputs"]["target"]; solution = replication["solution"]
+    expected_residual = [sum(matrix[row][column] * solution[column] for column in range(2)) - target[row] for row in range(2)]
+    for row in range(2):
+        _require_close("replication", f"residual {row}", replication["residual"][row], expected_residual[row])
+    determinant = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
+    scale = max(abs(value) for row in matrix for value in row)
+    _require_close("replication", "normalized determinant", replication["normalized_determinant"], determinant / scale ** 2)
+
+    allocation = report["allocation"]; allocation_inputs = allocation["inputs"]
+    expected_first_weight = min(1.0, max(0.0, (1 + allocation_inputs["target_a"] - allocation_inputs["target_b"]) / 2))
+    _require_close("allocation", "first weight", allocation["weights"][0], expected_first_weight)
+    _require_close("allocation", "second weight", allocation["weights"][1], 1 - expected_first_weight)
+    objective = ((allocation["weights"][0] - allocation_inputs["target_a"]) ** 2 +
+                 (allocation["weights"][1] - allocation_inputs["target_b"]) ** 2)
+    _require_close("allocation", "objective", allocation["objective"], objective)
+    _require_close("allocation", "equality residual", allocation["diagnostics"]["equality_residual"], sum(allocation["weights"]) - 1)
+
+    account = report["account"]; account_inputs = account["inputs"]
+    if account_inputs["rate"] == 0:
+        expected_balance = account_inputs["initial"] + account_inputs["flow"] * account_inputs["years"]
+    else:
+        growth = math.exp(account_inputs["rate"] * account_inputs["years"])
+        expected_balance = (account_inputs["initial"] * growth +
+                            account_inputs["flow"] * math.expm1(account_inputs["rate"] * account_inputs["years"]) / account_inputs["rate"])
+    _require_close("account", "ending balance", account["ending_balance"], expected_balance)
+    return True
+
+
 def build_report():
     analytic = derivatives(100, 0, 2)
     step = 1e-5
@@ -149,6 +200,9 @@ def build_report():
                                 "number_policy": "finite real; booleans excluded",
                                 "shape_policy": "declared fixed teaching shapes",
                                 "additional_component_fields": "allowed"},
+        "cross_field_policy": {"components": list(_COMPONENTS),
+                               "oracle_basis": "recompute from recorded represented inputs",
+                               "comparison": "fixed component identities with stated absolute tolerances"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],

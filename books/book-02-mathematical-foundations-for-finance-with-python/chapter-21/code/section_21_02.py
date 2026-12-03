@@ -85,7 +85,7 @@ _IMPLEMENTED = {
         "callables": [
             {"module": "section_21_09", "name": "build_report",
              "signature": "()", "return_kind": "mapping",
-             "fields": ["purpose", "report_schema_version", "component_conventions", "component_model_identity", "serialization_contract", "schema_compatibility_policy", "nested_contract_policy", "nested_value_policy", "evidence_provenance", "component_io_contracts", "component_value_contracts", "component_error_contracts", "component_benchmarks", "benchmark_comparison_policy", "component_methods", "component_exclusions", "component_assumptions", "component_units", "diagnostic_policy",
+             "fields": ["purpose", "report_schema_version", "component_conventions", "component_model_identity", "serialization_contract", "schema_compatibility_policy", "nested_contract_policy", "nested_value_policy", "cross_field_policy", "evidence_provenance", "component_io_contracts", "component_value_contracts", "component_error_contracts", "component_benchmarks", "benchmark_comparison_policy", "component_methods", "component_exclusions", "component_assumptions", "component_units", "diagnostic_policy",
                         "cash_flow", "sensitivity", "replication", "allocation",
                         "account", "limitations", "validation_execution",
                         "independent_review", "approval"]},
@@ -95,6 +95,8 @@ _IMPLEMENTED = {
             {"module": "section_21_09", "name": "validate_component_contracts",
              "signature": "(report)", "return_kind": "boolean", "fields": []},
             {"module": "section_21_09", "name": "validate_component_values",
+             "signature": "(report)", "return_kind": "boolean", "fields": []},
+            {"module": "section_21_09", "name": "validate_component_semantics",
              "signature": "(report)", "return_kind": "boolean", "fields": []},
         ],
         "limits": ["Fixed synthetic examples, with no scenario parameters.",
