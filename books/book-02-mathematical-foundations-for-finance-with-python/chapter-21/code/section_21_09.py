@@ -159,7 +159,17 @@ def validate_component_semantics(report):
     objective = ((allocation["weights"][0] - allocation_inputs["target_a"]) ** 2 +
                  (allocation["weights"][1] - allocation_inputs["target_b"]) ** 2)
     _require_close("allocation", "objective", allocation["objective"], objective)
-    _require_close("allocation", "equality residual", allocation["diagnostics"]["equality_residual"], sum(allocation["weights"]) - 1)
+    w1, w2 = allocation["weights"]
+    residual = Fraction(w1) + Fraction(w2) - 1
+    violation = max(0, -w1, -w2)
+    for label, value in (("equality_residual", float(residual)), ("long_only_violation", violation)):
+        observed = _nested_value(allocation, "diagnostics." + label)
+        if not _finite_number(observed) or observed != value:
+            raise ValueError(f"allocation cross-field mismatch: {label}")
+    expected_feasible = abs(residual) <= Fraction(tolerance) and violation <= tolerance
+    if _nested_value(allocation, "diagnostics.feasible") is not expected_feasible:
+        raise ValueError("allocation cross-field mismatch: feasible")
+
 
     account = report["account"]; account_inputs = account["inputs"]
     if account_inputs["rate"] == 0:
