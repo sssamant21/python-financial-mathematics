@@ -1569,3 +1569,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Tamper-evident lock metadata and bounded recovery audit
 
 [Evidence](f32-evidence-index-integrity-2026-12-03/README.md): retained fenced wrapper 11/18, exposing absent metadata seal/audit history and accepting altered ownership metadata; corrected wrapper 18/18 twice. Four retained hash-chained events include stale failure and a truncation anchor. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next keyed/signature ownership or external append-only audit policy; F28/F32/F209/F165 remain open.
+
+## F32 — Keyed ownership authentication and bounded audit
+
+[Evidence](f32-evidence-index-authentication-2026-12-03/README.md): retained unkeyed wrapper 9/18, exposing absent owner-key authentication; corrected HMAC-SHA256 wrapper 18/18 twice. Wrong keys, mismatched key IDs and altered ownership reject before index mutation; no key bytes enter artifacts. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next key-rotation/revocation semantics or external audit sink; F28/F32/F209/F165 remain open.
