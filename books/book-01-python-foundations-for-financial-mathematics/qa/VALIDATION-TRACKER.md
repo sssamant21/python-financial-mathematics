@@ -1557,3 +1557,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Atomic evidence-index write and stale-base detection
 
 [Evidence](f32-evidence-index-atomic-write-2026-12-03/README.md): direct writer 10/12, exposing stale-base acceptance and interrupted-write corruption; corrected expected-digest/temp-file/atomic-replace contract 12/12 twice. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next multi-writer lock ownership and crash recovery; F28/F32/F209/F165 remain open.
+
+## F32 — Multi-writer index lock ownership and crash recovery
+
+[Evidence](f32-evidence-index-locking-2026-12-03/README.md): metadata-only lock 10/12, exposing concurrent entry and mutation; corrected candidate-Linux advisory lock 12/12 twice. A live contender times out without mutation and a crashed holder's kernel lock is recoverable. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next fencing metadata and abandoned-temp recovery; F28/F32/F209/F165 remain open.
