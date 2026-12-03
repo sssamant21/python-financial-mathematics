@@ -1,0 +1,110 @@
+"""Durable pending receipt outbox and retry reconciliation for F32 checkpoints."""
+from pathlib import Path
+import hashlib, hmac, importlib.util, json, os
+
+
+class OutboxAuthenticationError(ValueError):
+    pass
+
+
+def _receipt_module():
+    path = Path(__file__).parent.parent / "f32-evidence-index-remote-receipt-2026-12-03" / "receipt_write.py"
+    spec = importlib.util.spec_from_file_location("receipt_writer", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _anchor_module():
+    path = Path(__file__).parent.parent / "f32-evidence-index-external-audit-anchor-2026-12-03" / "anchored_write.py"
+    spec = importlib.util.spec_from_file_location("anchor_writer", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _mac(key, value):
+    return hmac.new(key, _canonical(value), hashlib.sha256).hexdigest()
+
+
+def _seal(record, outbox_key):
+    copy = dict(record); copy.pop("outbox_hmac_sha256", None)
+    copy["outbox_hmac_sha256"] = _mac(outbox_key, copy)
+    return copy
+
+
+def _read_outbox(path, outbox_key):
+    path = Path(path)
+    if not path.exists():
+        return {"outbox_schema": "book-01-receipt-outbox-v1", "records": []}
+    journal = json.loads(path.read_text())
+    if journal.get("outbox_schema") != "book-01-receipt-outbox-v1" or not isinstance(journal.get("records"), list):
+        raise OutboxAuthenticationError("invalid outbox schema")
+    for record in journal["records"]:
+        copy = dict(record); supplied = copy.pop("outbox_hmac_sha256", None)
+        if not isinstance(supplied, str) or not hmac.compare_digest(supplied, _mac(outbox_key, copy)):
+            raise OutboxAuthenticationError("outbox authentication failed")
+    return journal
+
+
+def _write_outbox(path, journal):
+    path = Path(path); temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(journal, indent=2, sort_keys=True) + "\n")
+    with temporary.open("rb") as handle:
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def _enqueue(outbox_path, outbox_key, checkpoint):
+    journal = _read_outbox(outbox_path, outbox_key)
+    key = checkpoint["anchor_hmac_sha256"]
+    for record in journal["records"]:
+        if record["idempotency_key"] == key:
+            if record["checkpoint"] != checkpoint:
+                raise OutboxAuthenticationError("outbox idempotency conflict")
+            return journal
+    record = {"idempotency_key": key, "checkpoint": checkpoint,
+              "state": "pending", "attempts": 0, "receipt": None}
+    journal["records"].append(_seal(record, outbox_key)); _write_outbox(outbox_path, journal)
+    return journal
+
+
+def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
+    receipt_module = _receipt_module(); journal = _read_outbox(outbox_path, outbox_key)
+    for position, record in enumerate(journal["records"]):
+        if record["state"] != "pending":
+            continue
+        record = dict(record); record.pop("outbox_hmac_sha256", None); record["attempts"] += 1
+        try:
+            receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
+            receipt_module._verify_receipt(receipt, record["checkpoint"], record["idempotency_key"], receipt_key)
+        except Exception as exc:
+            journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
+            if isinstance(exc, receipt_module.RemoteReceiptError):
+                raise
+            raise receipt_module.RemoteReceiptError("outbox receipt reconciliation failed") from exc
+        record["state"] = "accepted"; record["receipt"] = receipt
+        journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
+    return journal
+
+
+def write_index(index_path, entry, repo_root, expected_sha256, owner_id, keyring,
+                active_key_id, revoked_key_ids=(), timeout_seconds=1,
+                transition_authorization=None, recovery_keys=None,
+                authorization_time=None, *, anchor_path, anchor_key, outbox_path,
+                outbox_key, receipt_sink, receipt_key,
+                index_identity="book-01-f32-evidence-index"):
+    result = _anchor_module().write_index(index_path, entry, repo_root, expected_sha256, owner_id,
+                                          keyring, active_key_id, revoked_key_ids, timeout_seconds,
+                                          transition_authorization, recovery_keys or {}, authorization_time,
+                                          anchor_path=anchor_path, anchor_key=anchor_key,
+                                          index_identity=index_identity)
+    checkpoint = json.loads(Path(anchor_path).read_text())["events"][-1]
+    _enqueue(outbox_path, outbox_key, checkpoint)
+    journal = reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key)
+    accepted = next(record for record in journal["records"] if record["idempotency_key"] == checkpoint["anchor_hmac_sha256"])
+    return {"index_sha256": result, "receipt": accepted["receipt"]}

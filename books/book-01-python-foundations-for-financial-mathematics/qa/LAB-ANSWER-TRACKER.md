@@ -1177,3 +1177,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Remote receipt and idempotency boundary
 
 [Evidence](f32-evidence-index-remote-receipt-2026-12-03/README.md): retained wrapper 3/14 and corrected receipt wrapper 14/14 twice; exact retries return one authenticated receipt, conflicting idempotency reuse and altered receipts reject, and remote failure remains distinct from the retained local checkpoint. Exact-source review passes 15/15 plus 20 native tests twice. The sink is an in-memory test double, not external-service acceptance. Next durable outbox/retry or multi-writer ordering; F28/F32/F209/F165 remain open.
+
+## F32 — Durable receipt outbox and retry reconciliation
+
+[Evidence](f32-evidence-index-receipt-outbox-2026-12-03/README.md): retained wrapper 3/14 and corrected outbox wrapper 14/14 twice; failed publication persists a sealed pending record and later retry records one authenticated accepted receipt without duplication. Exact-source review passes 15/15 plus 20 native tests twice. Filesystem crash breadth and real network scheduling remain outside scope. Next multi-writer claiming/order or bounded dead-letter policy; F28/F32/F209/F165 remain open.

@@ -1,0 +1,7 @@
+# F32 — Durable receipt outbox and retry reconciliation
+
+Baseline revision `c106e2934f17dd3034ec2212d91e4ecf6af1981a`. The retained receipt wrapper passes 3/14 predicates. It reports a remote failure after the local anchor checkpoint but has no durable pending record or recovery entry point.
+
+The corrected candidate-Linux wrapper writes an authenticated pending outbox record before publication. A failed attempt retains the exact checkpoint, idempotency key and attempt count. `reconcile_outbox` later publishes that same checkpoint, verifies the authenticated receipt, advances the attempt count and records an accepted state. Reconciliation of an accepted record is idempotent and does not duplicate the sink receipt; altered outbox state rejects before retry. Corrected and repeat evidence passes all 14 predicates. Exact Sections 7.01/10.10 were rerun twice with 15/15 supplemental predicates and all 20 native tests passing per run.
+
+Durability is demonstrated with atomic local file replacement and an in-memory receipt-service double. Directory durability, crash injection at every filesystem boundary, retry scheduling, dead-letter policy, multi-writer ordering, network transport, independent review, supported-platform validation, release acceptance and approval remain open. Next: multi-writer outbox claiming/order or bounded retry/dead-letter policy. F28, F32, F209 and F165 remain open.
