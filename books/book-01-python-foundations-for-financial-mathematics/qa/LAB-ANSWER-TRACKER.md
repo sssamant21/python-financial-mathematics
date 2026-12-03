@@ -1145,3 +1145,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Multi-writer index lock ownership and crash recovery
 
 [Evidence](f32-evidence-index-locking-2026-12-03/README.md): retained metadata-only lock 10/12 and corrected advisory-lock wrapper 12/12 twice; contender timeout preserves bytes and process-exit releases the kernel lock for recovery. Exact-source review passes 15/15 plus 20 native tests twice. Next fencing-token/abandoned-temp policy; F28/F32/F209/F165 remain open.
+
+## F32 — Evidence-index fencing metadata and abandoned-temp recovery
+
+[Evidence](f32-evidence-index-fencing-2026-12-03/README.md): retained wrapper 9/15 and corrected wrapper 15/15 twice; local fencing tokens advance for successful, duplicate and rejected attempts, index-specific abandoned temps are removed under lock, and failure release metadata is preserved. Exact-source review passes 15/15 plus 20 native tests twice. Next tamper-evident metadata/recovery audit history; F28/F32/F209/F165 remain open.
