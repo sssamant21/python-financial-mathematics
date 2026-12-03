@@ -1,0 +1,7 @@
+# F32 — Authorization replay and validity controls
+
+Baseline revision `cc5fecd462a97f1ba5da8a1973acd8b3ed49e8dc`. The retained rotation-authorization wrapper passes 6/13 predicates. It accepts a signed transition but does not bind a validity interval to the authorization and permits a previously recorded authorization identifier to be reused after a later reverse rotation.
+
+The corrected candidate-Linux wrapper requires integer issue/expiry instants, rejects not-yet-valid, expired and overlong intervals, authenticates those bounds with the same transition authorities, and rejects authorization identifiers already present in the bounded audit before index mutation. A valid forward rotation and separately authorized reverse rotation preserve index bytes; replay of the first identifier is rejected while the prior released metadata remains intact. Corrected and repeat evidence passes all 13 predicates. Exact Sections 7.01/10.10 were rerun twice with 15/15 supplemental predicates and all 20 native tests passing per run.
+
+The clock is a caller-supplied deterministic test instant and the audit is still local and bounded. This does not provide a trusted time source, cross-host replay registry, external append-only audit, secure key custody, independent review, supported-platform validation, release acceptance or approval. Next: external append-only audit anchoring or cross-host authorization identity policy. F28, F32, F209 and F165 remain open.

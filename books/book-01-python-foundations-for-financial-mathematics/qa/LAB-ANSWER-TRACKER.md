@@ -1165,3 +1165,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Rotation authorization and compromise recovery
 
 [Evidence](f32-evidence-index-rotation-authorization-2026-12-03/README.md): retained wrapper 8/16 and corrected authorization wrapper 16/16 twice; dual-key normal rotation and distinct-authority compromise recovery preserve index bytes and record authorization IDs, while incomplete records reject. Exact-source review passes 15/15 plus 20 native tests twice. Next authorization replay/expiry or external audit sink; F28/F32/F209/F165 remain open.
+
+## F32 — Authorization replay and validity controls
+
+[Evidence](f32-evidence-index-authorization-validity-2026-12-03/README.md): retained wrapper 6/13 and corrected wrapper 13/13 twice; validity signatures bind issue/expiry bounds, and audited authorization identities cannot be reused after a later reverse rotation. Exact-source review passes 15/15 plus 20 native tests twice. Trusted time, cross-host replay protection and external audit remain outside this supplemental contract. Next external audit anchoring or cross-host identity policy; F28/F32/F209/F165 remain open.
