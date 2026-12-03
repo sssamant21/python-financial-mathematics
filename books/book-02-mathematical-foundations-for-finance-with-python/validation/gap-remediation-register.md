@@ -2208,3 +2208,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-381 — Section 21.9 component model identity
 
 [Evidence](ch21-component-model-identity-2026-12-03/README.md): baseline 2/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. Fixed-component module/callable/interface labels are explicit, but cryptographic source identity, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-379 remains latest full runtime.
+
+## V-382 — Section 21.9 deterministic serialization contract
+
+[Evidence](ch21-serialization-contract-2026-12-03/README.md): baseline 5/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. Candidate-Linux CLI serialization is explicit and byte-checked, while cross-platform behavior, stable wire compatibility, independent review and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-379 remains latest full runtime.

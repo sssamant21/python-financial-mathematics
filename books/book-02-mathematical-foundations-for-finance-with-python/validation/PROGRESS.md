@@ -2456,3 +2456,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-381 — Section 21.9 component model identity
 
 [Evidence](ch21-component-model-identity-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Five fixed components now name their chapter-local module, callable interface and interface-version label while source hashes remain external evidence. V-379 remains the latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.
+
+## V-382 — Section 21.9 deterministic serialization contract
+
+[Evidence](ch21-serialization-contract-2026-12-03/README.md): retained CLI 5/12; corrected and repeat 12/12 through fresh subprocesses; all 19 Chapter 21 scripts pass. The report records and emits one canonical UTF-8 JSON document with sorted keys, two-space indentation and nonfinite values disabled. V-379 remains latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.

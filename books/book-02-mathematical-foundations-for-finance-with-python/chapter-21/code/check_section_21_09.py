@@ -22,7 +22,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","component_model_identity","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -65,6 +65,11 @@ class IntegratedChecks(unittest.TestCase):
         self.assertEqual(identities["cash_flow"]["module"],"section_21_03")
         self.assertEqual(identities["sensitivity"]["callables"],["derivatives","central_difference"])
         self.assertEqual(identities["account"]["interface_version"],"21.7-v1")
+        serialization=decoded["serialization_contract"]
+        self.assertEqual(serialization["format"],"JSON")
+        self.assertEqual(serialization["key_order"],"lexicographic")
+        self.assertFalse(serialization["allow_nonfinite"])
+        self.assertEqual(serialization["stdout_documents"],1)
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])

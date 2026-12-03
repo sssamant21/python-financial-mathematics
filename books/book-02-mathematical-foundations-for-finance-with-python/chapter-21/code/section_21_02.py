@@ -85,7 +85,7 @@ _IMPLEMENTED = {
         "callables": [
             {"module": "section_21_09", "name": "build_report",
              "signature": "()", "return_kind": "mapping",
-             "fields": ["purpose", "report_schema_version", "component_conventions", "component_model_identity", "evidence_provenance", "component_io_contracts", "component_error_contracts", "component_benchmarks", "benchmark_comparison_policy", "component_methods", "component_exclusions", "component_assumptions", "component_units", "diagnostic_policy",
+             "fields": ["purpose", "report_schema_version", "component_conventions", "component_model_identity", "serialization_contract", "evidence_provenance", "component_io_contracts", "component_error_contracts", "component_benchmarks", "benchmark_comparison_policy", "component_methods", "component_exclusions", "component_assumptions", "component_units", "diagnostic_policy",
                         "cash_flow", "sensitivity", "replication", "allocation",
                         "account", "limitations", "validation_execution",
                         "independent_review", "approval"]},

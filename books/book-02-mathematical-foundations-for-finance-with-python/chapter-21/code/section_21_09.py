@@ -33,6 +33,9 @@ def build_report():
                            "interface_version": "21.6-v1"},
             "account": {"module": "section_21_07", "callables": ["scenario_report"],
                         "interface_version": "21.7-v1"}},
+        "serialization_contract": {"format": "JSON", "encoding": "utf-8",
+                                   "key_order": "lexicographic", "indent_spaces": 2,
+                                   "allow_nonfinite": False, "stdout_documents": 1},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],
