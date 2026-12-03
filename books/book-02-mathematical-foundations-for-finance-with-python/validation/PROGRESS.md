@@ -2484,3 +2484,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-388 — Full pinned runtime after V-384–V-387
 
 [Evidence](full-runtime-v388-2026-12-03/README.md): pin `377c6a08183ed174c84604a6fb37e78ce35395e1`; 681/681 Python paths compiled, 429/429 discovered scripts passed, and 682/682 required source/fixture blobs verified before/after with exact path sets independently reconstructed twice. Candidate Linux only. V-388 supersedes V-383 as latest full runtime. Next substantive numerical/report/manuscript obligation; COV-90 and all 38 selected categories remain partial, none closed.
+
+## V-389 — Section 21.9 schema migration contract
+
+[Evidence](ch21-schema-migration-2026-12-03/README.md): retained baseline 1/13; corrected and repeat 13/13; four Python files compile and all 19 Chapter 21 scripts pass. One explicit v0-to-v1 path preserves additive fields and statuses, records provenance, rejects ambiguity/unsupported versions and leaves input unchanged. V-388 remains latest full runtime; this scoped change is newer. COV-90 and all 38 selected categories remain partial; none closed. Next migration receipt/loss policy or another substantive obligation.

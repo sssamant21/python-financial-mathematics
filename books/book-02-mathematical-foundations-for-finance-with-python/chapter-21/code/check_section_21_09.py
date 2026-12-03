@@ -6,7 +6,7 @@ from copy import deepcopy
 from unittest.mock import patch
 from section_21_09 import (build_report, validate_report_envelope,
                            validate_component_contracts, validate_component_values,
-                           validate_component_semantics)
+                           validate_component_semantics, migrate_report)
 
 class IntegratedChecks(unittest.TestCase):
     def test_finite_difference(self):
@@ -25,7 +25,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","schema_compatibility_policy","nested_contract_policy","nested_value_policy","cross_field_policy","evidence_provenance","component_io_contracts","component_value_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","schema_compatibility_policy","nested_contract_policy","nested_value_policy","cross_field_policy","schema_migration_policy","evidence_provenance","component_io_contracts","component_value_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -114,6 +114,13 @@ class IntegratedChecks(unittest.TestCase):
         inconsistent=deepcopy(report);inconsistent["replication"]["residual"]=(1.0,0.0)
         with self.assertRaisesRegex(ValueError,"replication cross-field mismatch"):
             validate_component_semantics(inconsistent)
+        legacy=deepcopy(report);legacy["report_schema_version"]="section-21.9-v0"
+        legacy["review_status"]=legacy.pop("independent_review")
+        legacy["release_approval"]=legacy.pop("approval")
+        migrated=migrate_report(legacy)
+        self.assertEqual(migrated["report_schema_version"],"section-21.9-v1")
+        self.assertEqual(migrated["migration_provenance"]["source_version"],"section-21.9-v0")
+        self.assertEqual(migrated["independent_review"],"pending")
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])

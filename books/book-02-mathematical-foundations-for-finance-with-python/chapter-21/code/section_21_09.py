@@ -1,5 +1,6 @@
 """Integrated synthetic teaching scenario; validation and approval pending."""
 import math
+from copy import deepcopy
 from section_21_03 import present_value
 from section_21_04 import derivatives, central_difference
 from section_21_05 import solve_2x2
@@ -158,6 +159,36 @@ def validate_component_semantics(report):
     return True
 
 
+def migrate_report(report, target_version=_REPORT_VERSION):
+    """Migrate the bounded v0 teaching envelope to v1 without mutating input."""
+    if not isinstance(report, dict):
+        raise TypeError("report must be a mapping")
+    source_version = report.get("report_schema_version")
+    if target_version != _REPORT_VERSION:
+        raise ValueError("unsupported migration target")
+    if source_version == target_version:
+        return deepcopy(report)
+    if source_version != "section-21.9-v0":
+        raise ValueError("unsupported migration source version")
+    renames = {"review_status": "independent_review", "release_approval": "approval"}
+    for old, new in renames.items():
+        if old not in report:
+            raise ValueError(f"missing legacy migration field: {old}")
+        if new in report:
+            raise ValueError(f"ambiguous migration fields: {old} and {new}")
+    migrated = deepcopy(report)
+    migrated["report_schema_version"] = target_version
+    for old, new in renames.items():
+        migrated[new] = migrated.pop(old)
+    migrated["migration_provenance"] = {
+        "source_version": source_version,
+        "target_version": target_version,
+        "field_renames": dict(renames),
+        "preserves_additional_fields": True}
+    validate_component_semantics(migrated)
+    return migrated
+
+
 def build_report():
     analytic = derivatives(100, 0, 2)
     step = 1e-5
@@ -203,6 +234,12 @@ def build_report():
         "cross_field_policy": {"components": list(_COMPONENTS),
                                "oracle_basis": "recompute from recorded represented inputs",
                                "comparison": "fixed component identities with stated absolute tolerances"},
+        "schema_migration_policy": {
+            "supported_paths": ["section-21.9-v0 -> section-21.9-v1"],
+            "v0_field_renames": {"review_status": "independent_review",
+                                 "release_approval": "approval"},
+            "additional_fields": "preserved",
+            "ambiguous_old_and_new_fields": "rejected"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],

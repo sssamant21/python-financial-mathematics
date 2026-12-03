@@ -2310,3 +2310,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-388 — Full pinned runtime after V-384–V-387
 
 [Evidence](full-runtime-v388-2026-12-03/README.md): 681/681 compilations, 429/429 scripts and 682/682 required pinned blobs pass with independent exact-path verification twice. V-388 supersedes V-383 as latest complete runtime. Candidate-Linux scope, independent review, supported platforms, release acceptance and canonical approval remain open; all 38 selected COV categories remain partial, none closed.
+
+## V-389 — Section 21.9 schema migration contract
+
+[Evidence](ch21-schema-migration-2026-12-03/README.md): 1/13 retained baseline and 13/13 corrected twice, with four compilations and 19/19 Chapter 21 scripts. One fixed v0-to-v1 migration is executable; general compatibility, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial; none closed. V-388 remains latest full runtime.
