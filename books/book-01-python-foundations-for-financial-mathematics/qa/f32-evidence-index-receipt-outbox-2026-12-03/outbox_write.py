@@ -59,6 +59,20 @@ def _write_outbox(path, journal):
     os.replace(temporary, path)
 
 
+def _serialized(operation):
+    from functools import wraps
+
+    @wraps(operation)
+    def locked(*args, **kwargs):
+        import fcntl
+        path = args[0] if args else kwargs[operation.__code__.co_varnames[0]]
+        with open(str(path) + ".lock", "a+b") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            return operation(*args, **kwargs)
+    return locked
+
+
+@_serialized
 def _enqueue(outbox_path, outbox_key, checkpoint):
     journal = _read_outbox(outbox_path, outbox_key)
     key = checkpoint["anchor_hmac_sha256"]
@@ -73,6 +87,7 @@ def _enqueue(outbox_path, outbox_key, checkpoint):
     return journal
 
 
+@_serialized
 def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
     receipt_module = _receipt_module(); journal = _read_outbox(outbox_path, outbox_key)
     for position, record in enumerate(journal["records"]):
@@ -112,6 +127,7 @@ def write_index(index_path, entry, repo_root, expected_sha256, owner_id, keyring
     return {"index_sha256": result, "receipt": accepted["receipt"]}
 
 
+@_serialized
 def redrive(path, key, identity, reason):
     """Authorize one more delivery attempt for a dead letter (single writer)."""
     journal = _read_outbox(path, key)

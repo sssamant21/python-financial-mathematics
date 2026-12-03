@@ -1601,3 +1601,5 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 F32: five reconciliation calls to an offline fixture now make three publication attempts and retain one authenticated dead-letter record; formerly five attempts remained pending. Single writer only; next explicit operator redrive. F28/F32/F165/F209 open. [Evidence](receipt-retry-limit/README.md)
 
 F32 [redrive check](receipt-redrive/review.py) at base 0efc2d0: single-writer supplemental fixture retains three failed attempts, rejects duplicate pending redrive, returns to dead-letter on fourth failure. Next concurrent claiming. Existing gaps remain.
+
+F32 [concurrent claim](receipt-claim/review.py), base 8221aaf: two overlapping offline deliveries previously lost an attempt. POSIX advisory locking now preserves both attempts; supplemental local process fixture only. Next: crash after sink acceptance before local journal replacement. F28/F32/F165/F209 open.

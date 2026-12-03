@@ -132,12 +132,16 @@ def validate_component_semantics(report):
 
     replication = report["replication"]; matrix = replication["inputs"]["matrix"]
     target = replication["inputs"]["target"]; solution = replication["solution"]
-    expected_residual = [sum(matrix[row][column] * solution[column] for column in range(2)) - target[row] for row in range(2)]
+    from fractions import Fraction
+    # Match the solver: exact arithmetic on represented values, then round once.
+    matrix = [[Fraction(float(x)) for x in row] for row in matrix]
+    expected_residual = [float(sum(a * Fraction(float(x)) for a, x in zip(row, solution)) - Fraction(float(y)))
+                         for row, y in zip(matrix, target)]
     for row in range(2):
         _require_close("replication", f"residual {row}", replication["residual"][row], expected_residual[row])
     determinant = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
     scale = max(abs(value) for row in matrix for value in row)
-    _require_close("replication", "normalized determinant", replication["normalized_determinant"], determinant / scale ** 2)
+    _require_close("replication", "normalized determinant", replication["normalized_determinant"], float(determinant / scale ** 2))
 
     allocation = report["allocation"]; allocation_inputs = allocation["inputs"]
     expected_first_weight = min(1.0, max(0.0, (1 + allocation_inputs["target_a"] - allocation_inputs["target_b"]) / 2))

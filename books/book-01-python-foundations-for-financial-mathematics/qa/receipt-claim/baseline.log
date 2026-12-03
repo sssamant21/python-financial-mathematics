@@ -1,0 +1,30 @@
+Process ForkProcess-2:
+Traceback (most recent call last):
+  File "/workspace/scratch/f28d8dcf6f10/run09/books/book-01-python-foundations-for-financial-mathematics/qa/f32-evidence-index-receipt-outbox-2026-12-03/outbox_write.py", line 83, in reconcile_outbox
+    receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/f28d8dcf6f10/run09/books/book-01-python-foundations-for-financial-mathematics/qa/receipt-claim/review.py", line 15, in publish
+    raise OSError("offline")
+OSError: offline
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/scratch/f28d8dcf6f10/run09/books/book-01-python-foundations-for-financial-mathematics/qa/receipt-claim/review.py", line 19, in worker
+    try: api["reconcile_outbox"](path,b"k",Offline(),b"k")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/f28d8dcf6f10/run09/books/book-01-python-foundations-for-financial-mathematics/qa/f32-evidence-index-receipt-outbox-2026-12-03/outbox_write.py", line 88, in reconcile_outbox
+    journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/f28d8dcf6f10/run09/books/book-01-python-foundations-for-financial-mathematics/qa/f32-evidence-index-receipt-outbox-2026-12-03/outbox_write.py", line 59, in _write_outbox
+    os.replace(temporary, path)
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp_qc3cc0e/outbox.tmp' -> '/tmp/tmp_qc3cc0e/outbox'
+Traceback (most recent call last):
+  File "/workspace/scratch/f28d8dcf6f10/run09/books/book-01-python-foundations-for-financial-mathematics/qa/receipt-claim/review.py", line 30, in <module>
+    for p in (a,b): p.join(6); assert p.exitcode == 0
+                                      ^^^^^^^^^^^^^^^
+AssertionError

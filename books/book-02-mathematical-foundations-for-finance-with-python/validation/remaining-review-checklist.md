@@ -2366,3 +2366,5 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 V-390: v0 migration now rejects a pre-existing migration_provenance field before it can lose caller data. Ordinary migration retains the 1600 zero-rate result. Next review nested extension preservation. V-388 remains latest full runtime; 38 categories partial, none closed. [Evidence](migration-field-loss/README.md)
 
 V-391 [nested extension check](migration-nested-extensions/review.py) at 0efc2d0: account extension survives migration without aliasing; balance 1600. Scoped pass only. Next nontrivial replication residual. Coverage classifications unchanged.
+
+V-392 [replication residual](replication-residual/review.py), base 8221aaf: report validator previously rejected the solver’s correct half-unit residual after intermediate rounding. Corrected check accepts 0.5 and rejects zero. Next: determinant screen boundary in report semantics. V-388 latest full; 38 categories partial.
