@@ -2320,3 +2320,5 @@ V-390: v0 migration now rejects a pre-existing migration_provenance field before
 V-391 [nested extension check](migration-nested-extensions/review.py) at 0efc2d0: account extension survives migration without aliasing; balance 1600. Scoped pass only. Next nontrivial replication residual. Coverage classifications unchanged.
 
 V-392 [replication residual](replication-residual/review.py), base 8221aaf: report validator previously rejected the solver’s correct half-unit residual after intermediate rounding. Corrected check accepts 0.5 and rejects zero. Next: determinant screen boundary in report semantics. V-388 latest full; 38 categories partial.
+
+V-393 [determinant screen](determinant-gate/review.py), base f69e000: corrected acceptance at the exact threshold and rejection of valid negative determinants. Six signed boundary cases passed twice; 19 Chapter 21 scripts passed. Next: refresh full-book runtime after accumulated report changes. V-388 remains latest full runtime; 38 categories partial, none closed.

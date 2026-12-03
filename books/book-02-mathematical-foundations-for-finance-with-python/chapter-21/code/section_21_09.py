@@ -141,6 +141,8 @@ def validate_component_semantics(report):
         _require_close("replication", f"residual {row}", replication["residual"][row], expected_residual[row])
     determinant = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
     scale = max(abs(value) for row in matrix for value in row)
+    if scale == 0 or abs(determinant) <= Fraction(replication["screening_threshold"]) * scale**2:
+        raise ValueError("replication determinant fails screening threshold")
     _require_close("replication", "normalized determinant", replication["normalized_determinant"], float(determinant / scale ** 2))
 
     allocation = report["allocation"]; allocation_inputs = allocation["inputs"]
@@ -279,7 +281,7 @@ def build_report():
                 "inputs.matrix": {"kind": "finite-2x2"},
                 "inputs.target": {"kind": "finite-pair"},
                 "solution": {"kind": "finite-pair"}, "residual": {"kind": "finite-pair"},
-                "normalized_determinant": {"kind": "finite-number", "minimum": 0},
+                "normalized_determinant": {"kind": "finite-number"},
                 "screening_threshold": {"kind": "finite-number", "minimum": 0}},
             "allocation": {
                 "inputs.target_a": {"kind": "finite-number"},

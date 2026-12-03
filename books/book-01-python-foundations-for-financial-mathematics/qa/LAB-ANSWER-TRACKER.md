@@ -1187,3 +1187,5 @@ F32: five reconciliation calls to an offline fixture now make three publication 
 F32 [redrive check](receipt-redrive/review.py) at base 0efc2d0: single-writer supplemental fixture retains three failed attempts, rejects duplicate pending redrive, returns to dead-letter on fourth failure. Next concurrent claiming. Existing gaps remain.
 
 F32 [concurrent claim](receipt-claim/review.py), base 8221aaf: two overlapping offline deliveries previously lost an attempt. POSIX advisory locking now preserves both attempts; supplemental local process fixture only. Next: crash after sink acceptance before local journal replacement. F28/F32/F165/F209 open.
+
+F32 [crash/replay evidence](receipt-crash/review.py), base f69e000: local POSIX child terminated after sink acceptance before journal replacement. Replay preserved one receipt across two sink calls. One attempt was journaled; actual delivery count is not durable. Next: distinguish in-flight attempts at this boundary. Supplemental fixture, not power-loss/network evidence; F28/F32/F165/F209 remain open.
