@@ -1137,3 +1137,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Append-only evidence-index conflicts
 
 [Evidence](f32-evidence-index-conflicts-2026-12-02/README.md): retained permissive updater 9/12 and corrected updater 12/12 twice; preserves order/input, appends only new revisions, permits exact idempotent repeats, and rejects conflicting IDs or revisions. Third-producer exact-source review passes 15/15 plus 20 native tests twice. Next atomic write/stale-base behavior; F28/F32/F209/F165 remain open.
+
+## F32 — Atomic evidence-index write and stale-base detection
+
+[Evidence](f32-evidence-index-atomic-write-2026-12-03/README.md): retained direct writer 10/12 and corrected writer 12/12 twice; stale digests reject, interrupted writes preserve original bytes, and exact duplicates remain byte-idempotent. Exact-source review passes 15/15 plus 20 native tests twice. Next multi-writer serialization/crash recovery; F28/F32/F209/F165 remain open.
