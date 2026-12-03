@@ -117,6 +117,9 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
             stage = "verify"
             receipt_module._verify_receipt(receipt, record["checkpoint"], record["idempotency_key"], receipt_key)
         except Exception as exc:
+            record.setdefault("failure_history", []).append({
+                "reservation": record["reservations"], "stage": stage,
+            })
             if record["reservations"] >= limit:
                 record["state"] = "dead-letter"
             journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)

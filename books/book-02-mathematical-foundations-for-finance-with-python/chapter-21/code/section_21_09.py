@@ -1,5 +1,6 @@
 """Integrated synthetic teaching scenario; validation and approval pending."""
 import math
+import sys
 from copy import deepcopy
 from section_21_03 import present_value
 from section_21_04 import derivatives, central_difference
@@ -175,6 +176,8 @@ def validate_component_semantics(report):
     account = report["account"]; account_inputs = account["inputs"]
     expected_balance = transition(*(account_inputs[name] for name in ("initial", "rate", "flow", "years")))
     actual_balance = account["ending_balance"]
+    if 0 < abs(expected_balance) < sys.float_info.min and actual_balance != expected_balance:
+        raise ValueError("account cross-field mismatch: subnormal ending balance")
     if expected_balance == 0 and (actual_balance != 0 or
             math.copysign(1, actual_balance) != math.copysign(1, expected_balance)):
         raise ValueError("account cross-field mismatch: signed zero ending balance")
