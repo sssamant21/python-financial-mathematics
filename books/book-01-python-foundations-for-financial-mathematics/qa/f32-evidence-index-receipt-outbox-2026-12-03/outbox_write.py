@@ -94,6 +94,12 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
         if record["state"] != "pending":
             continue
         record = dict(record); record.pop("outbox_hmac_sha256", None)
+        limit = 3 + len(record.get("redrives", []))
+        if record.get("reservations", record["attempts"]) >= limit:
+            record.update(state="dead-letter", in_flight=False)
+            journal["records"][position] = _seal(record, outbox_key)
+            _write_outbox(outbox_path, journal)
+            continue
         # A reservation is evidence of intent, not proof of a network call.
         record["reservations"] = record.get("reservations", record["attempts"]) + 1
         record["in_flight"] = True
@@ -105,7 +111,7 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
             receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
             receipt_module._verify_receipt(receipt, record["checkpoint"], record["idempotency_key"], receipt_key)
         except Exception as exc:
-            if record["attempts"] >= 3:
+            if record["reservations"] >= limit:
                 record["state"] = "dead-letter"
             journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
             if isinstance(exc, receipt_module.RemoteReceiptError):
