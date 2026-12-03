@@ -2212,3 +2212,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-382 — Section 21.9 deterministic serialization contract
 
 [Evidence](ch21-serialization-contract-2026-12-03/README.md): baseline 5/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. Candidate-Linux CLI serialization is explicit and byte-checked, while cross-platform behavior, stable wire compatibility, independent review and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-379 remains latest full runtime.
+
+## V-383 — Full pinned runtime after V-380–V-382
+
+[Evidence](full-runtime-v383-2026-12-03/README.md): 673/673 compiled, 429/429 scripts passed and 674/674 pinned blobs verified before/after at `7f17e881cd3374c2a4d000db277f125026cbc772`; exact manifest/path sets independently verified twice. This closes the accumulated-runtime-refresh obligation only. COV-90 and all 38 selected categories remain partial, none closed; broader review and acceptance remain open.

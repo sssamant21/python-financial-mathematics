@@ -2286,3 +2286,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-382 — Section 21.9 deterministic serialization contract
 
 [Evidence](ch21-serialization-contract-2026-12-03/README.md): 5/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains a subprocess-checked canonical JSON contract; it remains partial because cross-platform serialization, compatibility governance, independent review and acceptance are unresolved. All 38 selected categories remain partial; none closed.
+
+## V-383 — Full pinned runtime after V-380–V-382
+
+[Evidence](full-runtime-v383-2026-12-03/README.md): the pinned tree has 673 Python paths, 429 discovered check/test scripts and 674 required blobs; every compile, script and before/after hash check passed, with exact path sets independently reconstructed twice. V-383 is the latest complete runtime. COV-90 and all 38 selected categories remain partial; none closed.
