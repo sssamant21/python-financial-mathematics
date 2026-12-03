@@ -93,7 +93,14 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
     for position, record in enumerate(journal["records"]):
         if record["state"] != "pending":
             continue
-        record = dict(record); record.pop("outbox_hmac_sha256", None); record["attempts"] += 1
+        record = dict(record); record.pop("outbox_hmac_sha256", None)
+        # A reservation is evidence of intent, not proof of a network call.
+        record["reservations"] = record.get("reservations", record["attempts"]) + 1
+        record["in_flight"] = True
+        journal["records"][position] = _seal(record, outbox_key)
+        _write_outbox(outbox_path, journal)
+        record["attempts"] += 1
+        record["in_flight"] = False
         try:
             receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
             receipt_module._verify_receipt(receipt, record["checkpoint"], record["idempotency_key"], receipt_key)
