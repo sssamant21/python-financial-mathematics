@@ -141,6 +141,9 @@ def validate_component_semantics(report):
         _require_close("replication", f"residual {row}", replication["residual"][row], expected_residual[row])
     determinant = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
     scale = max(abs(value) for row in matrix for value in row)
+    policy_threshold = _nested_value(report, "diagnostic_policy.replication.screening_threshold")
+    if not _finite_number(policy_threshold) or policy_threshold != replication["screening_threshold"]:
+        raise ValueError("replication screening threshold differs from diagnostic policy")
     if scale == 0 or abs(determinant) <= Fraction(replication["screening_threshold"]) * scale**2:
         raise ValueError("replication determinant fails screening threshold")
     _require_close("replication", "normalized determinant", replication["normalized_determinant"], float(determinant / scale ** 2))

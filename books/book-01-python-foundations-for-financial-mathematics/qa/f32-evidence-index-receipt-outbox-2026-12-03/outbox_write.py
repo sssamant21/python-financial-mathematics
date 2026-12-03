@@ -154,3 +154,22 @@ def redrive(path, key, identity, reason):
             _write_outbox(path, journal)
             return
     raise ValueError("unknown identity")
+
+
+@_serialized
+def recover_receipt(path, outbox_key, identity, receipt, receipt_key):
+    """Record authenticated acceptance for a dead letter without another delivery."""
+    journal = _read_outbox(path, outbox_key)
+    for i, record in enumerate(journal["records"]):
+        if record["idempotency_key"] != identity:
+            continue
+        _receipt_module()._verify_receipt(receipt, record["checkpoint"], identity, receipt_key)
+        if record["state"] == "accepted" and record["receipt"] == receipt:
+            return
+        if record["state"] != "dead-letter":
+            raise ValueError("recovery requires a dead letter")
+        record.update(state="accepted", receipt=dict(receipt), recovered_from_dead_letter=True)
+        journal["records"][i] = _seal(record, outbox_key)
+        _write_outbox(path, journal)
+        return
+    raise ValueError("unknown identity")
