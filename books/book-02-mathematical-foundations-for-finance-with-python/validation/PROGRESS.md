@@ -2488,3 +2488,5 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-389 — Section 21.9 schema migration contract
 
 [Evidence](ch21-schema-migration-2026-12-03/README.md): retained baseline 1/13; corrected and repeat 13/13; four Python files compile and all 19 Chapter 21 scripts pass. One explicit v0-to-v1 path preserves additive fields and statuses, records provenance, rejects ambiguity/unsupported versions and leaves input unchanged. V-388 remains latest full runtime; this scoped change is newer. COV-90 and all 38 selected categories remain partial; none closed. Next migration receipt/loss policy or another substantive obligation.
+
+V-390: v0 migration now rejects a pre-existing migration_provenance field before it can lose caller data. Ordinary migration retains the 1600 zero-rate result. Next review nested extension preservation. V-388 remains latest full runtime; 38 categories partial, none closed. [Evidence](migration-field-loss/README.md)

@@ -170,6 +170,8 @@ def migrate_report(report, target_version=_REPORT_VERSION):
         return deepcopy(report)
     if source_version != "section-21.9-v0":
         raise ValueError("unsupported migration source version")
+    if "migration_provenance" in report:
+        raise ValueError("migration_provenance already present; refusing to overwrite")
     renames = {"review_status": "independent_review", "release_approval": "approval"}
     for old, new in renames.items():
         if old not in report:
