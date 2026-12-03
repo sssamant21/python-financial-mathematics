@@ -174,6 +174,10 @@ def validate_component_semantics(report):
 
     account = report["account"]; account_inputs = account["inputs"]
     expected_balance = transition(*(account_inputs[name] for name in ("initial", "rate", "flow", "years")))
+    actual_balance = account["ending_balance"]
+    if expected_balance == 0 and (actual_balance != 0 or
+            math.copysign(1, actual_balance) != math.copysign(1, expected_balance)):
+        raise ValueError("account cross-field mismatch: signed zero ending balance")
     _require_close("account", "ending balance", account["ending_balance"], expected_balance)
     return True
 

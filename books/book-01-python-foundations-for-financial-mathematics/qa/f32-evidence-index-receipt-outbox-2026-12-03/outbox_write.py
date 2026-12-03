@@ -91,6 +91,7 @@ def _enqueue(outbox_path, outbox_key, checkpoint):
 def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
     receipt_module = _receipt_module(); journal = _read_outbox(outbox_path, outbox_key)
     outcomes = {}  # Final journal states for records processed in this pass.
+    failure_stages = {}
     first_failure = None
     for position, record in enumerate(journal["records"]):
         if record["state"] != "pending":
@@ -110,14 +111,17 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
         _write_outbox(outbox_path, journal)
         record["attempts"] += 1
         record["in_flight"] = False
+        stage = "publish"
         try:
             receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
+            stage = "verify"
             receipt_module._verify_receipt(receipt, record["checkpoint"], record["idempotency_key"], receipt_key)
         except Exception as exc:
             if record["reservations"] >= limit:
                 record["state"] = "dead-letter"
             journal["records"][position] = _seal(record, outbox_key); _write_outbox(outbox_path, journal)
             outcomes[record["idempotency_key"]] = record["state"]
+            failure_stages[record["idempotency_key"]] = stage
             if first_failure is None:
                 first_failure = exc
             continue
@@ -127,6 +131,7 @@ def reconcile_outbox(outbox_path, outbox_key, receipt_sink, receipt_key):
     if first_failure is not None:
         error = receipt_module.RemoteReceiptError("outbox receipt reconciliation failed")
         error.outcomes = outcomes
+        error.failure_stages = failure_stages
         raise error from first_failure
     return journal
 
