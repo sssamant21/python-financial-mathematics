@@ -1149,3 +1149,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Evidence-index fencing metadata and abandoned-temp recovery
 
 [Evidence](f32-evidence-index-fencing-2026-12-03/README.md): retained wrapper 9/15 and corrected wrapper 15/15 twice; local fencing tokens advance for successful, duplicate and rejected attempts, index-specific abandoned temps are removed under lock, and failure release metadata is preserved. Exact-source review passes 15/15 plus 20 native tests twice. Next tamper-evident metadata/recovery audit history; F28/F32/F209/F165 remain open.
+
+## F32 — Tamper-evident lock metadata and bounded recovery audit
+
+[Evidence](f32-evidence-index-integrity-2026-12-03/README.md): retained wrapper 11/18 and corrected wrapper 18/18 twice; canonical lock metadata is sealed, altered ownership metadata rejects before index mutation, and the bounded journal retains a verified hash chain plus truncation anchor. Exact-source review passes 15/15 plus 20 native tests twice. Next keyed/signature ownership or external audit sink; F28/F32/F209/F165 remain open.

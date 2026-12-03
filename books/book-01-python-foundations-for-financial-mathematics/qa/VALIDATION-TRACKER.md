@@ -1565,3 +1565,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Evidence-index fencing metadata and abandoned-temp recovery
 
 [Evidence](f32-evidence-index-fencing-2026-12-03/README.md): retained advisory wrapper 9/15, exposing missing fencing/schema metadata, retained abandoned temp bytes and stale-failure `held` metadata; corrected wrapper 15/15 twice. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next tamper-evident metadata and bounded recovery audit history; F28/F32/F209/F165 remain open.
+
+## F32 — Tamper-evident lock metadata and bounded recovery audit
+
+[Evidence](f32-evidence-index-integrity-2026-12-03/README.md): retained fenced wrapper 11/18, exposing absent metadata seal/audit history and accepting altered ownership metadata; corrected wrapper 18/18 twice. Four retained hash-chained events include stale failure and a truncation anchor. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next keyed/signature ownership or external append-only audit policy; F28/F32/F209/F165 remain open.
