@@ -1,0 +1,4 @@
+# V-394 — full candidate runtime following the Chapter 21 report changes
+Source: eac1df1246299fee2900069016d52d440c0e3cd9. All 688 pinned Python files compiled; all 429 discovered check/test scripts passed. The runner verified all 689 required source/fixture blobs before and after execution. Two manifest verifications matched. The four separately replayed review scripts are outside the 429 and passed. Scope: one candidate Linux environment; no independent review or supported-platform/release acceptance.
+
+Reproduce from a checkout containing the pin: run `OPENBLAS_NUM_THREADS=1 python runner.py` and `python verify.py` in this directory. The compressed runtime record contains each result and captured output. Use `sh replay-reviews.sh` with the four review scripts and chapter sources at the pin for the separate checks.
