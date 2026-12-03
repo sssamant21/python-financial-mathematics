@@ -1,0 +1,7 @@
+# V-379 — Full pinned runtime after V-372–V-378
+
+Pinned executable source revision `ddfb407a892e39be267accadf911eb12da65da46`. The runner staged and Git-blob-verified every Book 2 Python source plus the required Section 1.14 fixture, compiled all 666 Python paths, executed all 429 discovered `check_*.py`/`test_*.py` scripts with a 60-second per-script timeout, and verified all 667 pinned blobs again after execution. Results: 666/666 compilations and 429/429 scripts passed; exact before/after hashes, manifest and path sets pass. Candidate Linux runtime was 447.34 seconds on Python 3.12.16.
+
+`runtime.json.gz` retains the complete per-script exit status, duration and output hashes. The reused runner's internal historical label remains V-282; the pin, evidence directory and trackers identify V-379. `verify.py` independently reconstructed the manifest and exact path sets against the uncompressed and compressed record; both verifier logs are retained. V-379 supersedes V-371 as the latest complete full runtime and includes the executable/report changes through V-378.
+
+The later Book 1-only validation commit does not change the pinned Book 2 subtree. This is one candidate Linux environment and does not establish supported-platform behavior, mathematical/editorial correctness, independent review, model acceptance, release acceptance or canonical approval. COV-90 and all 38 selected categories remain partial; none closed. Next: continue substantive report/manuscript obligations.

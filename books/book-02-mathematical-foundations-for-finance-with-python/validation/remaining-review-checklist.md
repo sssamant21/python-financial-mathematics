@@ -2318,3 +2318,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-378 — Section 21.9 independent benchmark registry
 
 [Evidence](ch21-integrated-benchmarks-2026-12-02/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Analytic benchmarks are distinct from computed results, while derivation review, supported-platform validation and acceptance remain open. Next substantive report/manuscript obligation; V-371 remains latest full runtime. All 38 selected COV categories remain partial, none closed.
+
+## V-379 — Full pinned runtime after V-372–V-378
+
+[Evidence](full-runtime-v379-2026-12-03/README.md): 666/666 compilations, 429/429 scripts and 667/667 required pinned blobs pass with independent exact-path verification. V-379 supersedes V-371 as latest complete runtime. Candidate-Linux scope, independent review, supported platforms, release acceptance and canonical approval remain open; all 38 selected COV categories remain partial, none closed. Next substantive report/manuscript obligation.

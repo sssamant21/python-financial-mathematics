@@ -2196,3 +2196,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-378 — Section 21.9 independent benchmark registry
 
 [Evidence](ch21-integrated-benchmarks-2026-12-02/README.md): retained baseline 2/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. Expected analytic values and derivations are separated from computed payloads, with an exact rational allocation objective. This advances COV-90 without closing it; all 38 selected categories remain partial. Next substantive report/manuscript obligation and later runtime refresh.
+
+## V-379 — Full pinned runtime after V-372–V-378
+
+[Evidence](full-runtime-v379-2026-12-03/README.md): 666/666 compiled, 429/429 scripts passed and 667/667 pinned blobs verified before/after at `ddfb407a892e39be267accadf911eb12da65da46`; exact manifest/path sets independently verified twice. This closes the accumulated-runtime-refresh obligation only. COV-90 and all 38 selected categories remain partial, none closed; broader review and acceptance remain open.

@@ -2444,3 +2444,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-378 — Section 21.9 independent benchmark registry
 
 [Evidence](ch21-integrated-benchmarks-2026-12-02/README.md): baseline 2/12 with ten missing-benchmark failures retained; corrected 12/12 twice and all 19 Chapter 21 scripts pass. Analytic expected values are recorded separately from computed results, including exact allocation objective 1/200. V-371 remains latest full runtime; COV-90 and all 38 selected categories remain partial, none closed. Next substantive report/manuscript obligation.
+
+## V-379 — Full pinned runtime after V-372–V-378
+
+[Evidence](full-runtime-v379-2026-12-03/README.md): pin `ddfb407a892e39be267accadf911eb12da65da46`; 666/666 Python paths compiled, 429/429 discovered scripts passed, and 667/667 required source/fixture blobs verified before/after with exact path sets. Candidate Linux only. V-379 supersedes V-371 as latest full runtime. Next substantive report/manuscript obligation; COV-90 and all 38 selected categories remain partial, none closed.
