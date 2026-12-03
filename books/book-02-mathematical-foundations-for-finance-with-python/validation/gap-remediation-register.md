@@ -2232,3 +2232,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-387 — Section 21.9 cross-field semantic consistency
 
 [Evidence](ch21-cross-field-semantics-2026-12-03/README.md): baseline 2/13 and corrected 13/13 twice; four files compile and all 19 Chapter 21 scripts pass. Fixed represented inputs reconcile to component outputs and diagnostics, while broader model validity, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-383 remains latest full runtime. Next fresh pinned runtime after V-384–V-387.
+
+## V-388 — Full pinned runtime after V-384–V-387
+
+[Evidence](full-runtime-v388-2026-12-03/README.md): 681/681 compiled, 429/429 scripts passed and 682/682 pinned blobs verified before/after at `377c6a08183ed174c84604a6fb37e78ce35395e1`; exact manifest/path sets independently verified twice. This closes the accumulated-runtime-refresh obligation only. COV-90 and all 38 selected categories remain partial, none closed; broader review and acceptance remain open.
