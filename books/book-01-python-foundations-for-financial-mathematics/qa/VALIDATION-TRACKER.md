@@ -1589,3 +1589,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — External audit-head anchor boundary
 
 [Evidence](f32-evidence-index-external-audit-anchor-2026-12-03/README.md): retained replay/validity wrapper 5/13; corrected independently keyed anchor wrapper 13/13 twice. Sequential checkpoints bind an explicit index identity and local audit head; rolled-back audit bytes, altered anchor data and wrong anchor keys reject before index mutation. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. The sink is a local test boundary, not a deployed service. Next remote receipt/idempotency or multi-writer publication; F28/F32/F209/F165 remain open.
+
+## F32 — Remote receipt and idempotency boundary
+
+[Evidence](f32-evidence-index-remote-receipt-2026-12-03/README.md): retained anchor wrapper 3/14; corrected authenticated receipt wrapper 14/14 twice. Receipts bind the exact checkpoint digest and idempotency key; exact retries do not duplicate, while conflicting reuse, altered receipts and publication failure reject explicitly. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. The remote sink is a test double and failed publication leaves a local checkpoint for later reconciliation. Next durable outbox/retry or multi-writer ordering; F28/F32/F209/F165 remain open.

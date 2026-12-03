@@ -1173,3 +1173,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — External audit-head anchor boundary
 
 [Evidence](f32-evidence-index-external-audit-anchor-2026-12-03/README.md): retained wrapper 5/13 and corrected anchor wrapper 13/13 twice; an independently keyed append chain detects local audit rollback, anchor tampering and wrong keys before mutation. Exact-source review passes 15/15 plus 20 native tests twice. This is a local sink interface test, not external-service acceptance. Next remote receipt/idempotency or multi-writer publication; F28/F32/F209/F165 remain open.
+
+## F32 — Remote receipt and idempotency boundary
+
+[Evidence](f32-evidence-index-remote-receipt-2026-12-03/README.md): retained wrapper 3/14 and corrected receipt wrapper 14/14 twice; exact retries return one authenticated receipt, conflicting idempotency reuse and altered receipts reject, and remote failure remains distinct from the retained local checkpoint. Exact-source review passes 15/15 plus 20 native tests twice. The sink is an in-memory test double, not external-service acceptance. Next durable outbox/retry or multi-writer ordering; F28/F32/F209/F165 remain open.

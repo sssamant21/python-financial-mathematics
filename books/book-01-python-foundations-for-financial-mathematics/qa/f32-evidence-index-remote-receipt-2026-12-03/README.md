@@ -1,0 +1,7 @@
+# F32 — Remote receipt and idempotency boundary
+
+Baseline revision `377c6a08183ed174c84604a6fb37e78ce35395e1`. The retained external-anchor wrapper passes 3/14 predicates. It produces an independently keyed local checkpoint but has no remote publication interface, authenticated receipt, or idempotency contract.
+
+The corrected candidate-Linux wrapper publishes the last anchor checkpoint under its anchor HMAC as the idempotency key and verifies a separately keyed receipt binding the exact checkpoint digest, receipt identity, schema and accepted status. An exact retry returns the same receipt without duplication; reuse of the idempotency key for different bytes rejects. Altered status, wrong digest and a publication failure are retained as explicit failures. Corrected and repeat evidence passes all 14 predicates. Exact Sections 7.01/10.10 were rerun twice with 15/15 supplemental predicates and all 20 native tests passing per run.
+
+The remote service is an in-memory deterministic test double. A failed publication occurs after the local checkpoint and leaves that checkpoint available for a later recovery/outbox policy; atomic cross-system commit is not claimed. Network transport, durable service retention, retry scheduling, multi-writer publication, secure receipt-key custody, independent review, supported-platform validation, release acceptance and approval remain open. Next: durable outbox/retry reconciliation or multi-writer receipt ordering. F28, F32, F209 and F165 remain open.
