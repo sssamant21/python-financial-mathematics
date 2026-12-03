@@ -1585,3 +1585,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Authorization replay and validity controls
 
 [Evidence](f32-evidence-index-authorization-validity-2026-12-03/README.md): retained authorization wrapper 6/13; corrected validity/replay wrapper 13/13 twice. Signed issue/expiry bounds reject future, expired, overlong and altered authorizations; previously audited authorization IDs reject before index mutation after a separately authorized reverse rotation. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next external append-only anchoring or cross-host identity policy; F28/F32/F209/F165 remain open.
+
+## F32 — External audit-head anchor boundary
+
+[Evidence](f32-evidence-index-external-audit-anchor-2026-12-03/README.md): retained replay/validity wrapper 5/13; corrected independently keyed anchor wrapper 13/13 twice. Sequential checkpoints bind an explicit index identity and local audit head; rolled-back audit bytes, altered anchor data and wrong anchor keys reject before index mutation. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. The sink is a local test boundary, not a deployed service. Next remote receipt/idempotency or multi-writer publication; F28/F32/F209/F165 remain open.
