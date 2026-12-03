@@ -5,7 +5,7 @@ from section_21_03 import present_value
 from section_21_04 import derivatives, central_difference
 from section_21_05 import solve_2x2
 from section_21_06 import solve
-from section_21_07 import scenario_report
+from section_21_07 import scenario_report, transition
 
 _REPORT_VERSION = "section-21.9-v1"
 _REQUIRED_ENVELOPE_FIELDS = ["purpose", "report_schema_version", "component_model_identity",
@@ -173,12 +173,7 @@ def validate_component_semantics(report):
 
 
     account = report["account"]; account_inputs = account["inputs"]
-    if account_inputs["rate"] == 0:
-        expected_balance = account_inputs["initial"] + account_inputs["flow"] * account_inputs["years"]
-    else:
-        growth = math.exp(account_inputs["rate"] * account_inputs["years"])
-        expected_balance = (account_inputs["initial"] * growth +
-                            account_inputs["flow"] * math.expm1(account_inputs["rate"] * account_inputs["years"]) / account_inputs["rate"])
+    expected_balance = transition(*(account_inputs[name] for name in ("initial", "rate", "flow", "years")))
     _require_close("account", "ending balance", account["ending_balance"], expected_balance)
     return True
 

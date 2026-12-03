@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/f28d8dcf6f10/run16/books/book-01-python-foundations-for-financial-mathematics/qa/f32-evidence-index-receipt-outbox-2026-12-03/outbox_write.py", line 112, in reconcile_outbox
+    receipt = receipt_sink.publish(record["checkpoint"], record["idempotency_key"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/f28d8dcf6f10/run16/books/book-01-python-foundations-for-financial-mathematics/qa/receipt-pass-outcomes/review.py", line 12, in publish
+    if k=="offline": raise OSError("unavailable")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: unavailable
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/f28d8dcf6f10/run16/books/book-01-python-foundations-for-financial-mathematics/qa/receipt-pass-outcomes/review.py", line 20, in <module>
+    try: api["reconcile_outbox"](path,key,Sink(),key)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/f28d8dcf6f10/run16/books/book-01-python-foundations-for-financial-mathematics/qa/f32-evidence-index-receipt-outbox-2026-12-03/outbox_write.py", line 71, in locked
+    return operation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/f28d8dcf6f10/run16/books/book-01-python-foundations-for-financial-mathematics/qa/f32-evidence-index-receipt-outbox-2026-12-03/outbox_write.py", line 126, in reconcile_outbox
+    raise receipt_module.RemoteReceiptError("outbox receipt reconciliation failed") from first_failure
+receipt_writer.RemoteReceiptError: outbox receipt reconciliation failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/f28d8dcf6f10/run16/books/book-01-python-foundations-for-financial-mathematics/qa/receipt-pass-outcomes/review.py", line 23, in <module>
+    assert getattr(e,"outcomes",None)==expected,(n,getattr(e,"outcomes",None))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (1, None)
