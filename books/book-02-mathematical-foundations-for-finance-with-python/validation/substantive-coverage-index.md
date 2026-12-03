@@ -2294,3 +2294,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-384 — Section 21.9 schema compatibility policy
 
 [Evidence](ch21-schema-compatibility-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains an executable top-level compatibility rule; it remains partial because nested schema/migration behavior, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.
+
+## V-385 — Section 21.9 nested component contracts
+
+[Evidence](ch21-nested-contracts-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains executable nested required-field checks; it remains partial because nested types/values, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.

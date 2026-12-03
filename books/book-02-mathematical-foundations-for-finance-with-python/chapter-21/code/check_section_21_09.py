@@ -2,8 +2,9 @@
 import unittest
 import math
 import json
+from copy import deepcopy
 from unittest.mock import patch
-from section_21_09 import build_report, validate_report_envelope
+from section_21_09 import build_report, validate_report_envelope, validate_component_contracts
 
 class IntegratedChecks(unittest.TestCase):
     def test_finite_difference(self):
@@ -22,7 +23,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","schema_compatibility_policy","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","schema_compatibility_policy","nested_contract_policy","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -85,6 +86,18 @@ class IntegratedChecks(unittest.TestCase):
             validate_report_envelope(invalid)
         additive=dict(report,new_optional_field=True)
         self.assertTrue(validate_report_envelope(additive))
+        nested=decoded["nested_contract_policy"]
+        self.assertEqual(nested["components"],["cash_flow","sensitivity","replication","allocation","account"])
+        self.assertEqual(nested["additional_component_fields"],"allowed")
+        self.assertTrue(validate_component_contracts(report))
+        missing_output=deepcopy(report);missing_output["cash_flow"].pop("value")
+        with self.assertRaisesRegex(ValueError,"cash_flow missing required outputs"):
+            validate_component_contracts(missing_output)
+        missing_input=deepcopy(report);missing_input["account"]["inputs"].pop("flow")
+        with self.assertRaisesRegex(ValueError,"account missing required inputs"):
+            validate_component_contracts(missing_input)
+        nested_additive=deepcopy(report);nested_additive["allocation"]["optional_diagnostic"]=True
+        self.assertTrue(validate_component_contracts(nested_additive))
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])

@@ -14,6 +14,7 @@ _REQUIRED_ENVELOPE_FIELDS = ["purpose", "report_schema_version", "component_mode
 _STATUS_VALUES = {"validation_execution": ["not run", "passed", "failed"],
                   "independent_review": ["pending", "approved", "changes requested"],
                   "approval": ["pending", "approved", "rejected"]}
+_COMPONENTS = ["cash_flow", "sensitivity", "replication", "allocation", "account"]
 
 
 def validate_report_envelope(report, expected_version=_REPORT_VERSION):
@@ -28,6 +29,28 @@ def validate_report_envelope(report, expected_version=_REPORT_VERSION):
     for field, allowed in _STATUS_VALUES.items():
         if report[field] not in allowed:
             raise ValueError(f"unsupported {field} value")
+    return True
+
+
+def validate_component_contracts(report):
+    """Validate fixed component payloads against their declared I/O fields."""
+    validate_report_envelope(report)
+    contracts = report.get("component_io_contracts")
+    if not isinstance(contracts, dict) or set(contracts) != set(_COMPONENTS):
+        raise ValueError("component contract registry mismatch")
+    for name in _COMPONENTS:
+        payload = report.get(name)
+        if not isinstance(payload, dict):
+            raise ValueError(f"{name} payload must be a mapping")
+        inputs = payload.get("inputs")
+        if not isinstance(inputs, dict):
+            raise ValueError(f"{name} inputs must be a mapping")
+        missing_inputs = [field for field in contracts[name]["required_inputs"] if field not in inputs]
+        missing_outputs = [field for field in contracts[name]["required_outputs"] if field not in payload]
+        if missing_inputs:
+            raise ValueError(f"{name} missing required inputs: " + ", ".join(missing_inputs))
+        if missing_outputs:
+            raise ValueError(f"{name} missing required outputs: " + ", ".join(missing_outputs))
     return True
 
 
@@ -65,6 +88,10 @@ def build_report():
                                         "required_top_level_fields": list(_REQUIRED_ENVELOPE_FIELDS),
                                         "additional_fields": "allowed",
                                         "status_values": {name: list(values) for name, values in _STATUS_VALUES.items()}},
+        "nested_contract_policy": {"components": list(_COMPONENTS),
+                                   "required_input_source": "component_io_contracts.required_inputs",
+                                   "required_output_source": "component_io_contracts.required_outputs",
+                                   "additional_component_fields": "allowed"},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],

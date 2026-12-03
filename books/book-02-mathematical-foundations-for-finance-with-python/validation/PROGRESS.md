@@ -2468,3 +2468,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-384 — Section 21.9 schema compatibility policy
 
 [Evidence](ch21-schema-compatibility-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. The executable envelope rule requires the exact version and required fields, validates status states, and permits additive fields. V-383 remains latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.
+
+## V-385 — Section 21.9 nested component contracts
+
+[Evidence](ch21-nested-contracts-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Five component payloads are checked against declared required inputs/outputs, with missing payload/field and registry mismatch failures retained. V-383 remains latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.
