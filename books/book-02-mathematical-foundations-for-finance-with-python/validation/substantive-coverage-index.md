@@ -2274,3 +2274,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-379 — Full pinned runtime after V-372–V-378
 
 [Evidence](full-runtime-v379-2026-12-03/README.md): pinned tree has 666 Python paths, 429 discovered check/test scripts and 667 required blobs; every compile, script and before/after hash check passed, with exact path sets independently reconstructed. V-379 is the latest complete runtime. COV-90 and all 38 selected categories remain partial; none closed.
+
+## V-380 — Section 21.9 benchmark comparison policy
+
+[Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains explicit fixed-example comparison methods and tolerance provenance; it remains partial because general tolerance selection, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.

@@ -63,6 +63,18 @@ def build_report():
                            "expected_objective": {"numerator": 1, "denominator": 200}},
             "account": {"derivation": "1000 + 200 * 3 at zero rate",
                         "expected_ending_balance": 1600}},
+        "benchmark_comparison_policy": {
+            "cash_flow": {"method": "exact represented-value equality", "absolute_tolerance": 0},
+            "sensitivity": {"analytic": "exact represented-value equality",
+                            "finite_difference": {"method": "signed and absolute error reporting",
+                                                  "acceptance_gate": None}},
+            "replication": {"solution": "exact represented-value equality",
+                            "residual": "componentwise exact zero for the selected integer system"},
+            "allocation": {"weights": "exact represented-value equality for dyadic benchmark",
+                           "objective": {"method": "absolute error against exact 1/200",
+                                         "absolute_tolerance": 1e-15}},
+            "account": {"method": "exact zero-rate represented-input branch",
+                        "absolute_tolerance": 0}},
         "component_methods": {
             "cash_flow": "sum(amount * exp(-continuous_rate * years))",
             "sensitivity": {"analytic": ["-years * amount * exp(-rate * years)",

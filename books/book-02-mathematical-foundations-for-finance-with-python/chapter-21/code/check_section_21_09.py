@@ -22,7 +22,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -54,6 +54,12 @@ class IntegratedChecks(unittest.TestCase):
         self.assertEqual(benchmarks["replication"]["expected_solution"],[1,2])
         self.assertEqual(benchmarks["allocation"]["expected_objective"],{"numerator":1,"denominator":200})
         self.assertEqual(benchmarks["account"]["expected_ending_balance"],1600)
+        comparisons=decoded["benchmark_comparison_policy"]
+        self.assertEqual(set(comparisons),{"cash_flow","sensitivity","replication","allocation","account"})
+        self.assertEqual(comparisons["cash_flow"]["absolute_tolerance"],0)
+        self.assertIsNone(comparisons["sensitivity"]["finite_difference"]["acceptance_gate"])
+        self.assertEqual(comparisons["allocation"]["objective"]["absolute_tolerance"],1e-15)
+        self.assertIn("exact zero",comparisons["replication"]["residual"])
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])

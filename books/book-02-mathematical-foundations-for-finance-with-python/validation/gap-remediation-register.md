@@ -2200,3 +2200,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-379 — Full pinned runtime after V-372–V-378
 
 [Evidence](full-runtime-v379-2026-12-03/README.md): 666/666 compiled, 429/429 scripts passed and 667/667 pinned blobs verified before/after at `ddfb407a892e39be267accadf911eb12da65da46`; exact manifest/path sets independently verified twice. This closes the accumulated-runtime-refresh obligation only. COV-90 and all 38 selected categories remain partial, none closed; broader review and acceptance remain open.
+
+## V-380 — Section 21.9 benchmark comparison policy
+
+[Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): baseline 2/12 and corrected 12/12 twice; all 19 Chapter 21 scripts pass. The fixed-example comparison methods and tolerance provenance are explicit, but broader numerical-policy review, independent review, supported platforms and acceptance remain open. COV-90 and all 38 selected categories remain partial, none closed; V-379 remains latest full runtime.

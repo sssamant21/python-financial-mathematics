@@ -2448,3 +2448,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-379 — Full pinned runtime after V-372–V-378
 
 [Evidence](full-runtime-v379-2026-12-03/README.md): pin `ddfb407a892e39be267accadf911eb12da65da46`; 666/666 Python paths compiled, 429/429 discovered scripts passed, and 667/667 required source/fixture blobs verified before/after with exact path sets. Candidate Linux only. V-379 supersedes V-371 as latest full runtime. Next substantive report/manuscript obligation; COV-90 and all 38 selected categories remain partial, none closed.
+
+## V-380 — Section 21.9 benchmark comparison policy
+
+[Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Exact, componentwise-zero and binary64 absolute-tolerance comparisons are explicit for the fixed benchmarks, while the finite-difference diagnostic retains no acceptance gate. V-379 remains the latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.

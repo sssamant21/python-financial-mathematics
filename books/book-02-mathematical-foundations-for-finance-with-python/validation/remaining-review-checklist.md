@@ -2322,3 +2322,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-379 — Full pinned runtime after V-372–V-378
 
 [Evidence](full-runtime-v379-2026-12-03/README.md): 666/666 compilations, 429/429 scripts and 667/667 required pinned blobs pass with independent exact-path verification. V-379 supersedes V-371 as latest complete runtime. Candidate-Linux scope, independent review, supported platforms, release acceptance and canonical approval remain open; all 38 selected COV categories remain partial, none closed. Next substantive report/manuscript obligation.
+
+## V-380 — Section 21.9 benchmark comparison policy
+
+[Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): baseline 2/12, corrected and repeat 12/12, and 19/19 Chapter 21 scripts. Fixed-example exact and tolerance comparisons are documented and checked. General tolerance policy, independent review, supported-platform validation, release acceptance and canonical approval remain open. V-379 remains the latest full runtime; all 38 selected COV categories remain partial, none closed.
