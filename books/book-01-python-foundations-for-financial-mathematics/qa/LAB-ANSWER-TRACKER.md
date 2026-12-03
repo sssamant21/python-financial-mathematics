@@ -1161,3 +1161,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Evidence-index key rotation and revocation semantics
 
 [Evidence](f32-evidence-index-key-rotation-2026-12-03/README.md): retained wrapper 7/16 and corrected rotation wrapper 16/16 twice; current metadata verifies under its recorded key before active-key rotation, while revoked/unknown key states reject without index mutation. Exact-source review passes 15/15 plus 20 native tests twice. Next rotation authorization/compromise recovery or external audit sink; F28/F32/F209/F165 remain open.
+
+## F32 — Rotation authorization and compromise recovery
+
+[Evidence](f32-evidence-index-rotation-authorization-2026-12-03/README.md): retained wrapper 8/16 and corrected authorization wrapper 16/16 twice; dual-key normal rotation and distinct-authority compromise recovery preserve index bytes and record authorization IDs, while incomplete records reject. Exact-source review passes 15/15 plus 20 native tests twice. Next authorization replay/expiry or external audit sink; F28/F32/F209/F165 remain open.
