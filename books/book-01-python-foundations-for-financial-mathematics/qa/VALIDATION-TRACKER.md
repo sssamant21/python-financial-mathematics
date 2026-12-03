@@ -1573,3 +1573,7 @@ Section21.1 partial runtime checkpoint:[three documented commands/two compiled f
 ## F32 — Keyed ownership authentication and bounded audit
 
 [Evidence](f32-evidence-index-authentication-2026-12-03/README.md): retained unkeyed wrapper 9/18, exposing absent owner-key authentication; corrected HMAC-SHA256 wrapper 18/18 twice. Wrong keys, mismatched key IDs and altered ownership reject before index mutation; no key bytes enter artifacts. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next key-rotation/revocation semantics or external audit sink; F28/F32/F209/F165 remain open.
+
+## F32 — Evidence-index key rotation and revocation semantics
+
+[Evidence](f32-evidence-index-key-rotation-2026-12-03/README.md): retained single-key wrapper 7/16; corrected keyring wrapper 16/16 twice. Rotation preserves index bytes, advances fencing and authenticates a mixed-key audit; revoked active/current keys and unknown historical keys reject before mutation. Exact Sections 7.01/10.10 pass 15 supplemental predicates and 20 native tests twice. Next rotation authorization/compromise recovery or external audit sink; F28/F32/F209/F165 remain open.
