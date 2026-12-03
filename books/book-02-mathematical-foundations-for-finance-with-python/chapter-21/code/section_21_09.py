@@ -149,6 +149,10 @@ def validate_component_semantics(report):
     _require_close("replication", "normalized determinant", replication["normalized_determinant"], float(determinant / scale ** 2))
 
     allocation = report["allocation"]; allocation_inputs = allocation["inputs"]
+    tolerance = _nested_value(allocation, "diagnostics.tolerance")
+    policy = _nested_value(report, "diagnostic_policy.allocation.feasibility_tolerance")
+    if not (_finite_number(tolerance) and tolerance >= 0 and _finite_number(policy) and policy == tolerance):
+        raise ValueError("allocation feasibility tolerance invalid or inconsistent with diagnostic policy")
     expected_first_weight = min(1.0, max(0.0, (1 + allocation_inputs["target_a"] - allocation_inputs["target_b"]) / 2))
     _require_close("allocation", "first weight", allocation["weights"][0], expected_first_weight)
     _require_close("allocation", "second weight", allocation["weights"][1], 1 - expected_first_weight)
