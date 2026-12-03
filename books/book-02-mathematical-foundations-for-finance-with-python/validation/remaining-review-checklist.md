@@ -2338,3 +2338,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-383 — Full pinned runtime after V-380–V-382
 
 [Evidence](full-runtime-v383-2026-12-03/README.md): 673/673 compilations, 429/429 scripts and 674/674 required pinned blobs pass with independent exact-path verification twice. V-383 supersedes V-379 as latest complete runtime. Candidate-Linux scope, independent review, supported platforms, release acceptance and canonical approval remain open; all 38 selected COV categories remain partial, none closed. Next substantive report/manuscript obligation.
+
+## V-384 — Section 21.9 schema compatibility policy
+
+[Evidence](ch21-schema-compatibility-2026-12-03/README.md): baseline 2/12, corrected and repeat 12/12, and 19/19 Chapter 21 scripts. Required envelope fields, exact version matching, additive-field behavior and status values are checked. Nested compatibility/migration, independent review, supported-platform validation, release acceptance and canonical approval remain open. V-383 remains latest full runtime; all 38 selected COV categories remain partial, none closed.

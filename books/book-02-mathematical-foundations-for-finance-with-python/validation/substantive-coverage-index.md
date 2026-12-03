@@ -2290,3 +2290,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-383 — Full pinned runtime after V-380–V-382
 
 [Evidence](full-runtime-v383-2026-12-03/README.md): the pinned tree has 673 Python paths, 429 discovered check/test scripts and 674 required blobs; every compile, script and before/after hash check passed, with exact path sets independently reconstructed twice. V-383 is the latest complete runtime. COV-90 and all 38 selected categories remain partial; none closed.
+
+## V-384 — Section 21.9 schema compatibility policy
+
+[Evidence](ch21-schema-compatibility-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains an executable top-level compatibility rule; it remains partial because nested schema/migration behavior, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.

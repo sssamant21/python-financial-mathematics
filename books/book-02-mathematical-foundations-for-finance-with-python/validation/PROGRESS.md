@@ -2464,3 +2464,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-383 — Full pinned runtime after V-380–V-382
 
 [Evidence](full-runtime-v383-2026-12-03/README.md): pin `7f17e881cd3374c2a4d000db277f125026cbc772`; 673/673 Python paths compiled, 429/429 discovered scripts passed, and 674/674 required source/fixture blobs verified before/after with exact path sets. Candidate Linux only. V-383 supersedes V-379 as latest full runtime. Next substantive report/manuscript obligation; COV-90 and all 38 selected categories remain partial, none closed.
+
+## V-384 — Section 21.9 schema compatibility policy
+
+[Evidence](ch21-schema-compatibility-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. The executable envelope rule requires the exact version and required fields, validates status states, and permits additive fields. V-383 remains latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.

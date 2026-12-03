@@ -6,6 +6,31 @@ from section_21_05 import solve_2x2
 from section_21_06 import solve
 from section_21_07 import scenario_report
 
+_REPORT_VERSION = "section-21.9-v1"
+_REQUIRED_ENVELOPE_FIELDS = ["purpose", "report_schema_version", "component_model_identity",
+                             "serialization_contract", "cash_flow", "sensitivity", "replication",
+                             "allocation", "account", "limitations", "validation_execution",
+                             "independent_review", "approval"]
+_STATUS_VALUES = {"validation_execution": ["not run", "passed", "failed"],
+                  "independent_review": ["pending", "approved", "changes requested"],
+                  "approval": ["pending", "approved", "rejected"]}
+
+
+def validate_report_envelope(report, expected_version=_REPORT_VERSION):
+    """Validate the versioned top-level teaching-report envelope."""
+    if not isinstance(report, dict):
+        raise TypeError("report must be a mapping")
+    if report.get("report_schema_version") != expected_version:
+        raise ValueError("report schema version mismatch")
+    missing = [name for name in _REQUIRED_ENVELOPE_FIELDS if name not in report]
+    if missing:
+        raise ValueError("missing required report fields: " + ", ".join(missing))
+    for field, allowed in _STATUS_VALUES.items():
+        if report[field] not in allowed:
+            raise ValueError(f"unsupported {field} value")
+    return True
+
+
 def build_report():
     analytic = derivatives(100, 0, 2)
     step = 1e-5
@@ -15,7 +40,7 @@ def build_report():
     allocation = solve(.7, .2)
     return {
         "purpose": "educational synthetic scenario",
-        "report_schema_version": "section-21.9-v1",
+        "report_schema_version": _REPORT_VERSION,
         "component_conventions": {
             "cash_flow_rate": "continuous annual rate",
             "sensitivity_rate": "decimal continuous annual rate",
@@ -36,6 +61,10 @@ def build_report():
         "serialization_contract": {"format": "JSON", "encoding": "utf-8",
                                    "key_order": "lexicographic", "indent_spaces": 2,
                                    "allow_nonfinite": False, "stdout_documents": 1},
+        "schema_compatibility_policy": {"consumer_rule": "exact report_schema_version match",
+                                        "required_top_level_fields": list(_REQUIRED_ENVELOPE_FIELDS),
+                                        "additional_fields": "allowed",
+                                        "status_values": {name: list(values) for name, values in _STATUS_VALUES.items()}},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],

@@ -3,7 +3,7 @@ import unittest
 import math
 import json
 from unittest.mock import patch
-from section_21_09 import build_report
+from section_21_09 import build_report, validate_report_envelope
 
 class IntegratedChecks(unittest.TestCase):
     def test_finite_difference(self):
@@ -22,7 +22,7 @@ class IntegratedChecks(unittest.TestCase):
 
     def test_json_contract(self):
         report=build_report()
-        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
+        required={"purpose","report_schema_version","component_conventions","component_model_identity","serialization_contract","schema_compatibility_policy","evidence_provenance","component_io_contracts","component_error_contracts","component_benchmarks","benchmark_comparison_policy","component_methods","component_exclusions","component_assumptions","component_units","diagnostic_policy",
                   "cash_flow","sensitivity","replication","allocation",
                   "account","limitations","validation_execution","independent_review","approval"}
         self.assertTrue(required.issubset(report))
@@ -70,6 +70,21 @@ class IntegratedChecks(unittest.TestCase):
         self.assertEqual(serialization["key_order"],"lexicographic")
         self.assertFalse(serialization["allow_nonfinite"])
         self.assertEqual(serialization["stdout_documents"],1)
+        compatibility=decoded["schema_compatibility_policy"]
+        self.assertEqual(compatibility["consumer_rule"],"exact report_schema_version match")
+        self.assertEqual(compatibility["additional_fields"],"allowed")
+        self.assertTrue(validate_report_envelope(report))
+        missing=dict(report);missing.pop("cash_flow")
+        with self.assertRaisesRegex(ValueError,"missing required"):
+            validate_report_envelope(missing)
+        wrong=dict(report,report_schema_version="section-21.9-v2")
+        with self.assertRaisesRegex(ValueError,"version mismatch"):
+            validate_report_envelope(wrong)
+        invalid=dict(report,approval="self-approved")
+        with self.assertRaisesRegex(ValueError,"unsupported approval"):
+            validate_report_envelope(invalid)
+        additive=dict(report,new_optional_field=True)
+        self.assertTrue(validate_report_envelope(additive))
         methods=decoded["component_methods"]
         self.assertEqual(len(methods),5)
         self.assertIn("exp(-continuous_rate",methods["cash_flow"])
