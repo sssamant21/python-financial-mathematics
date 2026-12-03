@@ -22,6 +22,17 @@ def build_report():
             "replication": "two-state linear payoff system",
             "allocation": "long-only two-weight quadratic projection",
             "account": "constant coefficients; unconstrained balance"},
+        "component_model_identity": {
+            "cash_flow": {"module": "section_21_03", "callables": ["present_value"],
+                          "interface_version": "21.3-v1"},
+            "sensitivity": {"module": "section_21_04", "callables": ["derivatives", "central_difference"],
+                            "interface_version": "21.4-v1"},
+            "replication": {"module": "section_21_05", "callables": ["solve_2x2"],
+                            "interface_version": "21.5-v1"},
+            "allocation": {"module": "section_21_06", "callables": ["solve"],
+                           "interface_version": "21.6-v1"},
+            "account": {"module": "section_21_07", "callables": ["scenario_report"],
+                        "interface_version": "21.7-v1"}},
         "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
         "component_io_contracts": {
             "cash_flow": {"required_inputs": ["amount", "years", "continuous_rate"],

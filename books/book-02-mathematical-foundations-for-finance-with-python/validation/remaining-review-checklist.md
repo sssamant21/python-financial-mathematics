@@ -2326,3 +2326,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-380 — Section 21.9 benchmark comparison policy
 
 [Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): baseline 2/12, corrected and repeat 12/12, and 19/19 Chapter 21 scripts. Fixed-example exact and tolerance comparisons are documented and checked. General tolerance policy, independent review, supported-platform validation, release acceptance and canonical approval remain open. V-379 remains the latest full runtime; all 38 selected COV categories remain partial, none closed.
+
+## V-381 — Section 21.9 component model identity
+
+[Evidence](ch21-component-model-identity-2026-12-03/README.md): baseline 2/12, corrected and repeat 12/12, and 19/19 Chapter 21 scripts. Fixed-component model identities are documented and checked. Revision-linked source identity, independent review, supported-platform validation, release acceptance and canonical approval remain open. V-379 remains the latest full runtime; all 38 selected COV categories remain partial, none closed.

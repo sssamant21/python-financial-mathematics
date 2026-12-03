@@ -2278,3 +2278,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-380 — Section 21.9 benchmark comparison policy
 
 [Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains explicit fixed-example comparison methods and tolerance provenance; it remains partial because general tolerance selection, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.
+
+## V-381 — Section 21.9 component model identity
+
+[Evidence](ch21-component-model-identity-2026-12-03/README.md): 2/12 baseline and 12/12 corrected twice, plus 19/19 Chapter 21 scripts. COV-90 gains explicit module, callable and interface-version identities for the fixed report; it remains partial because source identity, independent review, supported platforms and acceptance are unresolved. All 38 selected categories remain partial; none closed.

@@ -2452,3 +2452,7 @@ Next substantive item:COV-51 conditioning/noise limits for suggested steps and d
 ## V-380 — Section 21.9 benchmark comparison policy
 
 [Evidence](ch21-benchmark-comparison-policy-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Exact, componentwise-zero and binary64 absolute-tolerance comparisons are explicit for the fixed benchmarks, while the finite-difference diagnostic retains no acceptance gate. V-379 remains the latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.
+
+## V-381 — Section 21.9 component model identity
+
+[Evidence](ch21-component-model-identity-2026-12-03/README.md): retained baseline 2/12; corrected and repeat 12/12; all 19 Chapter 21 scripts pass. Five fixed components now name their chapter-local module, callable interface and interface-version label while source hashes remain external evidence. V-379 remains the latest full runtime. COV-90 and all 38 selected categories remain partial; none closed. Next substantive report/manuscript obligation.
