@@ -33,6 +33,8 @@ def verify(payload):
     seen = {}
     for date, identity, slot, rate, year, balance, outcome in json.loads(payload):
         key = date, identity, slot
+        if year is not None and type(year) is not int:
+            raise ValueError("target year requires integer or null")
         if type(slot) is not int or key in seen or type(balance) is not str:
             raise ValueError("invalid or duplicate slot, or non-text balance")
         seen[key] = rate, year, Decimal(balance), outcome
