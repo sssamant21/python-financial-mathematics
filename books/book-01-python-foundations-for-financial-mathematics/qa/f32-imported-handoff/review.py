@@ -19,12 +19,20 @@ for day,identity,slot,rate,year,balance,outcome in json.loads(payload):
     assert math.isclose(got,expected[identity][slot],rel_tol=0,abs_tol=1e-12)
 print("Six reordered Section 2.12 rows continued through Section 10.10")
 
+def stop_period(year, record):
+    if year is not None:
+        return year  # already validated by the result importer; zero is a hit
+    horizon = record.get("maximum_years")
+    if type(horizon) is not int or not 1 <= horizon <= 20:
+        raise ValueError("missing or invalid validated scenario horizon")
+    return horizon
+
 # Recover horizon only for an exhausted scenario, from its identified input.
 inputs = {record["scenario_id"]:record for record in ctx["inputs"]}
 for day, identity, slot, rate, year, balance, _ in json.loads(payload):
     record = inputs[identity]
     assert record["as_of"] == day and record["return_scenarios"][slot] == rate
-    stop = record["maximum_years"] if year is None else year
+    stop = stop_period(year,record)
     assert stop == (1 if identity == "B" and slot != 1 else 3)
     flows = [(0,float(record["initial_investment"]))] + [
         (k,float(record["annual_contribution"])) for k in range(1,stop+1)]
