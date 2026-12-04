@@ -38,8 +38,13 @@ def verify(payload):
             raise ValueError("target year requires integer or null")
         if type(slot) is not int or key in seen or type(balance) is not str:
             raise ValueError("invalid or duplicate slot, or non-text balance")
+        if len(balance) > 128:
+            raise ValueError("money text exceeds 128 characters")
         if not re.fullmatch(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?", balance):
             raise ValueError("invalid decimal money text")
+        exponent = balance.lower().partition("e")[2]
+        if exponent and abs(int(exponent)) > 64:
+            raise ValueError("absolute money exponent exceeds 64")
         seen[key] = rate, year, Decimal(balance), outcome
     if seen != expected:
         raise ValueError("incorrect or missing association")
