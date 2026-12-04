@@ -10,5 +10,5 @@ for record in (b,dict(a,as_of="1999-01-01")):
     except ValueError:
         continue
     raise AssertionError("consumer accepted mismatched source record")
-assert h["resolve"](inputs,a["as_of"],"A",0,a["return_scenarios"][0]) is a
+assert h["resolve"](inputs,a["as_of"],"A",0,a["return_scenarios"][0]) == a
 print("Same-date wrong identity and stale-date right identity rejected; correct pairing accepted")

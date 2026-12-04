@@ -35,7 +35,7 @@ def resolve(inputs, day, identity, slot, rate):
     rates = record["return_scenarios"]
     if type(slot) is not int or not 0 <= slot < len(rates) or rates[slot] != rate:
         raise ValueError("scenario rate slot mismatch at handoff")
-    return record
+    return deepcopy(record)
 
 # Recover horizon only for an exhausted scenario, from its identified input.
 def build_index(records):
