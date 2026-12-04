@@ -1,0 +1,9 @@
+# Worked submission for 21.10, exercises 55–57
+
+Source for this synthetic example: `5e41ee10fc2b5ec89fd760a91784cf40e3cf1cf6`. From chapter-21/code, run `python section_21_09.py` and `python check_section_21_10.py`. Run `python review.py` in this evidence directory to compare the saved report with fresh output.
+
+**55 — Report.** The [actual scenario report](report.json) includes the module inputs, units, conventions and diagnostics. Its five results are a discounted value of 50 currency units, sensitivities −200 and 400, replication positions (1, 2), allocation weights (0.75, 0.25), and an ending balance of 1,600 currency units. These are separate teaching problems. The replication screen is not a condition number; the account has no depletion event. Independent review and approval are pending.
+
+**56 — Finding: annual effective rate passed as continuous.** A synthetic caller values 125 currency units due in one year using 0.25 and the continuous convention. It obtains 97.35009788 rather than 100, understating the asset by 2.64990212. Use the declared effective-annual convention at the call site. The [check](review.py) replays both calls and compares them with the discount factor 1/1.25 and a separately calculated high-precision exponential. This is a demonstrated caller error, not a defect in the valuation routine. A reviewer can repeat those calculations from the inputs; reviewer sign-off has not occurred.
+
+**57 — Decision record.** Scope: these chapter examples at the source above. Execution: the [12 native checks](native.log) passed and the [worked-example check](run.log) passed twice. Decision: hold release. Mathematical and editorial review and an authorized approval for the intended use are outstanding. Reconsider when those records exist for the same revision or after retesting any change. Do not change the generated payload's status fields based on this teaching example.
