@@ -19,22 +19,23 @@ for identity, results in prior["run_identified_batch"](
         rate = str(result["annual_return"])
         assert Decimal(rate) == Decimal(requested), (slot, requested, rate)
         year, balance = result["target_year"], result["ending_balance"]
-        rows.append([day.isoformat(), identity, slot, rate, year, str(balance)])
+        rows.append([day.isoformat(), identity, slot, rate, year, str(balance), result["outcome"]])
 
 # At zero, 100 + 10*n reaches 130/110 in three/one years.
 # At -10%, a contribution of 10 restores 100 after every period.
-expected = {(day.isoformat(), identity, slot): (rate, year, balance)
+expected = {(day.isoformat(), identity, slot): (rate, year, balance,
+            "Target not reached" if year is None else "Target reached within 10 years")
             for identity, year0, goal in [('A', 3, 130), ('B', 1, 110)]
             for slot, (rate, year, balance) in enumerate([
                 ('0', year0, goal), ('-0.1', None, 100), ('0', year0, goal)])}
 
 def verify(payload):
     seen = {}
-    for date, identity, slot, rate, year, balance in json.loads(payload):
+    for date, identity, slot, rate, year, balance, outcome in json.loads(payload):
         key = date, identity, slot
         if type(slot) is not int or key in seen or type(balance) is not str:
             raise ValueError("invalid or duplicate slot, or non-text balance")
-        seen[key] = rate, year, Decimal(balance)
+        seen[key] = rate, year, Decimal(balance), outcome
     if seen != expected:
         raise ValueError("incorrect or missing association")
 
@@ -45,7 +46,7 @@ with TemporaryDirectory() as temp:
     path = Path(temp) / "results.json"
     path.write_text(json.dumps(rows[::-1]))
     verify(path.read_bytes())
-for index, value in [(0, 'wrong-date'), (1, 'B'), (2, 2), (2, False), (3, '-0.1')]:
+for index, value in [(0, 'wrong-date'), (1, 'B'), (2, 2), (2, False), (3, '-0.1'), (6, 'Target not reached')]:
     damaged = [row.copy() for row in rows]
     damaged[0][index] = value
     try:
@@ -53,4 +54,4 @@ for index, value in [(0, 'wrong-date'), (1, 'B'), (2, 2), (2, False), (3, '-0.1'
     except ValueError:
         continue
     raise AssertionError((index, value))
-print("six slots reconciled; five malformed associations rejected")
+print("six slots reconciled; six malformed associations rejected")
