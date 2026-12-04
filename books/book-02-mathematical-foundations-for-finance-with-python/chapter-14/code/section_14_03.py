@@ -1,4 +1,5 @@
 """Book 02 Section 14.3: symmetric two-factor quadratic forms."""
+from fractions import Fraction
 import json
 import math
 
@@ -31,14 +32,19 @@ def quadratic_form(matrix,vector):
         raise ValueError("matrix must be symmetric")
     if b!=c:
         raise ValueError("matrix must be exactly symmetric for this educational lab")
-    ax=(finite(a*x1+b*x2,"matrix-vector product"),
-        finite(b*x1+d*x2,"matrix-vector product"))
-    value=finite(math.fsum((x1*ax[0],x2*ax[1])),"quadratic value")
-    polynomial=finite(math.fsum((a*x1*x1,2*b*x1*x2,d*x2*x2)),
-                      "polynomial value")
-    gradient=(finite(2*ax[0],"gradient"),finite(2*ax[1],"gradient"))
-    hessian=((finite(2*a,"hessian"),finite(2*b,"hessian")),
-             (finite(2*b,"hessian"),finite(2*d,"hessian")))
+    # Evaluate on the represented binary64 inputs, rounding only reported fields.
+    a,b,d,x1,x2 = map(Fraction,(a,b,d,x1,x2))
+    ax = (a*x1+b*x2,b*x1+d*x2)
+    def rounded(value):
+        try:
+            return float(value)
+        except OverflowError as exc:
+            raise ValueError("quadratic report outside float range") from exc
+    value = rounded(x1*ax[0]+x2*ax[1])
+    polynomial = rounded(a*x1*x1+2*b*x1*x2+d*x2*x2)
+    gradient = tuple(rounded(2*y) for y in ax)
+    hessian = ((rounded(2*a),rounded(2*b)),(rounded(2*b),rounded(2*d)))
+    ax = tuple(map(rounded,ax))
     return {"quadratic_value":value,"polynomial_value":polynomial,
             "matrix_vector_product":ax,"gradient":gradient,"hessian":hessian,
             "runtime_certified":False}

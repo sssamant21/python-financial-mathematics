@@ -18,3 +18,18 @@ for day,identity,slot,rate,year,balance,outcome in json.loads(payload):
     got = env["fv"]([(0,float(balance)),(1,10)],float(rate),1)
     assert math.isclose(got,expected[identity][slot],rel_tol=0,abs_tol=1e-12)
 print("Six reordered Section 2.12 rows continued through Section 10.10")
+
+# Recover horizon only for an exhausted scenario, from its identified input.
+inputs = {record["scenario_id"]:record for record in ctx["inputs"]}
+for day, identity, slot, rate, year, balance, _ in json.loads(payload):
+    record = inputs[identity]
+    assert record["as_of"] == day and record["return_scenarios"][slot] == rate
+    stop = record["maximum_years"] if year is None else year
+    assert stop == (1 if identity == "B" and slot != 1 else 3)
+    flows = [(0,float(record["initial_investment"]))] + [
+        (k,float(record["annual_contribution"])) for k in range(1,stop+1)]
+    assert math.isclose(env["fv"](flows,float(rate),stop),float(balance),abs_tol=1e-12,rel_tol=0)
+    # Use a distinct 25-unit continuation deposit to expose a duplicate/missing deposit.
+    combined = env["fv"](flows+[(stop+1,25)],float(rate),stop+1)
+    assert math.isclose(combined,expected[identity][slot]+15,abs_tol=1e-12,rel_tol=0)
+print("Six absolute timelines agree at the stop and following deposit")
