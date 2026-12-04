@@ -1,9 +1,9 @@
 # Book 02 — Validation Progress Tracker
 
-**Latest verified runtime:** [V-402](full-runtime-v402/README.md), pin `bec334a592ad6dfc73a85df4a9bf6356c8cd3041`. 697/697 Python files compiled, 429/429 check/test scripts passed; all 698 required blobs matched before and after execution. All 38 selected COV categories remain partial; none closed.
+**Latest verified runtime:** [V-415](full-runtime-v415/README.md), pin `6d60a6e7c0adf0fe6a7089132c503d69843f828b`. 712/712 Python files compiled, 431/431 check/test scripts passed; 713 required blobs matched before and after execution. All 38 selected COV categories remain partial.
 
 **Updated:** 2026-12-02
-**Overall status:** In progress — V-402 candidate Linux runtime; broader numerical, manuscript and acceptance gaps open.
+**Overall status:** In progress — V-415 candidate Linux runtime; broader numerical, manuscript and acceptance gaps open.
 
 This tracker records evidence and open work. A passed script is not a validated chapter, an independent review, or canonical approval. Update the evidence and revision whenever a status changes; do not treat a draft, missing result, or an unchecked item as a pass.
 
@@ -2538,3 +2538,5 @@ V-412 [prospective scoped record](assessment-run-record/scoped-run.json) and [ca
 V-413 [dependency record](assessment-run-record/dependency-run.json) and [runner](assessment-run-record/check_dependency.py), pin 2cab0e7b88dcc7fee521852c91cdd86dfa2fa306: static imports in chapter-*/code/*.py showed no external package candidate. Kept native Section 21.05 unchanged: 12 tests passed. Separate NumPy oracle and native solver matched hand-derived positions (1,2); installed metadata and loaded NumPy both 2.3.5. This checks version capture for the supplement only, not a native dependency or complete environment lock. Next: capture full-runtime manifest discovery and dependency scope before execution. V-402 remains latest full run; 38 COV partial.
 
 V-414 [pre-execution manifest](runtime-preflight/manifest.json) and [discovery script](runtime-preflight/discover.py): pin 529bc69d0be162b5a037f0b2a40fca77dae76d4a yields 711 Python files, 431 named scripts, 712 required blobs; NumPy is the sole static external candidate. These are inventory counts, not passes. The discovered check_dependency.py requires Git checkout context as well as NumPy, so the old Python-only staging directory is insufficient. Next: run the refreshed inventory in a detached checkout with provenance and pre/post input verification. V-402 remains the latest full execution; all 38 COV partial.
+
+V-415 [full runtime and limits](full-runtime-v415/README.md): at 6d60a6e7c0adf0fe6a7089132c503d69843f828b, 712 files compiled, 431/431 scripts passed, all 713 required blobs verified before/after. Independent path enumeration matched retained outcomes. Next: reconcile supplemental assessment scripts outside routine discovery. All 38 coverage categories remain partial.
