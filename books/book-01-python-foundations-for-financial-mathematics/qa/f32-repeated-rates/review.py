@@ -38,7 +38,15 @@ def verify(payload):
     if isinstance(payload, bytes):
         payload = payload.decode("utf-8", errors="strict")
     seen = {}
-    for date, identity, slot, rate, year, balance, outcome in json.loads(payload):
+    records = json.loads(payload)
+    if type(records) is not list:
+        raise ValueError("expected an array of result rows")
+    for row in records:
+        if type(row) is not list or len(row) != 7:
+            raise ValueError("expected a seven-field result row")
+        date, identity, slot, rate, year, balance, outcome = row
+        if not all(type(x) is str for x in (date, identity, rate, outcome)):
+            raise ValueError("invalid result metadata type")
         key = date, identity, slot
         if year is not None and type(year) is not int:
             raise ValueError("target year requires integer or null")
