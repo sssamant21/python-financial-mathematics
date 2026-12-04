@@ -35,6 +35,8 @@ def verify(payload):
         raise ValueError("result payload exceeds local wire budget or has invalid type")
     if isinstance(payload, str) and len(payload.encode("utf-8")) > 65536:
         raise ValueError("result payload exceeds 65536 UTF-8 bytes")
+    if isinstance(payload, bytes):
+        payload = payload.decode("utf-8", errors="strict")
     seen = {}
     for date, identity, slot, rate, year, balance, outcome in json.loads(payload):
         key = date, identity, slot
