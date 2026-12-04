@@ -31,6 +31,10 @@ expected = {(day.isoformat(), identity, slot): (rate, year, balance,
                 ('0', year0, goal), ('-0.1', None, 100), ('0', year0, goal)])}
 
 def verify(payload):
+    if type(payload) not in (str, bytes) or len(payload) > 65536:
+        raise ValueError("result payload exceeds local wire budget or has invalid type")
+    if isinstance(payload, str) and len(payload.encode("utf-8")) > 65536:
+        raise ValueError("result payload exceeds 65536 UTF-8 bytes")
     seen = {}
     for date, identity, slot, rate, year, balance, outcome in json.loads(payload):
         key = date, identity, slot
