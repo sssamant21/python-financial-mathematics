@@ -1,5 +1,7 @@
 # Book 02 — Coverage-gap remediation register
 
+**Latest verified runtime:** [V-402](full-runtime-v402/README.md), pin `bec334a592ad6dfc73a85df4a9bf6356c8cd3041`. 697/697 Python files compiled, 429/429 check/test scripts passed; all 698 required blobs matched before and after execution. All 38 selected COV categories remain partial; none closed.
+
 **Updated:** 2026-11-22
 **Scope:** Selected follow-ups after the 215-section substantive mapping pass.
 **Disposition:** Thirty-eight COV categories partially addressed; none closed by this register.
@@ -2264,3 +2266,5 @@ V-399 [small-rate endpoint](account-small-rate/review.py), base 514be228bc703a28
 V-400 [signed-zero endpoints](account-signed-zero/review.py), base 5213af1513803f239073043bfa159e1013604ae6: previously an opposite-signed zero passed semantic validation. For expected zero the account report now requires exact zero and matching sign. Two analytical endpoints and four mutations passed twice, small-rate regression and 19 Chapter 21 scripts passed. Next: test nonzero subnormal endpoints against substituted zero. V-394 latest full runtime; 38 categories partial, none closed.
 
 V-401 [nonzero subnormal endpoint](account-nonzero-subnormal/review.py), base b8afa9bc5656e2909660f27abfde254e29e7d347: absolute tolerance admitted zero in place of a representable nonzero balance. Subnormal expected endpoints now require exact agreement. Two analytical endpoints and ten substitutions checked twice; signed-zero regression and 19 Chapter 21 scripts passed. Next: refresh full pinned runtime following V-395–401. V-394 remains latest full; 38 categories partial, none closed.
+
+V-402 [V-402](full-runtime-v402/README.md): 697/697 Python files compiled, 429/429 check/test scripts passed; all 698 required blobs matched before and after execution. Seven recent review scripts replayed separately. Section 21.9 now distinguishes account model reuse from independent benchmarks. Next: compare the Chapter 21.10 assessment prompts with the linked reference solutions and actual executable examples. No independent or release acceptance.

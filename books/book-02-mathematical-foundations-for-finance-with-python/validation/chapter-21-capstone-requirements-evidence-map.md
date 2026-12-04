@@ -67,3 +67,5 @@ print(json.dumps({
 ```
 
 COV-88 gains a traceable map and a selected F1/F6 correction. It remains open for wider evidence and manual obligations.
+
+At executable pin `bec334a592ad6dfc73a85df4a9bf6356c8cd3041`, [V-402](full-runtime-v402/README.md) refreshes F5 runtime evidence. For F3, the account report validator calls the same transition function as the producer; separately derived [signed-zero](account-signed-zero/review.py) and [subnormal](account-nonzero-subnormal/review.py) cases supply selected external expectations. Neither proves general account correctness.

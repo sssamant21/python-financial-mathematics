@@ -1,0 +1,645 @@
+{
+  "account": {
+    "approval": "pending",
+    "boundary_policy": "unconstrained; negative balances allowed",
+    "ending_balance": 1600.0,
+    "independent_review": "pending",
+    "inputs": {
+      "flow": 200.0,
+      "initial": 1000.0,
+      "rate": 0.0,
+      "years": 3.0
+    },
+    "model": "constant-coefficient unconstrained account",
+    "model_version": "section-21.7-v1",
+    "numerical_limitations": [
+      "inputs and ending balance are represented as binary64 floats",
+      "nonzero balances may round to signed zero; nonfinite results are rejected",
+      "constant coefficients only; no jumps, fees, taxes, default or depletion event"
+    ],
+    "units": {
+      "flow": "currency per year",
+      "initial": "currency",
+      "rate": "per year",
+      "years": "years"
+    },
+    "validation_execution": "not run"
+  },
+  "allocation": {
+    "diagnostics": {
+      "equality_residual": 0.0,
+      "feasible": true,
+      "long_only_violation": 0.0,
+      "tolerance": 1e-12
+    },
+    "inputs": {
+      "constraints": "long-only; weights sum to one",
+      "target_a": 0.7,
+      "target_b": 0.2
+    },
+    "method": "analytic solution for two-weight quadratic",
+    "objective": 0.005000000000000004,
+    "weights": [
+      0.75,
+      0.25
+    ]
+  },
+  "approval": "pending",
+  "benchmark_comparison_policy": {
+    "account": {
+      "absolute_tolerance": 0,
+      "method": "exact zero-rate represented-input branch"
+    },
+    "allocation": {
+      "objective": {
+        "absolute_tolerance": 1e-15,
+        "method": "absolute error against exact 1/200"
+      },
+      "weights": "exact represented-value equality for dyadic benchmark"
+    },
+    "cash_flow": {
+      "absolute_tolerance": 0,
+      "method": "exact represented-value equality"
+    },
+    "replication": {
+      "residual": "componentwise exact zero for the selected integer system",
+      "solution": "exact represented-value equality"
+    },
+    "sensitivity": {
+      "analytic": "exact represented-value equality",
+      "finite_difference": {
+        "acceptance_gate": null,
+        "method": "signed and absolute error reporting"
+      }
+    }
+  },
+  "cash_flow": {
+    "inputs": {
+      "amount": 100,
+      "continuous_rate": 0.6931471805599453,
+      "years": 1
+    },
+    "units": "currency",
+    "value": 50.0
+  },
+  "component_assumptions": {
+    "account": [
+      "constant rate and flow over the horizon",
+      "unconstrained balance with no intervening jumps"
+    ],
+    "allocation": [
+      "specific two-weight quadratic objective",
+      "long-only weights summing to one"
+    ],
+    "cash_flow": [
+      "paired amount and nonnegative year inputs",
+      "single stated continuous annual rate"
+    ],
+    "replication": [
+      "two-state linear payoff system",
+      "screened nonsingular 2x2 matrix"
+    ],
+    "sensitivity": [
+      "continuous discounting",
+      "local centered difference at the recorded step"
+    ]
+  },
+  "component_benchmarks": {
+    "account": {
+      "derivation": "1000 + 200 * 3 at zero rate",
+      "expected_ending_balance": 1600
+    },
+    "allocation": {
+      "derivation": "project the stationary point onto w1+w2=1",
+      "expected_objective": {
+        "denominator": 200,
+        "numerator": 1
+      },
+      "expected_weights": [
+        0.75,
+        0.25
+      ]
+    },
+    "cash_flow": {
+      "derivation": "100 * exp(-ln(2) * 1)",
+      "expected_value": 50
+    },
+    "replication": {
+      "derivation": "solve x1+x2=3 and x1+2*x2=5",
+      "expected_residual": [
+        0,
+        0
+      ],
+      "expected_solution": [
+        1,
+        2
+      ]
+    },
+    "sensitivity": {
+      "derivation": [
+        "-2 * 100",
+        "2^2 * 100"
+      ],
+      "expected_first_second": [
+        -200,
+        400
+      ]
+    }
+  },
+  "component_conventions": {
+    "account": "constant coefficients; unconstrained balance",
+    "allocation": "long-only two-weight quadratic projection",
+    "cash_flow_rate": "continuous annual rate",
+    "replication": "two-state linear payoff system",
+    "sensitivity_rate": "decimal continuous annual rate"
+  },
+  "component_error_contracts": {
+    "account": [
+      "TypeError or ValueError for invalid represented inputs",
+      "ValueError for a negative horizon",
+      "OverflowError when the transition exceeds binary64 range"
+    ],
+    "allocation": [
+      "TypeError or ValueError for invalid represented inputs",
+      "ValueError for negative feasibility tolerance",
+      "OverflowError when objective or residual exceeds binary64 range"
+    ],
+    "cash_flow": [
+      "TypeError for boolean or non-real inputs",
+      "ValueError for nonfinite inputs, negative years or unsupported rate convention",
+      "OverflowError when the value exceeds binary64 range"
+    ],
+    "replication": [
+      "ValueError for invalid shape, singularity or determinant below threshold",
+      "TypeError or ValueError for invalid represented coefficients",
+      "OverflowError when solution or residual exceeds binary64 range"
+    ],
+    "sensitivity": [
+      "TypeError for boolean or non-real inputs",
+      "ValueError for nonfinite inputs, negative years or invalid finite-difference step",
+      "OverflowError when a result exceeds binary64 range"
+    ]
+  },
+  "component_exclusions": {
+    "account": [
+      "trajectory or event report",
+      "jumps and depletion intervention"
+    ],
+    "allocation": [
+      "generic objective callback",
+      "economic suitability conclusion"
+    ],
+    "cash_flow": [
+      "currency conversion",
+      "dated calendar and day-count conventions"
+    ],
+    "replication": [
+      "general-rank solver",
+      "condition-number estimate"
+    ],
+    "sensitivity": [
+      "numerical second-derivative diagnostic",
+      "global approximation-error guarantee"
+    ]
+  },
+  "component_io_contracts": {
+    "account": {
+      "required_inputs": [
+        "initial",
+        "rate",
+        "flow",
+        "years"
+      ],
+      "required_outputs": [
+        "ending_balance",
+        "units",
+        "boundary_policy",
+        "numerical_limitations"
+      ]
+    },
+    "allocation": {
+      "required_inputs": [
+        "target_a",
+        "target_b",
+        "constraints"
+      ],
+      "required_outputs": [
+        "weights",
+        "objective",
+        "diagnostics",
+        "method"
+      ]
+    },
+    "cash_flow": {
+      "required_inputs": [
+        "amount",
+        "years",
+        "continuous_rate"
+      ],
+      "required_outputs": [
+        "value",
+        "units"
+      ]
+    },
+    "replication": {
+      "required_inputs": [
+        "matrix",
+        "target"
+      ],
+      "required_outputs": [
+        "solution",
+        "residual",
+        "normalized_determinant",
+        "screening_threshold"
+      ]
+    },
+    "sensitivity": {
+      "required_inputs": [
+        "amount",
+        "rate",
+        "years"
+      ],
+      "required_outputs": [
+        "first_second",
+        "finite_difference",
+        "units"
+      ]
+    }
+  },
+  "component_methods": {
+    "account": "exact constant-coefficient transition with zero-rate branch",
+    "allocation": "closed-form projection for the stated two-weight quadratic",
+    "cash_flow": "sum(amount * exp(-continuous_rate * years))",
+    "replication": "screened closed-form 2x2 linear solve",
+    "sensitivity": {
+      "analytic": [
+        "-years * amount * exp(-rate * years)",
+        "years^2 * amount * exp(-rate * years)"
+      ],
+      "numeric": "centered first difference"
+    }
+  },
+  "component_model_identity": {
+    "account": {
+      "callables": [
+        "scenario_report"
+      ],
+      "interface_version": "21.7-v1",
+      "module": "section_21_07"
+    },
+    "allocation": {
+      "callables": [
+        "solve"
+      ],
+      "interface_version": "21.6-v1",
+      "module": "section_21_06"
+    },
+    "cash_flow": {
+      "callables": [
+        "present_value"
+      ],
+      "interface_version": "21.3-v1",
+      "module": "section_21_03"
+    },
+    "replication": {
+      "callables": [
+        "solve_2x2"
+      ],
+      "interface_version": "21.5-v1",
+      "module": "section_21_05"
+    },
+    "sensitivity": {
+      "callables": [
+        "derivatives",
+        "central_difference"
+      ],
+      "interface_version": "21.4-v1",
+      "module": "section_21_04"
+    }
+  },
+  "component_units": {
+    "account": {
+      "balance": "currency",
+      "flow": "currency per year",
+      "rate": "per year",
+      "time": "years"
+    },
+    "allocation": {
+      "constraint_residuals": "dimensionless",
+      "objective": "squared dimensionless target distance",
+      "targets": "dimensionless weights",
+      "weights": "dimensionless"
+    },
+    "cash_flow": {
+      "amount": "currency",
+      "rate": "per year",
+      "time": "years",
+      "value": "currency"
+    },
+    "replication": {
+      "matrix": "state payoff units per position unit",
+      "normalized_determinant": "dimensionless",
+      "residual": "state payoff units",
+      "solution": "position units",
+      "target": "state payoff units"
+    },
+    "sensitivity": {
+      "first": "currency per decimal-rate unit",
+      "second": "currency per squared decimal-rate unit"
+    }
+  },
+  "component_value_contracts": {
+    "account": {
+      "boundary_policy": {
+        "kind": "nonempty-string"
+      },
+      "ending_balance": {
+        "kind": "finite-number"
+      },
+      "inputs.flow": {
+        "kind": "finite-number"
+      },
+      "inputs.initial": {
+        "kind": "finite-number"
+      },
+      "inputs.rate": {
+        "kind": "finite-number"
+      },
+      "inputs.years": {
+        "kind": "finite-number",
+        "minimum": 0
+      },
+      "numerical_limitations": {
+        "kind": "nonempty-string-list"
+      },
+      "units": {
+        "kind": "mapping"
+      }
+    },
+    "allocation": {
+      "diagnostics": {
+        "kind": "mapping"
+      },
+      "inputs.constraints": {
+        "kind": "nonempty-string"
+      },
+      "inputs.target_a": {
+        "kind": "finite-number"
+      },
+      "inputs.target_b": {
+        "kind": "finite-number"
+      },
+      "method": {
+        "kind": "nonempty-string"
+      },
+      "objective": {
+        "kind": "finite-number",
+        "minimum": 0
+      },
+      "weights": {
+        "kind": "finite-pair"
+      }
+    },
+    "cash_flow": {
+      "inputs.amount": {
+        "kind": "finite-number"
+      },
+      "inputs.continuous_rate": {
+        "kind": "finite-number"
+      },
+      "inputs.years": {
+        "kind": "finite-number",
+        "minimum": 0
+      },
+      "units": {
+        "kind": "nonempty-string"
+      },
+      "value": {
+        "kind": "finite-number"
+      }
+    },
+    "replication": {
+      "inputs.matrix": {
+        "kind": "finite-2x2"
+      },
+      "inputs.target": {
+        "kind": "finite-pair"
+      },
+      "normalized_determinant": {
+        "kind": "finite-number"
+      },
+      "residual": {
+        "kind": "finite-pair"
+      },
+      "screening_threshold": {
+        "kind": "finite-number",
+        "minimum": 0
+      },
+      "solution": {
+        "kind": "finite-pair"
+      }
+    },
+    "sensitivity": {
+      "finite_difference": {
+        "kind": "mapping"
+      },
+      "finite_difference.estimate": {
+        "kind": "finite-number"
+      },
+      "finite_difference.step": {
+        "kind": "finite-number",
+        "minimum": 0
+      },
+      "first_second": {
+        "kind": "finite-pair"
+      },
+      "inputs.amount": {
+        "kind": "finite-number"
+      },
+      "inputs.rate": {
+        "kind": "finite-number"
+      },
+      "inputs.years": {
+        "kind": "finite-number",
+        "minimum": 0
+      },
+      "units": {
+        "kind": "nonempty-string"
+      }
+    }
+  },
+  "cross_field_policy": {
+    "comparison": "fixed component identities with stated absolute tolerances",
+    "components": [
+      "cash_flow",
+      "sensitivity",
+      "replication",
+      "allocation",
+      "account"
+    ],
+    "oracle_basis": "recompute from recorded represented inputs"
+  },
+  "diagnostic_policy": {
+    "account": {
+      "acceptance_gate": null,
+      "selected_reference": "exact zero-rate represented-input branch"
+    },
+    "allocation": {
+      "feasibility_tolerance": 1e-12,
+      "residuals": [
+        "equality_residual",
+        "long_only_violation"
+      ]
+    },
+    "replication": {
+      "residual": "componentwise A*x-b on reported solution",
+      "screening_threshold": 1e-12
+    },
+    "sensitivity": {
+      "acceptance_gate": null,
+      "method": "centered first derivative",
+      "reference": "analytic first derivative",
+      "step": 1e-05
+    }
+  },
+  "evidence_provenance": "external revision-linked validation artifact; not embedded self-attestation",
+  "independent_review": "pending",
+  "limitations": [
+    "synthetic examples are separate, not one investable portfolio",
+    "numeric results use binary64 representations and selected tolerances",
+    "finite-difference evidence covers the first derivative at one step only",
+    "replication solver is limited to 2x2",
+    "allocation objective is a specific teaching example",
+    "account is unconstrained"
+  ],
+  "nested_contract_policy": {
+    "additional_component_fields": "allowed",
+    "components": [
+      "cash_flow",
+      "sensitivity",
+      "replication",
+      "allocation",
+      "account"
+    ],
+    "required_input_source": "component_io_contracts.required_inputs",
+    "required_output_source": "component_io_contracts.required_outputs"
+  },
+  "nested_value_policy": {
+    "additional_component_fields": "allowed",
+    "components": [
+      "cash_flow",
+      "sensitivity",
+      "replication",
+      "allocation",
+      "account"
+    ],
+    "number_policy": "finite real; booleans excluded",
+    "shape_policy": "declared fixed teaching shapes"
+  },
+  "purpose": "educational synthetic scenario",
+  "replication": {
+    "inputs": {
+      "matrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "target": [
+        3,
+        5
+      ]
+    },
+    "normalized_determinant": 0.25,
+    "residual": [
+      0.0,
+      0.0
+    ],
+    "screening_threshold": 1e-12,
+    "solution": [
+      1.0,
+      2.0
+    ]
+  },
+  "report_schema_version": "section-21.9-v1",
+  "schema_compatibility_policy": {
+    "additional_fields": "allowed",
+    "consumer_rule": "exact report_schema_version match",
+    "required_top_level_fields": [
+      "purpose",
+      "report_schema_version",
+      "component_model_identity",
+      "serialization_contract",
+      "cash_flow",
+      "sensitivity",
+      "replication",
+      "allocation",
+      "account",
+      "limitations",
+      "validation_execution",
+      "independent_review",
+      "approval"
+    ],
+    "status_values": {
+      "approval": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "independent_review": [
+        "pending",
+        "approved",
+        "changes requested"
+      ],
+      "validation_execution": [
+        "not run",
+        "passed",
+        "failed"
+      ]
+    }
+  },
+  "schema_migration_policy": {
+    "additional_fields": "preserved",
+    "ambiguous_old_and_new_fields": "rejected",
+    "supported_paths": [
+      "section-21.9-v0 -> section-21.9-v1"
+    ],
+    "v0_field_renames": {
+      "release_approval": "approval",
+      "review_status": "independent_review"
+    }
+  },
+  "sensitivity": {
+    "finite_difference": {
+      "absolute_error": 1.333333443653828e-08,
+      "estimate": -200.00000001333333,
+      "method": "centered first derivative",
+      "signed_error": -1.333333443653828e-08,
+      "step": 1e-05,
+      "units": "currency per decimal-rate unit"
+    },
+    "first_second": [
+      -200.0,
+      400.0
+    ],
+    "inputs": {
+      "amount": 100,
+      "rate": 0,
+      "years": 2
+    },
+    "units": "currency per decimal-rate unit and its square"
+  },
+  "serialization_contract": {
+    "allow_nonfinite": false,
+    "encoding": "utf-8",
+    "format": "JSON",
+    "indent_spaces": 2,
+    "key_order": "lexicographic",
+    "stdout_documents": 1
+  },
+  "validation_execution": "not run"
+}
