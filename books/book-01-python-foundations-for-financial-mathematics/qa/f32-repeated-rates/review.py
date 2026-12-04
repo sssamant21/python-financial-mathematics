@@ -1,5 +1,6 @@
 """Local result export check; reuse the previous Section 2.12 listing harness."""
 import json
+import re
 import runpy
 from decimal import Decimal
 from pathlib import Path
@@ -37,6 +38,8 @@ def verify(payload):
             raise ValueError("target year requires integer or null")
         if type(slot) is not int or key in seen or type(balance) is not str:
             raise ValueError("invalid or duplicate slot, or non-text balance")
+        if not re.fullmatch(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?", balance):
+            raise ValueError("invalid decimal money text")
         seen[key] = rate, year, Decimal(balance), outcome
     if seen != expected:
         raise ValueError("incorrect or missing association")
