@@ -1,4 +1,5 @@
 """Carry verified, reordered Section 2.12 JSON results into the Section 10.10 listing."""
+from copy import deepcopy
 import json, math, re, runpy
 from pathlib import Path
 
@@ -43,7 +44,7 @@ def build_index(records):
         identity = record["scenario_id"]
         if identity in index:
             raise ValueError(f"duplicate scenario ID: {identity}")
-        index[identity] = record
+        index[identity] = deepcopy(record)
     return index
 
 inputs = build_index(ctx["inputs"])
