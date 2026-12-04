@@ -1,4 +1,5 @@
 """Book 02 Section 14.2: symmetric 2x2 spectral decomposition."""
+from fractions import Fraction
 import json
 import math
 from section_14_01 import eigenpairs_symmetric_2x2,finite
@@ -37,11 +38,14 @@ def apply(matrix,vector):
     a=tuple(tuple(finite(v,"matrix entry") for v in row) for row in matrix)
     if len(a)!=2 or any(len(row)!=2 for row in a):
         raise ValueError("matrix must be 2x2")
-    result=tuple(finite(math.fsum(a[i][j]*x[j] for j in range(2)),
-                        "matrix-vector product") for i in range(2))
-    return {"product":result,
-            "quadratic_form":finite(math.fsum(x[i]*result[i] for i in range(2)),
-                                    "quadratic form")}
+    # Round the reported product and scalar independently on represented inputs.
+    exact_x = tuple(map(Fraction, x))
+    product = tuple(sum(Fraction(v)*w for v,w in zip(row,exact_x)) for row in a)
+    scalar = sum(v*w for v,w in zip(exact_x,product))
+    try:
+        return {"product":tuple(map(float,product)), "quadratic_form":float(scalar)}
+    except OverflowError as exc:
+        raise ValueError("matrix application outside float range") from exc
 
 def assessment():
     matrix=((2,1),(1,2))
