@@ -37,7 +37,16 @@ def resolve(inputs, day, identity, slot, rate):
     return record
 
 # Recover horizon only for an exhausted scenario, from its identified input.
-inputs = {record["scenario_id"]:record for record in ctx["inputs"]}
+def build_index(records):
+    index = {}
+    for record in records:
+        identity = record["scenario_id"]
+        if identity in index:
+            raise ValueError(f"duplicate scenario ID: {identity}")
+        index[identity] = record
+    return index
+
+inputs = build_index(ctx["inputs"])
 for day, identity, slot, rate, year, balance, _ in json.loads(payload):
     record = resolve(inputs, day, identity, slot, rate)
     stop = stop_period(year,record)
