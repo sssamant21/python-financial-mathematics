@@ -27,11 +27,19 @@ def stop_period(year, record):
         raise ValueError("missing or invalid validated scenario horizon")
     return horizon
 
+def resolve(inputs, day, identity, slot, rate):
+    record = inputs.get(identity)
+    if record is None or record.get("scenario_id") != identity or record.get("as_of") != day:
+        raise ValueError("scenario identity/date mismatch at handoff")
+    rates = record["return_scenarios"]
+    if type(slot) is not int or not 0 <= slot < len(rates) or rates[slot] != rate:
+        raise ValueError("scenario rate slot mismatch at handoff")
+    return record
+
 # Recover horizon only for an exhausted scenario, from its identified input.
 inputs = {record["scenario_id"]:record for record in ctx["inputs"]}
 for day, identity, slot, rate, year, balance, _ in json.loads(payload):
-    record = inputs[identity]
-    assert record["as_of"] == day and record["return_scenarios"][slot] == rate
+    record = resolve(inputs, day, identity, slot, rate)
     stop = stop_period(year,record)
     assert stop == (1 if identity == "B" and slot != 1 else 3)
     flows = [(0,float(record["initial_investment"]))] + [
