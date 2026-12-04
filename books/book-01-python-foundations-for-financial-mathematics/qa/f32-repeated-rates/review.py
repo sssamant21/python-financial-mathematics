@@ -14,8 +14,11 @@ for item in inputs:
     item["return_scenarios"] = rates
 rows = []
 for identity, results in prior["run_identified_batch"](
-        [json.dumps(x).encode() for x in inputs], day, prior["run"]):
-    for slot, (rate, (year, balance)) in enumerate(zip(rates, results, strict=True)):
+        [json.dumps(x).encode() for x in inputs], day, prior["source_rows"]):
+    for slot, (requested, result) in enumerate(zip(rates, results, strict=True)):
+        rate = str(result["annual_return"])
+        assert Decimal(rate) == Decimal(requested), (slot, requested, rate)
+        year, balance = result["target_year"], result["ending_balance"]
         rows.append([day.isoformat(), identity, slot, rate, year, str(balance)])
 
 # At zero, 100 + 10*n reaches 130/110 in three/one years.

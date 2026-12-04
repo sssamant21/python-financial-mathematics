@@ -11,7 +11,7 @@ raw=(here.parent/"f32-json-scenario/fixture.json").read_bytes()
 document=next(book.glob("chapter-02/2.12-*.md"))
 source=next(f for f in re.findall(r"(?:```|~~~)python\n(.*?)\n(?:```|~~~)",document.read_text(),re.S) if "initial_investment =" in f)
 calls=[]
-def run(values):
+def source_rows(values):
     calls.append(True)
     tree=ast.parse(source); seen=set()
     for n in tree.body:
@@ -23,7 +23,10 @@ def run(values):
     env={}
     with contextlib.redirect_stdout(io.StringIO()):
         exec(compile(ast.fix_missing_locations(tree),str(document),"exec"),env)
-    return [(r["target_year"],r["ending_balance"]) for r in env["results"]]
+    return env["results"]
+
+def run(values):
+    return [(r["target_year"],r["ending_balance"]) for r in source_rows(values)]
 def docs(day, contribution):
     base=json.loads(raw)
     return [json.dumps(dict(base,as_of=day.isoformat(),scenario_id=k,target_balance=t,
