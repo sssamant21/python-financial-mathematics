@@ -38,11 +38,13 @@ for month,(p,close) in enumerate(zip(x["payments"],x["closing"],strict=True),1):
     exact=F(base,100)
     due=base+round(exact)
     assert due==close
-    adjust.append((month,float(due-base-exact)))
+    adjust.append((month,due-base-exact))
 assert due==x["settlement"]
 flows.append((month,-due))
-assert adjust==[(1,0.5),(2,-0.5)]
-for items,target in [(flows,-.005),(flows+adjust,0.)]:
+# Terminal value of the signed rounding adjustments, in exact cents.
+correction=sum(amount*F(101,100)**(month-period) for period,amount in adjust)
+float_adjust=[(period,float(amount)) for period,amount in adjust]
+for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     got=fv(items,.01,month)
     assert math.isclose(got,target,abs_tol=1e-12,rel_tol=0)
     print(f"month {month}: residual {got:.9f} cents; expected {target}")

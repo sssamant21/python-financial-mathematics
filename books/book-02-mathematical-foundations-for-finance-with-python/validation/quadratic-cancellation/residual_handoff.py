@@ -30,3 +30,16 @@ for first,second,pos,res in [(4,0,(2,0),(0,-6,5)),(0,2,(0,-3),(8,0,5)),(0,0,(0,0
     assert b["rank_at_tolerance"]==sum(v!=0 for v in (first,second))
     assert b["condition_number_full_column_rank"] is None
     print("columns",first,second,"QR rejected; minimum-norm positions",pos,"signed residual",res,"objective",b["half_squared_residual"])
+
+# A nonzero singular value remains part of the input condition number even
+# when excluded by the absolute rank threshold in the restricted SVD.
+import math
+small=2.**-10
+for tol,keep in [(math.nextafter(small,0),True),(small,False),(math.nextafter(small,1),False)]:
+    b=diagonal_exposure_svd(4,small,(8,-6,5),tol)
+    assert b["condition_number_full_column_rank"]==4096
+    assert b["rank_at_tolerance"]==1+keep
+    assert b["positions"]==(2,-6144 if keep else 0)
+    assert b["signed_residual"]==(0,0 if keep else -6,5)
+    assert b["half_squared_residual"]==(12.5 if keep else 30.5)
+    print("threshold",tol,"effective rank",b["rank_at_tolerance"],"input condition",4096,"positions",b["positions"])
