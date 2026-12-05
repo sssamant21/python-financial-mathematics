@@ -16,7 +16,10 @@ with (Path(sys.argv[1]) if len(sys.argv)>1 else d/'dated-payments.csv').open(new
         month,cents=int(row['month']),int(row['cents'])
         if not 0<=month<2 or cents<0: raise ValueError('invalid dated payment')
         groups.setdefault(row['case'],[0,0])[month]+=cents
-assert set(groups)=={'combined','split','delayed'}
+# This QA fixture has three named reference streams. Validate all before output.
+expected={'combined':[100,0],'split':[100,0],'delayed':[40,60]}
+if groups!=expected:
+    raise ValueError('invalid dated payment case or monthly total')
 with tempfile.TemporaryDirectory() as tmp:
     path=Path(tmp)/'schedule.json'
     for case,pay in groups.items():

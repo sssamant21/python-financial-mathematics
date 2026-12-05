@@ -32,8 +32,15 @@ def low_rank_diagonal_exposure(first,second,rank):
     original=((first,0.0),(0.0,second),(0.0,0.0))
     approximation=((a1,0.0),(0.0,a2),(0.0,0.0))
     residual=((first-a1,0.0),(0.0,second-a2),(0.0,0.0))
-    squared_total=finite(math.fsum((first*first,second*second)),"total squared energy")
-    squared_kept=finite(math.fsum((a1*a1,a2*a2)),"retained squared energy")
+    # For tiny nonzero inputs, form the dimensionless energy ratio in
+    # scaled units so squared magnitudes do not lose precision or vanish.
+    scale=max(first,second)
+    divisor=scale if 0<scale<2.0**-510 else 1.0
+    def energy(x,y):
+        u,v=x/divisor,y/divisor
+        return finite(math.fsum((u*u,v*v)),"squared energy")
+    squared_total=energy(first,second)
+    squared_kept=energy(a1,a2)
     frobenius_error=finite(math.hypot(first-a1,second-a2),"Frobenius error")
     spectral_error=finite(max(abs(first-a1),abs(second-a2)),"spectral error")
     retained_fraction=(squared_kept/squared_total if squared_total>0 else None)
