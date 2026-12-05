@@ -16,3 +16,14 @@ for a in (x["approximation"],((1,1),(1,1),(0,0))):
 assert x["spectral_error"]==x["frobenius_error"]==2
 assert x["retained_squared_energy_fraction"]==0.5
 print("coordinate and rotated solutions: rank one, both errors 2, squared energy 4/8")
+
+# Signed loss = original exposure minus approximated exposure.
+for w,coordinate,rotated in [((1,0),(0,0,0),(1,-1,0)),
+                             ((1,1),(0,2,0),(0,0,0)),
+                             ((1,-1),(0,-2,0),(2,-2,0))]:
+    for a,want in [(x["approximation"],coordinate),(((1,1),(1,1),(0,0)),rotated)]:
+        loss=tuple(sum((orig-kept)*position for orig,kept,position in zip(row,approx,w))
+                   for row,approx in zip(x["original"],a))
+        assert loss==want
+        assert sum(v*v for v in loss)<=4*sum(v*v for v in w)
+    print("positions",w,"coordinate loss",coordinate,"rotated loss",rotated)
