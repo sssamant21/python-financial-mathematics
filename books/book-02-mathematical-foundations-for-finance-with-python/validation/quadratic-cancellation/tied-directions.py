@@ -27,3 +27,14 @@ for w,coordinate,rotated in [((1,0),(0,0,0),(1,-1,0)),
         assert loss==want
         assert sum(v*v for v in loss)<=4*sum(v*v for v in w)
     print("positions",w,"coordinate loss",coordinate,"rotated loss",rotated)
+
+# Three adjacent binary64 values: optimal error equals the smaller magnitude,
+# although the selected matrix jumps from one coordinate axis to the other.
+import math
+for b,axis,error in [(math.nextafter(2.,0.),0,math.nextafter(2.,0.)),
+                     (2.,0,2.),(math.nextafter(2.,3.),1,2.)]:
+    out=low_rank_diagonal_exposure(2,b,1)
+    want=((2,0),(0,0),(0,0)) if axis==0 else ((0,0),(0,b),(0,0))
+    assert out["approximation"]==want and out["actual_rank"]==1
+    assert out["frobenius_error"]==out["spectral_error"]==error
+    print("second magnitude",repr(b),"retained axis",axis,"optimal error",repr(error))
