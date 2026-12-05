@@ -34,3 +34,12 @@ for r in (F(0),F(1,100)):
     remaining=sum(F(100)/g**k for k in range(1,7))
     assert math.isclose(outstanding,float(remaining),abs_tol=1e-9,rel_tol=0)
     print(f"signed no-fee PV zero; upfront-fee PV -25; month-six balance {outstanding:.6f}")
+    # Move repayments from months 1..12 to 0..11, keeping the same principal.
+    advance=[(0,float(principal))]+[(t-1,-p) for t,p in flows]
+    # Months 1..11 cancel in the difference; only months 0 and 12 remain.
+    delta=100/g**12-100
+    assert math.isclose(fv(advance,float(r),0),float(delta),rel_tol=0,abs_tol=1e-9)
+    # Each earlier dollar is worth g times as much at inception.
+    repriced=[(0,float(principal))]+[(t-1,-p/float(g)) for t,p in flows]
+    assert abs(fv(repriced,float(r),0))<1e-9
+    print(f"advance borrower PV {float(delta):.6f}; neutral advance installment {float(100/g):.6f}")
