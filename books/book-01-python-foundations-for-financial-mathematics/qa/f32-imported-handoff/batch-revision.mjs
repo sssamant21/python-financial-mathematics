@@ -13,6 +13,15 @@ function reconcile(expected,batch,revision,rows){
   }
   if(ref.size) throw Error("missing event");
 }
+// With arguments, emit a dated CSV only after the whole envelope reconciles.
+if(process.argv.length>2){
+  const {readFileSync}=await import("node:fs");
+  const [expected,path]=process.argv.slice(2);
+  const {batch,revision,rows}=JSON.parse(readFileSync(path,"utf8"));
+  reconcile(expected,batch,revision,rows);
+  // Every field here already matched the closed fixture manifest.
+  console.log(["case,month,cents",...rows.map(row=>row.slice(1).join(","))].join("\n"));
+}else{
 function totals(rows){return rows.filter(r=>r[1]==="split").reduce((s,r)=>s+Number(r[3]),0)}
 if(totals(original)!==100 || totals(latest)!==100) throw Error("fixture total");
 for(const [expected,batch,rev,rows,reason] of [
@@ -22,4 +31,5 @@ for(const [expected,batch,rev,rows,reason] of [
  let result=null;try{reconcile(expected,batch,rev,rows)}catch(e){result=e.message}
  if(result!==reason) throw Error("unexpected result: "+result);
  console.log(expected,batch,rev,result??"accepted");
+}
 }
