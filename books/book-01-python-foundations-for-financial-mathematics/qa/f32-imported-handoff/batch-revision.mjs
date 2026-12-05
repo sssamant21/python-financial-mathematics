@@ -1,0 +1,25 @@
+// Supplemental fixture reconciliation. Run with node batch-revision.mjs.
+const source="id,case,month,cents\nC1,combined,0,100\nS1,split,0,60\nD1,delayed,1,60\nS2,split,0,40\nD2,delayed,0,40";
+const original=source.split("\n").slice(1).map(line=>line.split(","));
+const latest=original.map(([id,c,m,n])=>[id,c,m,id==="S1"?"40":id==="S2"?"60":n]);
+const manifests=new Map([["batch-A/1",original],["batch-A/2",latest],["batch-B/2",latest]]);
+function reconcile(expected,batch,revision,rows){
+  const key=batch+"/"+revision;
+  if(key!==expected || !manifests.has(key)) throw Error("wrong batch/revision");
+  const ref=new Map(manifests.get(key).map(([id,...fields])=>[id,JSON.stringify(fields)]));
+  for(const [id,...fields] of rows){
+    if(ref.get(id)!==JSON.stringify(fields)) throw Error("wrong event");
+    ref.delete(id);
+  }
+  if(ref.size) throw Error("missing event");
+}
+function totals(rows){return rows.filter(r=>r[1]==="split").reduce((s,r)=>s+Number(r[3]),0)}
+if(totals(original)!==100 || totals(latest)!==100) throw Error("fixture total");
+for(const [expected,batch,rev,rows,reason] of [
+ ["batch-A/1","batch-A",1,original,null],["batch-A/2","batch-A",2,[...latest].reverse(),null],
+ ["batch-A/2","batch-A",1,original,"wrong batch/revision"],["batch-A/2","batch-B",2,latest,"wrong batch/revision"],
+ ["batch-A/2","batch-A",2,original,"wrong event"]]){
+ let result=null;try{reconcile(expected,batch,rev,rows)}catch(e){result=e.message}
+ if(result!==reason) throw Error("unexpected result: "+result);
+ console.log(expected,batch,rev,result??"accepted");
+}
