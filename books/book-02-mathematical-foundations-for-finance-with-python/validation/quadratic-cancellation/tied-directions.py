@@ -38,3 +38,15 @@ for b,axis,error in [(math.nextafter(2.,0.),0,math.nextafter(2.,0.)),
     assert out["approximation"]==want and out["actual_rank"]==1
     assert out["frobenius_error"]==out["spectral_error"]==error
     print("second magnitude",repr(b),"retained axis",axis,"optimal error",repr(error))
+
+# For diag(2,b), retained / total squared energy = max(4,b²)/(4+b²).
+# Evaluate exactly before converting once to the nearest binary64 reference.
+from fractions import Fraction
+for b in (math.nextafter(2.,0.),2.,math.nextafter(2.,3.)):
+    squared=Fraction(b)**2
+    oracle=max(4,squared)/(4+squared)
+    nearest=float(oracle)
+    observed=low_rank_diagonal_exposure(2,b,1)["retained_squared_energy_fraction"]
+    assert (oracle==Fraction(1,2))==(b==2)
+    assert abs(observed-nearest)<=math.ulp(nearest)
+    print("b",repr(b),"exact",str(oracle),"nearest",repr(nearest),"reported",repr(observed))

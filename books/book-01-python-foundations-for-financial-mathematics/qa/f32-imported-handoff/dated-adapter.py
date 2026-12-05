@@ -3,8 +3,16 @@ import csv,json,subprocess,sys,tempfile
 from pathlib import Path
 d=Path(__file__).parent
 groups={}
-with (d/'dated-payments.csv').open(newline='',encoding='utf-8') as f:
-    for row in csv.DictReader(f):
+with (Path(sys.argv[1]) if len(sys.argv)>1 else d/'dated-payments.csv').open(newline='',encoding='utf-8') as f:
+    reader=csv.DictReader(f)
+    fields=("case","month","cents")
+    if len(reader.fieldnames or [])!=3 or set(reader.fieldnames)!=set(fields):
+        raise ValueError("invalid dated payment header")
+    for row in reader:
+        if None in row or any(not row[k] for k in fields):
+            raise ValueError("invalid dated payment row")
+        if not all(row[k].isascii() and row[k].isdecimal() for k in ("month","cents")):
+            raise ValueError("invalid dated payment integer")
         month,cents=int(row['month']),int(row['cents'])
         if not 0<=month<2 or cents<0: raise ValueError('invalid dated payment')
         groups.setdefault(row['case'],[0,0])[month]+=cents
