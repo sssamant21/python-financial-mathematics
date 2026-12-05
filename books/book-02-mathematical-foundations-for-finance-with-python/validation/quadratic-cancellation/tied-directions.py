@@ -1,0 +1,18 @@
+"""Compare the helper tie-break with a rotated optimal rank-one projection."""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"chapter-14/code"))
+from section_14_07 import low_rank_diagonal_exposure
+x=low_rank_diagonal_exposure(2,2,1)
+assert x["approximation"]==((2,0),(0,0),(0,0))
+# 2*u*u^T for u=(1,1)/sqrt(2) gives four ones, unlike the helper.
+# Each residual is rank one, so its spectral and Frobenius norms coincide.
+for a in (x["approximation"],((1,1),(1,1),(0,0))):
+    assert a[0][0]*a[1][1]==a[0][1]*a[1][0]
+    r=[[v-w for v,w in zip(row,other)] for row,other in zip(x["original"],a)]
+    assert r[0][0]*r[1][1]==r[0][1]*r[1][0]
+    assert sum(v*v for row in r for v in row)==4
+    assert sum(v*v for row in a for v in row)==4
+assert x["spectral_error"]==x["frobenius_error"]==2
+assert x["retained_squared_energy_fraction"]==0.5
+print("coordinate and rotated solutions: rank one, both errors 2, squared energy 4/8")
