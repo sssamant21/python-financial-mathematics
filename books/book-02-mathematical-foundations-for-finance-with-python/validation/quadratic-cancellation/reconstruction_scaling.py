@@ -33,3 +33,17 @@ for s, expected in [(0,5),(.5,5),(1,5),(2,10)]:
     assert budget==expected*u
     assert err<=budget and not math.nextafter(budget,math.inf)<=expected*u
     print("scale",s,"actual residual",err,"budget in units of 2^-52",expected)
+
+# Same mixed policy at both scales; compare squared budgets without sqrt.
+for k,want in [(.5,True),(2.,False)]:
+    a=((k,2*k),(2*k,5*k))
+    out=decompose(a)
+    rec=out["reconstructed_matrix"]
+    e2=sum((F(rec[i][j])-F(a[i][j]))**2 for i in range(2) for j in range(2))
+    rel=2.**-55
+    relative2=34*F(k)**2*F(rel)**2
+    assert (relative2>F(u)**2)==(k==2.)
+    observed=out["reconstruction_error_frobenius"]
+    assert e2>0 and (e2<=max(F(u)**2,relative2))==want
+    assert (observed<=max(u,rel*math.sqrt(34)*k))==want
+    print("mixed budget: scale",k,"residual",observed,"accepted",want)

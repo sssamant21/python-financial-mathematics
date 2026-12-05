@@ -91,3 +91,19 @@ for cents, expected in [(249,2),(250,2),(251,3),(349,3),(350,4),(351,4)]:
     posted=round(cents*F(1,100))
     assert posted==expected
     print(f"principal cents {cents}; posted interest cents {posted}")
+
+# Integer cents, advance payments. Hand ledger: 350+4=354, 250+2=252.
+due=450
+adjustments=[]
+for month,(pay,want) in enumerate([(100,354),(104,252)],1):
+    base=due-pay
+    exact=F(base,100)
+    posted=round(exact)
+    adjustments.append((month,float(posted-exact)))
+    due=base+posted
+    assert due==want
+# Reconcile source valuation in cents. Posting adjustments occur at period end.
+flows=[(0,450),(0,-100),(1,-104),(2,-due)]
+assert math.isclose(fv(flows,.01,2),-.005,abs_tol=1e-12)
+assert abs(fv(flows+adjustments,.01,2))<1e-12
+print("settlement 252 cents; month-end adjustments +0.5 and -0.5 cents; adjusted residual zero")
