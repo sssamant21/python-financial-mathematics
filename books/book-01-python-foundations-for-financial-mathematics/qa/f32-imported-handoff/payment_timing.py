@@ -85,3 +85,9 @@ for r in (F(0),F(1,100)):
     else:
         assert owed==10000 and unrounded==100
     print(f"opening {opening/100:.2f}; posted interest {sum(postings)/100:.2f}; final ledger payment {owed/100:.2f}; payment-only {float(unrounded):.8f}")
+
+# At 1% the next cent changes just above a half, except odd ties go up.
+for cents, expected in [(249,2),(250,2),(251,3),(349,3),(350,4),(351,4)]:
+    posted=round(cents*F(1,100))
+    assert posted==expected
+    print(f"principal cents {cents}; posted interest cents {posted}")
