@@ -15,7 +15,7 @@ function check(x) {
   if(b!==x.settlement) throw Error("invalid schedule settlement");
   return b;
 }
-const raw=readFileSync(process.argv[2] ?? new URL("./tied-schedule.json",import.meta.url),"utf8");
+const raw=new TextDecoder("utf-8",{fatal:true}).decode(readFileSync(process.argv[2] ?? new URL("./tied-schedule.json",import.meta.url)));
 const x=JSON.parse(raw, (_key,value,context)=>{
   // Check the numeric token before trusting its binary64 representation.
   if(typeof value==="number" && !/^-?[0-9]+$/.test(context?.source ?? ""))

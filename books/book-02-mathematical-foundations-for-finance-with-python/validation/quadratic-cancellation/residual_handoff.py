@@ -13,3 +13,20 @@ for z in (-5,0,5):
     assert tuple(b["signed_residual"])==(0,0,z)
     assert a["objective_half_squared_l2"]==b["half_squared_residual"]==z*z/2
     print("target Z",z,"signed residual Z",z,"objective",z*z/2)
+
+# A zero column leaves its position unconstrained by the least-squares loss.
+# Zero in that coordinate uniquely minimizes squared position norm.
+for first,second,pos,res in [(4,0,(2,0),(0,-6,5)),(0,2,(0,-3),(8,0,5)),(0,0,(0,0),(8,-6,5))]:
+    matrix=((first,0),(0,second),(0,0))
+    try:
+        solve_qr(("X","Y","Z"),("A","B"),matrix,("Z","Y","X"),(5,-6,8))
+    except ValueError as exc:
+        assert "rank-deficient" in str(exc),exc
+    else:
+        raise AssertionError("QR accepted a zero column")
+    b=diagonal_exposure_svd(first,second,(8,-6,5))
+    assert b["positions"]==pos and b["signed_residual"]==res
+    assert b["half_squared_residual"]==sum(x*x for x in res)/2
+    assert b["rank_at_tolerance"]==sum(v!=0 for v in (first,second))
+    assert b["condition_number_full_column_rank"] is None
+    print("columns",first,second,"QR rejected; minimum-norm positions",pos,"signed residual",res,"objective",b["half_squared_residual"])
