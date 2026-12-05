@@ -22,3 +22,15 @@ for r in (F(0),F(1,100)):
     assert annual==1200 and (monthly>annual if r else monthly==annual)
     assert math.isclose(rows[-1]["balance"],0,abs_tol=1e-10)
     print(f"monthly rate {float(r):.2%}: month-12 value {monthly:.6f}; annual deposit {annual:.2f}")
+    # Borrower receives principal at time 0; repayments are negative.
+    borrower=[(0,float(principal))]+[(t,-p) for t,p in flows]
+    for t in (0,6,12):
+        assert abs(fv(borrower,float(r),t)) < 1e-9
+    # A period-0 origination fee changes the net PV by exactly its amount.
+    fee=25
+    assert math.isclose(fv(borrower+[(0,-fee)],float(r),0),-fee,abs_tol=1e-9,rel_tol=0)
+    # Only the cash flows actually received/paid through month six are included.
+    outstanding=fv([(t,p) for t,p in borrower if t<=6],float(r),6)
+    remaining=sum(F(100)/g**k for k in range(1,7))
+    assert math.isclose(outstanding,float(remaining),abs_tol=1e-9,rel_tol=0)
+    print(f"signed no-fee PV zero; upfront-fee PV -25; month-six balance {outstanding:.6f}")
