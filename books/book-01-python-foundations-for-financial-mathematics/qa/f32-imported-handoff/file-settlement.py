@@ -23,10 +23,10 @@ def validate(x):
 validate(x)
 fv=runpy.run_path(str(root/"review.py"))["env"]["fv"]
 due=x["opening"]
-flows=[(0,due)]
+flows=[]
 adjust=[]
 for month,(p,close) in enumerate(zip(x["payments"],x["closing"],strict=True),1):
-    flows.append((month-1,-p))
+    flows.append((0,due-p) if month==1 else (month-1,-p))  # net simultaneous integer cents before float valuation
     base=due-p
     exact=F(base,100)
     due=base+round(exact)

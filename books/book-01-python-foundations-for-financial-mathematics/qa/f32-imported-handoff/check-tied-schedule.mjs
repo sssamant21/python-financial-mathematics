@@ -15,5 +15,10 @@ function check(x) {
   if(b!==x.settlement) throw Error("invalid schedule settlement");
   return b;
 }
-const x=JSON.parse(readFileSync(process.argv[2] ?? new URL("./tied-schedule.json",import.meta.url),"utf8"));
+const x=JSON.parse(readFileSync(process.argv[2] ?? new URL("./tied-schedule.json",import.meta.url),"utf8"), (_key,value,context)=>{
+  // Check the numeric token before trusting its binary64 representation.
+  if(typeof value==="number" && !/^-?[0-9]+$/.test(context?.source ?? ""))
+    throw Error("invalid schedule: integer token required (Node with JSON source context)");
+  return value;
+});
 console.log(check(x));
