@@ -43,3 +43,18 @@ for r in (F(0),F(1,100)):
     repriced=[(0,float(principal))]+[(t-1,-p/float(g)) for t,p in flows]
     assert abs(fv(repriced,float(r),0))<1e-9
     print(f"advance borrower PV {float(delta):.6f}; neutral advance installment {float(100/g):.6f}")
+    # Round payments only (nearest cent, ties to even); no interim interest rounding.
+    regular=F(round(100*(100/g)),100)
+    balance=principal
+    for k in range(11):
+        balance=(balance-regular)*g
+    final_exact=principal*g**11-sum(regular*g**(11-k) for k in range(11))
+    assert balance==final_exact
+    final_cent=F(round(100*final_exact),100)
+    residual=final_exact-final_cent
+    assert abs(residual)<=F(1,200)
+    stream=[(0,float(principal))]+[(k,-float(regular)) for k in range(11)]
+    for last,want_residual in ((final_exact,0),(final_cent,residual)):
+        assert math.isclose(fv(stream+[(11,-float(last))],float(r),11),
+                            float(want_residual),abs_tol=1e-9,rel_tol=0)
+    print(f"advance installments {float(regular):.2f} x 11; exact last {float(final_exact):.9f}; cent last {float(final_cent):.2f}; residual {float(residual):.9f}")
