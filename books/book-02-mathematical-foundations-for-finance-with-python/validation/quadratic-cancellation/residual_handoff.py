@@ -43,3 +43,17 @@ for tol,keep in [(math.nextafter(small,0),True),(small,False),(math.nextafter(sm
     assert b["signed_residual"]==(0,0 if keep else -6,5)
     assert b["half_squared_residual"]==(12.5 if keep else 30.5)
     print("threshold",tol,"effective rank",b["rank_at_tolerance"],"input condition",4096,"positions",b["positions"])
+
+# Convert both the map and target to new exposure units. The normalized
+# QR ratio is 1/4, whereas SVD's absolute cutoff carries exposure units.
+for scale in (0.5,2):
+    rows=((4*scale,0),(0,scale),(0,0))
+    target=(8*scale,-6*scale,5*scale)
+    qr=solve_qr(("X","Y","Z"),("A","B"),rows,("X","Y","Z"),target,0.125)
+    assert qr["positions"]=={"A":2,"B":-6}
+    fixed=diagonal_exposure_svd(4*scale,scale,target,1)
+    converted=diagonal_exposure_svd(4*scale,scale,target,scale)
+    assert fixed["positions"]==(2,-6 if scale>1 else 0)
+    assert converted["positions"]==(2,0)
+    assert converted["signed_residual"]==(0,-6*scale,5*scale)
+    print("unit scale",scale,"QR positions",qr["positions"],"fixed SVD rank",fixed["rank_at_tolerance"],"converted SVD rank",converted["rank_at_tolerance"])
