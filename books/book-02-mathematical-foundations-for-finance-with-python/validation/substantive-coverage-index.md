@@ -1,6 +1,6 @@
 # Book 02 — Substantive coverage index and remediation queue
 
-**Latest verified runtime:** [V-402](full-runtime-v402/README.md), pin `bec334a592ad6dfc73a85df4a9bf6356c8cd3041`. 697/697 Python files compiled, 429/429 check/test scripts passed; all 698 required blobs matched before and after execution. All 38 selected COV categories remain partial; none closed.
+**Latest verified runtime:** [Full runtime at 5bd43f6](full-runtime-5bd43f6/README.md): 734/734 Python files compiled, 431/431 discovered scripts passed, 735 required blobs matched before and after. All 38 selected COV categories remain partial.
 
 **Date:** 2026-10-28
 **Scope:** 215/215 numbered sections across21 chapters mapped.
@@ -2430,3 +2430,5 @@ Section 14.2 [reconstruction guidance](../chapter-14/14.02-symmetric-matrices-an
 [Exact retained-energy oracle](quadratic-cancellation/tied-directions.py), base f212b03456e7c886ef9fbe5ad99d56942da7dc97. Independently evaluated max(4,b²)/(4+b²) as a rational at 2 and both adjacent floats. Source output matched the nearest binary64 value in all three observed cases: exactly 0.5 at equality, 0.5000000000000001 to either side ([exact fractions and output](quadratic-cancellation/retained-near-tie.log)). Next: check scale invariance at tiny nonzero magnitudes where direct squaring can underflow. Scoped only; no COV closure.
 
 [Section 14.7 tiny energy](quadratic-cancellation/energy-underflow.py), base 9ae48a18bb33f42edad2c1d2e5016da34e4d450d. Squaring tiny nonzero magnitudes gave zero total and null retained fraction ([initial failure](quadratic-cancellation/energy-underflow-before.log)). Normalize tiny magnitudes before forming squared-energy ratios. Four scales including the smallest positive binary64, ranks 0–2: expected 0, 4/5 and 1; zero matrix remains null. Near-tie and native 14.7–14.10 regressions passed ([rerun](quadratic-cancellation/energy-underflow-after.log)). Next: refresh full-book runtime on the published chapter-source change and derive counts from that revision. No coverage closure.
+
+[Full runtime refresh](full-runtime-5bd43f6/README.md): 734 compiled, 431/431 scripts passed, 735 blobs independently reconciled to the pin. Three separate Chapter 13/14 supplemental checks passed. Next: review the Section 14.7 manuscript and lab for zero energy versus nonzero, underflow-scale energy and their reporting semantics. No coverage closure.

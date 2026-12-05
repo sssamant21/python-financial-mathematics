@@ -1,9 +1,9 @@
 # Book 02 — Validation Progress Tracker
 
-**Latest verified runtime:** [V-426](full-runtime-v426/README.md), pin `a0e84f7288d4110b9bca1807a31aaab6b533af09`. 722/722 Python files compiled, 431/431 check/test scripts passed; 723 required blobs matched before and after execution. All 38 selected COV categories remain partial.
+**Latest verified runtime:** [Full runtime at 5bd43f6](full-runtime-5bd43f6/README.md): 734/734 Python files compiled, 431/431 discovered scripts passed, 735 required blobs matched before and after. All 38 selected COV categories remain partial.
 
-**Updated:** 2026-12-02
-**Overall status:** In progress — V-426 candidate Linux runtime; broader numerical, manuscript and acceptance gaps open.
+**Updated:** 2026-12-05
+**Overall status:** In progress — candidate Linux runtime at 5bd43f6; broader numerical, manuscript and acceptance gaps open.
 
 This tracker records evidence and open work. A passed script is not a validated chapter, an independent review, or canonical approval. Update the evidence and revision whenever a status changes; do not treat a draft, missing result, or an unchecked item as a pass.
 
@@ -12,8 +12,8 @@ This tracker records evidence and open work. A passed script is not a validated 
 | Workstream | Status | Progress / evidence |
 |---|---|---|
 | Numbered manuscript inventory | Initial inventory complete | 215/215 section files found across 21 chapters at revision `a20484672beae64e7c61037af0b11baba2fd7e54`; content completeness and index consistency not yet audited. |
-| Python compilation | Full candidate Linux pass | 643/643 at `87cc48db053a119ced4aabe27c3c3d0745a59b0b`. [V362](full-runtime-final-context-2026-11-29/README.md). |
-| Automated script execution | Full candidate Linux pass | 429/429 at `87cc48db053a119ced4aabe27c3c3d0745a59b0b`; 644 required blobs verified before/after. [V362](full-runtime-final-context-2026-11-29/README.md). |
+| Python compilation | Full candidate Linux pass | 734/734 at [5bd43f6](full-runtime-5bd43f6/README.md). |
+| Automated script execution | Full candidate Linux pass | 431/431; 735 required blobs verified before/after at [5bd43f6](full-runtime-5bd43f6/README.md). |
 | Initial failures | Fixed and rerun locally; independent review pending | Six failed checks were addressed; the follow-up pass returned zero exits. Numerical and cross-platform review remains open. |
 | Test coverage and dependencies | Mapping complete; gaps open | Filename mapping covers 215 sections; substantive mapping covers 215/215 sections (all Chapters 1–21), with ninety recorded gap categories and no coverage certification. [4.1–4.6 map](coverage-sections-04-01-06.md) · [4.7–4.8 map](coverage-sections-04-07-08.md). Focused [Chapter 21](chapter-21-capstone-review.md), [Chapter 20](chapter-20-boundary-review.md) [Chapter 19](chapter-19-continuous-time-review.md) and [Chapter 18](chapter-18-solver-boundary-review.md) reviews identified fixes; gap remediation and dependency review remain pending. [All-section coverage index](substantive-coverage-index.md). [Inventory](section-check-inventory.md). |
 | Mathematical and numerical review | Pending | Review derivations, examples, solutions, assumptions, error bounds and numerical edge cases, including the six fixes. |
@@ -2604,3 +2604,5 @@ Section 14.2 [reconstruction guidance](../chapter-14/14.02-symmetric-matrices-an
 [Exact retained-energy oracle](quadratic-cancellation/tied-directions.py), base f212b03456e7c886ef9fbe5ad99d56942da7dc97. Independently evaluated max(4,b²)/(4+b²) as a rational at 2 and both adjacent floats. Source output matched the nearest binary64 value in all three observed cases: exactly 0.5 at equality, 0.5000000000000001 to either side ([exact fractions and output](quadratic-cancellation/retained-near-tie.log)). Next: check scale invariance at tiny nonzero magnitudes where direct squaring can underflow. Scoped only; no COV closure.
 
 [Section 14.7 tiny energy](quadratic-cancellation/energy-underflow.py), base 9ae48a18bb33f42edad2c1d2e5016da34e4d450d. Squaring tiny nonzero magnitudes gave zero total and null retained fraction ([initial failure](quadratic-cancellation/energy-underflow-before.log)). Normalize tiny magnitudes before forming squared-energy ratios. Four scales including the smallest positive binary64, ranks 0–2: expected 0, 4/5 and 1; zero matrix remains null. Near-tie and native 14.7–14.10 regressions passed ([rerun](quadratic-cancellation/energy-underflow-after.log)). Next: refresh full-book runtime on the published chapter-source change and derive counts from that revision. No coverage closure.
+
+[Full runtime refresh](full-runtime-5bd43f6/README.md): 734 compiled, 431/431 scripts passed, 735 blobs independently reconciled to the pin. Three separate Chapter 13/14 supplemental checks passed. Next: review the Section 14.7 manuscript and lab for zero energy versus nonzero, underflow-scale energy and their reporting semantics. No coverage closure.
