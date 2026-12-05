@@ -58,3 +58,30 @@ for r in (F(0),F(1,100)):
         assert math.isclose(fv(stream+[(11,-float(last))],float(r),11),
                             float(want_residual),abs_tol=1e-9,rel_tol=0)
     print(f"advance installments {float(regular):.2f} x 11; exact last {float(final_exact):.9f}; cent last {float(final_cent):.2f}; residual {float(residual):.9f}")
+    # Separate ledger policy: disburse whole cents; pay first, then post interest
+    # rounded to nearest cent (ties to even). Last payment clears posted balance.
+    opening=round(100*principal)
+    owed=opening
+    payment_cents=round(100*regular)
+    postings=[]
+    for k in range(11):
+        owed-=payment_cents
+        interest=round(owed*r)
+        postings.append(interest)
+        owed+=interest
+    assert owed==opening-11*payment_cents+sum(postings)
+    # Compare policies holding even the opening disbursement fixed.
+    unrounded=F(opening,100)*g**11-sum(regular*g**(11-k) for k in range(11))
+    if r:
+        # Independent quotient/remainder ledger, inclusive half-even midpoint.
+        ref=opening
+        for actual in postings:
+            ref-=payment_cents
+            q,rem=divmod(ref,100)
+            credit=q+int(rem>50 or (rem==50 and q%2==1))
+            assert actual==credit
+            ref+=credit
+        assert ref==owed==9901 and round(100*unrounded)==9901,(owed,unrounded)
+    else:
+        assert owed==10000 and unrounded==100
+    print(f"opening {opening/100:.2f}; posted interest {sum(postings)/100:.2f}; final ledger payment {owed/100:.2f}; payment-only {float(unrounded):.8f}")
