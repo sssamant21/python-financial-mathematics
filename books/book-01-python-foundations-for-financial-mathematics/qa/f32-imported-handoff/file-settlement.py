@@ -3,7 +3,14 @@ from fractions import Fraction as F
 from pathlib import Path
 import json, math, runpy, sys
 root=Path(__file__).parent
-x=json.loads((Path(sys.argv[1]) if len(sys.argv)>1 else root/"tied-schedule.json").read_text())
+def unique_fields(pairs):
+    out={}
+    for key,value in pairs:
+        if key in out: raise ValueError("duplicate schedule field: "+key)
+        out[key]=value
+    return out
+
+x=json.loads((Path(sys.argv[1]) if len(sys.argv)>1 else root/"tied-schedule.json").read_text(),object_pairs_hook=unique_fields)
 def validate(x):
     fields={"opening","payments","closing","settlement"}
     if not isinstance(x,dict) or set(x)!=fields:
