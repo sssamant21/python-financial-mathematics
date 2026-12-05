@@ -1,9 +1,26 @@
 """External schedule in cents; Section 10.10 FV versus rational posting ledger."""
 from fractions import Fraction as F
 from pathlib import Path
-import json, math, runpy
+import json, math, runpy, sys
 root=Path(__file__).parent
-x=json.loads((root/"tied-schedule.json").read_text())
+x=json.loads((Path(sys.argv[1]) if len(sys.argv)>1 else root/"tied-schedule.json").read_text())
+def validate(x):
+    fields={"opening","payments","closing","settlement"}
+    if not isinstance(x,dict) or set(x)!=fields:
+        raise ValueError("invalid schedule fields")
+    p,c=x["payments"],x["closing"]
+    if not isinstance(p,list) or not isinstance(c,list) or not p or len(c)!=len(p):
+        raise ValueError("invalid schedule length")
+    if any(type(v) is not int or not 0<=v<=2**53-1 for v in [x["opening"],x["settlement"],*p,*c]):
+        raise ValueError("invalid schedule cents")
+    b=x["opening"]
+    for pay,close in zip(p,c):
+        base=b-pay
+        b=base+round(F(base,100))
+        if base<0 or b!=close: raise ValueError("invalid schedule close")
+    if b!=x["settlement"]: raise ValueError("invalid schedule settlement")
+
+validate(x)
 fv=runpy.run_path(str(root/"review.py"))["env"]["fv"]
 due=x["opening"]
 flows=[(0,due)]
