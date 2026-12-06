@@ -28,3 +28,13 @@ with localcontext() as ctx:
     oracle=float(Decimal(5).sqrt()*Decimal.from_float(s))
 assert r['frobenius_error']==oracle and r['spectral_error']==2*s
 print('rank zero normalized errors',r['frobenius_error']/s,r['spectral_error']/s)
+
+# In units of the minimum subnormal, compare the exact squared norm to
+# squared half-unit rounding boundaries using integers only (no underflow).
+u=2.**-1074
+for a,b,nearest in [(2,1,2),(2,2,3),(3,4,5),(0,1,1)]:
+    r=solve(a*u,b*u,0)
+    assert (2*nearest-1)**2 < 4*(a*a+b*b) < (2*nearest+1)**2
+    assert r['frobenius_error']==nearest*u
+    assert r['spectral_error']==max(a,b)*u
+    print("subnormal units",a,b,"Frobenius",nearest,"spectral",max(a,b))

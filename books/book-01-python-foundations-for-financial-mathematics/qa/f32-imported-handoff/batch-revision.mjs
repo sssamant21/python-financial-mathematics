@@ -17,7 +17,16 @@ function reconcile(expected,batch,revision,rows){
 if(process.argv.length>2){
   const {readFileSync}=await import("node:fs");
   const [expected,path]=process.argv.slice(2);
-  const envelope=JSON.parse(readFileSync(path,"utf8"));
+  const raw=readFileSync(path,"utf8");
+  const envelope=JSON.parse(raw);
+  // Only the envelope may be an object; event rows must be string arrays.
+  const keys=new Set();
+  for(const m of raw.matchAll(/"(?:\\.|[^"\\])*"\s*(:)?/g)){
+    if(!m[1]) continue;
+    const key=JSON.parse(m[0].slice(0,-1));
+    if(keys.has(key)) throw Error("duplicate envelope field: "+key);
+    keys.add(key);
+  }
   if(!envelope || (Object.keys(envelope).length!==3 || !["batch","revision","rows"].every(k=>Object.hasOwn(envelope,k)))
      || typeof envelope.batch!=="string" || !Number.isSafeInteger(envelope.revision)
      || envelope.revision<1 || !Array.isArray(envelope.rows)
