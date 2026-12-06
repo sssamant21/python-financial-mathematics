@@ -20,6 +20,7 @@ with (Path(sys.argv[1]) if len(sys.argv)>1 else d/'dated-payments.csv').open(new
 expected={'combined':[100,0],'split':[100,0],'delayed':[40,60]}
 if groups!=expected:
     raise ValueError('invalid dated payment case or monthly total')
+reports=[]
 with tempfile.TemporaryDirectory() as tmp:
     path=Path(tmp)/'schedule.json'
     for case,pay in groups.items():
@@ -31,4 +32,6 @@ with tempfile.TemporaryDirectory() as tmp:
         lines=subprocess.check_output([sys.executable,d/'file-settlement.py',path],text=True).splitlines()
         raw=float(lines[-2].split()[3])
         assert raw==(-.359 if case=='delayed' else -.965) and float(lines[-1].split()[3])==0
-        print(case,pay,closes,raw)
+        reports.append((case,pay,closes,raw))
+for report in reports:
+    print(*report)

@@ -73,7 +73,11 @@ def centered_rate_difference(fn,amount,annual_rate,years,step=1e-5):
     span=up-down
     if not math.isfinite(span):
         raise OverflowError("finite-difference denominator exceeds float range")
-    return finite((fn(amount,up,years)-fn(amount,down,years))/span,
+    high,low=fn(amount,up,years),fn(amount,down,years)
+    # Only the two strictly monotone models rule out a true flat response.
+    if (fn is future_value or fn is present_value) and amount>0 and years>0 and high==low:
+        raise ValueError("indistinguishable endpoint valuations; try a larger step")
+    return finite((high-low)/span,
                   "centered rate difference")
 
 def assessment():
