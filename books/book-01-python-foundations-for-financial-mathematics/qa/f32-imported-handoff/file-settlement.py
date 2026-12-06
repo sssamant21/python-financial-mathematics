@@ -44,6 +44,7 @@ flows.append((month,-due))
 # Terminal value of the signed rounding adjustments, in exact cents.
 correction=sum(amount*F(101,100)**(month-period) for period,amount in adjust)
 float_adjust=[(period,float(amount)) for period,amount in adjust]
+reports=[]
 for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     got=fv(items,.01,month)
     # Never substitute a rational result for a nonfinite or half-cent discrepancy.
@@ -55,4 +56,5 @@ for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
         exact_items=flows if items is flows else flows+adjust
         got=float(sum(v*F(101,100)**(month-k) for k,v in exact_items))
     assert math.isclose(got,target,abs_tol=1e-12,rel_tol=0)
-    print(f"month {month}: residual {got:.9f} cents; expected {target}")
+    reports.append(f"month {month}: residual {got:.9f} cents; expected {target}")
+print(*reports,sep="\n")

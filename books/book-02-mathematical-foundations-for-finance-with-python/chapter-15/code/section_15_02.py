@@ -69,9 +69,11 @@ def centered_rate_difference(fn,amount,annual_rate,years,step=1e-5):
     up,down=r+h,r-h
     if not math.isfinite(up) or not math.isfinite(down) or up==r or down==r:
         raise ValueError("step must produce finite distinct rate perturbations")
-    if not math.isfinite(2*h):
+    # Rounded endpoints need not be exactly two requested steps apart.
+    span=up-down
+    if not math.isfinite(span):
         raise OverflowError("finite-difference denominator exceeds float range")
-    return finite((fn(amount,up,years)-fn(amount,down,years))/(2*h),
+    return finite((fn(amount,up,years)-fn(amount,down,years))/span,
                   "centered rate difference")
 
 def assessment():
