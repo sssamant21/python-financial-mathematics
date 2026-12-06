@@ -1320,3 +1320,5 @@ Supplemental [monthly cent ledger](f32-imported-handoff/payment_timing.py), base
 At a86c93fb06d9438d5063ef84a36fab928d8c766a run python -B [mixed.py](f32-imported-handoff/mixed.py): reversed rows, both revisions passed exact CSV projection; two stale equal-total and four mixed 80/120-cent combinations blocked before output. Supplemental only; F28/F32/F165/F209 open. Next: test duplicate IDs with balanced totals.
 
 88d08e719b6bbab6fe1c71987d070b3136b0f5b8: python -B [balanced.py](f32-imported-handoff/balanced.py) blocked all 20 directed ID replacements in both orders without CSV despite identical projected fields. mixed.py controls passed. Supplemental only; F28/F32/F165/F209 open. Next: exchange IDs between equal amounts across cases.
+
+d40b0a242dfae124690b2c20964fc216fc1beba7: python -B [exchange.py](f32-imported-handoff/exchange.py) passed both exact CSV controls and blocked six split/delayed ID exchanges (40, 60 or both cents across two revisions) despite unchanged projected fields and unique IDs. Supplemental only; F28/F32/F165/F209 open. Next: verify downstream valuation invariance under valid row permutations.
