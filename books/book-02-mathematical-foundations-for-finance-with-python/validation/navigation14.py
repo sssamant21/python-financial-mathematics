@@ -25,3 +25,19 @@ for page in pages:
     assert {'README.md','../MASTER-TOC.md'}<=set(targets(page)),page
 assert '../MASTER-TOC.md' in targets(index)
 print('20 ordered section links, 20 return links, index to TOC passed')
+
+import gzip,json,hashlib
+book=root.parent
+assert 'chapter-14/README.md' in targets(book/'README.md')
+assert '../README.md' in targets(index)
+with gzip.open(book/'validation/full-runtime-930684b/runtime.json.gz') as f:
+    record=json.load(f)
+passed={Path(s[0]).name for s in record['scripts'] if '/chapter-14/code/' in s[0] and s[1]==0}
+for name,sha in record['manifest']['required']:
+    if '/chapter-14/code/' in name:
+        data=(book.parents[1]/name).read_bytes()
+        assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==sha
+for n,page in enumerate(pages,1):
+    assert f'check_section_14_{n:02}.py' in passed
+    assert '../validation/full-runtime-930684b/README.md' in targets(page),page
+print('10 section checks matched pinned evidence')
