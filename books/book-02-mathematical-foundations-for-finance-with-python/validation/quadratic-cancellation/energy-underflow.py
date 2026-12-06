@@ -16,3 +16,15 @@ for s in (2.**-600,0.):
     shares=[r['retained_squared_energy_fraction'] for r in reports]
     assert shares==([0,0.8,1] if s else [None,None,None])
     print('scale',s.hex(),'reported shares',json.dumps(shares))
+
+# Rank zero leaves A itself as residual. Divide errors by s BEFORE squaring:
+# normalized Frobenius norm = sqrt(4+1), spectral norm = max(2,1).
+from decimal import Decimal,localcontext
+s=2.**-600
+r=solve(2*s,s,0)
+assert r['residual']==r['original'] and r['approximation']==((0,0),(0,0),(0,0))
+with localcontext() as ctx:
+    ctx.prec=80
+    oracle=float(Decimal(5).sqrt()*Decimal.from_float(s))
+assert r['frobenius_error']==oracle and r['spectral_error']==2*s
+print('rank zero normalized errors',r['frobenius_error']/s,r['spectral_error']/s)

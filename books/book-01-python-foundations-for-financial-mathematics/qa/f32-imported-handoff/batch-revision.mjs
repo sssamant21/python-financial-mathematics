@@ -17,7 +17,14 @@ function reconcile(expected,batch,revision,rows){
 if(process.argv.length>2){
   const {readFileSync}=await import("node:fs");
   const [expected,path]=process.argv.slice(2);
-  const {batch,revision,rows}=JSON.parse(readFileSync(path,"utf8"));
+  const envelope=JSON.parse(readFileSync(path,"utf8"));
+  if(!envelope || (Object.keys(envelope).length!==3 || !["batch","revision","rows"].every(k=>Object.hasOwn(envelope,k)))
+     || typeof envelope.batch!=="string" || !Number.isSafeInteger(envelope.revision)
+     || envelope.revision<1 || !Array.isArray(envelope.rows)
+     || !envelope.rows.every(row=>Array.isArray(row) && row.length===4
+         && row.every(value=>typeof value==="string")))
+    throw Error("invalid batch envelope");
+  const {batch,revision,rows}=envelope;
   reconcile(expected,batch,revision,rows);
   // Every field here already matched the closed fixture manifest.
   console.log(["case,month,cents",...rows.map(row=>row.slice(1).join(","))].join("\n"));
