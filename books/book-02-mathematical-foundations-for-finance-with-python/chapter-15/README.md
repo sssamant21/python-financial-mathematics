@@ -1,19 +1,21 @@
 # Chapter 15 — Multivariable Calculus
 
-**Status:** 10/10 sections published as Draft. Runtime validation and independent editorial review pending.
+**Status:** 10/10 sections published as Draft. [Candidate Linux checks at 930684b](../validation/full-runtime-930684b/README.md) passed. Independent editorial review and platform acceptance pending.
+
+[Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|
-| 15.1 | [Functions of Several Variables](15.01-functions-of-several-variables.md) | Draft — runtime validation pending |
-| 15.2 | [Partial Derivatives](15.02-partial-derivatives.md) | Draft — runtime validation pending |
-| 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — runtime validation pending |
-| 15.4 | [Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) | Draft — runtime validation pending |
-| 15.5 | [Jacobians of Vector Functions](15.05-jacobians-of-vector-functions.md) | Draft — runtime validation pending |
-| 15.6 | [Hessians and Mixed Partials](15.06-hessians-and-mixed-partials.md) | Draft — runtime validation pending |
-| 15.7 | [Multivariable Taylor Approximation](15.07-multivariable-taylor-approximation.md) | Draft — runtime validation pending |
-| 15.8 | [Level Sets and Sensitivity Interpretation](15.08-level-sets-and-sensitivity-interpretation.md) | Draft — runtime validation pending |
-| 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | Draft — runtime validation pending |
-| 15.10 | [Exercises and Applied Problems](15.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 15.1 | [Functions of Several Variables](15.01-functions-of-several-variables.md) | Draft — see scoped runtime above |
+| 15.2 | [Partial Derivatives](15.02-partial-derivatives.md) | Draft — see scoped runtime above |
+| 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — see scoped runtime above |
+| 15.4 | [Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) | Draft — see scoped runtime above |
+| 15.5 | [Jacobians of Vector Functions](15.05-jacobians-of-vector-functions.md) | Draft — see scoped runtime above |
+| 15.6 | [Hessians and Mixed Partials](15.06-hessians-and-mixed-partials.md) | Draft — see scoped runtime above |
+| 15.7 | [Multivariable Taylor Approximation](15.07-multivariable-taylor-approximation.md) | Draft — see scoped runtime above |
+| 15.8 | [Level Sets and Sensitivity Interpretation](15.08-level-sets-and-sensitivity-interpretation.md) | Draft — see scoped runtime above |
+| 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | Draft — see scoped runtime above |
+| 15.10 | [Exercises and Applied Problems](15.10-exercises-and-applied-problems.md) | Draft — see scoped runtime above |
 
 ## Section 15.10 companion material
 
