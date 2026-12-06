@@ -2446,3 +2446,5 @@ Section 14.2 [reconstruction guidance](../chapter-14/14.02-symmetric-matrices-an
 [Full runtime refresh](full-runtime-930684b/README.md): 736 compiled, 431/431 passed, 737 blobs verified. Next: compare §14.7 manuscript with representable energy ratios versus overflowing norms. No category closed.
 
 §14.7 upper-limit example added to complement tiny-scale discussion. At a86c93fb06d9438d5063ef84a36fab928d8c766a python -B [energy-overflow.py](quadratic-cancellation/energy-overflow.py) passed three finite reports and one Frobenius rejection. Manuscript only; next check §14.8 report consistency at this boundary. No COV closure.
+
+88d08e719b6bbab6fe1c71987d070b3136b0f5b8: python -B [report-boundary.py](quadratic-cancellation/report-boundary.py) and check_section_14_08.py passed. Fixed assessment discards 2 of (4,2), retaining 16/20; separately applied §14.8 helper to §14.7 equal diagonals at max and 2^-600 (one discarded entry or none), rejecting norm and subtraction overflow. Next: §14.9 project report propagation. No COV closure.
