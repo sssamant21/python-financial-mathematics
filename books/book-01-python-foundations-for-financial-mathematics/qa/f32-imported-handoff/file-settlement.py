@@ -46,7 +46,7 @@ correction=sum(amount*F(101,100)**(month-period) for period,amount in adjust)
 float_adjust=[(period,float(amount)) for period,amount in adjust]
 for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     got=fv(items,.01,month)
-    if x["opening"] >= 2**52 and not math.isclose(got,target,abs_tol=1e-12,rel_tol=0):
+    if not math.isclose(got,target,abs_tol=1e-12,rel_tol=0):
         # Revalue independently in rational cents; disclose loss in the float path.
         print(f"float residual {got!r}; using exact cents",file=sys.stderr)
         exact_items=flows if items is flows else flows+adjust

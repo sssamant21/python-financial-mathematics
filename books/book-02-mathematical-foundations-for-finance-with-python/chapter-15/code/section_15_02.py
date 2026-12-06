@@ -36,19 +36,30 @@ def present_value(amount,annual_rate,years):
     except OverflowError as exc:
         raise ValueError("present value overflow") from exc
 
+def _partial(a, exponent, value, multiplier):
+    if abs(value) >= 2.0**-1022 or not a or not multiplier:
+        return value*multiplier
+    # Below -2300 even two maximum binary64 factors cannot rescue the product.
+    if exponent < -2300:
+        return math.copysign(0.0,multiplier)
+    from decimal import Decimal, localcontext
+    with localcontext() as ctx:
+        ctx.prec=80
+        return float(Decimal(a)*Decimal(multiplier)*Decimal(exponent).exp())
+
 def future_partials(amount,annual_rate,years):
     a,r,t=inputs(amount,annual_rate,years)
     value=future_value(a,r,t)
     return {"principal":future_value(1,r,t),
-            "rate":finite(t*value,"rate partial"),
-            "time":finite(r*value,"time partial")}
+            "rate":finite(_partial(a,r*t,value,t),"rate partial"),
+            "time":finite(_partial(a,r*t,value,r),"time partial")}
 
 def present_partials(amount,annual_rate,years):
     a,r,t=inputs(amount,annual_rate,years)
     value=present_value(a,r,t)
     return {"cash_flow":present_value(1,r,t),
-            "rate":finite(-t*value,"rate partial"),
-            "time":finite(-r*value,"time partial")}
+            "rate":finite(_partial(a,-r*t,value,-t),"rate partial"),
+            "time":finite(_partial(a,-r*t,value,-r),"time partial")}
 
 def centered_rate_difference(fn,amount,annual_rate,years,step=1e-5):
     h=finite(step,"step")
