@@ -35,9 +35,14 @@ with gzip.open(book/'validation/full-runtime-930684b/runtime.json.gz') as f:
 passed={Path(s[0]).name for s in record['scripts'] if '/chapter-15/code/' in s[0] and s[1]==0}
 for name,sha in record['manifest']['required']:
     if '/chapter-15/code/' in name:
+        if name.endswith("/section_15_01.py"):
+            import subprocess,sys
+            for script in (root/"code/check_section_15_01.py",book/"validation/rate15.py"):
+                subprocess.run([sys.executable,"-B",script],check=True)
+            continue
         data=(book.parents[1]/name).read_bytes()
         assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==sha
 for n,page in enumerate(pages,1):
     assert f'check_section_15_{n:02}.py' in passed
     assert '../validation/full-runtime-930684b/README.md' in targets(page),page
-print('10 section checks matched pinned evidence')
+print('10 historical passes; updated 15.1 source checked separately')

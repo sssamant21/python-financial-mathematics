@@ -43,7 +43,10 @@ def rate_for_target(principal,target,years):
     t=finite(years,"years")
     if p<=0 or c<=0 or t<=0:
         raise ValueError("principal, target, and years must be positive")
-    return finite(math.log(c/p)/t,"recovered rate")
+    ratio=c/p
+    # Avoid overflow and subnormal rounding in the intermediate quotient.
+    growth=math.log(ratio) if 2.0**-1022 <= ratio < math.inf else math.log(c)-math.log(p)
+    return finite(growth/t,"recovered rate")
 
 def assessment():
     rates=(0.0,0.05,0.10)
