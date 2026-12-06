@@ -12,3 +12,16 @@ for i,page in enumerate(pages):
         if other!=page and other.name not in links: missing.append((page.name[:5],other.name))
 print(missing)
 assert not missing
+
+def targets(page):
+    return re.findall(r'\]\(([^)]+)\)',page.read_text())
+
+index=root/'README.md'
+toc=root.parent/'MASTER-TOC.md'
+for listing,prefix in [(index,''),(toc,'chapter-14/')]:
+    expected=[prefix+p.name for p in pages]
+    assert [x for x in targets(listing) if x in expected]==expected,listing
+for page in pages:
+    assert {'README.md','../MASTER-TOC.md'}<=set(targets(page)),page
+assert '../MASTER-TOC.md' in targets(index)
+print('20 ordered section links, 20 return links, index to TOC passed')

@@ -1,21 +1,21 @@
 # Chapter 14 — Eigenvalues, Quadratic Forms, and Matrix Decompositions
 
-**Status:** 10/10 sections published as Draft; manuscript complete, not canonical. Runtime validation and independent editorial review pending.
+**Status:** 10/10 sections published as Draft; manuscript complete, not canonical. [Candidate Linux runtime at 930684b](../validation/full-runtime-930684b/README.md) passed discovered checks. Independent editorial review and supported-platform acceptance remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|
-| 14.1 | [Eigenvalues and Eigenvectors](14.01-eigenvalues-and-eigenvectors.md) | Draft — runtime validation pending |
-| 14.2 | [Symmetric Matrices and Spectral Decomposition](14.02-symmetric-matrices-and-spectral-decomposition.md) | Draft — runtime validation pending |
-| 14.3 | [Quadratic Forms](14.03-quadratic-forms.md) | Draft — runtime validation pending |
-| 14.4 | [Positive Definite and Semidefinite Matrices](14.04-positive-definite-and-semidefinite-matrices.md) | Draft — runtime validation pending |
-| 14.5 | [Cholesky Factorization](14.05-cholesky-factorization.md) | Draft — runtime validation pending |
-| 14.6 | [Singular Value Decomposition](14.06-singular-value-decomposition.md) | Draft — runtime validation pending |
-| 14.7 | [Low-Rank Approximation](14.07-low-rank-approximation.md) | Draft — runtime validation pending |
-| 14.8 | [Decomposition Validation and Interpretation](14.08-decomposition-validation-and-interpretation.md) | Draft — runtime validation pending |
-| 14.9 | [Chapter Project — Quadratic Exposure and Decomposition Lab](14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md) | Draft — runtime validation pending |
-| 14.10 | [Exercises and Applied Problems](14.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 14.1 | [Eigenvalues and Eigenvectors](14.01-eigenvalues-and-eigenvectors.md) | Draft — see scoped runtime above |
+| 14.2 | [Symmetric Matrices and Spectral Decomposition](14.02-symmetric-matrices-and-spectral-decomposition.md) | Draft — see scoped runtime above |
+| 14.3 | [Quadratic Forms](14.03-quadratic-forms.md) | Draft — see scoped runtime above |
+| 14.4 | [Positive Definite and Semidefinite Matrices](14.04-positive-definite-and-semidefinite-matrices.md) | Draft — see scoped runtime above |
+| 14.5 | [Cholesky Factorization](14.05-cholesky-factorization.md) | Draft — see scoped runtime above |
+| 14.6 | [Singular Value Decomposition](14.06-singular-value-decomposition.md) | Draft — see scoped runtime above |
+| 14.7 | [Low-Rank Approximation](14.07-low-rank-approximation.md) | Draft — see scoped runtime above |
+| 14.8 | [Decomposition Validation and Interpretation](14.08-decomposition-validation-and-interpretation.md) | Draft — see scoped runtime above |
+| 14.9 | [Chapter Project — Quadratic Exposure and Decomposition Lab](14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md) | Draft — see scoped runtime above |
+| 14.10 | [Exercises and Applied Problems](14.10-exercises-and-applied-problems.md) | Draft — see scoped runtime above |
 
 ## Section 14.10 companion material
 
