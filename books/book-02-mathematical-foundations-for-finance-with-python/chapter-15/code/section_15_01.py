@@ -13,6 +13,20 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return converted
 
+def _scaled_exp(amount, exponent):
+    if amount == 0:
+        return amount
+    # Beyond ±1500 even the smallest/largest nonzero binary64 cannot offset growth/decay.
+    if exponent > 1500:
+        raise OverflowError
+    if exponent < -1500:
+        return math.copysign(0.0, amount)
+    if abs(exponent) <= 700:
+        return amount * math.exp(exponent)
+    # Four monotone steps keep each exponential factor normal.
+    factor = math.exp(exponent / 4)
+    return amount * factor * factor * factor * factor
+
 def account_value(principal,annual_rate,years):
     p=finite(principal,"principal")
     r=finite(annual_rate,"annual rate")
@@ -20,7 +34,7 @@ def account_value(principal,annual_rate,years):
     if p<0 or t<0:
         raise ValueError("principal and years must be nonnegative")
     try:
-        result=p*math.exp(r*t)
+        result=_scaled_exp(p,r*t)
     except OverflowError as exc:
         raise ValueError("account value overflow") from exc
     return finite(result,"account value")
@@ -32,7 +46,7 @@ def present_value(cash_flow,annual_rate,years):
     if t<0:
         raise ValueError("years must be nonnegative")
     try:
-        result=f*math.exp(-r*t)
+        result=_scaled_exp(f,-r*t)
     except OverflowError as exc:
         raise ValueError("present value overflow") from exc
     return finite(result,"present value")
