@@ -26,12 +26,12 @@ with tempfile.TemporaryDirectory() as tmp:
     for case,pay in groups.items():
         # Independent posted-close fixtures: 350 -> 354 vs 410 -> 414.
         closes=[414 if case=='delayed' else 354,358]
-        assert pay==([40,60] if case=='delayed' else [100,0])
+        if not (pay==([40,60] if case=='delayed' else [100,0])): raise ValueError("dated schedule verification failed")
         path.write_text(json.dumps(dict(opening=450,payments=pay,closing=closes,settlement=358)))
-        assert subprocess.check_output(['node',d/'check-tied-schedule.mjs',path],text=True).strip()=='358'
+        if not (subprocess.check_output(['node',d/'check-tied-schedule.mjs',path],text=True).strip()=='358'): raise ValueError("dated schedule verification failed")
         lines=subprocess.check_output([sys.executable,d/'file-settlement.py',path],text=True).splitlines()
         raw=float(lines[-2].split()[3])
-        assert raw==(-.359 if case=='delayed' else -.965) and float(lines[-1].split()[3])==0
+        if not (raw==(-.359 if case=='delayed' else -.965) and float(lines[-1].split()[3])==0): raise ValueError("dated schedule verification failed")
         reports.append((case,pay,closes,raw))
 for report in reports:
     print(*report)
