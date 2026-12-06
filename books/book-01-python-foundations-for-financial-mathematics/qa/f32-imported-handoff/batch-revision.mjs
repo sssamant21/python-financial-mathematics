@@ -17,7 +17,7 @@ function reconcile(expected,batch,revision,rows){
 if(process.argv.length>2){
   const {readFileSync}=await import("node:fs");
   const [expected,path]=process.argv.slice(2);
-  const raw=readFileSync(path,"utf8");
+  const raw=new TextDecoder("utf-8",{fatal:true}).decode(readFileSync(path));
   const envelope=JSON.parse(raw);
   // Only the envelope may be an object; event rows must be string arrays.
   const keys=new Set();

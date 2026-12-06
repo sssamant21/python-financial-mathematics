@@ -32,10 +32,10 @@ def low_rank_diagonal_exposure(first,second,rank):
     original=((first,0.0),(0.0,second),(0.0,0.0))
     approximation=((a1,0.0),(0.0,a2),(0.0,0.0))
     residual=((first-a1,0.0),(0.0,second-a2),(0.0,0.0))
-    # For tiny nonzero inputs, form the dimensionless energy ratio in
-    # scaled units so squared magnitudes do not lose precision or vanish.
+    # For extreme nonzero inputs, form the dimensionless energy ratio in
+    # scaled units to avoid overflow or underflow in intermediate squares.
     scale=max(first,second)
-    divisor=scale if 0<scale<2.0**-510 else 1.0
+    divisor=scale if 0<scale<2.0**-510 or scale>=2.0**511 else 1.0
     def energy(x,y):
         u,v=x/divisor,y/divisor
         return finite(math.fsum((u*u,v*v)),"squared energy")
