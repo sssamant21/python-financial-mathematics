@@ -1322,3 +1322,5 @@ At a86c93fb06d9438d5063ef84a36fab928d8c766a run python -B [mixed.py](f32-importe
 88d08e719b6bbab6fe1c71987d070b3136b0f5b8: python -B [balanced.py](f32-imported-handoff/balanced.py) blocked all 20 directed ID replacements in both orders without CSV despite identical projected fields. mixed.py controls passed. Supplemental only; F28/F32/F165/F209 open. Next: exchange IDs between equal amounts across cases.
 
 d40b0a242dfae124690b2c20964fc216fc1beba7: python -B [exchange.py](f32-imported-handoff/exchange.py) passed both exact CSV controls and blocked six split/delayed ID exchanges (40, 60 or both cents across two revisions) despite unchanged projected fields and unique IDs. Supplemental only; F28/F32/F165/F209 open. Next: verify downstream valuation invariance under valid row permutations.
+
+293497216e3aff3406066d7798595d48d7c6965a: python -B [order.py](f32-imported-handoff/order.py) passed five cyclic rotations per revision through dated adapter. Same-month 40+60 matches 100; delayed 60 leaves first close 414 versus 354, both settle at 358. Supplemental only; F28/F32/F165/F209 open. Next: test settlement mismatch propagation.

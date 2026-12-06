@@ -11,3 +11,10 @@ assert r['compression_exposure_error_norm']==4
 assert math.isclose(r['compression_exposure_error_bound'],math.sqrt(32),rel_tol=1e-15)
 assert r['runtime_certified'] is r['independent_review_completed'] is False
 print('project JSON passed')
+u=r['least_squares_residual']
+loss=r['exposure_lost_by_compression_at_solution']
+assert u==[0,0,5] and loss==[0,4,0]
+assert sum(a*b for a,b in zip(u,loss))==0
+gap=[t-2*sum(row) for t,row in zip(r['exposure_target'],r['rank_one_exposure_matrix'])]
+assert gap==[a+b for a,b in zip(u,loss)]==[0,4,5]
+assert sum(x*x for x in gap)/2==20.5
