@@ -18,7 +18,12 @@ if(process.argv.length>2){
   const {readFileSync}=await import("node:fs");
   const [expected,path]=process.argv.slice(2);
   const raw=new TextDecoder("utf-8",{fatal:true}).decode(readFileSync(path));
-  const envelope=JSON.parse(raw);
+  const envelope=JSON.parse(raw,(key,value,context)=>{
+    // Check the original integer spelling before binary rounding can alias a revision.
+    if(key==="revision" && typeof value==="number" && !/^[1-9][0-9]*$/.test(context?.source ?? ""))
+      throw Error("invalid batch envelope revision token");
+    return value;
+  });
   // Only the envelope may be an object; event rows must be string arrays.
   const keys=new Set();
   for(const m of raw.matchAll(/"(?:\\.|[^"\\])*"\s*(:)?/g)){

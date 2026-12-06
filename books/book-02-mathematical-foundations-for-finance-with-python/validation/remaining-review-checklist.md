@@ -1,6 +1,6 @@
 # Book 02 — Remaining Review and Release Checklist
 
-**Latest verified runtime:** [Full runtime at 5bd43f6](full-runtime-5bd43f6/README.md): 734/734 Python files compiled, 431/431 discovered scripts passed, 735 required blobs matched before and after. All 38 selected COV categories remain partial.
+**Latest verified runtime:** [Full runtime at 930684b](full-runtime-930684b/README.md): 736/736 Python files compiled, 431/431 discovered scripts passed, 737 required blobs matched before and after. All 38 selected COV categories remain partial.
 
 **Date:** 2026-11-22
 **Full-runtime candidate source revision:** `bec334a592ad6dfc73a85df4a9bf6356c8cd3041` ([V-402](full-runtime-v402/README.md)).
@@ -2490,3 +2490,5 @@ Section 14.2 [reconstruction guidance](../chapter-14/14.02-symmetric-matrices-an
 [Subnormal norm oracle](quadratic-cancellation/energy-underflow.py), base 92bff396edacb2e34edb55b9f52447c091d4906e. In units of 2^-1074, four rank-zero cases had Frobenius norms rounding to 2, 3, 5 and 1; spectral errors were exactly 2, 2, 4 and 1. Integer squared midpoint bounds determine the nearest representable results without floating-point squaring ([output](quadratic-cancellation/subnormal-norm.log)). Next: check the report behavior when the norm exceeds the largest finite float. No COV closure.
 
 [Energy overflow](quadratic-cancellation/energy-overflow.py), source 261e8ed24af0b184303e358535dd679d341063a1. [Baseline](quadratic-cancellation/energy-overflow-before.log) rejected three finite reports on intermediate squares. Scale large values before squaring. For two maximum finite magnitudes rank one returns maximum error and half energy, rank two zero error and full energy; rank zero rejects the unrepresentable Frobenius norm. [Rerun](quadratic-cancellation/energy-overflow-after.log) includes tiny, near-tie and native 14.7–14.10 checks. Next: refresh pinned full runtime after this source fix. No COV closure.
+
+[Full runtime refresh](full-runtime-930684b/README.md): 736 compiled, 431/431 passed, 737 blobs verified. Next: compare §14.7 manuscript with representable energy ratios versus overflowing norms. No category closed.
