@@ -1316,3 +1316,5 @@ Supplemental [monthly cent ledger](f32-imported-handoff/payment_timing.py), base
 
 ### F32 revision token • base 930684b31345664c7c29ca0e1bf43f40e86753dc
 [Probe](f32-imported-handoff/revision-token.py) with Node 24.22.3: [before](f32-imported-handoff/token-before.log), both fractions either side of one rounded to one and emitted CSV. Require positive decimal integer spelling via reviver source (requires source-aware Node; fail closed otherwise); 1.0 and 1e0 excluded by policy. [After](f32-imported-handoff/token-after.log): run python -B on revision-token.py, envelope-contract.py, duplicate-envelope.py and revision-handoff.py in that directory. Isolated handoff initially lacked sibling f32-repeated-rates/review.py; full checkout passed. Supplemental only; F28/F32/F165/F209 open. Next: mixed-revision event sets.
+
+At a86c93fb06d9438d5063ef84a36fab928d8c766a run python -B [mixed.py](f32-imported-handoff/mixed.py): reversed rows, both revisions passed exact CSV projection; two stale equal-total and four mixed 80/120-cent combinations blocked before output. Supplemental only; F28/F32/F165/F209 open. Next: test duplicate IDs with balanced totals.
