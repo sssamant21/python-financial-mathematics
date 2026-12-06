@@ -2656,3 +2656,5 @@ a40c0a82854d5a4d78dc42fb34a271b260811736: python -B [transition15.py](transition
 90aae6fed8c29cc091b12dd84cea3f93e2f51713: python -B [equal15.py](equal15.py) initially gave zero instead of +1 at unit amount/time, zero rate and step 1e−20. Reject equal endpoint values only for positive amount/time in the two known monotone functions. Two rejections and seven controls passed, plus span15.py and navigation15.py regressions. Next: check §15.2 manuscript step guidance. No COV closure.
 
 b1de18ff4a07786b6b847eab36e0130095c2a715: python -B [steps15.py](steps15.py) verified six partials, two exact shocks and four centered slopes against Decimal; equal15.py and span15.py passed. Added §15.2 worked checks and step guidance. Fixture tolerance only. Next: §15.3 chain-rule alignment. No COV closure.
+
+cb52f8d947a19a72925399484718756c1a0e9bc8: python -B [path15.py](path15.py) and native §15.3 checker passed. Independent 60-digit centered path at ±1e−15 verified growth slope 160.249783 and discount slope 49.766058 plus both finite changes. Discount uses sign-reversed rates in growth helper; added worked answer. Next: §15.3 scaled exponential boundaries. No COV closure.

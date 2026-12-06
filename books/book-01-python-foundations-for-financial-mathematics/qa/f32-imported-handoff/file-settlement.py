@@ -37,9 +37,9 @@ for month,(p,close) in enumerate(zip(x["payments"],x["closing"],strict=True),1):
     base=due-p
     exact=F(base,100)
     due=base+round(exact)
-    assert due==close
+    if due!=close: raise ValueError("posted close mismatch")
     adjust.append((month,due-base-exact))
-assert due==x["settlement"]
+if due!=x["settlement"]: raise ValueError("posted settlement mismatch")
 flows.append((month,-due))
 # Terminal value of the signed rounding adjustments, in exact cents.
 correction=sum(amount*F(101,100)**(month-period) for period,amount in adjust)
@@ -55,6 +55,6 @@ for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
         print(f"float residual {got!r}; using exact cents",file=sys.stderr)
         exact_items=flows if items is flows else flows+adjust
         got=float(sum(v*F(101,100)**(month-k) for k,v in exact_items))
-    assert math.isclose(got,target,abs_tol=1e-12,rel_tol=0)
+    if not math.isclose(got,target,abs_tol=1e-12,rel_tol=0): raise ValueError("unreconciled residual")
     reports.append(f"month {month}: residual {got:.9f} cents; expected {target}")
 print(*reports,sep="\n")
