@@ -1,6 +1,7 @@
 """Book 02 Section 15.2: partial derivatives of simple financial models."""
 import json
 import math
+from section_15_01 import _scaled_exp
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -24,28 +25,28 @@ def inputs(amount,annual_rate,years):
 def future_value(amount,annual_rate,years):
     a,r,t=inputs(amount,annual_rate,years)
     try:
-        return finite(a*math.exp(r*t),"future value")
+        return finite(_scaled_exp(a,r*t),"future value")
     except OverflowError as exc:
         raise ValueError("future value overflow") from exc
 
 def present_value(amount,annual_rate,years):
     a,r,t=inputs(amount,annual_rate,years)
     try:
-        return finite(a*math.exp(-r*t),"present value")
+        return finite(_scaled_exp(a,-r*t),"present value")
     except OverflowError as exc:
         raise ValueError("present value overflow") from exc
 
 def future_partials(amount,annual_rate,years):
     a,r,t=inputs(amount,annual_rate,years)
     value=future_value(a,r,t)
-    return {"principal":finite(math.exp(r*t),"principal partial"),
+    return {"principal":future_value(1,r,t),
             "rate":finite(t*value,"rate partial"),
             "time":finite(r*value,"time partial")}
 
 def present_partials(amount,annual_rate,years):
     a,r,t=inputs(amount,annual_rate,years)
     value=present_value(a,r,t)
-    return {"cash_flow":finite(math.exp(-r*t),"cash flow partial"),
+    return {"cash_flow":present_value(1,r,t),
             "rate":finite(-t*value,"rate partial"),
             "time":finite(-r*value,"time partial")}
 
