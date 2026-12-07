@@ -42,6 +42,16 @@ def rate_time_gradient(principal,rate,years):
     r=number(rate,"rate")
     t=number(years,"years")
     v=value(principal,r,t)
+    if r*t < -3000:
+        return (0.,-0.)
+    if r*t < -700 or v < 2.0**-1022:
+        from decimal import Decimal, localcontext
+        with localcontext() as ctx:
+            ctx.prec=100
+            rate,time=Decimal(r),Decimal(t)
+            amount=Decimal(principal)*(rate*time).exp()
+            return (number(float(time*amount),"rate derivative"),
+                    number(float(rate*amount),"time derivative"))
     return (number(t*v,"rate derivative"),number(r*v,"time derivative"))
 
 def rate_time_hessian(principal,rate,years):
