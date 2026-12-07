@@ -48,7 +48,10 @@ def rate_time_hessian(principal,rate,years):
     r=number(rate,"rate")
     t=number(years,"years")
     v=value(principal,r,t)
-    mixed=number(v*(1+r*t),"mixed derivative")
+    from fractions import Fraction
+    # Preserve the sign when the rounded product is exactly -1.
+    factor=float(1+Fraction(r)*Fraction(t)) if -2 < r*t < 0 else 1+r*t
+    mixed=number(v*factor,"mixed derivative")
     return ((number(t*t*v,"rate curvature"),mixed),
             (mixed,number(r*r*v,"time curvature")))
 

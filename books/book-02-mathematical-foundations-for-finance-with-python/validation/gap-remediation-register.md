@@ -2438,3 +2438,5 @@ a09e3612de7bcfc04f21f2c4cecce21076bf3c7a: python -B [growth154.py](growth154.py)
 5d51a23ce78c842e651f987138795a885f5e9645: python -B [limit154.py](limit154.py) passed nine §15.4 gradient decisions around ln(max float), checking finite triples and component or exponential overflow against 100-digit Decimal. Scoped only; no COV closure. Next: §15.5 curvature oracle.
 
 38cb3f9778232acadcba5d5c715453b08f4863a1: python -B [curve156.py](curve156.py) passed four §15.5 Jacobians and twelve §15.6 Hessians at rt=0. Curvature is in §15.6: the mixed term in P exp(t dr+r dt+dr dt) has coefficient P here. Scoped only; no COV closure. Next: nonzero rt mixed curvature.
+
+c43cd48ccc68fd4731f74255170636cd01a7715c: python -B [mixed156.py](mixed156.py) initially returned zero instead of 2.0421411293738553e−15 for binary −1/3 times 3. Exact product plus one before rounding restored mixed curvature. Five Decimal comparisons, curve156.py and section script passed. Scoped only; no COV closure. Next: diagonal curvature scaling.
