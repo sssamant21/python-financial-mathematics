@@ -69,7 +69,7 @@ def valuation_gradient(principal,rate,years):
     try:
         if r*t < -3000:
             return (0.,0.,-0.)
-        if r*t < 0:
+        if r*t < 0 or (0 < r*t < 710 and min(p*t,p*r) < 2.0**-1022):
             from decimal import Decimal, localcontext
             with localcontext() as ctx:
                 ctx.prec=80

@@ -1792,3 +1792,5 @@ fb8d1617572c2c5787de5bb674d22d03d1714354: python -B [edge.py](f32-imported-hando
 0eb6ba0757b2c84b161ae97462cf00b46e78f453: python -B [half.py](f32-imported-handoff/half.py) passed 12 supplemental cases. 100×1.01−101=0 cents. Both calls and signs: adjacent below half disclosed exact fallback and two zero reports; tie and above blocked without stdout. F28/F32 open. Next: nonzero correction threshold.
 
 e8541baf5a12539f1e201bf2b34abec0889b2817: python -B [nonzero.py](f32-imported-handoff/nonzero.py): 125×1.01−126=.25. Initially nextafter(−.25,0) triggered material FV because subtraction rounded to half. Exact comparison of represented operands passed six boundary cases plus 12 half.py controls. Supplemental only; F28/F32 open. Next: negative correction.
+
+a09e3612de7bcfc04f21f2c4cecce21076bf3c7a: python -B [negative.py](f32-imported-handoff/negative.py) passed six supplemental injections. 175×1.01−177=−0.25 cents; inside (−0.75,0.25) disclosed fallback, endpoints and adjacent exterior blocked without stdout. F28/F32 open. Next: two-period compounded rounding.
