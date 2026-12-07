@@ -1394,3 +1394,5 @@ dbf938cd8ab62d4a7117bf2038950312f20867ee: python -B [cent3.py](f32-imported-hand
 d6d1a1a0a2e8bcc703301527a3114e5069de98ba: python -B [timing120.py](f32-imported-handoff/timing120.py) passed six supplemental imported FV payment dates k over 120 months against 2q^120−q^(121−k)−1 and corrected zero. F28/F32 open. Next: reject shifted payment with stale balances.
 
 deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [stale120.py](f32-imported-handoff/stale120.py) rejected six one-month shifts without stdout despite unchanged totals and settlement. Six timing120.py controls passed. Supplemental only; F28/F32 open. Next: offsetting edits across two payment dates.
+
+75447438c0f56240ac6686e735ba125fd59816cc: python -B [offset120.py](f32-imported-handoff/offset120.py) passed six supplemental imported FV schedules against exact dated flows and rejected six stale intermediate histories despite equal total payments and final settlement. F28/F32 open. Next: paired edits crossing posted interest rounding thresholds.

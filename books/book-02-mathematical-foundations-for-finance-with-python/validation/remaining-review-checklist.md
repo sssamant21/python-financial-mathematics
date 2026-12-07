@@ -2570,3 +2570,5 @@ dbf938cd8ab62d4a7117bf2038950312f20867ee: python -B [diag156.py](diag156.py) ini
 d6d1a1a0a2e8bcc703301527a3114e5069de98ba: python -B [shock156.py](shock156.py) initially gave −1.1368683772161603e−13 vs −6.035798146750803e−14 just above −2. Combining opposing Taylor coefficients before rounding passed three boundaries and six opposing shocks plus section script. Scoped only; no COV closure. Next: exact change for tiny shocks.
 
 deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [tiny156.py](tiny156.py) initially gave 2.4721202862565406e−10 vs 2.4722629209102537e−10. Exact exponent shift and expm1 passed twelve Decimal comparisons plus shock156.py and section script. Scoped only; no COV closure. Next: shifts below float range amplified by large principal.
+
+75447438c0f56240ac6686e735ba125fd59816cc: python -B [amplify156.py](amplify156.py) initially gave −0 instead of −1.3234889800848443e−23. Scaling the exact subnormal shift before conversion passed eight signed power-of-two cases, tiny156.py, shock156.py and section script. Scoped only; no COV closure. Next: discounted base underflow with large principal.

@@ -108,6 +108,9 @@ def exact_change(principal,rate,years,d_rate,d_years):
     base=value(principal,r,t)
     from fractions import Fraction as F
     shift=F(t)*F(dr)+F(r)*F(dt)+F(dr)*F(dt)
+    if abs(shift)<2.0**-1022:
+        # The nonlinear remainder is negligible; scale before conversion.
+        return number(float(F(base)*shift),"exact change")
     if abs(shift)<=1:
         return number(base*math.expm1(float(shift)),"exact change")
     return number(shocked-base,"exact change")
