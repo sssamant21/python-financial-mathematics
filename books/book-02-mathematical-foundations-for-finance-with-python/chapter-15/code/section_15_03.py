@@ -1,6 +1,7 @@
 """Book 02 Section 15.3: total differentials and the chain rule."""
 import json
 import math
+from section_15_01 import _scaled_exp
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -20,7 +21,7 @@ def future_value(principal,annual_rate,years):
     if p<0 or t<0:
         raise ValueError("principal and years must be nonnegative")
     try:
-        return finite(p*math.exp(r*t),"future value")
+        return finite(_scaled_exp(p,r*t),"future value")
     except OverflowError as exc:
         raise ValueError("future value overflow") from exc
 
@@ -32,7 +33,7 @@ def total_differential(principal,annual_rate,years,d_principal,d_rate,d_years):
     dr=finite(d_rate,"rate increment")
     dt=finite(d_years,"time increment")
     base=future_value(p,r,t)
-    return finite(math.fsum((math.exp(r*t)*dp,t*base*dr,r*base*dt)),
+    return finite(math.fsum((_scaled_exp(dp,r*t),t*base*dr,r*base*dt)),
                   "total differential")
 
 def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):

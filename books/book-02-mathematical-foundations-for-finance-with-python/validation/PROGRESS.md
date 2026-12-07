@@ -2658,3 +2658,5 @@ a40c0a82854d5a4d78dc42fb34a271b260811736: python -B [transition15.py](transition
 b1de18ff4a07786b6b847eab36e0130095c2a715: python -B [steps15.py](steps15.py) verified six partials, two exact shocks and four centered slopes against Decimal; equal15.py and span15.py passed. Added §15.2 worked checks and step guidance. Fixture tolerance only. Next: §15.3 chain-rule alignment. No COV closure.
 
 cb52f8d947a19a72925399484718756c1a0e9bc8: python -B [path15.py](path15.py) and native §15.3 checker passed. Independent 60-digit centered path at ±1e−15 verified growth slope 160.249783 and discount slope 49.766058 plus both finite changes. Discount uses sign-reversed rates in growth helper; added worked answer. Next: §15.3 scaled exponential boundaries. No COV closure.
+
+81f29960ab2633203543c316c863a6681cba82eb: python -B [scale153.py](scale153.py) initially raised future value overflow for 1e−300 exp(800). Shared scaled exponential for value and principal increment passed nine Decimal comparisons including doubling scenarios. path15.py and navigation15.py passed including native §15.1–3. Scoped only; next: rate/time differential product ordering. No COV closure.
