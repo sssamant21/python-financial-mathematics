@@ -2500,3 +2500,5 @@ acd9cb10f8705d517ca43bd39183dc0190a61455: python -B [opposing153.py](opposing153
 343773e49527592cff3431e1bcc5df0801e2eb15: python -B [boundary153.py](boundary153.py) initially produced −4.9667913340156744e−05 versus −4.966791334026589e−05. Decimal opposing changes outside small series. Twelve comparisons passed plus opposing153.py, tiny153.py, path15.py and navigation15.py. Next: review §15.4 directional normalization. No COV closure.
 
 fb8d1617572c2c5787de5bb674d22d03d1714354: python -B [unit154.py](unit154.py) initially returned (1,-1) instead of diagonal components ±√½ for minimum subnormal inputs. Scale before division for subnormal norms; six comparisons passed. Scoped only; no COV closure. Next: directional derivative scale invariance.
+
+0eb6ba0757b2c84b161ae97462cf00b46e78f453: python -B [direction154.py](direction154.py) passed 16 §15.4 derivatives against the linear coefficient of the expanded quadratic across four scales and signed rotations. Scoped only; no COV closure. Next: valuation gradient underflow.
