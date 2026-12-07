@@ -36,6 +36,17 @@ def total_differential(principal,annual_rate,years,d_principal,d_rate,d_years):
     base=future_value(p,r,t)
     # Combine the directional terms before converting back to binary64.
     direction=Fraction(t)*Fraction(dr)+Fraction(r)*Fraction(dt)
+    if p and base < 2.0**-1022:
+        # Factor out growth before rounding; three binary64 factors cannot
+        # rescue exp(-3000) even at the smallest subnormal output.
+        from decimal import Decimal, localcontext
+        coefficient=Fraction(dp)+Fraction(p)*direction
+        if not coefficient or r*t < -3000:
+            return 0.0
+        with localcontext() as ctx:
+            ctx.prec=90
+            scale=Decimal(coefficient.numerator)/Decimal(coefficient.denominator)
+            return finite(float(scale*Decimal(r*t).exp()),"total differential")
     try:
         result=float(Fraction(_scaled_exp(dp,r*t))+Fraction(base)*direction)
     except OverflowError as exc:

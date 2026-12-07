@@ -49,6 +49,7 @@ if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule 
 reports=[]
 for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     got=fv(items,.01,month)
+    if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule changed")
     # Never substitute a rational result for a nonfinite or half-cent discrepancy.
     if not math.isfinite(got) or abs(got-target) >= 0.5:
         raise ValueError("material FV discrepancy")
