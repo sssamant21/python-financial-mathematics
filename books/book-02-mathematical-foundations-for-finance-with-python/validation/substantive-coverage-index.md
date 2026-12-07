@@ -2528,3 +2528,5 @@ deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [tiny156.py](tiny156.py) ini
 8c727d5d80bb96882e4af374c200bb7110a44426: python -B [base156.py](base156.py) initially gave 2.1775527965803273e−12 vs 2.1775527965866846e−12 at exponent −720. Scale before binary conversion: four bases and eight changes passed plus discount156, slope156, tiny156, amplify156 and section script. Scoped only; no COV closure. Next: positive exponent overflow with small principal.
 
 5b4de46c555db54fad115c99abbc21f65e55e050: python -B [positive156.py](positive156.py) initially raised future value overflow at exponent 720 with principal 2^−1000. Decimal scaling before conversion passed four bases, eight changes and six zero/overflow controls plus base156, tiny156, amplify156 and section script. Scoped only; no COV closure. Next: scaled overflow boundary around ln(max/principal).
+
+da0219c1938afe2b2ad63435264b82f1f1fb23e3: python -B [threshold156.py](threshold156.py) passed 18 finite/overflow decisions at and adjacent to ln(max/principal) for six principals using 120-digit Decimal. Scoped only; no COV closure. Next: nonunit time products near overflow.

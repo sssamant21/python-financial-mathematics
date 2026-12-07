@@ -29,7 +29,9 @@ def validate(x):
 
 validate(x)
 snapshot=json.dumps(x,sort_keys=True)
-fv=runpy.run_path(str(root/"review.py"))["env"]["fv"]
+import contextlib, io
+with contextlib.redirect_stdout(io.StringIO()):
+    fv=runpy.run_path(str(root/"review.py"))["env"]["fv"]
 due=x["opening"]
 flows=[]
 adjust=[]
