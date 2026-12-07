@@ -36,7 +36,7 @@ def total_differential(principal,annual_rate,years,d_principal,d_rate,d_years):
     base=future_value(p,r,t)
     # Combine the directional terms before converting back to binary64.
     direction=Fraction(t)*Fraction(dr)+Fraction(r)*Fraction(dt)
-    if p and base < 2.0**-1022:
+    if (p and base < 2.0**-1022) or (p and dp and direction and (dp < 0) != (direction < 0)):
         # Factor out growth before rounding; three binary64 factors cannot
         # rescue exp(-3000) even at the smallest subnormal output.
         from decimal import Decimal, localcontext

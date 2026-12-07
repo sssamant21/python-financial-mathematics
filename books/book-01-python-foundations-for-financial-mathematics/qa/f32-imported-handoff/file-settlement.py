@@ -48,7 +48,9 @@ float_adjust=[(period,float(amount)) for period,amount in adjust]
 if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule changed")
 reports=[]
 for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
+    original_items=tuple(items)
     got=fv(items,.01,month)
+    if tuple(items)!=original_items: raise ValueError("FV arguments changed")
     if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule changed")
     # Never substitute a rational result for a nonfinite or half-cent discrepancy.
     if not math.isfinite(got) or abs(got-target) >= 0.5:
