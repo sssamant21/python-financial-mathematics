@@ -48,6 +48,19 @@ def rate_time_hessian(principal,rate,years):
     r=number(rate,"rate")
     t=number(years,"years")
     v=value(principal,r,t)
+    if r*t < -3000:
+        # Even the largest principal and two finite factors cannot survive.
+        return ((0.,-0.),(-0.,0.))
+    if r*t < -700 or v < 2.0**-1022:
+        from decimal import Decimal, localcontext
+        with localcontext() as ctx:
+            ctx.prec=100
+            rate,time=Decimal(r),Decimal(t)
+            z=rate*time
+            amount=Decimal(principal)*z.exp()
+            cross=number(float(amount*(1+z)),"mixed derivative")
+            return ((number(float(amount*time*time),"rate curvature"),cross),
+                    (cross,number(float(amount*rate*rate),"time curvature")))
     from fractions import Fraction
     # Preserve the sign when the rounded product is exactly -1.
     factor=float(1+Fraction(r)*Fraction(t)) if -2 < r*t < 0 else 1+r*t
