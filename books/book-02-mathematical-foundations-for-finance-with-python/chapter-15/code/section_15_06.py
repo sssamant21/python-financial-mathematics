@@ -104,8 +104,13 @@ def exact_change(principal,rate,years,d_rate,d_years):
     t=number(years,"years")
     dr=number(d_rate,"rate shock")
     dt=number(d_years,"time shock")
-    return number(value(principal,r+dr,t+dt)-value(principal,r,t),
-                  "exact change")
+    shocked=value(principal,r+dr,t+dt)
+    base=value(principal,r,t)
+    from fractions import Fraction as F
+    shift=F(t)*F(dr)+F(r)*F(dt)+F(dr)*F(dt)
+    if abs(shift)<=1:
+        return number(base*math.expm1(float(shift)),"exact change")
+    return number(shocked-base,"exact change")
 
 def portfolio_hessian(covariance):
     rows=checked_covariance(covariance)

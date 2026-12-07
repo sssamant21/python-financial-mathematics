@@ -2694,3 +2694,5 @@ dbf938cd8ab62d4a7117bf2038950312f20867ee: python -B [diag156.py](diag156.py) ini
 36f913f5e50f1e8684b66b1abbe53e1124523cf9: python -B [slope156.py](slope156.py) initially returned negative zero instead of −7.76e−322 at (1,−746,1). Decimal scaling before conversion passed four gradients, discount156.py and section script. Scoped only; no COV closure. Next: second-order shock cancellation.
 
 d6d1a1a0a2e8bcc703301527a3114e5069de98ba: python -B [shock156.py](shock156.py) initially gave −1.1368683772161603e−13 vs −6.035798146750803e−14 just above −2. Combining opposing Taylor coefficients before rounding passed three boundaries and six opposing shocks plus section script. Scoped only; no COV closure. Next: exact change for tiny shocks.
+
+deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [tiny156.py](tiny156.py) initially gave 2.4721202862565406e−10 vs 2.4722629209102537e−10. Exact exponent shift and expm1 passed twelve Decimal comparisons plus shock156.py and section script. Scoped only; no COV closure. Next: shifts below float range amplified by large principal.
