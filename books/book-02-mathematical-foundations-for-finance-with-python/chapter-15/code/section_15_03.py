@@ -61,7 +61,14 @@ def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):
     dp=finite(d_principal,"principal increment")
     dr=finite(d_rate,"rate increment")
     dt=finite(d_years,"time increment")
-    return finite(future_value(p+dp,r+dr,t+dt)-future_value(p,r,t),
+    shocked=future_value(p+dp,r+dr,t+dt)
+    base=future_value(p,r,t)
+    # Keep increments separate when adding them would erase the shock.
+    delta=Fraction(t)*Fraction(dr)+Fraction(r)*Fraction(dt)+Fraction(dr)*Fraction(dt)
+    if abs(delta)<Fraction(1,100):
+        change=math.fsum((dp,(p+dp)*math.expm1(float(delta))))
+        return finite(_scaled_exp(change,r*t),"exact scenario change")
+    return finite(shocked-base,
                   "exact scenario change")
 
 def polynomial_value(x,y):
