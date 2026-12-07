@@ -49,6 +49,10 @@ def unit_direction(direction):
     norm=math.hypot(*d)
     if norm==0 or not math.isfinite(norm):
         raise ValueError("direction must have finite nonzero norm")
+    if norm < 2.0**-1022:
+        scale=max(map(abs,d))
+        d=tuple(x/scale for x in d)
+        norm=math.hypot(*d)
     return (d[0]/norm,d[1]/norm)
 
 def directional_derivative(matrix,weights,direction):

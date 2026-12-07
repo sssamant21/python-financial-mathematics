@@ -2498,3 +2498,5 @@ c47eeb3f422ce0bbaf22986411871976f93bb482: python -B [products153.py](products153
 acd9cb10f8705d517ca43bd39183dc0190a61455: python -B [opposing153.py](opposing153.py) initially produced −5.000009535e−21 versus −5.00000000033e−21. For opposing small shifts, combine linear terms exactly and retain exponential terms through degree 18. Twelve 140-digit Decimal comparisons passed, plus tiny153.py, path15.py and navigation15.py. Next: check transition around exponent shift 0.01. No COV closure.
 
 343773e49527592cff3431e1bcc5df0801e2eb15: python -B [boundary153.py](boundary153.py) initially produced −4.9667913340156744e−05 versus −4.966791334026589e−05. Decimal opposing changes outside small series. Twelve comparisons passed plus opposing153.py, tiny153.py, path15.py and navigation15.py. Next: review §15.4 directional normalization. No COV closure.
+
+fb8d1617572c2c5787de5bb674d22d03d1714354: python -B [unit154.py](unit154.py) initially returned (1,-1) instead of diagonal components ±√½ for minimum subnormal inputs. Scale before division for subnormal norms; six comparisons passed. Scoped only; no COV closure. Next: directional derivative scale invariance.

@@ -1370,3 +1370,5 @@ c47eeb3f422ce0bbaf22986411871976f93bb482: python -B [coordinated.py](f32-importe
 acd9cb10f8705d517ca43bd39183dc0190a61455: python -B [returns.py](f32-imported-handoff/returns.py) initially accepted False as zero on 100→101. Require built-in int or float before reconciliation. Twelve injected invalid returns blocked without stdout; material.py, second.py and inherited.py passed. Supplemental only; F28/F32/F165/F209 open. Next: check out-of-range integer FV results.
 
 343773e49527592cff3431e1bcc5df0801e2eb15: python -B [oversized.py](f32-imported-handoff/oversized.py) initially raised OverflowError during float conversion. Explicit range check blocked eight oversized results without stdout. returns.py, material.py and inherited.py passed. Supplemental only; F28/F32/F165/F209 open. Next: verify largest finite integer conversion boundary.
+
+fb8d1617572c2c5787de5bb674d22d03d1714354: python -B [edge.py](f32-imported-handoff/edge.py) passed 12 supplemental injections: both calls and signs at (2^53−1)×2^971 ±1 and center; material through maximum, range above, no stdout. F28/F32 remain open. Next: half-cent adjacent floats.
