@@ -1380,3 +1380,5 @@ e8541baf5a12539f1e201bf2b34abec0889b2817: python -B [nonzero.py](f32-imported-ha
 a09e3612de7bcfc04f21f2c4cecce21076bf3c7a: python -B [negative.py](f32-imported-handoff/negative.py) passed six supplemental injections. 175×1.01−177=−0.25 cents; inside (−0.75,0.25) disclosed fallback, endpoints and adjacent exterior blocked without stdout. F28/F32 open. Next: two-period compounded rounding.
 
 5d51a23ce78c842e651f987138795a885f5e9645: python -B [two.py](f32-imported-handoff/two.py) initially parsed unrelated output (“by”); filtering month-two residuals passed four supplemental reader runs using imported FV against rational compounded flows including both tie parities, plus four corrupt intermediate rejections. F28/F32 open. Next: early payoff and zero tail.
+
+38cb3f9778232acadcba5d5c715453b08f4863a1: python -B [tail3.py](f32-imported-handoff/tail3.py) passed four supplemental imported FV zero tails against (opening×1.01−payoff)×1.01² and corrected zero; four post-payoff overpayments blocked. F28/F32 open. Next: payoff after partial payments.
