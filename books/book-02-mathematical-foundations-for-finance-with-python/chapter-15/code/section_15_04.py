@@ -67,6 +67,16 @@ def valuation_gradient(principal,rate,years):
     if p<0 or t<0:
         raise ValueError("principal and years must be nonnegative")
     try:
+        if r*t < -3000:
+            return (0.,0.,-0.)
+        if r*t < 0:
+            from decimal import Decimal, localcontext
+            with localcontext() as ctx:
+                ctx.prec=80
+                factor=(Decimal(r)*Decimal(t)).exp()
+                value=Decimal(p)*factor
+                return tuple(number(float(x),"valuation gradient") for x in
+                             (factor,value*Decimal(t),value*Decimal(r)))
         exp=math.exp(r*t)
     except OverflowError as exc:
         raise ValueError("valuation overflow") from exc

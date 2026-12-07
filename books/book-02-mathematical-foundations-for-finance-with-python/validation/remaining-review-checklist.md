@@ -2550,3 +2550,5 @@ acd9cb10f8705d517ca43bd39183dc0190a61455: python -B [opposing153.py](opposing153
 fb8d1617572c2c5787de5bb674d22d03d1714354: python -B [unit154.py](unit154.py) initially returned (1,-1) instead of diagonal components ±√½ for minimum subnormal inputs. Scale before division for subnormal norms; six comparisons passed. Scoped only; no COV closure. Next: directional derivative scale invariance.
 
 0eb6ba0757b2c84b161ae97462cf00b46e78f453: python -B [direction154.py](direction154.py) passed 16 §15.4 derivatives against the linear coefficient of the expanded quadratic across four scales and signed rotations. Scoped only; no COV closure. Next: valuation gradient underflow.
+
+e8541baf5a12539f1e201bf2b34abec0889b2817: python -B [grad154.py](grad154.py) initially raised valuation gradient must be finite at maximum principal, −800, 1. Decimal scaling before conversion passed four triples and section script. Below exponent −3000 even two maximum factors yield less than half a subnormal. Scoped only; no COV closure. Next: positive exponent intermediate underflow.
