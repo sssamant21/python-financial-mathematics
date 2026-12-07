@@ -84,6 +84,17 @@ def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):
                 return finite(float(amount*Decimal(r*t).exp()),"scenario change")
         change=math.fsum((dp,(p+dp)*math.expm1(float(delta))))
         return finite(_scaled_exp(change,r*t),"exact scenario change")
+    if dp and (dp < 0) != (delta < 0) and abs(delta) <= 1500:
+        # Opposing changes can also cancel outside the small-shock series.
+        from decimal import Decimal, localcontext
+        with localcontext() as ctx:
+            ctx.prec=90
+            shift=Decimal(delta.numerator)/Decimal(delta.denominator)
+            diff=(Decimal(p)+Decimal(dp))*shift.exp()-Decimal(p)
+            if r*t < -3000:
+                return 0.0
+            if p:
+                return finite(float(diff*Decimal(r*t).exp()),"scenario change")
     return finite(shocked-base,
                   "exact scenario change")
 

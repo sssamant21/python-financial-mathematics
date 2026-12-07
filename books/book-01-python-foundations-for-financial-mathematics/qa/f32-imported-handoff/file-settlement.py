@@ -57,6 +57,8 @@ for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     if flow_signature(items)!=original_items: raise ValueError("FV arguments changed")
     if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule changed")
     # Never substitute a rational result for a nonfinite or half-cent discrepancy.
+    if type(got) is int and abs(got)>sys.float_info.max:
+        raise ValueError("FV return outside float range")
     if not math.isfinite(got) or abs(got-target) >= 0.5:
         raise ValueError("material FV discrepancy")
     if not math.isclose(got,target,abs_tol=1e-12,rel_tol=0):
