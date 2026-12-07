@@ -2554,3 +2554,5 @@ fb8d1617572c2c5787de5bb674d22d03d1714354: python -B [unit154.py](unit154.py) ini
 e8541baf5a12539f1e201bf2b34abec0889b2817: python -B [grad154.py](grad154.py) initially raised valuation gradient must be finite at maximum principal, −800, 1. Decimal scaling before conversion passed four triples and section script. Below exponent −3000 even two maximum factors yield less than half a subnormal. Scoped only; no COV closure. Next: positive exponent intermediate underflow.
 
 a09e3612de7bcfc04f21f2c4cecce21076bf3c7a: python -B [growth154.py](growth154.py): corrected Decimal × float harness TypeError, then observed zero vs 5e−324 at minimum principal, r=4,t=.25. Scale before conversion for subnormal products. Four growth and four grad154.py triples plus section script passed. Scoped only; no COV closure. Next: exponent overflow boundary.
+
+5d51a23ce78c842e651f987138795a885f5e9645: python -B [limit154.py](limit154.py) passed nine §15.4 gradient decisions around ln(max float), checking finite triples and component or exponential overflow against 100-digit Decimal. Scoped only; no COV closure. Next: §15.5 curvature oracle.
