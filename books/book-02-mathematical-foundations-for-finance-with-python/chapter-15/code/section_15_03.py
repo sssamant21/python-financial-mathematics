@@ -66,6 +66,22 @@ def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):
     # Keep increments separate when adding them would erase the shock.
     delta=Fraction(t)*Fraction(dr)+Fraction(r)*Fraction(dt)+Fraction(dr)*Fraction(dt)
     if abs(delta)<Fraction(1,100):
+        if dp and delta and (dp < 0) != (delta < 0):
+            # Combine the linear terms exactly, then retain curvature even
+            # when the shock is too small to change the rounded principal.
+            shifted=Fraction(p)+Fraction(dp)
+            term=delta
+            change=Fraction(dp)+shifted*term
+            for k in range(2,19):
+                term=term*delta/k
+                change+=shifted*term
+            if not change or r*t < -3000:
+                return 0.0
+            from decimal import Decimal, localcontext
+            with localcontext() as ctx:
+                ctx.prec=90
+                amount=Decimal(change.numerator)/Decimal(change.denominator)
+                return finite(float(amount*Decimal(r*t).exp()),"scenario change")
         change=math.fsum((dp,(p+dp)*math.expm1(float(delta))))
         return finite(_scaled_exp(change,r*t),"exact scenario change")
     return finite(shocked-base,

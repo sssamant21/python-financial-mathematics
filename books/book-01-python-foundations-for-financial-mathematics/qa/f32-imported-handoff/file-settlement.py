@@ -53,6 +53,7 @@ reports=[]
 for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     original_items=flow_signature(items)
     got=fv(items,.01,month)
+    if type(got) not in (int,float): raise TypeError("invalid FV return type")
     if flow_signature(items)!=original_items: raise ValueError("FV arguments changed")
     if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule changed")
     # Never substitute a rational result for a nonfinite or half-cent discrepancy.
