@@ -1390,3 +1390,5 @@ dbf938cd8ab62d4a7117bf2038950312f20867ee: python -B [cent3.py](f32-imported-hand
 57761743a734448b4eb7582d461f9823fb446cdc: python -B [carry5.py](f32-imported-handoff/carry5.py) passed four supplemental imported FV schedules carrying one cent through month four to month-five payoff against rational flows at report precision, plus four excess payment rejections. F28/F32 open. Next: longer carry with accumulated rounding above half a cent.
 
 36f913f5e50f1e8684b66b1abbe53e1124523cf9: python -B [longcent.py](f32-imported-handoff/longcent.py) passed supplemental imported FV at months 40,41,60,120. Exact (101/100)^n−1 crosses half a cent between 40 and 41; adjusted residual stayed zero. F28/F32 open. Next: long carry with intervening payment.
+
+d6d1a1a0a2e8bcc703301527a3114e5069de98ba: python -B [timing120.py](f32-imported-handoff/timing120.py) passed six supplemental imported FV payment dates k over 120 months against 2q^120−q^(121−k)−1 and corrected zero. F28/F32 open. Next: reject shifted payment with stale balances.

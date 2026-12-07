@@ -86,8 +86,18 @@ def second_order_change(principal,rate,years,d_rate,d_years):
     linear=number(gradient[0]*dr+gradient[1]*dt,"linear change")
     quadratic=number(0.5*h[0][0]*dr*dr+h[0][1]*dr*dt+
                      0.5*h[1][1]*dt*dt,"quadratic correction")
+    # Sum the Taylor coefficients before rounding when terms oppose.
+    total=linear+quadratic
+    if linear and quadratic and (linear<0)!=(quadratic<0):
+        from fractions import Fraction as F
+        shift=F(float(years))*F(dr)+F(float(rate))*F(dt)
+        coefficient=shift+shift*shift/2+F(dr)*F(dt)
+        try:
+            total=float(F(value(principal,rate,years))*coefficient)
+        except OverflowError as exc:
+            raise ValueError("second order change overflow") from exc
     return {"linear":linear,"quadratic":quadratic,
-            "second_order":number(linear+quadratic,"second order change")}
+            "second_order":number(total,"second order change")}
 
 def exact_change(principal,rate,years,d_rate,d_years):
     r=number(rate,"rate")
