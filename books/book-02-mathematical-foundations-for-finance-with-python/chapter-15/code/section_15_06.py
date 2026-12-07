@@ -52,8 +52,8 @@ def rate_time_hessian(principal,rate,years):
     # Preserve the sign when the rounded product is exactly -1.
     factor=float(1+Fraction(r)*Fraction(t)) if -2 < r*t < 0 else 1+r*t
     mixed=number(v*factor,"mixed derivative")
-    return ((number(t*t*v,"rate curvature"),mixed),
-            (mixed,number(r*r*v,"time curvature")))
+    return ((number(t*v*t,"rate curvature"),mixed),
+            (mixed,number(r*v*r,"time curvature")))
 
 def second_order_change(principal,rate,years,d_rate,d_years):
     dr=number(d_rate,"rate shock")

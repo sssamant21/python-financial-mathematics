@@ -1384,3 +1384,5 @@ a09e3612de7bcfc04f21f2c4cecce21076bf3c7a: python -B [negative.py](f32-imported-h
 38cb3f9778232acadcba5d5c715453b08f4863a1: python -B [tail3.py](f32-imported-handoff/tail3.py) passed four supplemental imported FV zero tails against (opening×1.01−payoff)×1.01² and corrected zero; four post-payoff overpayments blocked. F28/F32 open. Next: payoff after partial payments.
 
 c43cd48ccc68fd4731f74255170636cd01a7715c: python -B [partial3.py](f32-imported-handoff/partial3.py) passed four supplemental imported FV schedules against rational terminal flows after two partial payments and payoff, plus four one-cent overpayment rejections. F28/F32 open. Next: one-cent remaining balance.
+
+dbf938cd8ab62d4a7117bf2038950312f20867ee: python -B [cent3.py](f32-imported-handoff/cent3.py) passed four supplemental imported FV one-cent schedules against rational net flows and four false zero settlement rejections. F28/F32 open. Next: carry the cent to later payoff.
