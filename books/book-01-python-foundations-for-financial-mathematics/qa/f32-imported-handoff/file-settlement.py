@@ -28,6 +28,7 @@ def validate(x):
     if b!=x["settlement"]: raise ValueError("invalid schedule settlement")
 
 validate(x)
+snapshot=json.dumps(x,sort_keys=True)
 fv=runpy.run_path(str(root/"review.py"))["env"]["fv"]
 due=x["opening"]
 flows=[]
@@ -44,6 +45,7 @@ flows.append((month,-due))
 # Terminal value of the signed rounding adjustments, in exact cents.
 correction=sum(amount*F(101,100)**(month-period) for period,amount in adjust)
 float_adjust=[(period,float(amount)) for period,amount in adjust]
+if json.dumps(x,sort_keys=True)!=snapshot: raise ValueError("validated schedule changed")
 reports=[]
 for items,target in [(flows,float(-correction)),(flows+float_adjust,0.)]:
     got=fv(items,.01,month)
