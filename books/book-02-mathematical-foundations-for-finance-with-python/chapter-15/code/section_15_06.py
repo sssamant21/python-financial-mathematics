@@ -36,11 +36,15 @@ def value(principal,rate,years):
     try:
         if r*t < -1500:
             return 0.0  # Even maximum finite principal cannot lift this above half an ulp of zero.
-        if r*t < -700:
+        if p==0:
+            return 0.0
+        if r*t > 1500:  # Even the smallest positive binary64 principal overflows.
+            raise ValueError("future value overflow")
+        if abs(r*t) > 700:
             from decimal import Decimal, localcontext
             with localcontext() as ctx:
                 ctx.prec=100
-                return float(Decimal(p)*(Decimal(r)*Decimal(t)).exp())
+                return number(float(Decimal(p)*(Decimal(r)*Decimal(t)).exp()),"future value")
         return number(p*math.exp(r*t),"future value")
     except OverflowError as exc:
         raise ValueError("future value overflow") from exc

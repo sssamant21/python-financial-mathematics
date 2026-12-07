@@ -1814,3 +1814,5 @@ deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [stale120.py](f32-imported-h
 75447438c0f56240ac6686e735ba125fd59816cc: python -B [offset120.py](f32-imported-handoff/offset120.py) passed six supplemental imported FV schedules against exact dated flows and rejected six stale intermediate histories despite equal total payments and final settlement. F28/F32 open. Next: paired edits crossing posted interest rounding thresholds.
 
 8c727d5d80bb96882e4af374c200bb7110a44426: python -B [tiepairs.py](f32-imported-handoff/tiepairs.py) passed six supplemental imported FV schedules against rational flows around 0.5 and 1.5 cents of interest at fixed total payments; six stale histories rejected. F28/F32 open. Next: second-period ties after first-period rounding.
+
+5b4de46c555db54fad115c99abbc21f65e55e050: python -B [tieperiod2.py](f32-imported-handoff/tieperiod2.py) passed eight supplemental imported FV schedules against rational terminal flows after first-period rounding. Second-period interest 0.5→0 and 1.5→2; eight opposite postings rejected despite matching settlements. F28/F32 open. Next: test near-tie odd balances above binary64 fractional-cent precision.
