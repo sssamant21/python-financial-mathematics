@@ -2458,3 +2458,5 @@ deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [tiny156.py](tiny156.py) ini
 5b4de46c555db54fad115c99abbc21f65e55e050: python -B [positive156.py](positive156.py) initially raised future value overflow at exponent 720 with principal 2^−1000. Decimal scaling before conversion passed four bases, eight changes and six zero/overflow controls plus base156, tiny156, amplify156 and section script. Scoped only; no COV closure. Next: scaled overflow boundary around ln(max/principal).
 
 da0219c1938afe2b2ad63435264b82f1f1fb23e3: python -B [threshold156.py](threshold156.py) passed 18 finite/overflow decisions at and adjacent to ln(max/principal) for six principals using 120-digit Decimal. Scoped only; no COV closure. Next: nonunit time products near overflow.
+
+01d712f2324561a3072a8e3d322ac9e1a2217dfa: python -B [product156.py](product156.py) initially rejected finite 1.7976931348623093e308 at principal 2^500. Decimal product near scaled overflow passed 54 decisions plus 18 threshold156 controls and section script. Scoped only; no COV closure. Next: large principal with tiny positive rate near maximum.

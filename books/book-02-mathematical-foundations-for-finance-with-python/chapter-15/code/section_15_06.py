@@ -40,7 +40,7 @@ def value(principal,rate,years):
             return 0.0
         if r*t > 1500:  # Even the smallest positive binary64 principal overflows.
             raise ValueError("future value overflow")
-        if abs(r*t) > 700:
+        if abs(r*t) > 700 or (r*t > 0 and math.log(p)+r*t > 709):
             from decimal import Decimal, localcontext
             with localcontext() as ctx:
                 ctx.prec=100

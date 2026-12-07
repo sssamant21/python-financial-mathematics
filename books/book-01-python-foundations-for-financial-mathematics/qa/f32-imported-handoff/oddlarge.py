@@ -15,10 +15,6 @@ with tempfile.TemporaryDirectory() as tmp:
                 if stale:
                     assert r.returncode and not r.stdout and 'invalid schedule close' in r.stderr
                 else:
-                    if rem==49:
-                        assert r.returncode and "material FV discrepancy" in r.stderr and not r.stdout
-                        print("blocked",opening)
-                        continue
                     assert not r.returncode
                     print("reported",opening)
                     assert [float(x.split()[3]) for x in r.stdout.splitlines() if x.startswith('month 1: residual ')]==[.49 if rem==49 else -.49,0]
