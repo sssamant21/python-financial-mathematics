@@ -34,6 +34,13 @@ def value(principal,rate,years):
     if p<0 or t<0:
         raise ValueError("principal and years must be nonnegative")
     try:
+        if r*t < -1500:
+            return 0.0  # Even maximum finite principal cannot lift this above half an ulp of zero.
+        if r*t < -700:
+            from decimal import Decimal, localcontext
+            with localcontext() as ctx:
+                ctx.prec=100
+                return float(Decimal(p)*(Decimal(r)*Decimal(t)).exp())
         return number(p*math.exp(r*t),"future value")
     except OverflowError as exc:
         raise ValueError("future value overflow") from exc
