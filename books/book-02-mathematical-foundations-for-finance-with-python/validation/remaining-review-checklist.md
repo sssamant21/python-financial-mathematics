@@ -2598,3 +2598,5 @@ ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [opposing157.py](opposing157
 2a737523580cfcb6b3673879ab201411d1a116d0: python -B [deep157.py](deep157.py) initially gave 2.1775527965803273e−12 vs 2.1775527965866846e−12 at exponent −720. Decimal scaling passed eight base/shocked/change reports plus total157, opposing157 and section script. Scoped only; no COV closure. Next: large positive exponents with tiny amounts.
 
 b9068b3b9729d2e04187bc6394290274c4e3d64a: python -B [grow157.py](grow157.py) initially raised valuation overflow at exponent 720 with amount 2^−1000. Decimal scaling passed eight growth reports and six zero/overflow controls plus deep157, total157, opposing157 and section script. Scoped only; no COV closure. Next: scaled valuation boundary at nonunit maturities.
+
+8aebf6cb3dc884409915c82344ede3adc60b8bd6: python -B [product157.py](product157.py) passed 108 §15.7 growth and negative-rate discount valuation decisions using 120-digit Decimal around ln(max/amount)/t for six amounts and maturities 3,7,11. Scoped only; no COV closure. Next: shocked maturity domain and zero-time boundary.

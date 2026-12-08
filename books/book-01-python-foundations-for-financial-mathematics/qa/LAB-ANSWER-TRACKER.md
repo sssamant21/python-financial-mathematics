@@ -1422,3 +1422,5 @@ ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [longlarge.py](f32-imported-
 2a737523580cfcb6b3673879ab201411d1a116d0: python -B [decline.py](f32-imported-handoff/decline.py) passed four supplemental declining schedules with retained payments over 12–360 postings using integer half-even balances and rational dated FV; four stale payoffs rejected. F28/F32 open. Next: increasing balances when retained payments fall short.
 
 b9068b3b9729d2e04187bc6394290274c4e3d64a: python -B [rising.py](f32-imported-handoff/rising.py) passed four supplemental increasing balances after a two-cent smaller principal reduction with retained payments over 12–360 postings. Rational FV matched; four stale payoffs rejected. F28/F32 open. Next: catch-up payment restoring the original balance.
+
+8aebf6cb3dc884409915c82344ede3adc60b8bd6: python -B [catchup.py](f32-imported-handoff/catchup.py) passed eight supplemental early/late catch-ups over 12–360 postings restoring pre-interest principal and reconciling rational dated flows. Sixteen ±1 cent edits rejected without output. F28/F32 open. Next: split catch-up across two postings.
