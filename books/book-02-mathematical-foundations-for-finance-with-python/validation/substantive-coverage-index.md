@@ -2554,3 +2554,5 @@ b9068b3b9729d2e04187bc6394290274c4e3d64a: python -B [grow157.py](grow157.py) ini
 8aebf6cb3dc884409915c82344ede3adc60b8bd6: python -B [product157.py](product157.py) passed 108 §15.7 growth and negative-rate discount valuation decisions using 120-digit Decimal around ln(max/amount)/t for six amounts and maturities 3,7,11. Scoped only; no COV closure. Next: shocked maturity domain and zero-time boundary.
 
 c3d066d82fccd6d8fa8e6ef3a70d2147d965ddd9: python -B [time157.py](time157.py) initially misclassified growth at 400 digits. At 1100 digits discount at minimum positive maturity gave −38 instead of −37 subnormal units: the positive quadratic breaks the −37.5 tie. Retaining it passed 24 decisions, first157, total157, opposing157 and section script. Scoped only; no COV closure. Next: subnormal midpoint parity for growth and discount.
+
+5c44dfa9525524b20bd681333de18f04b907364e: python -B [parity157.py](parity157.py) passed 32 §15.7 growth/discount midpoint decisions including signed zero across both parities and two rate/time factorizations; 1100-digit Decimal checked against strict convexity. Scoped only; no COV closure. Next: adjacent non-midpoint shifts.

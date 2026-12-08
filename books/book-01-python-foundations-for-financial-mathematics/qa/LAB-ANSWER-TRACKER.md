@@ -1426,3 +1426,5 @@ b9068b3b9729d2e04187bc6394290274c4e3d64a: python -B [rising.py](f32-imported-han
 8aebf6cb3dc884409915c82344ede3adc60b8bd6: python -B [catchup.py](f32-imported-handoff/catchup.py) passed eight supplemental early/late catch-ups over 12–360 postings restoring pre-interest principal and reconciling rational dated flows. Sixteen ±1 cent edits rejected without output. F28/F32 open. Next: split catch-up across two postings.
 
 c3d066d82fccd6d8fa8e6ef3a70d2147d965ddd9: python -B [splitcatch.py](f32-imported-handoff/splitcatch.py) passed eight supplemental split recoveries with interim interest and rational dated FV. Sixteen second-payment ±1 cent changes rejected silently. F28/F32 open. Next: delayed second installment with intervening interest.
+
+5c44dfa9525524b20bd681333de18f04b907364e: python -B [delaycatch.py](f32-imported-handoff/delaycatch.py) passed eight supplemental delayed recoveries with two intervening interest postings against rational dated FV; eight obsolete quotes and eight one-cent excess payments rejected without stdout. F28/F32 open. Next: partial prepayment during the delay.
