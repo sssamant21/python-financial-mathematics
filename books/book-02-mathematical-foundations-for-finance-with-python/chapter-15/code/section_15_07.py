@@ -52,7 +52,7 @@ def taylor_changes(amount,rate,years,rate_shock,time_shock,discount=False):
     else:
         exact=number(shocked-base,"exact change")
     error=second-exact
-    if abs(shift)<=F(1,8):
+    if abs(shift)<=1:
         # Subtract the exponential series symbolically through degree two.
         first=shift-sign*F(dr)*F(dt)
         remainder=(first*first-shift*shift)/2

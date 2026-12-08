@@ -1826,3 +1826,5 @@ bc5d0a03b51375c7b93f7ea39c6adb34ae27496e: python -B [large2.py](f32-imported-han
 edd27f7da4af2939895b120eb6cc66093b4f4da3: python -B [large3.py](f32-imported-handoff/large3.py) initially raised material FV discrepancy. Removing the two-period cap on exact 100→101 carries passed 24 supplemental imported FV comparisons plus large2, half and material. Longer large schedules unverified. F28/F32 open. Next: long large-balance carry and payoff.
 
 ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [longlarge.py](f32-imported-handoff/longlarge.py) passed eight supplemental imported FV payoffs after 12/60/120/360 postings. Both signs of 0.49-cent rounding accumulated by geometric sum and corrected to zero. F28/F32 open. Next: long payoff with a midterm principal reduction.
+
+2eea195c0739322c62594ec80f0d44b76d13d9ab: python -B [midterm.py](f32-imported-handoff/midterm.py) passed eight supplemental imported FV payoffs over 12/60/120/360 postings. Opposite rounding streams after principal reduction give ±0.49q(q^m−1)^2/(q−1), then corrected zero. F28/F32 open. Next: stale midterm payment and payoff controls.
