@@ -45,7 +45,7 @@ for month,(p,close) in enumerate(zip(x["payments"],x["closing"],strict=True),1):
 if due!=x["settlement"]: raise ValueError("posted settlement mismatch")
 flows.append((month,-due))
 # Carry each full 100 cents as 101 at the next date before float valuation.
-if month<=2 and flows[0][1]>=2**52:
+if flows[0][1]>=2**52:
     for i in range(month):
         blocks,remainder=divmod(flows[i][1],100)
         flows[i]=(i,remainder)

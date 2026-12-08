@@ -43,7 +43,14 @@ def taylor_changes(amount,rate,years,rate_shock,time_shock,discount=False):
                            (r*t+sign)*dr*dt+
                            0.5*r*r*dt*dt),"quadratic correction")
     second=number(linear+quadratic,"second order")
-    exact=number(shocked-base,"exact change")
+    from fractions import Fraction as F
+    shift=sign*(F(t)*F(dr)+F(r)*F(dt)+F(dr)*F(dt))
+    if abs(shift)<2.0**-1022:
+        exact=float(F(base)*shift)
+    elif abs(shift)<=1:
+        exact=number(base*math.expm1(float(shift)),"exact change")
+    else:
+        exact=number(shocked-base,"exact change")
     return {"base":base,"shocked":shocked,
             "first_order_change":linear,
             "quadratic_correction":quadratic,
