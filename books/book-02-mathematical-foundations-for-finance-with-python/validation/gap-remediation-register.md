@@ -2472,3 +2472,5 @@ ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [opposing157.py](opposing157
 6252946df52241c158168029782ed0b020757ca8: python -B [first157.py](first157.py) initially returned zero vs −1.1446596914104524e−59 at shock 2^−100. Removing the quadratic correction from the rational remainder before conversion passed 54 first-order comparisons, 54 cubic157 controls, eight opposing157 reports and section script. Scoped only; no COV closure. Next: mixed shocks cancelling the quadratic correction.
 
 148d4ee05ae27328ceb28f2de14209d4e4fb198a: python -B [null157.py](null157.py) initially gave 8.673617379884035e−17 vs 6.938893903907228e−17. Combining rational coefficients before conversion passed 24 mixed cancellation checks, first157, cubic157, opposing157 and section script. Scoped only; no COV closure. Next: near-zero total Taylor change.
+
+3e2617e8aea9b28bb953bac91f6e5cb6c8ce1453: python -B [total157.py](total157.py) passed 24 growth and discount scenarios at and adjacent to the factored second-order zero. Checked total and signed error against 120-digit Decimal. Scoped only; no COV closure. Next: §15.7 valuation scaling for extreme discounts.

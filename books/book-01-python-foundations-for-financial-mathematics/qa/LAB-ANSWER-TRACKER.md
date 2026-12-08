@@ -1416,3 +1416,5 @@ ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [longlarge.py](f32-imported-
 6252946df52241c158168029782ed0b020757ca8: python -B [stalemid.py](f32-imported-handoff/stalemid.py) rejected 16 offsetting one-cent payment edits preserving totals and 16 payoff-only edits without stdout; eight valid midterm.py controls passed. Supplemental only; F28/F32 open. Next: reconcile corrected balances after midterm edits.
 
 148d4ee05ae27328ceb28f2de14209d4e4fb198a: python -B [repost.py](f32-imported-handoff/repost.py) passed 16 supplemental imported FV schedules after ±1 cent midterm edits with recomputed half-even interest and payoff against rational cash flows. 32 stalemid controls rejected. F28/F32 open. Next: test partial reposts retaining old interest payments.
+
+3e2617e8aea9b28bb953bac91f6e5cb6c8ce1453: python -B [partialrepost.py](f32-imported-handoff/partialrepost.py) retained original recurring payments after midterm edits. Four stale streams crossing the half-even boundary rejected silently; twelve unchanged streams matched rational FV and corrected zero. Supplemental only; F28/F32 open. Next: recompute the declining balance when old payments continue.
