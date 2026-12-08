@@ -2460,3 +2460,5 @@ deb587dd9c3f2c522759e19c3525ac2b661dc87f: python -B [tiny156.py](tiny156.py) ini
 da0219c1938afe2b2ad63435264b82f1f1fb23e3: python -B [threshold156.py](threshold156.py) passed 18 finite/overflow decisions at and adjacent to ln(max/principal) for six principals using 120-digit Decimal. Scoped only; no COV closure. Next: nonunit time products near overflow.
 
 01d712f2324561a3072a8e3d322ac9e1a2217dfa: python -B [product156.py](product156.py) initially rejected finite 1.7976931348623093e308 at principal 2^500. Decimal product near scaled overflow passed 54 decisions plus 18 threshold156 controls and section script. Scoped only; no COV closure. Next: large principal with tiny positive rate near maximum.
+
+bc5d0a03b51375c7b93f7ea39c6adb34ae27496e: python -B [max156.py](max156.py) passed 12 tiny-rate decisions across four principals near maximum using 160-digit Decimal and binary64 overflow midpoint 2^1024−2^970. Scoped only; no COV closure. Next: §15.7 source and oracle review.

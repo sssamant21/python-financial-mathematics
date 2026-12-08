@@ -44,10 +44,12 @@ for month,(p,close) in enumerate(zip(x["payments"],x["closing"],strict=True),1):
     adjust.append((month,due-base-exact))
 if due!=x["settlement"]: raise ValueError("posted settlement mismatch")
 flows.append((month,-due))
-# One period: each full 100 cents exactly offsets 101 terminal cents.
-if month==1 and flows[0][1]>=2**52:
-    blocks,remainder=divmod(flows[0][1],100)
-    flows=[(0,remainder),(1,101*blocks-due)]
+# Carry each full 100 cents as 101 at the next date before float valuation.
+if month<=2 and flows[0][1]>=2**52:
+    for i in range(month):
+        blocks,remainder=divmod(flows[i][1],100)
+        flows[i]=(i,remainder)
+        flows[i+1]=(i+1,flows[i+1][1]+101*blocks)
 # Terminal value of the signed rounding adjustments, in exact cents.
 correction=sum(amount*F(101,100)**(month-period) for period,amount in adjust)
 float_adjust=[(period,float(amount)) for period,amount in adjust]
