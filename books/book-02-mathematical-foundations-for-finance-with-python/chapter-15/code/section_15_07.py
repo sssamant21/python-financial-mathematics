@@ -61,7 +61,8 @@ def taylor_changes(amount,rate,years,rate_shock,time_shock,discount=False):
     except OverflowError as exc:
         raise ValueError("Taylor change overflow") from exc
     if abs(shift)<2.0**-1022:
-        exact=float(F(base)*shift)
+        # The quadratic term breaks midpoint ties even below float range.
+        exact=float(F(base)*(shift+shift*shift/2))
     elif abs(shift)<=1:
         exact=number(base*math.expm1(float(shift)),"exact change")
     else:
