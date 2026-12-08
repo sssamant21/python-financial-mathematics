@@ -38,13 +38,17 @@ def taylor_changes(amount,rate,years,rate_shock,time_shock,discount=False):
     sign=-1 if discount else 1
     base=valuation(a,r,t,discount)
     shocked=valuation(a,r+dr,t+dt,discount)
-    linear=number(sign*base*(t*dr+r*dt),"first order")
-    quadratic=number(base*(0.5*t*t*dr*dr+
-                           (r*t+sign)*dr*dt+
-                           0.5*r*r*dt*dt),"quadratic correction")
-    second=number(linear+quadratic,"second order")
     from fractions import Fraction as F
-    shift=sign*(F(t)*F(dr)+F(r)*F(dt)+F(dr)*F(dt))
+    first=sign*(F(t)*F(dr)+F(r)*F(dt))
+    cross=sign*F(dr)*F(dt)
+    shift=first+cross
+    correction=first*first/2+cross
+    try:
+        linear=float(F(base)*first)
+        quadratic=float(F(base)*correction)
+        second=float(F(base)*(first+correction))
+    except OverflowError as exc:
+        raise ValueError("Taylor change overflow") from exc
     if abs(shift)<2.0**-1022:
         exact=float(F(base)*shift)
     elif abs(shift)<=1:
@@ -55,7 +59,6 @@ def taylor_changes(amount,rate,years,rate_shock,time_shock,discount=False):
     error=second-exact
     if abs(shift)<=1:
         # Subtract the exponential series symbolically through degree two.
-        first=shift-sign*F(dr)*F(dt)
         remainder=(first*first-shift*shift)/2
         term=shift*shift/2
         for degree in range(3,25):
