@@ -2710,3 +2710,5 @@ da0219c1938afe2b2ad63435264b82f1f1fb23e3: python -B [threshold156.py](threshold1
 bc5d0a03b51375c7b93f7ea39c6adb34ae27496e: python -B [max156.py](max156.py) passed 12 tiny-rate decisions across four principals near maximum using 160-digit Decimal and binary64 overflow midpoint 2^1024−2^970. Scoped only; no COV closure. Next: §15.7 source and oracle review.
 
 edd27f7da4af2939895b120eb6cc66093b4f4da3: python -B [opposing157.py](opposing157.py) initially gave 0.03594327424725918 vs 0.035943274247262465. Exact exponent shift with expm1 passed eight growth/discount comparisons for exact change, first-order change/error and second-order change plus section script. Scoped only; no COV closure. Next: second-order error cancellation.
+
+ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [opposing157.py](opposing157.py) extended to second-order error, initially −1.754757036379756e−05 vs −1.7547570363800098e−05. Direct small-shift series remainder passed eight Decimal scenarios and section script. Scoped only; no COV closure. Next: single-axis cubic errors and series cutoff.

@@ -14,6 +14,6 @@ with localcontext() as ctx:
             exact=100*(sign*(1-D(h)**2)).exp()-base
             approx=-sign*base*D(h)**2
             assert row['first_order_change']==0
-            for key,want in [('exact_change',exact),('second_order_change',approx),('first_order_error',-exact)]:
+            for key,want in [('exact_change',exact),('second_order_change',approx),('first_order_error',-exact),('second_order_error',approx-exact)]:
                 assert math.isclose(row[key],float(want),rel_tol=2e-15),(key,row[key],float(want))
 print('eight opposing Taylor reports passed')

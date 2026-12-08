@@ -1824,3 +1824,5 @@ da0219c1938afe2b2ad63435264b82f1f1fb23e3: python -B [oddlarge.py](f32-imported-h
 bc5d0a03b51375c7b93f7ea39c6adb34ae27496e: python -B [large2.py](f32-imported-handoff/large2.py) expanded grid initially raised material FV discrepancy. Carrying 100 cents as 101 to each next date before imported FV passed 24 supplemental rational comparisons; oddlarge, half and material controls passed. F28/F32 open. Next: large three-period flows.
 
 edd27f7da4af2939895b120eb6cc66093b4f4da3: python -B [large3.py](f32-imported-handoff/large3.py) initially raised material FV discrepancy. Removing the two-period cap on exact 100→101 carries passed 24 supplemental imported FV comparisons plus large2, half and material. Longer large schedules unverified. F28/F32 open. Next: long large-balance carry and payoff.
+
+ee2f9a645d08eb51e20559e6e55a1bfd83551545: python -B [longlarge.py](f32-imported-handoff/longlarge.py) passed eight supplemental imported FV payoffs after 12/60/120/360 postings. Both signs of 0.49-cent rounding accumulated by geometric sum and corrected to zero. F28/F32 open. Next: long payoff with a midterm principal reduction.

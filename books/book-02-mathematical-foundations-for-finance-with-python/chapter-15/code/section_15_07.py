@@ -51,13 +51,26 @@ def taylor_changes(amount,rate,years,rate_shock,time_shock,discount=False):
         exact=number(base*math.expm1(float(shift)),"exact change")
     else:
         exact=number(shocked-base,"exact change")
+    error=second-exact
+    if abs(shift)<=F(1,8):
+        # Subtract the exponential series symbolically through degree two.
+        first=shift-sign*F(dr)*F(dt)
+        remainder=(first*first-shift*shift)/2
+        term=shift*shift/2
+        for degree in range(3,25):
+            term=term*shift/degree
+            remainder-=term
+        try:
+            error=float(F(base)*remainder)
+        except OverflowError as exc:
+            raise ValueError("second order error overflow") from exc
     return {"base":base,"shocked":shocked,
             "first_order_change":linear,
             "quadratic_correction":quadratic,
             "second_order_change":second,
             "exact_change":exact,
             "first_order_error":number(linear-exact,"first order error"),
-            "second_order_error":number(second-exact,"second order error")}
+            "second_order_error":number(error,"second order error")}
 
 def polynomial(x,y):
     x=number(x,"x")
