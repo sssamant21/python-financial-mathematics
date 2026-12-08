@@ -27,11 +27,15 @@ def valuation(amount,rate,years,discount=False):
     try:
         if sign*r*t < -1500:
             return 0.0  # Below half the smallest subnormal even at maximum amount.
-        if sign*r*t < -700:
+        if a==0:
+            return 0.0
+        if sign*r*t > 1500:
+            raise ValueError("valuation overflow")
+        if abs(r*t)>700 or math.log(a)+sign*r*t>709:
             from decimal import Decimal, localcontext
             with localcontext() as ctx:
                 ctx.prec=100
-                return float(Decimal(a)*(sign*Decimal(r)*Decimal(t)).exp())
+                return number(float(Decimal(a)*(sign*Decimal(r)*Decimal(t)).exp()),"valuation")
         return number(a*math.exp(sign*r*t),"valuation")
     except OverflowError as exc:
         raise ValueError("valuation overflow") from exc
