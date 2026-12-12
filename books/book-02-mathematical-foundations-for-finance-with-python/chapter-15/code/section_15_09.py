@@ -112,7 +112,9 @@ def centered_jacobian_column(base, index, step):
     center=x[index]
     if not math.isfinite(center+h) or not math.isfinite(center-h) or center+h==center or center-h==center:
         raise ValueError("step must produce finite distinct perturbations")
-    if not math.isfinite(2*h):
+    # Use the actual spacing of the two rounded evaluation points.
+    spacing=(center+h)-(center-h)
+    if not math.isfinite(spacing):
         raise OverflowError("finite-difference denominator exceeds float range")
     plus=x.copy()
     minus=x.copy()
@@ -120,7 +122,7 @@ def centered_jacobian_column(base, index, step):
     minus[index]-=h
     vp=valuation(*plus)
     vm=valuation(*minus)
-    return tuple(real((vp[i]-vm[i])/(2*h),"finite-difference derivative")
+    return tuple(real((vp[i]-vm[i])/spacing,"finite-difference derivative")
                  for i in range(2))
 
 def assessment():
