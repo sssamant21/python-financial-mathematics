@@ -53,19 +53,9 @@ def coupled_gradient(x,y):
     x,y=finite(x,"x"),finite(y,"y")
     return (finite(4*x-8,"gradient x"),finite(4*y-4,"gradient y"))
 
-def financial_loss(rate,target=1100):
-    r=finite(rate,"rate")
-    y=finite(target,"target")
-    return finite((1000*(1+2*r)-y)**2,"financial loss")
-
-def financial_gradient(rate,target=1100):
-    r=finite(rate,"rate")
-    y=finite(target,"target")
-    return finite(4000*(1000*(1+2*r)-y),"financial gradient")
-
-def financial_optimum(target=1100):
-    y=finite(target,"target")
-    return finite((y/1000-1)/2,"financial optimum")
+# Both sections teach the same affine price model and rounding contract.
+from section_16_01 import (loss as financial_loss, gradient as financial_gradient,
+                           analytic_minimizer as financial_optimum)
 
 def centered_difference(fn,x,step=1e-5):
     x=finite(x,"x")

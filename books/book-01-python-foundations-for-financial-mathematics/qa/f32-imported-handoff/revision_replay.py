@@ -7,7 +7,11 @@ history=[dict(instrument=p['instrument'],effective_date=p['observation_date'],va
 history.append(dict(history[-1],value='105',published_at='2026-01-07T13:00:00Z',ingested_at='2026-01-07T13:05:00Z'))
 def encode(x): return json.dumps(x,sort_keys=True,separators=(',',':')).encode()
 def replay(raw,cutoff):
-    rows=json.loads(raw,object_pairs_hook=ctx['pipe']['no_duplicates'])
+    if not isinstance(raw,bytes):
+        raise ValueError("revision history requires UTF-8 bytes")
+    rows=json.loads(raw.decode("utf-8"),object_pairs_hook=ctx['pipe']['no_duplicates'])
+    if not isinstance(rows,list):
+        raise ValueError("revision history requires a JSON array")
     selected=[ctx['select'](rows,'EXAMPLE',day,cutoff) for day in ('2026-01-05','2026-01-06')]
     if any(row is None for row in selected):
         raise ValueError("required observation unavailable at decision time")
