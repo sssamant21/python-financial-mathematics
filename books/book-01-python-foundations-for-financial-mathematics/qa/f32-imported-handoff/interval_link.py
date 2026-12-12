@@ -12,7 +12,7 @@ def link(pairs):
         raw=json.dumps(pair).encode()
         data,_=ctx['project']['run_pipeline'](raw,'2026-01-10T22:00:00Z')
         def endpoint(row):
-            return tuple(row[k] for k in ('instrument','currency','price_type','observation_date'))+(Decimal(row['close']),)
+            return tuple(row[k] for k in ('instrument','currency','price_type','observation_date'))+(Decimal(row['close']),ctx['project']['instant'](row['available_at']))
         if prior is not None and endpoint(pair[0])!=prior:
             raise ValueError('interval boundary mismatch')
         prior=endpoint(pair[1])
