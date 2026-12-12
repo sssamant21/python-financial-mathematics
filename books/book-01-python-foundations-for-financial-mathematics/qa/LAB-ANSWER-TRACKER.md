@@ -1428,3 +1428,5 @@ b9068b3b9729d2e04187bc6394290274c4e3d64a: python -B [rising.py](f32-imported-han
 c3d066d82fccd6d8fa8e6ef3a70d2147d965ddd9: python -B [splitcatch.py](f32-imported-handoff/splitcatch.py) passed eight supplemental split recoveries with interim interest and rational dated FV. Sixteen second-payment ±1 cent changes rejected silently. F28/F32 open. Next: delayed second installment with intervening interest.
 
 5c44dfa9525524b20bd681333de18f04b907364e: python -B [delaycatch.py](f32-imported-handoff/delaycatch.py) passed eight supplemental delayed recoveries with two intervening interest postings against rational dated FV; eight obsolete quotes and eight one-cent excess payments rejected without stdout. F28/F32 open. Next: partial prepayment during the delay.
+
+6c28f03fbffbb023f2c29a774d1a166516bca916: [prepaydelay.py](f32-imported-handoff/prepaydelay.py) passed eight supplemental recoveries with a one-cent interim prepayment, rational dated FV and cent-rounded closing balances. Sixteen erroneous payments rejected without stdout. Run with python -B. F28/F32 open. Next: check the actual lab entry points for a common file-input contract.
