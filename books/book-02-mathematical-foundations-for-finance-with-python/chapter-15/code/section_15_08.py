@@ -65,10 +65,16 @@ def portfolio_gradient(weight1,weight2):
             number(0.02*w1+0.18*w2,"gradient"))
 
 def iso_variance_slope(weight1,weight2):
-    gx,gy=portfolio_gradient(weight1,weight2)
+    # Cancel the common decimal coefficient before testing for a vertical tangent.
+    x=Fraction(number(weight1,"weight1"))
+    y=Fraction(number(weight2,"weight2"))
+    gx,gy=4*x+y,x+9*y
     if gy==0:
         raise ValueError("vertical tangent or critical point")
-    return number(-gx/gy,"iso-variance slope")
+    try:
+        return float(-gx/gy)
+    except OverflowError as exc:
+        raise ValueError("iso-variance slope outside floating-point range") from exc
 
 def fully_invested_derivative(weight1,weight2):
     w1=number(weight1,"weight1")
