@@ -50,14 +50,14 @@ def weighted_loss(parameters,targets,weights):
         raise TypeError("parameters, targets and weights must be sequences")
     if len(parameters)==0 or len(parameters)!=len(targets) or len(targets)!=len(weights):
         raise ValueError("sequences must be nonempty and have equal lengths")
-    terms=[]
+    total=Fraction(0)
     for p,y,w in zip(parameters,targets,weights):
-        e=residual(p,y)
+        e=_exact_error(p,y)
         weight=finite(w,"weight")
         if weight<=0:
             raise ValueError("weights must be positive")
-        terms.append(finite(weight*e*e,"weighted residual"))
-    return finite(math.fsum(terms),"weighted loss")
+        total+=Fraction(weight)*e*e
+    return _report(total,"weighted loss")
 
 def two_variable_objective(x,y,a,b):
     x,y,a,b=(finite(v,"quadratic input") for v in (x,y,a,b))
