@@ -61,7 +61,8 @@ def weighted_loss(parameters,targets,weights):
 
 def two_variable_objective(x,y,a,b):
     x,y,a,b=(finite(v,"quadratic input") for v in (x,y,a,b))
-    return finite(2*(x-a)**2+3*(y-b)**2,"quadratic objective")
+    dx,dy=Fraction(x)-Fraction(a),Fraction(y)-Fraction(b)
+    return _report(2*dx*dx+3*dy*dy,"quadratic objective")
 
 def assessment():
     optimum=analytic_minimizer()
