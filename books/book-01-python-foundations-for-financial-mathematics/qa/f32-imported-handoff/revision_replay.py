@@ -9,6 +9,8 @@ def encode(x): return json.dumps(x,sort_keys=True,separators=(',',':')).encode()
 def replay(raw,cutoff):
     rows=json.loads(raw)
     selected=[ctx['select'](rows,'EXAMPLE',day,cutoff) for day in ('2026-01-05','2026-01-06')]
+    if any(row is None for row in selected):
+        raise ValueError("required observation unavailable at decision time")
     projected=encode([ctx['project'](s,('observation_date','USD','unadjusted_close')) for s in selected])
     out,manifest=ctx['pipe']['run_pipeline'](projected,cutoff)
     assert manifest['input_sha256']==hashlib.sha256(projected).hexdigest()

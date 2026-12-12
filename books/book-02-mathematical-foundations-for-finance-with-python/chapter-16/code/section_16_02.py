@@ -1,6 +1,7 @@
 """Book 02 Section 16.2: stationary points and first-order conditions."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -26,7 +27,10 @@ def cubic(x):
 
 def saddle(x,y):
     x,y=finite(x,"x"),finite(y,"y")
-    return finite(x*x-y*y,"saddle")
+    try:
+        return float(Fraction(x)**2-Fraction(y)**2)
+    except OverflowError as exc:
+        raise ValueError("saddle outside floating-point range") from exc
 
 def separable(x,y):
     x,y=finite(x,"x"),finite(y,"y")
