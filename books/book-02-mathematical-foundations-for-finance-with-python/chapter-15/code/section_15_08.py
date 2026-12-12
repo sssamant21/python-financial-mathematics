@@ -87,8 +87,8 @@ def fully_invested_derivative(weight1,weight2):
     w2=number(weight2,"weight2")
     if not math.isclose(w1+w2,1,rel_tol=0,abs_tol=1e-12):
         raise ValueError("weights must sum to one")
-    gx,gy=portfolio_gradient(w1,w2)
-    return number(gx-gy,"feasible variance derivative")
+    # Combine exact coefficient differences before rounding near the minimum.
+    return float((3*Fraction(w1)-8*Fraction(w2))/50)
 
 def assessment():
     r,t,dr=0.05,2.0,0.001
