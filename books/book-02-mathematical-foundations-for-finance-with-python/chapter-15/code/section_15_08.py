@@ -1,4 +1,5 @@
 """Book 02 Section 15.8: level sets and sensitivity interpretation."""
+from decimal import Context, Decimal, localcontext
 import json
 import math
 from fractions import Fraction
@@ -20,10 +21,15 @@ def future_value(principal,rate,years):
     t=number(years,"years")
     if p<=0 or t<0:
         raise ValueError("principal must be positive and years nonnegative")
-    try:
-        return number(p*math.exp(r*t),"future value")
-    except OverflowError as exc:
-        raise ValueError("future value overflow") from exc
+    # Beyond this bound even the most extreme positive float cannot offset exp.
+    if abs(r*t)>1500:
+        raise ValueError("future value outside floating-point range")
+    with localcontext(Context(prec=80)):
+        scaled=Decimal(p)*(Decimal(r)*Decimal(t)).exp()
+        result=float(scaled)
+    if not result or not math.isfinite(result):
+        raise ValueError("future value outside floating-point range")
+    return result
 
 def iso_value_slope(rate,years):
     r=number(rate,"rate")
