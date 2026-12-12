@@ -18,17 +18,25 @@ def model_price(rate):
     r=finite(rate,"rate")
     return finite(1000*(1+2*r),"model price")
 
+def _exact_error(rate,target):
+    r=Fraction(finite(rate,"rate"))
+    y=Fraction(finite(target,"target"))
+    return 2000*r+(1000-y)
+
+def _report(value,name):
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside floating-point range") from exc
+
 def residual(rate,target=1100):
-    return finite(model_price(rate)-finite(target,"target"),"residual")
+    return _report(_exact_error(rate,target),"residual")
 
 def loss(rate,target=1100):
-    e=residual(rate,target)
-    return finite(e*e,"squared residual")
+    return _report(_exact_error(rate,target)**2,"squared residual")
 
 def gradient(rate,target=1100):
-    r=finite(rate,"rate")
-    y=finite(target,"target")
-    return finite(4000*(1000*(1+2*r)-y),"loss gradient")
+    return _report(4000*_exact_error(rate,target),"loss gradient")
 
 def hessian():
     return 8_000_000.0
