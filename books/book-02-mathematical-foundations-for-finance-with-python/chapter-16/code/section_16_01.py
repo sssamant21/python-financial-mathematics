@@ -1,6 +1,7 @@
 """Book 02 Section 16.1: objectives and decision variables."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -34,7 +35,7 @@ def hessian():
 
 def analytic_minimizer(target=1100):
     y=finite(target,"target")
-    return finite((y/1000-1)/2,"optimal rate")
+    return float((Fraction(y)-1000)/2000)
 
 def weighted_loss(parameters,targets,weights):
     if not all(isinstance(a,(list,tuple)) for a in (parameters,targets,weights)):
