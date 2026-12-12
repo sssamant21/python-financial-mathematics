@@ -42,7 +42,12 @@ def separable_gradient(x,y):
 
 def coupled_loss(x,y):
     x,y=finite(x,"x"),finite(y,"y")
-    return finite((x+y-3)**2+(x-y-1)**2,"coupled loss")
+    # The two squared residuals reduce to twice the squared distance to (2,1).
+    dx,dy=Fraction(x)-2,Fraction(y)-1
+    try:
+        return float(2*(dx*dx+dy*dy))
+    except OverflowError as exc:
+        raise ValueError("coupled loss outside floating-point range") from exc
 
 def coupled_gradient(x,y):
     x,y=finite(x,"x"),finite(y,"y")
