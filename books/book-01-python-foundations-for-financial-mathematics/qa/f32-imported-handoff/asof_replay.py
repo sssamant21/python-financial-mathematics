@@ -4,7 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 here=Path(__file__).resolve().parent
 h=runpy.run_path(str(here/'asof_ties.py'))
-def replay(raw,receipt):
+def replay(raw,receipt,*,match_environment=False):
     digests=('snapshot_sha256','pair_sha256','output_sha256')
     if (not isinstance(receipt,dict)
             or any(not isinstance(receipt.get(k),str) or not receipt[k].strip()
@@ -51,6 +51,9 @@ def replay(raw,receipt):
     out,m=h['p']['run_pipeline'](pair,cut)
     if (m['input_sha256'],m['output_sha256'])!=(receipt['pair_sha256'],receipt['output_sha256']):
         raise ValueError('replay mismatch')
+    if match_environment and receipt.get('reported_environment')!={
+            k:m[k] for k in ('python_version','decimal_precision','rounding')}:
+        raise ValueError('reported environment mismatch')
     return Fraction(json.loads(out)['simple_return'])
 raw=(here/'replay-snapshot.json').read_bytes()
 receipts=json.loads((here/'replay-receipts.json').read_bytes())
