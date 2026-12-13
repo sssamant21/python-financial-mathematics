@@ -1,6 +1,7 @@
 """Book 02 Section 16.3: second-order classification."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -32,6 +33,12 @@ def quartic_saddle(x,y):
     x,y=finite(x,"x"),finite(y,"y")
     return finite(x**4-y**4,"quartic saddle")
 
+def _det_float(value):
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise ValueError("determinant outside floating-point range") from exc
+
 def classify_hessian_2x2(a,b,c,tolerance=0.0):
     a,b,c=(finite(v,"Hessian entry") for v in (a,b,c))
     tol=finite(tolerance,"tolerance")
@@ -41,9 +48,14 @@ def classify_hessian_2x2(a,b,c,tolerance=0.0):
         # The diagonal entries are the exact eigenvalues; avoid trace cancellation.
         eig1,eig2=max(a,c),min(a,c)
     else:
-        discriminant=finite(math.hypot(a-c,2*b),"eigenvalue discriminant")
-        eig1=finite(0.5*(a+c+discriminant),"eigenvalue")
-        eig2=finite(0.5*(a+c-discriminant),"eigenvalue")
+        # The large root adds like-signed terms. Recover the small root from
+        # their product, using the exact determinant of the represented inputs.
+        determinant = Fraction(a)*Fraction(c)-Fraction(b)**2
+        mid = a/2+c/2
+        radius = math.hypot(a/2-c/2,b)
+        large = finite(mid+math.copysign(radius,mid),"eigenvalue")
+        small = float(determinant/Fraction(large))
+        eig1,eig2=sorted((large,small),reverse=True)
     if eig2>tol:
         category="positive definite"
     elif eig1 < -tol:
@@ -57,7 +69,7 @@ def classify_hessian_2x2(a,b,c,tolerance=0.0):
     else:
         category="numerically inconclusive"
     return {"eigenvalues":(eig1,eig2),
-            "determinant":finite(a*c-b*b,"determinant"),
+            "determinant":finite(a*c if b==0 else _det_float(determinant),"determinant"),
             "category":category}
 
 def financial_loss(rate):
