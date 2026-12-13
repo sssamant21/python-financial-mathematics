@@ -72,7 +72,11 @@ def covariance_determinant():
 
 def weighted_linear_loss(theta1,theta2):
     theta1,theta2=finite(theta1,"theta1"),finite(theta2,"theta2")
-    return finite(0.5*((theta1-2)**2+2*(theta2+1)**2),"weighted loss")
+    a,b=Fraction(theta1)-2,Fraction(theta2)+1
+    try:
+        return float(a*a/2+b*b)
+    except OverflowError as exc:
+        raise ValueError("weighted loss outside floating-point range") from exc
 
 def weighted_linear_hessian():
     return ((1.0,0.0),(0.0,2.0))

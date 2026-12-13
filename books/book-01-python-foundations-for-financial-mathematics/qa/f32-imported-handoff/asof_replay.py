@@ -16,6 +16,9 @@ def replay(raw,receipt):
     if len(dates)!=1 or date.fromisoformat(base['observation_date'])>=min(dates):
         raise ValueError('invalid first-base layout')
     fields=('instrument','currency','price_type')
+    if any(not isinstance(row.get(k),str) or not row[k].strip()
+           for row in (base,*history) for k in fields):
+        raise ValueError('invalid price series key')
     if any(row[k]!=base[k] for row in history for k in fields):
         raise ValueError('mixed price series')
     cut=receipt['cutoff']
