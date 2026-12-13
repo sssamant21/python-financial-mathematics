@@ -61,8 +61,8 @@ def portfolio_variance(w1,w2):
 
 def portfolio_gradient(w1,w2):
     w1,w2=finite(w1,"w1"),finite(w2,"w2")
-    return (finite(0.08*w1+0.02*w2,"gradient w1"),
-            finite(0.02*w1+0.18*w2,"gradient w2"))
+    x,y=Fraction(w1),Fraction(w2)
+    return float((4*x+y)/50),float((x+9*y)/50)
 
 def portfolio_hessian():
     return ((0.08,0.02),(0.02,0.18))

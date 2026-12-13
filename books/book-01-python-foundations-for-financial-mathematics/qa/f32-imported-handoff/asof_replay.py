@@ -15,6 +15,9 @@ def replay(raw,receipt):
     dates={date.fromisoformat(row['observation_date']) for row in history}
     if len(dates)!=1 or date.fromisoformat(base['observation_date'])>=min(dates):
         raise ValueError('invalid first-base layout')
+    fields=('instrument','currency','price_type')
+    if any(row[k]!=base[k] for row in history for k in fields):
+        raise ValueError('mixed price series')
     cut=receipt['cutoff']
     selected=h['select'](history,cut)
     pair=json.dumps([base,selected],sort_keys=True).encode()
