@@ -9,11 +9,18 @@ def replay(raw,receipt):
         raise ValueError('unknown policy')
     if hashlib.sha256(raw).hexdigest()!=receipt['snapshot_sha256']:
         raise ValueError('snapshot mismatch')
-    base,*history=json.loads(raw)
+    rows=json.loads(raw)
+    if not isinstance(rows,list) or len(rows)<2 or any(not isinstance(r,dict) for r in rows):
+        raise ValueError("invalid snapshot layout")
+    base,*history=rows
     # This fixture policy expects one base date and revisions of one later date.
     from datetime import date
-    dates={date.fromisoformat(row['observation_date']) for row in history}
-    if len(dates)!=1 or date.fromisoformat(base['observation_date'])>=min(dates):
+    try:
+        start,*rest=[date.fromisoformat(r['observation_date']) for r in rows]
+    except (KeyError,TypeError,ValueError) as exc:
+        raise ValueError('invalid observation date') from exc
+    dates=set(rest)
+    if len(dates)!=1 or start>=min(dates):
         raise ValueError('invalid first-base layout')
     fields=('instrument','currency','price_type')
     if any(not isinstance(row.get(k),str) or not row[k].strip()

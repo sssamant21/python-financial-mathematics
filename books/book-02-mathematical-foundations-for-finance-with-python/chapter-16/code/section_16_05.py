@@ -46,7 +46,8 @@ def gradient_descent(x0,objective,gradient,step=0.25,
     for k in range(max_iterations+1):
         f=finite(objective(x),"objective")
         g=finite(gradient(x),"gradient")
-        history.append({"iteration":k,"x":x,"objective":f,"gradient":g})
+        step_norm=finite(abs(x-history[-1]["x"]),"step norm") if history else 0.0
+        history.append({"iteration":k,"x":x,"objective":f,"gradient":g,"step_norm":step_norm})
         if abs(g)<=tol:
             status="gradient_tolerance"
             break
