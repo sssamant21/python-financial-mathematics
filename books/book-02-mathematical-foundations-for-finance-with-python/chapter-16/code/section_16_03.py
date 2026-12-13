@@ -47,6 +47,11 @@ def classify_hessian_2x2(a,b,c,tolerance=0.0):
     if b==0:
         # The diagonal entries are the exact eigenvalues; avoid trace cancellation.
         eig1,eig2=max(a,c),min(a,c)
+    elif max(abs(a),abs(b),abs(c)) < math.ldexp(1.,-1022):
+        # Lift subnormals exactly before midpoint arithmetic, then round back.
+        lifted=classify_hessian_2x2(*(math.ldexp(v,1022) for v in (a,b,c)))
+        eig1,eig2=(math.ldexp(v,-1022) for v in lifted["eigenvalues"])
+        determinant=Fraction(a)*Fraction(c)-Fraction(b)**2
     elif a==c:
         eig1=finite(a+abs(b),"eigenvalue")
         eig2=finite(a-abs(b),"eigenvalue")
