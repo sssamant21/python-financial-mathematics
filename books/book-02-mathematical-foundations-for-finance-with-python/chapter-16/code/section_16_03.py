@@ -71,6 +71,8 @@ def classify_hessian_2x2(a,b,c,tolerance=0.0):
         category="negative definite"
     elif eig1>tol and eig2 < -tol:
         category="indefinite"
+    elif -tol<=eig2<=eig1<=tol:
+        category="numerically inconclusive"
     elif eig1>=-tol and eig2>=-tol:
         category="positive semidefinite or numerically inconclusive"
     elif eig1<=tol and eig2<=tol:
