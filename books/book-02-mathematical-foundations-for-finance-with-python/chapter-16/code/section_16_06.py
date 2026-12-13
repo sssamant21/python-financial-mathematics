@@ -60,7 +60,14 @@ def newton_solve(x0,grad,hess,tolerance=1e-12,max_iterations=30):
             break
         if k==max_iterations:
             break
-        x=newton_step(x,grad,hess)
+        curvature=finite(hess(x),"hessian")
+        if curvature<=0:
+            raise ValueError("positive curvature required for descent Newton step")
+        trial=_curvature_update(x,g,curvature,1.0)
+        if trial==x:
+            status="stagnation"
+            break
+        x=trial
     return {"x":x,"iterations":len(history)-1,"status":status,
             "history":history,"runtime_certified":False}
 

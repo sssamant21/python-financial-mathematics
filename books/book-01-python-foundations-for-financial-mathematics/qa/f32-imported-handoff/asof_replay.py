@@ -14,6 +14,8 @@ def replay(raw,receipt):
         raise ValueError('invalid replay receipt')
     if receipt['policy']!='first-base/latest-eligible-unique-v1':
         raise ValueError('unknown policy')
+    if receipt.get('selector_sha256')!=hashlib.sha256((here/'asof_ties.py').read_bytes()).hexdigest():
+        raise ValueError('selector source mismatch')
     if hashlib.sha256(raw).hexdigest()!=receipt['snapshot_sha256']:
         raise ValueError('snapshot mismatch')
     try:
