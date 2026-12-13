@@ -1,0 +1,29 @@
+"""Replay the retained single-provider fixture under its named selection policy."""
+import hashlib,json,runpy
+from fractions import Fraction
+from pathlib import Path
+here=Path(__file__).resolve().parent
+h=runpy.run_path(str(here/'asof_ties.py'))
+def replay(raw,receipt):
+    if receipt['policy']!='first-base/latest-eligible-unique-v1':
+        raise ValueError('unknown policy')
+    if hashlib.sha256(raw).hexdigest()!=receipt['snapshot_sha256']:
+        raise ValueError('snapshot mismatch')
+    base,*history=json.loads(raw)
+    cut=receipt['cutoff']
+    selected=h['select'](history,cut)
+    pair=json.dumps([base,selected],sort_keys=True).encode()
+    out,m=h['p']['run_pipeline'](pair,cut)
+    if (m['input_sha256'],m['output_sha256'])!=(receipt['pair_sha256'],receipt['output_sha256']):
+        raise ValueError('replay mismatch')
+    return Fraction(json.loads(out)['simple_return'])
+raw=(here/'replay-snapshot.json').read_bytes()
+receipts=json.loads((here/'replay-receipts.json').read_bytes())
+for receipt,expected in zip(receipts,(Fraction(3,200),Fraction(1,50)),strict=True):
+    assert replay(raw,receipt)==expected
+    for data,changes,reason in [(raw+b' ',{},'snapshot mismatch'),(raw,{'policy':'unknown'},'unknown policy'),
+                                 (raw,{'output_sha256':'0'*64},'replay mismatch')]:
+        try: replay(data,{**receipt,**changes})
+        except ValueError as exc: assert str(exc)==reason
+        else: raise AssertionError(reason)
+print('Two pinned receipts replayed; six altered byte/policy/output cases rejected')
