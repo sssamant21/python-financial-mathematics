@@ -51,6 +51,9 @@ def replay(raw,receipt,*,match_environment=False):
     out,m=h['p']['run_pipeline'](pair,cut)
     if (m['input_sha256'],m['output_sha256'])!=(receipt['pair_sha256'],receipt['output_sha256']):
         raise ValueError('replay mismatch')
+    if (type(receipt.get("record_count")) is not int or receipt["record_count"]!=m["record_count"]
+            or receipt.get("decision_utc")!=m["decision_utc"]):
+        raise ValueError("decision manifest mismatch")
     if match_environment and receipt.get('reported_environment')!={
             k:m[k] for k in ('python_version','decimal_precision','rounding')}:
         raise ValueError('reported environment mismatch')
