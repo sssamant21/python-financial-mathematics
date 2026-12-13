@@ -36,6 +36,13 @@ def nonconvex(x):
 def convexity_gap(fn,x,y,weight):
     midpoint=convex_combination(x,y,weight)
     x,y,weight=(finite(v,"convexity input") for v in (x,y,weight))
+    if fn is quadratic:
+        # For f(z)=z² the Jensen difference simplifies before rounding.
+        w=Fraction(weight)
+        try:
+            return float(w*(1-w)*(Fraction(x)-Fraction(y))**2)
+        except OverflowError as exc:
+            raise ValueError("quadratic gap outside floating-point range") from exc
     return finite(weight*fn(x)+(1-weight)*fn(y)-fn(midpoint),"convexity gap")
 
 def portfolio_variance(w1,w2):
