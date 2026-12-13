@@ -12,7 +12,7 @@ for order in [('A','B'),('B','A')]:
         for name in order:
             pair=[dict(first,instrument=name),dict(last,instrument=name) if name=='A' else delayed]
             try: selected=[select([r],cut) for r in pair]
-            except ValueError as e:
+            except h['NoEligibleRevision'] as e:
                 assert str(e)=='no eligible revision'
                 results[name]=None
                 continue

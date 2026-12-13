@@ -1,6 +1,7 @@
 """Book 02 Section 16.4: convex sets and convex objectives."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -17,7 +18,8 @@ def convex_combination(x,y,weight):
     x,y,weight=(finite(v,"combination input") for v in (x,y,weight))
     if not 0<=weight<=1:
         raise ValueError("weight must be between zero and one")
-    return finite(weight*x+(1-weight)*y,"convex combination")
+    w=Fraction(weight)
+    return float(w*Fraction(x)+(1-w)*Fraction(y))
 
 def quadratic(x):
     x=finite(x,"x")

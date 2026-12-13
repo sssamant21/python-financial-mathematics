@@ -6,9 +6,12 @@ from itertools import permutations
 p=runpy.run_path(str(Path(__file__).with_name('project19_contract.py')))['ns']
 first,original=json.loads(p['example']())
 revised=dict(original,close='102.00',available_at='2026-01-07T22:00:00Z')
+class NoEligibleRevision(ValueError):
+    pass
+
 def select(rows,cut):
     eligible=[r for r in rows if p['instant'](r['available_at'])<=p['instant'](cut)]
-    if not eligible: raise ValueError('no eligible revision')
+    if not eligible: raise NoEligibleRevision('no eligible revision')
     latest=max(p['instant'](r['available_at']) for r in eligible)
     candidates=[r for r in eligible if p['instant'](r['available_at'])==latest]
     if any(r!=candidates[0] for r in candidates): raise ValueError('ambiguous revision')
