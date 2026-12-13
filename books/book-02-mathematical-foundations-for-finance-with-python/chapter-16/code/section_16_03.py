@@ -37,9 +37,13 @@ def classify_hessian_2x2(a,b,c,tolerance=0.0):
     tol=finite(tolerance,"tolerance")
     if tol<0:
         raise ValueError("tolerance must be nonnegative")
-    discriminant=finite(math.hypot(a-c,2*b),"eigenvalue discriminant")
-    eig1=finite(0.5*(a+c+discriminant),"eigenvalue")
-    eig2=finite(0.5*(a+c-discriminant),"eigenvalue")
+    if b==0:
+        # The diagonal entries are the exact eigenvalues; avoid trace cancellation.
+        eig1,eig2=max(a,c),min(a,c)
+    else:
+        discriminant=finite(math.hypot(a-c,2*b),"eigenvalue discriminant")
+        eig1=finite(0.5*(a+c+discriminant),"eigenvalue")
+        eig2=finite(0.5*(a+c-discriminant),"eigenvalue")
     if eig2>tol:
         category="positive definite"
     elif eig1 < -tol:
