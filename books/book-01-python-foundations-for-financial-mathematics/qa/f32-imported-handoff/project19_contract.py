@@ -11,6 +11,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'Ran 12 tests' in run.stderr
 ns={'__name__':'listing'}
 exec(compile(code,str(doc),'exec'),ns)
+ns['__listing_sha256__']=hashlib.sha256(code.encode('utf-8')).hexdigest()
 raw=ns['example']()
 cutoff='2026-01-06T22:00:00Z'
 out,manifest=ns['run_pipeline'](raw,cutoff)

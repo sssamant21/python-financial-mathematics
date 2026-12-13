@@ -77,15 +77,18 @@ def scalar_secant_curvature(x_old,x_new,grad,threshold=1e-14):
     threshold=finite(threshold,"threshold")
     if threshold<0:
         raise ValueError("threshold must be nonnegative")
-    s=finite(x_new-x_old,"displacement")
+    s=Fraction(x_new)-Fraction(x_old)
     g_new=finite(grad(x_new),"gradient at new point")
     g_old=finite(grad(x_old),"gradient at old point")
-    y=finite(g_new-g_old,"gradient difference")
+    y=Fraction(g_new)-Fraction(g_old)
     # Compare the exact product of represented differences: avoid underflow,
     # overflow, or rounding across the user's strict absolute threshold.
-    if s==0 or Fraction(s)*Fraction(y)<=Fraction(threshold):
+    if s==0 or s*y<=Fraction(threshold):
         raise ValueError("nonpositive or insufficient curvature")
-    curvature=finite(y/s,"secant curvature")
+    try:
+        curvature=float(y/s)
+    except OverflowError as exc:
+        raise ValueError("secant curvature outside floating-point range") from exc
     if curvature<=0:
         raise ValueError("positive secant curvature is outside floating-point range")
     return curvature
