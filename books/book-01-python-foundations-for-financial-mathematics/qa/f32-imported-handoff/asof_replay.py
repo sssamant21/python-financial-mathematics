@@ -10,6 +10,11 @@ def replay(raw,receipt):
     if hashlib.sha256(raw).hexdigest()!=receipt['snapshot_sha256']:
         raise ValueError('snapshot mismatch')
     base,*history=json.loads(raw)
+    # This fixture policy expects one base date and revisions of one later date.
+    from datetime import date
+    dates={date.fromisoformat(row['observation_date']) for row in history}
+    if len(dates)!=1 or date.fromisoformat(base['observation_date'])>=min(dates):
+        raise ValueError('invalid first-base layout')
     cut=receipt['cutoff']
     selected=h['select'](history,cut)
     pair=json.dumps([base,selected],sort_keys=True).encode()

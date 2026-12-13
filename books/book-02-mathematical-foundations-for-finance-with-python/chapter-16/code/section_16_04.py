@@ -53,7 +53,11 @@ def convexity_gap(fn,x,y,weight):
 
 def portfolio_variance(w1,w2):
     w1,w2=finite(w1,"w1"),finite(w2,"w2")
-    return finite(0.04*w1*w1+0.02*w1*w2+0.09*w2*w2,"variance")
+    x,y=Fraction(w1),Fraction(w2)
+    try:
+        return float((4*x*x+2*x*y+9*y*y)/100)
+    except OverflowError as exc:
+        raise ValueError("variance outside floating-point range") from exc
 
 def portfolio_gradient(w1,w2):
     w1,w2=finite(w1,"w1"),finite(w2,"w2")
