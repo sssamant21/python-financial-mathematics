@@ -47,6 +47,10 @@ def classify_hessian_2x2(a,b,c,tolerance=0.0):
     if b==0:
         # The diagonal entries are the exact eigenvalues; avoid trace cancellation.
         eig1,eig2=max(a,c),min(a,c)
+    elif a==c:
+        eig1=finite(a+abs(b),"eigenvalue")
+        eig2=finite(a-abs(b),"eigenvalue")
+        determinant=Fraction(a)*Fraction(c)-Fraction(b)**2
     else:
         # The large root adds like-signed terms. Recover the small root from
         # their product, using the exact determinant of the represented inputs.
