@@ -43,7 +43,8 @@ def convexity_gap(fn,x,y,weight):
             return float(w*(1-w)*(Fraction(x)-Fraction(y))**2)
         except OverflowError as exc:
             raise ValueError("quadratic gap outside floating-point range") from exc
-    return finite(weight*fn(x)+(1-weight)*fn(y)-fn(midpoint),"convexity gap")
+    fx,fy,fm=(finite(fn(point),"objective value") for point in (x,y,midpoint))
+    return finite(weight*fx+(1-weight)*fy-fm,"convexity gap")
 
 def portfolio_variance(w1,w2):
     w1,w2=finite(w1,"w1"),finite(w2,"w2")
