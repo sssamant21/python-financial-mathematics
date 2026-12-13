@@ -1,6 +1,7 @@
 """Book 02 Section 16.5: reproducible gradient descent lab."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -82,7 +83,8 @@ def armijo_step(x,objective,gradient,initial_step=1.0,
             return {"step":0.0,"new_x":x,"new_objective":f0,
                     "status":"stagnation","backtracks":attempt}
         ft=finite(objective(trial),"trial objective")
-        if ft<f0 and ft<=f0-c*alpha*g*g:
+        # Compare the decrease in represented objective values before rounding.
+        if ft<f0 and Fraction(f0)-Fraction(ft)>=Fraction(c)*Fraction(alpha)*Fraction(g)**2:
             return {"step":alpha,"new_x":trial,"new_objective":ft,
                     "status":"accepted","backtracks":attempt}
         alpha=finite(alpha*beta,"reduced step")
