@@ -76,7 +76,7 @@ def armijo_step(x,objective,gradient,initial_step=1.0,
     f0=finite(objective(x),"objective")
     g=finite(gradient(x),"gradient")
     if g==0:
-        return {"step":0.0,"new_x":x,"new_objective":f0,"status":"stationary"}
+        return {"step":0.0,"new_x":x,"new_objective":f0,"status":"stationary","backtracks":0}
     for attempt in range(max_backtracks+1):
         trial=finite(x-alpha*g,"trial point")
         if trial==x:
@@ -87,7 +87,8 @@ def armijo_step(x,objective,gradient,initial_step=1.0,
         if ft<f0 and Fraction(f0)-Fraction(ft)>=Fraction(c)*Fraction(alpha)*Fraction(g)**2:
             return {"step":alpha,"new_x":trial,"new_objective":ft,
                     "status":"accepted","backtracks":attempt}
-        alpha=finite(alpha*beta,"reduced step")
+        if attempt<max_backtracks:
+            alpha=finite(alpha*beta,"reduced step")
     return {"step":0.0,"new_x":x,"new_objective":f0,
             "status":"line_search_failed","backtracks":max_backtracks}
 

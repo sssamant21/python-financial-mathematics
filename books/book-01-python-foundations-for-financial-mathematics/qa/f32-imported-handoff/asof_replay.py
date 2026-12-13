@@ -9,7 +9,10 @@ def replay(raw,receipt):
         raise ValueError('unknown policy')
     if hashlib.sha256(raw).hexdigest()!=receipt['snapshot_sha256']:
         raise ValueError('snapshot mismatch')
-    rows=json.loads(raw.decode('utf-8'),object_pairs_hook=h['p']['no_duplicates'],parse_constant=h['p']['no_constant'])
+    try:
+        rows=json.loads(raw.decode('utf-8'),object_pairs_hook=h['p']['no_duplicates'],parse_constant=h['p']['no_constant'])
+    except (UnicodeDecodeError,json.JSONDecodeError) as exc:
+        raise ValueError('invalid UTF-8 or JSON') from exc
     if not isinstance(rows,list) or len(rows)<2 or any(not isinstance(r,dict) for r in rows):
         raise ValueError("invalid snapshot layout")
     base,*history=rows
