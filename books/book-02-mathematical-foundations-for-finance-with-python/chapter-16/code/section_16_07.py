@@ -1,6 +1,7 @@
 """Book 02 Section 16.7: scaling and deterministic local multistart."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -13,13 +14,19 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
+def _half_squared_norm(u,v):
+    try:
+        return float((u*u+v*v)/2)
+    except OverflowError as exc:
+        raise ValueError("quadratic objective outside floating-point range") from exc
+
 def raw_quadratic(x,y):
     x,y=finite(x,"x"),finite(y,"y")
-    return finite(0.5*(1e6*(x-0.02)**2+(y-3)**2),"raw objective")
+    return _half_squared_norm(1000*(Fraction(x)-Fraction(0.02)),Fraction(y)-3)
 
 def scaled_quadratic(u,v):
     u,v=finite(u,"u"),finite(v,"v")
-    return finite(0.5*(u*u+v*v),"scaled objective")
+    return _half_squared_norm(Fraction(u),Fraction(v))
 
 def to_scaled(x,y):
     return (finite(1000*(finite(x,"x")-0.02),"u"),

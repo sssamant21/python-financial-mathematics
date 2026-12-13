@@ -54,6 +54,8 @@ def replay(raw,receipt,*,match_environment=False):
     if (type(receipt.get("record_count")) is not int or receipt["record_count"]!=m["record_count"]
             or receipt.get("decision_utc")!=m["decision_utc"]):
         raise ValueError("decision manifest mismatch")
+    if type(receipt.get("schema_version")) is not int or receipt["schema_version"]!=m["schema_version"]:
+        raise ValueError("manifest schema mismatch")
     if match_environment and receipt.get('reported_environment')!={
             k:m[k] for k in ('python_version','decimal_precision','rounding')}:
         raise ValueError('reported environment mismatch')
