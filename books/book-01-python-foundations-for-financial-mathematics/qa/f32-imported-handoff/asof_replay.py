@@ -5,6 +5,13 @@ from pathlib import Path
 here=Path(__file__).resolve().parent
 h=runpy.run_path(str(here/'asof_ties.py'))
 def replay(raw,receipt):
+    digests=('snapshot_sha256','pair_sha256','output_sha256')
+    if (not isinstance(receipt,dict)
+            or any(not isinstance(receipt.get(k),str) or not receipt[k].strip()
+                   for k in ('policy','cutoff',*digests))
+            or any(len(receipt[k])!=64 or any(c not in '0123456789abcdef' for c in receipt[k])
+                   for k in digests)):
+        raise ValueError('invalid replay receipt')
     if receipt['policy']!='first-base/latest-eligible-unique-v1':
         raise ValueError('unknown policy')
     if hashlib.sha256(raw).hexdigest()!=receipt['snapshot_sha256']:
