@@ -16,7 +16,10 @@ def replay(raw,receipt):
     # This fixture policy expects one base date and revisions of one later date.
     from datetime import date
     try:
-        start,*rest=[date.fromisoformat(r['observation_date']) for r in rows]
+        parsed=[date.fromisoformat(r['observation_date']) for r in rows]
+        if any(day.isoformat()!=r['observation_date'] for day,r in zip(parsed,rows)):
+            raise ValueError('noncanonical date')
+        start,*rest=parsed
     except (KeyError,TypeError,ValueError) as exc:
         raise ValueError('invalid observation date') from exc
     dates=set(rest)

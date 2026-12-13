@@ -53,7 +53,11 @@ def gradient_descent(x0,objective,gradient,step=0.25,
             break
         if k==max_iterations:
             break
-        x=finite(x-alpha*g,"updated point")
+        trial=finite(x-alpha*g,"updated point")
+        if trial==x:
+            status="stagnation"
+            break
+        x=trial
     return {"x":x,"objective":history[-1]["objective"],
             "gradient":history[-1]["gradient"],"iterations":len(history)-1,
             "status":status,"history":history,"runtime_certified":False}
