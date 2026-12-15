@@ -18,6 +18,8 @@ def link(pairs):
         prior=endpoint(pair[1])
         reported=Decimal(json.loads(data)['simple_return'])
         rate=float(reported)
+        if rate <= -1:
+            raise ValueError("positive ending wealth lost at handoff")
         if not math.isfinite(rate) or (reported!=0 and rate==0):
             raise ValueError('return outside binary64 handoff range')
         rates.append(rate)
