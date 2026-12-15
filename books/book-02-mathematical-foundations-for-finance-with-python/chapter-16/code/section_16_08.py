@@ -122,6 +122,7 @@ def assessment():
     train_errors=residuals(rate,TRAINING)
     holdout_errors=residuals(rate,HOLDOUT)
     return {"fitted_rate":rate,
+            "residual_precision": "Residuals use rounded model prices; zero reported loss does not establish exact mathematical fit.",
             "training_residuals":train_errors,
             "training_metrics":metrics(train_errors),
             "holdout_residuals":holdout_errors,
