@@ -1,5 +1,5 @@
 """Supplemental continuity gate for sequential pairs of actual §19.14 inputs."""
-import json,runpy
+import json,math,runpy
 from pathlib import Path
 from decimal import Decimal
 ctx=runpy.run_path(str(Path(__file__).with_name('project19_to_returns.py')))
@@ -16,7 +16,11 @@ def link(pairs):
         if prior is not None and endpoint(pair[0])!=prior:
             raise ValueError('interval boundary mismatch')
         prior=endpoint(pair[1])
-        rates.append(float(json.loads(data)['simple_return']))
+        reported=Decimal(json.loads(data)['simple_return'])
+        rate=float(reported)
+        if not math.isfinite(rate) or (reported!=0 and rate==0):
+            raise ValueError('return outside binary64 handoff range')
+        rates.append(rate)
     return ctx['env']['linked_return'](rates)
 assert link([first,second])==ctx['linked']
 for altered in ([dict(r,instrument='OTHER') for r in second],
