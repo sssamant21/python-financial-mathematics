@@ -23,7 +23,7 @@ def feasibility(w1,w2,cap1=1.0,cap2=1.0,tolerance=1e-10):
     tol=finite(tolerance,"tolerance")
     if not 0<=u<=1 or not 0<=v<=1 or tol<0:
         raise ValueError("caps must be in [0,1] and tolerance nonnegative")
-    equality=a+b-1
+    equality=math.fsum((a,-1.0,b)) if max(abs(a),abs(b))<=1 else (a+b-1)
     inequalities={"w1_lower":-a,"w2_lower":-b,
                   "w1_cap":a-u,"w2_cap":b-v}
     violation=max([0.0]+[max(0.0,g) for g in inequalities.values()])
@@ -41,7 +41,7 @@ def minimum_variance_full_investment(cap1=1.0,cap2=1.0):
         raise ValueError("caps must be in [0,1]")
     lower=max(0.0,1.0-v)
     upper=min(1.0,u)
-    if lower>upper:
+    if math.fsum((u,-1.0,v))<0:
         raise ValueError("infeasible full-investment caps")
     unconstrained_on_line=8/11
     a=min(upper,max(lower,unconstrained_on_line))
