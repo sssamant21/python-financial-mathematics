@@ -49,6 +49,10 @@ def kkt_report(weights,lam,multipliers,cap=0.6,tolerance=1e-9):
                   2*(0.01*x+0.09*y)+lam-m[1])
     complementary=tuple(a*b for a,b in zip(m,g))
     equality=x+y-1
+    finite(equality,"equality residual")
+    for field,values in (("inequality",g),("stationarity",stationarity),("complementarity",complementary)):
+        for value in values:
+            finite(value,field+" residual")
     return {"equality_residual":equality,"inequality_residuals":g,
             "dual_multipliers":m,"stationarity":stationarity,
             "complementarity":complementary,

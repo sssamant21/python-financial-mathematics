@@ -30,3 +30,5 @@ with tempfile.TemporaryDirectory() as folder:
     (root/'pipeline.py').rename(out/'pipeline.py')
     boot="import sys,financial_toolkit;from pathlib import Path;assert Path(financial_toolkit.__file__).resolve().is_relative_to(Path(sys.prefix));sys.path.insert(0,'.')\n"
     subprocess.run([py,'-I','-c',boot+bridge],cwd=out,check=True)
+    supplemental=Path(__file__).with_name("wheel_two_intervals.py").read_text()
+    subprocess.run([py,"-I","-c",boot+supplemental],cwd=out,check=True)
