@@ -120,6 +120,7 @@ def assessment():
     accepted=accepted and train["mae"]<=1e-5 and train["rmse"]<=1e-5
     accepted=accepted and abs(holdout["residuals"][0]+1)<=1e-5
     return {"analytical_rate":benchmark,"curvature":curvature(),
+            "objective_units":"Loss is half the sum of squared rounded price residuals normalized by 1000; training and holdout metrics use price units. Zero loss need not imply exact fit.",
             "runs":runs,"training":train,"holdout":holdout,
             "provisional_acceptance":accepted,
             "runtime_certified":False,"independent_review_completed":False}
