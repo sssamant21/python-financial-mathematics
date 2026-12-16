@@ -42,12 +42,15 @@ def minimum_variance_full_investment(cap1=1.0,cap2=1.0):
     u,v=finite(cap1,"cap1"),finite(cap2,"cap2")
     if not 0<=u<=1 or not 0<=v<=1:
         raise ValueError("caps must be in [0,1]")
-    lower=max(0.0,1.0-v)
-    upper=min(1.0,u)
     if math.fsum((u,-1.0,v))<0:
         raise ValueError("infeasible full-investment caps")
-    unconstrained_on_line=8/11
-    a=min(upper,max(lower,unconstrained_on_line))
+    # At least one weight is >= 1/2, so exact binary64 complements
+    # both lie on the 2^-53 grid. Round caps inward on that grid.
+    scale=2**53
+    lower=scale-int(v*scale)
+    upper=int(u*scale)
+    nearest=(8*scale+5)//11
+    a=min(upper,max(lower,nearest))/scale
     return {"w1":a,"w2":1-a,"variance":variance(a,1-a),
             "feasibility":feasibility(a,1-a,u,v)}
 
