@@ -47,7 +47,7 @@ def value_function(budget):
 
 def value_derivative(budget):
     b=finite(budget,"budget")
-    return finite((7/110)*b,"value derivative")
+    return rounded(7*Fraction(b)/110,"value derivative") if b else b
 
 def assessment():
     solution=optimal_portfolio()
