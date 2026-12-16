@@ -46,16 +46,12 @@ def kkt_report(weights,lam,multipliers,cap=0.6,tolerance=1e-9):
     if not 0<=u<=1 or tol<0:
         raise ValueError("invalid cap or tolerance")
     g=(-x,-y,x-u)
-    stationarity=(2*(0.04*x+0.01*y)+lam-m[0]+m[2],
-                  2*(0.01*x+0.09*y)+lam-m[1])
-    if not all(math.isfinite(v) for v in stationarity):
-        # Re-evaluate the complete equations before rejecting an overflow.
-        a,b=Fraction(x),Fraction(y)
-        try:
-            stationarity=(float((4*a+b)/50+Fraction(lam)-Fraction(m[0])+Fraction(m[2])),
-                          float((a+9*b)/50+Fraction(lam)-Fraction(m[1])))
-        except OverflowError as exc:
-            raise ValueError("stationarity residual outside floating-point range") from exc
+    a,b=Fraction(x),Fraction(y)
+    try:
+        stationarity=(float((4*a+b)/50+Fraction(lam)-Fraction(m[0])+Fraction(m[2])),
+                      float((a+9*b)/50+Fraction(lam)-Fraction(m[1])))
+    except OverflowError as exc:
+        raise ValueError("stationarity residual outside floating-point range") from exc
     complementary=tuple(a*b for a,b in zip(m,g))
     equality=x+y-1
     finite(equality,"equality residual")
