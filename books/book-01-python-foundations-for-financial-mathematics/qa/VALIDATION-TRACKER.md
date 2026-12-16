@@ -1956,3 +1956,5 @@ f4b4c23: [Caller decimal settings](f32-imported-handoff/caller_decimal.py), [out
 22586b1c: [Signed exact halfway receipt cases](f32-imported-handoff/half_even_receipt.py), [results](f32-imported-handoff/half-even-receipt.txt). Four replays matched integer parity oracles after the exact chapter listing produced the output. F28/F32 remain open. Next: distinguish exact midpoint from its adjacent decimal inputs.
 
 ee5fb615: [Midpoint neighbors](f32-imported-handoff/midpoint_neighbors.py), [results](f32-imported-handoff/midpoint-neighbors.txt). Twelve signed cases on a 29-digit input grid distinguish strict neighbors from ties at both parities. F28/F32 open. Next: reconcile signed rounding across a power-of-ten carry boundary.
+
+86433f1a: [Signed carry probe](f32-imported-handoff/carry_receipt.py), [results](f32-imported-handoff/carry-receipt.txt). Six cases match integer rounding at the carry into unit magnitude. Negative cases at/above the tie report total loss despite positive close; earlier adapter rejection remains necessary. Next: check carry receipts through the adapter end to end. F28/F32 open.

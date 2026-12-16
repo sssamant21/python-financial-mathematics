@@ -21,7 +21,7 @@ def optimal_portfolio(budget=1.0):
     b=finite(budget,"budget")
     w1,w2=(8/11)*b,(3/11)*b
     value=variance(w1,w2)
-    multiplier=finite(-2*value/b,"multiplier") if b!=0 else 0.0
+    multiplier=-value_derivative(b) if b!=0 else 0.0
     return {"budget":b,"weights":(w1,w2),"variance":value,
             "multiplier":multiplier}
 
