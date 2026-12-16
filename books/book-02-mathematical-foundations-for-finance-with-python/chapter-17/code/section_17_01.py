@@ -23,7 +23,10 @@ def feasibility(w1,w2,cap1=1.0,cap2=1.0,tolerance=1e-10):
     tol=finite(tolerance,"tolerance")
     if not 0<=u<=1 or not 0<=v<=1 or tol<0:
         raise ValueError("caps must be in [0,1] and tolerance nonnegative")
-    equality=math.fsum((a,-1.0,b)) if max(abs(a),abs(b))<=1 else (a+b-1)
+    try:
+        equality=math.fsum((a,-1.0,b))
+    except OverflowError as exc:
+        raise ValueError("budget residual outside floating-point range") from exc
     inequalities={"w1_lower":-a,"w2_lower":-b,
                   "w1_cap":a-u,"w2_cap":b-v}
     violation=max([0.0]+[max(0.0,g) for g in inequalities.values()])
