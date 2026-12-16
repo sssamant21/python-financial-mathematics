@@ -1944,3 +1944,5 @@ At 693b8c8bfd20aea0177f8d741494ca3265c62ded the [near-total-loss probe](f32-impo
 0bcc1f5: [Cumulative-loss probe](f32-imported-handoff/chain_loss.py). Exact remaining wealth 2^-52 transferred; 2^-54 correctly rejected by §21.9 despite both individual rates being representable. Initial probe expected the wrong exception message; before/after logs retained alongside probe. No listing or adapter fix needed. F28/F32 open. Next: cumulative gain overflow across representable intervals.
 
 baa4aaec: [Two-interval gain boundary](f32-imported-handoff/chain_gain.py), [execution](f32-imported-handoff/chain-gain.txt). Exact represented-rate compounding matched the finite control and predicted overflow for two factors near 1e155. No listing fix. F28/F32 open; next check mixed gain/loss ordering and intermediate overflow.
+
+3c868ba4: [Mixed-order chain](f32-imported-handoff/mixed_chain.py), [execution](f32-imported-handoff/mixed-chain.txt). Both orders matched exact represented-factor compounding through supplemental linkage despite naive prefix overflow in one. F28/F32 open. Next: reconcile imported return receipts with source availability at the exact decision cutoff.

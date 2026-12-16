@@ -2582,3 +2582,5 @@ b7006a8a8f9a3d7f1b99b71cf97fb21dddd483d9: [Multistart selection](multistart167.p
 0bcc1f5: §16.8 now illustrates rounding to par and its JSON assessment states the precision limit. [Six-case oracle, section regression and emitted report note](residual168-report.txt). COV remains open. Next: inspect §16.9 report for the same inference and its distinct objective scaling.
 
 baa4aaec: [§16.9 units and par rounding](scale169.py). Added missing units/precision note to assessment; raw RMSE 125 corresponds to normalized loss 1/128 on the selected fixture. [Initial missing field](scale169-before.txt); [rerun](scale169-after.txt). No COV closure. Next: §16.10 exercise report units and acceptance wording.
+
+3c868ba4: [§16.10 stationary nonzero loss](exercise1610_units.py). Added calibration units to report; synthetic-only acceptance already explicit. [Initial missing field](exercise1610-before.txt); [rerun and section regression](exercise1610-after.txt). No COV closure. Next: review chapter 16 navigation to exercise evidence and accumulated runtime changes.

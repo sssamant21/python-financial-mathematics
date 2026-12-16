@@ -151,6 +151,7 @@ def assessment():
             "exercise_objectives":exercise_objectives(),
             "acceptance_limits":limits,
             "acceptance_scope":"synthetic_numerical_only",
+            "calibration_units":"Residuals and error metrics use price units. Loss is half the sum of squared price residuals divided by 1000 squared. A zero gradient does not imply zero loss.",
             "provisional_acceptance":all(run["provisional_acceptance"] for run in runs),
             "benchmark_metric_rate":reference,
             "training_metrics":metrics(residuals(reference,TRAIN)),
