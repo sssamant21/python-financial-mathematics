@@ -1,13 +1,19 @@
 """Verify the selected revision, rather than the last physical row, is carried."""
 import json, runpy
+from datetime import datetime
 from pathlib import Path
 ctx=runpy.run_path(str(Path(__file__).with_name("consumer_binding.py")))
 h=ctx["h"]
 def selected_chain(items):
     previous=None
+    prior_time=None
     ids,rates=[],[]
     for raw,receipt in items:
         ident,rate=ctx["consume"](raw,receipt)
+        decision=datetime.fromisoformat(receipt["decision_utc"])
+        if prior_time is not None and decision<prior_time:
+            raise ValueError("decision time regressed")
+        prior_time=decision
         base,*versions=json.loads(raw)
         if previous is not None and previous!=base:
             raise ValueError("selected boundary mismatch")
