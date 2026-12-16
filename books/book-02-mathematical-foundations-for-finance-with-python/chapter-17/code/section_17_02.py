@@ -1,6 +1,7 @@
 """Book 02 Section 17.2: equality-constrained minimum-variance portfolio."""
 import json
 import math
+from fractions import Fraction
 
 def finite(x,name):
     if type(x) not in (int,float):
@@ -13,9 +14,16 @@ def finite(x,name):
         raise ValueError(f"{name} must be finite")
     return v
 
+def rounded(value,name):
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside floating-point range") from exc
+
 def variance(w1,w2):
     a,b=finite(w1,"w1"),finite(w2,"w2")
-    return finite(0.04*a*a+0.02*a*b+0.09*b*b,"variance")
+    a,b=Fraction(a),Fraction(b)
+    return rounded((4*a*a+2*a*b+9*b*b)/100,"variance")
 
 def optimal_portfolio(budget=1.0):
     b=finite(budget,"budget")
@@ -35,7 +43,7 @@ def residuals(w1,w2,multiplier,budget=1.0):
 
 def value_function(budget):
     b=finite(budget,"budget")
-    return finite((7/220)*b*b,"optimal value")
+    return rounded(7*Fraction(b)**2/220,"optimal value")
 
 def value_derivative(budget):
     b=finite(budget,"budget")
