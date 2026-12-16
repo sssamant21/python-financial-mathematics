@@ -37,7 +37,7 @@ def residuals(w1,w2,multiplier,budget=1.0):
     a,c=finite(w1,"w1"),finite(w2,"w2")
     lam=finite(multiplier,"multiplier")
     b=finite(budget,"budget")
-    return {"feasibility":finite(a+c-b,"feasibility"),
+    return {"feasibility":rounded(Fraction(a)+Fraction(c)-Fraction(b),"feasibility"),
             "stationarity":(finite(2*(0.04*a+0.01*c)+lam,"stationarity1"),
                             finite(2*(0.01*a+0.09*c)+lam,"stationarity2"))}
 
