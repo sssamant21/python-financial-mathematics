@@ -66,3 +66,5 @@
 - [Independent reference checks](code/check_section_16_01.py)
 
 **Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+
+Calibration evidence: [§16.8 rounding at par](../validation/residual168-report.txt), [§16.9 normalized objective](../validation/scale169-after.txt), and [§16.10 stationary fit with nonzero loss](../validation/exercise1610-after.txt).
