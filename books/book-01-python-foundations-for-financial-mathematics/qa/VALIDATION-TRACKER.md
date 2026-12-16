@@ -1954,3 +1954,5 @@ f4b4c23: [Caller decimal settings](f32-imported-handoff/caller_decimal.py), [out
 1580deb3: [Repeating-return replay](f32-imported-handoff/repeating_receipt.py), [results](f32-imported-handoff/repeating-receipt.txt). Four synthetic replays matched integer-derived 28-digit reports for 1/3 and 2/3; opposite caller rounding modes, precision one, and trapped Inexact did not alter output or flags. F28/F32 remain open. Next: exact halfway rounding with alternating last retained digit parity.
 
 22586b1c: [Signed exact halfway receipt cases](f32-imported-handoff/half_even_receipt.py), [results](f32-imported-handoff/half-even-receipt.txt). Four replays matched integer parity oracles after the exact chapter listing produced the output. F28/F32 remain open. Next: distinguish exact midpoint from its adjacent decimal inputs.
+
+ee5fb615: [Midpoint neighbors](f32-imported-handoff/midpoint_neighbors.py), [results](f32-imported-handoff/midpoint-neighbors.txt). Twelve signed cases on a 29-digit input grid distinguish strict neighbors from ties at both parities. F28/F32 open. Next: reconcile signed rounding across a power-of-ten carry boundary.
