@@ -8,15 +8,6 @@ with tempfile.TemporaryDirectory() as folder:
         doc,=book.glob(pattern)
         listing,=[x for x in re.findall('^'+fence+'python\n(.*?)^'+fence,doc.read_text(),re.M|re.S) if marker in x]
         (tmp/(name+'.py')).write_text(listing)
-    (tmp/'exercise.py').write_text("""import json
-from fractions import Fraction
-from pipeline import example,run_pipeline
-from returns import linked_return
-output,manifest=run_pipeline(example(),'2026-01-06T22:00:00Z')
-text=json.loads(output)['simple_return']
-assert Fraction(text)==Fraction(3,200)
-rate=float(text)
-assert linked_return([rate])==float(Fraction(3,200))
-print('100 to 101.50: producer JSON and linked consumer both report 1.5%.')
-""")
+    bridge,=re.findall(r'^~~~python\n(.*?)^~~~',doc.read_text(),re.M|re.S)
+    (tmp/'exercise.py').write_text(bridge)
     subprocess.run([sys.executable,'-E','-s','exercise.py'],cwd=tmp,check=True)
