@@ -53,7 +53,10 @@ def kkt_report(weights,lam,multipliers,cap=0.6,tolerance=1e-9):
     except OverflowError as exc:
         raise ValueError("stationarity residual outside floating-point range") from exc
     complementary=tuple(a*b for a,b in zip(m,g))
-    equality=x+y-1
+    try:
+        equality=float(a+b-1)  # a and b are the exact represented weights
+    except OverflowError as exc:
+        raise ValueError("equality residual outside floating-point range") from exc
     finite(equality,"equality residual")
     for field,values in (("inequality",g),("stationarity",stationarity),("complementarity",complementary)):
         for value in values:

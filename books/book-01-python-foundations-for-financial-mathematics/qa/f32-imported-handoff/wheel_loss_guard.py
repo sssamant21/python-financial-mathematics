@@ -10,3 +10,19 @@ try: positive_price_rate(loss)
 except ValueError as exc: assert 'lost in conversion' in str(exc)
 else: raise AssertionError('false total loss accepted')
 print('Positive ending close 1: previous conversion linked to -1; revised bridge rejected it.')
+
+# Same positive base; ±1 changes disappear on binary64 conversion.
+for delta in (-1,0,1,5,-5):
+    base=10**324
+    rows[0]['close'],rows[1]['close']=str(base),str(base+delta)
+    payload,_=run_pipeline(json.dumps(rows).encode(),rows[1]['available_at'])
+    text=json.loads(payload)['simple_return']
+    assert Fraction(text)==Fraction(delta,base)
+    if abs(delta)==1:
+        try: positive_price_rate(text)
+        except ValueError as exc: assert 'lost in conversion' in str(exc)
+        else: raise AssertionError('nonzero return silently erased')
+    else:
+        expected=(1 if delta>0 else -1 if delta<0 else 0)*float.fromhex('0x1p-1074')
+        assert linked_return([positive_price_rate(text)])==expected
+print('Rejected both signed underflows; true zero and both minimum-subnormal controls linked correctly.')
