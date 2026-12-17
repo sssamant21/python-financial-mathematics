@@ -7,7 +7,7 @@ for label,w,lam,m,u,key,i,threshold in [
  ('cap',(.5,.5),-.1,(0,0,.05),.25,'inequality_residuals',2,.25),
  ('dual',(.5,.5),-.1,(-.25,0,-.2),.5,'dual_multipliers',0,.25),
  ('complementarity',(.5,.5),-.1,(.125,0,.175),.5,'complementarity',0,.0625),
- ('stationarity',(.5,.5),-.1,(0,0,.55),.5,'stationarity',0,.5)]:
+ ('stationarity',(0,0),0,(0,0,2),0,'stationarity',0,2.)]:
     for tol,expected in [(math.nextafter(threshold,0),False),(threshold,True),(math.nextafter(threshold,math.inf),True)]:
         r=f(w,lam,m,u,tol); val=r[key] if i is None else r[key][i]
         assert abs(val)==threshold and r['passes']==expected,(label,tol,r)

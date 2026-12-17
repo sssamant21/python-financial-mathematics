@@ -1578,3 +1578,5 @@ db1345cd: [Tiny producer changes](f32-imported-handoff/tiny_change.py), [results
 5c30d2db: [Producer report reconciliation](f32-imported-handoff/price_report.py), [output](f32-imported-handoff/price-report.txt). Four asymmetric price fixtures matched rational rounding to the nearest even integer multiple of the 28-digit reporting unit. Next: validate a true decimal halfway tie using both even and odd retained coefficients. F28/F32 open.
 
 9e00837e: [Exact decimal ties](f32-imported-handoff/decimal_ties.py), [output](f32-imported-handoff/decimal-ties.txt). Twelve signed cases use integer prices and independently select the retained coefficient by the discarded digit and parity. All midpoint and neighbor reports matched. Next: verify the rounding carry across a decimal decade in the published producer. F28/F32 open.
+
+7cbfdf04: [Decimal carry](f32-imported-handoff/decimal_carry.py), [output](f32-imported-handoff/decimal-carry.txt). Eight signed price fixtures around 0.1 verify carry from an odd all-nines coefficient at the halfway price and the exact endpoint. Next: check the wider decimal spacing immediately above the decade. F28/F32 open.
