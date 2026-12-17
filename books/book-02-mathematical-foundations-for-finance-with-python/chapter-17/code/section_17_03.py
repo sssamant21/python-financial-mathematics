@@ -74,7 +74,7 @@ def kkt_report(weights,lam,multipliers,cap=0.6,tolerance=1e-9):
     return {"equality_residual":equality,"inequality_residuals":g,
             "dual_multipliers":m,"stationarity":stationarity,
             "complementarity":complementary,
-            "passes":abs(equality)<=tol and all(v<=tol for v in (-a,-b,a-Fraction(u)))
+            "passes":abs(a+b-1)<=tol and all(v<=tol for v in (-a,-b,a-Fraction(u)))
             and all(v>=-tol for v in m)
             and all(abs(v)<=tol for v in exact)
             and all(abs(v)<=tol for v in products)}
