@@ -1998,3 +1998,5 @@ db1345cd: [Tiny producer changes](f32-imported-handoff/tiny_change.py), [results
 7cbfdf04: [Decimal carry](f32-imported-handoff/decimal_carry.py), [output](f32-imported-handoff/decimal-carry.txt). Eight signed price fixtures around 0.1 verify carry from an odd all-nines coefficient at the halfway price and the exact endpoint. Next: check the wider decimal spacing immediately above the decade. F28/F32 open.
 
 d6a9449e: [Spacing beyond the decade](f32-imported-handoff/decimal_spacing.py), [output](f32-imported-handoff/decimal-spacing.txt). Twelve signed price fixtures verified the wider 100-tick spacing above magnitude 0.1, including the first two halfway prices. Next: reconcile the lab explanation of the 28-digit report with these adjacent-decade examples. F28/F32 open.
+
+c43548f7: §21.9 lab now explains unequal spacing on either side of 0.1 and the first upper tie. [Exact-source replay](f32-imported-handoff/lab-decimal-spacing.txt): eight carry and twelve upper-spacing cases, single environment. Next: review the producer lab for consistent terminology about precision and decimal places. F28/F32 open.
