@@ -57,14 +57,15 @@ def kkt_report(solution,tolerance=1e-9):
     lam=solution["lambda"]
     m=solution["multipliers"]
     g=(-x,-y,x-u)
+    exact_g=(-Fraction(x),-Fraction(y),Fraction(x)-Fraction(u))
     stationarity=(2*(0.04*x+0.01*y)+lam-m[0]+m[2],
                   2*(0.01*x+0.09*y)+lam-m[1])
     products=tuple(a*b for a,b in zip(m,g))
     equality=x+y-1
     return {"equality_residual":equality,"inequalities":g,
             "stationarity":stationarity,"complementarity":products,
-            "active":[i for i,v in enumerate(g) if abs(v)<=tol],
-            "passes":abs(equality)<=tol and all(v<=tol for v in g)
+            "active":[i for i,v in enumerate(exact_g) if abs(v)<=tol],
+            "passes":abs(equality)<=tol and all(v<=tol for v in exact_g)
             and all(v>=-tol for v in m)
             and all(abs(v)<=tol for v in stationarity)
             and all(abs(v)<=tol for v in products)}

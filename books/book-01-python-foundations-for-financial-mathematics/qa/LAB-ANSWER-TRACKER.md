@@ -1584,3 +1584,5 @@ db1345cd: [Tiny producer changes](f32-imported-handoff/tiny_change.py), [results
 d6a9449e: [Spacing beyond the decade](f32-imported-handoff/decimal_spacing.py), [output](f32-imported-handoff/decimal-spacing.txt). Twelve signed price fixtures verified the wider 100-tick spacing above magnitude 0.1, including the first two halfway prices. Next: reconcile the lab explanation of the 28-digit report with these adjacent-decade examples. F28/F32 open.
 
 c43548f7: §21.9 lab now explains unequal spacing on either side of 0.1 and the first upper tie. [Exact-source replay](f32-imported-handoff/lab-decimal-spacing.txt): eight carry and twelve upper-spacing cases, single environment. Next: review the producer lab for consistent terminology about precision and decimal places. F28/F32 open.
+
+411f8ec6: §19.14 producer now specifies 28 significant digits rather than a fixed number of fractional places. [Price-report replay](f32-imported-handoff/producer-precision.txt) checked four exact-source reports against integer-tick expectations. Next: reconcile the lab’s environment-manifest description with fields emitted by the listing. F28/F32 open.
