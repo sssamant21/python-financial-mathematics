@@ -69,3 +69,12 @@ print('both eligible supplied releases accepted separately: 10% and 25%')
 a,b=release_manifests
 assert {key for key in a if a[key]!=b[key]}=={'input_sha256','output_sha256'}
 print('only input and output digests changed between releases')
+
+def release_result(end_record):
+    return producer['run_pipeline'](json.dumps([start,end_record]).encode(),'2020-01-01T00:00:00Z')
+original=release_result(early)
+assert original==release_result(early)
+reissued=release_result(dict(early,available_at=late['available_at']))
+assert original[0]==reissued[0]
+assert {k for k in original[1] if original[1][k]!=reissued[1][k]}=={'input_sha256'}
+print('same-key policy example: exact replay matches; reissue conflicts only on input digest')

@@ -31,6 +31,8 @@ def finite_result(value,name):
         raise ValueError(f"{name} outside finite float range") from exc
     if not math.isfinite(out):
         raise ValueError(f"{name} outside finite float range")
+    if name in ("dual objective","duality gap") and value and out==0:
+        raise ValueError(f"{name} underflow")
     return out
 
 def primal_report(x,y,budget=8.0,resource=10.0,tol=1e-9):
