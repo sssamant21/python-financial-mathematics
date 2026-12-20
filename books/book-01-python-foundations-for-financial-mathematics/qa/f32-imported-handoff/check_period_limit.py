@@ -55,7 +55,17 @@ print('same-date revisions rejected in both orders; distinct-date control: 25%')
 start=row(0)
 early=dict(row(1),close='110')
 late=dict(early,close='125',available_at=row(2)['available_at'])
+import hashlib
+release_manifests=[]
 for end,expected in ((early,Fraction(1,10)),(late,Fraction(1,4))):
-    out,_=producer['run_pipeline'](json.dumps([start,end]).encode(),'2020-01-01T00:00:00Z')
+    raw=json.dumps([start,end]).encode()
+    out,manifest=producer['run_pipeline'](raw,'2020-01-01T00:00:00Z')
+    assert manifest['input_sha256']==hashlib.sha256(raw).hexdigest()
+    assert manifest['output_sha256']==hashlib.sha256(out).hexdigest()
+    release_manifests.append(manifest)
     assert Fraction(json.loads(out)['simple_return'])==expected
 print('both eligible supplied releases accepted separately: 10% and 25%')
+
+a,b=release_manifests
+assert {key for key in a if a[key]!=b[key]}=={'input_sha256','output_sha256'}
+print('only input and output digests changed between releases')

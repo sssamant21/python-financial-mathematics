@@ -102,6 +102,8 @@ def certificate(x=2.0,y=6.0,u1=3.0,u2=1.0,budget=8.0,resource=10.0,tol=1e-9):
                     X*(U+2*V-5),Y*(U+V-4))
     gap=finite_result(exact_gap,"duality gap")
     complementary=tuple(finite_result(v,"complementarity") for v in exact_products)
+    if any(q and v==0 for q,v in zip(exact_products,complementary)):
+        raise ValueError("complementarity underflow")
     return {"primal":p,"dual":d,"duality_gap":gap,
             "complementarity":complementary,
             "certified_by_residuals":p["feasible"] and d["feasible"]
