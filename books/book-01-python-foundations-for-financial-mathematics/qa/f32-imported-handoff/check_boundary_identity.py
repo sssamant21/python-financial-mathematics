@@ -31,3 +31,13 @@ try: link(left,revised,guard=True)
 except ValueError as exc: assert str(exc)=='different boundary observation'
 else: raise AssertionError('mixed revisions accepted')
 print('shared record: 4%; unguarded revision mismatch: 5.56%; guarded mismatch rejected')
+
+# The revised availability instant is still eligible. Price arithmetic alone
+# cannot distinguish these two histories.
+later=[dict(right[0],available_at='2026-01-06T23:00:00Z'),right[1]]
+assert later[0]['available_at'] != left[-1]['available_at']
+assert isclose(link(left,later,guard=False),.04,abs_tol=1e-15,rel_tol=0)
+try: link(left,later,guard=True)
+except ValueError as exc: assert str(exc)=='different boundary observation'
+else: raise AssertionError('metadata-only revision accepted')
+print('metadata-only mismatch: unchanged 4% endpoint; guarded mismatch rejected')
