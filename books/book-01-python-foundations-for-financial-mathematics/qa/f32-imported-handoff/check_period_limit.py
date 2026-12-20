@@ -1,0 +1,30 @@
+"""Source listings with a supplemental two-interval adapter and call count."""
+from pathlib import Path
+from fractions import Fraction
+import json,re
+root=Path(__file__).resolve().parents[2]
+def listing(pattern, fence, marker):
+    doc,=root.glob(pattern)
+    block,=[x for x in re.findall('^'+fence+'python\n(.*?)^'+fence,doc.read_text(),re.M|re.S) if marker in x]
+    ns={'__name__':'source'}
+    exec(block,ns)
+    return ns
+producer=listing('chapter-19/19.14*','~~~','def run_pipeline')
+consumer=listing('chapter-21/21.09*',chr(96)*3,'def linked_return')
+from datetime import date,timedelta
+base=json.loads(producer['example']())[0]
+def row(i):
+    day=(date(1990,1,1)+timedelta(days=i)).isoformat()
+    return dict(base, observation_date=day, available_at=day+'T22:00:00Z',
+                close='100' if i<10000 else '125')
+rates=[]
+for i in range(10001):
+    raw=json.dumps([row(i),row(i+1)]).encode()
+    payload,_=producer['run_pipeline'](raw,'2020-01-01T00:00:00Z')
+    rates.append(float(json.loads(payload)['simple_return']))
+    if len(rates)==10000:
+        assert consumer['linked_return'](rates)==.25
+try: consumer['linked_return'](rates)
+except ValueError as exc: print('10001 periods rejected:',exc)
+else: raise AssertionError('oversized chain accepted')
+print('10001 observations, 10000 periods: 25% endpoint')

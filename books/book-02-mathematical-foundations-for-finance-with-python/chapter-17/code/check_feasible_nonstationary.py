@@ -43,3 +43,16 @@ for u in (F(1,8), F(1,2), F(11,16)):
     assert measured>0 and abs(measured-delta)<=2*ulp(float(floor+delta))
     assert kkt_report(s)["passes"]
     print("cap",u,"excess",delta)
+
+from section_17_04 import shadow_price,value_function
+u=F(1,2)
+mu=F(1,20)
+assert shadow_price(float(u))==float(mu)
+for h in (F(1,16),F(1,8),F(1,4)):
+    # After reaching xmin, any additional relaxation has zero value.
+    d=min(h,xmin-u)
+    gain=mu*d-F(11,100)*d*d
+    actual=value_function(float(u))-value_function(float(u+h))
+    assert abs(F(actual)-gain)<=3*ulp(value_function(float(u)))
+    assert 0<actual<float(mu*h)
+    print("relaxation",h,"exact benefit",gain)
