@@ -68,3 +68,13 @@ for end in (F(3,4), F(11,16), F(1,2)):
     assert (observed>0)==(end<xmin)
     assert shadow_price(float(end))==float(F(22,100)*distance)
     print('tightened to',end,'variance cost',cost)
+
+# Endpoint model V(h)=9/100-4h/25+11h²/100 for small positive caps.
+assert shadow_price(0)==float(F(4,25))
+for h in (F(1,16),F(1,64)):
+    slope=(value_function(0)-value_function(float(h)))/float(h)
+    assert abs(slope-float(F(4,25)-11*h/100))<=3*ulp(value_function(0))/float(h)
+try: value_function(-1/64)
+except ValueError: pass
+else: raise AssertionError('negative cap accepted')
+print('endpoint relaxation quotients verified; tightening below zero rejected')

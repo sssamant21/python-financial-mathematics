@@ -39,3 +39,14 @@ else: raise AssertionError('empty chain reported a return')
 payload,_=producer['run_pipeline'](json.dumps([row(0),row(1)]).encode(),'2020-01-01T00:00:00Z')
 assert consumer['linked_return']([float(json.loads(payload)['simple_return'])])==0.
 print('empty and singleton observations rejected; two equal closes returned zero')
+
+first=row(0)
+revision=dict(first,close='125',available_at=row(1)['available_at'])
+for pair in ([first,revision],[revision,first]):
+    try: producer['run_pipeline'](json.dumps(pair).encode(),'2020-01-01T00:00:00Z')
+    except ValueError as exc: assert str(exc)=='same instrument and increasing dates required'
+    else: raise AssertionError('revision treated as a second period endpoint')
+control=dict(revision,observation_date=row(1)['observation_date'])
+out,_=producer['run_pipeline'](json.dumps([first,control]).encode(),'2020-01-01T00:00:00Z')
+assert consumer['linked_return']([float(json.loads(out)['simple_return'])])==.25
+print('same-date revisions rejected in both orders; distinct-date control: 25%')
