@@ -61,8 +61,8 @@ def kkt_report(solution,tolerance=1e-9):
     stationarity=(2*(0.04*x+0.01*y)+lam-m[0]+m[2],
                   2*(0.01*x+0.09*y)+lam-m[1])
     products=tuple(a*b for a,b in zip(m,g))
-    equality=x+y-1
-    return {"equality_residual":equality,"inequalities":g,
+    equality=Fraction(x)+Fraction(y)-1
+    return {"equality_residual":float(equality),"inequalities":g,
             "stationarity":stationarity,"complementarity":products,
             "active":[i for i,v in enumerate(exact_g) if abs(v)<=tol],
             "passes":abs(equality)<=tol and all(v<=tol for v in exact_g)
