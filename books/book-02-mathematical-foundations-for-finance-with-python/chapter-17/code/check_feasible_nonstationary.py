@@ -78,3 +78,10 @@ try: value_function(-1/64)
 except ValueError: pass
 else: raise AssertionError('negative cap accepted')
 print('endpoint relaxation quotients verified; tightening below zero rejected')
+
+endpoint=optimal_portfolio(0)
+for shift in (F(0),F(1,4),F(1)):
+    candidate=dict(endpoint,multipliers=(float(shift),0.,float(shift+F(4,25))))
+    assert kkt_report(candidate)["passes"]
+    assert (candidate["multipliers"][2]==shadow_price(0))==(shift==0)
+print('three endpoint certificates pass at default tolerance; only unshifted cap multiplier matches sensitivity')

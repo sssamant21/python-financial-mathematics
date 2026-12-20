@@ -50,3 +50,12 @@ control=dict(revision,observation_date=row(1)['observation_date'])
 out,_=producer['run_pipeline'](json.dumps([first,control]).encode(),'2020-01-01T00:00:00Z')
 assert consumer['linked_return']([float(json.loads(out)['simple_return'])])==.25
 print('same-date revisions rejected in both orders; distinct-date control: 25%')
+
+# Same start, end date and cutoff; only the supplied end release changes.
+start=row(0)
+early=dict(row(1),close='110')
+late=dict(early,close='125',available_at=row(2)['available_at'])
+for end,expected in ((early,Fraction(1,10)),(late,Fraction(1,4))):
+    out,_=producer['run_pipeline'](json.dumps([start,end]).encode(),'2020-01-01T00:00:00Z')
+    assert Fraction(json.loads(out)['simple_return'])==expected
+print('both eligible supplied releases accepted separately: 10% and 25%')
