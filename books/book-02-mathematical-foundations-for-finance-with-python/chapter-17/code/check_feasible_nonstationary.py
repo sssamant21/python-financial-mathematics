@@ -32,3 +32,14 @@ for cap in (1., .875, .75):
     assert abs(sol["variance"]-float(floor))<=2*ulp(float(floor))
     assert kkt_report(sol)["passes"]
 print("three inactive caps match weights 8/11,3/11 and variance 7/220")
+
+# For u below 8/11 the optimum sits at u and excess variance is
+# (11/100)*(u-8/11)^2. Compare differences without assuming exact subtraction.
+for u in (F(1,8), F(1,2), F(11,16)):
+    s=optimal_portfolio(float(u))
+    delta=F(11,100)*(u-xmin)**2
+    assert s["weights"]==(float(u),float(1-u)) and s["exact_model_regime"]=="binding"
+    measured=F.from_float(s["variance"])-floor
+    assert measured>0 and abs(measured-delta)<=2*ulp(float(floor+delta))
+    assert kkt_report(s)["passes"]
+    print("cap",u,"excess",delta)

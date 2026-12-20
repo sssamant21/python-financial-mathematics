@@ -62,3 +62,15 @@ try: link(right,left,guard=True)
 except ValueError as exc: assert str(exc)=='different boundary observation'
 else: raise AssertionError('reversed intervals accepted')
 print('both reversed pairs rejected by producer; swapped intervals rejected by adapter')
+
+# Jan 2 to Jan 6 spans a weekend. No daily interpolation is required.
+start=dict(left[0],observation_date="2026-01-02",available_at="2026-01-02T22:00:00Z")
+assert isclose(link([start,left[1]],right,guard=True),.04,abs_tol=1e-15,rel_tol=0)
+# Two individually ordered pairs omit Jan 5 -> Jan 6, with equal closes
+# on those dates. The endpoint arithmetic cannot detect the missing join.
+jan5=dict(left[1],observation_date="2026-01-05",available_at="2026-01-05T22:00:00Z")
+assert isclose(link([start,jan5],right,guard=False),.04,abs_tol=1e-15,rel_tol=0)
+try: link([start,jan5],right,guard=True)
+except ValueError as exc: assert str(exc)=='different boundary observation'
+else: raise AssertionError('missing join accepted')
+print('weekend span accepted; missing join rejected despite identical endpoint return')
