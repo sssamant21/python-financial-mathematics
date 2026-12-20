@@ -28,3 +28,14 @@ try: consumer['linked_return'](rates)
 except ValueError as exc: print('10001 periods rejected:',exc)
 else: raise AssertionError('oversized chain accepted')
 print('10001 observations, 10000 periods: 25% endpoint')
+
+for observations in ([],[row(0)]):
+    try: producer['run_pipeline'](json.dumps(observations).encode(),'2020-01-01T00:00:00Z')
+    except ValueError as exc: assert str(exc)=='exactly two records required'
+    else: raise AssertionError('insufficient observations accepted')
+try: consumer['linked_return']([])
+except ValueError: pass
+else: raise AssertionError('empty chain reported a return')
+payload,_=producer['run_pipeline'](json.dumps([row(0),row(1)]).encode(),'2020-01-01T00:00:00Z')
+assert consumer['linked_return']([float(json.loads(payload)['simple_return'])])==0.
+print('empty and singleton observations rejected; two equal closes returned zero')

@@ -56,3 +56,15 @@ for h in (F(1,16),F(1,8),F(1,4)):
     assert abs(F(actual)-gain)<=3*ulp(value_function(float(u)))
     assert 0<actual<float(mu*h)
     print("relaxation",h,"exact benefit",gain)
+
+# Tighten from an inactive cap: only the portion below 8/11 increases variance.
+start=F(7,8)
+assert shadow_price(float(start))==0
+for end in (F(3,4), F(11,16), F(1,2)):
+    distance=max(F(0),xmin-end)
+    cost=F(11,100)*distance**2
+    observed=value_function(float(end))-value_function(float(start))
+    assert abs(F(observed)-cost)<=3*ulp(value_function(float(end)))
+    assert (observed>0)==(end<xmin)
+    assert shadow_price(float(end))==float(F(22,100)*distance)
+    print('tightened to',end,'variance cost',cost)
