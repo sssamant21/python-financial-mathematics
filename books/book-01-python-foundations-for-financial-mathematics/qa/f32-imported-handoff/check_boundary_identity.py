@@ -41,3 +41,13 @@ try: link(left,later,guard=True)
 except ValueError as exc: assert str(exc)=='different boundary observation'
 else: raise AssertionError('metadata-only revision accepted')
 print('metadata-only mismatch: unchanged 4% endpoint; guarded mismatch rejected')
+
+from datetime import datetime
+alias=[dict(right[0],available_at='2026-01-06T17:00:00-05:00'),right[1]]
+assert datetime.fromisoformat(alias[0]['available_at'])==datetime.fromisoformat(left[-1]['available_at'].replace('Z','+00:00'))
+assert isclose(link(left,alias,guard=False),.04,abs_tol=1e-15,rel_tol=0)
+try: link(left,alias,guard=True)
+except ValueError as exc: assert str(exc)=='different boundary observation'
+else: raise AssertionError('different source spelling accepted')
+assert isclose(link(left,json.loads(json.dumps(right,sort_keys=True,indent=2)),guard=True),.04,abs_tol=1e-15,rel_tol=0)
+print('equivalent instant, distinct field rejected; reformatted JSON accepted')
