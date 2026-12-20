@@ -1,0 +1,33 @@
+"""Source listings with a supplemental two-interval adapter and call count."""
+from pathlib import Path
+from fractions import Fraction
+import json,re
+root=Path(__file__).resolve().parents[2]
+def listing(pattern, fence, marker):
+    doc,=root.glob(pattern)
+    block,=[x for x in re.findall('^'+fence+'python\n(.*?)^'+fence,doc.read_text(),re.M|re.S) if marker in x]
+    ns={'__name__':'source'}
+    exec(block,ns)
+    return ns
+producer=listing('chapter-19/19.14*','~~~','def run_pipeline')
+consumer=listing('chapter-21/21.09*',chr(96)*3,'def linked_return')
+rows=json.loads(producer['example']())
+rows.append(dict(rows[-1],close="104.00",observation_date="2026-01-07",available_at="2026-01-07T22:00:00Z"))
+from math import isclose
+def link(left,right,*,guard):
+    rates=[]
+    for pair in (left,right):
+        output,_=producer['run_pipeline'](json.dumps(pair).encode(),'2026-01-07T22:00:00Z')
+        rates.append(float(json.loads(output)['simple_return']))
+    if guard and left[-1]!=right[0]:
+        raise ValueError('different boundary observation')
+    return consumer['linked_return'](rates)
+left,right=rows[:2],rows[1:]
+assert isclose(link(left,right,guard=True),.04,abs_tol=1e-15,rel_tol=0)
+revised=[dict(right[0],close='100.00'),right[1]]
+# Individually valid pairs give (101.5/100)*(104/100)-1, not 104/100-1.
+assert isclose(link(left,revised,guard=False),.0556,abs_tol=1e-15,rel_tol=0)
+try: link(left,revised,guard=True)
+except ValueError as exc: assert str(exc)=='different boundary observation'
+else: raise AssertionError('mixed revisions accepted')
+print('shared record: 4%; unguarded revision mismatch: 5.56%; guarded mismatch rejected')
