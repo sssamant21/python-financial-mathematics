@@ -52,10 +52,17 @@ def kkt_report(solution,tolerance=1e-9):
     tol=finite(tolerance,"tolerance")
     if tol<0:
         raise ValueError("tolerance must be nonnegative")
-    x,y=solution["weights"]
-    u=solution["cap"]
-    lam=solution["lambda"]
-    m=solution["multipliers"]
+    weights,multipliers=solution["weights"],solution["multipliers"]
+    if not isinstance(weights,(tuple,list)) or len(weights)!=2:
+        raise ValueError("two weights required")
+    if not isinstance(multipliers,(tuple,list)) or len(multipliers)!=3:
+        raise ValueError("three inequality multipliers required")
+    x,y=(finite(v,"weight") for v in weights)
+    m=tuple(finite(v,"multiplier") for v in multipliers)
+    lam=finite(solution["lambda"],"lambda")
+    u=finite(solution["cap"],"cap")
+    if not 0<=u<=1:
+        raise ValueError("cap must lie in [0,1]")
     g=(-x,-y,x-u)
     exact_g=(-Fraction(x),-Fraction(y),Fraction(x)-Fraction(u))
     a,b=Fraction(x),Fraction(y)
