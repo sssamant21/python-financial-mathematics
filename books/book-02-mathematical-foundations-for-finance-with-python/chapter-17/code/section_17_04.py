@@ -67,10 +67,16 @@ def kkt_report(solution,tolerance=1e-9):
             raise ValueError("stationarity residual underflow")
     except OverflowError as exc:
         raise ValueError("stationarity residual outside floating-point range") from exc
-    products=tuple(a*b for a,b in zip(m,g))
+    products=tuple(Fraction(multiplier)*slack for multiplier,slack in zip(m,exact_g))
+    try:
+        complementary=tuple(map(float,products))
+    except OverflowError as exc:
+        raise ValueError("complementarity residual outside floating-point range") from exc
+    if any(q and v == 0 for q,v in zip(products,complementary)):
+        raise ValueError("complementarity residual underflow")
     equality=Fraction(x)+Fraction(y)-1
     return {"equality_residual":float(equality),"inequalities":g,
-            "stationarity":stationarity,"complementarity":products,
+            "stationarity":stationarity,"complementarity":complementary,
             "active":[i for i,v in enumerate(exact_g) if abs(v)<=tol],
             "passes":abs(equality)<=tol and all(v<=tol for v in exact_g)
             and all(v>=-tol for v in m)
