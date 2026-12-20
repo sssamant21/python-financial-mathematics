@@ -21,3 +21,14 @@ for step in (t, -t, F(0)):
     assert abs(observed-float(expected)) <= 2*ulp(float(expected))
     print(step, expected, observed)
 assert variance(9/16,7/16)<variance(.5,.5)<variance(7/16,9/16)
+
+from section_17_04 import optimal_portfolio
+# Complete the square: V(x,1-x) = (11/100)(x-8/11)^2 + 7/220.
+xmin, floor = F(8,11), F(7,220)
+for cap in (1., .875, .75):
+    sol=optimal_portfolio(cap)
+    assert sol["weights"]==(float(xmin),float(1-xmin))
+    assert sol["exact_model_regime"]=="inactive"
+    assert abs(sol["variance"]-float(floor))<=2*ulp(float(floor))
+    assert kkt_report(sol)["passes"]
+print("three inactive caps match weights 8/11,3/11 and variance 7/220")

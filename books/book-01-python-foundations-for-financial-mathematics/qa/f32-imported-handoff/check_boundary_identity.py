@@ -51,3 +51,14 @@ except ValueError as exc: assert str(exc)=='different boundary observation'
 else: raise AssertionError('different source spelling accepted')
 assert isclose(link(left,json.loads(json.dumps(right,sort_keys=True,indent=2)),guard=True),.04,abs_tol=1e-15,rel_tol=0)
 print('equivalent instant, distinct field rejected; reformatted JSON accepted')
+
+for first,second in ((left[::-1],right),(left,right[::-1])):
+    try: link(first,second,guard=True)
+    except ValueError as exc: assert str(exc)=='same instrument and increasing dates required'
+    else: raise AssertionError('reversed records accepted')
+# Each pair is internally ordered, but intervals are swapped.
+assert isclose(link(right,left,guard=False),.04,abs_tol=1e-15,rel_tol=0)
+try: link(right,left,guard=True)
+except ValueError as exc: assert str(exc)=='different boundary observation'
+else: raise AssertionError('reversed intervals accepted')
+print('both reversed pairs rejected by producer; swapped intervals rejected by adapter')
