@@ -75,7 +75,11 @@ def kkt_report(solution,tolerance=1e-9):
     if any(q and v == 0 for q,v in zip(products,complementary)):
         raise ValueError("complementarity residual underflow")
     equality=Fraction(x)+Fraction(y)-1
-    return {"equality_residual":float(equality),"inequalities":g,
+    try:
+        displayed_equality=float(equality)
+    except OverflowError as exc:
+        raise ValueError("equality residual outside floating-point range") from exc
+    return {"equality_residual":displayed_equality,"inequalities":g,
             "stationarity":stationarity,"complementarity":complementary,
             "active":[i for i,v in enumerate(exact_g) if abs(v)<=tol],
             "passes":abs(equality)<=tol and all(v<=tol for v in exact_g)
