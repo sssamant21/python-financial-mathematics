@@ -1,6 +1,6 @@
 # Chapter 11 — Loans, Mortgages, and Amortization
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-11-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-11-runtime/README.md) and [selected claim, numerical and static-render review](../qa/ch11-claim-review-2026-12-21/README.md) are recorded. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Book 1 — Python Foundations for Financial Mathematics**
 
