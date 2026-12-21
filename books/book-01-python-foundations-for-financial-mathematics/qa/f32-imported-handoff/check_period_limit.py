@@ -169,8 +169,8 @@ print('one snapshot distinguished empty key and both orphan directions')
 
 # Stored JSON is untrusted on read. Check its shape before classifying a replay.
 def recover_json(data, raw_manifest, replay):
-    if raw_manifest is None:
-        return recovery((data, None), replay)
+    if data is None or raw_manifest is None:
+        return recovery((data, raw_manifest), replay)
     try:
         def unique(pairs):
             obj = {}
@@ -226,3 +226,9 @@ for version in (0, 2):
         status=recover_json(original[0],json.dumps(manifest),original)
         assert status=='unsupported schema', (version,status)
 print('unsupported integer versions distinguished from v1 conflicts and malformed v1')
+
+for orphan in ('{', 'null', '{"schema_version":99}', json.dumps(original[1])):
+    status=recover_json(None,orphan,original)
+    assert status=='incomplete publication', (orphan,status)
+assert recover_json(original[0],'{',original)=='invalid manifest'
+print('four manifest-only states classified before parsing; paired corruption still invalid')
