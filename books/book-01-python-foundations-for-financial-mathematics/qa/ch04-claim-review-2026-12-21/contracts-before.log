@@ -1,0 +1,105 @@
+4.1 scalar payment_id FAIL actual=accepted: {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD', 'payment_date': datetime.date(2032, 2, 29), 'perspective': 'investor'} expected=TypeError
+4.1 scalar amount FAIL actual=accepted: {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD', 'payment_date': datetime.date(2032, 2, 29), 'perspective': 'investor'} expected=TypeError
+4.1 scalar currency FAIL actual=accepted: {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD', 'payment_date': datetime.date(2032, 2, 29), 'perspective': 'investor'} expected=TypeError
+4.1 scalar perspective FAIL actual=accepted: {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD', 'payment_date': datetime.date(2032, 2, 29), 'perspective': 'investor'} expected=TypeError
+4.1 false finite FAIL actual=accepted: {'payment_id': 'A', 'amount': Decimal('NaN'), 'currency': 'USD', 'payment_date': datetime.date(2032, 2, 29), 'perspective': 'investor'} expected=TypeError
+4.2 amount FAIL actual=accepted: [Decimal('2')] expected=TypeError
+4.2 false finite FAIL actual=accepted: [Decimal('NaN')] expected=TypeError
+4.3 integer subclass FAIL actual=accepted: [(1, Decimal('1'))] expected=TypeError
+4.3 amount subclass FAIL actual=accepted: [(1, Decimal('2'))] expected=TypeError
+4.4 scalar payment_id FAIL actual=accepted: {'A': {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD'}} expected=TypeError
+4.4 scalar amount FAIL actual=accepted: {'A': {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD'}} expected=TypeError
+4.4 scalar currency FAIL actual=accepted: {'A': {'payment_id': 'A', 'amount': Decimal('2'), 'currency': 'USD'}} expected=TypeError
+4.5 identifier FAIL actual=accepted: {'missing': set(), 'unexpected': set(), 'matched': {'A'}, 'duplicate_received': set()} expected=TypeError
+4.6 scalar portfolio_id FAIL actual=accepted: [{'portfolio_id': 'P', 'currency': 'USD', 'instrument_id': 'A', 'quantity': Decimal('2')}] expected=TypeError
+4.6 scalar currency FAIL actual=accepted: [{'portfolio_id': 'P', 'currency': 'USD', 'instrument_id': 'A', 'quantity': Decimal('2')}] expected=TypeError
+4.6 position instrument_id FAIL actual=accepted: [{'portfolio_id': 'P', 'currency': 'USD', 'instrument_id': 'A', 'quantity': Decimal('2')}] expected=TypeError
+4.6 position quantity FAIL actual=accepted: [{'portfolio_id': 'P', 'currency': 'USD', 'instrument_id': 'A', 'quantity': Decimal('2')}] expected=TypeError
+4.6 position quantity override negative FAIL actual=accepted: [{'portfolio_id': 'P', 'currency': 'USD', 'instrument_id': 'A', 'quantity': Decimal('-1')}] expected=TypeError
+4.7 position instrument_id FAIL actual=accepted: ([{'instrument_id': 'A', 'quantity': Decimal('2')}], {'A': Decimal('2')}) expected=TypeError
+4.7 position quantity FAIL actual=accepted: ([{'instrument_id': 'A', 'quantity': Decimal('2')}], {'A': Decimal('2')}) expected=TypeError
+4.7 position quantity override negative FAIL actual=accepted: ([{'instrument_id': 'A', 'quantity': Decimal('-1')}], {'A': Decimal('-1')}) expected=TypeError
+4.8 position position_id FAIL actual=accepted: [{'position_id': 'A', 'currency': 'USD', 'market_value': Decimal('2')}] expected=TypeError
+4.8 position currency FAIL actual=accepted: [{'position_id': 'A', 'currency': 'USD', 'market_value': Decimal('2')}] expected=TypeError
+4.8 position market_value FAIL actual=accepted: [{'position_id': 'A', 'currency': 'USD', 'market_value': Decimal('2')}] expected=TypeError
+4.8 position market_value override negative FAIL actual=accepted: [] expected=TypeError
+4.8 currency input FAIL actual=accepted: [{'position_id': 'A', 'currency': 'USD', 'market_value': Decimal('2')}] expected=TypeError
+4.8 minimum input FAIL actual=accepted: [{'position_id': 'A', 'currency': 'USD', 'market_value': Decimal('2')}] expected=TypeError
+4.8 limit input FAIL actual=accepted: [{'position_id': 'A', 'currency': 'USD', 'market_value': Decimal('2')}] expected=TypeError
+4.9 schedule schedule_id FAIL actual=accepted: ({'schedule_id': 'S', 'currency': 'USD', 'perspective': 'investor', 'events': [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}, {datetime.date(2032, 2, 29): [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}) expected=TypeError
+4.9 schedule currency FAIL actual=accepted: ({'schedule_id': 'S', 'currency': 'USD', 'perspective': 'investor', 'events': [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}, {datetime.date(2032, 2, 29): [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}) expected=TypeError
+4.9 schedule perspective FAIL actual=accepted: ({'schedule_id': 'S', 'currency': 'USD', 'perspective': 'investor', 'events': [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}, {datetime.date(2032, 2, 29): [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}) expected=TypeError
+4.9 event event_id FAIL actual=accepted: ({'schedule_id': 'S', 'currency': 'USD', 'perspective': 'investor', 'events': [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}, {datetime.date(2032, 2, 29): [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}) expected=TypeError
+4.9 event amount FAIL actual=accepted: ({'schedule_id': 'S', 'currency': 'USD', 'perspective': 'investor', 'events': [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}, {datetime.date(2032, 2, 29): [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('2')}]}) expected=TypeError
+4.9 event amount false finite FAIL actual=accepted: ({'schedule_id': 'S', 'currency': 'USD', 'perspective': 'investor', 'events': [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('NaN')}]}, {datetime.date(2032, 2, 29): [{'event_id': 'A', 'payment_date': datetime.date(2032, 2, 29), 'amount': Decimal('NaN')}]}) expected=TypeError
+4.10 catalog security_id FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 catalog name FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 catalog quote_currency FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 wrapper portfolio_id FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 wrapper snapshot_id FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 holding security_id FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 holding quantity FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('2')}]} expected=TypeError
+4.10 holding quantity override negative FAIL actual=accepted: {'portfolio_id': 'P', 'snapshot_id': 'S', 'holdings': [{'portfolio_id': 'P', 'snapshot_id': 'S', 'security_id': 'A', 'name': 'Asset', 'quote_currency': 'USD', 'quantity': Decimal('-1')}]} expected=TypeError
+4.1 returned scalar mutable-state isolation FAIL actual=False expected=True
+11 existing exact scalar control PASS
+12 existing exact scalar control PASS
+14 existing exact scalar control PASS
+4.13 existing exact scalar control PASS
+list selection -2 PASS
+tuple selection -2 PASS
+list selection 0 PASS
+tuple selection 0 PASS
+list selection 1 PASS
+tuple selection 1 PASS
+list selection 7 PASS
+tuple selection 7 PASS
+signed payment -20 PASS
+payment index -20 PASS
+signed payment -0 PASS
+payment index -0 PASS
+signed payment 0.0001 PASS
+payment index 0.0001 PASS
+membership duplicates PASS
+flatten units PASS
+active views PASS
+ranking permutation 0 PASS
+ranking permutation 1 PASS
+ranking permutation 2 PASS
+ranking permutation 3 PASS
+ranking permutation 4 PASS
+ranking permutation 5 PASS
+ranking permutation 6 PASS
+ranking permutation 7 PASS
+ranking permutation 8 PASS
+ranking permutation 9 PASS
+ranking permutation 10 PASS
+ranking permutation 11 PASS
+ranking permutation 12 PASS
+ranking permutation 13 PASS
+ranking permutation 14 PASS
+ranking permutation 15 PASS
+ranking permutation 16 PASS
+ranking permutation 17 PASS
+ranking permutation 18 PASS
+ranking permutation 19 PASS
+ranking permutation 20 PASS
+ranking permutation 21 PASS
+ranking permutation 22 PASS
+ranking permutation 23 PASS
+validate excluded rows even with limit zero PASS
+schedule permutation 0 PASS
+schedule permutation 1 PASS
+schedule permutation 2 PASS
+schedule permutation 3 PASS
+schedule permutation 4 PASS
+schedule permutation 5 PASS
+datetime not date PASS
+enriched portfolio PASS
+project exact command chain PASS
+baseline preservation PASS
+companion snapshot PASS
+ordered snapshot PASS
+independent views PASS
+companion threshold PASS
+companion grouped events PASS
+TOTAL 61 PASS 43 FAIL
