@@ -2770,3 +2770,5 @@ ebe4ecde51bd603b99fe87b0a8ff93930aaaa4d3: [Breakpoint answer](../chapter-17/17.0
 ef0c8896a95d067c5476a0b7411a6aff7be25167: [Runtime inventory checkpoint](runtime-ef0c889-checkpoint.md): six newly discovered chapter scripts passed; 441 expected across book. Full refresh pending source reconstruction. No COV closure.
 
 e633c75f5a68747e8ddcb2f47a2108ebfec90dec: [Reconstructed runtime](runtime-e633c75/README.md): 875 inputs verified, 874 Python files compiled, 441 scripts discovered; see evidence for partial results. Next: retain complete script outcomes and reverify inputs. No COV closure.
+
+e633c75f5a68747e8ddcb2f47a2108ebfec90dec: [Full discovered runtime](runtime-e633c75/README.md): 440/441 scripts passed in the reconstructed source directory; 874 compiled, 875 input hashes verified before and after. Next: rerun remaining failing scripts in a clean checkout of this pin; preserve original errors. No COV closure.
