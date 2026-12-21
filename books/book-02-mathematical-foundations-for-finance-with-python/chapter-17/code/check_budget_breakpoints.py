@@ -20,3 +20,16 @@ for R,x,y in [(7.75,0,7.75),(8,0,8),(8.25,.25,7.75),
         if obj==optimum:
             assert certificate(x,y,u,v,8,R,0)['certified_by_residuals']
 print('resource slopes 4, 1, 0; both adjacent certificates pass at 8 and 16')
+
+# Follow B=4+t, R=10-t. R=2B at t=2/3 and R=B at t=3.
+# The three dual certificates bound the objective along this line by
+# 20+5t, 22+2t, and 40-4t. Listed feasible allocations attain the least bound.
+for t, allocation, dual, value in [
+        (0,(4,0),(5,0),20), (1,(4,1),(3,1),24),
+        (3,(0,7),(3,1),28), (4,(0,6),(0,4),24)]:
+    B,R=4+t,10-t
+    result=solve_vertices(B,R)
+    assert result['allocation']==allocation
+    assert result['benefit']==value==min(20+5*t,22+2*t,40-4*t)
+    assert certificate(*allocation,*dual,B,R,0)['certified_by_residuals']
+print('joint perturbation crossed both boundaries; attained values 20, 24, 28, 24')

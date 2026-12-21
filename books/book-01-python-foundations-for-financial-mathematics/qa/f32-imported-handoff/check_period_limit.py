@@ -166,3 +166,25 @@ with sqlite3.connect(':memory:') as db:
         data,meta=db.execute('SELECT (SELECT v FROM o WHERE k=?),(SELECT v FROM m WHERE k=?)',(k,k)).fetchone()
         assert recovery((data,json.loads(meta) if meta is not None else None),original)==status
 print('one snapshot distinguished empty key and both orphan directions')
+
+# Stored JSON is untrusted on read. Check its shape before classifying a replay.
+def recover_json(data, raw_manifest, replay):
+    if raw_manifest is None:
+        return recovery((data, None), replay)
+    try:
+        meta = json.loads(raw_manifest)
+    except (ValueError, UnicodeDecodeError):
+        return 'invalid manifest'
+    if not isinstance(meta, dict) or set(meta) != set(replay[1]):
+        return 'invalid manifest'
+    for field in ('input_sha256', 'output_sha256'):
+        if not isinstance(meta[field], str) or not re.fullmatch('[0-9a-f]{64}', meta[field]):
+            return 'invalid manifest'
+    return recovery((data, meta), replay)
+
+for malformed in ('{', 'null', '[]', '{}',
+                  json.dumps(dict(original[1], input_sha256=0)),
+                  json.dumps(dict(original[1], output_sha256='x'*64))):
+    assert recover_json(original[0], malformed, original) == 'invalid manifest'
+assert recover_json(original[0], json.dumps(original[1]), original) == 'unchanged'
+print('six malformed retained manifests rejected; matching serialized control unchanged')
