@@ -1,6 +1,6 @@
 # Chapter 9 — Time Value of Money with Python
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-09-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-09-runtime/README.md) and [selected claim, numerical and static rendering review](../qa/ch09-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -50,7 +50,7 @@ Section 9.10 adds a standalone nominal/effective rate-conversion lab with revers
 
 Section 9.11 adds a standalone compounding-frequency lab with fixed-nominal versus fixed-effective comparisons, annual-to-daily schedules, limiting behavior, and eight reference tests.
 
-Section 9.12 adds a standalone continuous-compounding lab with exponential accumulation, discounting, rate-convention conversion, numerical boundary checks, and eight reference tests (execution verification pending).
+Section 9.12 adds a standalone continuous-compounding lab with exponential accumulation, discounting, rate-convention conversion, numerical boundary checks, and eight reference tests (scoped runtime passed; independent review pending).
 
 Section 9.13 adds a standalone rate-solving lab with periodic, effective annual, nominal annual, and continuous inversions, boundary validation, and eight reference tests (scoped reference runtime passed; independent review pending).
 
