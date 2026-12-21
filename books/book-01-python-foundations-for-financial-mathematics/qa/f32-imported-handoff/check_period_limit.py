@@ -255,3 +255,22 @@ with tempfile.TemporaryDirectory() as tmp:
         assert con.execute('SELECT k,payload,manifest FROM retained').fetchall()==[before]
         con.close()
 print('conflicting reissue and exact retry preserved the committed key and both byte strings')
+
+# Two as-of decisions deliberately use the same eligible pair of observations.
+raw=json.dumps([start,early]).encode()
+later=producer['run_pipeline'](raw,'2020-01-02T00:00:00Z')
+assert later[0]==original[0]
+assert {k for k in original[1] if original[1][k]!=later[1][k]}=={'decision_utc'}
+assert logical_key(original)[:-1]==logical_key(later)[:-1]
+assert logical_key(original)[-1]!=logical_key(later)[-1]
+with sqlite3.connect(':memory:') as db:
+    db.execute('CREATE TABLE decisions(k TEXT PRIMARY KEY, payload BLOB, meta TEXT)')
+    for item in (original,later):
+        db.execute('INSERT INTO decisions VALUES (?,?,?)',
+                   (json.dumps(logical_key(item)),item[0],json.dumps(item[1])))
+    assert db.execute('SELECT count(*) FROM decisions').fetchone()==(2,)
+    for item in (original,later):
+        saved=db.execute('SELECT payload,meta FROM decisions WHERE k=?',
+                         (json.dumps(logical_key(item)),)).fetchone()
+        assert recover_json(*saved,item)=='unchanged'
+print('two decision cutoffs kept distinct keys for identical inputs and output')
