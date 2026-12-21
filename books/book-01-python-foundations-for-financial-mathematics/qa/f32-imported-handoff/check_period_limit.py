@@ -145,6 +145,10 @@ print('second writer busy; fresh transaction distinguished conflict from exact r
 # Recovery classifications using actual source artifacts; no writes on mismatch.
 def recovery(saved, replay):
     data,manifest=saved
+    if data is None and manifest is None:
+        return "absent"
+    if data is None or manifest is None:
+        return "incomplete publication"
     if hashlib.sha256(data).hexdigest()!=manifest['output_sha256']:
         return 'inconsistent stored pair'
     return 'unchanged' if saved==replay else 'conflict'
@@ -152,3 +156,13 @@ assert recovery(original,original)=='unchanged'
 assert recovery((original[0]+b'\n',original[1]),original)=='inconsistent stored pair'
 assert recovery(reissued,original)=='conflict'
 print('recovery distinguished altered bytes, consistent reissue and identical replay')
+
+# Deliberately seeded partial states, not an assertion that an atomic commit tears.
+with sqlite3.connect(':memory:') as db:
+    db.executescript('CREATE TABLE o(k PRIMARY KEY,v BLOB); CREATE TABLE m(k PRIMARY KEY,v TEXT);')
+    db.execute('INSERT INTO o VALUES (?,?)',('output-only',original[0]))
+    db.execute('INSERT INTO m VALUES (?,?)',('manifest-only',json.dumps(original[1])))
+    for k,status in [('unused','absent'),('output-only','incomplete publication'),('manifest-only','incomplete publication')]:
+        data,meta=db.execute('SELECT (SELECT v FROM o WHERE k=?),(SELECT v FROM m WHERE k=?)',(k,k)).fetchone()
+        assert recovery((data,json.loads(meta) if meta is not None else None),original)==status
+print('one snapshot distinguished empty key and both orphan directions')
