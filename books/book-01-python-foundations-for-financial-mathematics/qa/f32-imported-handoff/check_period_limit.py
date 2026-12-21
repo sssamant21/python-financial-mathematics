@@ -78,3 +78,19 @@ reissued=release_result(dict(early,available_at=late['available_at']))
 assert original[0]==reissued[0]
 assert {k for k in original[1] if original[1][k]!=reissued[1][k]}=={'input_sha256'}
 print('same-key policy example: exact replay matches; reissue conflicts only on input digest')
+
+# Supplemental sequential policy model, not a transactional sink.
+def logical_key(result):
+    data,manifest=result
+    report=json.loads(data)
+    return tuple(report[k] for k in ('instrument','currency','price_type','start_date','end_date'))+(manifest['decision_utc'],)
+records={}
+def apply(result):
+    key=logical_key(result)
+    if key not in records:
+        records[key]=result
+        return 'inserted'
+    return 'unchanged' if records[key]==result else 'conflict'
+assert [apply(x) for x in (original,original,reissued)]==['inserted','unchanged','conflict']
+assert records=={logical_key(original):original}
+print('supplemental key model preserved original on conflict')

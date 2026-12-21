@@ -62,19 +62,23 @@ def _exact_vertices(budget,resource):
             points.add((x,y))
     return sorted(points)
 
-def _vertex(point):
-    return tuple(finite_result(v,"vertex") for v in point)
+def _vertex(point,budget,resource):
+    result=tuple(finite_result(v,"vertex") for v in point)
+    x,y=map(Fraction,result)
+    if x+y>Fraction(budget) or 2*x+y>Fraction(resource):
+        raise ValueError("rounded vertex infeasible")
+    return result
 
 def intersections(budget=8.0,resource=10.0):
-    return tuple(dict.fromkeys(_vertex(p) for p in _exact_vertices(budget,resource)))
+    return tuple(dict.fromkeys(_vertex(p,budget,resource) for p in _exact_vertices(budget,resource)))
 
 def solve_vertices(budget=8.0,resource=10.0):
     points=_exact_vertices(budget,resource)
     if not points:
         raise ValueError("no feasible vertex found; not a general LP diagnosis")
     best=max(points,key=lambda p:(5*p[0]+4*p[1],-p[0],-p[1]))
-    allocation=_vertex(best)
-    return {"vertices":tuple(dict.fromkeys(_vertex(p) for p in points)),
+    allocation=_vertex(best,budget,resource)
+    return {"vertices":tuple(dict.fromkeys(_vertex(p,budget,resource) for p in points)),
             "allocation":allocation,
             "benefit":benefit(*allocation),
             "primal":primal_report(*allocation,budget,resource)}
