@@ -1,6 +1,6 @@
 # Chapter 10 — Cash Flows, Annuities, and Perpetuities
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-10-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-10-runtime/README.md) and [selected claim, numerical and static-render review](../qa/ch10-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -40,7 +40,7 @@ Section 10.5 adds annuity-due timing, PV/FV, inverse payment, twelve exercises, 
 
 Section 10.6 covers deferred-annuity timing, PV and inverse payment, twelve exercises and twelve reference tests (scoped reference runtime passed; independent review pending).
 
-Section 10.7 covers growing-annuity valuation, equal-rate limits, future value, twelve exercises and twelve Python reference tests (scoped reference runtime passed; independent review pending).
+Section 10.7 covers growing-annuity valuation, equal-rate limits, future value, twelve exercises and fourteen Python reference tests (scoped reference runtime passed; independent review pending).
 
 Section 10.8 covers level perpetuities, convergence, due and deferred cases, twelve exercises and twelve Python reference tests (scoped reference runtime passed; independent review pending).
 
