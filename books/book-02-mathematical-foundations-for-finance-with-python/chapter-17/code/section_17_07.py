@@ -45,12 +45,13 @@ def variance(weights):
 
 def allocation(cap1=0.6,cap2=1.0):
     u,v=finite(cap1,"cap1"),finite(cap2,"cap2")
-    if not 0<=u<=1 or not 0<=v<=1 or u+v<1:
+    exact_u,exact_v=Fraction(u),Fraction(v)
+    if not 0<=u<=1 or not 0<=v<=1 or exact_u+exact_v<1:
         raise ValueError("invalid or infeasible position caps")
-    lower=max(0.0,1-v)
-    upper=min(1.0,u)
-    x=min(upper,max(lower,8/11))
-    y=1-x
+    # Project the stated closed-form optimum onto the exact represented-cap
+    # interval; round both complementary weights independently for reporting.
+    exact_x=min(exact_u,max(1-exact_v,Fraction(8,11)))
+    x,y=float(exact_x),float(1-exact_x)
     return {"weights":(x,y),"variance":variance((x,y)),
             "expected_return":0.08*x+0.05*y,
             "caps":(u,v),"feasible":x>=0 and y>=0 and x<=u and y<=v

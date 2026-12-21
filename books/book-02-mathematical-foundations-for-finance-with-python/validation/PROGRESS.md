@@ -1,5 +1,7 @@
 # Book 02 — Validation Progress Tracker
 
+**Initial release scope (2026-12-21):** [User-authorized deferrals and required remaining verification](RELEASE-SCOPE.md). Platform-specific execution and external independent review remain open/deferred; all other feasible validation and final pinned regression remain required.
+
 **Latest verified runtime evidence:** [e633c75](runtime-e633c75/README.md): 874 Python files compiled, 875 required blobs verified before/after, 440/441 discovered scripts passed in reconstructed source; the remaining script passed at the same pin in a [clean sparse checkout](runtime-e633c75/pinned-dependency.json). All 441 have passing evidence across two executions; later §17.6–17.7 changes have scoped reruns only. Historical single-run [930684b](full-runtime-930684b/README.md): 736 compiled, 431 scripts passed. All 38 selected COV categories remain partial.
 
 **Updated:** 2026-12-05
@@ -2952,3 +2954,5 @@ e633c75f5a68747e8ddcb2f47a2108ebfec90dec: [Full discovered runtime](runtime-e633
 058b38a87345bdb9e8cfd6a144484416dd99aa62: [§17.6 standalone range](ch17-qp-range-2026-12-21/README.md): selected finite cancellation and tiny nonzero fields exposed three range defects; five one-ulp policy mismatches separately noted. Complete-expression rational reporting fixed these. 17/17 new predicates and 24/24 prior contract predicates passed, original independent reference checker and assessment exited zero. Next: §17.7 financial allocation assumptions, compare numeric and manuscript contracts. No COV closure.
 
 95c9df7b457e741d56f1c45b902c5a849c9418e2: [§17.7 covariance and financial report boundaries](ch17-allocation-assumptions-2026-12-21/README.md): 5/15 passed on original source; ten final baseline failures corrected with exact represented-input covariance principal-minor signs and complete rational variance/trade reporting. 15/15 corrected, original checker and strict JSON assessment pass, three Python files compile. Initial oracle error separately retained. Next: review cap-sum feasibility, rounded feasible flag and boundary allocation. No COV closure; no new full runtime.
+
+2fffc5fd87a3ec6ebe391e62f457f90ab2d867ec: [§17.7 cap feasibility](ch17-cap-feasibility-2026-12-21/README.md): original 10/14, four failures corrected by exact represented cap sum and independently rounded complementary weights; corrected 14/14, previous 15/15, original reference checker, strict JSON assessment and four compiled files. Next: §17.7 trade weight-shape/budget tolerance contracts, then §17.8. No COV closure or full refresh. [Initial release scope](RELEASE-SCOPE.md): platform-specific lab execution and external independent review deferred but not passed; all other feasible substantive validation remains required.
