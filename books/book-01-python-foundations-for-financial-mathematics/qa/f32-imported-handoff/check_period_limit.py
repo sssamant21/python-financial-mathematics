@@ -184,6 +184,12 @@ def recover_json(data, raw_manifest, replay):
         return 'invalid manifest'
     if not isinstance(meta, dict) or set(meta) != set(replay[1]):
         return 'invalid manifest'
+    for field in ('schema_version', 'record_count', 'decimal_precision'):
+        if type(meta[field]) is not int:  # JSON booleans compare equal to 0/1.
+            return 'invalid manifest'
+    for field in ('rounding', 'python_version', 'decision_utc'):
+        if not isinstance(meta[field], str):
+            return 'invalid manifest'
     for field in ('input_sha256', 'output_sha256'):
         if not isinstance(meta[field], str) or not re.fullmatch('[0-9a-f]{64}', meta[field]):
             return 'invalid manifest'
@@ -201,3 +207,11 @@ duplicate='{"output_sha256":"wrong",'+wire[1:]
 assert recover_json(original[0],duplicate,original)=='invalid manifest', 'duplicate masked by last value'
 assert recover_json(original[0],wire[:-1]+',"output_sha256":"wrong"}',original)=='invalid manifest'
 print('duplicate digest rejected in both field orders')
+
+for field, value in [('schema_version', True), ('record_count', 2.0),
+                     ('decimal_precision', '28'), ('rounding', None),
+                     ('python_version', []), ('decision_utc', {})]:
+    raw=json.dumps(dict(original[1], **{field:value}))
+    status=recover_json(original[0],raw,original)
+    assert status=='invalid manifest', (field,status)
+print('six metadata type substitutions rejected')

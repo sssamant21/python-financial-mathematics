@@ -33,3 +33,12 @@ for t, allocation, dual, value in [
     assert result['benefit']==value==min(20+5*t,22+2*t,40-4*t)
     assert certificate(*allocation,*dual,B,R,0)['certified_by_residuals']
 print('joint perturbation crossed both boundaries; attained values 20, 24, 28, 24')
+
+# At B=5,R=10, x=5,y=0 forces u+2v=5; dual feasibility
+# u+v>=4 and v>=0 restrict v to [0,1]. Test an interior point and
+# two equal-objective impostors outside the feasible segment.
+for v,expected in [(-.25,False),(0,True),(.5,True),(1,True),(1.25,False)]:
+    u=5-2*v
+    assert 5*u+10*v==25
+    assert certificate(5,0,u,v,5,10,0)['certified_by_residuals']==expected
+print('breakpoint dual segment: three certificates and two infeasible controls')
