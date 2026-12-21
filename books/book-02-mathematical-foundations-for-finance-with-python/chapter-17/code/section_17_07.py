@@ -1,6 +1,7 @@
 """Book 02 Section 17.7: financial allocation assumption audit."""
 import json
 import math
+from fractions import Fraction
 
 SIGMA=((0.04,0.01),(0.01,0.09))
 EXPECTED_RETURNS=(0.08,0.05)
@@ -23,12 +24,24 @@ def covariance_valid(matrix=SIGMA):
         raise ValueError("2x2 covariance required")
     a,b=finite(matrix[0][0],"sigma11"),finite(matrix[0][1],"sigma12")
     c,d=finite(matrix[1][0],"sigma21"),finite(matrix[1][1],"sigma22")
-    return abs(b-c)<=1e-12 and a>=0 and d>=0 and a*d-b*c>=-1e-12
+    # Exact symmetry and principal-minor sign for the represented inputs.
+    return b == c and a >= 0 and d >= 0 and Fraction(a)*Fraction(d) >= Fraction(b)**2
+
+def report_number(value, name):
+    """Round a complete rational result, rejecting lost nonzero or overflow."""
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside floating-point range") from exc
+    if not math.isfinite(result) or (value != 0 and result == 0):
+        raise ValueError(f"{name} outside floating-point range")
+    return result
 
 def variance(weights):
     x,y=weights
-    x,y=finite(x,"w1"),finite(y,"w2")
-    return finite(0.04*x*x+0.02*x*y+0.09*y*y,"variance")
+    x,y=Fraction(finite(x,"w1")),Fraction(finite(y,"w2"))
+    a,b,d=map(Fraction,(SIGMA[0][0],SIGMA[0][1],SIGMA[1][1]))
+    return report_number(a*x*x+2*b*x*y+d*y*y,"variance")
 
 def allocation(cap1=0.6,cap2=1.0):
     u,v=finite(cap1,"cap1"),finite(cap2,"cap2")
@@ -55,10 +68,15 @@ def trade_report(target=(0.6,0.4),current=(0.5,0.5),
         raise ValueError("invalid capital, cost, or weights")
     if abs(sum(t)-1)>1e-10 or abs(sum(c)-1)>1e-10:
         raise ValueError("target and current weights must sum to one")
-    trades=tuple(cash*(a-b) for a,b in zip(t,c))
-    gross=sum(abs(x) for x in trades)
-    return {"signed_trades":trades,"gross_turnover":gross/cash,
-            "gross_traded_notional":gross,"modeled_cost":gross*bps/10000}
+    exact_cash=Fraction(cash)
+    changes=tuple(Fraction(a)-Fraction(b) for a,b in zip(t,c))
+    turnover=sum(abs(x) for x in changes)
+    trades=tuple(report_number(exact_cash*x,"signed trade") for x in changes)
+    gross=exact_cash*turnover
+    return {"signed_trades":trades,
+            "gross_turnover":report_number(turnover,"gross turnover"),
+            "gross_traded_notional":report_number(gross,"gross traded notional"),
+            "modeled_cost":report_number(gross*Fraction(bps)/10000,"modeled cost")}
 
 def assessment():
     p=allocation()
