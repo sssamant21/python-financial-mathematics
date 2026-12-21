@@ -116,3 +116,28 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (saved[0],json.loads(saved[1]))==original
     con.close()
 print('precommit close rolled back partial output; postcommit reopen recovered matching pair')
+
+# Two independent connections with deliberately overlapping write attempts.
+with tempfile.TemporaryDirectory() as tmp:
+    db=Path(tmp)/'writers.sqlite'
+    a=sqlite3.connect(db,timeout=0)
+    b=sqlite3.connect(db,timeout=0)
+    a.execute('CREATE TABLE reports(k TEXT PRIMARY KEY,payload BLOB,manifest TEXT)')
+    key=json.dumps(logical_key(original))
+    assert logical_key(original)==logical_key(reissued)
+    assert b.execute('SELECT 1 FROM reports WHERE k=?',(key,)).fetchone() is None
+    a.execute('BEGIN IMMEDIATE')
+    a.execute('INSERT INTO reports VALUES (?,?,?)',(key,original[0],json.dumps(original[1])))
+    try: b.execute('BEGIN IMMEDIATE')
+    except sqlite3.OperationalError as exc: assert exc.sqlite_errorcode==sqlite3.SQLITE_BUSY
+    else: raise AssertionError('second writer acquired reserved lock')
+    a.commit()
+    for candidate,expected in ((reissued,'conflict'),(original,'unchanged')):
+        b.execute('BEGIN IMMEDIATE')
+        data,meta=b.execute('SELECT payload,manifest FROM reports WHERE k=?',(key,)).fetchone()
+        assert ('unchanged' if (data,json.loads(meta))==candidate else 'conflict')==expected
+        b.commit()
+    assert a.execute('SELECT count(*) FROM reports').fetchone()==(1,)
+    a.close()
+    b.close()
+print('second writer busy; fresh transaction distinguished conflict from exact replay')
