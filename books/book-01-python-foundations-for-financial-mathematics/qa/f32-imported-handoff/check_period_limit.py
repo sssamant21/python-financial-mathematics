@@ -274,3 +274,31 @@ with sqlite3.connect(':memory:') as db:
                          (json.dumps(logical_key(item)),)).fetchone()
         assert recover_json(*saved,item)=='unchanged'
 print('two decision cutoffs kept distinct keys for identical inputs and output')
+
+# Instrument identity remains part of the key even when price changes coincide.
+other_start=dict(start,instrument='OTHER')
+other_end=dict(early,instrument='OTHER')
+other=producer['run_pipeline'](json.dumps([other_start,other_end]).encode(),'2020-01-01T00:00:00Z')
+left,right=map(lambda result:json.loads(result[0]),(original,other))
+assert left['instrument']=='EXAMPLE' and right['instrument']=='OTHER'
+assert {k for k in left if left[k]!=right[k]}=={'instrument'}
+assert Fraction(left['simple_return'])==Fraction(right['simple_return'])==Fraction(1,10)
+assert logical_key(original)[1:]==logical_key(other)[1:]
+assert logical_key(original)[0]!=logical_key(other)[0]
+for pair in ([start,other_end],[other_start,early]):
+    try: producer['run_pipeline'](json.dumps(pair).encode(),'2020-01-01T00:00:00Z')
+    except ValueError as exc: assert str(exc)=='same instrument and increasing dates required'
+    else: raise AssertionError('mixed-instrument observations accepted')
+with sqlite3.connect(':memory:') as db:
+    db.execute('CREATE TABLE instruments(k TEXT PRIMARY KEY, payload BLOB, meta TEXT)')
+    for item in (original,other):
+        db.execute('INSERT INTO instruments VALUES (?,?,?)',
+                   (json.dumps(logical_key(item)),item[0],json.dumps(item[1])))
+    before=db.execute('SELECT * FROM instruments ORDER BY k').fetchall()
+    for item in (original,other):
+        data,meta=db.execute('SELECT payload,meta FROM instruments WHERE k=?',
+                            (json.dumps(logical_key(item)),)).fetchone()
+        assert recover_json(data,meta,item)=='unchanged'
+    assert db.execute('SELECT * FROM instruments ORDER BY k').fetchall()==before
+    assert len(before)==2
+print('two instruments, same dates and 10% return: isolated keys; mixed pairs rejected')
