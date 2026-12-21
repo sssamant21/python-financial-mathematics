@@ -1,6 +1,7 @@
 """Book 02 Section 17.6: two-asset convex quadratic programming lab."""
 import json
 import math
+from fractions import Fraction
 
 def finite(value,name):
     if type(value) not in (int,float):
@@ -32,11 +33,12 @@ def solve(cap=0.6):
     u=finite(cap,"cap")
     if not 0<=u<=1:
         raise ValueError("cap must lie in [0,1]")
-    x=min(u,8/11)
-    y=1-x
+    # Solve the stated decimal-coefficient model before displaying floats.
+    exact_x=min(Fraction(u),Fraction(8,11))
+    x,y=float(exact_x),float(1-exact_x)
     grad=gradient(x,y)
-    lam=-grad[1]
-    mu_cap=max(0.0,grad[1]-grad[0]) if x>=u else 0.0
+    lam=float((8*exact_x-9)/50)
+    mu_cap=float(max(Fraction(0),(8-11*exact_x)/50))
     return {"cap":u,"weights":(x,y),"variance":variance(x,y),
             "gradient":grad,"lambda":lam,
             "multipliers":(0.0,0.0,mu_cap)}
@@ -45,18 +47,33 @@ def kkt_report(solution,tolerance=1e-9):
     tol=finite(tolerance,"tolerance")
     if tol<0:
         raise ValueError("tolerance must be nonnegative")
-    x,y=solution["weights"]
-    u=solution["cap"]
-    lam=solution["lambda"]
-    m=solution["multipliers"]
-    g=(-x,-y,x-u)
-    grad=gradient(x,y)
-    stationarity=(grad[0]+lam-m[0]+m[2],
-                  grad[1]+lam-m[1])
+    weights,multipliers=solution["weights"],solution["multipliers"]
+    if not isinstance(weights,(list,tuple)) or len(weights)!=2:
+        raise ValueError("two weights required")
+    if not isinstance(multipliers,(list,tuple)) or len(multipliers)!=3:
+        raise ValueError("three inequality multipliers required")
+    a,b=(Fraction(finite(v,"weight")) for v in weights)
+    m=tuple(Fraction(finite(v,"multiplier")) for v in multipliers)
+    lam=Fraction(finite(solution["lambda"],"lambda"))
+    u=Fraction(finite(solution["cap"],"cap"))
+    if not 0<=u<=1:
+        raise ValueError("cap must lie in [0,1]")
+    g=(-a,-b,a-u)
+    stationarity=((4*a+b)/50+lam-m[0]+m[2],
+                  (a+9*b)/50+lam-m[1])
     products=tuple(v*z for v,z in zip(m,g))
-    equality=x+y-1
-    return {"equality_residual":equality,"inequalities":g,
-            "stationarity":stationarity,"complementarity":products,
+    equality=a+b-1
+    def display(q,name):
+        try: value=float(q)
+        except OverflowError as exc:
+            raise ValueError(f"{name} residual outside floating-point range") from exc
+        if q and value==0:
+            raise ValueError(f"{name} residual underflow")
+        return value
+    return {"equality_residual":display(equality,"equality"),
+            "inequalities":tuple(display(v,"inequality") for v in g),
+            "stationarity":tuple(display(v,"stationarity") for v in stationarity),
+            "complementarity":tuple(display(v,"complementarity") for v in products),
             "passes":abs(equality)<=tol and all(z<=tol for z in g)
             and all(v>=-tol for v in m)
             and all(abs(z)<=tol for z in stationarity)
