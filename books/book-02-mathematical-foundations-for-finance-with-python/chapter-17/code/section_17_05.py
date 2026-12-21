@@ -69,8 +69,14 @@ def _vertex(point,budget,resource):
         raise ValueError("rounded vertex infeasible")
     return result
 
+def _display_vertices(points,budget,resource):
+    vertices=tuple(_vertex(p,budget,resource) for p in points)
+    if len(set(vertices))!=len(vertices):
+        raise ValueError("distinct vertices round to the same point")
+    return vertices
+
 def intersections(budget=8.0,resource=10.0):
-    return tuple(dict.fromkeys(_vertex(p,budget,resource) for p in _exact_vertices(budget,resource)))
+    return _display_vertices(_exact_vertices(budget,resource),budget,resource)
 
 def solve_vertices(budget=8.0,resource=10.0):
     points=_exact_vertices(budget,resource)
@@ -78,7 +84,7 @@ def solve_vertices(budget=8.0,resource=10.0):
         raise ValueError("no feasible vertex found; not a general LP diagnosis")
     best=max(points,key=lambda p:(5*p[0]+4*p[1],-p[0],-p[1]))
     allocation=_vertex(best,budget,resource)
-    return {"vertices":tuple(dict.fromkeys(_vertex(p,budget,resource) for p in points)),
+    return {"vertices":_display_vertices(points,budget,resource),
             "allocation":allocation,
             "benefit":benefit(*allocation),
             "primal":primal_report(*allocation,budget,resource)}

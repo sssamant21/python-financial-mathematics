@@ -94,3 +94,25 @@ def apply(result):
 assert [apply(x) for x in (original,original,reissued)]==['inserted','unchanged','conflict']
 assert records=={logical_key(original):original}
 print('supplemental key model preserved original on conflict')
+
+# Supplemental local SQLite transaction exercise, not a production sink.
+import sqlite3,tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    db=Path(tmp)/'sink.sqlite'
+    key=json.dumps(logical_key(original))
+    payload,meta=original
+    con=sqlite3.connect(db)
+    con.executescript('CREATE TABLE outputs(k TEXT PRIMARY KEY,v BLOB); CREATE TABLE manifests(k TEXT PRIMARY KEY,v TEXT);')
+    con.execute('INSERT INTO outputs VALUES (?,?)',(key,payload))
+    con.close()  # interrupted before manifest and commit
+    con=sqlite3.connect(db)
+    assert all(con.execute('SELECT count(*) FROM '+table).fetchone()==(0,) for table in ('outputs','manifests'))
+    with con:
+        con.execute('INSERT INTO outputs VALUES (?,?)',(key,payload))
+        con.execute('INSERT INTO manifests VALUES (?,?)',(key,json.dumps(meta)))
+    con.close()  # committed; simulate missing acknowledgement
+    con=sqlite3.connect(db)
+    saved=con.execute('SELECT outputs.v, manifests.v FROM outputs JOIN manifests USING(k) WHERE k=?',(key,)).fetchone()
+    assert (saved[0],json.loads(saved[1]))==original
+    con.close()
+print('precommit close rolled back partial output; postcommit reopen recovered matching pair')
