@@ -57,3 +57,6 @@ This is an environment prerequisite failure, not evidence of a package defect. T
 ## Remaining scope
 
 These executions do not establish independent financial correctness of every worked answer, source authenticity, all numerical limits, cross-platform support, or release acceptance. Windows/macOS instructions, external package indexes, source-distribution rebuilds, publication and independent financial review remain pending. Resolve F13 before advancing the sequential runtime reconciliation to Chapter 4.
+
+
+**Later verifier revision:** This is historical evidence. Use the source revision documented for this run when following its original driver; for current source the [Chapter 5 acceptance-count review](../ch05-claim-review-2026-12-21/README.md) supplies a revised driver that sets the expected test count rather than editing a success message.

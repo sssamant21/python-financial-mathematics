@@ -38,3 +38,6 @@ python books/book-01-python-foundations-for-financial-mathematics/qa/dependency-
 ```
 
 The package runner is the historical driver with the exact backend version updated; prior driver and historical evidence remain in [backend-resolution](../chapter-05-runtime/backend-resolution/README.md). The Excel check extracts the second Python fence into an isolated directory and runs `python -W error::FutureWarning -m unittest -v test_excel`. No production operations, data, external-package publication, or supported-platform acceptance.
+
+
+**Later verifier revision:** This is historical evidence. Use the source revision documented for this run when following its original driver; for current source the [Chapter 5 acceptance-count review](../ch05-claim-review-2026-12-21/README.md) supplies a revised driver that sets the expected test count rather than editing a success message.

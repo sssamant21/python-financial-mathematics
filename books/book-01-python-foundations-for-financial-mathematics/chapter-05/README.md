@@ -1,6 +1,6 @@
 # Chapter 5 — Modules, Packages, Environments, and Reproducibility
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-05-runtime/README.md) is recorded for this chapter. The [current installed-package regression](../qa/dependency-safety-2026-12-21/README.md) passed both the base and companion verifiers on setuptools 84.2.1. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-05-runtime/README.md) is recorded for this chapter. The [dependency safety regression](../qa/dependency-safety-2026-12-21/README.md) passed both the base and companion verifiers on setuptools 84.2.1. The [current scoped Chapter 5 review](../qa/ch05-claim-review-2026-12-21/README.md) adds an enforced installed-test count, negative acceptance probes, independent source checks and static rendering. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 ## Manuscript Status
 
