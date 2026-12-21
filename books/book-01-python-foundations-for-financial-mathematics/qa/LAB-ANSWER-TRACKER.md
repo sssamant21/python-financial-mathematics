@@ -1704,3 +1704,7 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## F252/F253 numerical and chart checkpoint — 2026-12-21
 
 [Evidence](v10-v11-final-review-2026-12-21/README.md): 442 corrected supplemental numerical predicates (145 initial failures), seven chart checks and 41 adapted prior chart observer predicates pass. Full pinned native regression 268 suites/2,929 existing methods; static audit 358 documents, 1,009 local links and zero defined findings. No new formal lab, worked answer, workflow or historical unique method count; prior records retained. Remaining V10/F165/F185 and F32/F209/attribution/release reconciliation open; F28 and external review deferred.
+
+## F165/F185/F254 model-boundary checkpoint — 2026-12-21
+
+[Evidence](f165-f185-model-boundaries-2026-12-21/README.md): 95/95 corrected source predicates, 44/44 supplemental bounded synthetic metadata handoff cases pass twice; three old terminal-composition limitations and 74 missing-new-interface predicates retained separately. Both pinned full native regressions 268 suites/2,929 methods; final static audit 358 documents, zero defined findings. Existing lab and answer records retained; no new formal exercise, workflow or historical unique native method counted. Next remaining attribution and final scope reconciliation; F28/external deferred.
