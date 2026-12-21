@@ -141,3 +141,14 @@ with tempfile.TemporaryDirectory() as tmp:
     a.close()
     b.close()
 print('second writer busy; fresh transaction distinguished conflict from exact replay')
+
+# Recovery classifications using actual source artifacts; no writes on mismatch.
+def recovery(saved, replay):
+    data,manifest=saved
+    if hashlib.sha256(data).hexdigest()!=manifest['output_sha256']:
+        return 'inconsistent stored pair'
+    return 'unchanged' if saved==replay else 'conflict'
+assert recovery(original,original)=='unchanged'
+assert recovery((original[0]+b'\n',original[1]),original)=='inconsistent stored pair'
+assert recovery(reissued,original)=='conflict'
+print('recovery distinguished altered bytes, consistent reissue and identical replay')
