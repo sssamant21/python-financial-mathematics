@@ -1,6 +1,6 @@
 # Chapter 6 — NumPy for Financial Mathematics
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-06-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-06-runtime/README.md) is recorded for this chapter. [Selected numerical, input contract, worked-answer and static rendering review](../qa/ch06-claim-review-2026-12-21/README.md) is also recorded. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 ## Manuscript Status
 
