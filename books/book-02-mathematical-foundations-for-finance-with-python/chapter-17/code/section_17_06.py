@@ -17,14 +17,22 @@ def finite(value,name):
 SIGMA=((0.04,0.01),(0.01,0.09))
 Q=((0.08,0.02),(0.02,0.18))
 
+def report_float(q,name):
+    try: value=float(q)
+    except OverflowError as exc:
+        raise ValueError(f"{name} outside floating-point range") from exc
+    if q and value==0:
+        raise ValueError(f"{name} underflow")
+    return value
+
 def variance(w1,w2):
-    x,y=finite(w1,"w1"),finite(w2,"w2")
-    return finite(0.04*x*x+0.02*x*y+0.09*y*y,"variance")
+    x,y=Fraction(finite(w1,"w1")),Fraction(finite(w2,"w2"))
+    return report_float((4*x*x+2*x*y+9*y*y)/100,"variance")
 
 def gradient(w1,w2):
-    x,y=finite(w1,"w1"),finite(w2,"w2")
-    return (finite(0.08*x+0.02*y,"gradient1"),
-            finite(0.02*x+0.18*y,"gradient2"))
+    x,y=Fraction(finite(w1,"w1")),Fraction(finite(w2,"w2"))
+    return (report_float((4*x+y)/50,"gradient1"),
+            report_float((x+9*y)/50,"gradient2"))
 
 def positive_definite():
     return Q[0][0]>0 and Q[0][0]*Q[1][1]-Q[0][1]*Q[1][0]>0
@@ -64,12 +72,7 @@ def kkt_report(solution,tolerance=1e-9):
     products=tuple(v*z for v,z in zip(m,g))
     equality=a+b-1
     def display(q,name):
-        try: value=float(q)
-        except OverflowError as exc:
-            raise ValueError(f"{name} residual outside floating-point range") from exc
-        if q and value==0:
-            raise ValueError(f"{name} residual underflow")
-        return value
+        return report_float(q,name+" residual")
     return {"equality_residual":display(equality,"equality"),
             "inequalities":tuple(display(v,"inequality") for v in g),
             "stationarity":tuple(display(v,"stationarity") for v in stationarity),
