@@ -232,3 +232,26 @@ for orphan in ('{', 'null', '{"schema_version":99}', json.dumps(original[1])):
     assert status=='incomplete publication', (orphan,status)
 assert recover_json(original[0],'{',original)=='invalid manifest'
 print('four manifest-only states classified before parsing; paired corruption still invalid')
+
+# Preserve the original wire encoding as well as the decoded fields.
+with tempfile.TemporaryDirectory() as tmp:
+    path=Path(tmp)/'evidence.sqlite'
+    key=json.dumps(logical_key(original))
+    wire=json.dumps(original[1], indent=2, sort_keys=True).encode()+b'\n'
+    before=(key,original[0],wire)
+    con=sqlite3.connect(path)
+    con.execute('CREATE TABLE retained(k TEXT PRIMARY KEY, payload BLOB, manifest BLOB)')
+    con.execute('INSERT INTO retained VALUES (?,?,?)',before)
+    con.commit()
+    con.close()
+    for candidate,expected in ((reissued,'conflict'),(original,'unchanged')):
+        con=sqlite3.connect(path)
+        with con:
+            con.execute('BEGIN IMMEDIATE')
+            stored=con.execute('SELECT payload,manifest FROM retained WHERE k=?',(key,)).fetchone()
+            assert recover_json(*stored,candidate)==expected
+        con.close()
+        con=sqlite3.connect(path)
+        assert con.execute('SELECT k,payload,manifest FROM retained').fetchall()==[before]
+        con.close()
+print('conflicting reissue and exact retry preserved the committed key and both byte strings')
