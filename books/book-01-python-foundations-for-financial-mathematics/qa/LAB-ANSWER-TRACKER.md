@@ -1700,3 +1700,7 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## F209 / F251 integration checkpoint — 2026-12-21
 
 [F209 ordered local handoff / F251 rate preflight](f209-ordered-handoff-2026-12-21/README.md): local explicit order, rate, provenance and bounded resource fixture passed 37/37 predicates twice; eight source rate-first failures corrected, 10/10 final. Full exact-source 268 suites/2,929 existing methods passed, including 20.8/21.6; no new formal lab, worked answer, workflow or historical method counts. Existing F32/F209 broader integration and F28/external deferrals remain open. Next: V10/V11 and release scope reconciliation.
+
+## F252/F253 numerical and chart checkpoint — 2026-12-21
+
+[Evidence](v10-v11-final-review-2026-12-21/README.md): 442 corrected supplemental numerical predicates (145 initial failures), seven chart checks and 41 adapted prior chart observer predicates pass. Full pinned native regression 268 suites/2,929 existing methods; static audit 358 documents, 1,009 local links and zero defined findings. No new formal lab, worked answer, workflow or historical unique method count; prior records retained. Remaining V10/F165/F185 and F32/F209/attribution/release reconciliation open; F28 and external review deferred.
