@@ -172,7 +172,14 @@ def recover_json(data, raw_manifest, replay):
     if raw_manifest is None:
         return recovery((data, None), replay)
     try:
-        meta = json.loads(raw_manifest)
+        def unique(pairs):
+            obj = {}
+            for key, value in pairs:
+                if key in obj:
+                    raise ValueError('duplicate manifest field')
+                obj[key] = value
+            return obj
+        meta = json.loads(raw_manifest, object_pairs_hook=unique)
     except (ValueError, UnicodeDecodeError):
         return 'invalid manifest'
     if not isinstance(meta, dict) or set(meta) != set(replay[1]):
@@ -188,3 +195,9 @@ for malformed in ('{', 'null', '[]', '{}',
     assert recover_json(original[0], malformed, original) == 'invalid manifest'
 assert recover_json(original[0], json.dumps(original[1]), original) == 'unchanged'
 print('six malformed retained manifests rejected; matching serialized control unchanged')
+
+wire=json.dumps(original[1])
+duplicate='{"output_sha256":"wrong",'+wire[1:]
+assert recover_json(original[0],duplicate,original)=='invalid manifest', 'duplicate masked by last value'
+assert recover_json(original[0],wire[:-1]+',"output_sha256":"wrong"}',original)=='invalid manifest'
+print('duplicate digest rejected in both field orders')
