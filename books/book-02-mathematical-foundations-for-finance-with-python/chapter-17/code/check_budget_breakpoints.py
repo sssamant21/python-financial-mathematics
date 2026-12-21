@@ -42,3 +42,15 @@ for v,expected in [(-.25,False),(0,True),(.5,True),(1,True),(1.25,False)]:
     assert 5*u+10*v==25
     assert certificate(5,0,u,v,5,10,0)['certified_by_residuals']==expected
 print('breakpoint dual segment: three certificates and two infeasible controls')
+
+# On R=2B, (B,0) attains the upper bound 5B. Every supporting
+# price pair satisfies u+2v=5, so its tangent prediction is 5*dB.
+for delta in (-1.25, .75):
+    budget=5+delta
+    result=solve_vertices(budget,2*budget)
+    assert result['allocation']==(budget,0)
+    for v in (0,.5,1):
+        u=5-2*v
+        assert result['benefit']-25==5*delta==u*delta+v*(2*delta)
+        assert certificate(budget,0,u,v,budget,2*budget,0)['certified_by_residuals']
+print('both tangent directions: endpoint and interior duals predict exact benefit changes')

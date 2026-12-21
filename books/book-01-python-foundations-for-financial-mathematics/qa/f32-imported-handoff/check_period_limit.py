@@ -182,7 +182,11 @@ def recover_json(data, raw_manifest, replay):
         meta = json.loads(raw_manifest, object_pairs_hook=unique)
     except (ValueError, UnicodeDecodeError):
         return 'invalid manifest'
-    if not isinstance(meta, dict) or set(meta) != set(replay[1]):
+    if not isinstance(meta, dict) or type(meta.get('schema_version')) is not int:
+        return 'invalid manifest'
+    if meta['schema_version'] != 1:
+        return 'unsupported schema'
+    if set(meta) != set(replay[1]):
         return 'invalid manifest'
     for field in ('schema_version', 'record_count', 'decimal_precision'):
         if type(meta[field]) is not int:  # JSON booleans compare equal to 0/1.
@@ -215,3 +219,10 @@ for field, value in [('schema_version', True), ('record_count', 2.0),
     status=recover_json(original[0],raw,original)
     assert status=='invalid manifest', (field,status)
 print('six metadata type substitutions rejected')
+
+for version in (0, 2):
+    for manifest in (dict(original[1], schema_version=version),
+                     {'schema_version':version, 'different_layout':True}):
+        status=recover_json(original[0],json.dumps(manifest),original)
+        assert status=='unsupported schema', (version,status)
+print('unsupported integer versions distinguished from v1 conflicts and malformed v1')
