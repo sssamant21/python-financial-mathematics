@@ -29,6 +29,8 @@
 
 **Next:** Chapter 4, Section 4.1 — Financial Data as Structured Information.
 
+[Selected numerical contract and static render review](../qa/ch03-claim-review-2026-12-21/README.md). Scoped author-side evidence; independent acceptance remains open.
+
 ## Publication Policy
 
 Canonical sections and companion solution artifacts must retain verified references, use authoritative or primary implementation documentation where available, distinguish source-supported technical claims from original instructional synthesis, and pass Technical + Source Review plus Production + Copyright Review before being marked complete.
