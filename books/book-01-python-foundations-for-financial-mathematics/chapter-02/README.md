@@ -31,6 +31,8 @@ The solutions companion is maintained under `chapter-02/solutions/` and remains 
 **Chapter 2 publication set:** Manuscript + Solutions — Canonical / Complete.  
 **Chapter status:** Canonical / Complete.
 
+[Selected numerical/control-flow and static render review](../qa/ch02-claim-review-2026-12-21/README.md) documents the latest author-side checks and limits.
+
 ## Publication Policy
 
 Canonical sections and companion solution artifacts must retain verified references, use authoritative or primary implementation documentation where available, distinguish source-supported technical claims from original instructional synthesis, and pass Technical + Source Review plus Production + Copyright Review before being marked complete.
