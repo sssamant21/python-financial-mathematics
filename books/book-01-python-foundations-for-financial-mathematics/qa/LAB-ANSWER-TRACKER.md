@@ -1696,3 +1696,7 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Final readiness regression — 2026-12-21
 
 [Final readiness checkpoint](final-readiness-2026-12-21/README.md): 268 native suites/2,929 existing methods passed on baseline and corrected candidate; Chapters 1–3 selected workflows and both Chapter 5 installed verifiers pass. F249 supplemental chain correction (three initial failures, seven final cases) and F250 citation changes are separate from formal lab/answer records; no new historical method, workflow or answer count. Existing platform/independent review deferrals and broader substantive gaps remain open. Next: V16 remaining obligations, preserving all earlier lab records.
+
+## F209 / F251 integration checkpoint — 2026-12-21
+
+[F209 ordered local handoff / F251 rate preflight](f209-ordered-handoff-2026-12-21/README.md): local explicit order, rate, provenance and bounded resource fixture passed 37/37 predicates twice; eight source rate-first failures corrected, 10/10 final. Full exact-source 268 suites/2,929 existing methods passed, including 20.8/21.6; no new formal lab, worked answer, workflow or historical method counts. Existing F32/F209 broader integration and F28/external deferrals remain open. Next: V10/V11 and release scope reconciliation.
