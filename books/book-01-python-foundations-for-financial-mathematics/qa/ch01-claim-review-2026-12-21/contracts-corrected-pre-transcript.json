@@ -1,0 +1,1097 @@
+{
+  "total": 51,
+  "passed": 51,
+  "failed": 0,
+  "rows": [
+    {
+      "label": "float negative growth factor",
+      "program": "float",
+      "source_sha256": "32088f2f0db9fc3dd8efa8f6f9e17b7e621242ec66918318eb8714ef4845d1f0",
+      "fence_sha256": "b4e9ca998486a0155d09a18d4515932bed4589525e221f6a6015fa1e047237b5",
+      "stdin": [
+        "100",
+        "-150",
+        "2"
+      ],
+      "expected": [
+        "Growth factor must be positive"
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Principal amount ($): Annual interest rate (%): Number of whole years: Growth factor must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "float zero growth at zero horizon",
+      "program": "float",
+      "source_sha256": "32088f2f0db9fc3dd8efa8f6f9e17b7e621242ec66918318eb8714ef4845d1f0",
+      "fence_sha256": "b4e9ca998486a0155d09a18d4515932bed4589525e221f6a6015fa1e047237b5",
+      "stdin": [
+        "100",
+        "-100",
+        "0"
+      ],
+      "expected": [
+        "Growth factor must be positive"
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Principal amount ($): Annual interest rate (%): Number of whole years: Growth factor must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "float overflow during power",
+      "program": "float",
+      "source_sha256": "32088f2f0db9fc3dd8efa8f6f9e17b7e621242ec66918318eb8714ef4845d1f0",
+      "fence_sha256": "b4e9ca998486a0155d09a18d4515932bed4589525e221f6a6015fa1e047237b5",
+      "stdin": [
+        "1e308",
+        "100",
+        "1024"
+      ],
+      "expected": [
+        "Result is outside the supported numerical range"
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Principal amount ($): Annual interest rate (%): Number of whole years: Result is outside the supported numerical range.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "float nonfinite product",
+      "program": "float",
+      "source_sha256": "32088f2f0db9fc3dd8efa8f6f9e17b7e621242ec66918318eb8714ef4845d1f0",
+      "fence_sha256": "b4e9ca998486a0155d09a18d4515932bed4589525e221f6a6015fa1e047237b5",
+      "stdin": [
+        "1e308",
+        "100",
+        "1"
+      ],
+      "expected": [
+        "Result is outside the supported numerical range"
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Principal amount ($): Annual interest rate (%): Number of whole years: Result is outside the supported numerical range.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "float horizon bound",
+      "program": "float",
+      "source_sha256": "32088f2f0db9fc3dd8efa8f6f9e17b7e621242ec66918318eb8714ef4845d1f0",
+      "fence_sha256": "b4e9ca998486a0155d09a18d4515932bed4589525e221f6a6015fa1e047237b5",
+      "stdin": [
+        "100",
+        "0",
+        "10001"
+      ],
+      "expected": [
+        "Number of years exceeds"
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Principal amount ($): Annual interest rate (%): Number of whole years: Number of years exceeds the teaching horizon.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "float ordinary",
+      "program": "float",
+      "source_sha256": "32088f2f0db9fc3dd8efa8f6f9e17b7e621242ec66918318eb8714ef4845d1f0",
+      "fence_sha256": "b4e9ca998486a0155d09a18d4515932bed4589525e221f6a6015fa1e047237b5",
+      "stdin": [
+        "100",
+        "5",
+        "2"
+      ],
+      "expected": [
+        "Future value: $110.25"
+      ],
+      "absent": [],
+      "stdout": "Principal amount ($): Annual interest rate (%): Number of whole years: Future value: $110.25\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project invalid growth -100/0/1",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "100",
+        "-100",
+        "0",
+        "1"
+      ],
+      "expected": [
+        "Growth factor must be positive"
+      ],
+      "absent": [
+        "FUTURE VALUE RESULTS"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: Growth factor must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project invalid growth -100/1/1",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "100",
+        "-100",
+        "1",
+        "1"
+      ],
+      "expected": [
+        "Growth factor must be positive"
+      ],
+      "absent": [
+        "FUTURE VALUE RESULTS"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: Growth factor must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project invalid growth -1201/2/12",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "100",
+        "-1201",
+        "2",
+        "12"
+      ],
+      "expected": [
+        "Growth factor must be positive"
+      ],
+      "absent": [
+        "FUTURE VALUE RESULTS"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: Growth factor must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project count bound",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "100",
+        "0",
+        "10001",
+        "1"
+      ],
+      "expected": [
+        "Compounding periods exceed"
+      ],
+      "absent": [
+        "FUTURE VALUE RESULTS"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: Compounding periods exceed the teaching horizon.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project frequency bound",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "100",
+        "0",
+        "1",
+        "367"
+      ],
+      "expected": [
+        "Compounding frequency exceeds"
+      ],
+      "absent": [
+        "FUTURE VALUE RESULTS"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: Compounding frequency exceeds the teaching limit.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative simple time",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "1",
+        "100",
+        "5",
+        "-1"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Principal amount: Annual interest rate (%): Number of years: Invalid input: Years cannot be negative for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project zero quantity",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "4",
+        "5",
+        "8",
+        "0"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Purchase price per unit: Selling price per unit: Quantity: Invalid input: Quantity must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative quantity",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "4",
+        "5",
+        "8",
+        "-2"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Purchase price per unit: Selling price per unit: Quantity: Invalid input: Quantity must be positive for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative purchase",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "4",
+        "-5",
+        "8",
+        "2"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Purchase price per unit: Selling price per unit: Quantity: Invalid input: Prices must be nonnegative for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative sale",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "4",
+        "5",
+        "-8",
+        "2"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Purchase price per unit: Selling price per unit: Quantity: Invalid input: Prices must be nonnegative for this model.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative fee",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "5",
+        "100",
+        "-1"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Transaction amount: Fee rate (%): Invalid input: Transaction amount and fee rate must be nonnegative.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative fee amount",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "5",
+        "-100",
+        "1"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [
+        "RESULTS",
+        "Status: PROFIT",
+        "Status: LOSS",
+        "Status: BREAK-EVEN"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Transaction amount: Fee rate (%): Invalid input: Transaction amount and fee rate must be nonnegative.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project undefined return",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "4",
+        "0",
+        "1",
+        "1"
+      ],
+      "expected": [
+        "Profit/Loss: $1.00",
+        "Return: undefined"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Purchase price per unit: Selling price per unit: Quantity: \nStatus: PROFIT\nProfit/Loss: $1.00\nReturn: undefined\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project HALF_UP principal display",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "1",
+        "1.005",
+        "0",
+        "1"
+      ],
+      "expected": [
+        "Principal: $1.01",
+        "Ending Balance: $1.01"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Principal amount: Annual interest rate (%): Number of years: \nSIMPLE INTEREST RESULTS\n------------------------------\nPrincipal:      $1.01\nInterest:       $0.00\nEnding Balance: $1.01\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative supported rate",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "100",
+        "-10",
+        "2",
+        "1"
+      ],
+      "expected": [
+        "Future Value: $81.00"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: \nFUTURE VALUE RESULTS\n------------------------------\nPresent Value: $100.00\nFuture Value:  $81.00\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project monthly oracle",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "2",
+        "15000",
+        "5",
+        "10",
+        "12"
+      ],
+      "expected": [
+        "Future Value: $24,705.14"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Present value: Annual interest rate (%): Number of years: Compounding periods per year: \nFUTURE VALUE RESULTS\n------------------------------\nPresent Value: $15,000.00\nFuture Value:  $24,705.14\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project rounded boundary false match",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "6",
+        "3.0000000000000000000000000001",
+        "2",
+        "1"
+      ],
+      "expected": [
+        "RECONCILIATION EXCEPTION"
+      ],
+      "absent": [
+        "Status: WITHIN TOLERANCE"
+      ],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: System A amount: System B amount: Allowed reconciliation tolerance: \nRECONCILIATION RESULTS\n------------------------------\nSystem A:   $3.00\nSystem B:   $2.00\nDifference: $1.00\nTolerance:  $1.00\nRaw difference: 1.0000000000000000000000000001; raw tolerance: 1\nStatus: RECONCILIATION EXCEPTION\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project exact tolerance control",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "6",
+        "3.0000000000000000000000000001",
+        "2",
+        "1.0000000000000000000000000001"
+      ],
+      "expected": [
+        "Status: WITHIN TOLERANCE"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: System A amount: System B amount: Allowed reconciliation tolerance: \nRECONCILIATION RESULTS\n------------------------------\nSystem A:   $3.00\nSystem B:   $2.00\nDifference: $1.00\nTolerance:  $1.00\nRaw difference: 1.0000000000000000000000000001; raw tolerance: 1.0000000000000000000000000001\nStatus: WITHIN TOLERANCE\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project negative balance control",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "6",
+        "-1",
+        "-2",
+        "1"
+      ],
+      "expected": [
+        "Status: WITHIN TOLERANCE"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: System A amount: System B amount: Allowed reconciliation tolerance: \nRECONCILIATION RESULTS\n------------------------------\nSystem A:   $-1.00\nSystem B:   $-2.00\nDifference: $1.00\nTolerance:  $1.00\nRaw difference: 1; raw tolerance: 1\nStatus: WITHIN TOLERANCE\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "reconciliation rounded boundary false match",
+      "program": "reconciliation",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "7f53df9d499f44ad6f6a4500ff7c5bd4e060e64f58d516536d9a517fe7727ff9",
+      "stdin": [
+        "3.0000000000000000000000000001",
+        "2",
+        "1"
+      ],
+      "expected": [
+        "RECONCILIATION EXCEPTION"
+      ],
+      "absent": [
+        "Status: RECONCILED"
+      ],
+      "stdout": "System A balance: System B balance: Tolerance: Difference: 1.0000000000000000000000000001\nTolerance: 1\nStatus: RECONCILIATION EXCEPTION\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "reconciliation exact tolerance control",
+      "program": "reconciliation",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "7f53df9d499f44ad6f6a4500ff7c5bd4e060e64f58d516536d9a517fe7727ff9",
+      "stdin": [
+        "3.0000000000000000000000000001",
+        "2",
+        "1.0000000000000000000000000001"
+      ],
+      "expected": [
+        "Status: RECONCILED"
+      ],
+      "absent": [],
+      "stdout": "System A balance: System B balance: Tolerance: Difference: 1.0000000000000000000000000001\nTolerance: 1.0000000000000000000000000001\nStatus: RECONCILED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "reconciliation negative balance control",
+      "program": "reconciliation",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "7f53df9d499f44ad6f6a4500ff7c5bd4e060e64f58d516536d9a517fe7727ff9",
+      "stdin": [
+        "-1",
+        "-2",
+        "1"
+      ],
+      "expected": [
+        "Status: RECONCILED"
+      ],
+      "absent": [],
+      "stdout": "System A balance: System B balance: Tolerance: Difference: 1\nTolerance: 1\nStatus: RECONCILED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone rounded boundary false match",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "6",
+        "3.0000000000000000000000000001",
+        "2",
+        "1"
+      ],
+      "expected": [
+        "RECONCILIATION EXCEPTION"
+      ],
+      "absent": [
+        "Status: RECONCILED"
+      ],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: System A balance: System B balance: Tolerance: Difference: 1.0000000000000000000000000001\nStatus: RECONCILIATION EXCEPTION\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone exact tolerance control",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "6",
+        "3.0000000000000000000000000001",
+        "2",
+        "1.0000000000000000000000000001"
+      ],
+      "expected": [
+        "Status: RECONCILED"
+      ],
+      "absent": [],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: System A balance: System B balance: Tolerance: Difference: 1.0000000000000000000000000001\nStatus: RECONCILED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone negative balance control",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "6",
+        "-1",
+        "-2",
+        "1"
+      ],
+      "expected": [
+        "Status: RECONCILED"
+      ],
+      "absent": [],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: System A balance: System B balance: Tolerance: Difference: 1\nStatus: RECONCILED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "savings fractional periods rounded to integral",
+      "program": "savings",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "3da3e7363d0d17fc8a3993379c69734836a718dccffb59e6eb9e54e926c65bb6",
+      "stdin": [
+        "100",
+        "5",
+        "1.0000000000000000000000000001",
+        "1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Initial deposit: Annual rate (%): Years: Compounding periods per year: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "savings exact half-year",
+      "program": "savings",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "3da3e7363d0d17fc8a3993379c69734836a718dccffb59e6eb9e54e926c65bb6",
+      "stdin": [
+        "10000",
+        "5",
+        "0.5",
+        "12"
+      ],
+      "expected": [
+        "Future value: $10,252.62"
+      ],
+      "absent": [],
+      "stdout": "Initial deposit: Annual rate (%): Years: Compounding periods per year: Initial value: $10,000.00\nFuture value: $10,252.62\nTotal growth: $252.62\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "savings excessive period count",
+      "program": "savings",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "3da3e7363d0d17fc8a3993379c69734836a718dccffb59e6eb9e54e926c65bb6",
+      "stdin": [
+        "100",
+        "0",
+        "10001",
+        "1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Initial deposit: Annual rate (%): Years: Compounding periods per year: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "savings frequency bound",
+      "program": "savings",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "3da3e7363d0d17fc8a3993379c69734836a718dccffb59e6eb9e54e926c65bb6",
+      "stdin": [
+        "100",
+        "0",
+        "1",
+        "367"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Initial deposit: Annual rate (%): Years: Compounding periods per year: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone negative simple time",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "1",
+        "100",
+        "5",
+        "-1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [
+        "Interest:"
+      ],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: Principal: Annual rate (%): Years: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone excessive period count",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "2",
+        "100",
+        "0",
+        "10001"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [
+        "Future value:"
+      ],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: Present value: Annual rate (%): Compounding periods: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project exponent envelope",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "1",
+        "1e101",
+        "5",
+        "1"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Principal amount: Invalid input: Financial input exceeds the teaching Decimal envelope.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone exponent envelope",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "1",
+        "1e101",
+        "5",
+        "1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: Principal: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "savings exponent envelope",
+      "program": "savings",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "3da3e7363d0d17fc8a3993379c69734836a718dccffb59e6eb9e54e926c65bb6",
+      "stdin": [
+        "1e101",
+        "5",
+        "1",
+        "1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "Initial deposit: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "trade exponent envelope",
+      "program": "trade",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "9f079c422962fca9dd2d2c2a06737a5ecf54a2e561540ee97b7111ffa18f27ea",
+      "stdin": [
+        "1e101",
+        "1",
+        "1",
+        "0"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "Purchase price: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "reconciliation exponent envelope",
+      "program": "reconciliation",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "7f53df9d499f44ad6f6a4500ff7c5bd4e060e64f58d516536d9a517fe7727ff9",
+      "stdin": [
+        "1e101",
+        "0",
+        "0"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "System A balance: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project length envelope",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "1",
+        "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+        "5",
+        "1"
+      ],
+      "expected": [
+        "Invalid input:"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Principal amount: Invalid input: Financial input exceeds the teaching text limit.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone length envelope",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "1",
+        "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+        "5",
+        "1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: Principal: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "savings length envelope",
+      "program": "savings",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "3da3e7363d0d17fc8a3993379c69734836a718dccffb59e6eb9e54e926c65bb6",
+      "stdin": [
+        "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+        "5",
+        "1",
+        "1"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "Initial deposit: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "trade length envelope",
+      "program": "trade",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "9f079c422962fca9dd2d2c2a06737a5ecf54a2e561540ee97b7111ffa18f27ea",
+      "stdin": [
+        "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+        "1",
+        "1",
+        "0"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "Purchase price: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "reconciliation length envelope",
+      "program": "reconciliation",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "7f53df9d499f44ad6f6a4500ff7c5bd4e060e64f58d516536d9a517fe7727ff9",
+      "stdin": [
+        "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+        "0",
+        "0"
+      ],
+      "expected": [
+        "Invalid financial input."
+      ],
+      "absent": [],
+      "stdout": "System A balance: Invalid financial input.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "trade fees independently posted",
+      "program": "trade",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "9f079c422962fca9dd2d2c2a06737a5ecf54a2e561540ee97b7111ffa18f27ea",
+      "stdin": [
+        "50",
+        "58",
+        "100",
+        "1"
+      ],
+      "expected": [
+        "Purchase fee: $50.00",
+        "Sale fee: $58.00",
+        "Net profit/loss: $692.00",
+        "Return: 13.70%"
+      ],
+      "absent": [],
+      "stdout": "Purchase price: Selling price: Quantity: Fee rate (%): Purchase value: $5,000.00\nSale value: $5,800.00\nPurchase fee: $50.00\nSale fee: $58.00\nNet profit/loss: $692.00\nReturn: 13.70%\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "project posted fee",
+      "program": "project",
+      "source_sha256": "268d0df1324fab3e39dfa1e00771dbd470dce0332fa1443ee69ba0528ab29fc6",
+      "fence_sha256": "80a1c9433148501b51781bccf24dc9df001c1fbdd055fee2575a963295320f7c",
+      "stdin": [
+        "5",
+        "100.50",
+        "1"
+      ],
+      "expected": [
+        "Fee: $1.01",
+        "Total Paid: $101.51"
+      ],
+      "absent": [],
+      "stdout": "==================================================\nBASIC FINANCIAL CALCULATOR\n==================================================\n1. Simple Interest\n2. Compound Interest / Future Value\n3. Percentage Change\n4. Investment Profit or Loss\n5. Transaction Fee\n6. Financial Reconciliation\n==================================================\nSelect calculation: Transaction amount: Fee rate (%): \nTRANSACTION FEE RESULTS\n------------------------------\nTransaction Amount: $100.50\nFee:                $1.01\nTotal Paid:         $101.51\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone posted fee",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "5",
+        "100.50",
+        "1"
+      ],
+      "expected": [
+        "Fee: $1.01",
+        "Total paid: $101.51"
+      ],
+      "absent": [],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: Transaction amount: Fee rate (%): Fee: $1.01\nTotal paid: $101.51\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "label": "capstone negative supported rate",
+      "program": "capstone",
+      "source_sha256": "adfbef19d412408dd08eaaf6af33b423cfdbd5d99e918ca55dbbedc28599339d",
+      "fence_sha256": "45f1891eb7c8a697fbe1730b6c4239d7057dbc625b1eeedae2c6b535f32ef18c",
+      "stdin": [
+        "2",
+        "100",
+        "-10",
+        "2"
+      ],
+      "expected": [
+        "Future value: $81.00"
+      ],
+      "absent": [],
+      "stdout": "Financial Calculation Console\n1. Simple Interest\n2. Compound Interest\n3. Percentage Change\n4. Investment Profit/Loss\n5. Transaction Fee\n6. Reconciliation\nChoose an option: Present value: Annual rate (%): Compounding periods: Future value: $81.00\n",
+      "stderr": "",
+      "exit_code": 0,
+      "passed": true
+    }
+  ]
+}
