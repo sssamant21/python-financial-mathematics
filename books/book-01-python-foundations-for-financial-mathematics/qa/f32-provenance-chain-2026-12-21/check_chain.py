@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import math
 import re
 import sqlite3
 import tempfile
@@ -49,9 +50,14 @@ def chain(items,decision=cutoff):
         identity=release
         last=current[1]
         exact=Fraction(json.loads(bundle[1])["simple_return"])
-        rate=float(exact)
-        if exact!=0 and rate==0:
-            raise ValueError("rate underflow")
+        # The producer requires strictly positive closes. A rounded -1 is
+        # never a genuine total loss in this handoff; reject before linking.
+        try:
+            rate=float(exact)
+        except OverflowError as exc:
+            raise ValueError("positive-price return outside float range") from exc
+        if not math.isfinite(rate) or rate <= -1 or (exact!=0 and rate==0):
+            raise ValueError("positive-price return lost in conversion")
         rates.append(rate)
         results.append(bundle)
     return results,consumer["linked_return"](rates)
