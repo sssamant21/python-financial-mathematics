@@ -2694,3 +2694,5 @@ aeb4774e50fb2fdb662422cdce0b89f473e6fdd1: [Budget breakpoint check](../chapter-1
 ebe4ecde51bd603b99fe87b0a8ff93930aaaa4d3: [Breakpoint answer](../chapter-17/17.05-linear-programming.md) derives the entire optimal dual segment at (B,R)=(5,10). [Certificate replay](../chapter-17/code/check_budget_breakpoints.py) verified endpoints and midpoint, rejected two equal-cost infeasible controls. Scoped check only; no COV closure. Next: inspect directional predictions along the boundary itself.
 
 4463d59a56cd46961fa7b088e00559e3dd434f17: [Tangent sensitivity](../chapter-17/17.05-linear-programming.md): (B,0) attains 5B along R=2B. [Scoped solver replay](../chapter-17/code/check_budget_breakpoints.py) verified shifts −1.25 and +0.75; both endpoint prices and midpoint certified and predicted −6.25 and +3.75. No COV closure. Next: assess accumulated checker changes against latest full-book runtime inventory.
+
+ef0c8896a95d067c5476a0b7411a6aff7be25167: [Runtime inventory checkpoint](runtime-ef0c889-checkpoint.md): six newly discovered chapter scripts passed; 441 expected across book. Full refresh pending source reconstruction. No COV closure.
