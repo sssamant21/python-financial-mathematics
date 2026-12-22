@@ -14,9 +14,17 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 5 · Chapter 6 numerical review
+
+Based on [c47225c](https://github.com/sssamant21/python-financial-mathematics/commit/c47225c00127d7d1c12a569a169dcd6c9ec104c0). After phase 4 run python qa/book1-audit/numpy_review.py then python qa/book1-audit/numpy_oracles.py from Book 1. Pass the original chapter-06 directory as the optional argument to the second script to reproduce the baseline. [Execution evidence](numpy.log) records 149 passing tests in 17 suites, 17 isolated strict passes and 16 demonstration runs. The 20 solution tests are included. Prompt 6.17 is a text-only exercise sheet. The chapter's 18 tracked files converted to HTML. Test annotations, validation boundaries, typed result dictionaries and benchmark callbacks were revised. No strict exclusions added.
+
+In 6.16 the baseline returned a gain of 2 for one unchanged position at 10¹⁶ and a second moving from 1 to 2 with one unit each. Direct position-level price differences now preserve the unit gain. A new regression test checks both P&L and return. Totals may still round separately and offsetting gains and losses can cancel. [105 independent comparisons](numpy_checks.csv) across 13 sections use scalar or rational values, relative tolerance 2e-12 and case-specific absolute tolerances. They cover returns, price changes, shocks, variance scaling, cash movements, portfolio attribution, linear systems and tiny changes. The checks do not establish statistical calibration, universal accuracy or performance guarantees.
+
+All 20 problem headings matched corresponding answers. [44 distinct reference pages](numpy_sources.tsv) were retrieved. The three stable NumPy links reported 2.5 while runtime tests used 2.3.5. Page availability does not establish claim-level support. Detailed source and editorial acceptance remain open. At this checkpoint 48 strict passes, 233 targets requiring investigation, 47 pending and two text prompts account for 330 documents. There are 3,018 test executions and 775 selected comparisons.
+
 ## Phase 4 · Chapter 5 project and exercises
 
-Based on [e381458](https://github.com/sssamant21/python-financial-mathematics/commit/e381458c21199410548e64fd0c8c26adc0dc5bae). After the phase 3 scripts run python qa/book1-audit/package.py and then python qa/book1-audit/inflows.py from Book 1. Use the retained phase 1 logs as history. The tracker now records 31 strict passes, 250 targets needing investigation, 48 pending documents and one exercise sheet with no Python listing. The 278 passing suites represent 3,017 test executions including eight repeated installed tests. Three separate offline labs also passed. In the table, unassembled means no extracted unittest suite, including the prompt sheet. See [package.log](package.log) and [inflows.csv](inflows.csv).
+Based on [e381458](https://github.com/sssamant21/python-financial-mathematics/commit/e381458c21199410548e64fd0c8c26adc0dc5bae). After the phase 3 scripts run python qa/book1-audit/package.py and then python qa/book1-audit/inflows.py from Book 1. Use the retained phase 1 logs as history. At phase 4 the tracker recorded 31 strict passes, 250 targets needing investigation, 48 pending documents and one exercise sheet with no Python listing. The 278 passing suites represent 3,017 test executions including eight repeated installed tests. Three separate offline labs also passed. In the table, unassembled means no extracted unittest suite, including the prompt sheet. See [package.log](package.log) and [inflows.csv](inflows.csv).
 
 - 5.10 and 5.11 passed eight configuration and nine research tests respectively. Added annotations, explicit evidence fields, a runtime frozen assignment probe and separate invalid JSON fixtures. Tests retain their failure expectations. No strict exclusions were added.
 - 5.12 and the 5.13 companion passed strict checking of the assembled projects. On Linux CPython 3.12.16 with pip 26.3 and setuptools 84.2.1, two local builds installed regular wheels in fresh environments. Eight base tests and the expanded twelve-test suite passed outside the source tree. Verifiers checked module and console agreement, import origin, dependency consistency and missing arguments. Temporary builds were removed. No distribution was uploaded.
@@ -63,7 +71,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 3 | 15 | 1 | 3 | 31 | 3 | 0 | 13 | 0 |
 | 4 | 14 | 1 | 14 | 101 | 14 | 0 | 1 | 0 |
 | 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |
-| 6 | 17 | 1 | 17 | 148 | 0 | 17 | 1 | 0 |
+| 6 | 17 | 1 | 17 | 149 | 17 | 0 | 1 | 105 |
 | 7 | 18 | 1 | 18 | 156 | 0 | 18 | 1 | 0 |
 | 8 | 14 | 1 | 14 | 132 | 0 | 14 | 1 | 0 |
 | 9 | 17 | 0 | 17 | 152 | 0 | 17 | 0 | 32 |
