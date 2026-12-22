@@ -1728,3 +1728,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 2 detailed conditions/decision-answer checkpoint — 2026-12-21
 
 [2.1–2.4 and exercises 1–13 scoped authenticity](authenticity-ch02-01-04/README.md): 13 existing prompt/answer digests, 60/60 retained prior predicates and 41 controlled source executions; four prompt-required implementations now directly executable in companion, 15 new controlled exact answer cases (included in 160 focused predicates), all pass. Existing 60 exercise records, project/checklist units, historical methods and workflow counts unchanged. Prior supplemental answer evidence remains. Remaining 2.5–2.13 and companion 14–60 deeper review; next 2.5–2.7 and answers 14–22.
+
+
+## Chapter 2 detailed iteration/cash-flow answer checkpoint — 2026-12-21
+
+[2.5–2.7 and exercises 14–22](authenticity-ch02-05-07/README.md): nine existing prompt/primary-answer digests; eight newly complete primary listings and expanded exercise 19 explanation. 72 additional exact-source answer predicates within 182 corrected focused predicates; 106/106 historical iteration runner checks across existing 19 exercise records, rerun in disposable copy with actual manuscript blob IDs retained. Original 60 Chapter 2 exercise records, lab-step, workflow and historical method counts unchanged. Prior supplemental references remain distinguished. Detailed primary coverage 22/60 Chapter 2 answers, next 23–32.

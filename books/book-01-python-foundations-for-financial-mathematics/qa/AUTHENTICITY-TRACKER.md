@@ -7,7 +7,7 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 | Chapter | Numbered sections at baseline | Detailed authenticity progress |
 |---|---:|---|
 | 1 | 13 | 13/13 numbered sections and companion detailed scoped review; release/rights gaps retained |
-| 2 | 13 | 2.1–2.4 and companion answers 1–13 scoped detailed review; 2.5–2.13 and answers 14–60 pending |
+| 2 | 13 | 2.1–2.7 and companion answers 1–22 scoped detailed review; 2.8–2.13 and answers 23–60 pending |
 | 3 | 15 | Pending deeper review; earlier validation retained |
 | 4 | 14 | Pending deeper review; earlier validation retained |
 | 5 | 13 | Pending deeper review; earlier validation retained |
@@ -37,3 +37,6 @@ Current evidence: [Ch 1, sections 1.1–1.5](authenticity-ch01-01-05/README.md) 
 
 
 **Chapter 2 checkpoint:** [2.1–2.4 and exercise answers 1–13](authenticity-ch02-01-04/README.md), baseline `8dccc02f4a45147dcc2b0c7de875f9dbd928852d`. 136/145 initial vs 160/160 corrected (145 common + 15 new answer cases), 122/137 controlled listing executions, existing 60/60 answer predicates, 12 native example groups/12 project cases/24 compilations; 265 compiled fences (263 standalone, two context-only), 15 static documents/57 links with zero defined render findings. 12 excerpts/34 scoped expression comparisons, zero shared eight-word sequences in sample. F262–F266 corrected scoped NaN, flags and grammar, arithmetic/model limits, companion completeness and internal status. Scope inventory 17/322 numbered sections, 1/8 complete scoped companions plus 13/60 Chapter 2 answer records; not a completion/certification percentage or independent acceptance. Next 2.5–2.7 and answers 14–22; remaining 2.8–2.13, Chapters 3–21 and other companions still pending. Rights, publication proof refresh and final acceptance remain open.
+
+
+**Chapter 2 iteration checkpoint:** [2.5–2.7 and answers 14–22](authenticity-ch02-05-07/README.md), baseline `92b0c4d4981280c73fd4d39ef3de30ee1a40101a`. F267–F272: loop target semantics, progression/precision, corrected compound arithmetic (11022.648), repeated balance initialization, row-by-row reconciliation, eight complete primary companion implementations and internal status limits. 94/110 baseline vs 182/182 corrected predicates (110 common + 72 new answer checks), 72/91 controlled listing executions; 106/106 historical iteration predicates rerun, 12 native groups/12 project cases/24 compiles. 273 compiled fences (271 standalone/two context-only); 15 static documents/63 links and zero defined findings; 10 retrieved excerpts/23 scoped expression comparisons, no common eight-word sequences in sample. Scope inventory 20/322 numbered sections, 1/8 complete scoped companions plus 22/60 Chapter 2 answer records; not a quality/completion percentage. Next 2.8–2.10 and answers 23–32, then 2.11–2.13 and other chapters. Rights, supported-platform and external reviewer deferrals, F32/F209/F256, final proof refresh and acceptance remain open.
