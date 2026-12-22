@@ -1,6 +1,6 @@
 # Chapter 4 — Python Data Structures for Financial Information
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-04-runtime/README.md) is recorded for this chapter. The [current selected source and ownership review](../qa/ch04-claim-review-2026-12-21/README.md) strengthens exact scalar validation in Sections 4.1–4.10 and records reference, contract and static rendering evidence. Comprehensive acceptance remains pending. [Section 4.1](../qa/authenticity-ch04-01/README.md), [Section 4.2](../qa/authenticity-ch04-02/README.md), [Section 4.3](../qa/authenticity-ch04-03/README.md), [Section 4.4](../qa/authenticity-ch04-04/README.md), [Section 4.5](../qa/authenticity-ch04-05/README.md), [Section 4.6](../qa/authenticity-ch04-06/README.md), [Section 4.7](../qa/authenticity-ch04-07/README.md), and [Section 4.8](../qa/authenticity-ch04-08/README.md) detailed reviews are recorded; the remaining 6 sections and companion await detailed review. Strict mypy and independent acceptance remain open.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-04-runtime/README.md) is recorded for this chapter. The [current selected source and ownership review](../qa/ch04-claim-review-2026-12-21/README.md) strengthens exact scalar validation in Sections 4.1–4.10 and records reference, contract and static rendering evidence. Comprehensive acceptance remains pending. [Section 4.1](../qa/authenticity-ch04-01/README.md), [Section 4.2](../qa/authenticity-ch04-02/README.md), [Section 4.3](../qa/authenticity-ch04-03/README.md), [Section 4.4](../qa/authenticity-ch04-04/README.md), [Section 4.5](../qa/authenticity-ch04-05/README.md), [Section 4.6](../qa/authenticity-ch04-06/README.md), [Section 4.7](../qa/authenticity-ch04-07/README.md), [Section 4.8](../qa/authenticity-ch04-08/README.md), and [Section 4.9](../qa/authenticity-ch04-09/README.md) detailed reviews are recorded; the remaining 5 sections and companion await detailed review. Strict mypy and independent acceptance remain open.
 
 ## Manuscript Status
 
@@ -14,7 +14,7 @@
 | 4.6 | [Nested Financial Structures](4.06-nested-financial-structures.md) | Detailed scoped review recorded |
 | 4.7 | [List and Dictionary Comprehensions](4.07-list-and-dictionary-comprehensions.md) | Detailed scoped review recorded |
 | 4.8 | [Sorting and Filtering Financial Records](4.08-sorting-and-filtering-financial-records.md) | Detailed scoped review recorded |
-| 4.9 | [Representing Cash-Flow Schedules](4.09-representing-cash-flow-schedules.md) | Canonical / Complete |
+| 4.9 | [Representing Cash-Flow Schedules](4.09-representing-cash-flow-schedules.md) | Detailed scoped review recorded |
 | 4.10 | [Representing Securities and Portfolios](4.10-representing-securities-and-portfolios.md) | Canonical / Complete |
 | 4.11 | [Mutable vs. Immutable Data](4.11-mutable-vs-immutable-data.md) | Canonical / Complete |
 | 4.12 | [Choosing Appropriate Data Structures](4.12-choosing-appropriate-data-structures.md) | Canonical / Complete |
@@ -24,8 +24,8 @@
 **Canonical manuscript progress:** 4.1–4.14 complete (14/14 sections).  
 **Companion solutions:** [Canonical / Complete](solutions/4.14-solutions-and-reference-implementations.md) — answers to all 20 chapter-wide exercises.  
 **Publication set:** Manuscript + Solutions — prior canonical status; independent release acceptance pending.  
-**Chapter status:** Detailed review 8/14 sections; independent release acceptance pending.  
-**Next detailed review:** 4.9 — Representing Cash-Flow Schedules.
+**Chapter status:** Detailed review 9/14 sections; independent release acceptance pending.  
+**Next detailed review:** 4.10 — Representing Securities and Portfolios.
 
 ## Publication Policy
 
