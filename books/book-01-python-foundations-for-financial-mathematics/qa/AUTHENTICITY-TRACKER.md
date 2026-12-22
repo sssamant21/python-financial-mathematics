@@ -8,7 +8,7 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 |---|---:|---|
 | 1 | 13 | 13/13 numbered sections and companion detailed scoped review; release/rights gaps retained |
 | 2 | 13 | 13/13 numbered sections and 60/60 companion answer records detailed scoped review; release/rights gaps retained |
-| 3 | 15 | Pending deeper review; earlier validation retained |
+| 3 | 15 | 3.1–3.3 and companion answers 1–3 scoped detailed review; remaining 3.4–3.15, section exercises and answers 4–20 pending |
 | 4 | 14 | Pending deeper review; earlier validation retained |
 | 5 | 13 | Pending deeper review; earlier validation retained |
 | 6 | 17 | Pending deeper review; earlier validation retained |
@@ -46,3 +46,6 @@ Current evidence: [Ch 1, sections 1.1–1.5](authenticity-ch01-01-05/README.md) 
 
 
 **Chapter 2 defensive-validation/project/answer checkpoint:** [2.11–2.13 and answers 33–60](authenticity-ch02-11-13/README.md), baseline `ace9baed4fafabc5540498e826cb03e8abe259cf`. F279–F282: validation outputs and conversion prerequisites; accepted scenario position/exact-rate reporting; nine direct companion listings and tie-aware project reuse; references and rights/status qualifiers. 171/210 initial, 350/350 final (210 common + 140 added), 101 controlled executions, 28 distinct listings. Historical 133/133 applied and 256/256 project predicates (34 cases), 12 native example groups/12 project cases/24 compiles, 292 Python fences (290 standalone/two context-only), 15 static documents/72 links zero defined findings; 8 excerpts/21 comparisons zero shared eight-word sequences in sample. Chapter 2 detailed scoped review complete (13 sections, 60 existing answers); inventory 26/322 sections, 2/8 companions, not certification. Next Chapter 3 detailed authenticity. Existing F28/external deferrals and F32/F209/F256, rights and final proof/acceptance remain open.
+
+
+**Chapter 3 function definition/binding checkpoint (2026-12-22):** [3.1–3.3 and chapter-wide answers 1–3](authenticity-ch03-01-03/README.md), baseline `7cba25d86b4defe6065534da7dfd9a7499dcec3b`. F283–F287: trusted context/valuation conventions, executable function sequencing, non-finite sign guard, parameter rebinding/keyword PV, primary answer/source/status scope. 112/136 baseline, 136/136 final; all 51 section fences plus exact project library executed (52 distinct listings), 31 existing native methods/21 doctests/nine standalone labs/15 compilations passed. 128 compiled fences: 118 unchanged, ten changed, no ordinal shift. 18 static documents, 91 links/35 local, zero defined findings; eight excerpts/18 sampled comparisons, zero shared eight-word sequences. Inventory 29/322 numbered sections, 2/8 fully scoped companions plus 3/20 Chapter 3 chapter-wide answers; not a quality/completion percentage. Next 3.4–3.6, applicable section exercises and companion answers. F28/external deferrals, F32/F209/F256, rights, proof refresh and final acceptance remain open.

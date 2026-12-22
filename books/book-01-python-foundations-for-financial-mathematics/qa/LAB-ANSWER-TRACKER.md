@@ -1743,3 +1743,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 2 detailed defensive validation/project/answer checkpoint — 2026-12-21
 
 [2.11–2.13 and exercises 33–60](authenticity-ch02-11-13/README.md): all 28 existing prompt/primary-answer digests, nine appended companion fences and exact project reuse, including tie extension; 140 added predicates within 350 passing corrected focused predicates. Historical supplemental 133/133 applied predicates and adapted 256/256 project predicates across 34 cases in disposable copy; no new historical exercise/workflow/lab-step/unique-method counts. Chapter 2 all 60 exercise records now have detailed scoped review; prior coverage and F28/external deferrals, F32/F209 and final acceptance limits remain. Next Chapter 3 detailed review.
+
+
+## Chapter 3 detailed function definition/binding checkpoint — 2026-12-22
+
+[3.1–3.3 and chapter-wide answers 1–3](authenticity-ch03-01-03/README.md): exact prompt/answer digests for three existing chapter-wide records; 52 distinct listings subjected to 136 corrected focused comparisons, including exact project function and separate print-only example. Historical 31 existing native methods and 21 doctests passed plus nine labs and project demo; no new formal lab/exercise/workflow/historical-unique-method counts. Chapter 3 section exercises (88 historical records across 3.4–3.13) retain prior evidence and await deeper scoped review. Next 3.4–3.6, applicable section exercises and chapter-wide answers. F28/external deferrals, F32/F209 and final acceptance remain open.
