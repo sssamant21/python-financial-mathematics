@@ -1,12 +1,12 @@
 # Chapter 4 — Python Data Structures for Financial Information
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-04-runtime/README.md) is recorded for this chapter. The [current selected source and ownership review](../qa/ch04-claim-review-2026-12-21/README.md) strengthens exact scalar validation in Sections 4.1–4.10 and records reference, contract and static rendering evidence. Comprehensive acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-04-runtime/README.md) is recorded for this chapter. The [current selected source and ownership review](../qa/ch04-claim-review-2026-12-21/README.md) strengthens exact scalar validation in Sections 4.1–4.10 and records reference, contract and static rendering evidence. Comprehensive acceptance remains pending. [Section 4.1 detailed review](../qa/authenticity-ch04-01/README.md) is recorded; the remaining 13 sections and companion await detailed review. Strict mypy and independent acceptance remain open.
 
 ## Manuscript Status
 
 | Section | Title | Status |
 |---|---|---|
-| 4.1 | [Financial Data as Structured Information](4.01-financial-data-as-structured-information.md) | Canonical / Complete |
+| 4.1 | [Financial Data as Structured Information](4.01-financial-data-as-structured-information.md) | Detailed scoped review recorded |
 | 4.2 | [Lists](4.02-lists.md) | Canonical / Complete |
 | 4.3 | [Tuples](4.03-tuples.md) | Canonical / Complete |
 | 4.4 | [Dictionaries](4.04-dictionaries.md) | Canonical / Complete |
@@ -23,9 +23,9 @@
 
 **Canonical manuscript progress:** 4.1–4.14 complete (14/14 sections).  
 **Companion solutions:** [Canonical / Complete](solutions/4.14-solutions-and-reference-implementations.md) — answers to all 20 chapter-wide exercises.  
-**Publication set:** Manuscript + Solutions — Canonical / Complete.  
-**Chapter status:** Canonical / Complete.  
-**Next:** 5.1 — Python Modules.
+**Publication set:** Manuscript + Solutions — prior canonical status; independent release acceptance pending.  
+**Chapter status:** Detailed review 1/14 sections; independent release acceptance pending.  
+**Next detailed review:** 4.2 — Lists.
 
 ## Publication Policy
 
