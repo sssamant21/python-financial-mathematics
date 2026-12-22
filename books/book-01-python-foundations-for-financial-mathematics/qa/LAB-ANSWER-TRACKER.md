@@ -1733,3 +1733,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 2 detailed iteration/cash-flow answer checkpoint — 2026-12-21
 
 [2.5–2.7 and exercises 14–22](authenticity-ch02-05-07/README.md): nine existing prompt/primary-answer digests; eight newly complete primary listings and expanded exercise 19 explanation. 72 additional exact-source answer predicates within 182 corrected focused predicates; 106/106 historical iteration runner checks across existing 19 exercise records, rerun in disposable copy with actual manuscript blob IDs retained. Original 60 Chapter 2 exercise records, lab-step, workflow and historical method counts unchanged. Prior supplemental references remain distinguished. Detailed primary coverage 22/60 Chapter 2 answers, next 23–32.
+
+
+## Chapter 2 detailed periods/nested control/loop control — 2026-12-21
+
+[2.8–2.10 and exercises 23–32](authenticity-ch02-08-10/README.md): ten existing prompt/primary-answer digests, ten complete runnable primary examples, 152 new candidate predicates within 487 focused comparisons. 106/106 historical runner checks across existing 19 exercise records in disposable copy; actual source blobs retained. Existing 60 Chapter 2 exercise records, workflow, lab-step and historical method counts unchanged. Deeper primary coverage 32/60 Chapter 2 answers, next 33–60.
