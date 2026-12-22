@@ -6,7 +6,7 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 
 | Chapter | Numbered sections at baseline | Detailed authenticity progress |
 |---|---:|---|
-| 1 | 13 | 1.1–1.5 scoped review; 1.6–1.13 and companion pending |
+| 1 | 13 | 13/13 numbered sections and companion detailed scoped review; release/rights gaps retained |
 | 2 | 13 | Pending deeper review; earlier validation retained |
 | 3 | 15 | Pending deeper review; earlier validation retained |
 | 4 | 14 | Pending deeper review; earlier validation retained |
@@ -31,3 +31,6 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 Inventory: 322 unique numbered sections across 21 chapters; separately track all eight worked-answer companions (three have a numbered filename duplicating their exercise section, excluded from the section count).
 
 Current evidence: [Ch 1, sections 1.1–1.5](authenticity-ch01-01-05/README.md) — 11 exact source fences executed; 37/38 baseline, 38/38 corrected scoped predicates. 15 retrieved excerpts / 25 prose comparisons, no shared eight-word sequences in screened excerpts. F257–F258 recorded in main validation tracker. This is partial scope only; 1.1–1.3 original bytes cannot be recovered, reconstruction expressly recorded. Next 1.6–1.13 and companion; then each chapter's pending substantive claims, drills and sources. Retain review limits and source rights decisions.
+
+
+**Latest checkpoint:** [Ch 1, sections 1.6–1.13 and worked-answer companion](authenticity-ch01-06-13/README.md), baseline `0263200fc94e083912574cd4f7bba3a11e82f8d4`; 79/87 baseline and 87/87 corrected predicates, 65 selected listing executions plus ten capstone and five project subprocess cases. Adapted existing answer harness 92/92 twice, 48 existing exercise records; all 224 chapter Python fences unchanged/compiled. 15 static documents and 117 links checked; 13 retrieved excerpts/44 expression comparisons, zero shared eight-word sequences in sample. F259–F261 corrected scoped transcript, numerical explanation, and manuscript status/proof issues. Chapter 1 detailed review: 13/322 numbered sections, 1/8 companions; counts are scope inventory, not certification/completion percentages. Next Chapter 2; all other chapter rows remain pending. Author rights, platform and independent-review deferrals, F32/F209/F256, and final acceptance remain separate.

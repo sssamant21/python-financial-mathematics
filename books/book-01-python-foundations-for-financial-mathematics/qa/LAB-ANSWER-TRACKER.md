@@ -1718,3 +1718,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Final pinned source and educational HTML proof — supporting reruns
 
 [Current assessment](publication-proof-2026-12-21/README.md), source `2be8468e572801db2ea9bf166ffc7b8322a94531`: 268 native suites/2,929 existing methods passed and Chapters 1–3/5 selected harnesses passed, both installed package verifiers 8/12. Bounded integration/model/visualization follow-ups retain exact scope. The HTML artifact has all 322 numbered sections and eight companions, no new formal lab steps, exercise records or historical unique methods. F28 and independent review deferred; F32/F209 provider/order/resource and F256 publication browser gap remain open. Author rights/release decision separate.
+
+
+## Chapter 1 detailed authenticity rerun — 2026-12-21
+
+[Sections 1.6–1.13 and companion](authenticity-ch01-06-13/README.md): adapted historical answer checker 92/92 on baseline and corrected publication candidate, 48 existing exercise records re-bound to exact blobs; 10 exact capstone and five project subprocess cases in each focused run, separate from 65 selected listing executions and the 87 focused predicates. Initial harness/fixture issues retained; companion records actual results for 10 capstone scenarios. Prior 23 checklist, 40 short-answer and three integrated challenge records and independent acceptance limits remain. No new lab-step/workflow/exercise/historical method counts; next Chapter 2 detailed authenticity.
