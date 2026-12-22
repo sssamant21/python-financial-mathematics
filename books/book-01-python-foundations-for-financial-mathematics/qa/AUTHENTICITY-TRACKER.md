@@ -7,7 +7,7 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 | Chapter | Numbered sections at baseline | Detailed authenticity progress |
 |---|---:|---|
 | 1 | 13 | 13/13 numbered sections and companion detailed scoped review; release/rights gaps retained |
-| 2 | 13 | 2.1–2.10 and companion answers 1–32 scoped detailed review; 2.11–2.13 and answers 33–60 pending |
+| 2 | 13 | 13/13 numbered sections and 60/60 companion answer records detailed scoped review; release/rights gaps retained |
 | 3 | 15 | Pending deeper review; earlier validation retained |
 | 4 | 14 | Pending deeper review; earlier validation retained |
 | 5 | 13 | Pending deeper review; earlier validation retained |
@@ -43,3 +43,6 @@ Current evidence: [Ch 1, sections 1.1–1.5](authenticity-ch01-01-05/README.md) 
 
 
 **Chapter 2 period/nested/loop-control checkpoint:** [2.8–2.10 and answers 23–32](authenticity-ch02-08-10/README.md), baseline `578e2d2fc5fe45944b6fe0d8ff7a5bda5d598f8e`. F273–F278: period-domain validation, zero classification and stale approval, stable-growth/period conventions, initial/terminal-state and loan-horizon reporting, nested iterator reuse, ten complete primary companion implementations and internal status limits. 300/335 baseline, 487/487 corrected (335 common + 152 new answer checks), 141/165 controlled executions, 95/105 distinct listings; 106/106 historical iteration predicates rerun, 12 native groups/12 project cases/24 compiles. 283 compiled fences (281 standalone/two context-only); 15 static documents/68 links, zero defined findings; 8 excerpts/19 scoped expression comparisons, no common eight-word sequences. Scope inventory 23/322 numbered sections, 1/8 complete scoped companions plus 32/60 Chapter 2 answer records; not completion/quality percentage. Next 2.11–2.13 and answers 33–60. Rights, F28/external deferrals, F32/F209/F256, final proof and acceptance remain open.
+
+
+**Chapter 2 defensive-validation/project/answer checkpoint:** [2.11–2.13 and answers 33–60](authenticity-ch02-11-13/README.md), baseline `ace9baed4fafabc5540498e826cb03e8abe259cf`. F279–F282: validation outputs and conversion prerequisites; accepted scenario position/exact-rate reporting; nine direct companion listings and tie-aware project reuse; references and rights/status qualifiers. 171/210 initial, 350/350 final (210 common + 140 added), 101 controlled executions, 28 distinct listings. Historical 133/133 applied and 256/256 project predicates (34 cases), 12 native example groups/12 project cases/24 compiles, 292 Python fences (290 standalone/two context-only), 15 static documents/72 links zero defined findings; 8 excerpts/21 comparisons zero shared eight-word sequences in sample. Chapter 2 detailed scoped review complete (13 sections, 60 existing answers); inventory 26/322 sections, 2/8 companions, not certification. Next Chapter 3 detailed authenticity. Existing F28/external deferrals and F32/F209/F256, rights and final proof/acceptance remain open.

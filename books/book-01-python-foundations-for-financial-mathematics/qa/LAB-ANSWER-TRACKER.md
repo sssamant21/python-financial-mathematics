@@ -1738,3 +1738,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 2 detailed periods/nested control/loop control — 2026-12-21
 
 [2.8–2.10 and exercises 23–32](authenticity-ch02-08-10/README.md): ten existing prompt/primary-answer digests, ten complete runnable primary examples, 152 new candidate predicates within 487 focused comparisons. 106/106 historical runner checks across existing 19 exercise records in disposable copy; actual source blobs retained. Existing 60 Chapter 2 exercise records, workflow, lab-step and historical method counts unchanged. Deeper primary coverage 32/60 Chapter 2 answers, next 33–60.
+
+
+## Chapter 2 detailed defensive validation/project/answer checkpoint — 2026-12-21
+
+[2.11–2.13 and exercises 33–60](authenticity-ch02-11-13/README.md): all 28 existing prompt/primary-answer digests, nine appended companion fences and exact project reuse, including tie extension; 140 added predicates within 350 passing corrected focused predicates. Historical supplemental 133/133 applied predicates and adapted 256/256 project predicates across 34 cases in disposable copy; no new historical exercise/workflow/lab-step/unique-method counts. Chapter 2 all 60 exercise records now have detailed scoped review; prior coverage and F28/external deferrals, F32/F209 and final acceptance limits remain. Next Chapter 3 detailed review.
