@@ -14,11 +14,21 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
-## Supplemental Chapter 5 checkpoint
+## Phase 4 · Chapter 5 project and exercises
+
+Based on [e381458](https://github.com/sssamant21/python-financial-mathematics/commit/e381458c21199410548e64fd0c8c26adc0dc5bae). After the phase 3 scripts run python qa/book1-audit/package.py and then python qa/book1-audit/inflows.py from Book 1. Use the retained phase 1 logs as history. The tracker now records 31 strict passes, 250 targets needing investigation, 48 pending documents and one exercise sheet with no Python listing. The 278 passing suites represent 3,017 test executions including eight repeated installed tests. Three separate offline labs also passed. In the table, unassembled means no extracted unittest suite, including the prompt sheet. See [package.log](package.log) and [inflows.csv](inflows.csv).
+
+- 5.10 and 5.11 passed eight configuration and nine research tests respectively. Added annotations, explicit evidence fields, a runtime frozen assignment probe and separate invalid JSON fixtures. Tests retain their failure expectations. No strict exclusions were added.
+- 5.12 and the 5.13 companion passed strict checking of the assembled projects. On Linux CPython 3.12.16 with pip 26.3 and setuptools 84.2.1, two local builds installed regular wheels in fresh environments. Eight base tests and the expanded twelve-test suite passed outside the source tree. Verifiers checked module and console agreement, import origin, dependency consistency and missing arguments. Temporary builds were removed. No distribution was uploaded.
+- Matched all 20 exercise prompts to their numbered responses. Problems 3, 9, 11 and 15 correspond to the four added tests. Problem 20 combines them. Problems 1–2, 4–8, 10, 12 and 16–19 cover design, configuration, environment and evidence boundaries. Written responses do not demonstrate remote isolation, cross-platform installation or a recipient handoff.
+- Problems 13–14 use USD 10.005 and 20.005. Rounding each to even cents gives USD 30.00 combined. Adding first gives USD 30.010 and reports USD 30.01. The upper bound is 1,000 times 1,000,000, at most 14 decimal digits including four fractional places, within precision 28. Integer divmod on units of 0.0001 USD independently checked both implementations on 208 schedules each, including ties of both parities and the maximum aggregate.
+- Reference checks on 22 December 2026 used the section URLs in [sources.tsv](sources.tsv). For 5.10, checked Python os.environ, argparse abbreviations, JSON pair hooks and frozen dataclass errors. For 5.11, checked decimal contexts, SHA-256, JSON and platform identification. For 5.12–5.13, checked PyPA project metadata, pip no-index and build-isolation options, repeatable installs, disposable venvs and unittest outcomes. Advisory applicability, rights and full line-by-line source acceptance remain open.
+
+## Phase 3 · Supplemental Chapter 5 checkpoint
 
 [Phase 2](https://github.com/sssamant21/python-financial-mathematics/commit/bb215a64a706122090b94c72a38bd0e3a5306c66) records the numerical comparisons and editorial changes. After refresh.py, run python qa/book1-audit/labs.py and python qa/book1-audit/recheck.py. The [offline labs](labs.log) in 5.6–5.8 passed both runtime and strict checks, including broken dependency detection, environment isolation and rejection of a changed wheel. In 5.9 separate loop variables preserve the negative cases without conflating string and non-string types. [All eight tests and strict checking passed](layout.log). Those eight are reruns within the original total.
 
-Current strict results are 27 passing, 252 requiring investigation and 51 pending across 330 documents. The table counts three standalone labs among strict passes but excludes them from unittest suite counts. Unassembled means no extracted unittest suite. The 51 remaining documents without either form of execution still require classification. Original logs below are historical.
+At phase 3, strict results were 27 passing, 252 requiring investigation and 51 pending across 330 documents. The table counts three standalone labs among strict passes but excludes them from unittest suite counts. Unassembled means no extracted unittest suite. The 51 remaining documents without either form of execution still require classification. Original logs below are historical.
 
 ## Findings
 
@@ -52,7 +62,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 2 | 13 | 1 | 0 | 0 | 0 | 0 | 14 | 0 |
 | 3 | 15 | 1 | 3 | 31 | 3 | 0 | 13 | 0 |
 | 4 | 14 | 1 | 14 | 101 | 14 | 0 | 1 | 0 |
-| 5 | 13 | 1 | 8 | 68 | 9 | 2 | 6 | 0 |
+| 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |
 | 6 | 17 | 1 | 17 | 148 | 0 | 17 | 1 | 0 |
 | 7 | 18 | 1 | 18 | 156 | 0 | 18 | 1 | 0 |
 | 8 | 14 | 1 | 14 | 132 | 0 | 14 | 1 | 0 |
