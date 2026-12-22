@@ -1,5 +1,7 @@
 # Chapter 16 — Portfolio Mathematics
 
+**Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-16) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
+
 **Current validation:** [Scoped runtime evidence](../qa/chapter-16-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Manuscript progress:** 16/16 sections published (100%).  

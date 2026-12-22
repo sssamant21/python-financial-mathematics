@@ -1708,3 +1708,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## F165/F185/F254 model-boundary checkpoint — 2026-12-21
 
 [Evidence](f165-f185-model-boundaries-2026-12-21/README.md): 95/95 corrected source predicates, 44/44 supplemental bounded synthetic metadata handoff cases pass twice; three old terminal-composition limitations and 74 missing-new-interface predicates retained separately. Both pinned full native regressions 268 suites/2,929 methods; final static audit 358 documents, zero defined findings. Existing lab and answer records retained; no new formal exercise, workflow or historical unique native method counted. Next remaining attribution and final scope reconciliation; F28/external deferred.
+
+
+## Chapters 14–21 selected attribution / manuscript status reconciliation
+
+[Scoped evidence](ch14-ch21-attribution-2026-12-21/README.md): 127 numbered sections crosswalked, 375 fences byte-identical, no new formal answers/workflows or historical unique methods. Section 15.07 exact sampling listing rerun at both pins (12 existing methods each), three independently enumerated SRS sample-size variance comparisons match source corrected SE at each pin. Prior evidence and F28/F32/F209/model acceptance limits remain. Next: final publication-readiness and artifact reconciliation.

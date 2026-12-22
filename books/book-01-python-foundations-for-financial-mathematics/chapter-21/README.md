@@ -1,5 +1,7 @@
 # Chapter 21 — Integrated Capstone: Financial Mathematics Toolkit
 
+**Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-21) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
+
 **Current validation:** [Scoped runtime evidence](../qa/initial-2026-10-27/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Manuscript progress:** 18/18 sections published (100%).  

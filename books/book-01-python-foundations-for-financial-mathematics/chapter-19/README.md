@@ -1,5 +1,7 @@
 # Chapter 19 — Financial Data Engineering Foundations
 
+**Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-19) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
+
 **Current validation:** [Scoped runtime evidence](../qa/chapters-19-20-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Manuscript progress:** 15/15 sections published (100%).  

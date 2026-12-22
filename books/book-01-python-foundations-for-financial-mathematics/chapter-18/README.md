@@ -1,5 +1,7 @@
 # Chapter 18 — Monte Carlo Simulation for Finance
 
+**Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-18) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
+
 **Current validation:** [Scoped runtime evidence](../qa/chapter-18-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Manuscript progress:** 15/15 sections published (100%).  

@@ -1,5 +1,7 @@
 # Chapter 14 — Probability for Financial Mathematics
 
+**Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-14) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
+
 **Current validation:** [Scoped runtime evidence](../qa/chapter-14-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Manuscript progress:** 17/17 sections published (100%).
