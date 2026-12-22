@@ -8,7 +8,7 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 |---|---:|---|
 | 1 | 13 | 13/13 numbered sections and companion detailed scoped review; release/rights gaps retained |
 | 2 | 13 | 13/13 numbered sections and 60/60 companion answer records detailed scoped review; release/rights gaps retained |
-| 3 | 15 | 3.1–3.3 and companion answers 1–3 scoped detailed review; remaining 3.4–3.15, section exercises and answers 4–20 pending |
+| 3 | 15 | 3.1–3.6 and companion answers 1–7, 10 scoped detailed review; 25 section exercise prompts reviewed; remaining 3.7–3.15, 63 short section prompts, and answers 8–9, 11–20 pending |
 | 4 | 14 | Pending deeper review; earlier validation retained |
 | 5 | 13 | Pending deeper review; earlier validation retained |
 | 6 | 17 | Pending deeper review; earlier validation retained |
@@ -49,3 +49,6 @@ Current evidence: [Ch 1, sections 1.1–1.5](authenticity-ch01-01-05/README.md) 
 
 
 **Chapter 3 function definition/binding checkpoint (2026-12-22):** [3.1–3.3 and chapter-wide answers 1–3](authenticity-ch03-01-03/README.md), baseline `7cba25d86b4defe6065534da7dfd9a7499dcec3b`. F283–F287: trusted context/valuation conventions, executable function sequencing, non-finite sign guard, parameter rebinding/keyword PV, primary answer/source/status scope. 112/136 baseline, 136/136 final; all 51 section fences plus exact project library executed (52 distinct listings), 31 existing native methods/21 doctests/nine standalone labs/15 compilations passed. 128 compiled fences: 118 unchanged, ten changed, no ordinal shift. 18 static documents, 91 links/35 local, zero defined findings; eight excerpts/18 sampled comparisons, zero shared eight-word sequences. Inventory 29/322 numbered sections, 2/8 fully scoped companions plus 3/20 Chapter 3 chapter-wide answers; not a quality/completion percentage. Next 3.4–3.6, applicable section exercises and companion answers. F28/external deferrals, F32/F209/F256, rights, proof refresh and final acceptance remain open.
+
+
+**Chapter 3 return/default/scope checkpoint (2026-12-22):** [3.4–3.6, 25 short section exercises and chapter-wide answers 4–7, 10](authenticity-ch03-04-06/README.md), baseline `1360dfd6c76ab54628f699f13ebb099d3ab1fb72`. F288–F291: guarded lab factor and unusable result rejection under selected nontrapping Decimal contexts, return/zero/timing/scope qualifiers, primary answer alignment and source/rights status. 242/254 strengthened baseline, 254/254 final; 50 distinct source listings; 31 existing native methods, 21 doctests, nine labs and 15 compilations pass. 128 compiled fences, three changed. 18 static documents, zero defined render findings; seven retrieved excerpts/12 sampled comparisons, zero common eight-word sequences. Inventory 32/322 numbered sections, 2/8 fully scoped companions, 8/20 Chapter 3 chapter-wide answers and 25/88 short section exercise records reviewed in this pass. No quality/completion percentage or rights clearance. Next 3.7–3.8, corresponding short exercises and chapter-wide answers 8–9. F28/external deferrals, F32/F209/F256, rights, whole-book proof refresh and final acceptance remain open.

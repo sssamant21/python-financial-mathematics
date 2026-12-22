@@ -1748,3 +1748,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 3 detailed function definition/binding checkpoint — 2026-12-22
 
 [3.1–3.3 and chapter-wide answers 1–3](authenticity-ch03-01-03/README.md): exact prompt/answer digests for three existing chapter-wide records; 52 distinct listings subjected to 136 corrected focused comparisons, including exact project function and separate print-only example. Historical 31 existing native methods and 21 doctests passed plus nine labs and project demo; no new formal lab/exercise/workflow/historical-unique-method counts. Chapter 3 section exercises (88 historical records across 3.4–3.13) retain prior evidence and await deeper scoped review. Next 3.4–3.6, applicable section exercises and chapter-wide answers. F28/external deferrals, F32/F209 and final acceptance remain open.
+
+
+## Chapter 3 detailed return/default/scope checkpoint — 2026-12-22
+
+[3.4–3.6, section exercises and chapter-wide answers 4–7, 10](authenticity-ch03-04-06/README.md): 25 existing short prompts (7+9+9) and five existing chapter-wide primary answer digests; runnable exact-source and supplemental exercise probes plus conceptual responses distinguished. 254/254 focused predicates, 50 distinct source listings, nine standalone labs, 31 existing native methods/21 doctests and project demo passed. Chapter 3 detailed chapter-wide answers 8/20, short prompts 25/88; historical exercise, workflow, lab-step and unique-method counts unchanged. Next 3.7–3.8, corresponding short prompts, answers 8–9. F28/external deferrals, F32/F209 and final acceptance remain open.
