@@ -1,6 +1,6 @@
 # Chapter 3 — Companion Solutions
 
-**Status:** Canonical / Complete.
+**Status:** All 20 answers have detailed scoped review; strict static checking and independent acceptance remain pending.
 
 [3.15 — Solutions and Reference Implementations](3.15-solutions-and-reference-implementations.md) answers all 20 chapter-wide exercises and supplies executable reference checks.
 

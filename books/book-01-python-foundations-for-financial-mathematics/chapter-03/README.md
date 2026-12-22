@@ -1,31 +1,31 @@
 # Chapter 3 — Functions and Reusable Financial Models
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-03-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** All 15 numbered sections and all 20 chapter-wide answers have detailed scoped review. See [latest evidence](../qa/authenticity-ch03-13-15/README.md) and [earlier checkpoints](../qa/AUTHENTICITY-TRACKER.md). Strict mypy, platform and independent release acceptance remain open.
 
 ## Manuscript Status
 
 | Section | Title | Status |
 |---|---|---|
-| 3.1 | [Why Functions Matter in Financial Computing](3.01-why-functions-matter-in-financial-computing.md) | Canonical / Complete |
-| 3.2 | [Defining and Calling Functions](3.02-defining-and-calling-functions.md) | Canonical / Complete |
-| 3.3 | [Parameters and Arguments](3.03-parameters-and-arguments.md) | Canonical / Complete |
-| 3.4 | [Return Values](3.04-return-values.md) | Canonical / Complete |
-| 3.5 | [Default and Keyword Arguments](3.05-default-and-keyword-arguments.md) | Canonical / Complete |
-| 3.6 | [Variable Scope](3.06-variable-scope.md) | Canonical / Complete |
-| 3.7 | [Type Hints for Financial Functions](3.07-type-hints-for-financial-functions.md) | Canonical / Complete |
-| 3.8 | [Docstrings and Financial Assumptions](3.08-docstrings-and-financial-assumptions.md) | Canonical / Complete |
-| 3.9 | [Designing Present- and Future-Value Functions](3.09-designing-present-and-future-value-functions.md) | Canonical / Complete |
-| 3.10 | [Reusable Rate and Discounting Functions](3.10-reusable-rate-and-discounting-functions.md) | Canonical / Complete |
-| 3.11 | [Function Composition](3.11-function-composition.md) | Canonical / Complete |
-| 3.12 | [Pure Functions and Reproducibility](3.12-pure-functions-and-reproducibility.md) | Canonical / Complete |
-| 3.13 | [Testing Financial Functions](3.13-testing-financial-functions.md) | Canonical / Complete |
-| 3.14 | [Chapter Project — Financial Mathematics Function Library](3.14-chapter-project-financial-mathematics-function-library.md) | Canonical / Complete |
-| 3.15 | [Exercises and Applied Problems](3.15-exercises-and-applied-problems.md) | Canonical / Complete |
+| 3.1 | [Why Functions Matter in Financial Computing](3.01-why-functions-matter-in-financial-computing.md) | Scoped review recorded |
+| 3.2 | [Defining and Calling Functions](3.02-defining-and-calling-functions.md) | Scoped review recorded |
+| 3.3 | [Parameters and Arguments](3.03-parameters-and-arguments.md) | Scoped review recorded |
+| 3.4 | [Return Values](3.04-return-values.md) | Scoped review recorded |
+| 3.5 | [Default and Keyword Arguments](3.05-default-and-keyword-arguments.md) | Scoped review recorded |
+| 3.6 | [Variable Scope](3.06-variable-scope.md) | Scoped review recorded |
+| 3.7 | [Type Hints for Financial Functions](3.07-type-hints-for-financial-functions.md) | Scoped review recorded |
+| 3.8 | [Docstrings and Financial Assumptions](3.08-docstrings-and-financial-assumptions.md) | Scoped review recorded |
+| 3.9 | [Designing Present- and Future-Value Functions](3.09-designing-present-and-future-value-functions.md) | Scoped review recorded |
+| 3.10 | [Reusable Rate and Discounting Functions](3.10-reusable-rate-and-discounting-functions.md) | Scoped review recorded |
+| 3.11 | [Function Composition](3.11-function-composition.md) | Scoped review recorded |
+| 3.12 | [Pure Functions and Reproducibility](3.12-pure-functions-and-reproducibility.md) | Scoped review recorded |
+| 3.13 | [Testing Financial Functions](3.13-testing-financial-functions.md) | Scoped review recorded |
+| 3.14 | [Chapter Project — Financial Mathematics Function Library](3.14-chapter-project-financial-mathematics-function-library.md) | Scoped review recorded |
+| 3.15 | [Exercises and Applied Problems](3.15-exercises-and-applied-problems.md) | Scoped review recorded |
 
-**Canonical manuscript progress:** 3.1–3.15 complete.  
-**Solutions:** [Canonical / Complete](solutions/3.15-solutions-and-reference-implementations.md).  
-**Publication set:** Manuscript + Solutions — Canonical / Complete.  
-**Chapter status:** Canonical / Complete.
+**Manuscript progress:** 3.1–3.15 detailed scoped review recorded.  
+**Solutions:** [20 answers reviewed](solutions/3.15-solutions-and-reference-implementations.md).  
+**Publication set:** Manuscript and solutions — scoped review recorded, release acceptance pending.  
+**Chapter status:** Detailed scoped review complete; remaining gates open.
 
 **Next:** Chapter 4, Section 4.1 — Financial Data as Structured Information.
 
