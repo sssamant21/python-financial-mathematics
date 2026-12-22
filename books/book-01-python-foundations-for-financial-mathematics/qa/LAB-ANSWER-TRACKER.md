@@ -1713,3 +1713,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapters 14–21 selected attribution / manuscript status reconciliation
 
 [Scoped evidence](ch14-ch21-attribution-2026-12-21/README.md): 127 numbered sections crosswalked, 375 fences byte-identical, no new formal answers/workflows or historical unique methods. Section 15.07 exact sampling listing rerun at both pins (12 existing methods each), three independently enumerated SRS sample-size variance comparisons match source corrected SE at each pin. Prior evidence and F28/F32/F209/model acceptance limits remain. Next: final publication-readiness and artifact reconciliation.
+
+
+## Final pinned source and educational HTML proof — supporting reruns
+
+[Current assessment](publication-proof-2026-12-21/README.md), source `2be8468e572801db2ea9bf166ffc7b8322a94531`: 268 native suites/2,929 existing methods passed and Chapters 1–3/5 selected harnesses passed, both installed package verifiers 8/12. Bounded integration/model/visualization follow-ups retain exact scope. The HTML artifact has all 322 numbered sections and eight companions, no new formal lab steps, exercise records or historical unique methods. F28 and independent review deferred; F32/F209 provider/order/resource and F256 publication browser gap remain open. Author rights/release decision separate.
