@@ -1753,3 +1753,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 3 detailed return/default/scope checkpoint — 2026-12-22
 
 [3.4–3.6, section exercises and chapter-wide answers 4–7, 10](authenticity-ch03-04-06/README.md): 25 existing short prompts (7+9+9) and five existing chapter-wide primary answer digests; runnable exact-source and supplemental exercise probes plus conceptual responses distinguished. 254/254 focused predicates, 50 distinct source listings, nine standalone labs, 31 existing native methods/21 doctests and project demo passed. Chapter 3 detailed chapter-wide answers 8/20, short prompts 25/88; historical exercise, workflow, lab-step and unique-method counts unchanged. Next 3.7–3.8, corresponding short prompts, answers 8–9. F28/external deferrals, F32/F209 and final acceptance remain open.
+
+
+## Chapter 3 detailed typing/docstrings checkpoint — 2026-12-22
+
+[3.7–3.8, short exercises and chapter-wide answers 8–9](authenticity-ch03-07-08/README.md): 18 existing short exercise prompts and two primary answer digests; 196/196 focused predicates, 15 distinct exact source listings; exact docs, intentional erroneous-output and prose-drift examples, supplemental probes and conceptual records distinguished. 31 existing unit methods/21 doctests/nine labs and project demo passed. F295 strict mypy rerun BLOCKED: no module and pip no matching distribution; static-only fixture compiled but not executed or passed by a checker. Detailed Chapter 3 answers 10/20, short prompts 43/88; historical exercise/workflow/lab-step/unique-method counts unchanged. Next 3.9–3.10 and relevant short prompts and chapter-wide answers; retry checker. F28/external deferrals, F32/F209 and final acceptance remain open.
