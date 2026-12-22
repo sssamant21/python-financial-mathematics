@@ -14,11 +14,17 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Supplemental Chapter 5 checkpoint
+
+[Phase 2](https://github.com/sssamant21/python-financial-mathematics/commit/bb215a64a706122090b94c72a38bd0e3a5306c66) records the numerical comparisons and editorial changes. After refresh.py, run python qa/book1-audit/labs.py and python qa/book1-audit/recheck.py. The [offline labs](labs.log) in 5.6–5.8 passed both runtime and strict checks, including broken dependency detection, environment isolation and rejection of a changed wheel. In 5.9 separate loop variables preserve the negative cases without conflating string and non-string types. [All eight tests and strict checking passed](layout.log). Those eight are reruns within the original total.
+
+Current strict results are 27 passing, 252 requiring investigation and 51 pending across 330 documents. The table counts three standalone labs among strict passes but excludes them from unittest suite counts. Unassembled means no extracted unittest suite. The 51 remaining documents without either form of execution still require classification. Original logs below are historical.
+
 ## Findings
 
 All 2,997 extracted tests passed in 276 isolated targets. Of 1,192 recognized Python fences, 1,190 compiled in isolation. Two fragments in 2.10 require an enclosing loop. The [holdings comparison](holdings.tsv) covers 4.11–4.13 and the 4.14 companion. All four ordinary inputs remain accepted. The baseline accepted all 12 subclass substitutions and the candidate rejects all 12.
 
-Strict mypy passed in 23 targets. The 253 other targets generated 12,481 diagnostics. Of these, 7,472 concern calls to untyped functions, 4,714 concern definitions missing annotations, 57 concern untyped imports and 238 have other codes. Some negative tests deliberately supply invalid arguments. These counts include downstream effects and do not represent distinct defects. Resolve dependency typing, inspect the remaining diagnostics and repeat strict checks without suppressing failures.
+In phase 1, strict mypy passed in 23 targets. The 253 other targets generated 12,481 diagnostics. Of these, 7,472 concern calls to untyped functions, 4,714 concern definitions missing annotations, 57 concern untyped imports and 238 have other codes. Some negative tests deliberately supply invalid arguments. These counts include downstream effects and do not represent distinct defects. Resolve dependency typing, inspect the remaining diagnostics and repeat strict checks without suppressing failures.
 
 All 330 documents produced HTML with a first-level heading and no diagnostics under Pandoc 3.1.11.1 using GFM, dollar math and MathJax. This does not establish browser appearance, equation rendering, navigation or final proof quality.
 
@@ -46,7 +52,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 2 | 13 | 1 | 0 | 0 | 0 | 0 | 14 | 0 |
 | 3 | 15 | 1 | 3 | 31 | 3 | 0 | 13 | 0 |
 | 4 | 14 | 1 | 14 | 101 | 14 | 0 | 1 | 0 |
-| 5 | 13 | 1 | 8 | 68 | 5 | 3 | 6 | 0 |
+| 5 | 13 | 1 | 8 | 68 | 9 | 2 | 6 | 0 |
 | 6 | 17 | 1 | 17 | 148 | 0 | 17 | 1 | 0 |
 | 7 | 18 | 1 | 18 | 156 | 0 | 18 | 1 | 0 |
 | 8 | 14 | 1 | 14 | 132 | 0 | 14 | 1 | 0 |
