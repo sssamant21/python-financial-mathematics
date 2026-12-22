@@ -1723,3 +1723,8 @@ Baseline df50bfd054408b027721c12c196df5f09b53b56c: [Chapter 1 selected claims, c
 ## Chapter 1 detailed authenticity rerun — 2026-12-21
 
 [Sections 1.6–1.13 and companion](authenticity-ch01-06-13/README.md): adapted historical answer checker 92/92 on baseline and corrected publication candidate, 48 existing exercise records re-bound to exact blobs; 10 exact capstone and five project subprocess cases in each focused run, separate from 65 selected listing executions and the 87 focused predicates. Initial harness/fixture issues retained; companion records actual results for 10 capstone scenarios. Prior 23 checklist, 40 short-answer and three integrated challenge records and independent acceptance limits remain. No new lab-step/workflow/exercise/historical method counts; next Chapter 2 detailed authenticity.
+
+
+## Chapter 2 detailed conditions/decision-answer checkpoint — 2026-12-21
+
+[2.1–2.4 and exercises 1–13 scoped authenticity](authenticity-ch02-01-04/README.md): 13 existing prompt/answer digests, 60/60 retained prior predicates and 41 controlled source executions; four prompt-required implementations now directly executable in companion, 15 new controlled exact answer cases (included in 160 focused predicates), all pass. Existing 60 exercise records, project/checklist units, historical methods and workflow counts unchanged. Prior supplemental answer evidence remains. Remaining 2.5–2.13 and companion 14–60 deeper review; next 2.5–2.7 and answers 14–22.

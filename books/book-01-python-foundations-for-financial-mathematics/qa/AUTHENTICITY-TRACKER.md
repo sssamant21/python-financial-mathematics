@@ -7,7 +7,7 @@ Per section: inspect factual statements and mathematical assumptions, map claims
 | Chapter | Numbered sections at baseline | Detailed authenticity progress |
 |---|---:|---|
 | 1 | 13 | 13/13 numbered sections and companion detailed scoped review; release/rights gaps retained |
-| 2 | 13 | Pending deeper review; earlier validation retained |
+| 2 | 13 | 2.1–2.4 and companion answers 1–13 scoped detailed review; 2.5–2.13 and answers 14–60 pending |
 | 3 | 15 | Pending deeper review; earlier validation retained |
 | 4 | 14 | Pending deeper review; earlier validation retained |
 | 5 | 13 | Pending deeper review; earlier validation retained |
@@ -34,3 +34,6 @@ Current evidence: [Ch 1, sections 1.1–1.5](authenticity-ch01-01-05/README.md) 
 
 
 **Latest checkpoint:** [Ch 1, sections 1.6–1.13 and worked-answer companion](authenticity-ch01-06-13/README.md), baseline `0263200fc94e083912574cd4f7bba3a11e82f8d4`; 79/87 baseline and 87/87 corrected predicates, 65 selected listing executions plus ten capstone and five project subprocess cases. Adapted existing answer harness 92/92 twice, 48 existing exercise records; all 224 chapter Python fences unchanged/compiled. 15 static documents and 117 links checked; 13 retrieved excerpts/44 expression comparisons, zero shared eight-word sequences in sample. F259–F261 corrected scoped transcript, numerical explanation, and manuscript status/proof issues. Chapter 1 detailed review: 13/322 numbered sections, 1/8 companions; counts are scope inventory, not certification/completion percentages. Next Chapter 2; all other chapter rows remain pending. Author rights, platform and independent-review deferrals, F32/F209/F256, and final acceptance remain separate.
+
+
+**Chapter 2 checkpoint:** [2.1–2.4 and exercise answers 1–13](authenticity-ch02-01-04/README.md), baseline `8dccc02f4a45147dcc2b0c7de875f9dbd928852d`. 136/145 initial vs 160/160 corrected (145 common + 15 new answer cases), 122/137 controlled listing executions, existing 60/60 answer predicates, 12 native example groups/12 project cases/24 compilations; 265 compiled fences (263 standalone, two context-only), 15 static documents/57 links with zero defined render findings. 12 excerpts/34 scoped expression comparisons, zero shared eight-word sequences in sample. F262–F266 corrected scoped NaN, flags and grammar, arithmetic/model limits, companion completeness and internal status. Scope inventory 17/322 numbered sections, 1/8 complete scoped companions plus 13/60 Chapter 2 answer records; not a completion/certification percentage or independent acceptance. Next 2.5–2.7 and answers 14–22; remaining 2.8–2.13, Chapters 3–21 and other companions still pending. Rights, publication proof refresh and final acceptance remain open.
