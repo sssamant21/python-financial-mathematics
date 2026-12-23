@@ -14,6 +14,28 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 12 · Chapter 13 investment returns
+
+The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/fb9a09f0a1dc6c2c4bfa2fc9139f4122cd8fb6bd) matched the review branch. All 16 Chapter 13 files matched their Git hashes before edits. Run from Book 1 root after phase 11 with Python 3.12.16, mypy 2.5.0 and Pandoc.
+
+```sh
+python qa/book1-audit/returns_review.py
+python qa/book1-audit/returns_checks.py
+```
+
+[Execution log](returns.log) covers 15 strict passes, 180 passing tests and five additional examples. For the expression fragments the harness supplies math, a 10% simple return with its corresponding log return, or a +10% and −10% pair. The 13.11 data assignment is checked for length. All 15 sections converted to HTML. Type annotations cover cash flows, returns, event sequences, exact arithmetic and optional results. Runtime validation on older interpreter versions remains open.
+
+Two 13.10 defects were reproduced and added to existing tests.
+
+- With −100 on January 1, 2025 and 10¹⁶ plus −10¹⁶ + 120 on January 1, 2026, XNPV at 10% previously gave 8. Daily netting before discounting now gives 100/11, consistent with 10.11. XIRR is 20%. The initial valuation date is preserved.
+- With −100 followed by 359 zeros and 200, the default lower rate bound caused division by zero. Backward valuation at 80-digit decimal precision preserves the sign for the bracket search. The periodic root matches 2^(1/360) − 1. Brackets and reported values still use floats. Extreme scales and ill-conditioned roots require separate review.
+
+[330 comparisons](returns_checks.csv) replace four earlier checks. Relative and absolute tolerances are 2e-12 unless marked otherwise. Tests include compounded wealth, dividend reinvestment, annualization, flow timing, volatility, drawdowns, benchmark risk and all 18 displayed strategy-table entries in 13.15. Both IRRs of the nonconventional example agree with 10.13 when bracketed separately. The independent Newton calculation uses log growth and Actual/365 Fixed times of 0, 90, 243 and 365 days. Base and stressed XIRRs round to 10.594687% and −6.212551%. Both absolute repricing residuals are below 3e-9 currency units against the 1e-7 limit.
+
+[14 references retrieved](returns_sources.tsv). Selected checks include the GIPS Handbook on flow weighting and Modified Dietz (13.9), Sharpe on differential returns (13.13) and the CFA Institute discussion of downside risk (13.13–15). Square-root scaling is an assumption of these exercises. Full claim mapping, external review, visual inspection and exhaustive editorial review remain open.
+
+Across 330 documents the tracker records 158 strict passes, 123 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 4,177 selected comparisons. Continue with Chapter 14 probability. Release remains on hold.
+
 ## Phase 11 · Chapter 12 fixed income
 
 The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/5191be641ee1ada8b1c1d496c94bfa991ae32cce) matched the review branch. All 18 Chapter 12 files matched their Git hashes before editing. Run from the Book 1 root after phase 10 with Python 3.12.16, mypy 2.5.0 and Pandoc.
@@ -33,7 +55,7 @@ python qa/book1-audit/bonds_checks.py
 
 [24 reference pages retrieved](bonds_sources.tsv). Selected checks included FINRA 11620 day-count rules (12.8), CFA Institute public duration and convexity overviews (12.9–12), Treasury par curve methodology (12.13), and Bank of England spot and forward terminology (12.13–15). Complete source mapping, every exercise explanation, browser rendering, other Python versions and external review remain open.
 
-Across 330 documents the tracker records 143 strict passes, 138 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 3,851 selected comparisons. Chapter 13 investment returns is next. Publication remains on hold.
+Phase 11 recorded 143 strict passes, 138 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 3,851 selected comparisons. Chapter 13 investment returns is next. Publication remains on hold.
 
 ## Phase 10 · Chapter 11 loan mathematics
 
@@ -189,7 +211,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 10 | 15 | 0 | 15 | 174 | 15 | 0 | 0 | 630 |
 | 11 | 14 | 0 | 14 | 168 | 14 | 0 | 0 | 346 |
 | 12 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 1299 |
-| 13 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 4 |
+| 13 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 330 |
 | 14 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
 | 15 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 16 |
 | 16 | 16 | 0 | 16 | 192 | 0 | 16 | 0 | 4 |
