@@ -20,6 +20,8 @@ python qa/book1-audit/refresh.py
 
 Across 330 entries, 202 explanations and 48 embedded unit coverage fields remain pending. The categories overlap. All mathematical and source fields now have scoped evidence. These fields do not establish comprehensive acceptance. The editorial queue flags 17 historical opening labels. Continue with Chapter 9. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open.
 
+The [incremental proof](ch08_proof.json) for [16ff09b](https://github.com/sssamant21/python-financial-mathematics/commit/16ff09b9754e866714735cc4f6eda79587ad3cfa) re-rendered Chapter 8 and rebuilt the index. Unchanged pages came from the verified 43e44ae proof with revision links updated. All 330 tracker hashes matched. Static checks passed across 359 pages and 2,223 offline links. The build counted 2,090 external links without validating every destination. Interactive and accessibility checks remain open.
+
 ## Phase 30 · Chapter 7
 
 **HOLD.** The [Chapter 7 report](ch07_review.md) covers all 18 sections and the companion. Tiny price changes and decline/recovery paths now have regression coverage. All 156 methods, 17 demos and 18 strict type checks passed. Additional checks covered 400 intervals and all 31 nonempty five-date observation masks.
