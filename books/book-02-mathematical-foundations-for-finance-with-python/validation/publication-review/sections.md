@@ -8,7 +8,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 |---|---|---|---|---|
 | 1.1 | [Why Mathematical Foundations Matter in Finance](../../chapter-01/1.01-why-mathematical-foundations-matter-in-finance.md) | [Pass](../../chapter-01/code/check_section_1_01.py) | Pass | [Revised and checked](README.md#section-11) |
 | 1.2 | [Mathematical Objects and Number Systems](../../chapter-01/1.02-mathematical-objects-and-number-systems.md) | [Pass](../../chapter-01/code/check_section_1_02.py) | Pass | [Revised and checked](README.md#section-12) |
-| 1.3 | [Variables, Constants, and Parameters](../../chapter-01/1.03-variables-constants-and-parameters.md) | [Pass](../../chapter-01/code/check_section_1_03.py) | 8 | Pending |
+| 1.3 | [Variables, Constants, and Parameters](../../chapter-01/1.03-variables-constants-and-parameters.md) | [Pass](../../chapter-01/code/check_section_1_03.py) | Pass | [Revised and checked](README.md#section-13) |
 | 1.4 | [Sets, Intervals, and Financial Domains](../../chapter-01/1.04-sets-intervals-and-financial-domains.md) | [Pass](../../chapter-01/code/check_section_1_04.py) | 24 | Pending |
 | 1.5 | [Mathematical Notation and Indexed Quantities](../../chapter-01/1.05-mathematical-notation-and-indexed-quantities.md) | [Pass](../../chapter-01/code/check_section_1_05.py) | 14 | Pending |
 | 1.6 | [Expressions, Equations, and Identities](../../chapter-01/1.06-expressions-equations-and-identities.md) | [Pass](../../chapter-01/code/check_section_1_06.py) | 15 | Pending |

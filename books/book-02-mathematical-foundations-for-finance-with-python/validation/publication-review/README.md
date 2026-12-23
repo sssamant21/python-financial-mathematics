@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the 1.2 revisions. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 2 of 215 sections.** No chapter has final approval. Next is [1.3, Variables, Constants, and Parameters](../../chapter-01/1.03-variables-constants-and-parameters.md).
+**Detailed review covers 3 of 215 sections.** No chapter has final approval. Next is [1.4, Sets, Intervals, and Financial Domains](../../chapter-01/1.04-sets-intervals-and-financial-domains.md).
 
 ## Section 1.1
 
@@ -38,9 +38,24 @@ Reviewed 1.2.1–1.2.15, all six lab variations and all six worked answers. The 
 
 The checker passed 37 named checks, 408 allocation scenarios and 17 invalid inputs. Worked benchmarks include a rate of 1/80 on 800 giving 810, a repeating third at any finite decimal precision, allocations of 26, 25, 25 and 25, the distinction between binary and decimal tenths, and an aligned portfolio worth 80. Reference 1 supports the number conventions. Python references 2–7 cover rational and decimal construction, numeric types, floating point, comparisons and strict pairing.
 
+## Section 1.3
+
+[Lesson](../../chapter-01/1.03-variables-constants-and-parameters.md) · [Tests](../../chapter-01/code/check_section_1_03.py) · [Commands, hashes and dependency](../../chapter-01/validation/section-1.03.json)
+
+Reviewed 1.3.1–1.3.14, six lab tasks and six worked answers. The rate study fixes principal and horizon. The time study fixes principal and rate. The target principal is 1,000 for 1,210 in two years at 10%. Zero principal or horizon prevents unique rate identification. Uppercase names signal intent. Exact rational revaluation confirms a 5.2125 gain for a 50-basis-point increase from 4% on 500 over two years.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-009 · Inverse domain | For one year and positive principal a unique admissible rate exists exactly for a positive target. A zero target would require the excluded rate −1. Both endpoints of the finite rate change now have explicit domains. |
+| B2-010 · Two changing inputs | The two paths both give 1,144.70. Their 21.10 interaction is included in the contribution of the input changed second. Distinguished exact algebra from subtraction of rounded balances. |
+| B2-011 · Scenario table | Substituting an empty table into the original demonstration passed silently. Strict pairing plus label and value assertions reject empty, short, long, mislabeled and incorrectly valued tables. A deliberate empty request to the general function still returns an empty tuple without validating fixed inputs. |
+| B2-012 · Reproducibility | Replaced the old Section 1.1 dependency hash with the tested module hash and checked it against 1.1 evidence. Added types and verified source parity and all five output lines. |
+
+The checker passed 36 reference checks including the five table mutations, 64 recurrence and scaling cases, 36 finite changes and 12 invalid inputs. The lesson cites OpenStax for functions, Investor.gov for basis points, PEP 8 for names and Python documentation for keyword arguments, tolerances, dictionary types and strict pairing.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1 and 220 in 13 after 1.2. The first two modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2 and 212 in 12 after 1.3. The first three modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -49,7 +64,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py
+python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
