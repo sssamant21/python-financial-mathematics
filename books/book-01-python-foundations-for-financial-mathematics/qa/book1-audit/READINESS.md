@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [testing review](ch20_review.md) covers 20.1–20.16. Corrected cash-flow handling and digest tests in 20.13. All 209 tests passed in normal and optimized execution. All 16 strict checks, 178 benchmark checks and 26 additional input checks passed. The suites detected 25 deliberate faults, including 17 within the benchmarks. Only Chapter 20 tracker rows changed. Of 330 entries, 15 have pending explanation and 45 pending test status. Independent acceptance and release gates remain open.
 
+The [incremental proof](ch20_proof.json) for [0d1f0a3](https://github.com/sssamant21/python-financial-mathematics/commit/0d1f0a3f1b6570e4b1d5d5fc03edaa7faffa7b8a) re-rendered Chapter 20 and rebuilt the index. Unchanged pages came from the verified 4729330 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 42 · Chapter 19
 
 **HOLD.** The [financial data review](ch19_review.md) covers 19.1–19.15. Fixed Excel error handling, clarified cutoff equality and added seven tests. All 165 tests, 15 strict checks, 18 executable listings, 254 benchmarks and 217 additional checks passed. Only Chapter 19 tracker rows changed. Of 330 entries, 31 have pending explanation and 45 pending test status. Independent acceptance and release gates remain open.
