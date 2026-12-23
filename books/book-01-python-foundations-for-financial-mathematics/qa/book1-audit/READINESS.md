@@ -20,6 +20,8 @@ python qa/book1-audit/refresh.py
 
 Of 330 entries, 19 still have pending mathematical or financial review, 11 pending source review, 254 pending explanations and 48 pending embedded unit coverage. Categories overlap. Continue with Chapter 5. Keep F32, F209, F256, platform testing, independent review, rights clearance, full candidate regression and explicit approval open.
 
+The [static proof](ch04_proof.json) for [e26592e](https://github.com/sssamant21/python-financial-mathematics/commit/e26592e1950039f9e7b03595a8cca88a0836b470) passed on 359 pages with all 330 tracker hashes matching and 2,223 offline links resolving. The first build omitted the existing Book 2 README path from the link inventory. Restoring that path resolved both Chapter 21 references without editing Book 2. The build counted 2,070 external link occurrences. Interactive and accessibility testing remain open.
+
 ## Phase 26 · Chapter 3
 
 **HOLD.** [Findings and updated contract](ch03_review.md) · [Calculations](ch03_checks.csv) · [Suite results](ch03_suites.log) · [Source register](ch03_sources.tsv). Four nonzero numerical cases previously returned zero in the project. The revised code preserves the tiny one-period annual rate and rejects selected losses of precision. It retains the 40-digit context. All 31 Chapter 3 test methods passed together and separately. Both deliberate formula errors were detected. The 254 new checks bring Chapter 3 to 338 comparisons and Book 1 to 7,036, including structural checks. The 3,018 recorded embedded test methods include earlier work. Only the Chapter 3 suites were rerun in this phase.
