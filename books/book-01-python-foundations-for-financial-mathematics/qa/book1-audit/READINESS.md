@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 41 · Chapter 18
+
+**HOLD.** The [simulation review](ch18_review.md) covers 18.1–18.15. Corrected the maximum-loss explanation and added six tests. All 164 tests, 15 strict checks, 24 standalone listings, 456 benchmarks and 1,584 paired tail comparisons passed. Only the 15 Chapter 18 rows changed. Of 330 tracker entries, 46 still have pending explanation and 46 pending test status. F185 and release gates remain open.
+
 ## Phase 40 · Chapter 17
 
 **HOLD.** The [numerical methods review](ch17_review.md) covers 17.1–17.15. Added eight exercise tests and explicit residual acceptance in 17.15. All 168 tests, 15 strict checks, 304 benchmarks and 568 independent checks passed. All 31 unmodified Python blocks ran successfully. Across 330 entries, 61 explanations and 47 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 18.
