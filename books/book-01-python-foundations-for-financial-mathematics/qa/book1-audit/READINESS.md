@@ -14,6 +14,20 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 7 · Chapter 8 visualization review
+
+Based on [a600060](https://github.com/sssamant21/python-financial-mathematics/commit/a600060b2f4309601ce051895ecc45a26406530a). From Book 1 root after phase 6 run python qa/book1-audit/charts_review.py with an optional fresh output folder, then python qa/book1-audit/chart_checks.py. Same Linux environment as phase 6 with Matplotlib 3.10.8 and the Agg backend.
+
+[Run log](charts.log) records 14 isolated strict passes, 132 tests including 20 solution tests, and 13 successful demonstrations. The text-only 8.14 prompt set has 20 matching solution headings. All 15 tracked documents converted to HTML. Changes include type annotations, explicit plotting imports, input validation types, structured report fields and typed local signatures for Matplotlib date functions. These signatures describe the exercised API surface. They do not type-check the internals of external libraries. No strict checks were disabled.
+
+[158 independent comparisons](chart_checks.csv) across 8.1–8.13 cover path coverage, annual balances, chart gaps, interval returns, histogram edge counts and area, matched-pair correlation, signed portfolio exposure, payoff and profit, growth curves on both scales, scenario orientation, zero versus missing values and dashboard reconciliation. Relative tolerance 2e-12 and absolute tolerance 1e-13 apply to the supplied examples. Selected plotted coordinates were checked against scalar option cash flows and 50-digit decimal accumulation calculations. With strike 100 and long premiums 6 and 4, the call and put profit lines cross zero at 106 and 96 respectively, excluding financing and fees.
+
+The dashboard CSV supplies 11 of 12 prices. Three of five intervals have both returns. ALPHA has an 8% endpoint gain but no complete linked return. BETA links to 5%. Six dashboard files matched the generated digest manifest. Digest agreement checks file integrity only. Visual inspection used reduced PNG contact sheets for all 14 chart images, including the monochrome variant, and a separate view of the revised 8.2 balance annotation. The annotation previously crossed the line. Full-size print, browser, accessibility and external editorial acceptance remain open. Recreate exports with the commands above.
+
+[48 reference pages](chart_sources.tsv) retrieved. Selected checks included NumPy histogram edge inclusion, Options Industry Council long call and put break-even rules and stated versus effective rates. Other claims, source rights and short fragments outside the extracted examples require separate review. No release or merge approval.
+
+Current totals are 80 strict passes, 201 targets requiring investigation, 45 pending and four text exercise sheets. There are 3,018 test executions and 993 selected numerical and data checks. These are scoped results, not comprehensive section acceptance.
+
 ## Phase 6 · Chapter 7 pandas review
 
 Based on [d49f216](https://github.com/sssamant21/python-financial-mathematics/commit/d49f2165c8aba881a927f610003f8285b27707e5). After phase 5 run python qa/book1-audit/pandas_review.py and then python qa/book1-audit/pandas_checks.py from Book 1. Optionally pass the baseline chapter-07 directory to the second script. Tested on Linux with Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, mypy 2.5.0, pandas-stubs 2.2.3.250527 and types-pytz 2026.6.0.20261217. The earlier 250308 stubs rejected explicit fill_method=None. The later stubs support it. No type-check exclusions were added.
@@ -25,7 +39,7 @@ Based on [d49f216](https://github.com/sssamant21/python-financial-mathematics/co
 - [60 selected numerical and data checks](pandas_checks.csv) cover 7.1–7.17. They include all six asset orders, incomplete totals, duplicate UTC timestamps, screening ties, group attribution, one-to-one joins, half-hour bins, rolling sample deviation and endpoint returns. For the fixture, ALPHA links to −1%. BETA has a 10% endpoint change and no linked result because its middle observation is absent. The standalone panel and project agree. Numeric comparisons use relative tolerance 1e-12 and zero absolute tolerance. These checks include exact contract outcomes.
 - [35 distinct pages retrieved](pandas_sources.tsv). Selected pandas 2.2.3 checks include read_csv missing-token handling, Series.sum min_count, one-to-one merge validation, resample interval closure, rolling minimum observations, explicit no-fill pct_change and duplicate pivot keys. The decimal conversion finding is experimental. Other claim-level checks remain open.
 
-Current totals are 66 strict passes, 215 requiring investigation, 46 pending and three exercise sheets without Python listings. Across the book there are 3,018 test executions and 835 selected comparisons and data checks. Publication remains on hold.
+Phase 6 totals were 66 strict passes, 215 requiring investigation, 46 pending and three exercise sheets without Python listings. Across the book there are 3,018 test executions and 835 selected comparisons and data checks. Publication remains on hold.
 
 ## Phase 5 · Chapter 6 numerical review
 
@@ -86,7 +100,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |
 | 6 | 17 | 1 | 17 | 149 | 17 | 0 | 1 | 105 |
 | 7 | 18 | 1 | 18 | 156 | 18 | 0 | 1 | 60 |
-| 8 | 14 | 1 | 14 | 132 | 0 | 14 | 1 | 0 |
+| 8 | 14 | 1 | 14 | 132 | 14 | 0 | 1 | 158 |
 | 9 | 17 | 0 | 17 | 152 | 0 | 17 | 0 | 32 |
 | 10 | 15 | 0 | 15 | 174 | 0 | 15 | 0 | 16 |
 | 11 | 14 | 0 | 14 | 168 | 0 | 14 | 0 | 12 |
