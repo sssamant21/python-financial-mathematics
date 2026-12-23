@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 24 · Chapter 1
+
+**HOLD.** [Detailed findings and commands](ch01_review.md) · [Source register](ch01_sources.tsv) · [New comparisons](ch01_checks.csv). All 13 numbered sections and the companion received scoped review. There are 119 additional checks including structural checks, bringing the cumulative comparison count to 6,585. Across the foundation rerun 324 blocks ran as printed, 315 with fixtures and two with lab imports. Across the book 318 documents passed strict checking, seven have expected diagnostics and five have no code. Prior unit results are unchanged and were not rerun as a full suite.
+
+Of 330 tracker entries, 57 still have pending mathematical or financial review, 56 pending source review, 299 pending explanation review and 48 pending unit coverage assessment. Categories overlap. The next detailed pass starts with Chapter 2. F32, F209, F256, platform checks, independent review, rights clearance, final regression and explicit approval remain open. Phase 23 describes an older proof.
+
 ## Phase 23 · Offline proof and release decision
 
 **HOLD.** The private proof is pinned to [84b43fb](https://github.com/sssamant21/python-financial-mathematics/commit/84b43fbaf8f7ef1938e1914bc4324df7ab9298da). No publication, deployment, merge or Book 2 work took place. [Proof summary and archive digest](proof_summary.json) · [Additional static checks](proof_checks.py).
@@ -23,7 +29,7 @@ python qa/book1-audit/refresh.py
 - The static screen checks title, language, viewport, navigation, main content, heading presence, nonempty link text, table headers and selected math and path regressions. It cannot establish visual quality, screen-reader behavior or keyboard access. F256 stays open. The Chromium launcher pointed to a missing binary and Playwright had no installed browser. A local display server could not open a socket. No interactive page was loaded.
 - To reproduce from a checkout of the pinned revision, run [the proof builder](../publication-proof-2026-12-21/build_html_proof.py) with repository root, full revision and a new output directory. Then from the Book 1 directory run `python qa/book1-audit/proof_checks.py /path/to/output`. Here, the GitHub tree and blob-verified Book 1 files supplied the revision, paths and IDs in place of local Git queries. The renderer and archive checks were unchanged.
 
-### Open work by evidence category
+### Open work at phase 23
 
 Across 330 tracker rows, 69 have pending mathematical or financial review, 70 have pending source review, 313 have pending explanation review and 48 have no recorded unit suite. These sets overlap. Some entries are setup lessons or exercise sheets. Assess applicability individually. A scoped result elsewhere does not establish full sign-off. Start with Chapter 1 source, numerical and explanation evidence. Retain F32, F209, F256, platform and independent review limits. Final candidate regression, rights review and explicit release approval are outstanding.
 
@@ -397,7 +403,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 
 | Chapter | Numbered | Companions | Suites | Tests | Strict pass | Expected diagnostics | Unassembled | Benchmarks |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 13 | 1 | 0 | 0 | 13 | 1 | 14 | 40 |
+| 1 | 13 | 1 | 0 | 0 | 13 | 1 | 14 | 159 |
 | 2 | 13 | 1 | 0 | 0 | 14 | 0 | 14 | 55 |
 | 3 | 15 | 1 | 3 | 31 | 9 | 6 | 13 | 84 |
 | 4 | 14 | 1 | 14 | 101 | 15 | 0 | 1 | 0 |
