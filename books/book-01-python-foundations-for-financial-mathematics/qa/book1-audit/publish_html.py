@@ -44,6 +44,18 @@ for p in sorted(src.rglob('*.html')):
     if rel=='index.html':
         raw=raw.replace('BOOK 1 · PRIVATE CANDIDATE 03','BOOK 1 · FREE EDUCATIONAL EDITION')
         raw=re.sub(r'<p class="scope">.*?</header>','<p class="scope">Learn to model cash flows, value investments and test financial calculations with Python.</p></header>',raw,count=1)
+        acknowledgment = (
+            '<section class="author-bio" aria-labelledby="acknowledgments">'
+            '<h2 id="acknowledgments">Acknowledgments</h2>'
+            '<p>The author acknowledges the assistance of ChatGPT, developed by OpenAI, '
+            'in organizing, refining, and reviewing the educational material, mathematical explanations, '
+            'Python implementations, and technical examples presented in this book.</p>'
+            '<p>The author assumes responsibility for the final content, accuracy, interpretations, '
+            'and any remaining errors or omissions.</p></section>'
+        )
+        anchor='</section><p><a href="README.html">'
+        assert raw.count(anchor)==1
+        raw=raw.replace(anchor,'</section>'+acknowledgment+'<p><a href="README.html">')
         raw=raw.replace('Manuscript index</a>','Book overview</a>').replace('Locked table of contents</a>','Full outline</a>')
     else:
         def collapse(m):
