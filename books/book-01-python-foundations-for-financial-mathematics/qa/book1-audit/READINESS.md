@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 31 · Chapter 8
+
+**HOLD.** The [visualization review](ch08_review.md) covers 14 sections and the companion. The fixes address masked inputs, small price changes, original decimal bounds and crowded axes. All 132 tests, 14 strict type checks, 13 demos and 158 numerical comparisons passed.
+
+Across 330 entries, 202 explanations and 48 embedded unit coverage fields remain pending. The categories overlap. All mathematical and source fields now have scoped evidence. These fields do not establish comprehensive acceptance. The editorial queue flags 17 historical opening labels. Continue with Chapter 9. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open.
+
 ## Phase 30 · Chapter 7
 
 **HOLD.** The [Chapter 7 report](ch07_review.md) covers all 18 sections and the companion. Tiny price changes and decline/recovery paths now have regression coverage. All 156 methods, 17 demos and 18 strict type checks passed. Additional checks covered 400 intervals and all 31 nonempty five-date observation masks.

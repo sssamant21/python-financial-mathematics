@@ -6,25 +6,25 @@
 
 | Section | Title | Status |
 |---|---|---|
-| 8.1 | [Why Visualization Matters](8.01-why-visualization-matters.md) | Canonical / Complete |
-| 8.2 | [Matplotlib Fundamentals](8.02-matplotlib-fundamentals.md) | Canonical / Complete |
-| 8.3 | [Line Charts](8.03-line-charts.md) | Canonical / Complete |
-| 8.4 | [Financial Time-Series Charts](8.04-financial-time-series-charts.md) | Canonical / Complete |
-| 8.5 | [Return Charts](8.05-return-charts.md) | Canonical / Complete |
-| 8.6 | [Histograms and Return Distributions](8.06-histograms-and-return-distributions.md) | Canonical / Complete |
-| 8.7 | [Scatter Plots and Relationships](8.07-scatter-plots-and-relationships.md) | Canonical / Complete |
-| 8.8 | [Portfolio Visualizations](8.08-portfolio-visualizations.md) | Canonical / Complete |
-| 8.9 | [Payoff Diagrams](8.09-payoff-diagrams.md) | Canonical / Complete |
-| 8.10 | [Interest and Investment Growth Curves](8.10-interest-and-investment-growth-curves.md) | Canonical / Complete |
-| 8.11 | [Sensitivity and Scenario Charts](8.11-sensitivity-and-scenario-charts.md) | Canonical / Complete |
-| 8.12 | [Effective Financial Chart Design](8.12-effective-financial-chart-design.md) | Canonical / Complete |
-| 8.13 | [Chapter Project — Financial Analytics Dashboard](8.13-chapter-project-financial-analytics-dashboard.md) | Canonical / Complete |
-| 8.14 | [Exercises and Applied Problems](8.14-exercises-and-applied-problems.md) | Canonical / Complete |
+| 8.1 | [Why Visualization Matters](8.01-why-visualization-matters.md) | Scoped review recorded |
+| 8.2 | [Matplotlib Fundamentals](8.02-matplotlib-fundamentals.md) | Scoped review recorded |
+| 8.3 | [Line Charts](8.03-line-charts.md) | Scoped review recorded |
+| 8.4 | [Financial Time-Series Charts](8.04-financial-time-series-charts.md) | Scoped review recorded |
+| 8.5 | [Return Charts](8.05-return-charts.md) | Scoped review recorded |
+| 8.6 | [Histograms and Return Distributions](8.06-histograms-and-return-distributions.md) | Scoped review recorded |
+| 8.7 | [Scatter Plots and Relationships](8.07-scatter-plots-and-relationships.md) | Scoped review recorded |
+| 8.8 | [Portfolio Visualizations](8.08-portfolio-visualizations.md) | Scoped review recorded |
+| 8.9 | [Payoff Diagrams](8.09-payoff-diagrams.md) | Scoped review recorded |
+| 8.10 | [Interest and Investment Growth Curves](8.10-interest-and-investment-growth-curves.md) | Scoped review recorded |
+| 8.11 | [Sensitivity and Scenario Charts](8.11-sensitivity-and-scenario-charts.md) | Scoped review recorded |
+| 8.12 | [Effective Financial Chart Design](8.12-effective-financial-chart-design.md) | Scoped review recorded |
+| 8.13 | [Chapter Project — Financial Analytics Dashboard](8.13-chapter-project-financial-analytics-dashboard.md) | Scoped review recorded |
+| 8.14 | [Exercises and Applied Problems](8.14-exercises-and-applied-problems.md) | Scoped review recorded |
 
 [Companion solutions](8.14-solutions-and-reference-implementations.md) cover twenty chapter-wide problems with twenty passing reference tests.
 
-**Canonical manuscript progress:** 8.1–8.14 complete (14/14 sections).  
-**Chapter status:** Complete, with twenty chapter-wide exercises and tested companion solutions.  
+The [Chapter 8 validation report](../qa/book1-audit/ch08_review.md) covers all 14 sections. Publication remains on hold.  
+**Chapter status:** Reviewed, with twenty chapter-wide exercises and tested companion solutions.  
 **Next:** 9.1 — The Time Value of Money.
 
 ## Publication Policy
