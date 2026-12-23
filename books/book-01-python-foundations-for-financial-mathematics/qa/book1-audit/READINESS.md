@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 35 · Chapter 12
+
+**HOLD.** The [fixed-income review](ch12_review.md) covers 12.1–12.17. Three spot pricing examples now skip zero-payment placeholders. All 204 tests, 17 strict checks, 1,299 benchmarks and 936 independent checks passed. Across 330 entries, 139 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 13.
+
 ## Phase 34 · Chapter 11
 
 **HOLD.** The [loan review](ch11_review.md) covers 11.1–11.14. The analyzer now rejects impossible extra-principal allocations. All 168 tests, 14 strict checks, two demos and 346 benchmarks passed. Independent checks covered 128 schedules and nine invalid allocations. Across 330 entries, 156 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 12.
