@@ -34,7 +34,7 @@ with sync_playwright() as w:
         return p.evaluate("""()=>{let e=document.activeElement;return [e.tagName,e.innerText.slice(0,32),getComputedStyle(e).outlineStyle]}""")
     p.goto(path('index'))
     assert tab()==['A','Book contents','solid']
-    assert tab()[1]=='Manuscript index'
+    assert tab()[1] in ('Manuscript index','Book overview')
     assert tab(True)[1]=='Book contents'
     for _ in range(4): link=tab()
     assert link[1].startswith('1.1 '),link

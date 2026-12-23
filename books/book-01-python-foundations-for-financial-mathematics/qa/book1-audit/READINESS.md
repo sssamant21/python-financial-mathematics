@@ -1,6 +1,10 @@
 # Book 1 publication readiness — 23 December 2026
 
-**HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
+**Approved · Book 1 free educational edition.** See the [current release record](PUBLICATION.md) and [section publication manifest](public_edition.csv). These supersede the prior release flags for this specific edition. The original review tracker remains a record of pre-approval validation.
+
+## Pre-approval history
+
+**Earlier interim hold.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
 
 ## Phase 50 · Private candidate 03
 

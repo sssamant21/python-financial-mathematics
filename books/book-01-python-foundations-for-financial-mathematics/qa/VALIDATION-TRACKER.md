@@ -1,5 +1,7 @@
 # Book 1 — Validation Plan and Progress Tracker
 
+**23 December 2026 · Phase 51.** The author confirmed publishing rights and authorized the [Book 1 free educational edition](book1-audit/PUBLICATION.md). Its [manifest](book1-audit/public_edition.csv) supersedes prior release holds for the listed revision. Book 2 is excluded.
+
 **23 December 2026 · Phase 50.** [Private candidate 03](book1-audit/RIGHTS-AND-CANDIDATE.md) includes the author’s educational biography. Distribution remains on hold.
 
 **23 December 2026 · Phase 49.** [Private candidate 02](book1-audit/RIGHTS-AND-CANDIDATE.md) credits Surendra Samant for Book 1 and states its educational purpose. Publication remains on hold.

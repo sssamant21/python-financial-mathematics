@@ -1,6 +1,6 @@
-# Book 1 · Private publication candidate 03
+# Book 1 · Publication authorization and candidate history
 
-**Decision — HOLD for distribution.** Surendra Samant confirmed the byline and educational purpose. Candidate 03 credits Surendra Samant on the cover and in the metadata of each page. It is a private review copy. The confirmation did not specify copyright ownership, grant a reuse license or authorize public distribution.
+**Approved for free educational distribution on GitHub Pages.** Surendra Samant confirmed the publishing rights and that third-party sources were used only for reference or necessary permissions were obtained. The author then expressly approved public distribution of Book 1. The [release record](PUBLICATION.md) supersedes the historical distribution holds for this edition. This confirmation is author-supplied. It does not assign an open-source license to the code or an open-content license to the text.
 
 ## Author biography
 
@@ -16,7 +16,7 @@ The [repository policy](https://github.com/sssamant21/python-financial-mathemati
 | 1.2 | [2e8797b5](https://github.com/sssamant21/python-financial-mathematics/commit/2e8797b526428a3b08b6703d32ab3b4fbfec75d0) | [Current section](../../chapter-01/1.02-why-python-for-financial-mathematics.md) |
 | 1.3 | [d63edb7e](https://github.com/sssamant21/python-financial-mathematics/commit/d63edb7ea20bfe77d7c33140ce427b68634d8570) | [Current section](../../chapter-01/1.03-python-in-finance-and-quantitative-computing.md) |
 
-No separate signed grant, assignment or reuse authorization was identified in the reviewed project or matching file titles. A commit account cannot establish the responsible human authors, the scope of AI assistance, contributor agreements or employer ownership. These are outstanding factual questions. The absence of a public license alone does not prevent an authorized owner from publishing.
+No separate signed grant, assignment or reuse authorization was identified in the reviewed project or matching file titles. A commit account cannot establish the responsible human authors, the scope of AI assistance, contributor agreements or employer ownership. The release relies on the author’s subsequent confirmation of authority. No separate legal verification is claimed. The absence of a public license alone does not prevent an authorized owner from publishing.
 
 ## Third-party material
 
@@ -26,7 +26,7 @@ The [script](reuse_screen.py) checks five consecutive nonempty lines after strip
 
 No specific borrowed asset requiring removal was established. These filters miss paraphrases, rearrangements, short extracts, external datasets and works outside the sample. Treat each [citation](citation_register.csv) as a source lead. For adapted material, check the exact version, required credit, distribution rights and any modifications. In particular, check the [OpenStax edition](https://openstax.org/books/principles-finance-2e/pages/preface) and [applicable terms](https://creativecommons.org/licenses/by-nc-sa/4.0/) before commercial use of adapted content. For copied Python examples, consult the [version-specific licensing information](https://docs.python.org/3/license.html). U.S. guidance on [permission](https://www.copyright.gov/help/faq/faq-fairuse.html) and [AI contributions](https://www.copyright.gov/ai/) informs this review. No legal certification is implied.
 
-## Owner decision record
+## Owner decision record before approval · historical
 
 | Field | Current status | Evidence needed |
 |---|---|---|
@@ -38,7 +38,7 @@ No specific borrowed asset requiring removal was established. These filters miss
 | Intended distribution | Awaiting confirmation | Commercial, free public or internal use, formats and intended license for examples |
 | Final approval | Withheld | Separate release decision after incorporating the above and reviewing the resulting candidate |
 
-## Candidate 03 verification
+## Candidate 03 verification · historical
 
 The [candidate 02 record](https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/RIGHTS-AND-CANDIDATE.md) preserves the previous review.
 
