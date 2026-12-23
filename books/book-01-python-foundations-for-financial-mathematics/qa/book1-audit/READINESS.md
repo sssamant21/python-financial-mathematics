@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 39 · Chapter 16
+
+**HOLD.** The [portfolio review](ch16_review.md) covers 16.1–16.16. Corrected per-position tolerance and long-only eligibility in 16.13. All 192 tests, 16 strict checks, 267 benchmarks and 1,979 independent checks passed. All 17 unmodified Python blocks ran successfully. Across 330 entries, 76 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 17.
+
 ## Phase 38 · Chapter 15
 
 **HOLD.** The [statistics review](ch15_review.md) covers 15.1–15.15. Corrections address cumulative returns from original prices and malformed CSV price tokens. All 180 tests, 15 strict checks, 195 benchmarks and 2,748 independent checks passed. All 16 unmodified Python blocks ran successfully. Across 330 entries, 92 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 16.
