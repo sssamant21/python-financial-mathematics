@@ -14,9 +14,19 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 22 · Shared inputs and cash-flow order
+
+Starting revision [bc3e579](https://github.com/sssamant21/python-financial-mathematics/commit/bc3e57927a49f777a27dd7e1095d593b5a0dd449). The decision remains **HOLD**. The 72 additional checks bring the total to 6,466 selected comparisons. Counts for strict checking and unit suites are unchanged.
+
+Run the foundation and testing scripts first, then `python qa/book1-audit/input_checks.py` from the Book 1 root. The last command reattaches the input checks to both rows without double counting. See the [teaching adapter](input_boundary.py), [test cases](input_checks.py), [results](input_checks.csv), [foundation rerun](foundation.log) and [Chapter 20 rerun](testing.log).
+
+- F32 in 2.12 has 46 additional checks. The adapter accepts only a bounded USD file with explicit annual fractions. The harness replaces only the five top-level inputs to exercise the actual scenario script. It checks three caller precision settings with inexact traps enabled, guards malformed shared values and compares the 5% year-ten balance with 125000 × (21/20)¹⁰ − 100000. The whole-file adapter rejects invalid data before projection. The native script still reports invalid individual rates separately.
+- F209 in 20.8 has 26 additional checks. Both byte and double arrays containing 1 and 2 previously produced NPV 3 at zero rate despite the documented buffer exclusion. Direct buffer inputs are now rejected. Tests cover invalid rates before iteration, the 1,001-item probe, exception identity, explicit period continuity and mismatched units. Section 20.8 and the adapter passed strict mypy with Python 3.10 and 3.12 targets. Runtime was Python 3.12 only. See the [Buffer interface](https://docs.python.org/3.12/library/collections.abc.html#collections.abc.Buffer) and [memory views](https://docs.python.org/3.12/library/stdtypes.html#memory-views).
+- These checks cover two illustrative file formats. They cannot establish source authenticity, hidden iterator order, transport timeouts or upstream resource controls. Broader integration, independent acceptance and F256 review of the refreshed proof remain open.
+
 ## Phase 21 · Foundations and outstanding strict checks
 
-Starting point [2fc030d](https://github.com/sssamant21/python-financial-mathematics/commit/2fc030d44fc1d4ef5397e9079a54e379ac8b5aa9). **HOLD** remains in force. Of 330 documents, 318 have clean scoped strict results, seven contain expected diagnostics and five have no Python listings. No strict rows are pending. The previous denominator included the text-only 3.15 sheet. The book now has 6,394 selected comparisons and 3,018 recorded unit-test executions. This phase did not rerun those unit suites.
+Starting point [2fc030d](https://github.com/sssamant21/python-financial-mathematics/commit/2fc030d44fc1d4ef5397e9079a54e379ac8b5aa9). **HOLD** remains in force. Of 330 documents, 318 have clean scoped strict results, seven contain expected diagnostics and five have no Python listings. No strict rows are pending. The previous denominator included the text-only 3.15 sheet. Phase 21 recorded 6,394 selected comparisons and 3,018 recorded unit-test executions. This phase did not rerun those unit suites.
 
 From the Book 1 root run `python qa/book1-audit/foundation_review.py`, then `python qa/book1-audit/foundation_checks.py`. Run these on trusted source in a disposable checkout. The earlier baseline scripts rebuild the tracker and can discard later evidence. Use a separate checkout for baseline regeneration.
 
@@ -375,7 +385,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | Chapter | Numbered | Companions | Suites | Tests | Strict pass | Expected diagnostics | Unassembled | Benchmarks |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 13 | 1 | 0 | 0 | 13 | 1 | 14 | 40 |
-| 2 | 13 | 1 | 0 | 0 | 14 | 0 | 14 | 9 |
+| 2 | 13 | 1 | 0 | 0 | 14 | 0 | 14 | 55 |
 | 3 | 15 | 1 | 3 | 31 | 9 | 6 | 13 | 84 |
 | 4 | 14 | 1 | 14 | 101 | 15 | 0 | 1 | 0 |
 | 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |
@@ -393,5 +403,5 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 17 | 15 | 0 | 14 | 160 | 15 | 0 | 1 | 304 |
 | 18 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 456 |
 | 19 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 254 |
-| 20 | 16 | 0 | 16 | 205 | 16 | 0 | 0 | 178 |
+| 20 | 16 | 0 | 16 | 205 | 16 | 0 | 0 | 204 |
 | 21 | 18 | 0 | 18 | 226 | 18 | 0 | 0 | 166 |
