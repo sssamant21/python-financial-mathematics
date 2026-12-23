@@ -1,25 +1,25 @@
 # Chapter 11 — Loans, Mortgages, and Amortization
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-11-runtime/README.md) and [selected claim, numerical and static-render review](../qa/ch11-claim-review-2026-12-21/README.md) are recorded. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 11 review](../qa/book1-audit/ch11_review.md) · [Scoped runtime evidence](../qa/chapter-11-runtime/README.md) and [selected claim, numerical and static-render review](../qa/ch11-claim-review-2026-12-21/README.md) are recorded. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Book 1 — Python Foundations for Financial Mathematics**
 
 | Section | Topic | Status |
 |---|---|---|
-| 11.1 | [Loan Mathematics](11.01-loan-mathematics.md) | Manuscript published |
-| 11.2 | [Principal, Rate, Term, and Payment](11.02-principal-rate-term-and-payment.md) | Manuscript published |
-| 11.3 | [Level-Payment Loans](11.03-level-payment-loans.md) | Manuscript published |
-| 11.4 | [Solving for Payment](11.04-solving-for-payment.md) | Manuscript published |
-| 11.5 | [Interest and Principal Components](11.05-interest-and-principal-components.md) | Manuscript published |
-| 11.6 | [Outstanding Loan Balance](11.06-outstanding-loan-balance.md) | Manuscript published |
-| 11.7 | [Amortization Schedules](11.07-amortization-schedules.md) | Manuscript published |
-| 11.8 | [Mortgages](11.08-mortgages.md) | Manuscript published |
-| 11.9 | [Extra Payments and Prepayment](11.09-extra-payments-and-prepayment.md) | Manuscript published |
-| 11.10 | [Refinancing Analysis](11.10-refinancing-analysis.md) | Manuscript published |
-| 11.11 | [Effective Borrowing Cost](11.11-effective-borrowing-cost.md) | Manuscript published |
-| 11.12 | [Numerical and Rounding Considerations](11.12-numerical-and-rounding-considerations.md) | Manuscript published |
-| 11.13 | [Chapter Project — Loan and Mortgage Analyzer](11.13-chapter-project-loan-and-mortgage-analyzer.md) | Manuscript published |
-| 11.14 | [Exercises and Applied Problems](11.14-exercises-and-applied-problems.md) | Manuscript published |
+| 11.1 | [Loan Mathematics](11.01-loan-mathematics.md) | Scoped review · Hold |
+| 11.2 | [Principal, Rate, Term, and Payment](11.02-principal-rate-term-and-payment.md) | Scoped review · Hold |
+| 11.3 | [Level-Payment Loans](11.03-level-payment-loans.md) | Scoped review · Hold |
+| 11.4 | [Solving for Payment](11.04-solving-for-payment.md) | Scoped review · Hold |
+| 11.5 | [Interest and Principal Components](11.05-interest-and-principal-components.md) | Scoped review · Hold |
+| 11.6 | [Outstanding Loan Balance](11.06-outstanding-loan-balance.md) | Scoped review · Hold |
+| 11.7 | [Amortization Schedules](11.07-amortization-schedules.md) | Scoped review · Hold |
+| 11.8 | [Mortgages](11.08-mortgages.md) | Scoped review · Hold |
+| 11.9 | [Extra Payments and Prepayment](11.09-extra-payments-and-prepayment.md) | Scoped review · Hold |
+| 11.10 | [Refinancing Analysis](11.10-refinancing-analysis.md) | Scoped review · Hold |
+| 11.11 | [Effective Borrowing Cost](11.11-effective-borrowing-cost.md) | Scoped review · Hold |
+| 11.12 | [Numerical and Rounding Considerations](11.12-numerical-and-rounding-considerations.md) | Scoped review · Hold |
+| 11.13 | [Chapter Project — Loan and Mortgage Analyzer](11.13-chapter-project-loan-and-mortgage-analyzer.md) | Scoped review · Hold |
+| 11.14 | [Exercises and Applied Problems](11.14-exercises-and-applied-problems.md) | Scoped review · Hold |
 
 **Manuscript progress:** 11.1–11.14 complete (14/14 sections).  
 **Chapter status:** Manuscript complete; scoped reference runtime passed; independent mathematical and editorial review pending.  
