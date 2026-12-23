@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [portfolio review](ch16_review.md) covers 16.1–16.16. Corrected per-position tolerance and long-only eligibility in 16.13. All 192 tests, 16 strict checks, 267 benchmarks and 1,979 independent checks passed. All 17 unmodified Python blocks ran successfully. Across 330 entries, 76 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 17.
 
+The [incremental proof](ch16_proof.json) for [40d5736](https://github.com/sssamant21/python-financial-mathematics/commit/40d57365c4d64d0e5d33dd31a9dcf70291268da8) re-rendered Chapter 16 and rebuilt the index. Unchanged pages came from the verified 006a11c archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 38 · Chapter 15
 
 **HOLD.** The [statistics review](ch15_review.md) covers 15.1–15.15. Corrections address cumulative returns from original prices and malformed CSV price tokens. All 180 tests, 15 strict checks, 195 benchmarks and 2,748 independent checks passed. All 16 unmodified Python blocks ran successfully. Across 330 entries, 92 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 16.
