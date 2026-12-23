@@ -12,7 +12,11 @@ for p in pages:
     a,b=html.parse(str(prior/p.relative_to(current))),html.parse(str(p))
     assert compare_links(a)==compare_links(b),p
     assert 'distribution on hold' in b.xpath('string(//p[@class="proof-note"])')
+    assert b.xpath('//meta[@name="author"]/@content')==['Surendra Samant'],p
+    assert 'for educational purposes only' in b.xpath('string(//p[@class="proof-note"])'),p
     if p.name=='index.html':
+        assert b.xpath('string(//p[@class="byline"])')=='By Surendra Samant'
+        assert 'For educational purposes only.' in b.xpath('string(//header[@class="cover"])')
         assert len(b.xpath('//header[@class="cover"]'))==1
         assert a.xpath('//main//li/a/text()')==b.xpath('//main//li/a/text()')
     else:
@@ -23,5 +27,6 @@ archive=current.parent/'book1-html-review-proof.zip'
 with zipfile.ZipFile(archive) as z:
     assert len(z.namelist())==360 and z.testzip() is None
     assert all((current/name).read_bytes()==z.read(name) for name in z.namelist())
+print('PASS byline, educational purpose and 359 author metadata fields')
 print('PASS 358 unchanged main texts, contents, links modulo revision, listings, tables, math, 359 holds and 360 archive members')
 print(hashlib.sha256(archive.read_bytes()).hexdigest())

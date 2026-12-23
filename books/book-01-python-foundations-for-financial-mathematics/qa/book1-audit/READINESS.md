@@ -2,7 +2,11 @@
 
 **HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
 
-## Phase 48 · Private candidate 01
+## Phase 49 · Private candidate 02
+
+Surendra Samant confirmed the author credit and educational purpose. The [decision record](RIGHTS-AND-CANDIDATE.md) lists the remaining rights and release questions. No public release was authorized.
+
+## Phase 48 · Historical candidate 01
 
 [Provenance, reuse evidence and decision record](RIGHTS-AND-CANDIDATE.md). The candidate passed the recorded HTML checks. Keep distribution on hold until author credit, rights and intended use are established and release is explicitly approved.
 

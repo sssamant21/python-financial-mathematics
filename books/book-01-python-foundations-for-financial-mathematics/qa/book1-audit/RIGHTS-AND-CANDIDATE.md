@@ -1,10 +1,10 @@
-# Book 1 · Private publication candidate 01
+# Book 1 · Private publication candidate 02
 
-**Decision — HOLD.** The HTML candidate is suitable for private author review. Author credit, publishing authority, distribution model and any third-party use remain unconfirmed. No byline, copyright holder, permission statement or distribution license has been inferred from the repository account. This record does not grant rights or authorize publication.
+**Decision — HOLD for distribution.** Surendra Samant confirmed the byline and educational purpose. Candidate 02 credits Surendra Samant on the cover and in the metadata of each page. It is a private review copy. The confirmation did not specify copyright ownership, grant a reuse license or authorize public distribution.
 
 ## Provenance
 
-The [repository policy](https://github.com/sssamant21/python-financial-mathematics/blob/fbed28d6d05f8707000c073d0e1ecc07eaf4e236/README.md) calls for independently expressed content and references for verification. Policy describes intent. The three restoration commits below all contain a recovery note and were recorded under the same GitHub account on 27 August 2026. The files were subsequently [renamed](https://github.com/sssamant21/python-financial-mathematics/commit/235ab9a8f16d9ecd6178cd7623bb19c86864a328). The notices remain in the candidate, including the Chapter 1 index.
+The [repository policy](https://github.com/sssamant21/python-financial-mathematics/blob/2a578104e29d94e49a8f00b10e5232b7aefe5d9d/README.md) calls for independently expressed content and references for verification. Policy describes intent. The three restoration commits below all contain a recovery note and were recorded under the same GitHub account on 27 August 2026. The files were subsequently [renamed](https://github.com/sssamant21/python-financial-mathematics/commit/235ab9a8f16d9ecd6178cd7623bb19c86864a328). The notices remain in the candidate, including the Chapter 1 index.
 
 | Section | Restoration | Current text |
 |---|---|---|
@@ -26,18 +26,22 @@ No specific borrowed asset requiring removal was established. These filters miss
 
 | Field | Current status | Evidence needed |
 |---|---|---|
-| Byline and rights holder | Awaiting confirmation | Exact credit, rights holder and authority to publish the manuscript and accompanying code, including the reconstructions |
-| Contributors and tools | Awaiting confirmation | Human writing and revisions, AI involvement, coauthors, assignments and any employer interests |
+| Byline | Surendra Samant | Confirmed by the requester |
+| Intended use | Educational purposes only | Confirmed by the requester |
+| Rights holder | Awaiting confirmation | Rights holder and authority to publish the manuscript and accompanying code, including the reconstructions |
+| Contributors and tools | Awaiting confirmation | Record human contributions and any other contributors, assignments or employer interests. AI-assisted validation, editing and proof generation are documented. The full drafting history is unconfirmed. |
 | Third-party material | Awaiting confirmation | Confirm reference-only use or identify each reused item with location, creator, source edition, changes, terms, permission and required credit |
 | Intended distribution | Awaiting confirmation | Commercial, free public or internal use, formats and intended license for examples |
 | Final approval | Withheld | Separate release decision after incorporating the above and reviewing the resulting candidate |
 
-## Candidate verification
+## Candidate 02 verification
 
-The [pinned manuscript](https://github.com/sssamant21/python-financial-mathematics/commit/fbed28d6d05f8707000c073d0e1ecc07eaf4e236) and this checkpoint's optional private layout produced an offline HTML ZIP. Extract the archive and open index.html. The contents include review notes and links to pinned evidence. No review copy is a public edition.
+The [candidate 01 record](https://github.com/sssamant21/python-financial-mathematics/blob/2a578104e29d94e49a8f00b10e5232b7aefe5d9d/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/RIGHTS-AND-CANDIDATE.md) preserves the previous review.
 
-- [Comparison](candidate_comparison.log) verified unchanged main text on all 358 source pages, unchanged section navigation, link destinations apart from revision pins, code, math and tables. All 360 archive members matched the checked files.
-- [Static checks](candidate_proof.json) matched 330 tracker entries and 2,223 offline links. [Browser checks](candidate_browser.log) passed reflow on 359 pages, keyboard and scroll checks and 24 sampled axe scans. Eight contrast checks remained incomplete with separate solid-palette evidence. Screen-reader pronunciation and other browsers remain unverified.
+The [pinned manuscript](https://github.com/sssamant21/python-financial-mathematics/commit/2a578104e29d94e49a8f00b10e5232b7aefe5d9d) and this checkpoint's optional private layout produced an offline HTML ZIP. Extract the archive and open index.html. The contents include review notes and links to pinned evidence. No review copy is a public edition.
+
+- [Comparison](candidate02_comparison.log) verified the byline, educational purpose, metadata and unchanged main text on all 358 source pages, unchanged section navigation, link destinations apart from revision pins, code, math and tables. All 360 archive members matched the checked files.
+- [Static checks](candidate02_proof.json) matched 330 tracker entries and 2,223 offline links. [Browser checks](candidate02_browser.log) passed reflow on 359 pages, keyboard and scroll checks and 24 sampled axe scans. Eight contrast checks remained incomplete with separate solid-palette evidence. Screen-reader pronunciation and other browsers remain unverified.
 - The numerical evidence is carried forward for unchanged content. The [existing deferrals](../RELEASE-SCOPE.md) and all 330 holds remain. Rebuild and recheck after adding confirmed credits and any required notices.
 
 To reproduce, use the [proof environment](INTEGRATION.md) and pass --private-candidate after the output path to build_html_proof.py with a clean checkout of the pinned manuscript. This run used GitHub tree metadata in place of the two local Git queries. Run verify_candidate.py with the previous HTML directory and candidate HTML directory, then proof_checks.py and browser_review.py as in the prior procedure. The [listing screen](reuse_screen.py) takes the prior HTML directory and reads citation_register.csv. Network results may vary.
