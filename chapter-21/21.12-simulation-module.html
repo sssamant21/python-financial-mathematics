@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.12 — Simulation Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2112--simulation-module">21.12 — Simulation Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Build a simple reproducible scenario simulation, distinguish a model assumption from a sampled outcome, connect simulated results to the statistical module, recognize sampling error and model risk, and define evidence and tests without treating a seed or a test definition as certification.</p>
+<h2 id="1-scope-and-model">1. Scope and model</h2>
+<p>This educational module simulates independent <strong>one-period terminal values</strong> under a two-outcome model. Each scenario starts with the same positive value <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>0</mn></msub><annotation encoding="application/x-tex">V_0</annotation></semantics></math></span>. It selects an up return <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>u</mi></msub><annotation encoding="application/x-tex">r_u</annotation></semantics></math></span> with probability <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span>, otherwise a down return <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>d</mi></msub><annotation encoding="application/x-tex">r_d</annotation></semantics></math></span>, and calculates</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msub><mi>V</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>r</mi><mi>u</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">with probability </mtext><mspace width="0.333em"></mspace></mrow><mi>p</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>r</mi><mi>d</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">with probability </mtext><mspace width="0.333em"></mspace></mrow><mn>1</mn><mo>−</mo><mi>p</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">V_1=V_0(1+R), \quad R=\begin{cases}r_u &amp; \text{with probability }p,\\r_d &amp; \text{with probability }1-p.\end{cases}</annotation></semantics></math></span></p>
+<p>The expected terminal value under this specified model is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>u</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>d</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">V_0[p(1+r_u)+(1-p)(1+r_d)]</annotation></semantics></math></span>. This is a model expectation, not a forecast or guarantee. For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">V_0=100</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>u</mi></msub><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r_u=0.10</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>d</mi></msub><mo>=</mo><mi>−</mi><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r_d=-0.10</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p=0.5</annotation></semantics></math></span>, the possible terminal values are 110 and 90 and the exact model expectation is 100.</p>
+<p>The reference implementation does not model multiple time steps, path dependence, dividends, external flows, fees, taxes, FX, correlations, interest-rate dynamics or a continuous distribution. It does not calculate VaR, confidence intervals or investment advice. The two outcomes, their probabilities and independence are assumptions requiring justification for any actual use. This is a draft educational example, not a production-certified risk engine.</p>
+<h2 id="2-sampling-error-and-model-risk">2. Sampling error and model risk</h2>
+<p>A finite simulated mean generally differs from the model expectation because the sample's outcome frequencies vary. Increasing the scenario count can reduce Monte Carlo sampling error under suitable assumptions; it does not correct an inappropriate model, biased inputs, coding errors, poor data or omitted tail events. One seeded run is not an uncertainty assessment.</p>
+<p>For independent identically distributed finite-variance outcomes, the estimated standard error of the sample mean is sample standard deviation divided by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math></span>, for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math></span>. This describes uncertainty from sampling <strong>under the model</strong>. It is not a measure of model error, parameter uncertainty or real-world forecast accuracy. A confidence interval also requires an appropriate method and assumptions; none is implemented here.</p>
+<p>At probability zero the down outcome is selected in every scenario; at probability one the up outcome is selected in every scenario. If up and down returns are equal, every terminal value is the same regardless of probability. Returns of −100% produce zero terminal value, and returns below −100% are outside this simplified nonnegative-wealth contract.</p>
+<h2 id="3-reproducibility-and-numerical-contract">3. Reproducibility and numerical contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Teaching policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial value</td>
+<td>Positive finite built-in <code>float</code>.</td>
+</tr>
+<tr class="even">
+<td>Outcomes</td>
+<td>Finite built-in float returns at least −1. Their names do not enforce that the up return is greater than the down return.</td>
+</tr>
+<tr class="odd">
+<td>Probability</td>
+<td>Finite built-in float in <code>[0, 1]</code>.</td>
+</tr>
+<tr class="even">
+<td>Scenarios</td>
+<td>Built-in integer from 2 through 10,000 inclusive; Boolean is rejected.</td>
+</tr>
+<tr class="odd">
+<td>Seed</td>
+<td>Built-in integer from 0 through <code>2**32 - 1</code> inclusive. This range is a teaching policy, not a Python RNG requirement.</td>
+</tr>
+<tr class="even">
+<td>Result</td>
+<td>Frozen record of the input parameters and a tuple of unrounded terminal-value floats; not a durable audit record.</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>Invalid inputs or unreportable positive-probability terminal values raise <code>ValueError</code> before sampling.</td>
+</tr>
+</tbody>
+</table>
+</div><p>A local <code>random.Random(seed)</code> instance isolates the simulation from the module-level random generator; it is a pseudorandom generator, not a cryptographic source. Repeating the same seed and inputs in the same implementation and environment is intended to reproduce the sequence. Record the Python implementation and version, generator and method, source revision, parameters and scenario count; a seed alone is insufficient to guarantee cross-version, cross-platform or cross-library identity. The result record is in memory, not a durable audit trail.</p>
+<p>The 10,000-scenario maximum matches Section 21.11's sample-summary limit. It is a resource bound, not a claim that 10,000 scenarios are enough for a particular tail-risk or accuracy objective. Output is in initial-value units; currency and unit compatibility remain the caller's responsibility.</p>
+<h2 id="4-reference-implementation">4. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, apply package updates through Section 21.11. Create <code>src/financial_toolkit/simulation.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational independent two-outcome one-period simulation."""
+
+from dataclasses import dataclass
+import math
+import random
+from fractions import Fraction
+
+MAX_SCENARIOS = 10_000
+MAX_SEED = 2**32 - 1
+
+
+@dataclass(frozen=True)
+class ScenarioResult:
+    initial: float
+    up_return: float
+    down_return: float
+    up_probability: float
+    scenarios: int
+    seed: int
+    terminal_values: tuple[float, ...]
+
+
+def simulate_two_outcome(
+    initial: float,
+    up_return: float,
+    down_return: float,
+    up_probability: float,
+    scenarios: int,
+    seed: int,
+) -&gt; ScenarioResult:
+    """Sample one-period terminal values from a specified two-outcome model.
+
+    Numeric inputs are finite built-in floats; initial &gt; 0, returns &gt;= -1,
+    and probability is in [0, 1]. Scenario count and seed are built-in ints
+    within documented bounds. Invalid inputs or unreportable positive-probability
+    terminal values raise ValueError before sampling.
+    """
+    if type(initial) is not float or not math.isfinite(initial) or initial &lt;= 0.0:
+        raise ValueError("initial must be a positive finite float")
+    for value in (up_return, down_return):
+        if type(value) is not float or not math.isfinite(value) or value &lt; -1.0:
+            raise ValueError("returns must be finite floats &gt;= -1")
+    if (
+        type(up_probability) is not float
+        or not math.isfinite(up_probability)
+        or not 0.0 &lt;= up_probability &lt;= 1.0
+    ):
+        raise ValueError("probability must be a finite float in [0, 1]")
+    if type(scenarios) is not int or not 2 &lt;= scenarios &lt;= MAX_SCENARIOS:
+        raise ValueError("scenarios must be an integer from 2 to 10000")
+    if type(seed) is not int or not 0 &lt;= seed &lt;= MAX_SEED:
+        raise ValueError("seed must be an integer from 0 to 2**32 - 1")
+
+    def terminal(rate: float) -&gt; float:
+        exact = Fraction(initial) * (1 + Fraction(rate))
+        try:
+            value = float(exact)
+        except OverflowError as exc:
+            raise ValueError("terminal value outside float range") from exc
+        if not math.isfinite(value) or (exact and value == 0):
+            raise ValueError("terminal value outside reportable float range")
+        return value
+
+    # Validate every outcome with positive model probability before drawing.
+    up = terminal(up_return) if up_probability &gt; 0 else None
+    down = terminal(down_return) if up_probability &lt; 1 else None
+    rng = random.Random(seed)
+    values = []
+    for _ in range(scenarios):
+        outcome = up if rng.random() &lt; up_probability else down
+        if outcome is None:
+            raise RuntimeError("an impossible outcome was selected")
+        values.append(outcome)
+    return ScenarioResult(
+        initial, up_return, down_return, up_probability, scenarios, seed, tuple(values)
+    )</code></pre>
+<p>All inputs and all positive-probability terminal outcomes are validated before sampling. A zero-probability outcome need not be reportable because it cannot be selected. Exact rational represented-float inputs are multiplied before final rounding; a nonzero terminal that rounds to zero or a nonfinite result raises ValueError. True total loss remains zero. The result does not carry Python version, algorithm version or source revision; capture these externally. The code is supplied in this manuscript and does not itself create a separately installed package in the repository.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> while retaining earlier exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+from .bonds import fixed_coupon_bond_price
+from .returns import simple_price_return, linked_return
+from .portfolio import portfolio_return
+from .statistics import SampleSummary, summarize_sample
+from .simulation import ScenarioResult, simulate_two_outcome
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+    "fixed_coupon_bond_price",
+    "simple_price_return",
+    "linked_return",
+    "portfolio_return",
+    "SampleSummary",
+    "summarize_sample",
+    "ScenarioResult",
+    "simulate_two_outcome",
+]</code></pre>
+<h2 id="5-integration-and-interpretation">5. Integration and interpretation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import simulate_two_outcome, summarize_sample
+
+run = simulate_two_outcome(100.0, 0.10, -0.10, 0.5, 1000, 42)
+summary = summarize_sample(run.terminal_values)
+print(f"Sample mean: {summary.mean:.4f} amount units")
+print(f"Sample standard deviation: {summary.sample_stddev:.4f} amount units")</code></pre>
+<p>The theoretical mean is 100 under the stated model; the actual sample mean depends on the generated outcomes and need not equal 100. Section 21.11 uses sample variance with denominator <code>n-1</code>. The standard deviation describes dispersion of terminal values, not the standard error of the mean or a loss probability. The integration shares implementation components and is not a substitute for an independent benchmark.</p>
+<p>Independently check the probability endpoints, equal outcomes, a total-loss outcome and the analytical expectation. Avoid a test that requires one random sample to have an exact 50/50 split. Distributional tests, confidence intervals and model validation require separately chosen methods, sample sizes and review.</p>
+<h2 id="6-python-reference-tests">6. Python reference tests</h2>
+<p>Save as <code>tests/test_simulation.py</code> in the teaching project after applying previous capstone package updates. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import math
+import random
+import unittest
+from dataclasses import FrozenInstanceError
+from financial_toolkit import simulate_two_outcome, summarize_sample
+
+
+class SimulationTests(unittest.TestCase):
+    def test_same_seed_repeats(self) -&gt; None:
+        a = simulate_two_outcome(100.0, 0.1, -0.1, 0.5, 20, 42)
+        b = simulate_two_outcome(100.0, 0.1, -0.1, 0.5, 20, 42)
+        self.assertEqual(a, b)
+
+    def test_probability_zero(self) -&gt; None:
+        run = simulate_two_outcome(100.0, 0.1, -0.1, 0.0, 3, 1)
+        for value in run.terminal_values:
+            self.assertTrue(math.isclose(value, 90.0, rel_tol=0.0, abs_tol=1e-10))
+
+    def test_probability_one(self) -&gt; None:
+        run = simulate_two_outcome(100.0, 0.1, -0.1, 1.0, 3, 1)
+        for value in run.terminal_values:
+            self.assertTrue(math.isclose(value, 110.0, rel_tol=0.0, abs_tol=1e-10))
+
+    def test_equal_outcomes(self) -&gt; None:
+        run = simulate_two_outcome(100.0, 0.0, 0.0, 0.5, 4, 1)
+        self.assertEqual(run.terminal_values, (100.0,) * 4)
+
+    def test_total_loss(self) -&gt; None:
+        run = simulate_two_outcome(100.0, -1.0, 0.0, 1.0, 2, 1)
+        self.assertEqual(run.terminal_values, (0.0, 0.0))
+
+    def test_summary_integration(self) -&gt; None:
+        run = simulate_two_outcome(100.0, 0.0, 0.0, 0.5, 4, 1)
+        summary = summarize_sample(run.terminal_values)
+        self.assertEqual(
+            (summary.count, summary.mean, summary.sample_variance), (4, 100.0, 0.0)
+        )
+
+    def test_global_rng_state_unchanged(self) -&gt; None:
+        before = random.getstate()
+        simulate_two_outcome(100.0, 0.1, -0.1, 0.5, 4, 1)
+        self.assertEqual(random.getstate(), before)
+
+    def test_result_frozen(self) -&gt; None:
+        run = simulate_two_outcome(100.0, 0.1, -0.1, 0.5, 2, 1)
+        with self.assertRaises(FrozenInstanceError):
+            setattr(run, "seed", 2)
+
+    def test_invalid_initial_and_returns(self) -&gt; None:
+        for initial, up in ((0.0, 0.1), (100, 0.1), (100.0, -1.01), (100.0, float("nan"))):
+            with self.subTest(initial=initial, up=up):
+                with self.assertRaises(ValueError):
+                    simulate_two_outcome(initial, up, 0.0, 0.5, 2, 1)
+
+    def test_invalid_probability(self) -&gt; None:
+        for p in (-0.1, 1.1, True, float("inf")):
+            with self.subTest(p=p):
+                with self.assertRaises(ValueError):
+                    simulate_two_outcome(100.0, 0.1, -0.1, p, 2, 1)
+
+    def test_invalid_scenarios_and_seed(self) -&gt; None:
+        for count, seed in ((1, 1), (10001, 1), (True, 1), (2, -1), (2, True)):
+            with self.subTest(count=count, seed=seed):
+                with self.assertRaises(ValueError):
+                    simulate_two_outcome(100.0, 0.1, -0.1, 0.5, count, seed)
+
+    def test_model_support_reportability(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_two_outcome(1e308, 1.0, 0.0, 1e-10, 2, 1)
+        with self.assertRaises(ValueError):
+            simulate_two_outcome(5e-324, -0.75, 0.0, 1.0, 2, 1)
+        self.assertEqual(
+            simulate_two_outcome(1e308, 1.0, 0.0, 0.0, 2, 1).terminal_values, (1e308,) * 2
+        )
+
+    def test_selected_outcome_overflow(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_two_outcome(1e308, 1.0, 0.0, 1.0, 2, 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, from the teaching project root using the environment containing the updated package:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery includes other tests present in <code>tests/</code>. Record actual commands and results, revision, Python implementation and version, platform, generator and parameters, and editable or artifact installation. Review edge cases, both potential outcomes, numerical ranges, reproducibility assumptions and distributional behavior using an appropriate independent method. For release acceptance, test a newly built wheel in a separate clean environment outside the source checkout as described in Section 21.3.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 scaffold and apply package updates through Section 21.11.</li>
+<li>Add <code>simulation.py</code> and update the public exports.</li>
+<li>Save the reference tests in <code>tests/</code>.</li>
+<li>State the initial units, outcome returns, probability, horizon and independence assumption.</li>
+<li>Independently derive terminal values 110 and 90 and the model expectation of 100.</li>
+<li>Explain why one finite random sample need not have a mean of 100.</li>
+<li>Trace the probability-zero and probability-one boundaries.</li>
+<li>Explain how a −100% return affects terminal value.</li>
+<li>Identify the information a seed does not record and propose a reproducibility record.</li>
+<li>Distinguish model uncertainty from Monte Carlo sampling error and propose an independent check.</li>
+<li>During deferred QA, run the commands and retain actual output, revision, generator and environment.</li>
+<li>Record model limitations, numerical findings and the independent review needed for the intended use.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Model:</strong> How many possible one-period outcomes? <strong>Answer:</strong> Two.</li>
+<li><strong>Up value:</strong> Initial 100 and up return 10%? <strong>Answer:</strong> 110 in exact arithmetic.</li>
+<li><strong>Down value:</strong> Initial 100 and down return −10%? <strong>Answer:</strong> 90 in exact arithmetic.</li>
+<li><strong>Expectation:</strong> Equal probabilities for those outcomes give what model mean? <strong>Answer:</strong> 100.</li>
+<li><strong>Unequal probability:</strong> At 75% up probability, what is the model mean? <strong>Answer:</strong> 105.</li>
+<li><strong>Zero probability:</strong> Which outcome is selected? <strong>Answer:</strong> The down outcome.</li>
+<li><strong>Unit probability:</strong> Which outcome is selected? <strong>Answer:</strong> The up outcome.</li>
+<li><strong>Equal returns:</strong> What if both returns are zero? <strong>Answer:</strong> Every terminal value is the initial amount.</li>
+<li><strong>Total loss:</strong> What does a −100% return produce? <strong>Answer:</strong> Zero terminal value.</li>
+<li><strong>Below −100%:</strong> Is it accepted by this model? <strong>Answer:</strong> No.</li>
+<li><strong>Rate notation:</strong> How is 10% represented? <strong>Answer:</strong> As <code>0.10</code>.</li>
+<li><strong>Output units:</strong> What units do terminal values use? <strong>Answer:</strong> The initial value's units.</li>
+<li><strong>Sample mean:</strong> Must a finite simulated mean equal the model expectation? <strong>Answer:</strong> No.</li>
+<li><strong>Sampling error:</strong> What does more independent sampling generally reduce? <strong>Answer:</strong> Monte Carlo error under suitable assumptions.</li>
+<li><strong>Model risk:</strong> Does more sampling fix an incorrect probability? <strong>Answer:</strong> No.</li>
+<li><strong>Tail risk:</strong> Does this model include losses other than its specified outcomes? <strong>Answer:</strong> No.</li>
+<li><strong>Forecast:</strong> Is the model expectation a guaranteed market outcome? <strong>Answer:</strong> No.</li>
+<li><strong>Independence:</strong> What is assumed about scenarios? <strong>Answer:</strong> They are modeled as independent draws from the same two-outcome distribution.</li>
+<li><strong>Horizon:</strong> How many periods are simulated? <strong>Answer:</strong> One.</li>
+<li><strong>Paths:</strong> Does this module simulate multi-period paths? <strong>Answer:</strong> No.</li>
+<li><strong>Correlation:</strong> Does it model correlated assets? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> Does a seed alone guarantee identical results across every environment? <strong>Answer:</strong> No.</li>
+<li><strong>Generator:</strong> What generator instance is used? <strong>Answer:</strong> A local <code>random.Random</code> instance.</li>
+<li><strong>Security:</strong> Is this RNG intended for cryptographic secrets? <strong>Answer:</strong> No.</li>
+<li><strong>Global state:</strong> Does the function seed the module-level generator? <strong>Answer:</strong> No.</li>
+<li><strong>Count:</strong> What is the minimum scenario count? <strong>Answer:</strong> Two.</li>
+<li><strong>Maximum:</strong> What is the maximum scenario count? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Sufficiency:</strong> Does the maximum guarantee an adequate tail-risk estimate? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean count:</strong> Is <code>True</code> accepted as a count? <strong>Answer:</strong> No.</li>
+<li><strong>Seed range:</strong> What is the allowed range in this teaching contract? <strong>Answer:</strong> 0 through <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>32</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{32}-1</annotation></semantics></math></span>, inclusive.</li>
+<li><strong>Initial value:</strong> Is zero accepted? <strong>Answer:</strong> No; it must be positive.</li>
+<li><strong>Names:</strong> Must the up return exceed the down return? <strong>Answer:</strong> No; the code does not enforce ordering.</li>
+<li><strong>Overflow:</strong> What happens if a positive-probability terminal value is nonfinite? <strong>Answer:</strong> <code>ValueError</code> is raised before sampling.</li>
+<li><strong>Unselected outcome:</strong> Is its product checked for overflow? <strong>Answer:</strong> Every positive-probability outcome is checked before sampling, even if not drawn; a zero-probability outcome is not required to be reportable.</li>
+<li><strong>Underflow:</strong> Can a tiny positive value be reported as zero? <strong>Answer:</strong> No; a nonzero exact result that rounds to zero raises ValueError.</li>
+<li><strong>Summary:</strong> Does sample standard deviation equal standard error of the mean? <strong>Answer:</strong> No; the latter divides by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math></span> under the stated assumptions.</li>
+<li><strong>Interval:</strong> Does the module calculate a confidence interval? <strong>Answer:</strong> No.</li>
+<li><strong>Record:</strong> Is the frozen result a durable audit record? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> Have the reference tests run? <strong>Answer:</strong> Yes, in the later scoped source, editable and wheel runs linked below; broader independent, model, platform and release acceptance remains pending.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.13 — Data Validation Layer.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Package export or installation is stale</td>
+<td>Check interpreter, package version and exports</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Input violates the contract or a positive-probability terminal is unreportable</td>
+<td>Check input types, domains and magnitudes</td>
+</tr>
+<tr class="odd">
+<td>Sample mean differs from 100</td>
+<td>Finite random sample has unequal outcome frequencies</td>
+<td>Compare with the analytical model and assess sampling uncertainty</td>
+</tr>
+<tr class="even">
+<td>Repeated run differs in another environment</td>
+<td>Generator, version, implementation or parameters differ</td>
+<td>Compare the complete reproducibility record</td>
+</tr>
+<tr class="odd">
+<td>Simulation is precise but unsuitable</td>
+<td>Model assumptions or inputs omit material risks</td>
+<td>Obtain independent model and data review</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python documentation: <code>random</code></a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="21.11-statistical-module.html">Section 21.11 — Statistical Module</a></li>
+<li><a href="21.04-numerical-and-decimal-policies.html">Section 21.4 — Numerical and Decimal Policies</a></li>
+</ul>
+<p><strong>Next:</strong> 21.13 — Data Validation Layer.</p>
+<h2 id="later-scoped-validation-evidence">Later scoped validation evidence</h2>
+<p>Original-publication deferred-QA statements above remain historical. The later <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-simulation-review/README.md">simulation workflow review</a> records 40 answer reviews, 12 lab reviews and an updated clean-consumer wheel with 355 passing predicates. Controlled-draw source execution, native seeded replay and count-derived empirical statistics are recorded separately.108 existing methods are distinct from predicates. Executable fences unchanged; RNG/resource/data/model/platform/release/independent acceptance remains open.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.11-statistical-module.html">Previous · 21.11 — Statistical Module</a><a href="21.13-data-validation-layer.html">Next · 21.13 — Data Validation Layer</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

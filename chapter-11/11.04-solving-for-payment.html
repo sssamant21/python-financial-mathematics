@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.4 — Solving for Payment</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="114--solving-for-payment">11.4 — Solving for Payment</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive a fixed loan payment from principal, rate, and term; reconcile the result with the present value of repayments; distinguish payment amounts from total borrowing cost; handle zero-interest loans; and implement validated Python payment calculations.</p>
+<h2 id="1-the-payment-problem">1. The payment problem</h2>
+<p>Suppose a borrower receives principal L today and agrees to repay it through n equal end-of-period payments A. With a constant effective interest rate r per payment period, the loan amount equals the present value of the repayment stream.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Period        0            1           2                n
+              |------------|-----------|----------------|
+Borrower     +L           -A          -A               -A</code></pre>
+<p>The unknown payment A must be large enough to cover interest and fully repay principal by the final scheduled date.</p>
+<h2 id="2-derive-the-formula">2. Derive the formula</h2>
+<p>For r &gt; 0:</p>
+<p><strong>L = A/(1+r) + A/(1+r)^2 + ... + A/(1+r)^n.</strong></p>
+<p>Using the finite geometric-series identity:</p>
+<p><strong>L = A[1-(1+r)^(-n)]/r.</strong></p>
+<p>Rearrange to isolate the payment:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)].</strong></p>
+<p>For r = 0, the limit is <strong>A = L/n</strong>. Always use a periodic rate that matches the payment frequency.</p>
+<h2 id="3-worked-example-monthly-loan-payment">3. Worked example: monthly loan payment</h2>
+<p>Consider a $250,000 loan with a nominal annual rate of 6%, compounded monthly, and 360 end-of-month payments.</p>
+<p>L = 250000; r = 0.06/12 = 0.005; n = 360.</p>
+<p><strong>A = 250000 × 0.005/[1-(1.005)^(-360)] ≈ $1,498.88 per month.</strong></p>
+<p>This is the scheduled principal-and-interest payment. It does not include property taxes, insurance, escrow, or origination fees. The displayed amount is rounded, while the exact mathematical payment is used in subsequent calculations.</p>
+<h2 id="4-validate-using-present-value">4. Validate using present value</h2>
+<p>A reliable payment solution must satisfy:</p>
+<p><strong>sum from k=1 to n of A/(1+r)^k = L.</strong></p>
+<p>For numerical computations, compare the reconstructed present value with principal using an appropriate tolerance. This detects wrong timing, inconsistent rates, and formula errors.</p>
+<p>At r = 0, the sum becomes nA = L.</p>
+<h2 id="5-sensitivity-analysis">5. Sensitivity analysis</h2>
+<p>For a fixed principal and term, increasing the interest rate raises the scheduled payment. For fixed principal and rate, extending the term lowers the payment but generally increases total scheduled interest.</p>
+<p>The total scheduled interest in the simplified model is:</p>
+<p><strong>Interest total = nA - L.</strong></p>
+<p>Do not equate a smaller monthly payment with lower overall borrowing cost.</p>
+<h2 id="6-reverse-calculation-affordable-principal">6. Reverse calculation: affordable principal</h2>
+<p>Given a payment limit A, rate r, and term n, the present value of that payment stream gives the supported principal:</p>
+<p><strong>L = A[1-(1+r)^(-n)]/r</strong>, when r &gt; 0.</p>
+<p>For zero rate, <strong>L = nA</strong>. This is a mathematical affordability estimate, not a lender's underwriting approval.</p>
+<h2 id="7-extension-final-balloon-payment">7. Extension: final balloon payment</h2>
+<p>Some loans have n equal scheduled payments A plus an additional balloon amount F due at period n. The present-value equation is:</p>
+<p><strong>L = A[1-(1+r)^(-n)]/r + F/(1+r)^n.</strong></p>
+<p>Thus, for r &gt; 0:</p>
+<p><strong>A = [L - F/(1+r)^n] × r/[1-(1+r)^(-n)].</strong></p>
+<p>For r = 0, <strong>A = (L-F)/n</strong>.</p>
+<p>The Python lab includes this optional extension. The balloon is an additional payment at maturity, not a substitute for the last regular payment. The model rejects a balloon amount that would require nonpositive scheduled payments.</p>
+<h2 id="8-numerical-stability-and-rounding">8. Numerical stability and rounding</h2>
+<p>Direct evaluation of 1-(1+r)^(-n) can lose precision for very small rates. The lab uses <code>math.log1p</code> and <code>math.expm1</code> to improve stability. Unit factors are formed before scaling the principal. The balloon calculation discounts the final amount in a higher-precision local Decimal context before solving for the regular payment. This avoids an overflowing ordinary payment or positive exponential and reduces cancellation when a balloon nearly covers principal. Returned values are bounded floats; nonzero values rounded to zero and nonfinite results are rejected. Currency display is rounded only after calculation.</p>
+<p>Contractual schedules often round interest and payments to cents at each period, which can produce a slightly adjusted final payment. That is a separate policy from the ideal mathematical formula.</p>
+<h2 id="9-hands-on-python-lab">9. Hands-on Python lab</h2>
+<p>Save as <code>solving_for_payment.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python solving_for_payment.py
+python -m compileall -q solving_for_payment.py</code></pre>
+<p>The standard-library reference implementation includes payment solving, reverse principal valuation, a balloon-payment extension, and <strong>12 unit tests</strong> covering known payments, present-value reconciliation, sensitivities, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Loan payment solver with numerical checks."""
+from __future__ import annotations
+from decimal import Decimal, DecimalException, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import math
+from collections.abc import Callable
+import unittest
+
+def _validate(principal: float, rate: float, periods: int) -&gt; None:
+    if isinstance(principal,bool) or not isinstance(principal,(int,float)) or not math.isfinite(principal) or principal&lt;=0:
+        raise ValueError("principal must be positive finite")
+    if isinstance(rate,bool) or not isinstance(rate,(int,float)) or not math.isfinite(rate) or rate&lt;0:
+        raise ValueError("rate must be nonnegative finite")
+    if isinstance(periods,bool) or not isinstance(periods,int) or periods&lt;=0:
+        raise ValueError("periods must be positive integer")
+
+def _positive(result: float, label: str) -&gt; float:
+    if not math.isfinite(result) or result &lt;= 0:
+        raise ValueError(f"{label} outside supported positive range")
+    return result
+
+def _payment_factor(rate: float, periods: int) -&gt; float:
+    if periods == 1:
+        return 1 + rate
+    try:
+        loss = -math.expm1(-periods*math.log1p(rate))
+    except OverflowError as exc:
+        raise ValueError("payment factor outside supported range") from exc
+    return _positive(rate/loss,"payment factor")
+
+def payment(principal: float, rate: float, periods: int) -&gt; float:
+    _validate(principal,rate,periods)
+    result = principal/periods if rate == 0 else principal*_payment_factor(rate,periods)
+    return _positive(result,"payment")
+
+def present_value_of_payments(amount: float, rate: float, periods: int) -&gt; float:
+    _validate(amount,rate,periods)
+    try:
+        result = amount*periods if rate == 0 else amount/_payment_factor(rate,periods)
+    except OverflowError as exc:
+        raise ValueError("principal outside supported range") from exc
+    return _positive(result,"principal")
+
+def payment_with_balloon(principal: float, rate: float, periods: int, balloon: float) -&gt; float:
+    _validate(principal,rate,periods)
+    if isinstance(balloon,bool) or not isinstance(balloon,(int,float)) or not math.isfinite(balloon) or balloon&lt;0:
+        raise ValueError("balloon must be nonnegative finite")
+    if balloon == 0:
+        return payment(principal,rate,periods)
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])) as ctx:
+            L, r, F = Decimal(principal), Decimal(rate), Decimal(balloon)
+            if rate == 0:
+                amount = (L-F)/periods
+            else:
+                discount = (1+r)**(-periods)
+                amount = (L-F*discount)*r/(1-discount)
+            result = float(amount)
+    except (DecimalException, OverflowError) as exc:
+        raise ValueError("balloon payment outside supported range") from exc
+    return _positive(result,"balloon payment")
+
+def first_interest(principal: float, rate: float, periods: int) -&gt; float:
+    _validate(principal,rate,periods)
+    return 0.0 if rate == 0 else _positive(principal*rate,"interest")
+
+class Tests(unittest.TestCase):
+    def test_01_zero_rate(self) -&gt; None: self.assertEqual(payment(1200,0,12),100)
+    def test_02_one_period(self) -&gt; None: self.assertAlmostEqual(payment(100,.1,1),110)
+    def test_03_standard(self) -&gt; None: self.assertAlmostEqual(payment(10000,.005,24),10000*.005/(1-1.005**-24))
+    def test_04_pv_reconciliation(self) -&gt; None:
+        a=payment(1000,.01,12)
+        self.assertAlmostEqual(sum(a/1.01**k for k in range(1,13)),1000)
+    def test_05_scaling(self) -&gt; None: self.assertAlmostEqual(payment(2000,.01,12),2*payment(1000,.01,12))
+    def test_06_rate_sensitivity(self) -&gt; None: self.assertGreater(payment(1000,.02,12),payment(1000,.01,12))
+    def test_07_term_sensitivity(self) -&gt; None: self.assertLess(payment(1000,.01,24),payment(1000,.01,12))
+    def test_08_inverse_principal(self) -&gt; None:
+        a=payment(1000,.01,12)
+        self.assertAlmostEqual(present_value_of_payments(a,.01,12),1000)
+    def test_09_zero_balloon(self) -&gt; None: self.assertAlmostEqual(payment_with_balloon(1000,.01,12,0),payment(1000,.01,12))
+    def test_10_balloon(self) -&gt; None:
+        a=payment_with_balloon(1000,.01,12,200)
+        self.assertAlmostEqual(sum(a/1.01**k for k in range(1,13))+200/1.01**12,1000)
+    def test_11_interest(self) -&gt; None: self.assertAlmostEqual(first_interest(1000,.01,12),10)
+    def test_12_invalid(self) -&gt; None:
+        for args in ((0,.01,12),(100,-.01,12),(100,.01,0),(100,float("nan"),12)):
+            with self.assertRaises(ValueError): payment(*args)
+        with self.assertRaises(ValueError): payment_with_balloon(100,.01,12,-1)
+        self.assertAlmostEqual(payment(.1,5e-324,1),.1)
+        self.assertEqual(payment_with_balloon(1e308,1,1,1e308),1e308)
+        self.assertEqual(payment_with_balloon(100,1,2000,200),100)
+        self.assertEqual(payment_with_balloon(100,5e-324,1,100),100*5e-324)
+        cases: tuple[Callable[[], object], ...] = (lambda: payment(5e-324,0,2),
+                     lambda: present_value_of_payments(5e-324,1,1),
+                     lambda: present_value_of_payments(1e308,0,2),
+                     lambda: first_interest(5e-324,.5,1),
+                     lambda: first_interest(1e308,2,1),
+                     lambda: first_interest(100,-.1,1),
+                     lambda: first_interest(100,.1,0),
+                     lambda: first_interest(True,.1,1))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__=="__main__":
+    p=payment(250000,.06/12,360)
+    print("Monthly payment:",round(p,2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="10-exercises-and-worked-answers">10. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Formula:</strong> State the fixed-payment equation. <strong>Answer:</strong> A = Lr/[1-(1+r)^(-n)] for r &gt; 0, or A = L/n for r = 0.</li>
+<li><strong>Zero rate:</strong> What is the payment on $1,200 over 12 periods at 0%? <strong>Answer:</strong> $100.</li>
+<li><strong>Single period:</strong> What repays $100 after one period at 10%? <strong>Answer:</strong> $110.</li>
+<li><strong>Monthly rate:</strong> What is the periodic rate for a nominal 6% annual rate compounded monthly? <strong>Answer:</strong> 0.5%.</li>
+<li><strong>Payment count:</strong> How many monthly payments are scheduled over 30 years? <strong>Answer:</strong> 360.</li>
+<li><strong>Mortgage example:</strong> Calculate payment for $250,000 at 0.5% monthly over 360 months. <strong>Answer:</strong> Approximately $1,498.88.</li>
+<li><strong>Present-value check:</strong> What identity validates a computed payment? <strong>Answer:</strong> Sum of discounted scheduled payments equals L.</li>
+<li><strong>Higher rate:</strong> With L and n fixed, what happens to A as r rises? <strong>Answer:</strong> It rises.</li>
+<li><strong>Longer term:</strong> With L and r fixed, what happens to A as n increases? <strong>Answer:</strong> It falls.</li>
+<li><strong>Interest total:</strong> How is scheduled total interest calculated? <strong>Answer:</strong> nA-L.</li>
+<li><strong>Inverse problem:</strong> How is supported principal computed from A? <strong>Answer:</strong> L = A[1-(1+r)^(-n)]/r for r &gt; 0, or L = nA for r = 0.</li>
+<li><strong>Balloon:</strong> How does a positive final balloon affect the regular payment when all else is fixed? <strong>Answer:</strong> It lowers the regular payment but leaves an additional maturity obligation.</li>
+</ol>
+<h2 id="11-review-and-continuation">11. Review and continuation</h2>
+<p>This section contains the level-payment derivation, a mortgage-style example, PV reconciliation, sensitivities, a balloon extension, twelve exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.5 — Interest and Principal Components.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/">CFPB — Principal and interest versus total mortgage payment</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">CFPB — Buying a house</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<p>The high-precision Decimal report uses an explicit local 750-digit context, fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-loan-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="11.03-level-payment-loans.html">Previous · 11.3 — Level-Payment Loans</a><a href="11.05-interest-and-principal-components.html">Next · 11.5 — Interest and Principal Components</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

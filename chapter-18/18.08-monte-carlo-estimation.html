@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.8 — Monte Carlo Estimation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="188--monte-carlo-estimation">18.8 — Monte Carlo Estimation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define an estimand and estimator; estimate means and probabilities using simulated samples; calculate sample variance and standard error; interpret an approximate confidence interval; distinguish sampling error, bias and model risk; and validate results against analytical financial examples.</p>
+<h2 id="1-the-estimation-problem">1. The estimation problem</h2>
+<p>Monte Carlo estimation approximates a model quantity using random samples. First define the <strong>estimand</strong>, the quantity of interest, such as the expected discounted payoff E[X] or the probability P(X&lt;0). An <strong>estimator</strong> is the rule applied to a sample; its realized value is an <strong>estimate</strong>.</p>
+<p>The calculation estimates a quantity under the specified model. A precisely estimated model value can still be inappropriate if the model, inputs or intended probability measure are wrong.</p>
+<h2 id="2-the-sample-mean">2. The sample mean</h2>
+<p>For N independent, identically distributed observations X₁,…,Xₙ with finite mean μ, use:</p>
+<p><strong>X̄ = (1/N) Σ Xᵢ.</strong></p>
+<p>The sample mean is unbiased for μ under these assumptions. With a finite mean, the law of large numbers supports convergence to μ as N increases. Individual estimates can move away from μ as the sample grows.</p>
+<p>If Var(X)=σ² is finite and observations are independent, Var(X̄)=σ²/N and its standard deviation, the standard error, is σ/√N. Estimate it by <strong>s/√N</strong>, where s uses the sample variance with denominator N−1.</p>
+<h2 id="3-worked-discrete-benchmark">3. Worked discrete benchmark</h2>
+<p>Suppose terminal payoff X is 80, 100 or 120 with probabilities .25, .50 and .25. Then:</p>
+<p><strong>E[X]=100</strong>, and <strong>Var(X)=.25(−20)²+.50(0)²+.25(20)²=200</strong>.</p>
+<p>For 10,000 independent observations the theoretical standard error of the mean is √200/√10000≈<strong>0.14142</strong>. This is the standard deviation of the estimator across repeated samples, not the standard deviation of individual outcomes, which is √200≈14.1421.</p>
+<h2 id="4-sample-variance">4. Sample variance</h2>
+<p>Given observed values, the unbiased sample variance is <strong>s²=Σ(Xᵢ−X̄)²/(N−1)</strong> for N≥2. For [80,100,120], the mean is 100, sample variance is 400 and sample standard deviation is 20. Its estimated standard error is 20/√3≈11.547.</p>
+<p>The population variance in Section 3 and the sample variance in this example use different inputs and denominators; they should not be conflated.</p>
+<h2 id="5-confidence-intervals">5. Confidence intervals</h2>
+<p>When a normal approximation is appropriate for the sampling distribution, a nominal 95% interval for the mean is:</p>
+<p><strong>X̄ ± 1.96 s/√N.</strong></p>
+<p>For an estimate 100.1 and SE .14142, the interval is approximately [99.823,100.377]. The frequentist interpretation is that the procedure covers the fixed model mean in approximately 95% of repeated samples under its assumptions; the realized interval either covers that value or it does not.</p>
+<p>This approximation may perform poorly for small samples, rare or highly skewed outcomes, or dependent draws. It does not cover model misspecification, parameter uncertainty or numerical bias automatically.</p>
+<h2 id="6-probability-estimation">6. Probability estimation</h2>
+<p>For an event A, define Iᵢ=1 if A occurs and 0 otherwise. The estimator <strong>p̂=ΣIᵢ/N</strong> is the event frequency. For independent Bernoulli draws with true probability p, its standard error is √[p(1−p)/N]. A common plug-in estimate substitutes p̂.</p>
+<p>For the discrete example, P(X&lt;100)=.25. At N=10,000, theoretical SE is √(.25×.75/10000)≈<strong>.00433</strong>. The plug-in SE becomes zero if no event is observed; this does not prove p=0. For rare events or boundary counts use an appropriate binomial interval and investigate sample size.</p>
+<h2 id="7-discounted-payoff-example">7. Discounted payoff example</h2>
+<p>Suppose X in Section 3 is paid in one year and the specified annual effective discount rate is 5%. Define Y=X/1.05. Its exact model expectation is <strong>100/1.05≈95.2381</strong>, and its standard deviation is √200/1.05≈13.4687. For 10,000 independent draws, the theoretical SE of the discounted mean is approximately .13469.</p>
+<p>The probabilities and discount rate must be appropriate for the intended purpose. A real-world expectation discounted at a chosen rate is not automatically an arbitrage-free price; risk-neutral valuation requires consistent assumptions.</p>
+<h2 id="8-bias-precision-and-model-risk">8. Bias, precision and model risk</h2>
+<p><strong>Bias</strong> is the difference between an estimator's expectation and the target. <strong>Sampling variability</strong> describes variation across samples. Mean squared error equals variance plus squared bias when these quantities exist.</p>
+<p>More independent samples typically reduce the variance of a sample mean but do not eliminate a biased payoff approximation, wrong input distribution, time-step bias or implementation mistake. A narrow confidence interval can describe a precisely estimated wrong model.</p>
+<h2 id="9-sample-size-planning">9. Sample size planning</h2>
+<p>If a reasonable preliminary standard deviation estimate is σ and a normal approximation is appropriate, a target approximate 95% half-width h suggests <strong>N≈(1.96σ/h)²</strong>, rounded upward. With σ=√200 and h=.5, this gives approximately 3,074 paths.</p>
+<p>This is a planning approximation, not a coverage guarantee. The preliminary σ may be inaccurate; tail behavior, dependence and stopping rules matter. Repeatedly checking an ordinary fixed-sample interval and stopping when it looks narrow can alter coverage; use a method designed for sequential stopping if needed.</p>
+<h2 id="10-variance-reduction-and-dependence">10. Variance reduction and dependence</h2>
+<p>Antithetic sampling, control variates and common random numbers can improve efficiency in appropriate settings. They change the structure of observations, so uncertainty must be calculated for the resulting estimator, such as independent <strong>pair averages</strong> for antithetic pairs or paired differences for comparisons.</p>
+<p>Using the same random stream accidentally across parallel workers can duplicate paths and invalidate an independence-based standard error. Use documented stream management and retain assignments. Different seeds alone do not prove independence.</p>
+<h2 id="11-reproducibility-and-validation">11. Reproducibility and validation</h2>
+<p>Record the estimand, payoff, distribution, probability measure, seed, generator, sample count, software versions, code revision and tolerances. Verify against analytical benchmarks, test boundary cases and compare independent replications. A seed supports replay, not correctness.</p>
+<p>A standard error describes sampling variability under stated assumptions; it is not a bound on the true market outcome or an investment-risk measure.</p>
+<h2 id="12-reference-implementation">12. Reference implementation</h2>
+<p>Save as <code>monte_carlo_estimation.py</code>. The code samples the three-state payoff, reports a sample mean, standard error, nominal normal interval and loss frequency. It uses a local standard-library generator and is educational.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean: float
+    sample_sd: float
+    standard_error: float
+    normal_95_interval: tuple[float, float]
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def draw_payoffs(count: int, seed: int) -&gt; list[float]:
+    if type(count) is not int or count &lt; 2 or type(seed) is not int:
+        raise ValueError("count &gt;= 2 and integer seed required")
+    rng = random.Random(seed)
+    result = []
+    for _ in range(count):
+        u = rng.random()
+        result.append(80.0 if u &lt; 0.25 else (100.0 if u &lt; 0.75 else 120.0))
+    return result
+
+
+def _observations(values: Iterable[float]) -&gt; list[Fraction]:
+    try:
+        values = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable observations required") from exc
+    return list(map(_number, values))
+
+
+def estimate_mean(values: Iterable[float]) -&gt; Summary:
+    vals = _observations(values)
+    n = len(vals)
+    if n &lt; 2:
+        raise ValueError("at least two observations required")
+    mean = sum(vals, Fraction(0)) / n
+    variance = sum(((v - mean) ** 2 for v in vals), Fraction(0)) / (n - 1)
+    sample_sd = _sqrt(variance)
+    se = _sqrt(variance / n)
+    if variance == 0:
+        interval = (_report(mean), _report(mean))
+    else:
+        with localcontext(
+            Context(
+                prec=100
+                + len(str(abs(mean.numerator)))
+                + len(str(mean.denominator))
+                + len(str(variance.numerator))
+                + len(str(variance.denominator)),
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            center = Decimal(mean.numerator) / Decimal(mean.denominator)
+            se_exact = (
+                Decimal(variance.numerator) / Decimal(variance.denominator) / n
+            ).sqrt()
+            half_width = Decimal("1.96") * se_exact
+            interval = (
+                _report(Fraction(center - half_width)),
+                _report(Fraction(center + half_width)),
+            )
+    return {
+        "count": n,
+        "mean": _report(mean),
+        "sample_sd": sample_sd,
+        "standard_error": se,
+        "normal_95_interval": interval,
+    }
+
+
+def event_frequency(values: Iterable[float], threshold: float) -&gt; float:
+    exact_threshold = _number(threshold)
+    vals = _observations(values)
+    if not vals:
+        raise ValueError("nonempty observations required")
+    return _float(Fraction(sum(x &lt; exact_threshold for x in vals), len(vals)))
+
+
+def discount(values: Iterable[float], rate: float) -&gt; list[float]:
+    exact_rate = _number(rate)
+    if exact_rate &lt;= -1:
+        raise ValueError("annual effective rate greater than -1 required")
+    return [_report(x / (1 + exact_rate)) for x in _observations(values)]
+
+
+class EstimationTests(unittest.TestCase):
+    def test_replay(self) -&gt; None:
+        self.assertEqual(draw_payoffs(20, 42), draw_payoffs(20, 42))
+
+    def test_support(self) -&gt; None:
+        self.assertTrue(all(x in (80, 100, 120) for x in draw_payoffs(100, 1)))
+
+    def test_known_mean(self) -&gt; None:
+        self.assertEqual(estimate_mean([80, 100, 120])["mean"], 100)
+
+    def test_known_sd(self) -&gt; None:
+        self.assertAlmostEqual(estimate_mean([80, 100, 120])["sample_sd"], 20)
+
+    def test_known_se(self) -&gt; None:
+        self.assertAlmostEqual(
+            estimate_mean([80, 100, 120])["standard_error"], 20 / math.sqrt(3)
+        )
+
+    def test_constant(self) -&gt; None:
+        self.assertEqual(estimate_mean([100, 100])["standard_error"], 0)
+
+    def test_frequency(self) -&gt; None:
+        self.assertEqual(event_frequency([80, 100, 120, 80], 100), 0.5)
+
+    def test_strict_threshold(self) -&gt; None:
+        self.assertEqual(event_frequency([100, 100], 100), 0)
+
+    def test_discount(self) -&gt; None:
+        self.assertAlmostEqual(discount([100], 0.05)[0], 100 / 1.05)
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            draw_payoffs(1, 1)
+
+    def test_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            discount([100], -1)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            estimate_mean([1, float("nan")])
+
+
+if __name__ == "__main__":
+    payoffs = draw_payoffs(10000, 42)
+    print("terminal:", estimate_mean(payoffs))
+    print("loss frequency:", event_frequency(payoffs, 100))
+    print("discounted:", estimate_mean(discount(payoffs, 0.05)))
+    unittest.main(verbosity=2)</code></pre>
+<p>The interval is a teaching example of a fixed-sample normal approximation; it is not a universal guarantee. The code does not calculate a binomial confidence interval or handle dependent samples.</p>
+<p>Numeric inputs must be finite int/float values within finite float range, excluding booleans; integer quantities remain exact and float observations use displayed-decimal values. Invalid inputs and unreportable nonzero outputs (overflow or underflow to zero) raise <code>ValueError</code>. Every exported mean/SD/SE/interval endpoint must be reportable; an unreportable sample SD is rejected even if its SE alone could fit. Exact whole-number means and constant interval endpoints remain integers. Variance, SE and interval arithmetic are evaluated before rounding reports. Finite rounding can still collapse a very narrow reported interval; this code does not certify arbitrary-precision bounds or statistical coverage.</p>
+<p>Observation inputs may be one-pass iterables. <code>estimate_mean</code> needs at least two values; <code>event_frequency</code> allows a single observation but rejects an empty sample; <code>discount</code> allows an empty list and validates its rate even then. Event comparison is strictly below the finite signed threshold. Signed payoffs are allowed. None of these functions checks IID assumptions or implements binomial or sequential intervals.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python monte_carlo_estimation.py
+python -m compileall -q monte_carlo_estimation.py</code></pre>
+<p>The twelve existing methods, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-estimation-review/README.md">Section 18.8 QA review</a>; original failures and corrected results are retained. They do not certify the financial model or production suitability.</p>
+<h2 id="13-twelve-step-lab">13. Twelve-step lab</h2>
+<ol type="1">
+<li>State the target, units, horizon and three-state probabilities.</li>
+<li>Calculate the exact mean and variance.</li>
+<li>Calculate the theoretical mean SE for 10,000 independent draws.</li>
+<li>Save the reference code and record Python version and seed.</li>
+<li>Run 10,000 draws; retain the mean, estimated SE and interval.</li>
+<li>Compare the estimate with the analytical mean in units of estimated SE.</li>
+<li>Estimate P(X&lt;100) and compare with .25.</li>
+<li>Discount payoffs at 5% and compare with 100/1.05.</li>
+<li>Repeat using several independent streams and observe sampling variation.</li>
+<li>Increase sample count and compare uncertainty without assuming monotonic improvement.</li>
+<li>Run invalid-input and reference tests and retain actual output.</li>
+<li>Record evidence and limitations for the later Book 1 QA phase.</li>
+</ol>
+<h2 id="14-forty-worked-exercises">14. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Estimand:</strong> What is E[X]? <strong>Answer:</strong> The model expected payoff.</li>
+<li><strong>Estimator:</strong> What is X̄? <strong>Answer:</strong> The sample mean as a rule.</li>
+<li><strong>Exact mean:</strong> Three-state example. <strong>Answer:</strong> 100.</li>
+<li><strong>Exact variance:</strong> Same model. <strong>Answer:</strong> 200.</li>
+<li><strong>Exact SD:</strong> Same model. <strong>Answer:</strong> √200≈14.1421.</li>
+<li><strong>Mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>Sample mean:</strong> [80,100,120]. <strong>Answer:</strong> 100.</li>
+<li><strong>Sample variance:</strong> Same sample. <strong>Answer:</strong> 400.</li>
+<li><strong>Sample SD:</strong> Same sample. <strong>Answer:</strong> 20.</li>
+<li><strong>Sample SE:</strong> Same sample. <strong>Answer:</strong> 20/√3≈11.547.</li>
+<li><strong>Event:</strong> X&lt;100. <strong>Answer:</strong> Model probability .25.</li>
+<li><strong>Indicator:</strong> X=100 under X&lt;100. <strong>Answer:</strong> 0.</li>
+<li><strong>Event SE:</strong> p=.25, N=10,000. <strong>Answer:</strong> Approximately .00433.</li>
+<li><strong>No events:</strong> Does this prove p=0? <strong>Answer:</strong> No.</li>
+<li><strong>Discount:</strong> E[X]=100 at 5%. <strong>Answer:</strong> Approximately 95.2381.</li>
+<li><strong>Discounted SD:</strong> √200/1.05. <strong>Answer:</strong> Approximately 13.4687.</li>
+<li><strong>Discounted mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .13469.</li>
+<li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it under independence.</li>
+<li><strong>Half SE:</strong> How many times as many paths? <strong>Answer:</strong> Approximately four.</li>
+<li><strong>Fixed sample CI:</strong> Estimate 100.1, SE .14142. <strong>Answer:</strong> Approximately [99.823,100.377].</li>
+<li><strong>CI interpretation:</strong> Is the fixed mean random after observing the interval? <strong>Answer:</strong> No, in the frequentist setup.</li>
+<li><strong>Coverage:</strong> Is nominal 95% guaranteed for all samples? <strong>Answer:</strong> No.</li>
+<li><strong>Small sample:</strong> Is normal approximation always reliable? <strong>Answer:</strong> No.</li>
+<li><strong>Bias:</strong> Can more paths remove model bias? <strong>Answer:</strong> No.</li>
+<li><strong>MSE:</strong> Relation to variance and bias? <strong>Answer:</strong> Variance plus squared bias.</li>
+<li><strong>N−1:</strong> Why in sample variance? <strong>Answer:</strong> It corrects variance estimation bias under IID assumptions.</li>
+<li><strong>Constant sample:</strong> Estimated SE? <strong>Answer:</strong> Zero, but it does not prove the underlying model has zero uncertainty.</li>
+<li><strong>Dependence:</strong> Can IID SE be used blindly? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate streams:</strong> Consequence? <strong>Answer:</strong> Effective sample size may be overstated.</li>
+<li><strong>Antithetic pairs:</strong> What is an independent unit for SE? <strong>Answer:</strong> The pair average when pairs are independent.</li>
+<li><strong>Common random numbers:</strong> How estimate uncertainty in a comparison? <strong>Answer:</strong> Use paired differences.</li>
+<li><strong>Planning:</strong> σ=√200, h=.5, z=1.96. <strong>Answer:</strong> Round (1.96√200/.5)² upward, about 3,074.</li>
+<li><strong>Sequential stopping:</strong> Does ordinary fixed-N coverage automatically remain valid? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> Does it prove correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> Why calculate one? <strong>Answer:</strong> To check the estimator against a known model value.</li>
+<li><strong>Risk-neutral:</strong> Is any expected payoff automatically a market price? <strong>Answer:</strong> No.</li>
+<li><strong>Rare event:</strong> Is a normal interval always suitable? <strong>Answer:</strong> No.</li>
+<li><strong>Variance reduction:</strong> Is it guaranteed for every problem? <strong>Answer:</strong> No.</li>
+<li><strong>Standard error:</strong> Is it the volatility of individual outcomes? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> What should be retained? <strong>Answer:</strong> Inputs, model, generator, seed, sample count, version, estimates and limitations.</li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean differs from 100</td>
+<td>Sampling variation or implementation error</td>
+<td>Compare estimated SE and benchmark</td>
+</tr>
+<tr class="even">
+<td>Interval is narrow but result is implausible</td>
+<td>Model or input bias</td>
+<td>Review assumptions independently</td>
+</tr>
+<tr class="odd">
+<td>Probability SE is zero after no events</td>
+<td>Plug-in estimate at boundary</td>
+<td>Use a suitable interval and review sample size</td>
+</tr>
+<tr class="even">
+<td>Repeated runs are identical unexpectedly</td>
+<td>Duplicate seed or streams</td>
+<td>Inspect generator and stream assignment</td>
+</tr>
+<tr class="odd">
+<td>SE does not fall as expected</td>
+<td>Dependence or changing distribution</td>
+<td>Check independent units and estimator</td>
+</tr>
+<tr class="even">
+<td>Discounted result treated as market price</td>
+<td>Measure and discount assumptions unclear</td>
+<td>State purpose and valuation framework</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-status">16. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.9 — Convergence.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages">OpenStax Introductory Statistics 2e §7.1, sampling means and standard error</a></li>
+</ul>
+<p>The Decimal report calculations use explicit local arithmetic settings preserving the original input-dependent precision. Caller rounding, exponent and trap settings do not determine these reports. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-estimation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.07-scenario-analysis.html">Previous · 18.7 — Scenario Analysis</a><a href="18.09-convergence.html">Next · 18.9 — Convergence</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

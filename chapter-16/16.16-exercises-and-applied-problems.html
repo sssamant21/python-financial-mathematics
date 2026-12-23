@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.16 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1616--exercises-and-applied-problems">16.16 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="purpose-and-learning-outcomes">Purpose and learning outcomes</h2>
+<p>This final chapter section consolidates <strong>portfolio weights, simple and expected returns, covariance, variance, volatility, diversification, two- and multi-asset portfolios, efficient portfolio concepts, investment constraints, rebalancing, and the Chapter 16 portfolio engine</strong>.</p>
+<p>Learners should independently calculate portfolio statistics, verify units and assumptions, recognize infeasible portfolios, reconcile risk contributions, and explain when a mathematical result is not a reliable investment forecast.</p>
+<h2 id="1-working-assumptions-and-notation">1. Working assumptions and notation</h2>
+<p>Let w be the weight vector, μ the vector of expected simple returns, and Σ the covariance matrix over the <strong>same period</strong>.</p>
+<ul>
+<li>Fully invested budget: <strong>Σᵢwᵢ=1</strong>.</li>
+<li>Long-only: <strong>wᵢ≥0</strong>.</li>
+<li>Expected return: <strong>μp=wᵀμ</strong>.</li>
+<li>Variance: <strong>σp²=wᵀΣw</strong>.</li>
+<li>Volatility: <strong>σp=√(wᵀΣw)</strong>.</li>
+<li>Covariance from correlation: <strong>Cov(i,j)=ρᵢⱼσᵢσⱼ</strong>.</li>
+<li>Component variance: <strong>VCᵢ=wᵢ(Σw)ᵢ</strong>.</li>
+<li>Component volatility for σp&gt;0: <strong>RCᵢ=VCᵢ/σp</strong>.</li>
+<li>One-way turnover for a self-financing rebalance: <strong>T=½Σᵢ|wᵢ,target−wᵢ,current|</strong>.</li>
+</ul>
+<p><strong>Base three-asset dataset:</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th style="text-align: right;">Weight</th>
+<th style="text-align: right;">Expected return</th>
+<th style="text-align: right;">Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">.08</td>
+<td style="text-align: right;">.04</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">.30</td>
+<td style="text-align: right;">.05</td>
+<td style="text-align: right;">.09</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">.02</td>
+<td style="text-align: right;">.0004</td>
+</tr>
+</tbody>
+</table>
+</div><p>The covariance matrix is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>[[0.0400, 0.0060, 0.0000],
+ [0.0060, 0.0900, 0.0000],
+ [0.0000, 0.0000, 0.0004]]</code></pre>
+<p>All figures are hypothetical and are not recommendations or predictions.</p>
+<h2 id="2-exercise-strategy">2. Exercise strategy</h2>
+<p>First work each question without code. Then reproduce the calculation with Python. Document intermediate values, time horizon, whether returns are simple or logarithmic, and whether weights are long-only or leveraged. For matrix calculations, independently verify symmetry, asset ordering, and contribution reconciliation.</p>
+<h2 id="3-fifty-worked-exercises-with-solutions">3. Fifty worked exercises with solutions</h2>
+<h3 id="exercise-01--budget-normalization">Exercise 01 — Budget normalization</h3>
+<p><strong>Problem:</strong> Raw positions have values $40, $35, and $25.</p>
+<p><strong>Worked solution:</strong> NAV=$100; weights [.40,.35,.25].</p>
+<h3 id="exercise-02--short-positions">Exercise 02 — Short positions</h3>
+<p><strong>Problem:</strong> Hold $120 long A and $20 short B against $100 NAV.</p>
+<p><strong>Worked solution:</strong> Weights [1.2,-.2]; net=1 and gross=1.4.</p>
+<h3 id="exercise-03--portfolio-return">Exercise 03 — Portfolio return</h3>
+<p><strong>Problem:</strong> Weights [.4,.6]; simple returns [.1,-.05].</p>
+<p><strong>Worked solution:</strong> Rp=.4(.1)+.6(-.05)=.01, or 1%.</p>
+<h3 id="exercise-04--expected-return">Exercise 04 — Expected return</h3>
+<p><strong>Problem:</strong> Weights [.5,.3,.2]; expected returns [.08,.05,.02].</p>
+<p><strong>Worked solution:</strong> μp=.04+.015+.004=.059.</p>
+<h3 id="exercise-05--two-asset-covariance">Exercise 05 — Two-asset covariance</h3>
+<p><strong>Problem:</strong> σA=.2, σB=.3, correlation .5.</p>
+<p><strong>Worked solution:</strong> CovAB=.5(.2)(.3)=.03.</p>
+<h3 id="exercise-06--correlation-from-covariance">Exercise 06 — Correlation from covariance</h3>
+<p><strong>Problem:</strong> CovAB=.006, σA=.2, σB=.3.</p>
+<p><strong>Worked solution:</strong> ρ=.006/(.2×.3)=.1.</p>
+<h3 id="exercise-07--two-asset-variance">Exercise 07 — Two-asset variance</h3>
+<p><strong>Problem:</strong> Weights [.6,.4], variances [.04,.09], covariance .006.</p>
+<p><strong>Worked solution:</strong> Variance=.36(.04)+.16(.09)+2(.6)(.4)(.006)=.03168.</p>
+<h3 id="exercise-08--two-asset-volatility">Exercise 08 — Two-asset volatility</h3>
+<p><strong>Problem:</strong> Variance=.03168.</p>
+<p><strong>Worked solution:</strong> Volatility=√.03168≈17.80%.</p>
+<h3 id="exercise-09--perfect-correlation">Exercise 09 — Perfect correlation</h3>
+<p><strong>Problem:</strong> Equal weights; σA=.2, σB=.3, ρ=1.</p>
+<p><strong>Worked solution:</strong> σp=.5(.2)+.5(.3)=.25.</p>
+<h3 id="exercise-10--perfect-negative-correlation">Exercise 10 — Perfect negative correlation</h3>
+<p><strong>Problem:</strong> σA=.2, σB=.3, ρ=-1; weights [.6,.4].</p>
+<p><strong>Worked solution:</strong> σp=|.6(.2)-.4(.3)|=0.</p>
+<h3 id="exercise-11--minimum-variance-weight">Exercise 11 — Minimum-variance weight</h3>
+<p><strong>Problem:</strong> Two assets σA²=.04, σB²=.09, covariance=0.</p>
+<p><strong>Worked solution:</strong> wA=.09/(.04+.09)=9/13≈.6923.</p>
+<h3 id="exercise-12--minimum-variance-portfolio-return">Exercise 12 — Minimum-variance portfolio return</h3>
+<p><strong>Problem:</strong> GMV weights [9/13,4/13], means [.08,.04].</p>
+<p><strong>Worked solution:</strong> μp=(9×.08+4×.04)/13=.88/13≈.06769.</p>
+<h3 id="exercise-13--covariance-matrix-symmetry">Exercise 13 — Covariance matrix symmetry</h3>
+<p><strong>Problem:</strong> Σ12=.006 and Σ21=.004.</p>
+<p><strong>Worked solution:</strong> Invalid asymmetric covariance input; reconcile source.</p>
+<h3 id="exercise-14--covariance-psd">Exercise 14 — Covariance PSD</h3>
+<p><strong>Problem:</strong> Σ=[[1,2],[2,1]].</p>
+<p><strong>Worked solution:</strong> Eigenvalues 3 and -1; matrix is not PSD.</p>
+<h3 id="exercise-15--three-asset-variance">Exercise 15 — Three-asset variance</h3>
+<p><strong>Problem:</strong> Weights [.5,.3,.2], Σ=[[.04,.006,0],[.006,.09,0],[0,0,.0004]].</p>
+<p><strong>Worked solution:</strong> Variance=.019916.</p>
+<h3 id="exercise-16--three-asset-volatility">Exercise 16 — Three-asset volatility</h3>
+<p><strong>Problem:</strong> Variance=.019916.</p>
+<p><strong>Worked solution:</strong> σ≈.141124=14.11%.</p>
+<h3 id="exercise-17--marginal-variance-a">Exercise 17 — Marginal variance A</h3>
+<p><strong>Problem:</strong> Use the base portfolio to calculate the unconstrained partial derivative of variance V=wᵀΣw with respect to this weight, holding other weights fixed.</p>
+<p><strong>Worked solution:</strong> The derivative is 2(Σw)=.0436. A budget-preserving rebalance uses a directional derivative involving offsetting weight changes.</p>
+<h3 id="exercise-18--marginal-variance-b">Exercise 18 — Marginal variance B</h3>
+<p><strong>Problem:</strong> Use the base portfolio to calculate the unconstrained partial derivative of variance V=wᵀΣw with respect to this weight, holding other weights fixed.</p>
+<p><strong>Worked solution:</strong> The derivative is 2(Σw)=.06. A budget-preserving rebalance uses a directional derivative involving offsetting weight changes.</p>
+<h3 id="exercise-19--marginal-variance-c">Exercise 19 — Marginal variance C</h3>
+<p><strong>Problem:</strong> Use the base portfolio to calculate the unconstrained partial derivative of variance V=wᵀΣw with respect to this weight, holding other weights fixed.</p>
+<p><strong>Worked solution:</strong> The derivative is 2(Σw)=.00016. A budget-preserving rebalance uses a directional derivative involving offsetting weight changes.</p>
+<h3 id="exercise-20--variance-contribution-a">Exercise 20 — Variance contribution A</h3>
+<p><strong>Problem:</strong> Weight .5; covariance-weighted exposure (Σw)=.0218 (half the unconstrained variance derivative).</p>
+<p><strong>Worked solution:</strong> VC_A=.0109.</p>
+<h3 id="exercise-21--variance-contribution-b">Exercise 21 — Variance contribution B</h3>
+<p><strong>Problem:</strong> Weight .3; covariance-weighted exposure (Σw)=.03 (half the unconstrained variance derivative).</p>
+<p><strong>Worked solution:</strong> VC_B=.009.</p>
+<h3 id="exercise-22--variance-contribution-c">Exercise 22 — Variance contribution C</h3>
+<p><strong>Problem:</strong> Weight .2; covariance-weighted exposure (Σw)=.00008 (half the unconstrained variance derivative).</p>
+<p><strong>Worked solution:</strong> VC_C=.000016.</p>
+<h3 id="exercise-23--variance-reconciliation">Exercise 23 — Variance reconciliation</h3>
+<p><strong>Problem:</strong> VCs [.0109,.009,.000016].</p>
+<p><strong>Worked solution:</strong> Sum=.019916.</p>
+<h3 id="exercise-24--volatility-contribution-a">Exercise 24 — Volatility contribution A</h3>
+<p><strong>Problem:</strong> VC_A=.0109, σ=√.019916.</p>
+<p><strong>Worked solution:</strong> RC_A=.0109/√.019916≈.07724.</p>
+<h3 id="exercise-25--portfolio-sharpe-ratio">Exercise 25 — Portfolio Sharpe ratio</h3>
+<p><strong>Problem:</strong> μ=.08, rf=.02, σ=.20.</p>
+<p><strong>Worked solution:</strong> Expected Sharpe=.3.</p>
+<h3 id="exercise-26--zero-volatility-sharpe">Exercise 26 — Zero-volatility Sharpe</h3>
+<p><strong>Problem:</strong> μ=.02, rf=.02, σ=0.</p>
+<p><strong>Worked solution:</strong> Undefined under the usual formula; do not divide by zero.</p>
+<h3 id="exercise-27--dominance">Exercise 27 — Dominance</h3>
+<p><strong>Problem:</strong> A: μ=.08, variance=.02; B: μ=.06, variance=.03.</p>
+<p><strong>Worked solution:</strong> A dominates B.</p>
+<h3 id="exercise-28--tradeoff">Exercise 28 — Tradeoff</h3>
+<p><strong>Problem:</strong> A: μ=.08, variance=.04; B: μ=.06, variance=.02.</p>
+<p><strong>Worked solution:</strong> Neither dominates the other.</p>
+<h3 id="exercise-29--return-target">Exercise 29 — Return target</h3>
+<p><strong>Problem:</strong> μA=.08, μB=.04, required μp≥.07, long-only.</p>
+<p><strong>Worked solution:</strong> wA≥.75.</p>
+<h3 id="exercise-30--infeasible-target">Exercise 30 — Infeasible target</h3>
+<p><strong>Problem:</strong> Both asset means ≤.08, target=.10, long-only.</p>
+<p><strong>Worked solution:</strong> No feasible portfolio reaches 10%.</p>
+<h3 id="exercise-31--simplex-grid-count">Exercise 31 — Simplex grid count</h3>
+<p><strong>Problem:</strong> Three assets, weights in increments of .25.</p>
+<p><strong>Worked solution:</strong> Nonnegative integer compositions (ordered asset counts) of 4 into 3 parts: C(6,2)=15.</p>
+<h3 id="exercise-32--position-cap">Exercise 32 — Position cap</h3>
+<p><strong>Problem:</strong> Weights [.5,.3,.2], caps [.4,.4,.3].</p>
+<p><strong>Worked solution:</strong> First position breaches by .1.</p>
+<h3 id="exercise-33--sector-exposure">Exercise 33 — Sector exposure</h3>
+<p><strong>Problem:</strong> First two assets weights .5 and .3 are in same sector.</p>
+<p><strong>Worked solution:</strong> Sector exposure=.8.</p>
+<h3 id="exercise-34--sector-limit">Exercise 34 — Sector limit</h3>
+<p><strong>Problem:</strong> Sector exposure=.8, cap=.7.</p>
+<p><strong>Worked solution:</strong> Breach=.1.</p>
+<h3 id="exercise-35--budget-feasibility">Exercise 35 — Budget feasibility</h3>
+<p><strong>Problem:</strong> Independent lower bounds [.6,.6].</p>
+<p><strong>Worked solution:</strong> Sum of floors 1.2&gt;1: infeasible.</p>
+<h3 id="exercise-36--upper-feasibility">Exercise 36 — Upper feasibility</h3>
+<p><strong>Problem:</strong> Independent upper bounds [.4,.4].</p>
+<p><strong>Worked solution:</strong> Sum of caps .8&lt;1: infeasible.</p>
+<h3 id="exercise-37--gross-leverage">Exercise 37 — Gross leverage</h3>
+<p><strong>Problem:</strong> Weights [1.2,-.2].</p>
+<p><strong>Worked solution:</strong> Gross=1.4, net=1.</p>
+<h3 id="exercise-38--weight-drift">Exercise 38 — Weight drift</h3>
+<p><strong>Problem:</strong> Initial [.5,.5], returns [.1,0].</p>
+<p><strong>Worked solution:</strong> Rp=.05; new weights [55/105,50/105].</p>
+<h3 id="exercise-39--ending-nav">Exercise 39 — Ending NAV</h3>
+<p><strong>Problem:</strong> Initial NAV $100; Rp=.05.</p>
+<p><strong>Worked solution:</strong> Ending NAV=$105 before trades and costs.</p>
+<h3 id="exercise-40--trade-sizing">Exercise 40 — Trade sizing</h3>
+<p><strong>Problem:</strong> NAV=$100; current [.4,.6], target [.5,.5].</p>
+<p><strong>Worked solution:</strong> Buy $10 A, sell $10 B before costs.</p>
+<h3 id="exercise-41--one-way-turnover">Exercise 41 — One-way turnover</h3>
+<p><strong>Problem:</strong> Current [.4,.6], target [.5,.5].</p>
+<p><strong>Worked solution:</strong> T=.5(.1+.1)=.1.</p>
+<h3 id="exercise-42--gross-traded-notional">Exercise 42 — Gross traded notional</h3>
+<p><strong>Problem:</strong> Same portfolio and NAV $100.</p>
+<p><strong>Worked solution:</strong> Gross traded=$20.</p>
+<h3 id="exercise-43--trading-cost">Exercise 43 — Trading cost</h3>
+<p><strong>Problem:</strong> Gross traded $20, rate .1% on each dollar traded.</p>
+<p><strong>Worked solution:</strong> Approximate cost=$.02.</p>
+<h3 id="exercise-44--threshold-trigger">Exercise 44 — Threshold trigger</h3>
+<p><strong>Problem:</strong> Target [.5,.5], actual [.56,.44], absolute band .05.</p>
+<p><strong>Worked solution:</strong> Trigger: max absolute deviation .06&gt;.05.</p>
+<h3 id="exercise-45--no-threshold-trigger">Exercise 45 — No threshold trigger</h3>
+<p><strong>Problem:</strong> Target [.5,.5], actual [.52,.48], band .05.</p>
+<p><strong>Worked solution:</strong> No trigger.</p>
+<h3 id="exercise-46--common-volatility-shock">Exercise 46 — Common volatility shock</h3>
+<p><strong>Problem:</strong> All asset volatilities doubled; correlations unchanged.</p>
+<p><strong>Worked solution:</strong> Covariance ×4; portfolio variance ×4; portfolio volatility ×2.</p>
+<h3 id="exercise-47--sample-covariance">Exercise 47 — Sample covariance</h3>
+<p><strong>Problem:</strong> Series A=[1,2,3], B=[2,4,6].</p>
+<p><strong>Worked solution:</strong> Means 2 and 4; sample covariance=[(-1)(-2)+0+1(2)]/(3-1)=2.</p>
+<h3 id="exercise-48--sample-covariance-denominator">Exercise 48 — Sample covariance denominator</h3>
+<p><strong>Problem:</strong> T=60 aligned daily observations.</p>
+<p><strong>Worked solution:</strong> Unbiased sample covariance uses denominator 59, not 60.</p>
+<h3 id="exercise-49--external-flow">Exercise 49 — External flow</h3>
+<p><strong>Problem:</strong> Investor deposits $100 before rebalancing.</p>
+<p><strong>Worked solution:</strong> Deposit increases NAV but is not investment return.</p>
+<h3 id="exercise-50--model-validation">Exercise 50 — Model validation</h3>
+<p><strong>Problem:</strong> Reference unit tests included but not executed.</p>
+<p><strong>Worked solution:</strong> Status remains draft; no runtime certification.</p>
+<h2 id="4-integrated-applied-case-a--healthcare-endowment-portfolio">4. Integrated applied case A — Healthcare endowment portfolio</h2>
+<p>A fictional healthcare endowment invests 50% in broad equities, 30% in bonds, and 20% in cash-like instruments. Use the base three-asset expected returns and covariance matrix.</p>
+<p><strong>Tasks:</strong> Calculate expected return, variance, volatility, component risk contributions, and determine whether a maximum 45% equity allocation is satisfied.</p>
+<p><strong>Solution:</strong> Expected return=.059. Variance=.019916. Volatility=√.019916≈14.11%. The variance contributions [.0109, .009, .000016] sum to .019916. Divide each by portfolio volatility to obtain the volatility contributions [7.7237, 6.3774, 0.0113] in percentage points. Their sum before rounding is about 14.1124 percentage points. The 50% equity allocation violates a 45% cap by five percentage points. A risk-optimal portfolio is not automatically mandate-compliant.</p>
+<h2 id="5-integrated-applied-case-b--two-asset-minimum-variance">5. Integrated applied case B — Two-asset minimum variance</h2>
+<p>A fictional pension plan considers two assets with variances .04 and .09 and zero covariance. Expected returns are 8% and 4%.</p>
+<p><strong>Tasks:</strong> Find the unconstrained minimum-variance weights subject to the budget, calculate expected return, variance, and volatility, and test a 7% return requirement.</p>
+<p><strong>Solution:</strong> Weight A=.09/(.04+.09)=9/13≈69.23%; B=4/13≈30.77%. Expected return=.0676923≈6.77%. Variance=.0036/.13≈.0276923; volatility≈16.64%. The GMV allocation does not meet the 7% return floor; the feasible target-return portfolio requires at least 75% in A. In this particular example the minimum-variance feasible target solution is exactly 75% in A because the GMV weight lies below that threshold.</p>
+<h2 id="6-integrated-applied-case-c--rebalancing-after-market-drift">6. Integrated applied case C — Rebalancing after market drift</h2>
+<p>A $100 fictional account begins with 50% in A and 50% in B. During the period A earns +10% and B earns 0%. The policy target remains 50/50.</p>
+<p><strong>Tasks:</strong> Compute portfolio return, ending NAV, drifted weights, frictionless rebalance trades, one-way turnover, and whether an absolute five-percentage-point band triggers.</p>
+<p><strong>Solution:</strong> Portfolio return=5%, ending NAV=$105, and drifted weights=[55/105,50/105]≈[.5238095,.4761905]. To restore 50/50, each holding must equal $52.50. Sell $2.50 of A and buy $2.50 of B. One-way turnover=$2.50/$105≈2.381%. The largest deviation is about 2.381 percentage points, so a five-percentage-point absolute band does <strong>not</strong> trigger.</p>
+<h2 id="7-integrated-applied-case-d--covariance-stress-and-model-risk">7. Integrated applied case D — Covariance stress and model risk</h2>
+<p>A risk committee suspects that asset volatilities may double while pairwise correlations remain unchanged.</p>
+<p><strong>Tasks:</strong> Transform the covariance matrix, calculate the new portfolio variance and volatility, and explain what the scenario omits.</p>
+<p><strong>Solution:</strong> Every covariance element is multiplied by four. The base portfolio variance becomes 4(.019916)=.079664. Volatility doubles from √.019916≈14.11% to approximately 28.22%. This scenario does not account for changing correlations, liquidity spirals, jumps, or model uncertainty.</p>
+<h2 id="8-integrated-applied-case-e--governance-and-feasibility">8. Integrated applied case E — Governance and feasibility</h2>
+<p>A portfolio has weights [.5,.3,.2], individual caps [.6,.4,.3], and a combined A+B sector cap of .7. A target return floor of 6% is also required.</p>
+<p><strong>Tasks:</strong> Check budget, individual caps, sector cap, and target return.</p>
+<p><strong>Solution:</strong> Budget and individual caps pass. Sector A+B=.8 breaches the .7 cap by .1. Expected return=.059 is below .06 by .001 (0.1 percentage point). The proposed portfolio is infeasible under the stated combined mandate, even though its individual positions pass.</p>
+<h2 id="9-reference-python-solution-and-unit-tests">9. Reference Python solution and unit tests</h2>
+<p>Save the following as <code>chapter16_applied_problems.py</code>. This complete standard-library reference covers portfolio return and risk, variance contributions, sample covariance, buy-and-hold drift, and frictionless rebalancing. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+from typing import Optional, Sequence, TypedDict, Union
+
+StatisticsResult = TypedDict("StatisticsResult", {
+    "expected_return": float,
+    "variance": float,
+    "volatility": float,
+    "variance_contributions": list[float],
+    "volatility_contributions": Optional[list[float]],
+})
+
+DriftResult = TypedDict("DriftResult", {
+    "return": float,
+    "weights": list[float],
+})
+
+RebalanceResult = TypedDict("RebalanceResult", {
+    "trades": list[float],
+    "one_way_turnover": float,
+})
+
+PortfolioStatsResult = TypedDict("PortfolioStatsResult", {
+    "mean": float,
+    "variance": float,
+    "volatility": float,
+    "variance_contributions": list[float],
+    "volatility_contributions": Optional[list[float]],
+})
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def _float(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator)/Decimal(x.denominator)).sqrt()
+
+def psd(a: list[list[Fraction]]) -&gt; bool:
+    # Exact Schur complements; a zero pivot must have an all-zero row.
+    exact_a=[row[:] for row in a]
+    for k in range(len(exact_a)):
+        pivot=exact_a[k][k]
+        if pivot&lt;0:
+            return False
+        if pivot==0:
+            if any(exact_a[k][j]!=0 for j in range(k+1,len(exact_a))):
+                return False
+            continue
+        for i in range(k+1,len(exact_a)):
+            for j in range(i,len(exact_a)):
+                exact_a[i][j]-=exact_a[i][k]*exact_a[k][j]/pivot
+                exact_a[j][i]=exact_a[i][j]
+    return True
+
+def _covariance(cov: Sequence[Sequence[float]], tolerance: float = 1e-10) -&gt; tuple[list[list[Fraction]], Fraction]:
+    relative=exact(tolerance)
+    if relative&lt;0 or relative&gt;Fraction(1,10**6):
+        raise ValueError("relative tolerance must be in [0,1e-6]")
+    n=None
+    if not isinstance(cov,(list,tuple)) or not cov:
+        raise ValueError("nonempty square covariance required")
+    if n is None:
+        n=len(cov)
+    if len(cov)!=n or any(not isinstance(row,(list,tuple)) or len(row)!=n for row in cov):
+        raise ValueError("square aligned covariance required")
+    a=[[exact(x) for x in row] for row in cov]
+    if any(a[i][i]&lt;0 for i in range(n)):
+        raise ValueError("negative asset variance")
+    scale=max(a[i][i] for i in range(n))
+    delta=scale*relative
+    for i in range(n):
+        for j in range(i+1,n):
+            if abs(a[i][j]-a[j][i])&gt;max(abs(a[i][j]),abs(a[j][i]))*relative+delta:
+                raise ValueError("covariance must be symmetric within stated tolerance")
+            a[i][j]=a[j][i]=(a[i][j]+a[j][i])/2
+    if any(a[i][i]==0 and any(a[i][j]!=0 for j in range(n)) for i in range(n)):
+        raise ValueError("zero variance requires zero covariance row")
+    shifted=[[a[i][j]+(delta if i==j else 0) for j in range(n)] for i in range(n)]
+    if not psd(shifted):
+        raise ValueError("covariance is not PSD within scale-relative tolerance")
+    return a,delta
+
+def _numbers(values: Sequence[float], name: str) -&gt; list[Fraction]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError(name+" must be a nonempty list/tuple")
+    return [exact(x) for x in values]
+
+def _weights(values: Sequence[float], normalize: bool = True) -&gt; list[Fraction]:
+    w=_numbers(values,"weights");budget=sum(w, Fraction(0))
+    if min(w)&lt;0 or abs(budget-1)&gt;Fraction(1,10**10):
+        raise ValueError("long-only absolute budget tolerance 1e-10 required")
+    return [x/budget for x in w] if normalize else w
+
+def _inputs(w: Sequence[float], mu: Sequence[float], cov: Sequence[Sequence[float]]) -&gt; tuple[list[Fraction], list[Fraction], list[list[Fraction]]]:
+    exact_w=_weights(w);exact_mu=_numbers(mu,"means");exact_cov,_=_covariance(cov)
+    if len(exact_w)!=len(exact_mu) or len(exact_w)!=len(exact_cov):
+        raise ValueError("dimensions must align")
+    return exact_w,exact_mu,exact_cov
+
+def check(w: Sequence[float], mu: Sequence[float], cov: Sequence[Sequence[float]]) -&gt; None:
+    _inputs(w,mu,cov)
+
+def _reconcile(values: Sequence[float], total: float) -&gt; None:
+    try:
+        summed=math.fsum(values)
+    except OverflowError as exc:
+        raise ValueError("reported contributions cannot reconcile") from exc
+    if not math.isclose(summed,total,rel_tol=1e-10,abs_tol=0):
+        raise ValueError("reported contributions lose reconciliation")
+
+def _statistics(w: list[Fraction], mu: list[Fraction], cov: list[list[Fraction]]) -&gt; StatisticsResult:
+    weighted=[sum((cov[i][j]*w[j] for j in range(len(w))), Fraction(0)) for i in range(len(w))]
+    vc=[w[i]*weighted[i] for i in range(len(w))];variance=sum(vc, Fraction(0))
+    if variance&lt;0:
+        raise ValueError("negative exact requested quadratic variance")
+    reported_variance=_float(variance);sigma=_float(root(variance))
+    contribution=[_float(x) for x in vc];_reconcile(contribution,reported_variance)
+    rc=None
+    if variance&gt;0:
+        rc=[(-1 if x&lt;0 else 1)*_float(root(x*x/variance)) for x in vc]
+        _reconcile(rc,sigma)
+    return {"expected_return":_float(sum((w[i]*mu[i] for i in range(len(w))), Fraction(0))),
+            "variance":reported_variance,"volatility":sigma,
+            "variance_contributions":contribution,"volatility_contributions":rc}
+
+def portfolio_stats(weights: Sequence[float], means: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; PortfolioStatsResult:
+    result=_statistics(*_inputs(weights,means,covariance))
+    return {"mean": result["expected_return"], "variance": result["variance"], "volatility": result["volatility"], "variance_contributions": result["variance_contributions"], "volatility_contributions": result["volatility_contributions"]}
+
+def drift(w: Sequence[float], returns: Sequence[float]) -&gt; DriftResult:
+    exact_w=_weights(w);exact_returns=_numbers(returns,"returns")
+    if len(exact_w)!=len(exact_returns) or min(exact_returns)&lt;-1:
+        raise ValueError("aligned simple returns &gt;= -100% required")
+    values=[exact_w[i]*(1+exact_returns[i]) for i in range(len(exact_w))];total=sum(values, Fraction(0))
+    if total&lt;=0:
+        raise ValueError("NAV exhausted")
+    realized=_float(sum((exact_w[i]*exact_returns[i] for i in range(len(exact_w))), Fraction(0)))
+    if realized==-1:
+        raise ValueError("positive ending NAV cannot report total loss")
+    ending=[_float(x/total) for x in values];_reconcile(ending,1.0)
+    return {"return":realized,"weights":ending}
+
+def rebalance(current: Sequence[float], target: Sequence[float], nav: float) -&gt; RebalanceResult:
+    a=_weights(current);b=_weights(target);exact_nav=exact(nav)
+    if len(a)!=len(b) or exact_nav&lt;=0:
+        raise ValueError("aligned weights and positive NAV required")
+    delta=[b[i]-a[i] for i in range(len(a))];trades=[exact_nav*x for x in delta]
+    gross=sum((abs(x) for x in trades), Fraction(0));display=[_float(x) for x in trades]
+    if abs(sum((Fraction(str(x)) for x in display), Fraction(0)))&gt;Fraction(1,10**12)*gross:
+        raise ValueError("reported frictionless trades lose cash reconciliation")
+    return {"trades":display,
+            "one_way_turnover":_float(sum((abs(x) for x in delta), Fraction(0))/2)}
+
+def sample_covariance(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    exact_a=_numbers(a,"sample a");exact_b=_numbers(b,"sample b")
+    if len(exact_a)!=len(exact_b) or len(exact_a)&lt;2:
+        raise ValueError("aligned T&gt;=2 required")
+    ma=sum(exact_a, Fraction(0))/len(exact_a);mb=sum(exact_b, Fraction(0))/len(exact_b)
+    return _float(sum(((x-ma)*(y-mb) for x,y in zip(exact_a,exact_b)), Fraction(0))/(len(exact_a)-1))
+
+class Chapter16Tests(unittest.TestCase):
+    w=[.5,.3,.2];mu=[.08,.05,.02]
+    cov=[[.04,.006,0],[.006,.09,0],[0,0,.0004]]
+    def test_01_return(self) -&gt; None:self.assertAlmostEqual(portfolio_stats(self.w,self.mu,self.cov)["mean"],.059)
+    def test_02_variance(self) -&gt; None:self.assertAlmostEqual(portfolio_stats(self.w,self.mu,self.cov)["variance"],.019916)
+    def test_03_volatility(self) -&gt; None:self.assertAlmostEqual(portfolio_stats(self.w,self.mu,self.cov)["volatility"],math.sqrt(.019916))
+    def test_04_variance_contributions(self) -&gt; None:
+        r=portfolio_stats(self.w,self.mu,self.cov)
+        self.assertAlmostEqual(math.fsum(r["variance_contributions"]),r["variance"])
+    def test_05_volatility_contributions(self) -&gt; None:
+        r=portfolio_stats(self.w,self.mu,self.cov)
+        assert r["volatility_contributions"] is not None
+        self.assertAlmostEqual(math.fsum(r["volatility_contributions"]),r["volatility"])
+    def test_06_sample_covariance(self) -&gt; None:self.assertAlmostEqual(sample_covariance([1,2,3],[2,4,6]),2)
+    def test_07_drift_return(self) -&gt; None:self.assertAlmostEqual(drift([.5,.5],[.1,0])["return"],.05)
+    def test_08_drift_weights(self) -&gt; None:self.assertAlmostEqual(drift([.5,.5],[.1,0])["weights"][0],.55/1.05)
+    def test_09_trades(self) -&gt; None:self.assertAlmostEqual(rebalance([.4,.6],[.5,.5],100)["trades"][0],10)
+    def test_10_turnover(self) -&gt; None:self.assertAlmostEqual(rebalance([.4,.6],[.5,.5],100)["one_way_turnover"],.1)
+    def test_11_one_asset(self) -&gt; None:self.assertAlmostEqual(portfolio_stats([1],[.07],[[.04]])["volatility"],.2)
+    def test_12_invalid(self) -&gt; None:
+        for fn in (lambda:portfolio_stats([.4,.4],[.08,.05],[[.04,0],[0,.09]]),
+                   lambda:sample_covariance([1],[2]),
+                   lambda:drift([.5,.5],[-1,-1]),
+                   lambda:rebalance([.5,.5],[.5,.5],0)):
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python chapter16_applied_problems.py
+python -m compileall -q chapter16_applied_problems.py</code></pre>
+<p><strong>Validation note:</strong> Scoped current-source executions, all50 answers/five cases, linked Chapter16 calls and limits are recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-applied-answers-review/README.md">assessment review</a>. The reference is a long-only synthetic-model implementation, not certification or a full mandate/trading engine.</p>
+<p>The corrected implementation follows Section16.15: integer/displayed-decimal rational intermediates, 80-digit Decimal roots, absolute unit-budget tolerance1e-10 with explicit normalization, and finite/nonzero-preserving output contracts. Required statistics fields must all be reportable; displayed contributions reconcile to totals within relative1e-10 without an absolute floor. At zero risk, volatility contributions remain None. Drift preserves tiny weighted returns and rejects positive wealth that would be reported as total loss. Frictionless turnover is computed from weight differences before dollar scaling; trade cash sums reconcile within1e-12 times gross volume.</p>
+<p>Full covariance screening uses rational Schur complements on covariance plus delta*I, delta=1e-10 times maximum diagonal, with within-tolerance symmetry averaging and negative diagonal/nonzero zero-variance row rejection. Requested negative exact variance rejects rather than clips. This numerical screen does not certify an exact PSD/economic model, actual data alignment or independent acceptance. Sample covariance requires finite common observations and denominator T−1; input timestamps/currency/horizon are external contracts.</p>
+<h2 id="10-twelve-step-final-chapter-acceptance-lab">10. Twelve-step final chapter acceptance lab</h2>
+<ol type="1">
+<li>Save the reference Python implementation in an isolated working directory.</li>
+<li>Record the interpreter version and exact source revision.</li>
+<li>Reproduce the three-asset expected return of .059.</li>
+<li>Reproduce variance .019916 and volatility √.019916.</li>
+<li>Reconcile component variance contributions and component volatility contributions.</li>
+<li>Verify sample covariance from three aligned observations.</li>
+<li>Independently derive two-asset zero-covariance GMV A weight9/13, variance9/325; a7% minimum-return solution is A=.75 and variance.028125. Linked Section16.9 source solver outputs are separate from this reference file’s exports.</li>
+<li>Simulate weight drift and reconcile ending NAV.</li>
+<li>Calculate rebalancing trades and one-way turnover.</li>
+<li>Use linked Section16.13 source checks for caseA cap.45 and caseE sector cap.7, with the shared base portfolio. Check the .06 expected-return floor separately using this file’s .059 mean. No full mandate checker is exported in this assessment file.</li>
+<li>Use linked Section16.15 source stress(k=2) and independently feed4*covariance into this file’s portfolio_stats; both give variance.079664 and SD≈.2822481. Do not infer empirical stress probability or independent acceptance.</li>
+<li>Run the exact reference tests/import/compile commands, retain outputs, baseline failures, source/listing hashes and linked-module hashes. Map the seven rubric areas to scoped evidence; do not assign an independent mastery score or sign off external acceptance.</li>
+</ol>
+<h2 id="11-self-assessment-rubric">11. Self-assessment rubric</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th style="text-align: right;">Points</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Portfolio weight and return arithmetic</td>
+<td style="text-align: right;">15</td>
+<td>Correct budgets and return calculations</td>
+</tr>
+<tr class="even">
+<td>Covariance and risk calculations</td>
+<td style="text-align: right;">20</td>
+<td>Variance, volatility, and symmetry checks</td>
+</tr>
+<tr class="odd">
+<td>Risk contributions and diversification</td>
+<td style="text-align: right;">15</td>
+<td>Reconciled component contributions</td>
+</tr>
+<tr class="even">
+<td>Efficient portfolios and constraints</td>
+<td style="text-align: right;">15</td>
+<td>Feasibility and dominance reasoning</td>
+</tr>
+<tr class="odd">
+<td>Drift, turnover, and rebalancing</td>
+<td style="text-align: right;">15</td>
+<td>NAV and trade reconciliation</td>
+</tr>
+<tr class="even">
+<td>Python implementation and tests</td>
+<td style="text-align: right;">15</td>
+<td>Reproducible source and recorded test results</td>
+</tr>
+<tr class="odd">
+<td>Assumptions and governance</td>
+<td style="text-align: right;">5</td>
+<td>Clear limitations and audit notes</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+<td><strong>Not certified until actual review</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>Suggested learning thresholds: 90–100 strong independent mastery, 75–89 satisfactory with review, below 75 revisit relevant sections. These are instructional thresholds, not external accreditation.</p>
+<h2 id="12-troubleshooting-and-common-misconceptions">12. Troubleshooting and common misconceptions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Issue</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Treating covariance as correlation</td>
+<td>Correlation is dimensionless; covariance scales with volatilities</td>
+</tr>
+<tr class="even">
+<td>Summing standalone volatilities</td>
+<td>Portfolio volatility depends on cross-asset covariance</td>
+</tr>
+<tr class="odd">
+<td>Confusing variance with volatility</td>
+<td>Variance is squared-return units; volatility is return units</td>
+</tr>
+<tr class="even">
+<td>Assuming more assets always diversify</td>
+<td>Highly correlated positions can share substantial risk</td>
+</tr>
+<tr class="odd">
+<td>Calling a dominated portfolio efficient</td>
+<td>Check both expected return and variance</td>
+</tr>
+<tr class="even">
+<td>Confusing target with realized return</td>
+<td>Expected return is an estimate, not a realized outcome</td>
+</tr>
+<tr class="odd">
+<td>Treating a symmetric matrix as necessarily PSD</td>
+<td>Symmetry alone is insufficient</td>
+</tr>
+<tr class="even">
+<td>Mixing daily and annual covariance</td>
+<td>Align all horizons and scaling assumptions</td>
+</tr>
+<tr class="odd">
+<td>Ignoring cash flows in performance</td>
+<td>Deposits and withdrawals are not investment returns</td>
+</tr>
+<tr class="even">
+<td>Counting both sides of a rebalance as one-way turnover</td>
+<td>Define one-way versus gross traded notional</td>
+</tr>
+<tr class="odd">
+<td>Assuming code presence means runtime validation</td>
+<td>Record actual execution evidence</td>
+</tr>
+<tr class="even">
+<td>Calling draft content certified</td>
+<td>Certification requires independent mathematical, runtime, and editorial review</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-chapter-16-completion-and-next-stage">13. Chapter 16 completion and next stage</h2>
+<p>With this section, <strong>all 16 planned Chapter 16 manuscript sections have been drafted</strong>. The chapter remains <strong>published as drafts; not runtime-, mathematical-, or editorial-certified</strong>. The linked scoped review records fifteen core workflows,426 local answers and this assessment’s50 chapter-wide answers/five cases; broader input/platform coverage, independent mathematical/editorial acceptance and comprehensive Book1 QA remain pending.</p>
+<p>Continue to the next chapter according to the locked Book 1 master table of contents. Do not modify Book 2 as part of this work.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal root reports use explicit local arithmetic settings independent of caller Decimal policy. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-portfolio-project-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="16.15-chapter-project-portfolio-risk-and-return-engine.html">Previous · 16.15 — Chapter Project — Portfolio Risk and Return Engine</a><a href="../chapter-17/17.01-why-numerical-methods-are-needed.html">Next · 17.1 — Why Numerical Methods Are Needed</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

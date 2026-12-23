@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.5 — Covariance</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="155--covariance">15.5 — Covariance</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate population and sample covariance; interpret covariance sign and units; explain its relation to correlation and portfolio variance; construct a symmetric covariance matrix; identify time-series alignment and estimation risks; and implement an auditable Python lab with 12 reference tests.</p>
+<h2 id="1-why-covariance-matters">1. Why covariance matters</h2>
+<p>Variance describes dispersion within one return series. <strong>Covariance</strong> describes whether deviations of two aligned return series from their respective means tend to have the same sign or opposite signs. It is fundamental to diversification, portfolio risk, factor models, hedging, and multivariate financial statistics.</p>
+<p>Covariance is <strong>not</strong> a measure of causality, and its magnitude depends on the scale of the underlying variables. It also does not establish that the relationship will persist.</p>
+<h2 id="2-data-alignment-is-a-prerequisite">2. Data alignment is a prerequisite</h2>
+<p>Suppose we observe two hypothetical assets over the <strong>same three dates</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th style="text-align: right;">Asset A return</th>
+<th style="text-align: right;">Asset B return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">4%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">6%</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are paired observations. A covariance calculation is invalid if the two series have been independently sorted, joined to different dates, or mixed across incompatible frequencies. Align timestamps and calendars first; decide how missing and stale prices are handled; and record whether returns are simple or logarithmic.</p>
+<h2 id="3-population-covariance">3. Population covariance</h2>
+<p>For n aligned pairs (xᵢ,yᵢ), the empirical population-denominator covariance is:</p>
+<p><strong>Covₙ(X,Y) = (1/n) Σ(xᵢ−x̄)(yᵢ−ȳ).</strong></p>
+<p>For the example, x̄=.02 and ȳ=.04. The deviations are:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th style="text-align: right;">A deviation</th>
+<th style="text-align: right;">B deviation</th>
+<th style="text-align: right;">Product</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">−.01</td>
+<td style="text-align: right;">−.02</td>
+<td style="text-align: right;">.0002</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">.01</td>
+<td style="text-align: right;">.02</td>
+<td style="text-align: right;">.0002</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>.0004</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>Thus <strong>Covₙ(A,B)=.0004/3≈.0001333333</strong> in squared decimal-return units.</p>
+<h2 id="4-sample-covariance">4. Sample covariance</h2>
+<p>The conventional sample covariance uses the denominator n−1:</p>
+<p><strong>sₓᵧ = [1/(n−1)] Σ(xᵢ−x̄)(yᵢ−ȳ)</strong>, for n≥2.</p>
+<p>In our example, <strong>sₓᵧ=.0004/2=.0002</strong>.</p>
+<p>The n−1 correction yields the usual unbiased covariance estimator under iid paired sampling with finite second moments. For dependent time series, the usual estimator and its uncertainty require additional care.</p>
+<p>A single paired observation does not provide a defined sample covariance.</p>
+<h2 id="5-interpreting-the-sign-and-magnitude">5. Interpreting the sign and magnitude</h2>
+<ul>
+<li><strong>Positive covariance:</strong> the two series tend to move above or below their means together.</li>
+<li><strong>Negative covariance:</strong> their mean-centered movements tend to have opposite signs.</li>
+<li><strong>Zero covariance:</strong> there is no linear covariance in the observed data; nonlinear dependence may remain.</li>
+</ul>
+<p>Covariance is measured in the <strong>product of the input units</strong>. If returns are in decimal units, covariance is in decimal-return squared. Converting both return series to percentages multiplies covariance by <strong>100²=10,000</strong>.</p>
+<p>For example, .0002 in decimal-return² equals <strong>2 squared percentage points</strong>.</p>
+<h2 id="6-relation-to-correlation">6. Relation to correlation</h2>
+<p>For nonzero standard deviations:</p>
+<p><strong>ρₓᵧ = Cov(X,Y)/(σₓσᵧ).</strong></p>
+<p>The same formula applies to consistently defined sample covariance and sample standard deviations. Correlation is dimensionless and lies between −1 and +1.</p>
+<p>Here, sample variance of A is .0001 and of B is .0004. Therefore:</p>
+<p><strong>r=.0002/√(.0001×.0004)=1.</strong></p>
+<p>The perfect positive sample correlation follows from B's returns being exactly twice A's returns in this constructed dataset. It does not imply a real-world forecast.</p>
+<h2 id="7-covariance-properties">7. Covariance properties</h2>
+<p>For constants a,b,c,d:</p>
+<p><strong>Cov(aX+b,cY+d)=ac Cov(X,Y).</strong></p>
+<p>Also:</p>
+<p><strong>Cov(X,Y)=Cov(Y,X)</strong>, and <strong>Cov(X,X)=Var(X)</strong>.</p>
+<p>If one series is constant, its covariance with any other finite paired series is zero; its correlation is undefined because its SD is zero.</p>
+<p>The Cauchy–Schwarz bound requires:</p>
+<p><strong>|Cov(X,Y)| ≤ SD(X)×SD(Y).</strong></p>
+<p>This bound is an important numerical and modeling sanity check.</p>
+<h2 id="8-covariance-matrices">8. Covariance matrices</h2>
+<p>For two assets, the sample covariance matrix is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>s</mi><mi>A</mi><mn>2</mn></msubsup></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Sigma =
+\begin{bmatrix}
+s_A^2 &amp; s_{AB} \\
+s_{AB} &amp; s_B^2
+\end{bmatrix}.</annotation></semantics></math></span></p>
+<p>For our example:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.0001</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.0002</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.0002</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.0004</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Sigma =
+\begin{bmatrix}
+0.0001 &amp; 0.0002 \\
+0.0002 &amp; 0.0004
+\end{bmatrix}.</annotation></semantics></math></span></p>
+<p>A valid covariance matrix is symmetric and positive semidefinite. The matrix above is singular because the two assets are perfectly linearly dependent in the sample.</p>
+<p>For a portfolio weight vector w, portfolio variance is <strong>wᵀΣw</strong>.</p>
+<h2 id="9-portfolio-risk-example">9. Portfolio risk example</h2>
+<p>For two assets with weights w_A=w_B=.5:</p>
+<p><strong>Var(Rₚ)=w_A²Var(A)+w_B²Var(B)+2w_Aw_BCov(A,B).</strong></p>
+<p>Substituting the sample statistics:</p>
+<p><strong>Var(Rₚ)=.25(.0001)+.25(.0004)+.5(.0002)=.000225.</strong></p>
+<p><strong>SD(Rₚ)=√.000225=.015=1.5%.</strong></p>
+<p>The example has perfect positive correlation, so it does not illustrate diversification benefits. Lower covariance, holding the marginal variances and weights fixed, would reduce the variance of a positive-weight two-asset portfolio.</p>
+<h2 id="10-estimation-pitfalls">10. Estimation pitfalls</h2>
+<p>Historical covariance can change with volatility regimes, market structure, sampling frequency, and stress conditions. Short histories produce unstable estimates, especially when the number of assets is large relative to the number of observations.</p>
+<p>Common safeguards include aligned observation calendars, consistent return definitions, data-quality controls, sufficient history, stress testing, and explicit documentation of any shrinkage or regularization method. More advanced estimators appear in later portfolio and numerical chapters.</p>
+<h2 id="11-python-reference-implementation">11. Python reference implementation</h2>
+<p>Save as <code>covariance.py</code>. The implementation validates equal-length finite positional pairs (timestamp alignment remains an upstream prerequisite), exposes the population/sample denominator, computes covariance and correlation, constructs a covariance matrix, and includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def paired_returns(a: Sequence[float], b: Sequence[float]) -&gt; tuple[list[float], list[float]]:
+    if not isinstance(a, (list, tuple)) or not isinstance(b, (list, tuple)):
+        raise ValueError("two sequences required")
+    if len(a) != len(b) or not a:
+        raise ValueError("nonempty aligned equal-length observations required")
+    if any(not finite_number(x) for x in list(a)+list(b)):
+        raise ValueError("finite numeric observations required")
+    # Positional pairing only: timestamps must be aligned upstream.
+    return list(a),list(b)
+
+def paired_moments(a: Sequence[float], b: Sequence[float], ddof: int = 1) -&gt; tuple[Fraction, Fraction, Fraction]:
+    raw_x,raw_y=paired_returns(a,b)
+    if type(ddof) is not int or ddof not in (0,1):
+        raise ValueError("ddof must be 0 or 1")
+    n=len(raw_x)
+    if n&lt;=ddof:
+        raise ValueError("insufficient observations")
+    x=list(map(exact,raw_x));y=list(map(exact,raw_y))
+    mx=sum(x, Fraction(0))/n;my=sum(y, Fraction(0))/n
+    dx=[v-mx for v in x];dy=[v-my for v in y]
+    return (sum((v*v for v in dx), Fraction(0))/(n-ddof),
+            sum((u*v for u,v in zip(dx,dy)), Fraction(0))/(n-ddof),
+            sum((v*v for v in dy), Fraction(0))/(n-ddof))
+
+def covariance(a: Sequence[float], b: Sequence[float], ddof: int = 1) -&gt; float:
+    return report(paired_moments(a,b,ddof)[1])
+
+def variance(a: Sequence[float], ddof: int = 1) -&gt; float:
+    return covariance(a,a,ddof)
+
+def correlation(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    vx,cov,vy=paired_moments(a,b)
+    if vx==0 or vy==0:
+        raise ValueError("correlation undefined for constant series")
+    ratio=cov*cov/(vx*vy)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        magnitude=(Decimal(ratio.numerator)/Decimal(ratio.denominator)).sqrt()
+        return report(magnitude)*(1 if cov&gt;=0 else -1)
+
+def two_asset_variance(a: Sequence[float], b: Sequence[float], weight_a: float, ddof: int = 1) -&gt; float:
+    if not finite_number(weight_a):
+        raise ValueError("finite weight required")
+    w=exact(weight_a)
+    vx,cov,vy=paired_moments(a,b,ddof)
+    return report(w*w*vx+(1-w)**2*vy+2*w*(1-w)*cov)
+
+def covariance_matrix(series: Sequence[Sequence[float]], ddof: int = 1) -&gt; list[list[float]]:
+    if not isinstance(series,(list,tuple)) or not series:
+        raise ValueError("nonempty collection required")
+    arrays=[paired_returns(s,s)[0] for s in series]
+    if len({len(s) for s in arrays})!=1:
+        raise ValueError("all series must have equal length")
+    return [[covariance(x,y,ddof) for y in arrays] for x in arrays]
+
+class CovarianceTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.a=[.01,.02,.03]
+        self.b=[.02,.04,.06]
+    def test_01_sample_covariance(self) -&gt; None: self.assertAlmostEqual(covariance(self.a,self.b),.0002)
+    def test_02_population_covariance(self) -&gt; None: self.assertAlmostEqual(covariance(self.a,self.b,0),.0004/3)
+    def test_03_sample_variance(self) -&gt; None: self.assertAlmostEqual(variance(self.a),.0001)
+    def test_04_symmetry(self) -&gt; None: self.assertAlmostEqual(covariance(self.a,self.b),covariance(self.b,self.a))
+    def test_05_perfect_positive(self) -&gt; None: self.assertAlmostEqual(correlation(self.a,self.b),1)
+    def test_06_perfect_negative(self) -&gt; None: self.assertAlmostEqual(correlation(self.a,[-v for v in self.b]),-1)
+    def test_07_shift_invariance(self) -&gt; None: self.assertAlmostEqual(covariance(self.a,self.b),covariance([v+1 for v in self.a],self.b))
+    def test_08_scaling(self) -&gt; None: self.assertAlmostEqual(covariance(self.a,[2*v for v in self.b]),2*covariance(self.a,self.b))
+    def test_09_portfolio(self) -&gt; None: self.assertAlmostEqual(two_asset_variance(self.a,self.b,.5),.000225)
+    def test_10_matrix(self) -&gt; None:
+        m=covariance_matrix([self.a,self.b])
+        self.assertAlmostEqual(m[0][1],m[1][0])
+        self.assertAlmostEqual(m[1][1],.0004)
+    def test_11_constant_covariance(self) -&gt; None: self.assertEqual(covariance([1,1,1],self.a),0)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:covariance([],[]),lambda:covariance([1],[1]),
+                   lambda:covariance([1,2],[1]),lambda:covariance([1,float("nan")],[1,2]),
+                   lambda:correlation([1,1,1],[1,2,3]),
+                   lambda:covariance_matrix([[1,2,3],[1,2]]))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    a=[.01,.02,.03]
+    b=[.02,.04,.06]
+    print("Sample covariance:",covariance(a,b))
+    print("Sample correlation:",correlation(a,b))
+    print("Covariance matrix:",covariance_matrix([a,b]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integers retain their precision. Intermediate moments and portfolio arithmetic use exact fractions of integers or displayed decimal float values. Correlation forms its scale-cancelled squared ratio before an 80-digit Decimal square root, without clipping faulty intermediate results. Final numeric outputs must be finite floats and nonzero results may not silently round to zero; otherwise <code>ValueError</code> is raised. Correlation can remain defined even when individual variances cannot be reported as floats. Signed weights are permitted with the second weight equal to one minus the first. This educational numerical policy is not a performance or binary-float compatibility guarantee.</p>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python covariance.py
+python -m compileall -q covariance.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-covariance-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="12-hands-on-mini-project--two-asset-covariance-and-risk">12. Hands-on mini-project — Two-asset covariance and risk</h2>
+<p><strong>Scenario:</strong> Build a transparent covariance report for two fictional assets.</p>
+<ol type="1">
+<li>Create an aligned synthetic table for period labels 1, 2, 3 with A=[.01,.02,.03] and B=[.02,.04,.06]. No real dates or frequency are supplied; record them as unspecified.</li>
+<li>Verify equal lengths and matching synthetic period labels before calculation. The numeric API checks lengths, not dates; a real-data adapter must enforce timestamp alignment upstream.</li>
+<li>Compute each arithmetic mean, sample variance, and sample covariance.</li>
+<li>Compute the corresponding population-denominator covariance.</li>
+<li>Build a symmetric 2×2 covariance matrix.</li>
+<li>Calculate correlation and explain its value in this constructed sample.</li>
+<li>Calculate equal-weight portfolio variance and SD.</li>
+<li>Replace B with its negative and compare covariance signs.</li>
+<li>Apply a shift and scaling transformation to verify covariance properties.</li>
+<li>Record input data, code version, units, and assumptions for later QA.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> sample covariance=.0002; population covariance=.0004/3; sample variances .0001 and .0004; correlation=1; equal-weight portfolio variance=.000225 and SD=.015.</p>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Means:</strong> A=1%,2%,3%; B=2%,4%,6%. <strong>Worked solution:</strong> Mean A=2%, mean B=4%.</p></li>
+<li><p><strong>Deviations A:</strong> A=1%,2%,3%. <strong>Worked solution:</strong> −1,0,1 percentage points.</p></li>
+<li><p><strong>Deviations B:</strong> B=2%,4%,6%. <strong>Worked solution:</strong> −2,0,2 percentage points.</p></li>
+<li><p><strong>Cross products:</strong> Aligned A and B deviations. <strong>Worked solution:</strong> 2,0,2 squared percentage points; total=4.</p></li>
+<li><p><strong>Sample covariance:</strong> n=3, cross-product sum=.0004. <strong>Worked solution:</strong> .0004/(3−1)=.0002.</p></li>
+<li><p><strong>Population covariance:</strong> Same sample. <strong>Worked solution:</strong> .0004/3≈.0001333333.</p></li>
+<li><p><strong>Variance A:</strong> A=1%,2%,3%. <strong>Worked solution:</strong> Sample variance=.0001.</p></li>
+<li><p><strong>Variance B:</strong> B=2%,4%,6%. <strong>Worked solution:</strong> Sample variance=.0004.</p></li>
+<li><p><strong>Correlation:</strong> Cov=.0002, variances=.0001,.0004. <strong>Worked solution:</strong> .0002/√(.0001×.0004)=1.</p></li>
+<li><p><strong>Negative covariance:</strong> B reflected as −2%,−4%,−6%. <strong>Worked solution:</strong> Sample covariance=−.0002.</p></li>
+<li><p><strong>Symmetry:</strong> Swap A and B. <strong>Worked solution:</strong> Cov(A,B)=Cov(B,A).</p></li>
+<li><p><strong>Translation:</strong> Add 5 percentage points to A. <strong>Worked solution:</strong> Covariance unchanged.</p></li>
+<li><p><strong>Scaling:</strong> Multiply B by 3. <strong>Worked solution:</strong> Covariance triples.</p></li>
+<li><p><strong>Constant series:</strong> A=2%,2%,2%. <strong>Worked solution:</strong> Covariance with any aligned finite series is zero.</p></li>
+<li><p><strong>Correlation undefined:</strong> A constant. <strong>Worked solution:</strong> SD(A)=0, so correlation undefined.</p></li>
+<li><p><strong>Two-asset variance:</strong> Weights .5/.5; var A=.0001; var B=.0004; cov=.0002. <strong>Worked solution:</strong> .25(.0001)+.25(.0004)+.5(.0002)=.000225.</p></li>
+<li><p><strong>Portfolio SD:</strong> Variance .000225. <strong>Worked solution:</strong> SD=.015=1.5%.</p></li>
+<li><p><strong>Matrix diagonal:</strong> Assets A and B. <strong>Worked solution:</strong> Diagonal entries are .0001 and .0004.</p></li>
+<li><p><strong>Matrix symmetry:</strong> Two-asset matrix. <strong>Worked solution:</strong> Off-diagonal entries both .0002.</p></li>
+<li><p><strong>Cauchy–Schwarz:</strong> σA=.01, σB=.02. <strong>Worked solution:</strong> |covariance|≤.0002.</p></li>
+<li><p><strong>Diversification:</strong> Positive covariance. <strong>Worked solution:</strong> May reduce diversification benefits compared with lower covariance, holding variances fixed.</p></li>
+<li><p><strong>Misalignment:</strong> Different trading calendars. <strong>Worked solution:</strong> Join on shared timestamps before covariance; do not zip unaligned returns.</p></li>
+<li><p><strong>Sample size:</strong> One paired observation. <strong>Worked solution:</strong> Sample covariance undefined; population-denominator empirical covariance=0.</p></li>
+<li><p><strong>Unit conversion:</strong> Covariance=.0002 decimal-return². <strong>Worked solution:</strong> 2 squared percentage points because .0002×10000=2.</p></li>
+</ol>
+<h2 id="14-troubleshooting-and-operational-checks">14. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Covariance differs between tools</td>
+<td>Population versus sample denominator</td>
+<td>Specify ddof</td>
+</tr>
+<tr class="even">
+<td>Magnitude differs by 10,000</td>
+<td>Decimal versus percentage returns</td>
+<td>Reconcile squared units</td>
+</tr>
+<tr class="odd">
+<td>Correlation exceeds 1 in magnitude</td>
+<td>Inconsistent moments or numeric error</td>
+<td>Verify paired data and denominator</td>
+</tr>
+<tr class="even">
+<td>Covariance matrix is asymmetric</td>
+<td>Calculation or alignment bug</td>
+<td>Recompute from one aligned table</td>
+</tr>
+<tr class="odd">
+<td>Singular covariance matrix</td>
+<td>Redundant assets or insufficient observations</td>
+<td>Inspect rank and regularization needs</td>
+</tr>
+<tr class="even">
+<td>Sudden covariance regime change</td>
+<td>Market event or source defect</td>
+<td>Segment periods and audit data</td>
+</tr>
+<tr class="odd">
+<td>Positive covariance interpreted as causality</td>
+<td>Statistical overreach</td>
+<td>Avoid causal claims</td>
+</tr>
+<tr class="even">
+<td>Missing days silently filled with zero</td>
+<td>Misaligned returns</td>
+<td>Document join and missing-value policy</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks and independent acceptance remain open.</p>
+<p><strong>Next:</strong> 15.6 — Correlation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal root/power reporting calculations use an explicit local context, preserving the stated precision while fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-descriptive-correlation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.04-skewness-and-kurtosis.html">Previous · 15.4 — Skewness and Kurtosis</a><a href="15.06-correlation.html">Next · 15.6 — Correlation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

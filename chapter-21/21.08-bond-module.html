@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.8 — Bond Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="218--bond-module">21.8 — Bond Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Construct periodic coupon-bond cash flows, discount them using a stated per-period yield, distinguish coupon rate from yield and price, apply known-value and financial-property checks, and identify the scope and numerical limits of the capstone implementation.</p>
+<h2 id="1-scope-and-conventions">1. Scope and conventions</h2>
+<p>This educational module prices an idealized fixed-coupon bond <strong>on a coupon date immediately after any payment due that day</strong>. It assumes a positive face amount, a constant coupon amount paid at each period end, redemption of face at maturity, and one constant effective yield per period. The coupon rate supplied to the function is a decimal <strong>per coupon period</strong>; coupon amount equals face multiplied by that periodic rate. A zero coupon is allowed. No cash flow is received at time zero.</p>
+<p>All amounts are in the same currency and units. The returned value is the total present value for the supplied face amount, not automatically a price per 100 face. The module does not use actual dates, calendars, day counts, accrued interest, clean/dirty price adjustments, fees, taxes, default or recovery, liquidity, inflation, callable features, reinvestment, FX or a term structure. It does not solve for yield, duration or convexity. These exclusions matter for real instruments. The code is an educational draft, not a production pricing system.</p>
+<h2 id="2-coupon-cash-flows-and-valuation">2. Coupon cash flows and valuation</h2>
+<p>For face <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>, periodic coupon rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c\ge0</annotation></semantics></math></span>, effective periodic yield <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">y&gt;-1</annotation></semantics></math></span>, and integer number of remaining periods <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge1</annotation></semantics></math></span>, the coupon is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>F</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">C=Fc</annotation></semantics></math></span>. The simplified price on the specified coupon date is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mo>+</mo><mfrac><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\sum_{t=1}^{n}\frac{C}{(1+y)^t}+\frac{F}{(1+y)^n}.</annotation></semantics></math></span></p>
+<p>For face 100, periodic coupon rate 5%, periodic yield 5%, and two remaining periods, the flows are <code>[0, 5, 105]</code> and the price is 100 in exact arithmetic. With the same face and yield but zero coupon, the price is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><msup><mn>1.05</mn><mn>2</mn></msup><mo>≈</mo><mn>90.70294785</mn></mrow><annotation encoding="application/x-tex">100/1.05^2\approx90.70294785</annotation></semantics></math></span>. For a one-period bond with coupon 5 and yield 10%, price is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>105</mn><mi>/</mi><mn>1.1</mn><mo>≈</mo><mn>95.45454545</mn></mrow><annotation encoding="application/x-tex">105/1.1\approx95.45454545</annotation></semantics></math></span>.</p>
+<p>The coupon rate, yield and payment frequency must use consistent periods. A bond with a 6% <strong>annual coupon rate</strong> paid semiannually has a 3% coupon per half-year under the conventional simple allocation of the annual coupon. A 6% <strong>effective annual yield</strong> corresponds instead to <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.06</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.06)^{1/2}-1</annotation></semantics></math></span>, approximately 2.9563% effective per half-year. Other quoting conventions exist; this function does not convert rates. For positive future cash flows, price falls as the yield increases, holding all other inputs and the timeline fixed. That relationship alone does not establish a market value or investment suitability.</p>
+<h2 id="3-interface-and-numerical-contract">3. Interface and numerical contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Teaching policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Face</td>
+<td>Positive, finite built-in <code>float</code>.</td>
+</tr>
+<tr class="even">
+<td>Coupon rate</td>
+<td>Finite built-in <code>float</code> between 0 and 1 inclusive, per coupon period.</td>
+</tr>
+<tr class="odd">
+<td>Yield</td>
+<td>Finite built-in <code>float</code> strictly greater than −1, effective per coupon period.</td>
+</tr>
+<tr class="even">
+<td>Periods</td>
+<td>Built-in <code>int</code> from 1 to 1,000 inclusive; Boolean is rejected.</td>
+</tr>
+<tr class="odd">
+<td>Result</td>
+<td>Unrounded finite <code>float</code> in face units for the supplied face amount.</td>
+</tr>
+<tr class="even">
+<td>Failure</td>
+<td>Invalid input or unreportable final price raises <code>ValueError</code>.</td>
+</tr>
+</tbody>
+</table>
+</div><p>The 1,000-period limit matches Section 21.6's maximum 1,001-element schedule including time zero; it is an educational resource bound, not a promise of accuracy or performance. The price uses the exact represented-input annuity formula and discounted redemption, then rounds once. Individual coupon or redemption amounts need not be separately reportable. Rational operand sizes may grow; unreportable final price rejects.</p>
+<p>There is no automatic currency or decimal rounding policy. A price formatted to two places is merely displayed that way. Validate financial conventions and ranges independently before adopting any result.</p>
+<h2 id="4-reference-implementation">4. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, first apply the Section 21.5 time-value, 21.6 cash-flow and 21.7 loan updates. Create <code>src/financial_toolkit/bonds.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational periodic fixed-coupon bond valuation."""
+
+import math
+from fractions import Fraction
+
+MAX_BOND_PERIODS = 1_000
+
+
+def fixed_coupon_bond_price(
+    face: float, coupon_rate: float, yield_rate: float, periods: int
+) -&gt; float:
+    """Return unrounded present value for a simplified fixed-coupon bond.
+
+    The valuation is on a coupon date after the current coupon is paid.
+    Coupon rate and effective yield are per period; all future coupons and
+    redemption occur at period ends. No accrued interest or dates are modeled.
+    Invalid inputs or unreportable final price raise ValueError.
+    Exact represented-input arithmetic precedes final rounding.
+    """
+    if type(face) is not float or not math.isfinite(face) or face &lt;= 0.0:
+        raise ValueError("face must be a positive finite float")
+    if (
+        type(coupon_rate) is not float
+        or not math.isfinite(coupon_rate)
+        or not 0.0 &lt;= coupon_rate &lt;= 1.0
+    ):
+        raise ValueError("coupon rate must be a finite float between 0 and 1")
+    if type(yield_rate) is not float or not math.isfinite(yield_rate) or yield_rate &lt;= -1.0:
+        raise ValueError("yield must be a finite float greater than -1")
+    if type(periods) is not int or not 1 &lt;= periods &lt;= MAX_BOND_PERIODS:
+        raise ValueError("periods must be an integer from 1 to 1000")
+
+    f, c, y = Fraction(face), Fraction(coupon_rate), Fraction(yield_rate)
+    if not y:
+        exact = f * (1 + c * periods)
+    else:
+        discount = (1 + y) ** -periods
+        exact = f * c * (1 - discount) / y + f * discount
+    try:
+        price = float(exact)
+    except OverflowError as exc:
+        raise ValueError("price outside float range") from exc
+    if not math.isfinite(price) or price &lt;= 0:
+        raise ValueError("price outside reportable float range")
+    return price</code></pre>
+<p>The maturity flow contains both the final coupon and the principal; it must not be counted twice. The schedule has <code>periods + 1</code> entries including time zero. Negative yields greater than −1 are accepted by this mathematical contract, though an accepted input is not necessarily appropriate for a particular bond. The function rejects integer and Boolean inputs rather than silently converting them. This code is supplied within the manuscript; it does not itself create a separately installed package.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> while retaining prior public exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+from .bonds import fixed_coupon_bond_price
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+    "fixed_coupon_bond_price",
+]</code></pre>
+<h2 id="5-worked-example-and-integration">5. Worked example and integration</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import fixed_coupon_bond_price, net_present_value
+
+price = fixed_coupon_bond_price(100.0, 0.05, 0.05, 2)
+check = net_present_value([0.0, 5.0, 105.0], 0.05)
+print(f"Bond value: {price:.6f} amount units")
+print(f"Cash-flow value: {check:.6f} amount units")</code></pre>
+<p>Both calculations should be approximately 100 for the specified conventions. This integration check compares the closed-form bond calculation with the separately supplied cash-flow schedule; the rounded explicit flows may differ slightly from exact represented face/coupon products. It is not an independent financial model acceptance. Derive the par and zero-coupon benchmarks separately, and use tolerances in amount units. Test and review extreme yields, underflow, overflow, schedule limits and the actual application domain before release.</p>
+<p>A bond priced at par here has its per-period coupon rate equal to the effective yield under this simplified model. A positive coupon bond is generally below par when its yield exceeds its coupon rate and above par when its yield is lower, with the other assumptions fixed. This is a mathematical relationship for these modeled cash flows, not a guarantee of a traded price.</p>
+<h2 id="6-python-reference-tests">6. Python reference tests</h2>
+<p>Save as <code>tests/test_bonds.py</code> in the teaching project after applying the preceding capstone module updates. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open. Tolerances are illustrative in face-amount units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from financial_toolkit import fixed_coupon_bond_price, net_present_value
+
+
+class BondTests(unittest.TestCase):
+    def test_par_bond(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                fixed_coupon_bond_price(100.0, 0.05, 0.05, 2),
+                100.0,
+                rel_tol=0.0,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_zero_coupon(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                fixed_coupon_bond_price(100.0, 0.0, 0.05, 2),
+                90.70294784580499,
+                rel_tol=0.0,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_one_period(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                fixed_coupon_bond_price(100.0, 0.05, 0.10, 1),
+                105.0 / 1.1,
+                rel_tol=0.0,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_zero_yield(self) -&gt; None:
+        self.assertEqual(fixed_coupon_bond_price(100.0, 0.05, 0.0, 2), 110.0)
+
+    def test_negative_yield(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                fixed_coupon_bond_price(95.0, 0.0, -0.05, 1),
+                100.0,
+                rel_tol=0.0,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_yield_monotonicity(self) -&gt; None:
+        self.assertGreater(
+            fixed_coupon_bond_price(100.0, 0.05, 0.03, 2),
+            fixed_coupon_bond_price(100.0, 0.05, 0.07, 2),
+        )
+
+    def test_face_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                fixed_coupon_bond_price(200.0, 0.05, 0.06, 2),
+                2 * fixed_coupon_bond_price(100.0, 0.05, 0.06, 2),
+                rel_tol=1e-12,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_cashflow_integration(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                fixed_coupon_bond_price(100.0, 0.05, 0.05, 2),
+                net_present_value([0.0, 5.0, 105.0], 0.05),
+                rel_tol=1e-14,
+                abs_tol=0.0,
+            )
+        )
+
+    def test_invalid_face(self) -&gt; None:
+        for face in (0.0, -1.0, 100, float("nan")):
+            with self.subTest(face=face):
+                with self.assertRaises(ValueError):
+                    fixed_coupon_bond_price(face, 0.05, 0.05, 2)
+
+    def test_invalid_coupon_and_yield(self) -&gt; None:
+        for coupon, yld in (
+            (-0.01, 0.05),
+            (1.01, 0.05),
+            (True, 0.05),
+            (0.05, -1.0),
+            (0.05, float("inf")),
+        ):
+            with self.subTest(coupon=coupon, yld=yld):
+                with self.assertRaises(ValueError):
+                    fixed_coupon_bond_price(100.0, coupon, yld, 2)
+
+    def test_invalid_periods(self) -&gt; None:
+        for periods in (0, 1001, True, 2.0):
+            with self.subTest(periods=periods):
+                with self.assertRaises(ValueError):
+                    fixed_coupon_bond_price(100.0, 0.05, 0.05, cast(int, periods))
+
+    def test_exact_price_reporting(self) -&gt; None:
+        self.assertEqual(fixed_coupon_bond_price(1e308, 1.0, 1.0, 1), 1e308)
+        self.assertEqual(fixed_coupon_bond_price(5e-324, 0.5, 0.0, 1), 1e-323)
+        with self.assertRaises(ValueError):
+            fixed_coupon_bond_price(5e-324, 0.0, 1.0, 1)
+
+    def test_cashflow_overflow(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            fixed_coupon_bond_price(1e308, 1.0, 0.05, 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, run from the teaching project root using the environment containing the updated package:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery also runs any other tests in <code>tests/</code>. Record actual commands and output, source revision, interpreter, platform and whether the installation is editable or artifact-based. Include boundary, extreme-range, underflow, independent pricing benchmark and integration checks for the intended use. For release acceptance, also test a newly built wheel in a separate clean environment outside the checkout, as described in Section 21.3.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 scaffold and apply the module updates through Section 21.7.</li>
+<li>Add <code>bonds.py</code> and update the public exports.</li>
+<li>Save the bond reference tests under <code>tests/</code>.</li>
+<li>Specify face, currency, coupon timing, per-period coupon rate and effective yield.</li>
+<li>Draw the cash-flow timeline for the two-period par bond.</li>
+<li>Derive its price of 100 independently from its discounted flows.</li>
+<li>Derive the two-period zero-coupon benchmark independently.</li>
+<li>Convert an effective annual yield to a compatible per-period yield using a stated convention.</li>
+<li>Compare price at two yields and explain the assumptions behind the direction of change.</li>
+<li>Identify exclusions including accrued interest, dates, credit and callability.</li>
+<li>During deferred QA, run the commands and capture actual output, revision and environment.</li>
+<li>Record numerical findings and model limitations and identify the review needed for any intended use.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Face:</strong> What is the redemption amount in this model? <strong>Answer:</strong> The supplied face amount at maturity.</li>
+<li><strong>Coupon:</strong> Face 100 and per-period coupon rate 5% give what coupon? <strong>Answer:</strong> 5 per period.</li>
+<li><strong>Timeline:</strong> What flows arise for a two-period bond with those inputs? <strong>Answer:</strong> <code>[0.0, 5.0, 105.0]</code>.</li>
+<li><strong>Time zero:</strong> Is a current coupon included? <strong>Answer:</strong> No; valuation is immediately after the current coupon is paid.</li>
+<li><strong>Par:</strong> Price with face 100, coupon 5% and yield 5% for two periods? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Zero coupon:</strong> Price of face 100 at 5% for two periods? <strong>Answer:</strong> Approximately 90.70294785.</li>
+<li><strong>One period:</strong> Price of face 100, coupon 5%, yield 10%? <strong>Answer:</strong> Approximately 95.45454545.</li>
+<li><strong>Zero yield:</strong> Price of face 100 with two coupons of 5? <strong>Answer:</strong> 110.</li>
+<li><strong>Negative yield:</strong> PV of 95 due in one period at −5%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Yield boundary:</strong> Why reject −1? <strong>Answer:</strong> The discount denominator is zero.</li>
+<li><strong>Rate units:</strong> How is 5% represented? <strong>Answer:</strong> As <code>0.05</code>.</li>
+<li><strong>Coupon frequency:</strong> How is a 6% annual coupon usually allocated across two equal semiannual coupons? <strong>Answer:</strong> 3% of face each half-year under that convention.</li>
+<li><strong>Yield conversion:</strong> What is the half-year effective rate equivalent to 6% effective annually? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.06</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.06)^{1/2}-1</annotation></semantics></math></span>, about 2.9563%.</li>
+<li><strong>Yield versus coupon:</strong> Are they necessarily the same? <strong>Answer:</strong> No; coupon determines payments while yield determines discounting.</li>
+<li><strong>Yield increase:</strong> What happens to the modeled price when yield rises? <strong>Answer:</strong> It falls for these positive future flows, all else equal.</li>
+<li><strong>Above par:</strong> What is the relationship when coupon exceeds yield in this simplified setting? <strong>Answer:</strong> Price exceeds face.</li>
+<li><strong>Below par:</strong> What is the relationship when yield exceeds coupon? <strong>Answer:</strong> Price is below face.</li>
+<li><strong>Scaling:</strong> What happens when face doubles with rates and term fixed? <strong>Answer:</strong> Price doubles in exact arithmetic.</li>
+<li><strong>Price units:</strong> Is the result automatically quoted per 100 face? <strong>Answer:</strong> No; it values the supplied face amount.</li>
+<li><strong>Maturity:</strong> Does the final flow include the last coupon? <strong>Answer:</strong> Yes, together with face.</li>
+<li><strong>Accrued:</strong> Does this module compute accrued interest? <strong>Answer:</strong> No.</li>
+<li><strong>Dates:</strong> Does it use a day-count convention? <strong>Answer:</strong> No.</li>
+<li><strong>Credit:</strong> Does it model default or recovery? <strong>Answer:</strong> No.</li>
+<li><strong>Callability:</strong> Does it model early redemption? <strong>Answer:</strong> No.</li>
+<li><strong>Term structure:</strong> Does it use different rates for each period? <strong>Answer:</strong> No; one constant yield is used.</li>
+<li><strong>Yield solver:</strong> Does it calculate yield from a price? <strong>Answer:</strong> No.</li>
+<li><strong>Duration:</strong> Does it calculate duration? <strong>Answer:</strong> No.</li>
+<li><strong>Face domain:</strong> Is zero face accepted? <strong>Answer:</strong> No; face must be positive.</li>
+<li><strong>Coupon domain:</strong> Is a negative coupon rate accepted? <strong>Answer:</strong> No, under this teaching contract.</li>
+<li><strong>Integer face:</strong> Is <code>100</code> accepted? <strong>Answer:</strong> No; use a built-in float such as <code>100.0</code>.</li>
+<li><strong>Boolean periods:</strong> Is <code>True</code> accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Maximum:</strong> What is the maximum number of periods? <strong>Answer:</strong> 1,000.</li>
+<li><strong>Schedule size:</strong> How many elements does a 1,000-period bond require? <strong>Answer:</strong> 1,001 including time zero.</li>
+<li><strong>Overflow:</strong> What if the final price is unreportable? <strong>Answer:</strong> The function raises <code>ValueError</code>; individual coupon/redemption terms need not fit in float.</li>
+<li><strong>Underflow:</strong> Can the final price silently underflow to zero? <strong>Answer:</strong> No; a positive exact price rounded to zero rejects.</li>
+<li><strong>Performance:</strong> What limits exact calculation performance? <strong>Answer:</strong> Rational operand sizes grow with periods and input representation.</li>
+<li><strong>Rounding:</strong> Does the function round to cents? <strong>Answer:</strong> No; display formatting is separate.</li>
+<li><strong>Integration:</strong> Is agreement with <code>net_present_value</code> an independent benchmark? <strong>Answer:</strong> No; the bond function uses that same implementation.</li>
+<li><strong>Evidence:</strong> Do test definitions prove a passing test run? <strong>Answer:</strong> No; actual execution and results must be recorded.</li>
+<li><strong>Next:</strong> What is the next locked section? <strong>Answer:</strong> 21.9 — Return and Performance Module.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Exports or installed artifact are stale</td>
+<td>Check the interpreter, package exports and installation</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid type, rate, term or unreportable final price</td>
+<td>Inspect the contract and sanitized inputs</td>
+</tr>
+<tr class="odd">
+<td>Price differs from a market quote</td>
+<td>Coupon timing, quote units, accrued interest or yield conventions differ</td>
+<td>Reconcile conventions, settlement date and cash flows before comparing</td>
+</tr>
+<tr class="even">
+<td>Small benchmark discrepancy</td>
+<td>Floating-point rounding</td>
+<td>Assess against a justified tolerance in amount units</td>
+</tr>
+<tr class="odd">
+<td>Long bond calculation is slow</td>
+<td>Exact rational operand sizes grow</td>
+<td>Evaluate a reviewed alternative for the defined workload</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python documentation: <code>math.isclose</code></a></li>
+<li><a href="21.05-time-value-of-money-module.html">Section 21.5 — Time-Value-of-Money Module</a></li>
+<li><a href="21.06-cash-flow-module.html">Section 21.6 — Cash-Flow Module</a></li>
+<li><a href="21.04-numerical-and-decimal-policies.html">Section 21.4 — Numerical and Decimal Policies</a></li>
+</ul>
+<p><strong>Next:</strong> 21.9 — Return and Performance Module.</p>
+<h2 id="later-scoped-validation-evidence">Later scoped validation evidence</h2>
+<p>Original-publication deferred-QA statements above remain historical. The later <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-bond-review/README.md">bond workflow review</a> records 40 answer reviews, 12 lab-step reviews and an updated clean-consumer wheel with 162 passing predicates. The existing 60-method source/editable/wheel suites are recorded separately. Executable fences are unchanged; model/platform/release/independent acceptance remains pending.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.07-loan-module.html">Previous · 21.7 — Loan Module</a><a href="21.09-return-and-performance-module.html">Next · 21.9 — Return and Performance Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

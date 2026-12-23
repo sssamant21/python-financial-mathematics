@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.7 — Discrete Random Variables</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="147--discrete-random-variables">14.7 — Discrete Random Variables</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Construct and validate probability mass functions; compute cumulative and tail probabilities; calculate moments; distinguish Bernoulli, binomial, and count models; implement exact and simulated financial calculations; and recognize model assumptions and limitations.</p>
+<h2 id="1-what-makes-a-random-variable-discrete">1. What makes a random variable discrete?</h2>
+<p>A discrete random variable X takes values in a finite or countably infinite set. Financial examples include the number of loan defaults, daily insurance claims, trades executed, or a scenario-based investment payoff.</p>
+<p>Its <strong>probability mass function</strong> (PMF) is:</p>
+<p><strong>p_X(x)=P(X=x).</strong></p>
+<p>A valid PMF satisfies <strong>p_X(x)≥0</strong> for every possible value and <strong>Σ_x p_X(x)=1</strong>.</p>
+<p>A probability assigned to a particular value is a <em>mass</em>, not a density.</p>
+<h2 id="2-a-financial-payoff-pmf">2. A financial payoff PMF</h2>
+<p>Consider an investment with three possible net dollar payoffs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Payoff x</th>
+<th style="text-align: right;">Probability p_X(x)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−$20</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">+$5</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+$30</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+</tbody>
+</table>
+</div><p>The masses are nonnegative and total 1.</p>
+<p>The expected payoff is:</p>
+<p><strong>E[X]=Σ_x xp_X(x)=.25(−20)+.50(5)+.25(30)=$5.</strong></p>
+<p>This expected value is a probability-weighted average, not a guaranteed payoff.</p>
+<h2 id="3-cumulative-distribution-function">3. Cumulative distribution function</h2>
+<p>The cumulative distribution function (CDF) is:</p>
+<p><strong>F_X(t)=P(X≤t)=Σ_{x≤t}p_X(x).</strong></p>
+<p>For the payoff model:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Threshold t</th>
+<th style="text-align: right;">F_X(t)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>t&lt;−20</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>−20≤t&lt;5</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr class="odd">
+<td>5≤t&lt;30</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr class="even">
+<td>t≥30</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div><p>Discrete CDFs are nondecreasing, right-continuous step functions.</p>
+<p>A strict upper-tail probability is:</p>
+<p><strong>P(X&gt;t)=1−F_X(t).</strong></p>
+<p>For t=5, P(X&gt;5)=.25. For P(X≥5), include the mass at 5, giving .75.</p>
+<h2 id="4-expectation-and-variance">4. Expectation and variance</h2>
+<p>For a discrete X:</p>
+<p><strong>E[X]=Σ_x xp_X(x).</strong></p>
+<p><strong>Var(X)=Σ_x (x−E[X])²p_X(x).</strong></p>
+<p>The three-state payoff model has:</p>
+<p><strong>Var(X)=.25(−25)²+.50(0)²+.25(25)²=312.5 dollars².</strong></p>
+<p><strong>SD(X)=√312.5≈$17.6777.</strong></p>
+<p>The variance uses squared payoff units; the standard deviation uses the original units.</p>
+<h2 id="5-bernoulli-random-variables">5. Bernoulli random variables</h2>
+<p>A Bernoulli variable D equals 1 when an event occurs and 0 otherwise:</p>
+<p><strong>P(D=1)=p, P(D=0)=1−p.</strong></p>
+<p>Then:</p>
+<p><strong>E[D]=p</strong> and <strong>Var(D)=p(1−p)</strong>.</p>
+<h3 id="worked-example-a--default-indicator">Worked example A — Default indicator</h3>
+<p>If a loan has a one-year default probability of 2%, D is Bernoulli(.02).</p>
+<p><strong>E[D]=.02</strong>, <strong>Var(D)=.02(.98)=.0196</strong>.</p>
+<p>If the simplified loss on default is $4,000, then L=4000D and <strong>E[L]=$80</strong>.</p>
+<h2 id="6-binomial-random-variables">6. Binomial random variables</h2>
+<p>If X counts successes in n <strong>independent, identically distributed</strong> Bernoulli trials, each with success probability p, then:</p>
+<p><strong>X~Binomial(n,p).</strong></p>
+<p>Its PMF is:</p>
+<p><strong>P(X=k)=C(n,k)p^k(1−p)^(n−k), k=0,...,n.</strong></p>
+<p>Its moments are:</p>
+<p><strong>E[X]=np</strong> and <strong>Var(X)=np(1−p)</strong>.</p>
+<h3 id="worked-example-b--count-of-defaults">Worked example B — Count of defaults</h3>
+<p>Suppose ten loans have independent, identical one-year default probabilities of 10%.</p>
+<p>Then X~Binomial(10,.1).</p>
+<p><strong>E[X]=10(.1)=1 default.</strong></p>
+<p><strong>Var(X)=10(.1)(.9)=.9 defaults².</strong></p>
+<p><strong>P(X=0)=(.9)^10≈34.87%.</strong></p>
+<p>This is a teaching model; real loan defaults can be correlated and heterogeneous.</p>
+<h2 id="7-at-least-one-event-calculations">7. At-least-one-event calculations</h2>
+<p>For n independent identical Bernoulli trials:</p>
+<p><strong>P(X≥1)=1−P(X=0)=1−(1−p)^n.</strong></p>
+<p>For five independent trials with p=.2:</p>
+<p><strong>P(X≥1)=1−(.8)^5=1−.32768=.67232=67.232%.</strong></p>
+<p>The complement method is often simpler and less error-prone than adding every positive count probability.</p>
+<h2 id="8-other-discrete-models">8. Other discrete models</h2>
+<p>The <strong>geometric distribution</strong> can model the number of independent Bernoulli trials until the first success, under a fixed success probability.</p>
+<p>The <strong>Poisson distribution</strong> models counts under a particular rate-based assumption:</p>
+<p><strong>P(X=k)=e^(−λ)λ^k/k!, k=0,1,...</strong></p>
+<p>with <strong>E[X]=Var(X)=λ</strong>.</p>
+<p>A Poisson model can be useful for illustrative claim or arrival counts, but overdispersion, clustering, seasonality, and changing rates may invalidate it. These distributions receive more systematic treatment later in Chapter 14.</p>
+<h2 id="9-joint-outcomes-and-aggregation">9. Joint outcomes and aggregation</h2>
+<p>A random variable is a function of underlying states. Distinct states can produce the same numeric payoff.</p>
+<p>If states A and B have probabilities .2 and .3 and both produce payoff zero, then:</p>
+<p><strong>P(X=0)=.2+.3=.5.</strong></p>
+<p>Do not treat each underlying state as a separate PMF value if the random variable maps them to the same numerical outcome.</p>
+<h2 id="10-exact-probability-versus-monte-carlo">10. Exact probability versus Monte Carlo</h2>
+<p>For small discrete distributions, calculate probabilities and moments exactly. Monte Carlo simulation is useful for larger models or complex payoff transformations.</p>
+<p>A reproducible simulation records the PMF, seed, sample size, software version, and summary statistics. More trials reduce sampling noise but do not correct an inaccurate PMF.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save as <strong>discrete_random_variables.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python discrete_random_variables.py
+python -m compileall -q discrete_random_variables.py</code></pre>
+<p>The Python standard-library implementation validates PMFs, calculates expectation, variance, CDF and tail probabilities, constructs binomial distributions, and samples outcomes with a fixed seed. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Weights within 1e−12 of one are normalized. The binomial constructor returns exact fractions; the analysis functions accept these directly and report floats. Float inputs are interpreted through their decimal text for moments. Full-support construction is intended for teaching, and simulation uses float weights, so it does not resolve arbitrarily small tails.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Mapping, Sequence, Union
+from fractions import Fraction
+from math import comb, isfinite, sqrt
+from random import Random
+import unittest
+from typing import TypeVar
+Outcome = TypeVar("Outcome", bound=float)
+
+def _number(x: Union[float, Fraction]) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float, Fraction)):
+        raise ValueError("finite numeric value required")
+    if isinstance(x, float) and not isfinite(x):
+        raise ValueError("finite numeric value required")
+    return Fraction(str(x)) if isinstance(x, float) else Fraction(x)
+
+def _probability(x: Union[float, Fraction]) -&gt; Fraction:
+    value = _number(x)
+    if not 0 &lt;= value &lt;= 1:
+        raise ValueError("probability outside [0,1]")
+    return value
+
+def _report(value: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds float range") from exc
+    if not isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def validate_pmf(pmf: Mapping[Outcome, Union[float, Fraction]]) -&gt; dict[float, Fraction]:
+    if not pmf:
+        raise ValueError("PMF must not be empty")
+    for x in pmf:
+        _number(x)
+    d = {x: _probability(p) for x, p in pmf.items()}
+    mass = sum(d.values(), Fraction(0))
+    if abs(mass - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("probabilities must sum to one within 1e-12")
+    return {x: p / mass for x, p in d.items()}
+
+def _mean(d: Mapping[float, Fraction]) -&gt; Fraction:
+    return sum((_number(x) * p for x, p in d.items()), Fraction(0))
+
+def expectation(pmf: Mapping[Outcome, Union[float, Fraction]]) -&gt; float:
+    return _report(_mean(validate_pmf(pmf)))
+
+def variance(pmf: Mapping[Outcome, Union[float, Fraction]]) -&gt; float:
+    d = validate_pmf(pmf)
+    mu = _mean(d)
+    return _report(sum((p * (_number(x) - mu)**2 for x, p in d.items() if p), Fraction(0)))
+
+def cdf(pmf: Mapping[Outcome, Union[float, Fraction]], threshold: float) -&gt; float:
+    d = validate_pmf(pmf)
+    _number(threshold)
+    return _report(sum((p for x, p in d.items() if x &lt;= threshold), Fraction(0)))
+
+def tail_probability(pmf: Mapping[Outcome, Union[float, Fraction]], threshold: float) -&gt; float:
+    d = validate_pmf(pmf)
+    _number(threshold)
+    return _report(sum((p for x, p in d.items() if x &gt; threshold), Fraction(0)))
+
+def binomial_pmf(n: int, p: float) -&gt; dict[int, Fraction]:
+    if type(n) is not int or n &lt; 0:
+        raise ValueError("n must be nonnegative integer")
+    exact_p = _probability(p)
+    return {k: comb(n,k) * exact_p**k * (1-exact_p)**(n-k) for k in range(n+1)}
+
+def sample(pmf: Mapping[Outcome, Union[float, Fraction]], count: int = 10000, seed: int = 42) -&gt; list[float]:
+    d = validate_pmf(pmf)
+    if type(count) is not int or count &lt;= 0:
+        raise ValueError("count must be positive integer")
+    if type(seed) is not int:
+        raise ValueError("seed must be integer")
+    rng = Random(seed)
+    return rng.choices(list(d), weights=[float(p) for p in d.values()], k=count)
+
+class DiscreteRandomVariableTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.d={-20:.25,5:.5,30:.25}
+    def test_01_expectation(self) -&gt; None: self.assertAlmostEqual(expectation(self.d),5)
+    def test_02_variance(self) -&gt; None: self.assertAlmostEqual(variance(self.d),312.5)
+    def test_03_sd(self) -&gt; None: self.assertAlmostEqual(sqrt(variance(self.d)),sqrt(312.5))
+    def test_04_cdf(self) -&gt; None: self.assertAlmostEqual(cdf(self.d,5),.75)
+    def test_05_lower_cdf(self) -&gt; None: self.assertAlmostEqual(cdf(self.d,-21),0)
+    def test_06_upper_cdf(self) -&gt; None: self.assertAlmostEqual(cdf(self.d,30),1)
+    def test_07_tail(self) -&gt; None: self.assertAlmostEqual(tail_probability(self.d,5),.25)
+    def test_08_bernoulli(self) -&gt; None: self.assertAlmostEqual(expectation(binomial_pmf(1,.02)),.02)
+    def test_09_binomial_mean(self) -&gt; None: self.assertAlmostEqual(expectation(binomial_pmf(10,.1)),1)
+    def test_10_binomial_variance(self) -&gt; None: self.assertAlmostEqual(variance(binomial_pmf(10,.1)),.9)
+    def test_11_seed(self) -&gt; None: self.assertEqual(sample(self.d,20,7),sample(self.d,20,7))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:expectation({0:.8,1:.3}),
+                  lambda:binomial_pmf(-1,.1),
+                  lambda:binomial_pmf(2,1.1),
+                  lambda:sample(self.d,0),
+                  lambda:cdf(self.d,float("nan")))
+        for f in cases:
+            with self.assertRaises(ValueError): f()
+
+if __name__=="__main__":
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(DiscreteRandomVariableTests)
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful(): raise SystemExit(1)</code></pre>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Valid PMF:</strong> P(X=0)=.7,P(X=1)=.3. <strong>Solution:</strong> Valid; masses sum to 1.</p></li>
+<li><p><strong>Invalid PMF:</strong> Masses .4,.4,.4. <strong>Solution:</strong> Invalid; total is 1.2.</p></li>
+<li><p><strong>Expected value:</strong> X is 0 with probability .7 and 1 with .3. <strong>Solution:</strong> E[X]=.3.</p></li>
+<li><p><strong>Variance:</strong> Same Bernoulli variable. <strong>Solution:</strong> Var(X)=.3(.7)=.21.</p></li>
+<li><p><strong>Standard deviation:</strong> Variance .21. <strong>Solution:</strong> SD≈.4583.</p></li>
+<li><p><strong>CDF at zero:</strong> Same Bernoulli variable. <strong>Solution:</strong> F(0)=.7.</p></li>
+<li><p><strong>CDF below support:</strong> Same Bernoulli variable. <strong>Solution:</strong> F(−1)=0.</p></li>
+<li><p><strong>CDF above support:</strong> Same Bernoulli variable. <strong>Solution:</strong> F(2)=1.</p></li>
+<li><p><strong>Strict tail:</strong> Same Bernoulli variable. <strong>Solution:</strong> P(X&gt;0)=.3.</p></li>
+<li><p><strong>Three-state mean:</strong> Payoffs −20,5,30 with probabilities .25,.5,.25. <strong>Solution:</strong> E[X]=5.</p></li>
+<li><p><strong>Three-state variance:</strong> Same PMF. <strong>Solution:</strong> Var(X)=312.5.</p></li>
+<li><p><strong>Three-state CDF:</strong> Same PMF. <strong>Solution:</strong> F(5)=.75.</p></li>
+<li><p><strong>Threshold loss:</strong> Same PMF. <strong>Solution:</strong> P(X&lt;0)=.25.</p></li>
+<li><p><strong>Exact threshold:</strong> Same PMF. <strong>Solution:</strong> P(X≤5)=.75; P(X&lt;5)=.25.</p></li>
+<li><p><strong>Binomial count:</strong> n=2,p=.1. <strong>Solution:</strong> P(X=0)=.81, P(X=1)=.18, P(X=2)=.01.</p></li>
+<li><p><strong>Binomial expectation:</strong> n=10,p=.1. <strong>Solution:</strong> E[X]=np=1.</p></li>
+<li><p><strong>Binomial variance:</strong> n=10,p=.1. <strong>Solution:</strong> Var(X)=np(1−p)=.9.</p></li>
+<li><p><strong>Zero successes:</strong> n=5,p=.2. <strong>Solution:</strong> P(X=0)=.8^5=.32768.</p></li>
+<li><p><strong>At least one:</strong> n=5,p=.2. <strong>Solution:</strong> P(X≥1)=1−.32768=.67232.</p></li>
+<li><p><strong>Exact two:</strong> n=4,p=.25. <strong>Solution:</strong> P(X=2)=6(.25)^2(.75)^2=.2109375.</p></li>
+<li><p><strong>Fixed loss:</strong> Default indicator D has p=.02 and loss amount $4,000. <strong>Solution:</strong> E[4000D]=$80.</p></li>
+<li><p><strong>Poisson preview:</strong> Rare count events with mean λ=2. <strong>Solution:</strong> Poisson P(X=0)=e^(−2)≈.1353 under Poisson assumptions.</p></li>
+<li><p><strong>Independence caveat:</strong> Count defaults across correlated loans. <strong>Solution:</strong> Binomial(n,p) is generally inappropriate without independent, identical Bernoulli trials.</p></li>
+<li><p><strong>Simulation audit:</strong> Seed 42 and 10,000 samples. <strong>Solution:</strong> Reproducible estimates, but not proof that PMF is calibrated.</p></li>
+</ol>
+<h2 id="13-applied-mini-project--loan-default-count-simulator">13. Applied mini-project — Loan default count simulator</h2>
+<p>A portfolio contains <strong>10 hypothetical independent loans</strong>, each with a one-year default probability of <strong>10%</strong>. Build an auditable default-count analysis.</p>
+<h3 id="requirements">Requirements</h3>
+<ol type="1">
+<li>Construct the binomial PMF for k=0,...,10.</li>
+<li>Verify that the masses sum to one.</li>
+<li>Calculate E[X] and Var(X).</li>
+<li>Calculate P(X=0), P(X≥1), and P(X≥2).</li>
+<li>Simulate 20,000 portfolio years with a fixed seed.</li>
+<li>Compare simulated mean defaults with the exact value.</li>
+<li>Re-run with a different seed and discuss sampling variation.</li>
+<li>Reject invalid n, p, and sample counts.</li>
+<li>Document the independence and identical-probability assumptions.</li>
+<li>Propose a dependence stress test that would invalidate the simple binomial model.</li>
+</ol>
+<h3 id="worked-checkpoints">Worked checkpoints</h3>
+<p><strong>E[X]=1</strong> and <strong>Var(X)=.9</strong>.</p>
+<p><strong>P(X=0)=.9^10≈.34867844.</strong></p>
+<p><strong>P(X≥1)=1−.9^10≈.65132156.</strong></p>
+<p><strong>P(X=1)=10(.1)(.9)^9≈.38742049.</strong></p>
+<p><strong>P(X≥2)=1−P(X=0)−P(X=1)≈.26390107.</strong></p>
+<p>For the reference runtime, 20,000 draws give mean counts <strong>1.00525</strong> (seed 42) and <strong>0.99995</strong> (seed 43). The theoretical standard error of the sample mean is √(.9/20000) ≈ 0.00671 defaults per year.</p>
+<p>For an extreme dependence stress, let all loans default together with probability .1 and otherwise all survive. The marginals remain .1 and the mean remains 1, but the count variance is 9 and P(X=10) rises from 10⁻¹⁰ to .1.</p>
+<h3 id="acceptance-gate">Acceptance gate</h3>
+<ul>
+<li>PMF mass totals one within tolerance.</li>
+<li>Exact moments and event probabilities match the checkpoints.</li>
+<li>The 12 reference unit tests pass when independently executed.</li>
+<li>Simulation is reproducible under a fixed seed.</li>
+<li>Model assumptions, scenario horizon, and data lineage are documented.</li>
+<li>Results are not presented as empirical forecasts without calibration.</li>
+</ul>
+<h2 id="14-troubleshooting-and-production-controls">14. Troubleshooting and production controls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PMF totals above or below one</td>
+<td>Missing or duplicated outcomes</td>
+<td>Validate support and normalization</td>
+</tr>
+<tr class="even">
+<td>Wrong threshold probability</td>
+<td>Confusion between &lt;, ≤, &gt;, ≥</td>
+<td>Check inclusion of boundary mass</td>
+</tr>
+<tr class="odd">
+<td>Incorrect variance</td>
+<td>Used mean of squares without subtracting mean²</td>
+<td>Apply full variance formula</td>
+</tr>
+<tr class="even">
+<td>Binomial model underestimates joint defaults</td>
+<td>Defaults are dependent</td>
+<td>Model common factors or stress dependence</td>
+</tr>
+<tr class="odd">
+<td>Simulated mean changes across runs</td>
+<td>Seed not fixed</td>
+<td>Record seed and software version</td>
+</tr>
+<tr class="even">
+<td>Zero-probability outcomes appear in reporting</td>
+<td>Invalid sampling or mapping</td>
+<td>Validate weights and event mapping</td>
+</tr>
+<tr class="odd">
+<td>Results do not match observed default counts</td>
+<td>Model drift or misspecification</td>
+<td>Backtest and recalibrate</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Discrete random variables make uncertainty quantifiable through probability masses, cumulative probabilities, and moments. The next section extends the framework to continuous random variables and probability densities.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.8 — Continuous Random Variables.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.06-random-variables.html">Previous · 14.6 — Random Variables</a><a href="14.08-continuous-random-variables.html">Next · 14.8 — Continuous Random Variables</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

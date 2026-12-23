@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.6 — while Loops</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="26--while-loops">2.6 — <code>while</code> Loops</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<hr>
+<h2 id="261-from-item-based-iteration-to-condition-based-repetition">2.6.1 From Item-Based Iteration to Condition-Based Repetition</h2>
+<p>Section 2.5 introduced the <code>for</code> loop. A <code>for</code> loop is especially natural when repetition follows items supplied through iteration. Financial models also contain situations in which repetition should continue while a condition remains satisfied. Python provides the <code>while</code> statement for condition-controlled repetition.</p>
+<p>The numeric examples assume <code>from decimal import Decimal</code>, finite compatible inputs and sufficient working precision. Run the short unbounded examples only with the illustrated progress-making fixtures: contributions and payments must be positive, and the compound-growth example uses a positive initial balance and positive rate. For arbitrary inputs, use a finite horizon, validate inputs and detect nonprogress.</p>
+<p>The central model is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>financial state
+      ↓
+continuation rule
+      ↓
+financial transition
+      ↓
+new state
+      ↓
+repeat or terminate</code></pre>
+<h2 id="262-what-is-a-while-loop">2.6.2 What Is a <code>while</code> Loop?</h2>
+<p>The basic syntax is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>while condition:
+    statement</code></pre>
+<p>A <code>while</code> statement evaluates its controlling expression before each iteration. While that expression is truthy, Python executes the loop suite and then evaluates the expression again. Under ordinary condition-controlled completion, repetition stops when the controlling expression becomes falsy.</p>
+<p>Financial models should generally prefer explicit continuation conditions such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>while balance &lt; target_balance:
+    ...</code></pre>
+<p>because the comparison communicates the model rule directly. Explicit loop-control mechanisms are developed later in Section 2.10.</p>
+<h2 id="263-conditions-and-pre-test-behavior">2.6.3 Conditions and Pre-Test Behavior</h2>
+<p>A <code>while</code> loop is a pre-test loop. The condition is evaluated before the suite executes.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>balance = Decimal("12000.00")
+target_balance = Decimal("10000.00")
+
+while balance &lt; target_balance:
+    print(balance)</code></pre>
+<p>The first test is <code>12000 &lt; 10000</code>, which is false, so the suite executes zero times. A <code>while</code> loop does not guarantee even one iteration.</p>
+<h2 id="264-state-and-model-parameters">2.6.4 State and Model Parameters</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>balance = Decimal("8000.00")
+target_balance = Decimal("10000.00")
+contribution = Decimal("500.00")
+periods = 0</code></pre>
+<p>In this simplified model, <code>balance</code> and <code>periods</code> are changing state, while <code>target_balance</code> and <code>contribution</code> are fixed model parameters. These roles are model-specific; a value fixed in one model may change in another.</p>
+<h2 id="265-first-financial-while-loop">2.6.5 First Financial <code>while</code> Loop</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>balance = Decimal("8000.00")
+target_balance = Decimal("10000.00")
+contribution = Decimal("500.00")
+
+while balance &lt; target_balance:
+    balance += contribution</code></pre>
+<p>State progression:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>8000 → 8500 → 9000 → 9500 → 10000</code></pre>
+<p>At <code>10000</code>, <code>balance &lt; target_balance</code> is false and ordinary condition-controlled repetition ends.</p>
+<h2 id="266-counting-iterations">2.6.6 Counting Iterations</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>balance = Decimal("8000.00")
+target_balance = Decimal("10000.00")
+contribution = Decimal("500.00")
+periods = 0
+
+while balance &lt; target_balance:
+    balance += contribution
+    periods += 1</code></pre>
+<p>Final state:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>balance = 10000.00
+periods = 4</code></pre>
+<p>The counter placement should correspond to the event being counted. Here one period is counted with each applied contribution.</p>
+<h2 id="267-financial-meaning-of-an-iteration">2.6.7 Financial Meaning of an Iteration</h2>
+<p>A loop iteration is a programming event. It is not automatically one month, year, payment period, trading day, or reporting cycle. The financial model must define what one iteration represents.</p>
+<h2 id="268-repeated-growth-example">2.6.8 Repeated Growth Example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>balance = Decimal("10000.00")
+target_balance = Decimal("12000.00")
+growth_rate = Decimal("0.05")
+periods = 0
+
+while balance &lt; target_balance:
+    balance *= Decimal("1") + growth_rate
+    periods += 1</code></pre>
+<p>The modeled recurrence is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>B</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_{t+1}=B_t(1+r)</annotation></semantics></math></span></p>
+<p>Ignoring any separate quantization policy, the balance crosses the target after four modeled growth steps:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="text"><code>10000 → 10500 → 11025 → 11576.25 → 12155.0625</code></pre>
+<p>This is an instructional compound-growth model, not a universal investment-crediting rule.</p>
+<h2 id="269-threshold-boundaries-and-overshoot">2.6.9 Threshold Boundaries and Overshoot</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>balance = Decimal("9000.00")
+target_balance = Decimal("10000.00")
+contribution = Decimal("700.00")
+
+while balance &lt; target_balance:
+    balance += contribution</code></pre>
+<p>Progression:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="text"><code>9000 → 9700 → 10400</code></pre>
+<p>A stopping condition does not guarantee that the final state lands exactly on its boundary. Boundary inclusivity also matters: <code>&lt;</code> and <code>&lt;=</code> behave differently at equality, so the financial specification must define the intended operator.</p>
+<h2 id="2610-debt-reduction-and-constrained-updates">2.6.10 Debt Reduction and Constrained Updates</h2>
+<p>A naive simplified debt transition can overshoot zero:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="text"><code>2500 → 1900 → 1300 → 700 → 100 → -500</code></pre>
+<p>A constrained instructional transition is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>balance = Decimal("2500.00")
+regular_payment = Decimal("600.00")
+payments = 0
+
+while balance &gt; 0:
+    payment = min(regular_payment, balance)
+    balance -= payment
+    payments += 1</code></pre>
+<p>The final payment is <code>100.00</code>, ending at zero after five payments. <code>min()</code> constrains the state transition in this simplified model; it does not validate the inputs. Real debt servicing can involve interest, fees, timing, contractual rules, and other requirements.</p>
+<p>The broader lesson is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="text"><code>correct loop termination ≠ correct financial transition</code></pre>
+<h2 id="2611-designing-for-termination">2.6.11 Designing for Termination</h2>
+<p>A <code>while</code> loop should have a clear termination story. Ask what condition allows repetition, what state affects that condition, how the state changes, whether the state moves in the intended direction, what assumptions make progress possible, and why ordinary repetition should eventually stop.</p>
+<p>In deterministic financial models like those in this section, the suite usually updates state that affects the continuation condition.</p>
+<h2 id="2612-progress-toward-termination">2.6.12 Progress Toward Termination</h2>
+<p>For the target-balance example, define a progress measure:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>e</mi><mi>m</mi><mi>a</mi><mi>i</mi><mi>n</mi><mi>i</mi><mi>n</mi><mi>g</mi><mi>G</mi><mi>a</mi><mi>p</mi><mo>=</mo><mi>T</mi><mi>a</mi><mi>r</mi><mi>g</mi><mi>e</mi><mi>t</mi><mi>B</mi><mi>a</mi><mi>l</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi><mo>−</mo><mi>B</mi><mi>a</mi><mi>l</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">RemainingGap=TargetBalance-Balance</annotation></semantics></math></span></p>
+<p>The gap changes:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>2000 → 1500 → 1000 → 500 → 0</code></pre>
+<p>Thinking explicitly about progress helps identify loops whose state fails to move or moves in the wrong direction. This is introductory reasoning rather than a formal proof technique.</p>
+<h2 id="2613-infinite-loop-risks">2.6.13 Infinite-Loop Risks</h2>
+<p>In the basic condition-controlled model developed here, an infinite loop occurs when execution continues indefinitely because no terminating event is reached. A relevant state that never changes, or one that moves away from the stopping boundary, can create this risk.</p>
+<p>A syntactically valid loop is not necessarily a terminating or financially meaningful loop.</p>
+<h2 id="2614-tolerance-based-stopping-rules">2.6.14 Tolerance-Based Stopping Rules</h2>
+<p>Suppose a model defines a result as acceptable when:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>i</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mo>≤</mo><mi>T</mi><mi>o</mi><mi>l</mi><mi>e</mi><mi>r</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">Difference\le Tolerance</annotation></semantics></math></span></p>
+<p>Then continuation can be expressed as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>while difference &gt; tolerance:
+    difference = refinement_step</code></pre>
+<p>This is a schematic fragment: <code>refinement_step</code> stands for a newly computed difference after each refinement, not a fixed number that can leave the condition true indefinitely. A real loop must update the relevant state, calculate a new finite residual, use a nonnegative tolerance, and enforce a finite limit. The model must define what <code>difference</code> means. A reconciliation rule might use <code>|Actual - Expected|</code> rather than a signed difference. Boundary semantics must also come from the governing rule.</p>
+<h2 id="2615-update-ordering-and-financial-timing">2.6.15 Update Ordering and Financial Timing</h2>
+<p>These loops observe different states:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>while balance &lt; target_balance:
+    print(balance)
+    balance += contribution</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>while balance &lt; target_balance:
+    balance += contribution
+    print(balance)</code></pre>
+<p>The first prints pre-update state; the second prints post-update state. When iterations represent modeled financial periods, ordering of growth, contributions, withdrawals, payments, fees, and other events must come from the financial specification.</p>
+<h2 id="2616-multiple-state-variables">2.6.16 Multiple State Variables</h2>
+<p>A loop can update several pieces of state:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>while balance &lt; target_balance:
+    balance += contribution
+    periods += 1</code></pre>
+<p>Ask which variables control continuation, which record results, which are fixed parameters, and whether the updates remain internally consistent.</p>
+<h2 id="2617-for-versus-while">2.6.17 <code>for</code> Versus <code>while</code></h2>
+<p>A useful distinction is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>for   → repetition naturally driven by iteration
+while → repetition naturally driven by a continuation condition</code></pre>
+<p>This is more accurate than the oversimplification <code>for = known count</code> and <code>while = unknown count</code>.</p>
+<h2 id="2618-known-and-discovered-iteration-counts">2.6.18 Known and Discovered Iteration Counts</h2>
+<p>If observations already exist as a collection, a <code>for</code> loop naturally expresses processing them. If the model says to continue until changing state reaches a boundary, a <code>while</code> loop can naturally discover the required number of iterations during execution.</p>
+<p>This is a modeling tendency, not a universal restriction on either construct.</p>
+<h2 id="2619-decimal-arithmetic-and-numerical-policy">2.6.19 <code>Decimal</code> Arithmetic and Numerical Policy</h2>
+<p>Financial state may use <code>Decimal</code>, whose arithmetic remains subject to the active decimal context, including precision, rounding, signals, and traps.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="text"><code>control-flow policy ≠ numerical policy</code></pre>
+<p>The loop determines whether another iteration occurs. The numerical specification determines how financial values are represented and calculated.</p>
+<h2 id="2620-rounding-and-termination">2.6.20 Rounding and Termination</h2>
+<p>A condition such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>while balance &lt; target_balance:
+    ...</code></pre>
+<p>can behave differently depending on whether <code>balance</code> represents a raw calculated, rounded, posted, or settled value. Likewise, tolerance comparisons can change if values are rounded before comparison.</p>
+<p>Apply the continuation condition to the numerical representation defined by the model. Limited arithmetic precision can round an update back to the previous state even without explicit quantization. For example, under a three-significant-digit Decimal context, adding 1 to 1000 yields 1000; a target of 1001 is not reached by repeating that operation. A positive mathematical increment alone does not guarantee computational progress.</p>
+<h2 id="2621-non-finite-numerical-state">2.6.21 Non-Finite Numerical State</h2>
+<p><code>Decimal</code> supports non-finite values including infinities and NaNs. An ordering comparison such as <code>value &lt; target</code> must not be treated as validation of <code>value</code>. Ordering comparisons involving a Decimal NaN can signal <code>InvalidOperation</code>; if that signal is not trapped, the comparison returns <code>False</code>.</p>
+<p><code>value.is_finite()</code> can help distinguish finite values from infinities and NaNs, but:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="text"><code>finite ≠ financially valid</code></pre>
+<p>Detailed defensive validation is developed in Section 2.11.</p>
+<h2 id="2622-safety-limits-and-maximum-iterations">2.6.22 Safety Limits and Maximum Iterations</h2>
+<p>Some procedures benefit from an execution safeguard:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>iterations = 0
+max_iterations = 1000
+
+while condition and iterations &lt; max_iterations:
+    ...
+    iterations += 1</code></pre>
+<p>An iteration cap is an execution safeguard, not a convergence proof or evidence of financial success. A value such as <code>1000</code> should also have a reason.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>technical safeguard ≠ financial policy</code></pre>
+<h2 id="2623-verifying-why-the-loop-stopped">2.6.23 Verifying Why the Loop Stopped</h2>
+<p>A critical principle is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="text"><code>loop terminated ≠ financial objective achieved</code></pre>
+<p>After a capped target loop, and only after verifying that the ending balance and target are finite, compatible and valid for the model, verify the outcome explicitly:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>if balance &gt;= target_balance:
+    outcome = "Target reached"
+else:
+    outcome = "Target not reached"</code></pre>
+<p>Stopping because a guardrail was reached must not be silently reported as successful financial completion.</p>
+<h2 id="2624-testing-and-trace-tables">2.6.24 Testing and Trace Tables</h2>
+<p>Useful tests include an initially false condition, one and multiple iterations, exact boundaries, overshoot, stalled or wrong-direction progress, tolerance boundaries, iteration caps, and counter timing.</p>
+<p>For the <code>8000</code> balance with <code>500</code> contributions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Iteration</th>
+<th style="text-align: right;">Beginning Balance</th>
+<th style="text-align: right;">Contribution</th>
+<th style="text-align: right;">Ending Balance</th>
+<th style="text-align: right;">Periods</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8000.00</td>
+<td style="text-align: right;">500.00</td>
+<td style="text-align: right;">8500.00</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8500.00</td>
+<td style="text-align: right;">500.00</td>
+<td style="text-align: right;">9000.00</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9000.00</td>
+<td style="text-align: right;">500.00</td>
+<td style="text-align: right;">9500.00</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9500.00</td>
+<td style="text-align: right;">500.00</td>
+<td style="text-align: right;">10000.00</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+</div><p>The next test is <code>10000 &lt; 10000</code>, which is false. Trace tables help expose off-by-one errors, update-order mistakes, incorrect counters, overshoot, missing progress, and incorrect stopping conditions.</p>
+<p>Testing should verify both the final financial result and termination behavior.</p>
+<h2 id="2625-common-while-loop-mistakes">2.6.25 Common <code>while</code> Loop Mistakes</h2>
+<p>Common mistakes include failing to change relevant state, moving state in the wrong direction, using the wrong boundary operator, incorrect initialization, off-by-one counters, confusing iterations with financial periods, ignoring overshoot, using an incorrect financial transition, rounding at the wrong stage, treating comparisons as validation, treating a safety cap as success, using arbitrary limits without justification, and using <code>while</code> when direct iteration would express the model more clearly.</p>
+<h2 id="2626-financial-while-loop-design-pattern">2.6.26 Financial <code>while</code> Loop Design Pattern</h2>
+<p>A disciplined workflow is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="text"><code>1. Define the financial objective
+2. Identify changing state
+3. Identify fixed model parameters
+4. Define the continuation condition
+5. Verify boundary inclusivity
+6. Initialize state
+7. Define the financial state transition
+8. Identify a progress measure
+9. Confirm progress toward termination
+10. Define what one iteration means
+11. Apply the numerical policy
+12. Add a justified safeguard if required
+13. Execute repeated updates
+14. Verify why repetition stopped
+15. Verify the final financial result</code></pre>
+<h2 id="2627-production-minded-perspective">2.6.27 Production-Minded Perspective</h2>
+<p>Condition-controlled loops can appear in iterative numerical procedures, reconciliation workflows, payment simulations, threshold searches, scenario adjustments, convergence-style procedures, and retry-like processing.</p>
+<p>Production systems may require stronger controls around maximum iterations, timeouts, observability, logging, non-finite numerical states, unexpected non-convergence, partial failures, deterministic behavior, numerical precision, performance, and auditability.</p>
+<p>A production design should be able to explain why repetition began, what state controlled continuation, what changed, what demonstrated progress, why repetition stopped, whether the financial objective was achieved, whether a safeguard was reached instead, and which numerical representation drove the decision.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>program stopped ≠ model succeeded</code></pre>
+<h2 id="2628-section-summary">2.6.28 Section Summary</h2>
+<p>A <code>while</code> statement provides condition-controlled repetition. The condition is tested before each iteration, so the suite may execute zero times. Financial models should distinguish changing state from fixed parameters, define what an iteration means, specify boundary inclusivity, reason about progress and termination, preserve event timing and numerical policy, handle non-finite state deliberately, and distinguish safety limits from financial success.</p>
+<p>The most important reliability principle is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="text"><code>loop terminated ≠ financial objective achieved</code></pre>
+<p>The next section applies iteration more directly to ordered financial values and modeled periods:</p>
+<p><strong>Section 2.7 — Iterating Across Cash Flows and Periods.</strong></p>
+<hr>
+<h2 id="worked-check">Worked check</h2>
+<p>For the 10,000 balance growing toward 12,000 at 5%, year 3 ends at 11,576.25 and year 4 at 12,155.0625. Checking both sides proves the first crossing. With the same target and zero growth the unbounded illustration would never terminate. Use a finite horizon when the growth rate can vary.</p>
+<h2 id="authoritative-references">Authoritative References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/reference/compound_stmts.html">Python language reference: compound statements</a>, <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>Technical behavior in this section should be validated primarily against:</p>
+<ul>
+<li><strong>Python Language Reference — Compound Statements:</strong> <code>while</code> statement semantics, truth testing of the controlling expression, suite execution, ordinary condition-controlled completion, and related loop-control semantics;</li>
+<li><strong>Python Standard Library — Built-in Types:</strong> truth-value testing and comparison behavior;</li>
+<li><strong>Python Standard Library — <code>decimal</code>:</strong> decimal arithmetic, contexts, precision, rounding, signals, traps, infinities, NaNs, and comparison behavior.</li>
+</ul>
+<p>The balances, contributions, growth examples, debt examples, tolerance examples, progress measures, safety-limit examples, trace tables, diagrams, testing patterns, and financial interpretations in this section are independently developed instructional material unless otherwise attributed. The examples are simplified teaching models and should not be interpreted as universal investment, lending, repayment, accounting, reconciliation, contractual, regulatory, settlement, or risk-management policies.</p>
+<hr>
+<h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
+<p>These labels describe the historical internal manuscript workflow. Author rights and redistribution, deferred supported-platform and independent review, and final publication acceptance remain separate open decisions.</p>
+<p><strong>Section:</strong> 2.6 — <code>while</code> Loops<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Draft:</strong> COMPLETE<br>
+<strong>Technical + Source Review:</strong> PASS WITH TECHNICAL REVISIONS<br>
+<strong>Production + Copyright Review:</strong> PASS WITH EDITORIAL REVISIONS<br>
+<strong>Technical revisions incorporated:</strong> YES<br>
+<strong>Editorial revisions incorporated:</strong> YES<br>
+<strong>Source strategy:</strong> APPROVED<br>
+<strong>Copyright/originality:</strong> Historical editorial screen; not rights clearance<br>
+<strong>Copyright risk:</strong> LOW<br>
+<strong>Publication blockers:</strong> None recorded by the historical section workflow; book-level release gates remain open<br>
+<strong>Canonical status:</strong> COMPLETE</p>
+<h3 id="final-disposition">Final Disposition</h3>
+<p><strong>2.6 — <code>while</code> Loops — REVISED FINAL / CANONICAL EDITION — APPROVED</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="2.05-for-loops.html">Previous · 2.5 — for Loops</a><a href="2.07-iterating-across-cash-flows-and-periods.html">Next · 2.7 — Iterating Across Cash Flows and Periods</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

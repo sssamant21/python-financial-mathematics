@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.7 — Missing Financial Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="77--missing-financial-data">7.7 — Missing Financial Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="771-purpose">7.7.1 Purpose</h2>
+<p>A missing observation is an unknown input, not an observed zero. In financial calculations, substituting zero, dropping rows, or carrying a previous quote forward can change the economic question being answered.</p>
+<p>This section treats missingness as both a representation problem and a coverage problem. A complete-looking table can omit an entire asset, while a labeled row can exist with an unknown return. The lab reports both conditions, retains the expected asset population, and withholds a portfolio total until all required returns are observed.</p>
+<h2 id="772-learning-objectives">7.7.2 Learning Objectives</h2>
+<ol type="1">
+<li>Detect missing values with <code>isna</code> and <code>notna</code> across pandas representations.</li>
+<li>Distinguish missing cells, absent records, zero observations and invalid nonfinite values.</li>
+<li>Explain how default aggregation can hide incomplete coverage.</li>
+<li>Separate partial contributions from complete portfolio performance.</li>
+<li>Describe the assumptions introduced by dropping, zero filling and renormalization.</li>
+<li>Recognize stale-price and future-information risks in temporal filling.</li>
+<li>Define an explicit unknown-condition policy for nullable Booleans.</li>
+<li>Reproduce an executable coverage assessment and its tests.</li>
+</ol>
+<h2 id="773-representation-is-not-meaning">7.7.3 Representation Is Not Meaning</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Representation or state</th>
+<th>Example</th>
+<th>Required interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NaN</td>
+<td>Missing floating return</td>
+<td>Unknown numeric observation under the field contract</td>
+</tr>
+<tr class="even">
+<td>pd.NA</td>
+<td>Missing nullable integer or Boolean</td>
+<td>Unknown value; type can remain nullable</td>
+</tr>
+<tr class="odd">
+<td>NaT</td>
+<td>Missing datetime observation</td>
+<td>Missing temporal value</td>
+</tr>
+<tr class="even">
+<td>None</td>
+<td>Missing object value in many pandas contexts</td>
+<td>Inspect dtype and source contract</td>
+</tr>
+<tr class="odd">
+<td>Absent row</td>
+<td>No record for BETA</td>
+<td>Requires an external expected population to detect</td>
+</tr>
+<tr class="even">
+<td>Observed zero</td>
+<td>Return 0.0</td>
+<td>Known unchanged price over the specified interval</td>
+</tr>
+<tr class="odd">
+<td>Infinity</td>
+<td>Invalid return np.inf</td>
+<td>Nonfinite numerical value; not an approved missing return</td>
+</tr>
+</tbody>
+</table>
+</div><p>Use <code>.isna()</code> or <code>.notna()</code> rather than equality with a sentinel. <code>np.nan == np.nan</code> is false; comparison with pd.NA can propagate an unknown result. <code>bool(pd.NA)</code> is ambiguous and raises TypeError.</p>
+<p>An empty string or literal text NA is not inherently missing under every contract. Section 7.5 deliberately preserved NA as an asset identifier. Normalize documented source null tokens by field at ingestion; do not apply one global replacement to identifiers and numeric fields alike.</p>
+<p>The lab accepts ordinary NumPy-backed real numeric Series. Missing numeric observations are represented by NaN after conversion to float64. It rejects pandas extension dtypes at this narrow boundary; that restriction does not mean nullable types are unsuitable in general.</p>
+<h2 id="774-missing-cells-and-missing-records">7.7.4 Missing Cells and Missing Records</h2>
+<p>Suppose expected opening weights are ALPHA 0.6, BETA 0.3 and CASH 0.1. Returns arrive only for ALPHA and CASH. Counting missing cells in that two-row source alone finds no NaN, yet BETA is absent.</p>
+<p>The expected population comes from the validated weight index. Reindexing returns to that index makes the absent observation visible. The report separately records:</p>
+<ul>
+<li><code>absent_record</code>: the asset identifier was not present in the returns input.</li>
+<li><code>missing_return</code>: the aligned asset return is unknown, whether its source row was absent or its value was NaN.</li>
+</ul>
+<p>These flags diagnose structure, not the operational root cause. A missing quote, suspended trading, a failed feed or an unavailable observation cannot be inferred merely from NaN. Preserve source reason codes and availability timestamps when a wider workflow provides them.</p>
+<p>Unexpected return identifiers are rejected rather than silently discarded. Duplicate keys are rejected because the one-return-per-asset contract would otherwise be ambiguous.</p>
+<h2 id="775-financial-fixture-and-alternative-answers">7.7.5 Financial Fixture and Alternative Answers</h2>
+<p>Use common-interval, common-currency, long-only opening weights. There are no flows, distributions, fees, FX changes or rebalancing. Returns are simple price returns. The synthetic CASH identifier has no special rules.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th style="text-align: right;">Opening weight</th>
+<th style="text-align: right;">Complete return</th>
+<th>Incomplete input</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.10</td>
+<td>0.10</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">−0.05</td>
+<td>Absent</td>
+</tr>
+<tr class="odd">
+<td>CASH</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.00</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>Complete portfolio return is 0.6×0.1 + 0.3×(−0.05) + 0.1×0 = 0.045, or 4.50%.</p>
+<p>For the incomplete input, observed contributions sum to 0.06. That is a partial observed contribution, not complete portfolio performance. Filling BETA's return with zero also yields 6.00%, but adds an unsupported economic assumption. Dropping BETA and renormalizing the remaining opening weights gives 0.06/0.70, approximately 8.5714%, which describes a different set of exposures.</p>
+<p>The lab publishes none of these alternatives as the portfolio total. It returns <code>None</code> and coverage evidence until every expected return is observed. Its strict policy also blocks a missing return on a zero-weight asset. A different policy may exempt zero exposures, but that exception must be specified and tested, not inferred from missing arithmetic.</p>
+<h2 id="776-aggregation-defaults-and-completeness">7.7.6 Aggregation Defaults and Completeness</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>partial = pd.Series([0.06, float('nan'), 0.0])
+partial.sum()                 # 0.06: missing contribution skipped
+partial.sum(skipna=False)     # nan
+partial.sum(min_count=1)      # 0.06: one observation is enough</code></pre>
+<p><code>min_count=1</code> prevents an all-missing sum from becoming zero, but does not require every expected asset. The default sum of an all-NaN floating Series is zero; this is not evidence of a zero portfolio result.</p>
+<p>For a known nonempty aligned population, min_count equal to the expected count can enforce a numerical observation threshold. It still does not validate keys, duplicates, interval consistency or weights. Establish identity and coverage before aggregating.</p>
+<p>The lab returns explicit counts and a complete flag. A report displaying only the observed total conceals essential context. Even a high percentage of available records can omit a large exposure. Record coverage and exposure coverage are different measures; the lab does not claim they are interchangeable.</p>
+<h2 id="777-dropping-and-filling-are-policies">7.7.7 Dropping and Filling Are Policies</h2>
+<p><code>dropna()</code> removes observations under its selected axis and field rules. That can be useful for a defined analysis sample but changes the retained population. Deleting incomplete assets can bias portfolio or multi-asset comparisons, especially when missingness relates to difficult market conditions.</p>
+<p><code>fillna(0)</code> is appropriate only if the field's meaning and evidence establish zero. An unknown price, unknown return and unknown position size are not interchangeable cases. Preserve an imputation flag and original observation when applying an approved transformation.</p>
+<p><code>ffill()</code> carries an earlier observation into a later row in the current order. It does not check chronological sorting, trading calendars, quote age or instrument identity. A limit such as <code>limit=1</code> bounds consecutive rows filled, not elapsed time. Forward filling a quote assumes that carrying that quote is permitted; it does not establish an observed trade at the later time.</p>
+<p><code>bfill()</code> uses a later observation. In a historical decision simulation, that later information may not have been available at the earlier decision time. Interpolation can also use future observations. Do not use such transformations in a backtest without an explicit information-availability contract.</p>
+<p>A price sequence [100, NaN, 110] illustrates the difference: forward fill inserts 100; backward fill inserts 110. The test demonstrates mechanics, not an approved financial filling policy. Date and time indexes and return transformations receive dedicated treatment later in the chapter.</p>
+<h2 id="778-lab-contract-and-setup">7.7.8 Lab Contract and Setup</h2>
+<p>Weights are a nonempty Series of finite nonnegative ordinary numeric values, summing to one within absolute tolerance 1e-12. Returns are another ordinary numeric Series with zero or more supplied records. Each axis is a unique flat index of trimmed nonempty string identifiers, bounded to 10,000 elements.</p>
+<p>Return identifiers must be a subset of expected weight identifiers. NaN is allowed for unknown returns. Observed returns must be finite and at least −1. Returned asset order follows the weights. Inputs are copied to float64. The code does not parse source text, validate currency/time metadata, fill gaps, drop expected assets or renormalize weights.</p>
+<p>The summary reports expected, observed, missing and absent counts. The total is either a finite complete portfolio return or Python None. The counts refer to the expected population after alignment, rather than simply the number of source rows.</p>
+<p>Continue in the Chapter 7 environment. Recorded execution used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_77</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_77</code></pre>
+<p>Python 3.12 must already be installed. Save the two complete listings below inside <code>pandas_lab_77</code>. No earlier lab module is imported. Windows instructions were not executed locally.</p>
+<h2 id="779-complete-assessment--missingnesspy">7.7.9 Complete Assessment — missingness.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Coverage-first single-interval portfolio-return assessment."""
+import numpy as np
+import pandas as pd
+
+
+def assess(weights: 'pd.Series[float]', returns: object) -&gt; tuple[pd.DataFrame, float | None, dict[str, int | bool]]:
+    """Opening long-only weights; returns may be missing or absent by asset.
+
+    No flows, fees, distributions, FX or rebalancing. Missing any expected
+    asset return blocks the total, including a missing zero-weight return.
+    """
+    if not isinstance(returns,pd.Series):
+        raise ValueError('returns: bounded Series required')
+    for value,name in [(weights,'weights'),(returns,'returns')]:
+        if not isinstance(value,pd.Series) or len(value)&gt;10_000:
+            raise ValueError(f'{name}: bounded Series required')
+        if isinstance(value.index,pd.MultiIndex) or not value.index.is_unique:
+            raise ValueError(f'{name}: unique flat index required')
+        if any(not isinstance(x,str) or not x or x!=x.strip() for x in value.index):
+            raise ValueError(f'{name}: trimmed string identifiers required')
+        if not isinstance(value.dtype,np.dtype) or value.dtype.kind not in 'iuf':
+            raise ValueError(f'{name}: ordinary real numeric dtype required')
+    if weights.empty or weights.isna().any():
+        raise ValueError('nonempty complete weights required')
+    w=weights.astype('float64').copy(deep=True)
+    r=returns.astype('float64').copy(deep=True)
+    if not np.isfinite(w.to_numpy()).all() or (w&lt;0).any():
+        raise ValueError('finite nonnegative weights required')
+    if not np.isclose(w.sum(),1,rtol=0,atol=1e-12):
+        raise ValueError('opening weights must sum to one')
+    if not set(r.index).issubset(set(w.index)):
+        raise ValueError('unexpected return identifiers')
+    observed=r.dropna()
+    if not np.isfinite(observed.to_numpy()).all() or (observed &lt; -1).any():
+        raise ValueError('observed returns must be finite and at least -1')
+    aligned=r.reindex(w.index)
+    absent=~w.index.isin(r.index)
+    missing=aligned.isna()
+    product=w*aligned
+    report=pd.DataFrame({'weight':w,'return':aligned,'absent_record':absent,
+                         'missing_return':missing,'contribution':product})
+    # No partial total or renormalization is published as portfolio performance.
+    total=None
+    if not missing.any():
+        with np.errstate(over='raise',invalid='raise'):
+            total=float(product.sum(skipna=False))
+        if not np.isfinite(total):
+            raise ValueError('nonfinite total')
+    summary={'expected':len(w),'observed':int(aligned.notna().sum()),
+             'missing':int(missing.sum()),'absent':int(absent.sum()),
+             'complete':not bool(missing.any())}
+    return report,total,summary
+
+
+if __name__=='__main__':
+    w=pd.Series([.6,.3,.1],index=['ALPHA','BETA','CASH'])
+    r=pd.Series([.1,0.],index=['ALPHA','CASH'])
+    report,total,summary=assess(w,r)
+    print('Missing assets: '+', '.join(report.index[report['missing_return']]))
+    print(f'Coverage: {summary["observed"]}/{summary["expected"]}; total={total}')
+    complete=pd.Series([.1,-.05,0.],index=w.index)
+    print(f'Complete portfolio price return: {assess(w,complete)[1]:.2%}')</code></pre>
+<h2 id="7710-complete-tests--test_missingnesspy">7.7.10 Complete Tests — test_missingness.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import unittest
+import numpy as np
+import pandas as pd
+from missingness import assess
+
+class MissingnessTests(unittest.TestCase):
+    def weights(self) -&gt; 'pd.Series[float]': return pd.Series([.6,.3,.1],index=['A','B','C'])
+
+    def test_complete_known_answer(self) -&gt; None:
+        w=self.weights(); r=pd.Series([0.,.1,-.05],index=['C','A','B'])
+        report,total,s=assess(w,r)
+        if total is None: self.fail("complete portfolio requires a return")
+        self.assertAlmostEqual(total,.045); self.assertTrue(s['complete'])
+        self.assertEqual(s['observed'],3); self.assertEqual(report.index.tolist(),['A','B','C'])
+
+    def test_absent_vs_explicit_missing(self) -&gt; None:
+        w=self.weights()
+        for r,absent in [(pd.Series([.1,0.],index=['A','C']),1),
+                         (pd.Series([.1,np.nan,0.],index=w.index),0)]:
+            report,total,s=assess(w,r)
+            self.assertIsNone(total); self.assertEqual(s['missing'],1)
+            self.assertEqual(s['absent'],absent); self.assertTrue(report.loc['B','missing_return'])
+
+    def test_zero_is_observed_and_zero_weight_policy(self) -&gt; None:
+        w=self.weights(); r=pd.Series([0.,0.,0.],index=w.index)
+        self.assertEqual(assess(w,r)[1],0)
+        w=pd.Series([1.,0.],index=['A','B']); r=pd.Series([.1],index=['A'])
+        self.assertIsNone(assess(w,r)[1])
+
+    def test_all_missing_and_empty_returns(self) -&gt; None:
+        for r in [pd.Series(np.nan,index=self.weights().index),pd.Series(dtype='float64')]:
+            _,total,s=assess(self.weights(),r)
+            self.assertIsNone(total); self.assertEqual(s['observed'],0)
+        a=pd.Series([np.nan,np.nan])
+        self.assertEqual(a.sum(),0); self.assertTrue(pd.isna(a.sum(min_count=1)))
+
+    def test_invalid_data(self) -&gt; None:
+        w=self.weights()
+        for r in [pd.Series([.1],index=['OTHER']),pd.Series([.1,.2],index=['A','A']),
+                  pd.Series([np.inf],index=['A']),pd.Series([-1.1],index=['A']),
+                  pd.Series(['.1'],index=['A'])]:
+            with self.assertRaises(ValueError): assess(w,r)
+        with self.assertRaises(ValueError): assess(w*2,pd.Series(dtype='float64'))
+
+    def test_skip_drop_and_renormalization(self) -&gt; None:
+        w=self.weights(); r=pd.Series([.1,0.],index=['A','C']); p=w*r
+        self.assertAlmostEqual(p.sum(),.06)  # partial observed contribution
+        self.assertTrue(pd.isna(p.sum(skipna=False)))
+        self.assertAlmostEqual(p.sum()/w.loc[r.index].sum(),.06/.7)
+        self.assertIsNone(assess(w,r)[1])
+
+    def test_fill_and_unknown_logic(self) -&gt; None:
+        prices=pd.Series([100.,np.nan,110.])
+        self.assertEqual(prices.ffill(limit=1).iloc[1],100)
+        self.assertEqual(prices.bfill().iloc[1],110)
+        self.assertTrue(pd.isna(pd.Series([np.nan,100.]).ffill().iloc[0]))
+        flags=pd.Series([True,pd.NA],dtype='boolean')
+        self.assertTrue(pd.isna(flags.iloc[1]))
+        with self.assertRaises(TypeError): bool(pd.NA)
+
+    def test_input_preservation(self) -&gt; None:
+        w=self.weights(); r=pd.Series([.1,np.nan,0.],index=w.index)
+        wc=w.copy(deep=True); rc=r.copy(deep=True)
+        report,_,_=assess(w,r); report.loc['A','weight']=99
+        pd.testing.assert_series_equal(w,wc); pd.testing.assert_series_equal(r,rc)
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="7711-execute-and-inspect">7.7.11 Execute and Inspect</h2>
+<p>Run from the parent directory containing <code>pandas_lab_77</code>, in the activated environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python pandas_lab_77/missingness.py
+python -m unittest discover -s pandas_lab_77 -v
+python -m compileall -q pandas_lab_77</code></pre>
+<p>These commands also work in activated PowerShell. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>Missing assets: BETA
+Coverage: 2/3; total=None
+Complete portfolio price return: 4.50%</code></pre>
+<p>Recorded evidence: all eight test methods, the demonstration and compilation passed on the stated Linux runtime. No live data source, external feed, or deployment was involved.</p>
+<h2 id="7712-what-the-tests-establish">7.7.12 What the Tests Establish</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Complete result</td>
+<td>Reordered complete return input produces 4.50%</td>
+</tr>
+<tr class="even">
+<td>Structural diagnosis</td>
+<td>Absent record and explicit NaN both block total, with different absent counts</td>
+</tr>
+<tr class="odd">
+<td>Zero policy</td>
+<td>Observed zero is complete; unknown zero-weight return still blocks total</td>
+</tr>
+<tr class="even">
+<td>Empty/all-missing input</td>
+<td>No portfolio total; observed count zero; default all-missing sum behavior reproduced</td>
+</tr>
+<tr class="odd">
+<td>Invalid input</td>
+<td>Unexpected/duplicate keys, infinity, below −1, text and invalid weight total rejected</td>
+</tr>
+<tr class="even">
+<td>Alternative computations</td>
+<td>Partial sum and renormalized result differ from complete portfolio performance</td>
+</tr>
+<tr class="odd">
+<td>Temporal/Boolean mechanics</td>
+<td>Forward/backward filling and unknown Boolean ambiguity demonstrated</td>
+</tr>
+<tr class="even">
+<td>Ownership</td>
+<td>Report mutation leaves original numeric inputs unchanged</td>
+</tr>
+</tbody>
+</table>
+</div><p>Float64 values remain approximate, and very small weighted contributions can underflow. Extreme observed numbers or later arithmetic require additional scale checks. The row limit is a teaching workload policy, not a process-memory guarantee. A passing coverage assessment establishes neither the truth of a reported return nor its availability at a historical decision time.</p>
+<h2 id="7713-troubleshooting-and-exercises">7.7.13 Troubleshooting and Exercises</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Explanation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total is None</td>
+<td>At least one expected return is unknown</td>
+<td>Inspect report flags and source coverage</td>
+</tr>
+<tr class="even">
+<td>No NaN in source, but coverage is incomplete</td>
+<td>Entire expected record is absent</td>
+<td>Compare with an independently specified population</td>
+</tr>
+<tr class="odd">
+<td>Partial sum looks like a valid return</td>
+<td>Default aggregation skipped unknown contributions</td>
+<td>Require complete coverage before publishing performance</td>
+</tr>
+<tr class="even">
+<td>Filled quote is old</td>
+<td>Row-based filling did not constrain elapsed age</td>
+<td>Define chronology and maximum quote age</td>
+</tr>
+<tr class="odd">
+<td>Backtest improves after backward fill</td>
+<td>Later information may have entered earlier observations</td>
+<td>Audit data availability and decision timestamps</td>
+</tr>
+<tr class="even">
+<td>Unknown flag cannot become bool</td>
+<td>pd.NA is not an observed true/false value</td>
+<td>Apply an explicit unknown-condition policy</td>
+</tr>
+</tbody>
+</table>
+</div><ol type="1">
+<li>Replace BETA's absent record with an explicit NaN. Compare missing and absent counts.</li>
+<li>Supply an observed zero for every asset and explain why the total is now valid.</li>
+<li>Remove all returns while retaining the expected weights. Verify the total remains None.</li>
+<li>Reproduce the partial 6.00%, renormalized 8.5714%, and complete 4.50% results; state what each means.</li>
+<li>Add an unexpected return identifier and explain why rejection is preferable to silent dropping.</li>
+<li>Compare forward and backward fill on [100, NaN, 110]; describe what information each replacement uses.</li>
+<li>Design a quote-age policy that uses timestamps rather than a number of rows. List the metadata required.</li>
+<li>Propose a documented zero-weight exception and tests for it, retaining the original strict implementation for comparison.</li>
+</ol>
+<h2 id="7714-primary-references">7.7.14 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/missing_data.html">pandas 2.2.3: Working with missing data</a>, for sentinels, detection, propagation and filling mechanics.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.Series.sum.html">pandas 2.2.3: Series.sum</a>, for skipna and min_count behavior.</li>
+</ul>
+<p>Versioned official references were checked. Financial policies, examples, explanations and test implementations are original instructional material.</p>
+<h2 id="7715-editorial-record">7.7.15 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined expected-population coverage and a strict complete-return policy.</li>
+<li><strong>Technical + Source Review:</strong> checked official missing-data behavior, manual alternative return calculations, eight tests and demonstration output.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, setup commands, financial interpretation and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> demonstration, eight tests and compilation passed in the stated Linux environment. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.8 — Cleaning Financial Datasets.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.06-data-types-and-conversion.html">Previous · 7.6 — Data Types and Conversion</a><a href="7.08-cleaning-financial-datasets.html">Next · 7.8 — Cleaning Financial Datasets</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.11 — Portfolio Simulation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1811--portfolio-simulation">18.11 — Portfolio Simulation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Simulate a portfolio from joint asset returns; calculate weighted return, terminal value and loss frequency; explain covariance and correlation; compare simulation with analytical moments; distinguish rebalanced and buy-and-hold positions; and document modeling and sampling limitations.</p>
+<h2 id="1-define-the-portfolio">1. Define the portfolio</h2>
+<p>A portfolio simulation begins with positions, weights, horizon, currency and a joint model for asset returns. For a one-period fully invested portfolio with weights wᵢ summing to one and simple returns Rᵢ:</p>
+<p><strong>Rₚ=ΣwᵢRᵢ</strong>, and <strong>V₁=V₀(1+Rₚ)</strong>.</p>
+<p>This relationship applies to beginning-of-period weights with no intermediate cash flows, rebalancing, fees or taxes. Record any departures explicitly.</p>
+<p>For weights .6 and .4, and asset returns +10% and −5%, portfolio return is .6(.10)+.4(−.05)=<strong>.04</strong>, or 4%. With initial value 100, terminal value is 104 and profit is 4.</p>
+<h2 id="2-expected-return-and-covariance">2. Expected return and covariance</h2>
+<p>For weights w and mean vector μ, E[Rₚ]=wᵀμ. Portfolio variance is <strong>wᵀΣw</strong>, where Σ is the covariance matrix. Correlation determines covariance through Cov(R₁,R₂)=ρσ₁σ₂.</p>
+<p>For two assets with weights .6 and .4, means .08 and .04, standard deviations .20 and .10, and correlation .25:</p>
+<ul>
+<li>Mean: .6(.08)+.4(.04)=<strong>.064</strong>.</li>
+<li>Covariance: .25(.20)(.10)=<strong>.005</strong>.</li>
+<li>Variance: .6²(.20²)+.4²(.10²)+2(.6)(.4)(.005)=<strong>.0184</strong>.</li>
+<li>Volatility: √.0184≈<strong>.13565</strong>.</li>
+</ul>
+<p>These are one-period parameters in consistent units. They are model inputs, not estimates of future market behavior.</p>
+<h2 id="3-joint-draws">3. Joint draws</h2>
+<p>To construct two correlated standard normal variables from independent Z₁,Z₂~N(0,1), set:</p>
+<p><strong>Y₁=Z₁</strong>, <strong>Y₂=ρZ₁+√(1−ρ²)Z₂</strong>, for −1≤ρ≤1.</p>
+<p>Then R₁=μ₁+σ₁Y₁ and R₂=μ₂+σ₂Y₂ have the stated normal marginal means, standard deviations and model correlation. Finite-sample statistics fluctuate. At ρ=±1 the covariance matrix is singular; the formula still works with the second coefficient zero.</p>
+<p>For more assets, use a valid positive-semidefinite covariance matrix and a suitable factorization. Ordinary Cholesky decomposition requires positive definiteness; singular positive-semidefinite matrices require an appropriate alternative.</p>
+<h2 id="4-important-limitation-normal-simple-returns">4. Important limitation: normal simple returns</h2>
+<p>A normal simple-return model is unbounded below and can produce R&lt;−1. That can imply a negative asset value for a fully funded limited-liability asset. This section's implementation <strong>retains such draws and counts them</strong>, so the resulting negative values are a mathematical consequence of the illustrative model, not economically valid limited-liability prices.</p>
+<p>Do not silently clip or reject such draws: either changes the distribution. Choose and validate a suitable model, such as a carefully specified joint log-return model, when price positivity is needed. The mean and variance benchmarks below are for the unmodified normal simple-return model.</p>
+<h2 id="5-one-period-pl-and-risk">5. One-period P&amp;L and risk</h2>
+<p>Given initial value V₀, profit and loss is V₀Rₚ under the stated assumptions. A strictly negative portfolio return is a loss before costs. Define whether zero is included when estimating a loss probability.</p>
+<p>Under the normal portfolio model with mean .064 and SD √.0184, P(Rₚ&lt;0)=Φ(−.064/√.0184)≈<strong>.3185</strong>. A simulation estimates this probability under the model; it is not a prediction or a confidence interval for actual market losses.</p>
+<h2 id="6-analytical-checks">6. Analytical checks</h2>
+<p>For V₀=100, the analytical expected terminal value is <strong>106.4</strong>, and terminal standard deviation is <strong>100√.0184≈13.565</strong>. For 10,000 independent simulated portfolios, the theoretical SE of the estimated mean terminal value is approximately <strong>.13565</strong>.</p>
+<p>Compare the sample mean and sample volatility with these benchmarks, allowing sampling variation. A finite sample's observed correlation need not equal .25 exactly. Matching moments does not prove that tail behavior or the financial model is appropriate.</p>
+<h2 id="7-diversification-and-correlation">7. Diversification and correlation</h2>
+<p>For fixed positive weights and volatilities, lowering correlation reduces the covariance contribution to portfolio variance. It does not guarantee a gain, eliminate systematic risk or ensure that correlations remain stable during stress.</p>
+<p>With the example's parameters and ρ=0, variance is .0144+.0016=<strong>.016</strong>. With ρ=.25, it is .0184. Changing correlation changes the joint model and potentially tail outcomes.</p>
+<h2 id="8-multi-period-choices">8. Multi-period choices</h2>
+<p>A buy-and-hold portfolio lets asset weights drift as prices change. A periodically rebalanced portfolio resets weights according to an explicit schedule and incurs any modeled costs. Applying fixed weights independently each period corresponds to rebalancing at those periods under the specified assumptions, not buy-and-hold.</p>
+<p>State cash flows, rebalancing times, fees, leverage, short positions, funding and currency conventions. This section's code is strictly one-period and long-only.</p>
+<h2 id="9-sampling-and-reproducibility">9. Sampling and reproducibility</h2>
+<p>Use a local generator, record seed, generator, software versions, sample count, model parameters and units. For independent simulated portfolios, estimate the standard error of a sample mean as s/√N. The loss frequency is an event-probability estimate; its uncertainty requires an appropriate binomial method, particularly for rare events.</p>
+<p>Independent paths do not remove uncertainty in μ, σ or ρ, and a fixed seed does not validate the model. Parallel streams require documented spawning and assignment to avoid duplicated paths.</p>
+<h2 id="10-scenario-and-stress-checks">10. Scenario and stress checks</h2>
+<p>Complement random simulations with deterministic joint shocks. For example, asset returns −20% and −10% give portfolio return .6(−.2)+.4(−.1)=<strong>−.16</strong>, or −16. A stress is conditional and need not have an assigned probability.</p>
+<p>Sensitivity to correlations, volatility, costs and extreme joint moves can reveal model dependence. A normal distribution may understate or misrepresent tails, jumps and changing correlations.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>portfolio_simulation.py</code>. It samples one-period normal simple-return pairs under an IID model assumption and reports how many paths contain an asset return below −100%. Seeded pseudorandom pairs do not establish independence. It does not clip or discard those paths.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean_return: float
+    return_sd: float
+    mean_terminal: float
+    standard_error_terminal: float
+    loss_frequency: float
+    paths_with_asset_return_below_minus_one: int
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def finite(x: object) -&gt; bool:
+    try:
+        _number(x)
+    except ValueError:
+        return False
+    return True
+
+
+def _parameters(
+    mu1: float, mu2: float, sd1: float, sd2: float, rho: float, w1: float, w2: float
+) -&gt; tuple[Fraction, Fraction, Fraction, Fraction, Fraction, Fraction, Fraction]:
+    exact_mu1, exact_mu2, exact_sd1, exact_sd2, exact_rho, exact_w1, exact_w2 = map(
+        _number, (mu1, mu2, sd1, sd2, rho, w1, w2)
+    )
+    if exact_sd1 &lt; 0 or exact_sd2 &lt; 0 or not -1 &lt;= exact_rho &lt;= 1:
+        raise ValueError("nonnegative SDs and correlation in [-1,1] required")
+    total = exact_w1 + exact_w2
+    if exact_w1 &lt; 0 or exact_w2 &lt; 0 or abs(total - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("nonnegative weights summing to one within 1e-12 required")
+    return (
+        exact_mu1,
+        exact_mu2,
+        exact_sd1,
+        exact_sd2,
+        exact_rho,
+        exact_w1 / total,
+        exact_w2 / total,
+    )
+
+
+def simulate(
+    count: int,
+    seed: int,
+    mu1: float,
+    mu2: float,
+    sd1: float,
+    sd2: float,
+    rho: float,
+    w1: float,
+    w2: float,
+) -&gt; list[tuple[float, float, float]]:
+    exact_mu1, exact_mu2, exact_sd1, exact_sd2, exact_rho, exact_w1, exact_w2 = _parameters(
+        mu1, mu2, sd1, sd2, rho, w1, w2
+    )
+    if type(count) is not int or count &lt; 2 or type(seed) is not int:
+        raise ValueError("count &gt;= 2 and integer seed required")
+    rng = random.Random(seed)
+    residual_scale = Fraction(str(_sqrt(1 - exact_rho * exact_rho)))
+    rows = []
+    for _ in range(count):
+        z1, z2 = Fraction.from_float(rng.normalvariate(0, 1)), Fraction.from_float(
+            rng.normalvariate(0, 1)
+        )
+        r1 = exact_mu1 + exact_sd1 * z1
+        r2 = exact_mu2 + exact_sd2 * (exact_rho * z1 + residual_scale * z2)
+        rp = exact_w1 * r1 + exact_w2 * r2
+        rows.append((_report(r1), _report(r2), _report(rp)))
+    return rows
+
+
+def summarize(rows: Iterable[Iterable[float]], initial: float) -&gt; Summary:
+    exact_initial = _number(initial)
+    try:
+        rows = [list(row) for row in rows]
+    except TypeError as exc:
+        raise ValueError("iterable rows required") from exc
+    if exact_initial &lt;= 0 or len(rows) &lt; 2:
+        raise ValueError("positive initial and at least two rows required")
+    if any(len(row) != 3 for row in rows):
+        raise ValueError("return triples required")
+    exact_rows = [tuple(map(_number, row)) for row in rows]
+    n = len(exact_rows)
+    returns = [row[2] for row in exact_rows]
+    mean = sum(returns, Fraction(0)) / n
+    variance = sum(((r - mean) ** 2 for r in returns), Fraction(0)) / (n - 1)
+    values = [exact_initial * (1 + r) for r in returns]
+    for value in values:
+        _report(value)  # Guard each modeled terminal report, including negative values.
+    return {
+        "count": n,
+        "mean_return": _report(mean),
+        "return_sd": _sqrt(variance),
+        "mean_terminal": _report(sum(values, Fraction(0)) / n),
+        "standard_error_terminal": _sqrt(exact_initial * exact_initial * variance / n),
+        "loss_frequency": _float(Fraction(sum(r &lt; 0 for r in returns), n)),
+        "paths_with_asset_return_below_minus_one": sum(
+            r1 &lt; -1 or r2 &lt; -1 for r1, r2, _ in exact_rows
+        ),
+    }
+
+
+def analytical(
+    mu1: float, mu2: float, sd1: float, sd2: float, rho: float, w1: float, w2: float
+) -&gt; tuple[float, float]:
+    exact_mu1, exact_mu2, exact_sd1, exact_sd2, exact_rho, exact_w1, exact_w2 = _parameters(
+        mu1, mu2, sd1, sd2, rho, w1, w2
+    )
+    mean = exact_w1 * exact_mu1 + exact_w2 * exact_mu2
+    a = exact_w1 * exact_sd1
+    b = exact_w2 * exact_sd2
+    variance = (a + exact_rho * b) ** 2 + (1 - exact_rho * exact_rho) * b * b
+    return _report(mean), _report(variance)
+
+
+class PortfolioTests(unittest.TestCase):
+    def test_analytical_mean(self) -&gt; None:
+        self.assertAlmostEqual(analytical(0.08, 0.04, 0.2, 0.1, 0.25, 0.6, 0.4)[0], 0.064)
+
+    def test_analytical_variance(self) -&gt; None:
+        self.assertAlmostEqual(analytical(0.08, 0.04, 0.2, 0.1, 0.25, 0.6, 0.4)[1], 0.0184)
+
+    def test_replay(self) -&gt; None:
+        args = (10, 42, 0.08, 0.04, 0.2, 0.1, 0.25, 0.6, 0.4)
+        self.assertEqual(simulate(*args), simulate(*args))
+
+    def test_zero_volatility(self) -&gt; None:
+        rows = simulate(10, 42, 0.08, 0.04, 0, 0, 0.25, 0.6, 0.4)
+        self.assertTrue(all(math.isclose(rp, 0.064) for _, _, rp in rows))
+
+    def test_summary(self) -&gt; None:
+        result = summarize([(0.1, -0.05, 0.04), (0, 0, 0)], 100)
+        self.assertAlmostEqual(result["mean_terminal"], 102)
+        self.assertEqual(result["loss_frequency"], 0)
+
+    def test_invalid_return_count(self) -&gt; None:
+        result = summarize([(-1.1, 0, -0.66), (0, 0, 0)], 100)
+        self.assertEqual(result["paths_with_asset_return_below_minus_one"], 1)
+
+    def test_invalid_correlation(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate(10, 1, 0, 0, 0.2, 0.1, 1.1, 0.6, 0.4)
+
+    def test_invalid_weights(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate(10, 1, 0, 0, 0.2, 0.1, 0, 0.6, 0.5)
+
+    def test_invalid_sd(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            analytical(0, 0, -0.2, 0.1, 0, 0.6, 0.4)
+
+    def test_invalid_initial(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            summarize([(0, 0, 0), (0, 0, 0)], 0)
+
+    def test_singular_correlation(self) -&gt; None:
+        rows = simulate(3, 1, 0, 0, 1, 1, 1, 0.6, 0.4)
+        self.assertTrue(all(math.isclose(a, b) for a, b, _ in rows))
+
+    def test_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate(1, 1, 0, 0, 0.2, 0.1, 0, 0.6, 0.4)
+
+
+if __name__ == "__main__":
+    args = (0.08, 0.04, 0.2, 0.1, 0.25, 0.6, 0.4)
+    rows = simulate(10000, 42, *args)
+    print("simulation:", summarize(rows, 100))
+    print("analytical mean and variance:", analytical(*args))
+    unittest.main(verbosity=2)</code></pre>
+<p>The reported standard error assumes independent portfolio observations and finite variance. The count of returns below −1 diagnoses a model limitation; a zero count in a finite run does not prove the normal model cannot generate them.</p>
+<p>Numeric inputs must be finite int/float values within finite float range, excluding booleans. Integers stay exact and floats use displayed-decimal values; invalid inputs and unreportable nonzero outputs (overflow or underflow to zero) raise <code>ValueError</code>. Every exported return, variance, SD, SE and terminal report must fit its stated report range; exact whole-number reports remain integers. Portfolio returns and terminal means are calculated before rounding reports. The analytical variance uses a nonnegative factor form and exact arithmetic before reporting, so perfectly offset large exposures can have zero variance without overflowing intermediate squares.</p>
+<p>Nonnegative weights must sum to one within an absolute displayed-decimal tolerance of 1e-12; accepted weights are explicitly normalized. This normalization policy clarifies the earlier sum-tolerance behavior and is applied identically in analytical and simulation functions. It does not validate positions or likelihoods. The residual correlation scale is rounded after a guarded square root, so last-bit outputs can differ from earlier binary arithmetic.</p>
+<p>The summary accepts one-pass iterable finite triples and trusts each supplied portfolio-return field. It does not have weights, horizon or currency metadata to verify return/position reconciliation or the joint model. Negative terminal values from the unbounded normal simple-return model are intentionally retained, not clipped; only numeric reportability is guarded. Section 18.12 permits explicit signed model-loss conversion with allow_negative_terminal=True, while preserving its default nonnegative terminal policy. For loss-only reporting directly from the portfolio-return column, Section 18.12 provides <code>losses_from_returns(initial, returns, allow_signed_model=True)</code>, computing −initial×return before any terminal-value rounding. The caller must reconcile the same position, valuation date, horizon, currency, return basis and zero external cash-flow/fee convention and retain all paths; this does not validate an economic model of negative long-only values. IID/finite-variance assumptions, tails, measure, multi-period choices and consistent inputs remain caller/model-review prerequisites.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python portfolio_simulation.py
+python -m compileall -q portfolio_simulation.py</code></pre>
+<p>The twelve existing methods, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-portfolio-review/README.md">Section 18.11 QA review</a>; original failures and corrected execution are retained. They do not certify the financial model or production suitability.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record initial value, horizon, weights, means, volatilities and correlation.</li>
+<li>Verify weights sum to one.</li>
+<li>Calculate the analytical portfolio mean and variance.</li>
+<li>Calculate expected terminal value and theoretical SE for 10,000 paths.</li>
+<li>Save and run the reference implementation; retain version, seed and output.</li>
+<li>Compare sample mean and SD with analytical values, allowing sampling variation.</li>
+<li>Record the frequency of returns below −100% and explain the model limitation.</li>
+<li>Repeat with ρ=0 and compare the analytical variance.</li>
+<li>Repeat with zero volatility and verify the deterministic outcome.</li>
+<li>Calculate the deterministic joint stress of −20% and −10%.</li>
+<li>Run invalid-input and reference tests and retain actual output.</li>
+<li>Document model, measure, tail, sampling and rebalancing limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Weights:</strong> .6+.4. <strong>Answer:</strong> 1.</li>
+<li><strong>Weighted return:</strong> .6(.10)+.4(−.05). <strong>Answer:</strong> .04.</li>
+<li><strong>Terminal value:</strong> 100 at 4%. <strong>Answer:</strong> 104.</li>
+<li><strong>Profit:</strong> Same example. <strong>Answer:</strong> 4.</li>
+<li><strong>Mean:</strong> .6(.08)+.4(.04). <strong>Answer:</strong> .064.</li>
+<li><strong>Covariance:</strong> ρ=.25, σ₁=.2, σ₂=.1. <strong>Answer:</strong> .005.</li>
+<li><strong>Variance:</strong> Given model. <strong>Answer:</strong> .0184.</li>
+<li><strong>Volatility:</strong> √.0184. <strong>Answer:</strong> Approximately .13565.</li>
+<li><strong>Expected terminal:</strong> Initial 100. <strong>Answer:</strong> 106.4.</li>
+<li><strong>Terminal SD:</strong> Initial 100. <strong>Answer:</strong> Approximately 13.565.</li>
+<li><strong>Mean SE:</strong> 10,000 independent paths. <strong>Answer:</strong> Approximately .13565.</li>
+<li><strong>Zero correlation variance:</strong> Same weights and SDs. <strong>Answer:</strong> .016.</li>
+<li><strong>Loss probability:</strong> Normal portfolio with mean .064 and SD √.0184. <strong>Answer:</strong> Approximately .3185.</li>
+<li><strong>Strict loss:</strong> Rₚ=0. <strong>Answer:</strong> Not a loss under Rₚ&lt;0.</li>
+<li><strong>Stress:</strong> −20%, −10%. <strong>Answer:</strong> Portfolio return −16%.</li>
+<li><strong>Stress P&amp;L:</strong> Initial 100. <strong>Answer:</strong> −16.</li>
+<li><strong>ρ=1:</strong> What is √(1−ρ²)? <strong>Answer:</strong> 0.</li>
+<li><strong>ρ=−1:</strong> Same coefficient? <strong>Answer:</strong> 0.</li>
+<li><strong>ρ=1.1:</strong> Valid correlation? <strong>Answer:</strong> No.</li>
+<li><strong>Zero σ:</strong> Return of that asset? <strong>Answer:</strong> Its modeled mean.</li>
+<li><strong>Normal simple return:</strong> Can it be below −1? <strong>Answer:</strong> Yes.</li>
+<li><strong>Clipping:</strong> Does it preserve the normal model? <strong>Answer:</strong> No.</li>
+<li><strong>Zero invalid draws observed:</strong> Does that prove they cannot occur? <strong>Answer:</strong> No.</li>
+<li><strong>Correlation:</strong> Does zero correlation imply independence generally? <strong>Answer:</strong> No; special joint models can have that property.</li>
+<li><strong>Diversification:</strong> Does it guarantee no loss? <strong>Answer:</strong> No.</li>
+<li><strong>Correlation change:</strong> Does it change the variance? <strong>Answer:</strong> Generally yes.</li>
+<li><strong>Buy and hold:</strong> Do weights remain fixed automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Fixed weights each period:</strong> What does this imply? <strong>Answer:</strong> Periodic rebalancing under the stated setup.</li>
+<li><strong>Costs:</strong> Are fees included in reference code? <strong>Answer:</strong> No.</li>
+<li><strong>Initial value:</strong> Is zero permitted in the reference summary? <strong>Answer:</strong> No.</li>
+<li><strong>Weights:</strong> Are shorts supported by the reference code? <strong>Answer:</strong> No.</li>
+<li><strong>Variance matrix:</strong> What condition must a covariance matrix satisfy? <strong>Answer:</strong> Positive semidefiniteness.</li>
+<li><strong>Cholesky:</strong> Does ordinary Cholesky always work for singular PSD matrices? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> Does it prove model validity? <strong>Answer:</strong> No.</li>
+<li><strong>More paths:</strong> Do they remove parameter uncertainty? <strong>Answer:</strong> No.</li>
+<li><strong>SE:</strong> Is it portfolio volatility? <strong>Answer:</strong> No; it measures estimator variability.</li>
+<li><strong>Stress:</strong> Is it automatically assigned a probability? <strong>Answer:</strong> No.</li>
+<li><strong>Tail risk:</strong> Does a normal model necessarily describe extreme market events accurately? <strong>Answer:</strong> No.</li>
+<li><strong>Measure:</strong> Why record it? <strong>Answer:</strong> It defines the meaning of modeled probabilities and valuation.</li>
+<li><strong>Evidence:</strong> What should be retained? <strong>Answer:</strong> Inputs, weights, model, seed, versions, outputs, benchmarks and limitations.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simulated moments differ from formulas</td>
+<td>Sampling variation or incorrect covariance</td>
+<td>Check SE, parameters and joint construction</td>
+</tr>
+<tr class="even">
+<td>Negative asset value</td>
+<td>Normal simple return below −1</td>
+<td>Review and change the model if positivity is required</td>
+</tr>
+<tr class="odd">
+<td>Weights drift across periods</td>
+<td>Buy-and-hold behavior</td>
+<td>Define rebalancing and costs</td>
+</tr>
+<tr class="even">
+<td>Low risk despite large stresses</td>
+<td>Incorrect dependence or missing exposures</td>
+<td>Review joint scenarios and positions</td>
+</tr>
+<tr class="odd">
+<td>Repeated identical paths across workers</td>
+<td>Duplicate generator state</td>
+<td>Inspect stream spawning</td>
+</tr>
+<tr class="even">
+<td>Stable estimate but unrealistic losses</td>
+<td>Model or parameter error</td>
+<td>Review tails, calibration and independent stresses</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.12 — Risk Simulation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.multivariate_normal.html">NumPy multivariate normal</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+</ul>
+<p>Decimal report calculations use explicit local arithmetic settings independent of the caller context. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-confidence-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.10-confidence-and-simulation-error.html">Previous · 18.10 — Confidence and Simulation Error</a><a href="18.12-risk-simulation.html">Next · 18.12 — Risk Simulation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

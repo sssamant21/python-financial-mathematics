@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.2 — Requirements and Assumptions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="212--requirements-and-assumptions">21.2 — Requirements and Assumptions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Write testable functional and nonfunctional requirements, separate requirements from assumptions and limitations, define financial input and output contracts, build a requirements-to-evidence matrix, and make acceptance decisions based on recorded results. Apply these ideas to the one-period valuation slice introduced in Section 21.1.</p>
+<h2 id="1-from-architecture-to-a-specification">1. From architecture to a specification</h2>
+<p>Architecture identifies boundaries; requirements specify the behavior and constraints those boundaries must satisfy. Assumptions state conditions taken as given for a model or use. Limitations describe what the model, data or implementation does not address. An acceptance criterion describes an observable condition for a particular requirement. Evidence is the recorded result of a review or check, not the check's definition.</p>
+<p>For example, “calculate one-period present value” is broad. A more useful requirement specifies the payment timing, effective-rate convention, accepted input types and range, output units, failure behavior and a benchmark. Each requirement needs an identifier, owner, priority, verification method and status appropriate to the project.</p>
+<p>This chapter designs an educational toolkit. The requirements below are a proposed baseline; later sections must refine each module's contract. The only implemented calculation described here is the Section 21.1 one-period slice. There is no production approval, live data service or claim that the planned modules already exist.</p>
+<h2 id="2-scope-and-stakeholders">2. Scope and stakeholders</h2>
+<p><strong>Intended educational use:</strong> demonstrate reproducible financial calculations on synthetic inputs, using documented conventions and explicit errors. Learners and reviewers can explore results and compare them with independently derived examples.</p>
+<p><strong>Out of scope for the reference slice:</strong> live pricing, personalized advice, regulatory reporting, execution, custody, credit/default, taxes, fees, liquidity, actual dates and day counts, inflation, FX conversion, market data ingestion and production deployment. These exclusions are not assertions that later modules can never address them; changes require an explicit specification and review.</p>
+<p>A project owner defines intended use and acceptance, financial reviewers challenge assumptions and benchmarks, developers implement and test, and an independent reviewer assesses risks and findings as appropriate. In a small educational exercise one person may perform multiple roles; that is not independent validation. A real organization must apply its own governance and applicable obligations.</p>
+<h2 id="3-requirements-and-assumptions-register">3. Requirements and assumptions register</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Kind</th>
+<th>Proposed statement</th>
+<th>Verification method</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R-01</td>
+<td>Functional</td>
+<td>Accept a request containing a payment, effective one-period rate and nonblank currency label.</td>
+<td>Contract and invalid-input checks</td>
+</tr>
+<tr class="even">
+<td>R-02</td>
+<td>Functional</td>
+<td>Return one-period PV <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C/(1+r)</annotation></semantics></math></span>, in the payment's units, for the supported domain.</td>
+<td>Independently derived benchmarks and formula review</td>
+</tr>
+<tr class="odd">
+<td>R-03</td>
+<td>Functional</td>
+<td>Include input payment, rate, currency label, convention and model identifier with the result.</td>
+<td>Result-field checks</td>
+</tr>
+<tr class="even">
+<td>R-04</td>
+<td>Input</td>
+<td>Accept finite built-in floats for payment and rate, with <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>; reject booleans, integers and nonfinite values.</td>
+<td>Boundary and type checks</td>
+</tr>
+<tr class="odd">
+<td>R-05</td>
+<td>Input</td>
+<td>Reject a blank or non-string currency label.</td>
+<td>Invalid-input checks</td>
+</tr>
+<tr class="even">
+<td>R-06</td>
+<td>Error</td>
+<td>Raise <code>ValueError</code> for invalid input or a nonfinite computed result.</td>
+<td>Exception checks</td>
+</tr>
+<tr class="odd">
+<td>R-07</td>
+<td>Numerical</td>
+<td>Return an unrounded binary float; document rounding, underflow and overflow limitations.</td>
+<td>Code and documentation review; range tests</td>
+</tr>
+<tr class="even">
+<td>R-08</td>
+<td>Operational</td>
+<td>Record revision, inputs or controlled references, configuration, environment and actual results for an executed review.</td>
+<td>Inspect evidence record</td>
+</tr>
+<tr class="odd">
+<td>R-09</td>
+<td>Model</td>
+<td>Document intended use, assumptions, exclusions, owner, independent review and findings before any approved use.</td>
+<td>Model documentation and governance review</td>
+</tr>
+<tr class="even">
+<td>R-10</td>
+<td>Integration</td>
+<td>Future modules shall specify compatible units, timelines, error behavior and data contracts before integration.</td>
+<td>Interface and integration review</td>
+</tr>
+</tbody>
+</table>
+</div><p>A-01: the payment is a certain amount at the end of one period. A-02: the supplied rate is an effective rate for that same period. A-03: input and output are in the same currency and amount units. A-04: the simplified model holds the supplied rate constant for the period. These are model assumptions, not guarantees about real instruments. The code accepts negative payments and rates greater than −1, but an accepted value may be inappropriate for an intended use.</p>
+<p>The currency string is a caller-provided label: it is neither ISO-code validation nor currency conversion. R-08 through R-10 describe future project controls; the Section 21.1 in-memory example alone does not implement an evidence store, governance workflow or integrated toolkit.</p>
+<h2 id="4-financial-contract-and-benchmark">4. Financial contract and benchmark</h2>
+<p>For a payment <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> at the end of one period and effective period rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mfrac><mi>C</mi><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">PV=\frac{C}{1+r}.</annotation></semantics></math></span></p>
+<p>For <code>payment=110.0</code>, <code>rate=0.10</code> and <code>currency="USD"</code>, the exact mathematical PV is 100 USD. The input rate is a decimal, not a percentage number: 10% is <code>0.10</code>. If a rate is annual while the payment period is monthly, conversion must be specified before using the function. For an effective annual rate of 12%, the equivalent effective monthly rate is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.12)^{1/12}-1</annotation></semantics></math></span>, approximately 0.00948879.</p>
+<p>At zero rate PV equals the payment. A payment of 95 at −5% has PV 100 in exact arithmetic. For a positive payment, PV decreases as the rate rises, holding all other inputs fixed. With a negative payment the direction reverses. These properties test parts of behavior; they do not establish that the model is economically suitable.</p>
+<h2 id="5-measurable-acceptance-and-traceability">5. Measurable acceptance and traceability</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Requirement</th>
+<th>Example acceptance criterion</th>
+<th>Evidence to collect during deferred QA</th>
+<th>Status now</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R-02</td>
+<td>For 110 and 0.10, computed PV differs from independently derived 100 by at most <code>1e-10</code> amount units in the specified environment.</td>
+<td>Revision, command, environment and actual result; benchmark derivation and review.</td>
+<td>Scoped source checks recorded;broader acceptance open</td>
+</tr>
+<tr class="even">
+<td>R-03</td>
+<td>Result retains the exact supplied label and input values, plus the specified convention and model identifier.</td>
+<td>Actual field-check output and source revision.</td>
+<td>Scoped source checks recorded;broader acceptance open</td>
+</tr>
+<tr class="odd">
+<td>R-04/R-06</td>
+<td>Reject −1, nonfinite rates and payments, integer and Boolean inputs with <code>ValueError</code>.</td>
+<td>Boundary-test results and input cases.</td>
+<td>Scoped source checks recorded;broader acceptance open</td>
+</tr>
+<tr class="even">
+<td>R-05</td>
+<td>Reject empty or whitespace-only and non-string labels.</td>
+<td>Invalid-input test results.</td>
+<td>Scoped source checks recorded;broader acceptance open</td>
+</tr>
+<tr class="odd">
+<td>R-07</td>
+<td>Return unrounded float and reject nonfinite result; document numerical limitations.</td>
+<td>Source review, overflow and representative range checks.</td>
+<td>Scoped source checks recorded;broader acceptance open</td>
+</tr>
+<tr class="even">
+<td>R-08/R-09</td>
+<td>Records and reviews exist, are attributable and cover the intended use and unresolved findings.</td>
+<td>Actual evidence package and review decisions.</td>
+<td>Partial local evidence;operational store,owner and independent decisions open</td>
+</tr>
+</tbody>
+</table>
+</div><p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-requirements-review/requirements-evidence-map.json">Requirement-to-evidence reconciliation</a> maps R01-07 to unchanged Section 21.1 source checks. R08–10 remain open. These scoped records do not authenticate the checker's arbitrary evidence strings or grant approval.</p>
+<p>The illustrative <code>1e-10</code> amount-unit threshold is for a small example, not a universal financial materiality threshold. Acceptance criteria should also specify supported ranges, platforms and uncertainty. For results near zero, an absolute tolerance matters; relative tolerance alone does not accept a nonzero difference against zero. Passing an acceptance test does not establish suitability of the model.</p>
+<h2 id="6-nonfunctional-requirements-and-open-decisions">6. Nonfunctional requirements and open decisions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Decision to specify</th>
+<th>Example acceptance or evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accuracy</td>
+<td>Supported range, numerical error budget, input uncertainty and business materiality</td>
+<td>Benchmark and stress results with tolerances in units</td>
+</tr>
+<tr class="even">
+<td>Reliability</td>
+<td>Failure modes, explicit exceptions and recovery at the caller boundary</td>
+<td>Invalid-input and failure-path checks</td>
+</tr>
+<tr class="odd">
+<td>Reproducibility</td>
+<td>Revision, environment, dependency versions and configuration</td>
+<td>A second run with retained evidence; simulation additionally records RNG details</td>
+</tr>
+<tr class="even">
+<td>Security and privacy</td>
+<td>Data classification, access, retention, dependency controls and log redaction</td>
+<td>Applicable security review and control evidence</td>
+</tr>
+<tr class="odd">
+<td>Performance</td>
+<td>Workload, hardware, concurrency, measurement method and target</td>
+<td>Representative benchmark against a stated target</td>
+</tr>
+<tr class="even">
+<td>Usability</td>
+<td>Error messages, examples, documentation and supported interfaces</td>
+<td>Review with representative users</td>
+</tr>
+<tr class="odd">
+<td>Compatibility</td>
+<td>Supported Python versions, platforms, package and API versions</td>
+<td>Installed-artifact checks on the defined support matrix</td>
+</tr>
+<tr class="even">
+<td>Operations</td>
+<td>Owner, monitoring, incident response, deployment and rollback for a real service</td>
+<td>Operational review and exercised procedures</td>
+</tr>
+</tbody>
+</table>
+</div><p>Do not invent a performance target before defining the workload. Immutable in-memory data structures reduce accidental reassignment but are not a durable audit trail. Do not log sensitive inputs by default. Reproducibility is compatible with an incorrect model; independent challenge is still needed.</p>
+<h2 id="7-reference-requirements-checker">7. Reference requirements checker</h2>
+<p>The following small self-contained example checks whether a requirements record contains specific fields and whether acceptance evidence is represented honestly. It is separate from the Section 21.1 valuation code and does not run a financial calculation or validate a model. The checker is deliberately simple: it cannot determine the quality of a criterion, assess evidence authenticity, confirm ownership or prove compliance.</p>
+<p>Save as <code>requirements_check.py</code> (Python 3.10 or newer):</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Requirement:
+    identifier: str
+    statement: str
+    criterion: str
+    method: str
+    status: str = "not_run"
+    evidence: str = ""
+
+
+def validate_requirement(requirement: Requirement) -&gt; None:
+    """Validate the record's narrow structural and status contract.
+
+    A passed or failed check requires a nonblank evidence reference. A
+    not-run or blocked item may include a note but does not claim success.
+    This does not authenticate evidence or determine criterion quality.
+    """
+    if not isinstance(requirement, Requirement):
+        raise ValueError("requirement must be a Requirement")
+    for name in ("identifier", "statement", "criterion", "method"):
+        value = getattr(requirement, name)
+        if type(value) is not str or not value.strip():
+            raise ValueError(f"{name} must be a nonblank string")
+    if type(requirement.status) is not str or requirement.status not in (
+        "not_run",
+        "blocked",
+        "passed",
+        "failed",
+    ):
+        raise ValueError("invalid status")
+    if type(requirement.evidence) is not str:
+        raise ValueError("evidence must be a string")
+    if requirement.status in ("passed", "failed") and not requirement.evidence.strip():
+        raise ValueError("completed status requires an evidence reference")
+
+
+def ready_for_review(requirements: list[Requirement]) -&gt; bool:
+    """Return whether a nonempty list has structurally valid passed records.
+
+    This is a bookkeeping gate, not model approval or evidence verification.
+    Invalid records raise ValueError; non-passed records return False.
+    """
+    if type(requirements) is not list or not requirements:
+        raise ValueError("requirements must be a nonempty list")
+    for requirement in requirements:
+        validate_requirement(requirement)
+    return all(requirement.status == "passed" for requirement in requirements)
+
+
+if __name__ == "__main__":
+    r = Requirement(
+        "R-02", "Calculate one-period PV", "110 at 10% is 100", "independent benchmark"
+    )
+    print(f"Ready for review: {ready_for_review([r])}")  # False: not run</code></pre>
+<p>A <code>passed</code> record without evidence is rejected, but the presence of a string cannot prove that evidence is real, complete or independently reviewed. The gate checks every record before reporting readiness; an invalid record raises even if another record is not run. <code>ready_for_review</code> does not confer approval.</p>
+<h2 id="8-twelve-reference-tests">8. Twelve reference tests</h2>
+<p>Save as <code>test_requirements_check.py</code> beside the checker. Scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-requirements-review/README.md">checker execution evidence</a> is recorded. These tests exercise the checker contract,not the toolkit's financial implementation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import unittest
+from requirements_check import Requirement, ready_for_review, validate_requirement
+
+
+def record(**changes: str) -&gt; Requirement:
+    fields = dict(
+        identifier="R-02",
+        statement="Calculate PV",
+        criterion="110 at 10% is 100",
+        method="benchmark",
+    )
+    fields.update(changes)
+    return Requirement(**fields)
+
+
+class RequirementsTests(unittest.TestCase):
+    def test_valid_not_run(self) -&gt; None:
+        validate_requirement(record())
+
+    def test_not_run_not_ready(self) -&gt; None:
+        self.assertFalse(ready_for_review([record()]))
+
+    def test_passed_with_evidence(self) -&gt; None:
+        self.assertTrue(ready_for_review([record(status="passed", evidence="run-1")]))
+
+    def test_failed_not_ready(self) -&gt; None:
+        self.assertFalse(ready_for_review([record(status="failed", evidence="run-2")]))
+
+    def test_blocked_not_ready(self) -&gt; None:
+        self.assertFalse(ready_for_review([record(status="blocked", evidence="waiting")]))
+
+    def test_empty_list_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            ready_for_review([])
+
+    def test_wrong_container_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            ready_for_review(cast(list[Requirement], (record(),)))
+
+    def test_blank_identifier_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_requirement(record(identifier="  "))
+
+    def test_blank_criterion_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_requirement(record(criterion=""))
+
+    def test_invalid_status_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_requirement(record(status="approved"))
+
+    def test_pass_without_evidence_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_requirement(record(status="passed", evidence="  "))
+
+    def test_invalid_later_record_still_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            ready_for_review([record(), record(status="failed", evidence="")])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, in the directory containing both files:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python requirements_check.py
+python -m unittest -v test_requirements_check
+python -m compileall -q requirements_check.py test_requirements_check.py</code></pre>
+<p>Record actual results, source revision, Python version and platform. The example intentionally reports <code>False</code> for the unexecuted requirement. A test definition or an evidence reference alone is not a passed test.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Name a specific educational use and an owner.</li>
+<li>Describe the user, decision, instrument and out-of-scope uses.</li>
+<li>Write a one-period valuation requirement with an identifier.</li>
+<li>State timing, rate convention, currency, sign and units.</li>
+<li>List assumptions separately from limitations and requirements.</li>
+<li>Derive the 110 at 10% benchmark independently.</li>
+<li>Define acceptance tolerances, input boundaries and failure behavior.</li>
+<li>Map each requirement to a review or test and its evidence location.</li>
+<li>Save the checker and reference tests in an isolated directory.</li>
+<li>Record an item as <code>not_run</code>; do not fabricate a passing evidence record.</li>
+<li>During deferred QA, execute the commands and capture actual results and environment.</li>
+<li>Review unresolved findings and document a scoped acceptance or rejection by the appropriate owner.</li>
+</ol>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Requirement:</strong> What is a requirement? <strong>Answer:</strong> A specified behavior or constraint the system must satisfy.</li>
+<li><strong>Assumption:</strong> What is an assumption? <strong>Answer:</strong> A condition taken as given for a model or use.</li>
+<li><strong>Limitation:</strong> What is a limitation? <strong>Answer:</strong> A boundary or shortcoming that constrains use or interpretation.</li>
+<li><strong>Criterion:</strong> What makes acceptance measurable? <strong>Answer:</strong> An observable result, conditions and a defined threshold or rule.</li>
+<li><strong>Evidence:</strong> Are test definitions evidence that tests passed? <strong>Answer:</strong> No; retain actual execution results.</li>
+<li><strong>Scope:</strong> Is this slice a production trading system? <strong>Answer:</strong> No; it is an educational example.</li>
+<li><strong>Owner:</strong> Why identify one? <strong>Answer:</strong> To establish accountability for requirements, findings and decisions.</li>
+<li><strong>Independence:</strong> Is the developer automatically an independent validator? <strong>Answer:</strong> No; independence depends on roles and context.</li>
+<li><strong>Benchmark:</strong> PV of 110 in one period at 10%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Zero rate:</strong> PV of 110 at 0%? <strong>Answer:</strong> 110.</li>
+<li><strong>Negative rate:</strong> PV of 95 at −5%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Boundary:</strong> Why reject −1? <strong>Answer:</strong> The denominator becomes zero.</li>
+<li><strong>Unit:</strong> What units does PV use? <strong>Answer:</strong> The same amount and currency units as the payment.</li>
+<li><strong>Rate:</strong> How is 10% represented? <strong>Answer:</strong> <code>0.10</code>.</li>
+<li><strong>Frequency:</strong> Does an annual rate directly match a monthly period? <strong>Answer:</strong> No; specify an appropriate conversion.</li>
+<li><strong>Effective conversion:</strong> Convert 12% effective annually to monthly. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.12)^{1/12}-1</annotation></semantics></math></span>, about 0.948879%.</li>
+<li><strong>Sign:</strong> Is a negative payment permitted? <strong>Answer:</strong> Yes, under the stated contract.</li>
+<li><strong>Monotonicity:</strong> What happens to positive-payment PV as rate rises? <strong>Answer:</strong> It falls, all else equal.</li>
+<li><strong>Negative payment:</strong> What happens to its PV as rate rises? <strong>Answer:</strong> It rises toward zero, all else equal.</li>
+<li><strong>Label:</strong> Does <code>USD</code> perform FX conversion? <strong>Answer:</strong> No; it is metadata.</li>
+<li><strong>Type:</strong> Is integer <code>110</code> accepted by Section 21.1? <strong>Answer:</strong> No; it requires a built-in float.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> a valid rate? <strong>Answer:</strong> No.</li>
+<li><strong>Nonfinite:</strong> Is NaN permitted? <strong>Answer:</strong> No; inputs must be finite.</li>
+<li><strong>Output:</strong> Is the float rounded to cents? <strong>Answer:</strong> No; displayed rounding is separate.</li>
+<li><strong>Tolerance:</strong> Does <code>1e-10</code> suit every use? <strong>Answer:</strong> No; justify it for units, scale and purpose.</li>
+<li><strong>Zero:</strong> Why specify absolute tolerance near zero? <strong>Answer:</strong> Relative tolerance alone does not accommodate a nonzero difference from zero.</li>
+<li><strong>Overflow:</strong> Can finite inputs produce infinity? <strong>Answer:</strong> Yes; R-06 requires rejection of a nonfinite result.</li>
+<li><strong>Underflow:</strong> Does a finite result prove accuracy? <strong>Answer:</strong> No; rounding and underflow remain possible.</li>
+<li><strong>Model:</strong> Does the formula include default? <strong>Answer:</strong> No.</li>
+<li><strong>Software:</strong> Does a correct implementation prove model suitability? <strong>Answer:</strong> No.</li>
+<li><strong>Traceability:</strong> What connects an acceptance result to a requirement? <strong>Answer:</strong> Its identifier, criterion, method and recorded evidence.</li>
+<li><strong>Status:</strong> Can a blocked check be recorded as passed? <strong>Answer:</strong> No.</li>
+<li><strong>Checker:</strong> What does <code>ready_for_review</code> mean? <strong>Answer:</strong> All supplied records are structurally valid and marked passed with evidence strings; it is not approval.</li>
+<li><strong>Evidence string:</strong> Does a nonblank reference prove evidence authenticity? <strong>Answer:</strong> No.</li>
+<li><strong>Empty set:</strong> Is an empty requirements list accepted by the checker? <strong>Answer:</strong> No; it raises <code>ValueError</code>.</li>
+<li><strong>Failure:</strong> Does a failed item need an evidence reference in the checker? <strong>Answer:</strong> Yes.</li>
+<li><strong>Performance:</strong> What precedes a meaningful latency target? <strong>Answer:</strong> A defined workload, environment and measurement method.</li>
+<li><strong>Privacy:</strong> Should raw sensitive data appear in logs by default? <strong>Answer:</strong> No; minimize and protect it.</li>
+<li><strong>Change:</strong> What happens when a material assumption changes? <strong>Answer:</strong> Reassess requirements, tests, impact and review under the applicable process.</li>
+<li><strong>Next:</strong> What is the next locked section? <strong>Answer:</strong> 21.3 — Project Structure.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely issue</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Requirement cannot be tested</td>
+<td>Criterion lacks units, conditions or a threshold</td>
+<td>Rewrite it in observable terms and specify scope</td>
+</tr>
+<tr class="even">
+<td>Checker raises <code>ValueError</code></td>
+<td>Missing field, invalid status, missing evidence reference or wrong container</td>
+<td>Inspect the structural contract; do not invent evidence</td>
+</tr>
+<tr class="odd">
+<td>A benchmark differs</td>
+<td>Timing, rate convention, signs or units differ</td>
+<td>Reconcile assumptions and independent derivation</td>
+</tr>
+<tr class="even">
+<td>All records say passed but approval is absent</td>
+<td>Bookkeeping does not verify model suitability or authenticate evidence</td>
+<td>Obtain the required independent review and decision</td>
+</tr>
+<tr class="odd">
+<td>Results cannot be reproduced</td>
+<td>Revision, environment, inputs or configuration are missing</td>
+<td>Capture actual run metadata under the evidence policy</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/dataclasses.html">Python documentation: dataclasses</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python documentation: unittest</a></li>
+<li><a href="21.01-capstone-architecture.html">Section 21.1 — Capstone Architecture</a></li>
+<li><a href="../chapter-20/20.14-model-validation-vs-software-validation.html">Section 20.14 — Model Validation vs. Software Validation</a></li>
+</ul>
+<p><strong>Next:</strong> 21.3 — Project Structure.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.01-capstone-architecture.html">Previous · 21.1 — Capstone Architecture</a><a href="21.03-project-structure.html">Next · 21.3 — Project Structure</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

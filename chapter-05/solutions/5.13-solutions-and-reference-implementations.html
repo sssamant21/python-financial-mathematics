@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.13 — Solutions and Reference Implementations</title><link rel="stylesheet" href="../../book.css"></head><body><nav aria-label="Book navigation"><a href="../../index.html">Book contents</a> <a href="../README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="513--solutions-and-reference-implementations">5.13 — Solutions and Reference Implementations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility<br>
+<strong>Companion to:</strong> <a href="../5.13-exercises-and-applied-problems.html">5.13 — Exercises and Applied Problems</a></p></details>
+<hr>
+<h2 id="scope-and-setup">Scope and Setup</h2>
+<p>This companion answers all twenty chapter-wide problems. It uses the complete <a href="../5.12-chapter-project-reusable-financial-python-package.html">Section 5.12 project</a>; do not run the extension block as an independent file. Work in a copy of that project and retain its package, configuration, fixtures, and verifier.</p>
+<p>Alternative designs are acceptable when their contracts and evidence satisfy the question. These reference answers distinguish reviewed reasoning from executed checks. Optional local exercises in earlier sections are outside this twenty-problem answer set.</p>
+<h2 id="solution-1--module-responsibilities">Solution 1 — Module responsibilities</h2>
+<p>Separate a pure transformation module, a CLI module for arguments/file access, and a guarded entry point. Importing defines functions and constants without reading caller files or printing a report. The caller supplies explicit bytes or records. This makes imports safe to reuse in tests and notebooks; it does not make arbitrary imported code a security sandbox.</p>
+<h2 id="solution-2--import-names-and-distribution-names">Solution 2 — Import names and distribution names</h2>
+<p>book1-financial-inflows is the distribution name used by packaging metadata; financial_inflows is the Python import package; financial-inflows is the installed console command. pyproject.toml connects the console command to financial_inflows.cli:main. Use importlib.metadata.version with the distribution name. Do not infer the import spelling from a hyphenated distribution name.</p>
+<h2 id="solution-3--quiet-import-acceptance">Solution 3 — Quiet import acceptance</h2>
+<p>The companion ExtensionTests.test_quiet_import launches the installed interpreter with -I and imports both modules. It checks successful exit and empty stdout/stderr. This catches visible startup work. It does not prove absence of every possible filesystem access; stronger side-effect assertions would need instrumentation or controlled fixtures.</p>
+<h2 id="solution-4--interpreter-selection">Solution 4 — Interpreter selection</h2>
+<p>Use the intended interpreter by absolute path and invoke -m pip through it. Record sys.executable, Python version, and the installed package origin. Activation only changes shell lookup behavior. The Section 5.12 verifier uses explicit interpreter paths and does not depend on activation.</p>
+<h2 id="solution-5--environment-recreation">Solution 5 — Environment recreation</h2>
+<p>Virtual environments contain interpreter/path relationships and generated scripts that need not remain valid when moved. Retain the supported Python/platform description, exact dependency requirements and approved artifacts, source revision, build instructions, effective settings, fixtures, and acceptance tests. Recreate and validate a fresh environment; a requirements file alone is not a complete machine snapshot.</p>
+<h2 id="solution-6--build-versus-runtime-dependencies">Solution 6 — Build versus runtime dependencies</h2>
+<p>pip is an installation/build frontend in this workflow, setuptools is the declared build backend, Decimal comes from the Python standard library, and book1-financial-inflows is the built application distribution. The runtime requires no third-party library. A backend needed to create a wheel is not automatically an application dependency. The verifier prepares the backend separately before the offline build.</p>
+<h2 id="solution-7--version-pins-and-artifact-identity">Solution 7 — Version pins and artifact identity</h2>
+<p>Retain approved artifacts and their digests, verify against a separately trusted record, and record platform/build context. A version pin identifies a requested release; a digest distinguishes exact bytes. Neither proves economic correctness or author identity by itself. Regenerating the expected digest from an unexpected artifact and immediately approving it defeats the comparison.</p>
+<h2 id="solution-8--flat-versus-src-layout">Solution 8 — Flat versus src layout</h2>
+<p>The checkout root can make local source importable independently of installed contents. Build a regular wheel, install it in a fresh runtime, run copied tests outside the checkout, remove source path overrides, and inspect import origin. Section 5.12 does this. A src layout encourages deliberate installation but does not itself guarantee a correct build.</p>
+<h2 id="solution-9--explicit-input-paths">Solution 9 — Explicit input paths</h2>
+<p>ExtensionTests.test_absolute_external_cli_paths creates independent input/config files and uses the installed module from their external directory. It checks the known total. This demonstrates explicit external file access with an installed package. It does not demonstrate bundled package resources, remote access, or arbitrary filesystem permissions.</p>
+<h2 id="solution-10--configuration-precedence">Solution 10 — Configuration precedence</h2>
+<p>With valid values, EUR wins and its source is cli. Under the all-layer validation policy, an empty environment value fails even though the CLI could otherwise override it. Repeating the same CLI option also fails, even if the last occurrence is valid. Presence differs from absence. This strict policy exposes stale settings and must remain documented; a winner-only policy would yield different behavior.</p>
+<h2 id="solution-11--invalid-cli-input">Solution 11 — Invalid CLI input</h2>
+<p>ExtensionTests.test_invalid_cli_has_no_report checks the empty-list rejection before print occurs. The error identifies the required 1–1,000-record range. A production CLI can replace tracebacks with bounded error messages while retaining nonzero status and no success report. Do not turn invalid input into a zero-total success.</p>
+<h2 id="solution-12--environment-labels-and-authorization">Solution 12 — Environment labels and authorization</h2>
+<p>The label is not enforcement. Review workload identity, account/project boundaries, endpoint/dataset selection, permissions, and network policy. Use synthetic test data and identities restricted to intended resources. A virtual environment separates Python dependencies, not remote-resource authority. No remote boundary is exercised by these local labs.</p>
+<h2 id="solution-13--rounding-stage">Solution 13 — Rounding stage</h2>
+<p>Sum-then-round gives 30.010, then 30.01. Half-even rounding of each input gives 10.00 and 20.00 because each halfway case selects an even final cent digit; the sum is 30.00. The difference is 0.01. State the required stage instead of assuming that two deterministic procedures mean the same thing.</p>
+<h2 id="solution-14--numerical-context">Solution 14 — Numerical context</h2>
+<p>The core creates a fresh Context with precision 28 and ROUND_HALF_EVEN inside localcontext, so caller precision, rounding, and traps do not govern the arithmetic. At most 1,000 values of at most 1,000,000 with four fractional digits fit comfortably. The existing installed context test sets a hostile caller context and still expects 30.01. Reassess the precision argument before adding divisions, powers, or larger bounds.</p>
+<h2 id="solution-15--bytes-versus-meaning">Solution 15 — Bytes versus meaning</h2>
+<p>ExtensionTests.test_hash_identity_is_not_semantic_identity compares original bytes with original-plus-newline. SHA-256 differs while JSON decoding and the result agree. Exact byte provenance and semantic outcome answer different questions. Preserve both snapshots when investigating; do not silently rewrite them to force digest equality.</p>
+<h2 id="solution-16--research-evidence-limitations">Solution 16 — Research evidence limitations</h2>
+<p>It does not establish authentic authorship, historically available market data, correctness of an investment hypothesis, or reproducibility on another platform. Other limitations include full repository identity, interpreter binary identity, and crash-atomic output. A known answer supports the stated synthetic aggregation contract, not a broader trading conclusion.</p>
+<h2 id="solution-17--compatibility-review">Solution 17 — Compatibility review</h2>
+<p>Treat both as public-contract changes. Identify callers that consume total, document the changed rounding method, decide a version/migration policy, and update tests to check the intended new behavior. Preserve an old API or offer a separately named function when compatibility matters. Passing installation checks cannot approve a silent financial-semantic change.</p>
+<h2 id="solution-18--diagnosis-from-evidence">Solution 18 — Diagnosis from evidence</h2>
+<p>For the missing command, inspect project.scripts, installed distribution metadata, target interpreter, and its scripts directory; rebuild/reinstall the intended wheel. For zero tests, inspect copied file names, discovery start directory, and the reported count. A zero-exit process is not sufficient acceptance evidence. The reference project expects a specific nonzero test set.</p>
+<h2 id="solution-19--release-and-retention-plan">Solution 19 — Release and retention plan</h2>
+<p>Provide the wheel, trusted digest, supported Python/platform statement, source revision, dependency artifacts if any, explicit configuration/fixtures, commands, and test evidence. The recipient verifies identity, installs into a fresh runtime, checks import origin, runs known-answer and invalid-input tests, and compares CLI behavior. Record differences. Source-distribution rebuilds, independent financial validation, and a public release process remain separate unless executed.</p>
+<h2 id="solution-20--integrated-acceptance-report">Solution 20 — Integrated acceptance report</h2>
+<p>Insert the supplied ExtensionTests class into tests/test_inflows.py before the final unittest.main guard. Update the verifier constant from <code>EXPECTED_TESTS = 8</code> to <code>EXPECTED_TESTS = 12</code>, then rerun with the prepared builder. Require all twelve tests, module/console parity, import-origin evidence, pip check, missing-argument failure, and cleanup. Record actual versions/platform and failures. Describe unexecuted cross-platform and release checks as pending, not passed.</p>
+<h2 id="reference-extension-block--problems-3-9-11-and-15">Reference Extension Block — Problems 3, 9, 11, and 15</h2>
+<p>Insert this entire class into Section 5.12's tests/test_inflows.py immediately before its final <code>if __name__ == '__main__':</code> guard. It uses the existing unittest/json imports, analyze import, and DATA/CONFIG constants. Retain all eight original tests.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>class ExtensionTests(unittest.TestCase):
+    def test_quiet_import(self) -&gt; None:
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, '-I', '-c',
+            'import financial_inflows, financial_inflows.cli'],
+            capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((result.stdout, result.stderr), ('', ''))
+
+    def test_invalid_cli_has_no_report(self) -&gt; None:
+        from pathlib import Path
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            data, config = Path(directory)/'data.json', Path(directory)/'config.json'
+            data.write_bytes(b'[]')
+            config.write_bytes(CONFIG)
+            result = subprocess.run([sys.executable, '-I', '-m', 'financial_inflows',
+                '--input', str(data), '--config', str(config)],
+                capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, '')
+            self.assertIn('expected 1 to 1000 inflows', result.stderr)
+
+    def test_absolute_external_cli_paths(self) -&gt; None:
+        from pathlib import Path
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            data, config = root/'data.json', root/'config.json'
+            data.write_bytes(DATA)
+            config.write_bytes(CONFIG)
+            result = subprocess.run([sys.executable, '-I', '-m', 'financial_inflows',
+                '--input', str(data), '--config', str(config)],
+                cwd=root, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['total'], '30.01')
+
+    def test_hash_identity_is_not_semantic_identity(self) -&gt; None:
+        import hashlib
+        changed = DATA + b'\n'
+        self.assertNotEqual(hashlib.sha256(DATA).hexdigest(),
+                            hashlib.sha256(changed).hexdigest())
+        self.assertEqual(analyze(DATA, CONFIG), analyze(changed, CONFIG))</code></pre>
+<p>The class has four discovered test methods. It exercises fresh subprocess imports, failure before a report, external absolute paths, and the distinction between byte identity and semantic agreement.</p>
+<h2 id="integrated-run--problem-20">Integrated Run — Problem 20</h2>
+<p>In verify_package.py change <code>EXPECTED_TESTS = 8</code> to <code>EXPECTED_TESTS = 12</code>; the verifier checks this count and generates the success message from the constant. The driver already copies the complete test_inflows.py file, so no new discovery path is needed. The real unittest report must show twelve executed tests with no skips or expected failures; the count gate must pass.</p>
+<p>Use the prepared builder described in Section 5.12. From the extended project root:</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3 verify_package.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 verify_package.py</code></pre>
+<p>If the prepared builder is a dedicated environment, invoke its interpreter explicitly instead. The builder must contain a reviewed pip (at least 26.2.0) and setuptools 84.2.1, as specified in Section 5.12. The driver performs the regular wheel build/install in temporary directories, runs copied tests outside the source checkout, checks both CLIs, and removes the temporary runtime.</p>
+<p>Expected final status:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="text"><code>PASS: 12 installed tests; module and console CLI; argument failure; pip check
+Temporary wheel and runtime removed</code></pre>
+<p>Inspect the actual discovered cases and exit status. A failed process or an empty test suite cannot be converted into acceptance by copying this expected text into a report.</p>
+<h2 id="reference-acceptance-report">Reference Acceptance Report</h2>
+<ul>
+<li><strong>Question:</strong> Does the bounded USD inflow package preserve its public contract after adding four acceptance tests?</li>
+<li><strong>Inputs:</strong> Section 5.12's synthetic fixtures and the extended test file; no live data or credentials.</li>
+<li><strong>Method:</strong> Regular wheel build, fresh runtime installation, external discovery, isolated module runs, and explicit file paths.</li>
+<li><strong>Known numerical answer:</strong> USD 30.01, using sum-then-round with half-even rounding.</li>
+<li><strong>Observed execution:</strong> Linux with Python 3.12.14, builder pip 26.2.1 and setuptools 84.0.0: twelve installed tests passed; both CLI entry points returned the known result; installed origin was beneath the fresh runtime site-packages; pip check and missing-argument handling passed; temporary cleanup completed.</li>
+<li><strong>Artifact scope:</strong> The verifier prints the actual wheel hash and installed origin; temporary artifacts are removed, so retain a deliberate wheel separately for a handoff.</li>
+<li><strong>Limitations:</strong> No Windows/macOS run, supported-version matrix, source-distribution rebuild, package-index publication, static type check, or independent economic validation.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/unittest.html">unittest</a>. Test cases, discovery, and assertions.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/venv.html">venv</a>. Environment creation and recreation.</li>
+<li>pip. <a href="https://pip.pypa.io/en/stable/topics/repeatable-installs/">Repeatable Installs</a>. Version pins, hashes, and artifact retention.</li>
+<li><a href="../5.12-chapter-project-reusable-financial-python-package.html">Section 5.12 project</a>. Exact package implementation and its verified packaging/Decimal references.</li>
+</ol>
+<p>The dependency safety follow-up in Section 5.12 supersedes the historical 84.0.0 builder requirement; the earlier observed execution above is retained.</p>
+<p>Questions, answers, code, and fixtures are original series material. No external financial data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed complete answers, four extension tests, run instructions, and reference acceptance report.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed source contracts, inherited test setup, subprocess isolation, byte comparison, and evidence limitations against official references.</li>
+<li><strong>Production + Copyright Review:</strong> Checked one-to-one coverage of twenty questions, original code/prose, filenames, and links.</li>
+<li><strong>Execution evidence:</strong> The extended Section 5.12 verifier completed successfully on Linux/Python 3.12.14 with twelve discovered tests against the regular installed wheel, external import-origin verification, module/console CLI parity, argument-failure validation, pip check, and cleanup. Compilation of the extended project also passed.</li>
+<li><strong>Review scope:</strong> Author review and local execution; no independent-review claim.</li>
+</ul>
+</main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

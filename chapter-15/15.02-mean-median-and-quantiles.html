@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.2 — Mean, Median, and Quantiles</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="152--mean-median-and-quantiles">15.2 — Mean, Median, and Quantiles</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this section, you should be able to calculate and interpret arithmetic and weighted means, medians, empirical quantiles, and interquartile ranges; distinguish quantile conventions; identify outlier sensitivity; and implement validated, reproducible Python routines for financial returns.</p>
+<h2 id="1-financial-observations-and-units">1. Financial observations and units</h2>
+<p>A financial data sample may be a time series of returns for one instrument or a cross-section of returns for many instruments. The two should not be combined without a clear research design.</p>
+<p>All worked examples below use <strong>decimal simple returns</strong> internally: <code>0.02</code> means 2%. A result stated in percentage points is the decimal result multiplied by 100. Missing data, duplicate timestamps, corporate-action adjustments, and sampling frequency must be addressed before statistical interpretation.</p>
+<p>Our primary sample is:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Sorted observation</th>
+<th style="text-align: right;">Decimal return</th>
+<th style="text-align: right;">Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">−0.04</td>
+<td style="text-align: right;">−4%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">8%</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="2-arithmetic-mean">2. Arithmetic mean</h2>
+<p>For observations x₁,…,xₙ, the arithmetic mean is</p>
+<p><strong>x̄ = (Σxᵢ)/n.</strong></p>
+<p>In the sample, the sum is <strong>−.04−.01+0+.02+.08=.05</strong>. Therefore</p>
+<p><strong>x̄=.05/5=.01=1%.</strong></p>
+<p>The arithmetic mean is appropriate for describing the average observed single-period return. It is not the same as the compounded return across the five periods. See Chapter 13 for geometric and time-weighted performance.</p>
+<h3 id="weighted-mean">Weighted mean</h3>
+<p>For nonnegative weights wᵢ with positive total weight,</p>
+<p><strong>x̄_w = (Σwᵢxᵢ)/(Σwᵢ).</strong></p>
+<p>For a hypothetical portfolio holding 75% of asset A with 2% return and 25% of asset B with 8% return, the one-period weighted return is <strong>.75(.02)+.25(.08)=.035=3.5%</strong>. This assumes compatible return horizons and weights representing the relevant beginning-of-period exposures.</p>
+<h2 id="3-median">3. Median</h2>
+<p>Sort the n values. If n is odd, the median is the central observation. If n is even, it is the arithmetic mean of the two central observations.</p>
+<p>Our five-return sample has median <strong>0%</strong>. For <strong>[−4%,−1%,2%,8%]</strong>, the median is <strong>(−1%+2%)/2=.5%</strong>.</p>
+<p>The median is less sensitive than the mean to extreme values. However, a median alone does not measure dispersion or tail severity.</p>
+<h2 id="4-quantiles-and-convention-selection">4. Quantiles and convention selection</h2>
+<p>An empirical quantile estimates a location within the ordered sample. <strong>Quantile definitions differ across software packages</strong>, particularly for small samples.</p>
+<p>This section adopts the linear-interpolation convention commonly called <strong>type 7</strong>. For sorted x₀,…,xₙ₋₁ and probability p in [0,1], calculate:</p>
+<p><strong>h=(n−1)p</strong>, <strong>j=floor(h)</strong>, <strong>k=ceil(h)</strong>, then</p>
+<p><strong>Q₇(p)=xⱼ+(h−j)(xₖ−xⱼ).</strong></p>
+<p>For the five returns:</p>
+<ul>
+<li>Q₇(0)=−4%.</li>
+<li>Q₇(.25)=−1%.</li>
+<li>Q₇(.5)=0%.</li>
+<li>Q₇(.75)=2%.</li>
+<li>Q₇(1)=8%.</li>
+</ul>
+<p>The <strong>interquartile range (IQR)</strong> is <strong>Q(.75)−Q(.25)=3 percentage points</strong>.</p>
+<h3 id="interpolation-example">Interpolation example</h3>
+<p>For sorted values <strong>[0,10,20,30]</strong> and p=.25:</p>
+<p><strong>h=(4−1)×.25=.75</strong>.</p>
+<p><strong>Q₇(.25)=0+.75(10−0)=7.5</strong>.</p>
+<h3 id="nearest-rank-alternative">Nearest-rank alternative</h3>
+<p>The nearest-rank quantile for p in (0,1] selects sorted observation at <strong>one-based rank ceil(np)</strong>. For the same four values and p=.25, the nearest-rank answer is <strong>0</strong>, not 7.5.</p>
+<p>Both calculations can be legitimate under their declared conventions. Do not compare reported quantiles from two systems without checking the interpolation definition.</p>
+<h2 id="5-tail-quantiles-and-risk-interpretation">5. Tail quantiles and risk interpretation</h2>
+<p>For the five returns, the type-7 5th percentile has <strong>h=4×.05=.2</strong>, so</p>
+<p><strong>Q₇(.05)=−4%+.2(−1%+4%)=−3.4%</strong>.</p>
+<p>Similarly, <strong>Q₇(.95)=2%+.8(8%−2%)=6.8%</strong>.</p>
+<p>If exposure V=$100,000 and one-period loss is defined as <strong>L=−VR</strong>, a return 5th percentile of −3.4% corresponds to a <em>sample-derived</em> 95th loss quantile of approximately <strong>$3,400</strong> under this sign convention.</p>
+<p><strong>Caution:</strong> Five observations cannot support a reliable tail-risk forecast. The example is arithmetic practice, not an approved VaR model. Quantile estimation requires adequate sample size, consistent horizons, and evaluation of nonstationarity, serial dependence, and model uncertainty.</p>
+<h2 id="6-mean-median-and-outliers">6. Mean, median, and outliers</h2>
+<p>Consider returns <strong>[1%,2%,3%,20%]</strong>.</p>
+<p>Arithmetic mean: <strong>(1+2+3+20)/4=6.5%</strong>.</p>
+<p>Median: <strong>(2+3)/2=2.5%</strong>.</p>
+<p>If the maximum changes from 20% to 40%, the mean rises by 5 percentage points while the median remains unchanged.</p>
+<p>A trimmed mean removes a specified number of extreme observations from each end of the sorted sample. Removing one observation from each end of [1%,2%,3%,20%] leaves [2%,3%], with trimmed mean <strong>2.5%</strong>.</p>
+<p>Trimming should not be used to hide genuine losses. Retain both the original and adjusted statistics, document the rule, and examine whether extreme observations are data errors or real financial events.</p>
+<h2 id="7-python-reference-implementation">7. Python reference implementation</h2>
+<p>Save as <code>mean_median_quantiles.py</code>. The reference implementation uses only Python's standard library, checks for nonfinite inputs, documents the quantile method, and includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+from fractions import Fraction
+import unittest
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    # Preserve integers; interpret floats by their displayed decimal value.
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction]) -&gt; float:
+    try:
+        value=float(x)
+    except OverflowError as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def clean(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values, (list,tuple)) or not values:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(x) for x in values):
+        raise ValueError("finite numeric observations required")
+    return sorted(values,key=exact)
+
+def arithmetic_mean(values: Sequence[float]) -&gt; float:
+    xs=clean(values)
+    return report(sum(map(exact,xs), Fraction(0))/len(xs))
+
+def median(values: Sequence[float]) -&gt; float:
+    xs=clean(values)
+    n=len(xs)
+    if n%2:
+        return xs[n//2]
+    return report((exact(xs[n//2-1])+exact(xs[n//2]))/2)
+
+def quantile_type7(values: Sequence[float], p: float) -&gt; float:
+    xs=clean(values)
+    if not finite_number(p) or not 0 &lt;= p &lt;= 1:
+        raise ValueError("quantile probability must be in [0,1]")
+    h=(len(xs)-1)*exact(p)
+    lo=math.floor(h)
+    hi=math.ceil(h)
+    if lo==hi:
+        return xs[lo]
+    fraction=h-lo
+    return report((1-fraction)*exact(xs[lo])+fraction*exact(xs[hi]))
+
+def nearest_rank_quantile(values: Sequence[float], p: float) -&gt; float:
+    xs=clean(values)
+    if not finite_number(p) or not 0 &lt; p &lt;= 1:
+        raise ValueError("nearest-rank p must be in (0,1]")
+    return xs[math.ceil(exact(p)*len(xs))-1]
+
+def trimmed_mean(values: Sequence[float], trim_each_side: float) -&gt; float:
+    xs=clean(values)
+    if type(trim_each_side) is not int or trim_each_side &lt; 0 or 2*trim_each_side &gt;= len(xs):
+        raise ValueError("invalid trimming")
+    mid=xs[trim_each_side:len(xs)-trim_each_side] if trim_each_side else xs
+    return report(sum(map(exact,mid), Fraction(0))/len(mid))
+
+def weighted_mean(values: Sequence[float], weights: Sequence[float]) -&gt; float:
+    xs=clean_pairs(values,weights)
+    total=sum((exact(w) for _,w in xs), Fraction(0))
+    if total&lt;=0:
+        raise ValueError("positive total weight required")
+    return report(sum((exact(x)*exact(w) for x,w in xs), Fraction(0))/total)
+
+def clean_pairs(values: Sequence[float], weights: Sequence[float]) -&gt; list[tuple[float, float]]:
+    if not isinstance(values,(list,tuple)) or not isinstance(weights,(list,tuple)):
+        raise ValueError("sequences required")
+    if not values or len(values)!=len(weights):
+        raise ValueError("length mismatch")
+    pairs=list(zip(values,weights))
+    if any(not finite_number(x) or not finite_number(w) or w&lt;0 for x,w in pairs):
+        raise ValueError("invalid values or weights")
+    return pairs
+
+def downside_fraction(values: Sequence[float], threshold: float = 0) -&gt; float:
+    xs=clean(values)
+    if not finite_number(threshold):
+        raise ValueError("invalid threshold")
+    return sum(exact(x)&lt;exact(threshold) for x in xs)/len(xs)
+
+class MeanMedianQuantileTests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.x=[-.04,-.01,0,.02,.08]
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(arithmetic_mean(self.x),.01)
+    def test_02_median(self) -&gt; None: self.assertEqual(median(self.x),0)
+    def test_03_q0(self) -&gt; None: self.assertEqual(quantile_type7(self.x,0),-.04)
+    def test_04_q25(self) -&gt; None: self.assertEqual(quantile_type7(self.x,.25),-.01)
+    def test_05_q50(self) -&gt; None: self.assertEqual(quantile_type7(self.x,.5),0)
+    def test_06_q75(self) -&gt; None: self.assertEqual(quantile_type7(self.x,.75),.02)
+    def test_07_q100(self) -&gt; None: self.assertEqual(quantile_type7(self.x,1),.08)
+    def test_08_interpolation(self) -&gt; None: self.assertAlmostEqual(quantile_type7([0,10,20,30],.25),7.5)
+    def test_09_nearest_rank(self) -&gt; None: self.assertEqual(nearest_rank_quantile([0,10,20,30],.25),0)
+    def test_10_trimmed(self) -&gt; None: self.assertAlmostEqual(trimmed_mean([1,2,3,20],1),2.5)
+    def test_11_weighted(self) -&gt; None: self.assertAlmostEqual(weighted_mean([.02,.08],[.75,.25]),.035)
+    def test_12_validation(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:arithmetic_mean([]),lambda:median([float("nan")]),
+                  lambda:quantile_type7([1,2],1.1),lambda:nearest_rank_quantile([1,2],0),
+                  lambda:trimmed_mean([1,2],1),lambda:weighted_mean([1],[0]),
+                  lambda:weighted_mean([1,2],[1]))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    example=[-.04,-.01,0,.02,.08]
+    print("mean",arithmetic_mean(example))
+    print("median",median(example))
+    print("Q05",quantile_type7(example,.05))
+    print("Q95",quantile_type7(example,.95))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integer observations retain their precision during sorting and rank selection. Intermediate means and interpolations use exact fractions of integers or displayed decimal float values; final interpolated/averaged results are floats. Unrepresentable nonzero results raise <code>ValueError</code>. This educational policy avoids intermediate overflow and is not a binary-float bit-for-bit compatibility promise. Quantile probabilities use the same displayed-decimal policy, so nearest-rank <code>.14</code> with 100 observations selects rank 14.</p>
+<p>Run locally:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python mean_median_quantiles.py
+python -m compileall -q mean_median_quantiles.py</code></pre>
+<p>Scoped exact-source execution, numerical benchmarks and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-quantiles-review/README.md">QA evidence</a>. Independent acceptance and broader book-wide validation remain open.</p>
+<h2 id="8-hands-on-mini-project--financial-return-distribution-summary">8. Hands-on mini-project — Financial return distribution summary</h2>
+<p><strong>Scenario:</strong> You are preparing a descriptive risk summary for a fictional investment strategy.</p>
+<p><strong>Input:</strong> Five observed returns <strong>[−.04,−.01,0,.02,.08]</strong>, all in decimal simple-return units.</p>
+<p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Preserve the source series and decimal-return unit convention. This synthetic fixture supplies no dates or frequency: record them as unspecified rather than inventing metadata; use a common hypothetical period for arithmetic practice.</li>
+<li>Calculate arithmetic mean and median.</li>
+<li>Calculate Q₇(.05), Q₇(.25), Q₇(.5), Q₇(.75), Q₇(.95).</li>
+<li>Calculate IQR and the empirical fraction of negative returns.</li>
+<li>Calculate nearest-rank Q(.25) and explain the difference from type 7.</li>
+<li>Apply an extreme-value stress by replacing .08 with .28; compare mean and median.</li>
+<li>Calculate a weighted two-asset mean using returns [.02,.08] and weights [.75,.25], aligned to the same hypothetical period.</li>
+<li>Document missing-data treatment, quantile method, and the limits of inference.</li>
+<li>Record the Python version, input hash, code revision, and expected numerical results.</li>
+<li>Retain the report for the eventual book-wide QA pass.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> mean 1%; median 0%; Q₇(.05)=−3.4%; Q₇(.25)=−1%; Q₇(.75)=2%; Q₇(.95)=6.8%; IQR=3 percentage points; negative-return fraction=40%.</p>
+<h2 id="9-twenty-four-worked-exercises">9. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Arithmetic mean</strong> — −4%,−1%,0%,2%,8%. <strong>Worked solution:</strong> Sum=5 percentage points; divide by 5 to obtain 1%.</p></li>
+<li><p><strong>Median of odd n</strong> — −4%,−1%,0%,2%,8%. <strong>Worked solution:</strong> The third sorted value is 0%.</p></li>
+<li><p><strong>Median of even n</strong> — −4%,−1%,2%,8%. <strong>Worked solution:</strong> Average the middle two: (−1+2)/2=0.5%.</p></li>
+<li><p><strong>Minimum quantile</strong> — Same five returns, type-7 p=0. <strong>Worked solution:</strong> −4%.</p></li>
+<li><p><strong>Maximum quantile</strong> — Same five returns, type-7 p=1. <strong>Worked solution:</strong> 8%.</p></li>
+<li><p><strong>First quartile</strong> — Five sorted returns, type-7 p=.25. <strong>Worked solution:</strong> Index h=(5−1)×.25=1 (zero-based), so −1%.</p></li>
+<li><p><strong>Third quartile</strong> — Five sorted returns, type-7 p=.75. <strong>Worked solution:</strong> h=3, so 2%.</p></li>
+<li><p><strong>Interquartile range</strong> — Q3=2%, Q1=−1%. <strong>Worked solution:</strong> IQR=3 percentage points.</p></li>
+<li><p><strong>Type-7 interpolation</strong> — Values 0,10,20,30; p=.25. <strong>Worked solution:</strong> h=.75; interpolate 0+.75(10)=7.5.</p></li>
+<li><p><strong>Nearest rank</strong> — Values 0,10,20,30; p=.25. <strong>Worked solution:</strong> ceil(4×.25)=1; first observation 0.</p></li>
+<li><p><strong>Median equivalence</strong> — Five observations, p=.5. <strong>Worked solution:</strong> Type-7 quantile equals median, 0%.</p></li>
+<li><p><strong>Lower-tail fraction</strong> — Two negative values among five. <strong>Worked solution:</strong> 2/5=40% observed negative-return frequency.</p></li>
+<li><p><strong>Outlier effect</strong> — 1%,2%,3%,20%. <strong>Worked solution:</strong> Mean 6.5%, median 2.5%.</p></li>
+<li><p><strong>Trimmed mean</strong> — 1%,2%,3%,20%, remove one at each end. <strong>Worked solution:</strong> Mean of 2%,3%=2.5%.</p></li>
+<li><p><strong>Weighted mean</strong> — 2% with weight .75 and 8% with weight .25. <strong>Worked solution:</strong> 0.75×2+0.25×8=3.5%.</p></li>
+<li><p><strong>Unequal weights</strong> — 1%,3%,5% with weights 1,2,1. <strong>Worked solution:</strong> (1+6+5)/4=3%.</p></li>
+<li><p><strong>Shift property</strong> — Add 2 percentage points to each return. <strong>Worked solution:</strong> Mean, median and all translation-equivariant quantiles increase by 2 pp.</p></li>
+<li><p><strong>Positive scale</strong> — Multiply all decimal returns by 100. <strong>Worked solution:</strong> Mean, median and quantiles multiply by 100; now expressed in percent.</p></li>
+<li><p><strong>Mean sensitivity</strong> — Replace 8% with 28% in five observations. <strong>Worked solution:</strong> Sum rises 20 pp; mean rises 4 pp from 1% to 5%.</p></li>
+<li><p><strong>Median robustness</strong> — Replace 8% with 28% in same observations. <strong>Worked solution:</strong> Median stays 0%.</p></li>
+<li><p><strong>Missing observation</strong> — Five dates, one return missing. <strong>Worked solution:</strong> Compute from four valid returns only and report n=4; never silently insert zero.</p></li>
+<li><p><strong>Tiny sample tails</strong> — Five returns, type-7 p=.05. <strong>Worked solution:</strong> h=.2; −4%+.2(−1%+4%)=−3.4%.</p></li>
+<li><p><strong>Upper tail</strong> — Five returns, type-7 p=.95. <strong>Worked solution:</strong> h=3.8; 2%+.8(8%−2%)=6.8%.</p></li>
+<li><p><strong>Quantile as VaR input</strong> — 5th return quantile −3.4%, exposure $100,000. <strong>Worked solution:</strong> Stylized 95% loss quantile $3,400 if loss=−V×return; not a forecast.</p></li>
+</ol>
+<h2 id="10-operational-and-statistical-pitfalls">10. Operational and statistical pitfalls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Why it matters</th>
+<th>Recommended control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Percent versus decimal confusion</td>
+<td>100× scale errors</td>
+<td>Declare return units</td>
+</tr>
+<tr class="even">
+<td>Mixed return frequencies</td>
+<td>Noncomparable horizons</td>
+<td>Normalize frequency before comparison</td>
+</tr>
+<tr class="odd">
+<td>Different quantile conventions</td>
+<td>Different percentile values</td>
+<td>Record method and interpolation</td>
+</tr>
+<tr class="even">
+<td>Missing values converted to zero</td>
+<td>Biased distribution</td>
+<td>Preserve null/missing semantics</td>
+</tr>
+<tr class="odd">
+<td>Data errors treated as real outliers</td>
+<td>Distorted mean and tails</td>
+<td>Reconcile corporate actions and feeds</td>
+</tr>
+<tr class="even">
+<td>Genuine losses removed as outliers</td>
+<td>Understated downside risk</td>
+<td>Report unadjusted series</td>
+</tr>
+<tr class="odd">
+<td>Very small sample</td>
+<td>Unstable tail quantiles</td>
+<td>State sample-size limitations</td>
+</tr>
+<tr class="even">
+<td>Nonstationary data</td>
+<td>Historical summaries can mislead</td>
+<td>Segment regimes and perform sensitivity analysis</td>
+</tr>
+<tr class="odd">
+<td>Weighted returns with mismatched horizons</td>
+<td>Invalid aggregation</td>
+<td>Align exposures and measurement periods</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-publication-and-acceptance-status">11. Publication and acceptance status</h2>
+<p><strong>Draft under review.</strong> Lightweight structural checks accompany publication. Scoped runtime and lab/answer review are recorded in the QA evidence above. Cross-section validation, external platform checks and independent editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.3 — Variance and Standard Deviation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html">NumPy quantile method documentation</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm">NIST Engineering Statistics Handbook §1.3.5.1, location</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="15.01-descriptive-statistics.html">Previous · 15.1 — Descriptive Statistics</a><a href="15.03-variance-and-standard-deviation.html">Next · 15.3 — Variance and Standard Deviation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

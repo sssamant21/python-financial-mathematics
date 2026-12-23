@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.4 — Solving Yield and IRR Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="174--solving-yield-and-irr-problems">17.4 — Solving Yield and IRR Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After this section, readers can build bond cash-flow schedules, distinguish bond price from yield, solve periodic IRR and yield-to-maturity equations, identify multiple or missing IRRs, calculate dated cash-flow XIRR using an explicit convention, choose justified root brackets, and validate financial results with independent repricing.</p>
+<h2 id="1-financial-motivation">1. Financial motivation</h2>
+<p>Yield and internal rate of return are <strong>inverse problems</strong>. Discounting cash flows at a known rate is straightforward; inferring the rate from a known market price generally requires solving a nonlinear equation.</p>
+<p>These problems appear in bond valuation, loan pricing, project appraisal, private investments, mortgage cash flows, and treasury analytics. Numerical correctness alone is insufficient: the discounting convention, dates, and cash-flow completeness determine whether the result is economically meaningful.</p>
+<h2 id="2-periodic-present-value-and-net-present-value">2. Periodic present value and net present value</h2>
+<p>For end-of-period cash flows CF₀ through CFₙ, define:</p>
+<p><strong>NPV(r)=Σₜ₌₀ⁿ CFₜ/(1+r)ᵗ</strong>, with <strong>r&gt;−1</strong> under the reference's periodic convention.</p>
+<p>The initial investment is typically a negative CF₀. Positive future receipts increase NPV. The function's units are currency.</p>
+<p>An IRR is a rate r satisfying <strong>NPV(r)=0</strong>.</p>
+<p>For [-100,110], <strong>−100+110/(1+r)=0</strong>, so <strong>r=.10</strong>.</p>
+<h2 id="3-why-numerical-irr-is-needed">3. Why numerical IRR is needed</h2>
+<p>With many irregular cash flows, the NPV equation is a polynomial-like rational equation in the discount factor. Closed-form expressions may not exist or may be impractical. A numerical root finder evaluates NPV at candidate rates until a root is isolated.</p>
+<p>Before solving, determine whether the cash flows are periodic, whether the sign pattern permits multiple roots, and which rate interval is economically relevant.</p>
+<h2 id="4-worked-periodic-irr-example">4. Worked periodic IRR example</h2>
+<p>An investment costs $100 today and pays $60 at the end of each of the next two years.</p>
+<p><strong>NPV(r)=−100+60/(1+r)+60/(1+r)²</strong>.</p>
+<p>At r=0, NPV=20. At r=.20, NPV=−100+50+41.6667≈−8.3333. Thus the continuous NPV function changes sign between 0% and 20%.</p>
+<p>Bisection can locate the root. Repricing at the returned IRR should reproduce an NPV close to zero.</p>
+<h2 id="5-multiple-irrs-and-nonconventional-cash-flows">5. Multiple IRRs and nonconventional cash flows</h2>
+<p>Consider [-100,230,-132]:</p>
+<p><strong>NPV(r)=−100+230/(1+r)−132/(1+r)²</strong>.</p>
+<p>Multiplying by (1+r)² yields a quadratic with <strong>two IRRs: 10% and 20%</strong>.</p>
+<p>This is not a solver defect. It is a mathematical property of the cash-flow sequence. A single bracketed root finder does not enumerate all solutions.</p>
+<p>For projects with alternating cash-flow signs, inspect the NPV profile and consider NPV at the relevant cost of capital rather than relying on one IRR.</p>
+<h2 id="6-when-irr-does-not-exist-or-is-not-informative">6. When IRR does not exist or is not informative</h2>
+<p>Cash flows that are all negative have negative NPV for all r&gt;−1, so no root exists in that domain.</p>
+<p>If every cash flow is zero, every admissible rate is a root, and IRR is not identifiable.</p>
+<p>IRR can also be misleading when comparing projects with different investment sizes, timing, or mutually exclusive choices. The NPV decision rule uses a separately justified discount rate and is often more informative.</p>
+<h2 id="7-bond-pricing-from-yield">7. Bond pricing from yield</h2>
+<p>For a bond with positive promised cash flows CF₁,...,CFₙ and annual end-period discounting:</p>
+<p><strong>P(y)=Σₜ₌₁ⁿ CFₜ/(1+y)ᵗ</strong>.</p>
+<p>For a face value F, annual coupon rate c, and n years to maturity:</p>
+<ul>
+<li>Each coupon is <strong>C=Fc</strong>.</li>
+<li>For years 1 through n−1, cash flow is C.</li>
+<li>In year n, cash flow is C+F.</li>
+</ul>
+<p>This simplified model assumes annual coupons, no default, no embedded options, exact annual periods, and no accrued interest. Real bond markets require additional conventions.</p>
+<h2 id="8-worked-bond-price-example">8. Worked bond price example</h2>
+<p>A three-year bond has face value $100 and an annual 5% coupon. At a 6% annual yield:</p>
+<p><strong>P(.06)=5/1.06+5/1.06²+105/1.06³</strong>.</p>
+<p>The price is below par because the coupon rate is below the required yield.</p>
+<p>At a 5% yield, the bond prices at $100. At a 4% yield, the bond prices above $100.</p>
+<p>These three cases are useful unit tests for any yield engine.</p>
+<h2 id="9-solving-yield-to-maturity">9. Solving yield to maturity</h2>
+<p>Given observed market dirty price Pm, define:</p>
+<p><strong>f(y)=P(y)−Pm</strong>.</p>
+<p>Find a yield y satisfying f(y)=0.</p>
+<p>For conventional bonds with strictly positive future cash flows:</p>
+<p><strong>dP/dy=−Σₜ₌₁ⁿ tCFₜ/(1+y)^(t+1)</strong>,</p>
+<p>which is negative for y&gt;−1. Therefore, the simplified bond price is strictly decreasing with yield and the root is unique whenever a matching price lies in the range covered by the valid yield domain.</p>
+<p>Use a bracket whose endpoint model prices straddle the market price. Do not silently assume that a 0%–100% bracket covers every real-world bond yield.</p>
+<h2 id="10-clean-price-dirty-price-and-accrued-interest">10. Clean price, dirty price, and accrued interest</h2>
+<p>In many bond markets:</p>
+<p><strong>Dirty price = Clean price + Accrued interest</strong>.</p>
+<p>The present value of future cash flows corresponds to the full settlement value under the relevant convention. Comparing a modeled dirty price against a quoted clean price without adjusting for accrued interest produces an incorrect yield.</p>
+<p>Settlement date, day count, ex-coupon treatment, coupon schedule, and payment calendars matter.</p>
+<h2 id="11-coupon-frequency-and-compounding">11. Coupon frequency and compounding</h2>
+<p>A semiannual coupon bond requires cash flows at half-year intervals and a compatible yield convention.</p>
+<p>If the nominal annual yield is quoted with semiannual compounding, the periodic discount rate is y_nominal/2, and there are typically two coupon periods per year. An annual effective yield is not interchangeable with a nominal semiannual yield.</p>
+<p>The reference code below intentionally models <strong>annual end-period cash flows only</strong>. Extend it explicitly rather than applying it unchanged to semiannual market quotes.</p>
+<h2 id="12-dated-cash-flows-and-xirr">12. Dated cash flows and XIRR</h2>
+<p>Irregular cash-flow dates require a time convention. A common simplified dated NPV is:</p>
+<p><strong>XNPV(r)=Σᵢ CFᵢ/(1+r)^((dᵢ−d₀)/365)</strong>,</p>
+<p>where d₀ is the reference date and the exponent uses actual elapsed days divided by 365 (<strong>ACT/365 fixed</strong>).</p>
+<p>An XIRR solves XNPV(r)=0.</p>
+<p>This is a particular convention, not a universal standard. Some systems use different day-count rules, payment-date assumptions, or compounding definitions. Compare results only after aligning conventions.</p>
+<h2 id="13-worked-dated-example">13. Worked dated example</h2>
+<p>A payment of $100 on January 1, 2025 is followed by $110 on January 1, 2026. There are 365 days between dates, so the exponent is exactly one under ACT/365 fixed.</p>
+<p>The equation becomes:</p>
+<p><strong>−100+110/(1+r)=0</strong>.</p>
+<p>Thus XIRR=10%.</p>
+<p>For 182 days, the exponent would be 182/365, not .5 exactly.</p>
+<h2 id="14-numerical-methods-for-yields-and-irr">14. Numerical methods for yields and IRR</h2>
+<p><strong>Bisection:</strong> Requires a continuous sign-changing bracket. Simple, predictable, and robust.</p>
+<p><strong>Brent-type methods:</strong> Combine bracketing reliability with faster interpolation steps. Often preferable for practical scalar yield problems.</p>
+<p><strong>Newton's method:</strong> Can be fast with a good derivative and starting point, but may leave the valid rate domain or fail near flat regions.</p>
+<p>For a production implementation, use a tested library such as SciPy and verify both its reported convergence status and the original pricing residual.</p>
+<h2 id="15-scipy-implementation-example">15. SciPy implementation example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from scipy.optimize import root_scalar
+
+flows = [-100.0, 60.0, 60.0]
+
+
+def npv(rate: float) -&gt; float:
+    if rate &lt;= -1.0:
+        raise ValueError("rate outside discounting domain")
+    return sum(cf / (1.0 + rate) ** t for t, cf in enumerate(flows))
+
+
+result = root_scalar(npv, bracket=(0.0, 0.20), method="brentq")
+if not result.converged:
+    raise RuntimeError("IRR solve did not converge")
+
+print("IRR:", result.root)
+print("NPV residual:", npv(result.root))</code></pre>
+<p>This example requires SciPy. The reference code in Section 17 uses only the standard library so the mathematical algorithm is visible.</p>
+<h2 id="16-yield-sensitivity-duration-and-conditioning">16. Yield sensitivity, duration, and conditioning</h2>
+<p>For a small yield change Δy, bond price changes approximately as:</p>
+<p><strong>ΔP/P≈−D_mod Δy</strong>,</p>
+<p>where D_mod is modified duration under a compatible yield convention.</p>
+<p>The inverse sensitivity is approximately <strong>Δy≈−(ΔP/P)/D_mod</strong>.</p>
+<p>This explains why yield uncertainty depends on the price-yield slope. A small price residual does not necessarily imply a small yield error when price is relatively insensitive to yield.</p>
+<h2 id="17-validation-and-acceptance-controls">17. Validation and acceptance controls</h2>
+<p>For each yield or IRR result, record:</p>
+<ol type="1">
+<li>Original cash-flow amounts and dates.</li>
+<li>Currency and sign conventions.</li>
+<li>Compounding frequency and day-count basis.</li>
+<li>Whether price is clean or dirty.</li>
+<li>The exact numerical residual function.</li>
+<li>Bracket or starting values.</li>
+<li>Solver algorithm and tolerance.</li>
+<li>Iterations and convergence status.</li>
+<li>Final NPV or repricing residual.</li>
+<li>Whether multiple roots are possible.</li>
+<li>Sensitivity to price and convention changes.</li>
+<li>Reproducible source version and test evidence.</li>
+</ol>
+<h2 id="18-complete-standard-library-python-reference">18. Complete standard-library Python reference</h2>
+<p>Save as <code>solving_yield_and_irr_problems.py</code>. This example includes periodic NPV, bracketed IRR, simplified annual-coupon bond pricing, YTM, and ACT/365-fixed XIRR, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.4: annual/ACT365-fixed reference with explicit finite-report contracts."""
+
+import math
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+from datetime import date
+
+from typing import Callable, Sequence, TypedDict, Union
+
+
+class BracketResult(TypedDict):
+    root: float
+    iterations: int
+    residual: float
+    bracket: tuple[float, float]
+    x_error_bound: float
+    interval_halvings: int
+    termination: str
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def _cashflows(cashflows: Sequence[float]) -&gt; list[Fraction]:
+    if not isinstance(cashflows, (list, tuple)) or len(cashflows) &lt; 2:
+        raise ValueError("initial and future cashflows required")
+    return [_number(x) for x in cashflows]
+
+
+def _pv_exact(rate: Fraction, cashflows: Sequence[Fraction]) -&gt; float:
+    if rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    return _float(sum((c / (1 + rate) ** t for t, c in enumerate(cashflows)), Fraction(0)))
+
+
+def pv(rate: float, cashflows: Sequence[float]) -&gt; float:
+    return _pv_exact(_number(rate), _cashflows(cashflows))
+
+
+def periodic_irr(
+    cashflows: Sequence[float], lo: float = -0.9, hi: float = 1
+) -&gt; BracketResult:
+    values = _cashflows(cashflows)
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if lo &lt;= -1:
+        raise ValueError("invalid lower rate")
+    if all(c == 0 for c in values):
+        raise ValueError("all-zero cashflows: IRR is non-identifiable")
+    return bisection(lambda r: _pv_exact(_number(r), values), lo, hi)
+
+
+def _bond(face: float, coupon_rate: float, years: int) -&gt; list[Fraction]:
+    exact_face = _number(face)
+    exact_coupon_rate = _number(coupon_rate)
+    if exact_face &lt;= 0 or exact_coupon_rate &lt; 0 or type(years) is not int or years &lt; 1:
+        raise ValueError("positive face/years and nonnegative coupon required")
+    coupon = exact_face * exact_coupon_rate
+    return [Fraction(0)] + [coupon] * (years - 1) + [coupon + exact_face]
+
+
+def bond_dirty_price(face: float, coupon_rate: float, years: int, yield_rate: float) -&gt; float:
+    return _pv_exact(_number(yield_rate), _bond(face, coupon_rate, years))
+
+
+def bond_ytm(
+    face: float,
+    coupon_rate: float,
+    years: int,
+    market_price: float,
+    lo: float = 0,
+    hi: float = 1,
+) -&gt; BracketResult:
+    flows = _bond(face, coupon_rate, years)
+    price = _number(market_price)
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if price &lt;= 0 or lo &lt;= -1:
+        raise ValueError("positive dirty price and valid rate bounds required")
+    # Subtract market price before converting the whole residual to float.
+    return bisection(lambda y: _pv_exact(_number(y), [-price] + flows[1:]), lo, hi)
+
+
+def _dated(
+    base_date: date, dated_flows: Sequence[tuple[date, float]]
+) -&gt; list[tuple[int, Fraction]]:
+    if type(base_date) is not date:
+        raise ValueError("calendar date required, not datetime")
+    if not isinstance(dated_flows, (list, tuple)) or not dated_flows:
+        raise ValueError("nonempty reusable list/tuple of dated flows required")
+    combined: dict[int, Fraction] = {}
+    for item in dated_flows:
+        if not isinstance(item, (list, tuple)) or len(item) != 2 or type(item[0]) is not date:
+            raise ValueError("each dated flow must contain a calendar date and amount")
+        day = (item[0] - base_date).days
+        combined[day] = combined.get(day, Fraction(0)) + _number(item[1])
+    return sorted(combined.items())
+
+
+def _dated_value(rate: float, rows: Sequence[tuple[int, Fraction]]) -&gt; float:
+    exact_rate = _number(rate)
+    if exact_rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    if exact_rate == 0:
+        return _float(sum((c for days, c in rows), Fraction(0)))
+    total = Fraction(0)
+    # Integer-year exponents have an exact rational path; other day fractions
+    # use Decimal exp/log, with guard digits for small rates and amount scales.
+    noninteger = [(days, c) for days, c in rows if days % 365 and c]
+    for days, c in rows:
+        if days % 365 == 0:
+            total += c / (1 + exact_rate) ** (days // 365)
+    if noninteger:
+        small = max(0, len(str(exact_rate.denominator)) - len(str(abs(exact_rate.numerator))))
+        scale = max(
+            len(str(abs(c.numerator))) + len(str(c.denominator)) for days, c in noninteger
+        )
+        try:
+            with localcontext(
+                Context(
+                    prec=100 + small + scale,
+                    rounding=ROUND_HALF_EVEN,
+                    Emin=-999999,
+                    Emax=999999,
+                    capitals=1,
+                    clamp=0,
+                    flags=[],
+                    traps=[InvalidOperation, DivisionByZero, Overflow],
+                )
+            ):
+                base = Decimal(1) + Decimal(exact_rate.numerator) / Decimal(
+                    exact_rate.denominator
+                )
+                logbase = base.ln()
+                for days, c in noninteger:
+                    amount = Decimal(c.numerator) / Decimal(c.denominator)
+                    term = amount * (-Decimal(days) / Decimal(365) * logbase).exp()
+                    total += Fraction(term)
+        except DecimalException as exc:
+            raise ValueError("dated calculation outside Decimal range") from exc
+    return _float(total)
+
+
+def dated_xnpv(
+    rate: float, base_date: date, dated_flows: Sequence[tuple[date, float]]
+) -&gt; float:
+    return _dated_value(rate, _dated(base_date, dated_flows))
+
+
+def xirr(
+    base_date: date,
+    dated_flows: Sequence[tuple[date, float]],
+    lo: float = -0.9,
+    hi: float = 1,
+) -&gt; BracketResult:
+    rows = _dated(base_date, dated_flows)
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if lo &lt;= -1:
+        raise ValueError("invalid lower rate")
+    if all(c == 0 for days, c in rows):
+        raise ValueError("zero date-aggregated cashflows: XIRR is non-identifiable")
+    return bisection(lambda r: _dated_value(r, rows), lo, hi)
+
+
+def bisection(
+    f: Callable[[float], float],
+    lo: float,
+    hi: float,
+    xtol: float = 1e-12,
+    max_iter: int = 250,
+) -&gt; BracketResult:
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    tol = _number(xtol)
+    if lo &gt;= hi or tol &lt;= 0 or type(max_iter) is not int or max_iter &lt;= 0:
+        raise ValueError("ordered float coordinates and positive stopping rule required")
+    flo = _call(f, lo)
+    fhi = _call(f, hi)
+
+    def result(
+        x: float, value: float, i: int, a: float, b: float, radius: Fraction, reason: str
+    ) -&gt; BracketResult:
+        return {
+            "root": x,
+            "iterations": i,
+            "residual": value,
+            "bracket": (a, b),
+            "x_error_bound": _float(radius),
+            "interval_halvings": max(0, i - 1),
+            "termination": reason,
+        }
+
+    if flo == 0:
+        return result(lo, flo, 0, lo, lo, Fraction(0), "endpoint_callback_zero")
+    if fhi == 0:
+        return result(hi, fhi, 0, hi, hi, Fraction(0), "endpoint_callback_zero")
+    if (flo &gt; 0) == (fhi &gt; 0):
+        raise ValueError("endpoints must have opposite signs")
+    for i in range(1, max_iter + 1):
+        left = Fraction.from_float(lo)
+        right = Fraction.from_float(hi)
+        mid = float((left + right) / 2)
+        fm = _call(f, mid)
+        radius = max(Fraction.from_float(mid) - left, right - Fraction.from_float(mid))
+        if fm == 0:
+            return result(mid, fm, i, mid, mid, Fraction(0), "midpoint_callback_zero")
+        if radius &lt;= tol:
+            return result(mid, fm, i, lo, hi, radius, "interval_tolerance")
+        if mid == lo or mid == hi:
+            raise RuntimeError("float coordinates exhausted before requested tolerance")
+        if (flo &gt; 0) == (fm &gt; 0):
+            lo = mid
+            flo = fm
+        else:
+            hi = mid
+    raise RuntimeError("iteration limit reached")
+
+
+class YieldIRRTests(unittest.TestCase):
+    def test_01_npv(self) -&gt; None:
+        self.assertAlmostEqual(pv(0.1, [-100, 110]), 0)
+
+    def test_02_irr(self) -&gt; None:
+        self.assertAlmostEqual(periodic_irr([-100, 110])["root"], 0.1, places=9)
+
+    def test_03_par_bond(self) -&gt; None:
+        self.assertAlmostEqual(bond_dirty_price(100, 0.05, 3, 0.05), 100)
+
+    def test_04_discount_bond(self) -&gt; None:
+        self.assertLess(bond_dirty_price(100, 0.05, 3, 0.06), 100)
+
+    def test_05_premium_bond(self) -&gt; None:
+        self.assertGreater(bond_dirty_price(100, 0.05, 3, 0.04), 100)
+
+    def test_06_yield(self) -&gt; None:
+        price = bond_dirty_price(100, 0.05, 3, 0.06)
+        self.assertAlmostEqual(bond_ytm(100, 0.05, 3, price)["root"], 0.06, places=9)
+
+    def test_07_zero_coupon(self) -&gt; None:
+        self.assertAlmostEqual(bond_dirty_price(100, 0, 2, 0.1), 100 / 1.1**2)
+
+    def test_08_multiple_irrs(self) -&gt; None:
+        self.assertAlmostEqual(pv(0.1, [-100, 230, -132]), 0, places=9)
+        self.assertAlmostEqual(pv(0.2, [-100, 230, -132]), 0, places=9)
+
+    def test_09_bad_bracket(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            periodic_irr([-100, 110], 0.2, 0.5)
+
+    def test_10_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            pv(-1, [-100, 110])
+
+    def test_11_xirr(self) -&gt; None:
+        from datetime import date
+
+        d = date(2025, 1, 1)
+        flows = [(d, -100), (date(2026, 1, 1), 110)]
+        self.assertAlmostEqual(xirr(d, flows)["root"], 0.1, places=9)
+
+    def test_12_price_monotonic(self) -&gt; None:
+        self.assertGreater(
+            bond_dirty_price(100, 0.05, 3, 0.03), bond_dirty_price(100, 0.05, 3, 0.08)
+        )
+
+
+if __name__ == "__main__":
+    from datetime import date
+
+    print("3y 5% coupon price at 6% yield:", bond_dirty_price(100, 0.05, 3, 0.06))
+    print("IRR:", periodic_irr([-100, 110]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python solving_yield_and_irr_problems.py
+python -m compileall -q solving_yield_and_irr_problems.py</code></pre>
+<p><strong>Implementation limits:</strong> No real bond calendar, clean/dirty price conversion, coupon stubs, ex-coupon logic, credit risk, option-adjusted spread, semiannual quotation conversion, or root enumeration is implemented. Scoped execution of the reference and SciPy snippet, independent expectations and remaining limits are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-yield-irr-review/README.md">Section 17.4 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<p><strong>Numeric/input contract:</strong> Finite Python int/float quantities only, excluding bool. Integer/displayed-decimal amounts are preserved through rational periodic discounting, coupon construction and whole-residual subtraction before float reporting. Required nonzero results must stay finite and nonzero or raise ValueError. Bounds use representable float coordinates; exhausted coordinates or iteration budgets raise RuntimeError. Bisection returns bracket, conditional radius bound, midpoint-evaluation count, earlier interval-halving count and termination reason. Callback zeros refer to evaluated arithmetic; continuity and accurate signs are prerequisites for a mathematical interval guarantee. No residual-tolerance or relative-tolerance stopping rule is implemented here.</p>
+<p>Dated inputs must be reusable nonempty lists/tuples of two-element calendar-date/amount records. <code>datetime</code> and generators are rejected explicitly; normalize inputs before calling. Duplicate dates are aggregated exactly, ordering need not be chronological, and dates before the reference date are allowed with negative ACT/365 exponents. All-zero periodic or date-aggregated XIRR streams reject as non-identifiable. Whole-year exponents use rational arithmetic; fractional-day exponents use Decimal log/exp with guard digits increased for rate/amount scales. This is a scoped numerical approximation, not a correctly rounded arbitrary-cancellation proof. All rates are annual effective in this model; actual calendars/quote conventions are outside scope.</p>
+<h2 id="19-twelve-step-hands-on-lab">19. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the Python reference file and record interpreter version.</li>
+<li>Calculate NPV for [-100,110] at 10%.</li>
+<li>Solve its IRR and check the residual.</li>
+<li>Solve IRR for [-100,60,60] on [0,.2]; justify endpoint signs and reprice the returned rate.</li>
+<li>Demonstrate both IRRs for [-100,230,-132] using separate [.05,.15] and [.15,.25] brackets, then substitute .1/.2 in NPV.</li>
+<li>Price a three-year 5% coupon bond at 5% yield.</li>
+<li>Price the same bond at 4% and 6%; verify price-yield direction.</li>
+<li>Recover the 6% yield from its calculated price.</li>
+<li>Price a two-year zero-coupon bond at 10%.</li>
+<li>Calculate XIRR for the January 2025–January 2026 example.</li>
+<li>Trigger invalid-domain and no-bracket errors.</li>
+<li>Run the unit tests locally, retain actual results, and log remaining QA issues.</li>
+</ol>
+<h2 id="20-forty-worked-exercises-and-answers">20. Forty worked exercises and answers</h2>
+<h3 id="exercise-01--single-payment-irr">Exercise 01 — Single payment IRR</h3>
+<p><strong>Problem:</strong> Invest 100 now, receive 110 in one year.</p>
+<p><strong>Worked solution:</strong> IRR=110/100−1=.10.</p>
+<h3 id="exercise-02--two-year-zero-coupon">Exercise 02 — Two-year zero coupon</h3>
+<p><strong>Problem:</strong> Invest 100, receive 121 in two years.</p>
+<p><strong>Worked solution:</strong> Annual yield=√1.21−1=.10.</p>
+<h3 id="exercise-03--npv-at-zero">Exercise 03 — NPV at zero</h3>
+<p><strong>Problem:</strong> Flows [-100,60,60], r=0.</p>
+<p><strong>Worked solution:</strong> NPV=20.</p>
+<h3 id="exercise-04--npv-at-10">Exercise 04 — NPV at 10%</h3>
+<p><strong>Problem:</strong> Flows [-100,60,60], r=.10.</p>
+<p><strong>Worked solution:</strong> NPV=−100+60/1.1+60/1.1²≈4.13223.</p>
+<h3 id="exercise-05--irr-bracket">Exercise 05 — IRR bracket</h3>
+<p><strong>Problem:</strong> Flows [-100,60,60].</p>
+<p><strong>Worked solution:</strong> NPV(0)=20&gt;0; NPV(.2)=−8.3333&lt;0, so [0,.2] brackets a root.</p>
+<h3 id="exercise-06--zero-coupon-price">Exercise 06 — Zero coupon price</h3>
+<p><strong>Problem:</strong> Face 100, two years, yield 10%.</p>
+<p><strong>Worked solution:</strong> Price=100/1.1²≈82.64463.</p>
+<h3 id="exercise-07--zero-coupon-yield">Exercise 07 — Zero coupon yield</h3>
+<p><strong>Problem:</strong> Price 82.64463, face 100, two years.</p>
+<p><strong>Worked solution:</strong> Yield approximately 10%.</p>
+<h3 id="exercise-08--par-bond">Exercise 08 — Par bond</h3>
+<p><strong>Problem:</strong> Face 100, annual coupon 5%, 3y, yield 5%.</p>
+<p><strong>Worked solution:</strong> Price=100.</p>
+<h3 id="exercise-09--discount-bond">Exercise 09 — Discount bond</h3>
+<p><strong>Problem:</strong> Same coupon, yield 6%.</p>
+<p><strong>Worked solution:</strong> Price below 100.</p>
+<h3 id="exercise-10--premium-bond">Exercise 10 — Premium bond</h3>
+<p><strong>Problem:</strong> Same coupon, yield 4%.</p>
+<p><strong>Worked solution:</strong> Price above 100.</p>
+<h3 id="exercise-11--bond-coupon">Exercise 11 — Bond coupon</h3>
+<p><strong>Problem:</strong> Face 1000, annual coupon rate 4%.</p>
+<p><strong>Worked solution:</strong> Annual coupon=40.</p>
+<h3 id="exercise-12--bond-price-equation">Exercise 12 — Bond price equation</h3>
+<p><strong>Problem:</strong> Face 100, coupon 5, 3 years.</p>
+<p><strong>Worked solution:</strong> P(y)=5/(1+y)+5/(1+y)²+105/(1+y)³.</p>
+<h3 id="exercise-13--bond-yield-residual">Exercise 13 — Bond yield residual</h3>
+<p><strong>Problem:</strong> Market dirty price 98, modeled price P(y).</p>
+<p><strong>Worked solution:</strong> f(y)=P(y)−98.</p>
+<h3 id="exercise-14--price-yield-direction">Exercise 14 — Price-yield direction</h3>
+<p><strong>Problem:</strong> Conventional positive future payments.</p>
+<p><strong>Worked solution:</strong> Price declines as yield rises.</p>
+<h3 id="exercise-15--price-yield-derivative">Exercise 15 — Price-yield derivative</h3>
+<p><strong>Problem:</strong> Positive CFt and y&gt;−1.</p>
+<p><strong>Worked solution:</strong> dP/dy=−Σt CFt/(1+y)^(t+1)&lt;0 for future positive CF.</p>
+<h3 id="exercise-16--yield-unit">Exercise 16 — Yield unit</h3>
+<p><strong>Problem:</strong> Quoted 6% annual effective.</p>
+<p><strong>Worked solution:</strong> Use decimal .06 with annual end-period cash flows.</p>
+<h3 id="exercise-17--semiannual-caution">Exercise 17 — Semiannual caution</h3>
+<p><strong>Problem:</strong> Bond has two coupons per year.</p>
+<p><strong>Worked solution:</strong> Adjust coupon and yield periodicity; annual example code does not support this directly.</p>
+<h3 id="exercise-18--dirty-price">Exercise 18 — Dirty price</h3>
+<p><strong>Problem:</strong> Clean price 99, accrued interest 1.25.</p>
+<p><strong>Worked solution:</strong> Dirty price=100.25.</p>
+<h3 id="exercise-19--settlement">Exercise 19 — Settlement</h3>
+<p><strong>Problem:</strong> Bond settles between coupons.</p>
+<p><strong>Worked solution:</strong> Accrued interest and fractional periods matter.</p>
+<h3 id="exercise-20--multiple-irr">Exercise 20 — Multiple IRR</h3>
+<p><strong>Problem:</strong> Flows [-100,230,-132].</p>
+<p><strong>Worked solution:</strong> Both 10% and 20% solve NPV=0.</p>
+<h3 id="exercise-21--no-unique-irr">Exercise 21 — No unique IRR</h3>
+<p><strong>Problem:</strong> All cash flows zero.</p>
+<p><strong>Worked solution:</strong> Every admissible rate gives NPV=0; IRR not identifiable.</p>
+<h3 id="exercise-22--irr-existence">Exercise 22 — IRR existence</h3>
+<p><strong>Problem:</strong> NPV positive at low rate, negative at high rate.</p>
+<p><strong>Worked solution:</strong> A continuous NPV function has at least one root in that bracket.</p>
+<h3 id="exercise-23--irr-nonexistence">Exercise 23 — IRR nonexistence</h3>
+<p><strong>Problem:</strong> Flows [-100,-10,-10].</p>
+<p><strong>Worked solution:</strong> NPV&lt;0 for all r&gt;−1; no IRR in that domain.</p>
+<h3 id="exercise-24--irr-ranking-issue">Exercise 24 — IRR ranking issue</h3>
+<p><strong>Problem:</strong> Projects differ in scale and timing.</p>
+<p><strong>Worked solution:</strong> IRR alone may disagree with NPV ranking.</p>
+<h3 id="exercise-25--reinvestment-assumption">Exercise 25 — Reinvestment assumption</h3>
+<p><strong>Problem:</strong> Interpreting IRR as guaranteed realized return.</p>
+<p><strong>Worked solution:</strong> IRR is a discount rate solving NPV=0, not a guaranteed reinvestment rate.</p>
+<h3 id="exercise-26--day-count">Exercise 26 — Day-count</h3>
+<p><strong>Problem:</strong> 365-day interval with ACT/365 fixed.</p>
+<p><strong>Worked solution:</strong> Time exponent=1.</p>
+<h3 id="exercise-27--dated-npv">Exercise 27 — Dated NPV</h3>
+<p><strong>Problem:</strong> Payment after 182 days with ACT/365 fixed.</p>
+<p><strong>Worked solution:</strong> Discount exponent=182/365.</p>
+<h3 id="exercise-28--xirr">Exercise 28 — XIRR</h3>
+<p><strong>Problem:</strong> Dated cash flows.</p>
+<p><strong>Worked solution:</strong> Solve ΣCF_i/(1+r)^((date_i−base)/365)=0.</p>
+<h3 id="exercise-29--xirr-convention">Exercise 29 — XIRR convention</h3>
+<p><strong>Problem:</strong> ACT/365 fixed.</p>
+<p><strong>Worked solution:</strong> Leap-year day counts remain actual days divided by 365.</p>
+<h3 id="exercise-30--bracket-endpoint">Exercise 30 — Bracket endpoint</h3>
+<p><strong>Problem:</strong> NPV(a)=0.</p>
+<p><strong>Worked solution:</strong> Return a as a root without iterations.</p>
+<h3 id="exercise-31--no-sign-change">Exercise 31 — No sign change</h3>
+<p><strong>Problem:</strong> Both NPV endpoints positive.</p>
+<p><strong>Worked solution:</strong> Cannot use ordinary bisection without another bracket.</p>
+<h3 id="exercise-32--residual">Exercise 32 — Residual</h3>
+<p><strong>Problem:</strong> Price 98, modeled price 98.00001.</p>
+<p><strong>Worked solution:</strong> Residual=0.00001 price units.</p>
+<h3 id="exercise-33--tolerance">Exercise 33 — Tolerance</h3>
+<p><strong>Problem:</strong> Root interval width 1e-10 in rate units.</p>
+<p><strong>Worked solution:</strong> Midpoint rate error ≤5e-11 under valid bracketing.</p>
+<h3 id="exercise-34--conditioning">Exercise 34 — Conditioning</h3>
+<p><strong>Problem:</strong> Small price sensitivity to yield.</p>
+<p><strong>Worked solution:</strong> Small price error can imply large yield uncertainty.</p>
+<h3 id="exercise-35--duration">Exercise 35 — Duration</h3>
+<p><strong>Problem:</strong> Approximate modified duration Dmod.</p>
+<p><strong>Worked solution:</strong> ΔP/P≈−Dmod Δy for small yield shifts.</p>
+<h3 id="exercise-36--yield-sensitivity">Exercise 36 — Yield sensitivity</h3>
+<p><strong>Problem:</strong> Price decreases 2% when yield increases .01.</p>
+<p><strong>Worked solution:</strong> Approximate modified duration=2.</p>
+<h3 id="exercise-37--risk-free-benchmark">Exercise 37 — Risk-free benchmark</h3>
+<p><strong>Problem:</strong> Project IRR 9%, discount rate 12%.</p>
+<p><strong>Worked solution:</strong> For a conventional investment, NPV at 12% is negative.</p>
+<h3 id="exercise-38--invalid-rate">Exercise 38 — Invalid rate</h3>
+<p><strong>Problem:</strong> r=−1 for annual discounting.</p>
+<p><strong>Worked solution:</strong> Undefined denominator; reject.</p>
+<h3 id="exercise-39--missing-cash-flow">Exercise 39 — Missing cash flow</h3>
+<p><strong>Problem:</strong> Coupon omitted from schedule.</p>
+<p><strong>Worked solution:</strong> Yield result can be numerically precise but economically wrong.</p>
+<h3 id="exercise-40--audit-record">Exercise 40 — Audit record</h3>
+<p><strong>Problem:</strong> Yield result.</p>
+<p><strong>Worked solution:</strong> Retain cash-flow schedule, price type, day-count, compounding, bracket, residual, and code revision.</p>
+<h2 id="21-troubleshooting-guide">21. Troubleshooting guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Likely cause</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bond yield unexpectedly high</td>
+<td>Clean price used as dirty price</td>
+<td>Include accrued interest</td>
+</tr>
+<tr class="even">
+<td>Yield differs from broker</td>
+<td>Coupon frequency or day-count mismatch</td>
+<td>Align quotation conventions</td>
+</tr>
+<tr class="odd">
+<td>IRR solver fails</td>
+<td>No valid sign-changing bracket</td>
+<td>Inspect NPV profile</td>
+</tr>
+<tr class="even">
+<td>Two IRRs appear</td>
+<td>Nonconventional cash flows</td>
+<td>Report ambiguity and evaluate NPV</td>
+</tr>
+<tr class="odd">
+<td>XIRR differs across tools</td>
+<td>Different date bases or date ordering</td>
+<td>Reconcile ACT/365 and reference date</td>
+</tr>
+<tr class="even">
+<td>Tiny price residual but unstable yield</td>
+<td>Ill-conditioned inverse problem</td>
+<td>Perform sensitivity analysis</td>
+</tr>
+<tr class="odd">
+<td>Bond price rises as yield rises</td>
+<td>Cash-flow sign or discounting error</td>
+<td>Recheck formula and schedule</td>
+</tr>
+<tr class="even">
+<td>Solver reports success outside allowed domain</td>
+<td>Bounds not enforced</td>
+<td>Validate final root independently</td>
+</tr>
+<tr class="odd">
+<td>Numerical code runs but no audit evidence</td>
+<td>Runtime validation deferred</td>
+<td>Record test outputs during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="22-publication-status">22. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.5 — Optimization Fundamentals.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html">SciPy root_scalar</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://fncbook.com/rootproblem/">Driscoll and Braun, Fundamentals of Numerical Computation, scalar root problem</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings preserving the original precision policy, independent of caller rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-method-yield-portfolio-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.03-numerical-root-finding.html">Previous · 17.3 — Numerical Root Finding</a><a href="17.05-optimization-fundamentals.html">Next · 17.5 — Optimization Fundamentals</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

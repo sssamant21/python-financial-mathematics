@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.9 — Date and Timestamp Normalization</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="199--date-and-timestamp-normalization">19.9 — Date and Timestamp Normalization</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish dates from instants and event from availability time; parse offset-aware timestamps; normalize instants to UTC without changing their meaning; recognize daylight-saving ambiguity; validate temporal order and provenance; and avoid look-ahead bias.</p>
+<h2 id="1-why-time-semantics-matter">1. Why time semantics matter</h2>
+<p>Financial records can have multiple times: when an event occurred, which date it describes, when it was published and when a system ingested it. Confusing them can misalign prices, create stale-data errors or allow future information into a backtest.</p>
+<p>Normalization makes representations consistent; it does not invent missing timezone, publication time or market-calendar information. Document the meaning and source of each temporal field.</p>
+<h2 id="2-dates-versus-timestamps">2. Dates versus timestamps</h2>
+<p>A calendar date such as <code>2026-01-05</code> is not an instant and has no timezone. A timestamp with a UTC offset, such as <code>2026-01-05T09:30:00-05:00</code>, identifies an instant. Converting that instant to UTC yields <strong>2026-01-05T14:30:00+00:00</strong>.</p>
+<p>Do not assign midnight UTC to a date without a documented business rule. A trading date, settlement date and publication date can differ.</p>
+<h2 id="3-four-useful-times">3. Four useful times</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event time</td>
+<td>When a trade, quote or other event occurred</td>
+</tr>
+<tr class="even">
+<td>Effective or observation date</td>
+<td>The date the value describes</td>
+</tr>
+<tr class="odd">
+<td>Publication / availability time</td>
+<td>When the information became available</td>
+</tr>
+<tr class="even">
+<td>Ingestion time</td>
+<td>When your system received or stored it</td>
+</tr>
+</tbody>
+</table>
+</div><p>The appropriate order depends on the field definitions and pipeline. A correction may arrive long after its original effective date. Validate temporal relationships against the source contract rather than applying universal assumptions.</p>
+<h2 id="4-utc-normalization">4. UTC normalization</h2>
+<p>For offset-aware timestamps, convert to UTC while preserving the instant. Retain the original text, source timezone or offset and normalization policy when needed for audit.</p>
+<p>Examples:</p>
+<ul>
+<li><code>2026-01-05T09:30:00-05:00</code> → <code>2026-01-05T14:30:00+00:00</code>.</li>
+<li><code>2026-01-05T14:30:00Z</code> → the same instant.</li>
+<li><code>2026-01-05T09:30:00</code> has no offset; its instant is unknown without additional information.</li>
+</ul>
+<p>A fixed offset and a named timezone are not interchangeable. A named timezone contains historical and future rules; a fixed offset does not describe daylight-saving transitions.</p>
+<h2 id="5-daylight-saving-transitions">5. Daylight-saving transitions</h2>
+<p>When clocks move forward, some local wall times may not exist. When clocks move back, some local wall times may occur twice. An ambiguous local time needs an explicit disambiguation policy or source offset; an invalid local time needs a documented rejection or correction rule.</p>
+<p>Python's <code>zoneinfo</code> supports named timezone rules and the <code>fold</code> attribute helps distinguish repeated times. Merely attaching a timezone to a naive datetime does not automatically validate every nonexistent or ambiguous wall time. The reference implementation below avoids this ambiguity by requiring an explicit offset.</p>
+<h2 id="6-market-calendars-and-sessions">6. Market calendars and sessions</h2>
+<p>Weekends, exchange holidays, early closes and overnight sessions vary by venue. A valid ISO date is not proof of a trading day. For session-based data, record the calendar, venue, session and version used. Do not infer market hours solely from a generic weekday check.</p>
+<h2 id="7-point-in-time-availability">7. Point-in-time availability</h2>
+<p>A record describing a quarter may be published after quarter end. For a backtest at decision time t, use information available by t, including the correct revision under a stated policy. A later correction may have an earlier effective date but a later availability time.</p>
+<p>The simple code in this section checks an explicit availability instant against a decision instant. It cannot establish that the provider supplied complete revision history or that its timestamps are trustworthy.</p>
+<h2 id="8-precision-and-ordering">8. Precision and ordering</h2>
+<p>Sources may provide seconds, milliseconds, microseconds or another precision. Define how precision is preserved or rounded. Rounding can change ordering when events are close together. Stable tie-breaking may require a sequence number, venue or source-specific identifier.</p>
+<p>Do not assume ingestion order is event-time order. Late and out-of-order records need a documented policy.</p>
+<h2 id="9-reference-implementation">9. Reference implementation</h2>
+<p>Save as <code>timestamp_normalization.py</code>. It parses exact ISO dates and a restricted ISO timestamp form with explicit <code>Z</code> or ±HH:MM offset, and converts instants to UTC. It does not infer named timezone rules or validate exchange calendars.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import re
+from datetime import date, datetime, timezone
+import unittest
+
+DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TIMESTAMP_PATTERN = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$"
+)
+
+
+def parse_date(text: str) -&gt; date:
+    if not isinstance(text, str) or not DATE_PATTERN.fullmatch(text):
+        raise ValueError("YYYY-MM-DD date required")
+    try:
+        return date.fromisoformat(text)
+    except ValueError as exc:
+        raise ValueError("invalid calendar date") from exc
+
+
+def normalize_utc(text: object) -&gt; datetime:
+    if not isinstance(text, str) or not TIMESTAMP_PATTERN.fullmatch(text):
+        raise ValueError("timestamp with explicit offset required")
+    if not text.endswith("Z"):
+        hours, minutes = map(int, text[-5:].split(":"))
+        if hours &gt; 23 or minutes &gt; 59:
+            raise ValueError("offset hours/minutes outside supported range")
+    normalized = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        value = datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise ValueError("invalid timestamp") from exc
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("offset required")
+    try:
+        return value.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise ValueError("UTC instant outside supported calendar range") from exc
+
+
+def available_by(availability: str, decision: str) -&gt; bool:
+    return normalize_utc(availability) &lt;= normalize_utc(decision)
+
+
+class TimestampTests(unittest.TestCase):
+    def test_date(self) -&gt; None:
+        self.assertEqual(parse_date("2026-01-05"), date(2026, 1, 5))
+
+    def test_bad_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_date("2026-02-30")
+
+    def test_compact_date_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_date("20260105")
+
+    def test_offset(self) -&gt; None:
+        self.assertEqual(
+            normalize_utc("2026-01-05T09:30:00-05:00"),
+            datetime(2026, 1, 5, 14, 30, tzinfo=timezone.utc),
+        )
+
+    def test_z(self) -&gt; None:
+        self.assertEqual(
+            normalize_utc("2026-01-05T14:30:00Z"),
+            datetime(2026, 1, 5, 14, 30, tzinfo=timezone.utc),
+        )
+
+    def test_naive_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            normalize_utc("2026-01-05T09:30:00")
+
+    def test_fractional(self) -&gt; None:
+        self.assertEqual(normalize_utc("2026-01-05T14:30:00.123456Z").microsecond, 123456)
+
+    def test_invalid_offset(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            normalize_utc("2026-01-05T09:30:00+25:00")
+
+    def test_available(self) -&gt; None:
+        self.assertTrue(available_by("2026-01-05T14:30:00Z", "2026-01-05T15:00:00Z"))
+
+    def test_not_available(self) -&gt; None:
+        self.assertFalse(available_by("2026-01-05T15:00:00Z", "2026-01-05T14:30:00Z"))
+
+    def test_equal(self) -&gt; None:
+        self.assertTrue(available_by("2026-01-05T14:30:00Z", "2026-01-05T09:30:00-05:00"))
+
+    def test_bad_type(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            normalize_utc(None)
+
+
+if __name__ == "__main__":
+    print(normalize_utc("2026-01-05T09:30:00-05:00").isoformat())
+    print("available:", available_by("2026-01-05T14:30:00Z", "2026-01-05T15:00:00Z"))
+    unittest.main(verbosity=2)</code></pre>
+<p>Offset hours must be 00–23 and minutes 00–59; malformed offsets are rejected before Python can normalize them. A valid offset whose UTC conversion falls outside years 1–9999 raises ValueError. This restricted fixed-offset contract treats -00:00 as zero offset, without asserting an unknown-offset convention from other timestamp protocols.</p>
+<p>The parser intentionally accepts up to six fractional-second digits and requires seconds and an explicit offset. It does not accept named zones, leap-second text or every valid ISO 8601 representation. <code>available_by</code> compares instants only; it does not verify source provenance, market calendars or revision completeness.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python timestamp_normalization.py
+python -m compileall -q timestamp_normalization.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source timestamps or production readiness.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the source fields and distinguish event, availability and ingestion time.</li>
+<li>Save the implementation and record Python version.</li>
+<li>Parse the example calendar date.</li>
+<li>Normalize 09:30 at −05:00 to UTC.</li>
+<li>Verify that 14:30Z represents the same instant.</li>
+<li>Try a naive timestamp and record the rejection.</li>
+<li>Compare availability 14:30Z with decision time 15:00Z.</li>
+<li>Reverse those times and explain the result.</li>
+<li>Investigate a named-zone daylight-saving transition and document ambiguous or nonexistent times.</li>
+<li>Identify the market calendar and timestamp precision required by a real use case.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record source versions, timezone policy and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="11-forty-worked-exercises">11. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Date:</strong> Is 2026-01-05 an instant? <strong>Answer:</strong> No.</li>
+<li><strong>Offset:</strong> 09:30−05:00 in UTC. <strong>Answer:</strong> 14:30Z.</li>
+<li><strong>Equivalent:</strong> Is 14:30Z the same instant? <strong>Answer:</strong> Yes.</li>
+<li><strong>Naive:</strong> Does 09:30 without zone identify an instant? <strong>Answer:</strong> No.</li>
+<li><strong>Event time:</strong> Meaning? <strong>Answer:</strong> When the event occurred.</li>
+<li><strong>Availability time:</strong> Meaning? <strong>Answer:</strong> When information became available.</li>
+<li><strong>Ingestion time:</strong> Meaning? <strong>Answer:</strong> When the system received it.</li>
+<li><strong>Decision:</strong> Available 14:30Z, decision 15:00Z. <strong>Answer:</strong> Available by the comparison.</li>
+<li><strong>Decision:</strong> Available 15:00Z, decision 14:30Z. <strong>Answer:</strong> Not available.</li>
+<li><strong>Equality:</strong> Available exactly at decision time under the code's rule? <strong>Answer:</strong> Yes.</li>
+<li><strong>Date validity:</strong> Is February 30 valid? <strong>Answer:</strong> No.</li>
+<li><strong>Compact date:</strong> Accepted by reference contract? <strong>Answer:</strong> No.</li>
+<li><strong>Offset:</strong> Is +25:00 valid in this parser? <strong>Answer:</strong> No.</li>
+<li><strong>Fraction:</strong> Maximum accepted digits? <strong>Answer:</strong> Six.</li>
+<li><strong>Leap second:</strong> Accepted by this reference parser? <strong>Answer:</strong> No.</li>
+<li><strong>Named zone:</strong> Accepted by reference parser? <strong>Answer:</strong> No.</li>
+<li><strong>DST spring:</strong> Can a local wall time be nonexistent? <strong>Answer:</strong> Yes.</li>
+<li><strong>DST autumn:</strong> Can a local wall time occur twice? <strong>Answer:</strong> Yes.</li>
+<li><strong>fold:</strong> What can it distinguish? <strong>Answer:</strong> Repeated local times when used with suitable timezone rules.</li>
+<li><strong>Attach zone:</strong> Does it automatically validate every wall time? <strong>Answer:</strong> No.</li>
+<li><strong>Fixed offset:</strong> Does it encode named-zone DST rules? <strong>Answer:</strong> No.</li>
+<li><strong>Market date:</strong> Does ISO validity prove a trading day? <strong>Answer:</strong> No.</li>
+<li><strong>Weekend:</strong> Are all exchanges closed on all weekends? <strong>Answer:</strong> Do not assume; use the relevant calendar.</li>
+<li><strong>Early close:</strong> Why record it? <strong>Answer:</strong> Session boundaries differ from ordinary days.</li>
+<li><strong>Observation date:</strong> Same as publication time? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Revision:</strong> Can effective date precede availability? <strong>Answer:</strong> Yes.</li>
+<li><strong>Backtest:</strong> What can cause look-ahead? <strong>Answer:</strong> Using data before its availability.</li>
+<li><strong>Current history:</strong> Automatically point-in-time? <strong>Answer:</strong> No.</li>
+<li><strong>Precision:</strong> Can rounding change event order? <strong>Answer:</strong> Yes.</li>
+<li><strong>Tie:</strong> What may be needed? <strong>Answer:</strong> A source sequence or other documented tie-breaker.</li>
+<li><strong>Ingestion order:</strong> Always event order? <strong>Answer:</strong> No.</li>
+<li><strong>UTC conversion:</strong> Does it change the instant? <strong>Answer:</strong> No.</li>
+<li><strong>Date-only:</strong> Should it silently become midnight UTC? <strong>Answer:</strong> No.</li>
+<li><strong>Original text:</strong> Why retain it? <strong>Answer:</strong> To support audit and interpretation.</li>
+<li><strong>Timezone database:</strong> Why record its version where relevant? <strong>Answer:</strong> Named-zone rules can change.</li>
+<li><strong>Available-by:</strong> Does code verify the source is truthful? <strong>Answer:</strong> No.</li>
+<li><strong>Market calendar:</strong> Does reference code validate one? <strong>Answer:</strong> No.</li>
+<li><strong>Nonexistent local time:</strong> What needs defining? <strong>Answer:</strong> A rejection or correction policy.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Normalization:</strong> Does it create missing availability information? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="12-troubleshooting">12. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Timestamp rejected</td>
+<td>Missing offset or unsupported syntax</td>
+<td>Compare with the contract</td>
+</tr>
+<tr class="even">
+<td>Price appears on wrong day</td>
+<td>Timezone or session mismatch</td>
+<td>Check source zone and trading calendar</td>
+</tr>
+<tr class="odd">
+<td>Duplicate local time</td>
+<td>DST fall-back</td>
+<td>Require offset or disambiguation policy</td>
+</tr>
+<tr class="even">
+<td>Missing local time</td>
+<td>DST spring-forward</td>
+<td>Apply documented validation policy</td>
+</tr>
+<tr class="odd">
+<td>Backtest uses future data</td>
+<td>Availability or revision time omitted</td>
+<td>Review point-in-time lineage</td>
+</tr>
+<tr class="even">
+<td>Events reorder after normalization</td>
+<td>Precision loss or missing tie-breaker</td>
+<td>Preserve precision and source sequence</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-publication-status">13. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.10 — Currency and Unit Normalization.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://docs.python.org/3/library/zoneinfo.html">Python zoneinfo</a></li>
+<li><a href="https://docs.python.org/3/library/zoneinfo.html#using-zoneinfo">Python time zone data and fold</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.08-missing-and-invalid-values.html">Previous · 19.8 — Missing and Invalid Values</a><a href="19.10-currency-and-unit-normalization.html">Next · 19.10 — Currency and Unit Normalization</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

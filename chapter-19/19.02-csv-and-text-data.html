@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.2 — CSV and Text Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="192--csv-and-text-data">19.2 — CSV and Text Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Read and write CSV and delimited text; specify encoding, delimiters and quoting; validate headers, rows and financial values; distinguish missing values from zero; preserve decimal precision and source lineage; and identify common ingestion failures.</p>
+<h2 id="1-why-csv-needs-a-contract">1. Why CSV needs a contract</h2>
+<p>CSV is widely used for prices, positions, transactions and reports. It represents fields as text; the file itself does not establish financial units, data types, timestamps, missing-value meanings or source accuracy.</p>
+<p>Before parsing, document the encoding, delimiter, quote rules, header, schema, date format, numeric conventions, currency, price type and missing-value policy. Define the record key, source and version, and whether records can be revised.</p>
+<h2 id="2-synthetic-price-file">2. Synthetic price file</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="csv"><code>instrument,date,close,currency
+EXAMPLE,2026-01-05,100.00,USD
+EXAMPLE,2026-01-06,101.50,USD</code></pre>
+<p>The simple return is 101.50/100.00−1=<strong>.015</strong>, or 1.5%. This assumes comparable closes for the same instrument and currency. The dates do not establish when the data were published or available to a historical strategy.</p>
+<h2 id="3-delimiters-quoting-and-line-endings">3. Delimiters, quoting and line endings</h2>
+<p>CSV commonly uses a comma; TSV uses a tab. A quoted field may contain a delimiter, quote or newline. For example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="csv"><code>instrument,description,close
+EXAMPLE,"Example, Class A",100.00</code></pre>
+<p>Splitting a line on commas incorrectly breaks the quoted description. Use a CSV parser configured for the source dialect. Python's <code>csv</code> module supports delimiters and quoting; open text files with <code>newline=""</code> as documented for correct newline handling.</p>
+<p>A line in the file is not necessarily one logical record because quoted fields can contain newlines.</p>
+<h2 id="4-encoding-and-bom">4. Encoding and BOM</h2>
+<p>Specify the expected encoding rather than relying on a machine default. UTF-8 is common, but a supplier may use another encoding. A UTF-8 byte order mark (BOM) can appear at the start of a header; Python's <code>utf-8-sig</code> decoder removes it when present.</p>
+<p>Do not silently replace undecodable bytes without a policy: replacement can alter instrument names or identifiers. Preserve original bytes where permitted and record any decoding error.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import csv
+
+with open("prices.csv", "r", encoding="utf-8-sig", newline="") as file:
+    rows = list(csv.DictReader(file))</code></pre>
+<p>This snippet only reads records; it does not validate their schema or financial meaning.</p>
+<h2 id="5-headers-and-schema">5. Headers and schema</h2>
+<p>Validate required columns, duplicate headers, unexpected columns and row width. Decide whether column names are case-sensitive and whether extra columns are allowed. A duplicate header can silently overwrite a field when interpreted as a dictionary; reject it before mapping records.</p>
+<p>A row key might be (instrument, observation date, price type, venue), but the correct key depends on the dataset. Multiple venues, corrections or versions may legitimately produce more than one record per date.</p>
+<h2 id="6-numeric-types-and-precision">6. Numeric types and precision</h2>
+<p>CSV fields arrive as strings. For decimal financial values, <code>Decimal("101.50")</code> preserves the supplied decimal value. Constructing <code>Decimal</code> from a binary float can preserve an unintended binary approximation instead.</p>
+<p>Define decimal separators, thousands separators, sign conventions, scale and rounding. Reject nonfinite values such as NaN and infinity where they are not allowed. A negative yield can be valid even though a particular price field must be positive.</p>
+<h2 id="7-missing-and-malformed-values">7. Missing and malformed values</h2>
+<p>An empty field, a missing column, a source marker such as <code>NA</code>, and a true numeric zero are different. Define which markers are missing and whether to reject, quarantine or retain them. Do not silently convert missing prices to zero.</p>
+<p>Decide what happens to malformed rows: fail the batch, quarantine records with reasons, or apply an explicitly approved correction. Retain line or record context and source identity. A CSV parser may report the physical line reached, which can differ from the number of logical records when fields contain newlines.</p>
+<h2 id="8-dates-times-and-availability">8. Dates, times and availability</h2>
+<p>An ISO date such as 2026-01-06 identifies a calendar date, not an instant. For timestamped data, specify timezone and daylight-saving handling. Distinguish event, effective, publication and ingestion times.</p>
+<p>A file named for a trading day may have been published later or subsequently corrected. Historical backtests require point-in-time information; the date column alone does not prevent look-ahead bias.</p>
+<h2 id="9-writing-csv">9. Writing CSV</h2>
+<p>Use <code>csv.writer</code> or <code>csv.DictWriter</code> to quote fields correctly. Specify encoding and newline behavior. Document output column order, format and version. If the file will be opened in spreadsheet software, consider how that software interprets formulas and leading characters in untrusted text according to your organization's export policy.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import csv
+
+with open("output.csv", "x", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["instrument", "close"])
+    writer.writeheader()
+    writer.writerow({"instrument": "EXAMPLE", "close": "101.50"})</code></pre>
+<p>Run this example in a dedicated exercise directory. Exclusive creation mode (<code>x</code>) refuses to overwrite an existing output file; choose a new filename for a new run. Writing a syntactically valid file does not establish that its contents are financially correct.</p>
+<h2 id="10-large-files-and-performance">10. Large files and performance</h2>
+<p>Process rows incrementally when possible instead of loading an entire file into memory. Validate while streaming and record counts for accepted and rejected records. Exact global duplicate detection or sorting may require additional memory, disk or a database; do not claim a streaming design checks every global constraint unless it actually does.</p>
+<p>Measure throughput and peak memory using representative inputs. Preserve original data and transformation metadata where permitted.</p>
+<h2 id="11-lineage-and-checksums">11. Lineage and checksums</h2>
+<p>A raw-byte checksum can help identify the exact input used. Hash the original bytes before decoding when byte-for-byte identity matters. Record the algorithm, source, retrieval time, schema, code version and output identity.</p>
+<p>A checksum proves neither correctness nor authenticity on its own. Different newline encodings or BOMs change raw-byte hashes even when decoded content looks similar.</p>
+<h2 id="12-reference-implementation">12. Reference implementation</h2>
+<p>Save as <code>csv_financial_data.py</code>. This example validates a synthetic UTF-8 CSV with a narrow schema. It rejects extra and duplicate headers, malformed rows, duplicate keys and nonpositive prices. The duplicate-key set consumes memory proportional to distinct keys.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import csv
+import hashlib
+import io
+from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = ("instrument", "date", "close", "currency")
+
+from typing import TypedDict
+
+
+class Record(TypedDict):
+    instrument: str
+    date: date
+    close: Decimal
+    currency: str
+
+
+def parse_csv(raw: bytes) -&gt; list[Record]:
+    if not isinstance(raw, bytes):
+        raise ValueError("raw bytes required")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError("invalid UTF-8") from exc
+    reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+    try:
+        headers = reader.fieldnames
+    except csv.Error as exc:
+        raise ValueError("invalid CSV header syntax") from exc
+    if headers is None:
+        raise ValueError("missing header")
+    if len(headers) != len(set(headers)):
+        raise ValueError("duplicate header")
+    if set(headers) != set(FIELDS):
+        raise ValueError("unexpected or missing columns")
+    rows: list[Record] = []
+    seen = set()
+    try:
+        for row in reader:
+            if None in row or any(row.get(k) is None for k in FIELDS):
+                raise ValueError("wrong number of fields")
+            instrument = row["instrument"].strip()
+            currency = row["currency"].strip()
+            if not instrument or currency != "USD":
+                raise ValueError("instrument and USD currency required")
+            try:
+                day = date.fromisoformat(row["date"].strip())
+                close = Decimal(row["close"].strip())
+            except (ValueError, InvalidOperation) as exc:
+                raise ValueError("invalid date or close") from exc
+            if not close.is_finite() or close &lt;= 0:
+                raise ValueError("close must be positive and finite")
+            key = (instrument, day)
+            if key in seen:
+                raise ValueError("duplicate instrument/date")
+            seen.add(key)
+            rows.append(
+                {"instrument": instrument, "date": day, "close": close, "currency": currency}
+            )
+    except csv.Error as exc:
+        raise ValueError("invalid CSV syntax") from exc
+    if not rows:
+        raise ValueError("no data rows")
+    return rows
+
+
+def raw_sha256(raw: bytes) -&gt; str:
+    if not isinstance(raw, bytes):
+        raise ValueError("raw bytes required")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+class CsvTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.raw = (
+            b"instrument,date,close,currency\n"
+            b"EXAMPLE,2026-01-05,100.00,USD\n"
+            b"EXAMPLE,2026-01-06,101.50,USD\n"
+        )
+
+    def test_parse(self) -&gt; None:
+        self.assertEqual(len(parse_csv(self.raw)), 2)
+
+    def test_return(self) -&gt; None:
+        rows = parse_csv(self.raw)
+        self.assertEqual(simple_return(rows[0]["close"], rows[1]["close"]), Decimal(".015"))
+
+    def test_bom(self) -&gt; None:
+        self.assertEqual(len(parse_csv(b"\xef\xbb\xbf" + self.raw)), 2)
+
+    def test_raw_hash(self) -&gt; None:
+        self.assertNotEqual(raw_sha256(self.raw), raw_sha256(b"\xef\xbb\xbf" + self.raw))
+
+    def test_duplicate_header(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_csv(b"instrument,date,close,close\nA,2026-01-01,1,2\n")
+
+    def test_duplicate_key(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_csv(self.raw.replace(b"2026-01-06", b"2026-01-05"))
+
+    def test_missing_value(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_csv(self.raw.replace(b"101.50", b""))
+
+    def test_nonfinite_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_csv(self.raw.replace(b"101.50", b"NaN"))
+
+    def test_extra_field(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_csv(self.raw.replace(b"101.50,USD", b"101.50,USD,extra"))
+
+    def test_bad_encoding(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_csv(b"\xff")
+
+
+if __name__ == "__main__":
+    example = (
+        b"instrument,date,close,currency\n"
+        b"EXAMPLE,2026-01-05,100.00,USD\n"
+        b"EXAMPLE,2026-01-06,101.50,USD\n"
+    )
+    rows = parse_csv(example)
+    print("simple return:", simple_return(rows[0]["close"], rows[1]["close"]))
+    print("raw sha256:", raw_sha256(example))
+    unittest.main(verbosity=2)</code></pre>
+<p>Header and data-row CSV syntax errors both raise ValueError; the batch fails without returning a partial list. As in Section 19.1, simple_return forms the complete exact ratio from Decimal inputs and reports 34 significant digits with ROUND_HALF_EVEN in a private context, rejecting unreportable finite/nonzero results. Near-unity returns therefore do not vanish through premature quotient rounding. This is a numerical reporting policy, not a currency-specific rounding rule or arbitrary-size resource guarantee.</p>
+<p>This code reads all input bytes and stores parsed rows, so it is not a large-file streaming implementation. It assumes USD, one price per instrument/date, ISO dates and positive closes. It does not validate venue, price adjustment, publication time, file authenticity or spreadsheet safety.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python csv_financial_data.py
+python -m compileall -q csv_financial_data.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality or production readiness.</p>
+<h2 id="13-twelve-step-hands-on-lab">13. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Write the synthetic CSV from Section 2 in UTF-8.</li>
+<li>Record the intended delimiter, headers, date format, currency and price definition.</li>
+<li>Inspect the raw bytes and calculate their SHA-256.</li>
+<li>Save the reference implementation and record Python version.</li>
+<li>Parse the data and calculate the simple return.</li>
+<li>Compare with the analytical 1.5% benchmark.</li>
+<li>Add a BOM and compare raw hashes and parsed headers.</li>
+<li>Introduce a duplicate header or key and observe the error.</li>
+<li>Introduce an empty price, nonfinite price and malformed row.</li>
+<li>Explain why an observation date alone cannot establish point-in-time availability.</li>
+<li>Run the reference tests and retain actual results.</li>
+<li>Document source, contract, input identity and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="14-forty-worked-exercises">14. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>CSV:</strong> Are fields inherently typed? <strong>Answer:</strong> No; they are text requiring a schema.</li>
+<li><strong>TSV:</strong> Delimiter? <strong>Answer:</strong> A tab.</li>
+<li><strong>Quoted comma:</strong> Should a parser split it into two fields? <strong>Answer:</strong> No.</li>
+<li><strong>Quoted newline:</strong> Must each physical line be one record? <strong>Answer:</strong> No.</li>
+<li><strong>Encoding:</strong> Why specify UTF-8? <strong>Answer:</strong> To decode consistently under the stated contract.</li>
+<li><strong>BOM:</strong> What does utf-8-sig do? <strong>Answer:</strong> Removes a leading UTF-8 BOM if present.</li>
+<li><strong>Header:</strong> Why reject duplicates? <strong>Answer:</strong> Dictionary mapping can overwrite a field.</li>
+<li><strong>Missing field:</strong> Same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>NA marker:</strong> Meaning? <strong>Answer:</strong> Whatever the documented source policy defines.</li>
+<li><strong>Close 100→101.50:</strong> Simple return? <strong>Answer:</strong> 1.5%.</li>
+<li><strong>Decimal:</strong> Why use a string? <strong>Answer:</strong> To preserve its specified decimal value.</li>
+<li><strong>NaN price:</strong> Accepted by reference parser? <strong>Answer:</strong> No.</li>
+<li><strong>Negative yield:</strong> Always invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Negative close:</strong> Accepted by this price contract? <strong>Answer:</strong> No.</li>
+<li><strong>Zero ending price:</strong> Valid for the standalone return function? <strong>Answer:</strong> Yes.</li>
+<li><strong>Zero starting price:</strong> Valid for return division? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate key:</strong> Is instrument/date always sufficient? <strong>Answer:</strong> No; venue or version may matter.</li>
+<li><strong>File date:</strong> Is it publication time? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Event time:</strong> Meaning? <strong>Answer:</strong> When an event occurred.</li>
+<li><strong>Ingestion time:</strong> Meaning? <strong>Answer:</strong> When the system received it.</li>
+<li><strong>Look-ahead:</strong> Can a corrected file introduce it? <strong>Answer:</strong> Yes, if later information is used earlier.</li>
+<li><strong>Checksum:</strong> What does it identify? <strong>Answer:</strong> The hashed bytes.</li>
+<li><strong>Checksum:</strong> Does it prove the source is correct? <strong>Answer:</strong> No.</li>
+<li><strong>BOM:</strong> Does adding one change raw hash? <strong>Answer:</strong> Yes.</li>
+<li><strong>Line endings:</strong> Can changing them alter a raw hash? <strong>Answer:</strong> Yes.</li>
+<li><strong>Streaming:</strong> Does the reference parser stream without retaining rows? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate set:</strong> Memory cost? <strong>Answer:</strong> Grows with distinct keys.</li>
+<li><strong>Outlier:</strong> Automatically delete? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Close type:</strong> Why record raw versus adjusted? <strong>Answer:</strong> They may have different meanings and returns.</li>
+<li><strong>Currency:</strong> Why record it? <strong>Answer:</strong> Values in different currencies need defined conversion.</li>
+<li><strong>Rate:</strong> 5% as decimal. <strong>Answer:</strong> .05.</li>
+<li><strong>Basis point:</strong> One bp. <strong>Answer:</strong> .0001 decimal.</li>
+<li><strong>Delimiter:</strong> Why document it? <strong>Answer:</strong> To parse fields consistently.</li>
+<li><strong>Malformed row:</strong> Silently skip? <strong>Answer:</strong> Only under an explicit policy with evidence.</li>
+<li><strong>Spreadsheet export:</strong> Why consider untrusted text? <strong>Answer:</strong> Spreadsheet software may interpret formula-like fields.</li>
+<li><strong>Writer:</strong> Why use csv.writer? <strong>Answer:</strong> It handles delimiters and quoting according to the configured dialect.</li>
+<li><strong>Schema:</strong> Are unexpected columns always harmless? <strong>Answer:</strong> No; follow a defined policy.</li>
+<li><strong>Calendar:</strong> Does an ISO date validate an exchange trading day? <strong>Answer:</strong> No.</li>
+<li><strong>Licensing:</strong> Does possession imply redistribution rights? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Tests:</strong> Do passing parser tests certify source accuracy? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Header contains an unexpected first character</td>
+<td>UTF-8 BOM</td>
+<td>Verify encoding and use an appropriate decoder</td>
+</tr>
+<tr class="even">
+<td>Columns shift</td>
+<td>Incorrect delimiter or quoting</td>
+<td>Inspect dialect and parse with a CSV library</td>
+</tr>
+<tr class="odd">
+<td>Price is missing or NaN</td>
+<td>Empty field or invalid marker</td>
+<td>Apply documented missing-data policy</td>
+</tr>
+<tr class="even">
+<td>Duplicate instrument/date</td>
+<td>Correction, venue or retry</td>
+<td>Review key and source version</td>
+</tr>
+<tr class="odd">
+<td>Hash differs although text looks similar</td>
+<td>BOM, encoding or newline changes</td>
+<td>Compare raw bytes</td>
+</tr>
+<tr class="even">
+<td>Historical analysis sees future data</td>
+<td>Publication time omitted</td>
+<td>Check availability and revision history</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-status">16. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.3 — JSON Data.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/csv.html">Python csv</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/codecs.html">Python codecs</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.01-financial-data-sources-and-formats.html">Previous · 19.1 — Financial Data Sources and Formats</a><a href="19.03-json-data.html">Next · 19.3 — JSON Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

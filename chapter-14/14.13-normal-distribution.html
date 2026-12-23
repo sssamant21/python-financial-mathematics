@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.13 — Normal Distribution</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1413--normal-distribution">14.13 — Normal Distribution</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define normal densities and CDFs, standardize z-scores, calculate intervals and tails, interpret percentiles, calculate simplified loss Value at Risk, and implement reproducible Python tests.</p>
+<h2 id="1-financial-motivation-and-assumptions">1. Financial motivation and assumptions</h2>
+<p>The normal distribution provides a convenient benchmark for stylized returns, measurement errors, and aggregated fluctuations. Actual financial returns may be skewed, heavy-tailed, autocorrelated, or subject to jumps and volatility clustering. Model fit must be checked; a normal assumption is not a factual claim about markets.</p>
+<h2 id="2-normal-probability-density">2. Normal probability density</h2>
+<p>Write <strong>X~N(μ,σ²)</strong> for mean μ and standard deviation σ&gt;0. Its density is:</p>
+<p><strong>f_X(x)=exp[−(x−μ)²/(2σ²)]/(σ√(2π)).</strong></p>
+<p>Its mean is μ, variance is σ², and support is all real numbers. Since it is continuous, <strong>P(X=x)=0</strong> for each fixed x. The density value is not a point probability.</p>
+<h2 id="3-standardization-and-z-scores">3. Standardization and z-scores</h2>
+<p>For X~N(μ,σ²), **Z=(X−μ)/σ~N(0,1)**. A z-score counts standard deviations above or below the mean.</p>
+<p><strong>Example:</strong> X~N(10,2²), x=12 gives z=1 and <strong>P(X≤12)=Φ(1)≈.841345</strong>, where Φ is the standard-normal CDF.</p>
+<h2 id="4-cumulative-and-survival-functions">4. Cumulative and survival functions</h2>
+<p><strong>F_X(x)=Φ((x−μ)/σ)</strong>.</p>
+<p><strong>P(X&gt;x)=1−F_X(x)</strong>. Numerically, evaluate the survival function directly for extreme right tails to avoid cancellation when F is close to one.</p>
+<p>For Z~N(0,1): <strong>P(Z&gt;1)=P(Z&lt;−1)≈.158655</strong>.</p>
+<h2 id="5-interval-probabilities">5. Interval probabilities</h2>
+<p><strong>P(a&lt;X≤b)=F_X(b)−F_X(a)</strong>.</p>
+<p>For standard normal Z:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Interval</th>
+<th style="text-align: right;">Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>−1&lt;Z&lt;1</td>
+<td style="text-align: right;">≈.682689</td>
+</tr>
+<tr class="even">
+<td>−2&lt;Z&lt;2</td>
+<td style="text-align: right;">≈.95450</td>
+</tr>
+<tr class="odd">
+<td>−3&lt;Z&lt;3</td>
+<td style="text-align: right;">≈.99730</td>
+</tr>
+</tbody>
+</table>
+</div><p>The familiar 68–95–99.7 rule is a property of the normal distribution, not of arbitrary asset returns.</p>
+<h2 id="6-symmetry">6. Symmetry</h2>
+<p>The normal density is symmetric around μ. For standard normal Z, <strong>Φ(−z)=1−Φ(z)</strong>. This simplifies probability calculations but is a potentially unrealistic assumption for asymmetric financial risks.</p>
+<h2 id="7-normal-quantiles">7. Normal quantiles</h2>
+<p>For 0&lt;p&lt;1, the p-quantile is <strong>q_p=μ+σΦ⁻¹(p)</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Percentile</th>
+<th style="text-align: right;">Standard-normal quantile</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1%</td>
+<td style="text-align: right;">−2.32635</td>
+</tr>
+<tr class="even">
+<td>5%</td>
+<td style="text-align: right;">−1.64485</td>
+</tr>
+<tr class="odd">
+<td>50%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>95%</td>
+<td style="text-align: right;">+1.64485</td>
+</tr>
+<tr class="odd">
+<td>99%</td>
+<td style="text-align: right;">+2.32635</td>
+</tr>
+</tbody>
+</table>
+</div><p>A quantile is a modeled threshold, not a guaranteed observed outcome.</p>
+<h2 id="8-financial-return-threshold-example">8. Financial return threshold example</h2>
+<p>Assume a hypothetical one-day return <strong>R~N(.001,.02²)</strong>.</p>
+<p>For a −3% return, <strong>z=(−.03−.001)/.02=−1.55</strong>. Hence <strong>P(R≤−.03)=Φ(−1.55)≈.0606</strong>, or approximately 6.06% under this model. This is not an empirically calibrated forecast.</p>
+<h2 id="9-simplified-normal-loss-value-at-risk">9. Simplified normal loss Value at Risk</h2>
+<p>Define portfolio loss <strong>L=−VR</strong> for fixed exposure V&gt;0 and one-period return R~N(μ_R,σ_R²). Positive L represents a loss.</p>
+<p>Then <strong>L~N(−Vμ_R,V²σ_R²)</strong> and the <em>unfloored</em> loss quantile at confidence α is:</p>
+<p><strong>VaR_α=V[σ_RΦ⁻¹(α)−μ_R].</strong></p>
+<p>For V=$100,000, μ_R=.01, σ_R=.02 and α=.95:</p>
+<p><strong>VaR_.95≈100,000[.02(1.6448536)−.01]=$2,289.71.</strong></p>
+<p>The model-implied probability of loss exceeding this threshold is 5%. VaR does not quantify the severity of losses beyond the threshold; some reporting conventions also floor VaR at zero.</p>
+<h2 id="10-transformations-and-aggregation">10. Transformations and aggregation</h2>
+<p>For X~N(μ,σ²), **aX+b~N(aμ+b,a²σ²)** when a≠0.</p>
+<p>If X and Y are independent normal variables, their sum is normal with mean <strong>μ_X+μ_Y</strong> and variance <strong>σ_X²+σ_Y²</strong>.</p>
+<p>For jointly normal correlated variables, the sum remains normal and its variance includes <strong>2Cov(X,Y)</strong>. Normal marginal distributions alone do not guarantee a normally distributed sum.</p>
+<h2 id="11-central-limit-theorem-caveats">11. Central limit theorem caveats</h2>
+<p>Under suitable assumptions, standardized averages of many observations may approach a normal distribution. This does not imply individual returns are normal or that dependence, infinite variance, or small samples can be ignored.</p>
+<h2 id="12-numerical-stability-and-governance">12. Numerical stability and governance</h2>
+<p>Python's <strong>math.erfc</strong> supports stable CDF and survival calculations. The reference solver uses bisection in standardized coordinates. Near the median, it compares the area between zero and the trial point with the distance of the requested probability from 0.5. Computing this area directly with <code>erf</code> preserves small differences that can disappear in a rounded CDF. Outside the central half of the distribution, it uses the smaller tail. It requires both tail masses to be at least 10⁻³⁰⁰ and is not a production-grade extreme-tail solver. For production risk engines, use validated numerical libraries, tail backtests, and model governance.</p>
+<h2 id="13-python-hands-on-lab">13. Python hands-on lab</h2>
+<p>Save the following as <strong>normal_distribution.py</strong>. Execute:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python normal_distribution.py
+python -m compileall -q normal_distribution.py</code></pre>
+<p>The standard-library implementation calculates density, CDF, survival probability, intervals, quantiles, loss VaR, and seeded simulations. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong> and the second compiles without running. Supply finite numeric inputs; float inputs use their decimal text for standardization and scaling. The interval routine uses survival differences in the positive tail. Very narrow intervals may still lose precision, and sufficiently small probabilities may round to zero. Reported quantities outside the float range raise an error.</p>
+<p>For a very narrow interval, subtracting nearly equal probabilities can erase the answer. For example, the standard normal probability from 0 to 10⁻¹⁸ is about 3.9894 × 10⁻¹⁹. For a standardized width h at most 10⁻⁵ and midpoint z, the lab integrates the local density using the approximation h φ(z) [1 + (z² − 1)h²/24]. The correction comes from the second derivative of the normal density. Extremely small tails can still fall below the floating-point range.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+from math import erf, erfc, exp, isfinite, log, pi, sqrt
+from random import Random
+import unittest
+
+def _number(value: float) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(value, float) and not isfinite(value):
+        raise ValueError("finite numeric input required")
+    return Fraction(str(value)) if isinstance(value, float) else Fraction(value)
+
+def _report(value: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds float range") from exc
+    if not isfinite(result):
+        raise ValueError("result exceeds float range")
+    return result
+
+def check(mu: float, sigma: float) -&gt; tuple[Fraction, Fraction]:
+    exact_mu, exact_sigma = _number(mu), _number(sigma)
+    if exact_sigma &lt;= 0:
+        raise ValueError("sigma must be positive")
+    return exact_mu, exact_sigma
+
+def _standardize(x: float, mu: Fraction, sigma: Fraction) -&gt; float:
+    z = (_number(x)-mu)/sigma
+    # Beyond this threshold no standard normal tail is representable.
+    return float(max(Fraction(-64), min(Fraction(64), z)))
+
+def _left(z: float) -&gt; float:
+    return .5*erfc(-z/sqrt(2))
+
+def _right(z: float) -&gt; float:
+    return .5*erfc(z/sqrt(2))
+
+def pdf(x: float, mu: float = 0, sigma: float = 1) -&gt; float:
+    exact_mu, exact_sigma = check(mu,sigma)
+    z = _standardize(x,exact_mu,exact_sigma)
+    try:
+        return exp(-z*z/2-log(_report(exact_sigma))-.5*log(2*pi))
+    except OverflowError as exc:
+        raise ValueError("density exceeds float range") from exc
+
+def cdf(x: float, mu: float = 0, sigma: float = 1) -&gt; float:
+    return _left(_standardize(x,*check(mu,sigma)))
+
+def survival(x: float, mu: float = 0, sigma: float = 1) -&gt; float:
+    return _right(_standardize(x,*check(mu,sigma)))
+
+def interval(a: float, b: float, mu: float = 0, sigma: float = 1) -&gt; float:
+    exact_mu, exact_sigma = check(mu,sigma)
+    if _number(a) &gt; _number(b):
+        raise ValueError("invalid interval")
+    za, zb = _standardize(a,exact_mu,exact_sigma), _standardize(b,exact_mu,exact_sigma)
+    # Integrate the local density when subtracting nearly equal tails
+    # would discard significant digits. Use the original decimal inputs.
+    width = (_number(b)-_number(a))/exact_sigma
+    if width == 0:
+        return 0.0
+    if width &lt;= Fraction(1, 100000):
+        if za &gt;= 40 or zb &lt;= -40:
+            return 0.0
+        mid = (za+zb)/2
+        h = float(width)
+        return h * exp(-mid*mid/2) / sqrt(2*pi) * (1 + (mid*mid-1)*h*h/24)
+    if za &gt;= 0:
+        return _right(za)-_right(zb)
+    if zb &lt;= 0:
+        return _left(zb)-_left(za)
+    return .5*(erf(zb/sqrt(2))-erf(za/sqrt(2)))
+
+def _standard_quantile(p: float) -&gt; Fraction:
+    exact_p = _number(p)
+    if not Fraction(1, 10**300) &lt;= exact_p &lt;= 1-Fraction(1, 10**300):
+        raise ValueError("require both tail masses to be at least 1e-300")
+    if exact_p == Fraction(1,2):
+        return Fraction(0)
+    distance = abs(exact_p - Fraction(1,2))
+    if distance &lt;= Fraction(1,4):
+        target = float(distance)
+        left, right = 0.0, 1.0
+        for _ in range(120):
+            trial = (left + right) / 2
+            if .5 * erf(trial / sqrt(2)) &lt; target:
+                left = trial
+            else:
+                right = trial
+        magnitude = Fraction.from_float((left + right) / 2)
+        return magnitude if exact_p &gt; Fraction(1,2) else -magnitude
+    tail = float(min(exact_p,1-exact_p))
+    lo,hi = -40.,0.
+    for _ in range(100):
+        mid = (lo+hi)/2
+        if _left(mid) &lt; tail:
+            lo = mid
+        else:
+            hi = mid
+    z = Fraction.from_float((lo+hi)/2)
+    return z if exact_p &lt; Fraction(1,2) else -z
+
+def quantile(p: float, mu: float = 0, sigma: float = 1) -&gt; float:
+    exact_mu, exact_sigma = check(mu,sigma)
+    return _report(exact_mu+exact_sigma*_standard_quantile(p))
+
+def loss_var(mu: float, sigma: float, confidence: float, exposure: float) -&gt; float:
+    exact_mu, exact_sigma = check(mu,sigma)
+    exact_exposure = _number(exposure)
+    if exact_exposure &lt; 0:
+        raise ValueError("exposure must be nonnegative")
+    return _report(exact_exposure*(exact_sigma*_standard_quantile(confidence)-exact_mu))
+
+def simulate(n: int, mu: float = 0, sigma: float = 1, seed: int = 42) -&gt; list[float]:
+    exact_mu, exact_sigma = check(mu,sigma)
+    if type(n) is not int or n &lt;= 0 or type(seed) is not int:
+        raise ValueError("invalid simulation inputs")
+    mean, sd = _report(exact_mu), _report(exact_sigma)
+    rng=Random(seed)
+    return [_report(rng.gauss(mean,sd)) for _ in range(n)]
+
+class Tests(unittest.TestCase):
+    def test_01_pdf(self) -&gt; None: self.assertAlmostEqual(pdf(0),1/sqrt(2*pi))
+    def test_02_cdf(self) -&gt; None: self.assertAlmostEqual(cdf(0),.5)
+    def test_03_survival(self) -&gt; None: self.assertAlmostEqual(survival(0),.5)
+    def test_04_one(self) -&gt; None: self.assertAlmostEqual(cdf(1),.8413447460685429)
+    def test_05_left(self) -&gt; None: self.assertAlmostEqual(cdf(-1),.15865525393145707)
+    def test_06_right(self) -&gt; None: self.assertAlmostEqual(survival(1),.15865525393145707)
+    def test_07_interval(self) -&gt; None:
+        self.assertAlmostEqual(interval(-1,1),.6826894921370859)
+        self.assertAlmostEqual(interval(0,1e-18)/1e-18, 1/sqrt(2*pi), places=14)
+        self.assertAlmostEqual(interval(1,1.000000000000001)/1e-15, pdf(1), places=14)
+    def test_08_median(self) -&gt; None:
+        self.assertEqual(quantile(.5),0)
+        # The inverse slope at 0.5 is sqrt(2*pi).
+        for sign, p in [(-1,.4999999999999999),(1,.5000000000000001)]:
+            self.assertAlmostEqual(quantile(p)/1e-16,sign*sqrt(2*pi),places=12)
+    def test_09_percentile(self) -&gt; None: self.assertAlmostEqual(quantile(.95),1.6448536269514722,places=6)
+    def test_10_var(self) -&gt; None: self.assertAlmostEqual(loss_var(.01,.02,.95,100000),2289.707253902944,places=5)
+    def test_11_seed(self) -&gt; None: self.assertEqual(simulate(10,seed=7),simulate(10,seed=7))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:pdf(0,0,0),lambda:cdf(float("nan")),
+                   lambda:interval(2,1),lambda:quantile(1),
+                   lambda:loss_var(0,.2,.95,-1),lambda:simulate(0))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__=="__main__":
+    r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Tests))
+    if not r.wasSuccessful(): raise SystemExit(1)</code></pre>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Density at zero:</strong> Z~N(0,1). <strong>Solution:</strong> φ(0)=1/√(2π)≈.39894.</p></li>
+<li><p><strong>CDF at zero:</strong> Z~N(0,1). <strong>Solution:</strong> Φ(0)=.5.</p></li>
+<li><p><strong>Right of mean:</strong> Z&gt;0. <strong>Solution:</strong> P=.5.</p></li>
+<li><p><strong>Left tail:</strong> Z&lt;−1. <strong>Solution:</strong> P≈.158655.</p></li>
+<li><p><strong>Right tail:</strong> Z&gt;1. <strong>Solution:</strong> P≈.158655.</p></li>
+<li><p><strong>Within one SD:</strong> −1&lt;Z&lt;1. <strong>Solution:</strong> P≈.682689.</p></li>
+<li><p><strong>Within two SD:</strong> −2&lt;Z&lt;2. <strong>Solution:</strong> P≈.95450.</p></li>
+<li><p><strong>Within three SD:</strong> −3&lt;Z&lt;3. <strong>Solution:</strong> P≈.99730.</p></li>
+<li><p><strong>Standardization:</strong> X~N(10,2²), x=12. <strong>Solution:</strong> z=1.</p></li>
+<li><p><strong>Nonstandard CDF:</strong> X~N(10,2²). <strong>Solution:</strong> P(X≤12)≈.841345.</p></li>
+<li><p><strong>Nonstandard tail:</strong> X~N(10,2²). <strong>Solution:</strong> P(X&gt;12)≈.158655.</p></li>
+<li><p><strong>Nonstandard interval:</strong> X~N(10,2²). <strong>Solution:</strong> P(8&lt;X&lt;12)≈.682689.</p></li>
+<li><p><strong>Median:</strong> X~N(10,2²). <strong>Solution:</strong> 10.</p></li>
+<li><p><strong>Mean and variance:</strong> X~N(10,2²). <strong>Solution:</strong> mean=10, variance=4.</p></li>
+<li><p><strong>95th percentile:</strong> Standard normal. <strong>Solution:</strong> 1.644854.</p></li>
+<li><p><strong>5th percentile:</strong> Standard normal. <strong>Solution:</strong> −1.644854.</p></li>
+<li><p><strong>Symmetry:</strong> Normal mean μ. <strong>Solution:</strong> P(X&lt;μ−a)=P(X&gt;μ+a).</p></li>
+<li><p><strong>Affine transform:</strong> X~N(10,2²), Y=3X+1. <strong>Solution:</strong> Y~N(31,6²).</p></li>
+<li><p><strong>Independent sum:</strong> X~N(0,1),Y~N(0,4) independent. <strong>Solution:</strong> X+Y~N(0,5).</p></li>
+<li><p><strong>Loss quantile:</strong> R~N(.01,.02²), V=$100,000. <strong>Solution:</strong> 95% loss VaR≈$2,289.71.</p></li>
+<li><p><strong>Negative VaR:</strong> Positive mean much greater than volatility. <strong>Solution:</strong> Unfloored loss quantile may be negative.</p></li>
+<li><p><strong>Point probability:</strong> X continuous normal. <strong>Solution:</strong> P(X=μ)=0.</p></li>
+<li><p><strong>Heavy tails:</strong> Daily returns exhibit jumps. <strong>Solution:</strong> Normal VaR can underestimate extreme losses.</p></li>
+<li><p><strong>Changing volatility:</strong> Returns show clustering. <strong>Solution:</strong> Constant-σ normal assumption needs review.</p></li>
+</ol>
+<h2 id="15-applied-mini-project--normal-return-risk-monitor">15. Applied mini-project — Normal return risk monitor</h2>
+<p>Use hypothetical <strong>R~N(.01,.02²)</strong> and initial portfolio value <strong>V=$100,000</strong>.</p>
+<h3 id="project-tasks">Project tasks</h3>
+<ol type="1">
+<li>Document the one-period horizon and decimal-return units.</li>
+<li>Calculate P(R≤0) and P(R≤−.03).</li>
+<li>Calculate the 5th and 95th return percentiles.</li>
+<li>Calculate unfloored 95% loss VaR.</li>
+<li>Simulate 20,000 returns with a fixed seed.</li>
+<li>Compare simulated mean and standard deviation to .01 and .02.</li>
+<li>Compare the empirical 5th percentile to the theoretical threshold.</li>
+<li>Test invalid standard deviations, confidence levels, and exposures.</li>
+<li>Describe why heavy tails and regime changes matter.</li>
+<li>Run all 12 tests and record evidence.</li>
+</ol>
+<h3 id="checkpoints">Checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean return</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr class="even">
+<td>Return SD</td>
+<td style="text-align: right;">2 percentage points</td>
+</tr>
+<tr class="odd">
+<td>P(R≤0)</td>
+<td style="text-align: right;">Φ(−.5)≈30.85%</td>
+</tr>
+<tr class="even">
+<td>P(R≤−.03)</td>
+<td style="text-align: right;">Φ(−2)≈2.2750%</td>
+</tr>
+<tr class="odd">
+<td>95th return percentile</td>
+<td style="text-align: right;">≈4.2897%</td>
+</tr>
+<tr class="even">
+<td>5th return percentile</td>
+<td style="text-align: right;">≈−2.2897%</td>
+</tr>
+<tr class="odd">
+<td>95% loss VaR</td>
+<td style="text-align: right;">≈$2,289.71</td>
+</tr>
+<tr class="even">
+<td>P(−1&lt;Z&lt;1)</td>
+<td style="text-align: right;">≈.682689</td>
+</tr>
+</tbody>
+</table>
+</div><p>For 20,000 draws with seed 42 in the reference runtime, the mean is <strong>0.9924%</strong>, sample SD <strong>1.9979 percentage points</strong>, and nearest-rank 5th percentile <strong>−2.3254%</strong>. Nearest rank uses the 1,000th smallest observation. These sampling differences do not establish that market returns are normal.</p>
+<h3 id="acceptance-gate">Acceptance gate</h3>
+<p>Exact formulas must reconcile with code results within tolerance; simulations must reproduce with the same seed; invalid inputs must fail clearly; and all 12 tests must pass when independently executed. All model outputs must carry normality and calibration caveats.</p>
+<h2 id="16-troubleshooting-and-production-controls">16. Troubleshooting and production controls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Wrong z-score</td>
+<td>Divided by variance instead of SD</td>
+<td>Divide by σ</td>
+</tr>
+<tr class="even">
+<td>Negative SD</td>
+<td>Invalid parameter</td>
+<td>Reject σ≤0</td>
+</tr>
+<tr class="odd">
+<td>Right tail rounds to zero</td>
+<td>CDF subtraction cancellation</td>
+<td>Use survival function</td>
+</tr>
+<tr class="even">
+<td>VaR sign appears reversed</td>
+<td>Confused return and loss</td>
+<td>Define L=−VR</td>
+</tr>
+<tr class="odd">
+<td>More extreme losses than predicted</td>
+<td>Heavy tails or volatility shifts</td>
+<td>Stress test and recalibrate</td>
+</tr>
+<tr class="even">
+<td>Different simulation results</td>
+<td>Seed or sample count changed</td>
+<td>Record both</td>
+</tr>
+<tr class="odd">
+<td>Correlated returns aggregated incorrectly</td>
+<td>Ignored covariance</td>
+<td>Include covariance terms</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-completion-and-next-section">17. Completion and next section</h2>
+<p>The normal distribution is an important probability benchmark, but real-world risk management must evaluate its assumptions and tail limitations.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.14 — Sampling with Python.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/6-key-terms">OpenStax Introductory Statistics 2e Ch. 6, normal model and standardization</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.12-common-probability-distributions.html">Previous · 14.12 — Common Probability Distributions</a><a href="14.14-sampling-with-python.html">Next · 14.14 — Sampling with Python</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

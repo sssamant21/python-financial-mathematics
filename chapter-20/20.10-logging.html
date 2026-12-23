@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.10 — Logging</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2010--logging">20.10 — Logging</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Use Python logging for financial calculations; select levels and safe event fields; preserve diagnostic context without exposing sensitive inputs; test emitted events; and distinguish operational logs from authoritative audit records.</p>
+<h2 id="1-why-log">1. Why log?</h2>
+<p>Logs help explain what a process did, when it failed and which safe run identifier or component was involved. For a financial calculation, useful events can include a start, successful completion or an error category.</p>
+<p>Logs are not a substitute for input validation, exception handling, durable transaction records or independent model review. They can be missing, delayed or altered unless the surrounding system provides appropriate controls.</p>
+<h2 id="2-logging-versus-printing">2. Logging versus printing</h2>
+<p>Python's <code>logging</code> module supports named loggers, levels, handlers and formatting. Applications configure destinations and levels; reusable libraries should generally avoid configuring the root logger on import.</p>
+<p>A library can emit a named event while the application decides whether it goes to a console, file or centralized platform. Avoid adding handlers repeatedly, which can duplicate messages.</p>
+<h2 id="3-levels">3. Levels</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Typical meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DEBUG</td>
+<td>Detailed diagnostics, enabled selectively</td>
+</tr>
+<tr class="even">
+<td>INFO</td>
+<td>Normal operational milestones</td>
+</tr>
+<tr class="odd">
+<td>WARNING</td>
+<td>Unexpected but potentially recoverable condition</td>
+</tr>
+<tr class="even">
+<td>ERROR</td>
+<td>An operation failed</td>
+</tr>
+<tr class="odd">
+<td>CRITICAL</td>
+<td>A severe condition requiring urgent attention</td>
+</tr>
+</tbody>
+</table>
+</div><p>Level choice is a policy decision. A WARNING or ERROR does not automatically notify anyone; routing and alerting must be configured separately.</p>
+<h2 id="4-safe-context">4. Safe context</h2>
+<p>Useful fields may include event name, component, a non-sensitive run identifier, outcome category, schema or code version, and timestamps. Define which identifiers are permitted and prevent untrusted text from injecting misleading log lines.</p>
+<p>Do not log credentials, tokens, account numbers, raw confidential payloads or full market positions merely for convenience. Redaction and access controls are defense in depth; the strongest approach is to avoid collecting unnecessary sensitive data.</p>
+<h2 id="5-exceptions-and-tracebacks">5. Exceptions and tracebacks</h2>
+<p>Raise explicit exceptions for invalid inputs and numerical failures. Log at a boundary that knows the operational context, and avoid logging the same exception repeatedly at every layer.</p>
+<p>Tracebacks and exception messages can contain sensitive values or paths. Choose safe error categories for broadly accessible logs and restrict detailed diagnostics according to policy. Do not swallow an error and return zero: zero can be a valid financial result.</p>
+<h2 id="6-structured-events">6. Structured events</h2>
+<p>Structured logging uses named fields, often serialized as JSON, so systems can filter and correlate events. Define field types, timestamp semantics, schema version and cardinality. A run ID is useful for correlation but does not prove data integrity.</p>
+<p>A hash can identify bytes, but it does not prove data accuracy, authenticity or confidentiality. Do not assume hashing a sensitive low-entropy identifier anonymizes it.</p>
+<h2 id="7-audit-and-reproducibility">7. Audit and reproducibility</h2>
+<p>An operational log is not automatically an immutable audit trail. Audit requirements may include access control, retention, integrity, clock synchronization and independent review. Record code and configuration versions, source identity and actual outcomes where appropriate, while following data-handling rules.</p>
+<p>A reproducible run can still use incorrect inputs or a wrong financial model. Logs support investigation; they do not validate the model.</p>
+<h2 id="8-reference-implementation">8. Reference implementation</h2>
+<p>Save as <code>financial_logging.py</code>. It logs fixed event names and controlled run IDs for a simplified periodic NPV calculation. The caller configures the logger. It does not log raw cash flows, rates, exception messages or tracebacks.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from collections.abc import Iterable
+import io
+import logging
+import math
+import re
+import unittest
+
+LOGGER = logging.getLogger("financial_example")
+RUN_ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def calculate_npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    flows = list(cashflows)
+    if not flows or not finite_number(rate) or rate &lt;= -1:
+        raise ValueError("invalid calculation input")
+    if not all(finite_number(x) for x in flows):
+        raise ValueError("invalid calculation input")
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ArithmeticError("numerical calculation failed") from exc
+    if not math.isfinite(result):
+        raise ArithmeticError("numerical calculation failed")
+    return result
+
+
+def run_calculation(run_id: str, cashflows: Iterable[float], rate: float) -&gt; float:
+    if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
+        raise ValueError("invalid run identifier")
+    LOGGER.info("calculation_started run_id=%s", run_id)
+    try:
+        result = calculate_npv(cashflows, rate)
+    except ValueError:
+        LOGGER.warning("calculation_rejected run_id=%s category=invalid_input", run_id)
+        raise
+    except ArithmeticError:
+        LOGGER.error("calculation_failed run_id=%s category=numerical", run_id)
+        raise
+    LOGGER.info("calculation_completed run_id=%s", run_id)
+    return result
+
+
+class LoggingTests(unittest.TestCase):
+    def test_valid_result(self) -&gt; None:
+        self.assertEqual(calculate_npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(calculate_npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(
+            math.isclose(
+                run_calculation("run_1", [-100, 110], 0.1), 0, rel_tol=0, abs_tol=1e-10
+            )
+        )
+
+    def test_start_and_completion(self) -&gt; None:
+        with self.assertLogs(LOGGER, level="INFO") as captured:
+            run_calculation("run_1", [0, 100], 0)
+        self.assertEqual(len(captured.output), 2)
+        self.assertIn("calculation_started", captured.output[0])
+        self.assertIn("calculation_completed", captured.output[1])
+
+    def test_invalid_input_event(self) -&gt; None:
+        with self.assertLogs(LOGGER, level="WARNING") as captured:
+            with self.assertRaises(ValueError):
+                run_calculation("run_1", [100], -1)
+        self.assertIn("category=invalid_input", captured.output[0])
+
+    def test_no_raw_cashflow(self) -&gt; None:
+        with self.assertLogs(LOGGER, level="INFO") as captured:
+            run_calculation("run_1", [123456789], 0)
+        self.assertNotIn("123456789", " ".join(captured.output))
+
+    def test_invalid_run_id(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_calculation("bad\nline", [100], 0)
+
+    def test_empty_flows(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            calculate_npv([], 0.05)
+
+    def test_nan(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            calculate_npv([float("nan")], 0.05)
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            calculate_npv([100], -1)
+
+    def test_valid_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(calculate_npv([0, 95], -0.05), 100, rel_tol=0, abs_tol=1e-10)
+        )
+
+    def test_numerical_event(self) -&gt; None:
+        with self.assertLogs(LOGGER, level="ERROR") as captured:
+            with self.assertRaises(ArithmeticError):
+                run_calculation("run_1", [0] * 1000 + [1], -0.9)
+        self.assertIn("category=numerical", captured.output[0])
+
+    def test_no_result_logged(self) -&gt; None:
+        with self.assertLogs(LOGGER, level="INFO") as captured:
+            run_calculation("run_1", [987654321], 0)
+        self.assertNotIn("987654321", " ".join(captured.output))
+
+    def test_boolean_input(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            calculate_npv([True], 0)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    run_calculation("demo_1", [-100, 110], 0.1)
+    unittest.main(verbosity=2)</code></pre>
+<p>Built-in integers outside finite float range are invalid calculation inputs,not numerical evaluation failures;the finite gate rejects them before discounting. The logging boundary emits a WARNING with category=invalid_input and re-raises ValueError. Overflow during discounting or summation remains category=numerical. This distinction is covered by the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-logging-review/README.md">scoped review</a>.</p>
+<p>This example uses plain text with fixed fields, not a JSON formatter. The restricted run ID reduces newline injection for this field; it does not replace a full organization-wide logging or privacy policy. Unexpected exceptions are not caught by <code>run_calculation</code>; the application boundary must define their handling. The example does not implement persistence, retention, access control, audit integrity, dates or currency.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_logging.py
+python -m compileall -q financial_logging.py</code></pre>
+<p>The 12 existing reference methods passed direct, module and optimized execution in the scoped review;50 source-call/event predicates and five commands are recorded separately. These do not certify logging security, audit compliance or production readiness.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define permitted and prohibited log fields for the synthetic calculation.</li>
+<li>Save the reference implementation and record Python version.</li>
+<li>Configure a console handler at INFO.</li>
+<li>Run a valid calculation and inspect start and completion events.</li>
+<li>Confirm that cash flows and rates are not emitted by the example.</li>
+<li>Trigger an invalid rate and inspect its category.</li>
+<li>Trigger the numerical overflow example and inspect its category.</li>
+<li>Try a run ID containing a newline and observe rejection.</li>
+<li>Explain how WARNING and ERROR differ from an actual alert.</li>
+<li>Design retention and access controls for an operational environment.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document privacy, audit and numerical limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Logger:</strong> Purpose? <strong>Answer:</strong> Emit events through configured handlers.</li>
+<li><strong>INFO:</strong> Typical use? <strong>Answer:</strong> Normal operational milestones.</li>
+<li><strong>WARNING:</strong> Typical use? <strong>Answer:</strong> Unexpected potentially recoverable condition.</li>
+<li><strong>ERROR:</strong> Typical use? <strong>Answer:</strong> An operation failed.</li>
+<li><strong>CRITICAL:</strong> Typical use? <strong>Answer:</strong> A severe condition requiring urgent attention.</li>
+<li><strong>Alert:</strong> Does an ERROR automatically page someone? <strong>Answer:</strong> No.</li>
+<li><strong>Root logger:</strong> Should a library configure it on import? <strong>Answer:</strong> Generally leave application configuration to the caller.</li>
+<li><strong>Duplicate messages:</strong> Possible cause? <strong>Answer:</strong> Multiple handlers or propagation settings.</li>
+<li><strong>Run ID:</strong> Purpose? <strong>Answer:</strong> Correlate events.</li>
+<li><strong>Run ID:</strong> Does it prove correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Token:</strong> Log it? <strong>Answer:</strong> No.</li>
+<li><strong>Raw positions:</strong> Log by default? <strong>Answer:</strong> No.</li>
+<li><strong>Exception message:</strong> Can it contain sensitive data? <strong>Answer:</strong> Yes.</li>
+<li><strong>Traceback:</strong> Automatically safe for broad access? <strong>Answer:</strong> No.</li>
+<li><strong>Error category:</strong> Why use one? <strong>Answer:</strong> To report useful context without raw details.</li>
+<li><strong>Zero NPV:</strong> Is it an error? <strong>Answer:</strong> No.</li>
+<li><strong>Rate −1:</strong> Valid for the example? <strong>Answer:</strong> No.</li>
+<li><strong>Negative rate −.05:</strong> Valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>NaN:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean flow:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Numerical calculation overflow:</strong> Logged category? <strong>Answer:</strong> numerical.</li>
+<li><strong>Invalid input:</strong> Logged category? <strong>Answer:</strong> invalid_input.</li>
+<li><strong>Unknown exception:</strong> Caught by run_calculation? <strong>Answer:</strong> No.</li>
+<li><strong>Newline in run ID:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Structured logging:</strong> What does it provide? <strong>Answer:</strong> Named fields for processing and correlation.</li>
+<li><strong>Hash:</strong> Does it prove source accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Hashed sensitive ID:</strong> Automatically anonymous? <strong>Answer:</strong> No.</li>
+<li><strong>Log:</strong> Automatically immutable audit evidence? <strong>Answer:</strong> No.</li>
+<li><strong>Retention:</strong> Why define it? <strong>Answer:</strong> To meet operational and data-handling requirements.</li>
+<li><strong>Clock:</strong> Why synchronize it? <strong>Answer:</strong> To help order and correlate events.</li>
+<li><strong>Alert routing:</strong> Part of Python logging alone? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate logging:</strong> Why avoid it? <strong>Answer:</strong> It can mislead counts and obscure an incident.</li>
+<li><strong>Reproducibility:</strong> Does a run ID capture all inputs and versions? <strong>Answer:</strong> No.</li>
+<li><strong>Model validation:</strong> Replaced by logs? <strong>Answer:</strong> No.</li>
+<li><strong>Availability:</strong> Does an emitted log guarantee delivery? <strong>Answer:</strong> No.</li>
+<li><strong>Unit test:</strong> Can assertLogs inspect events? <strong>Answer:</strong> Yes.</li>
+<li><strong>Raw result:</strong> Logged by the example? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Validated by the calculation? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Compliance:</strong> Do these examples establish it? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Duplicate events</td>
+<td>Multiple handlers or propagation</td>
+<td>Inspect logger configuration</td>
+</tr>
+<tr class="even">
+<td>Missing INFO events</td>
+<td>Level or routing filters</td>
+<td>Check application logging configuration</td>
+</tr>
+<tr class="odd">
+<td>Secret appears in log</td>
+<td>Unsafe field or exception text</td>
+<td>Restrict access, redact and review the source</td>
+</tr>
+<tr class="even">
+<td>Error count exceeds failures</td>
+<td>Same error logged at multiple layers</td>
+<td>Define a single logging boundary</td>
+</tr>
+<tr class="odd">
+<td>No alert despite ERROR</td>
+<td>No routing or alert rule</td>
+<td>Check operational configuration</td>
+</tr>
+<tr class="even">
+<td>Logs cannot reproduce a result</td>
+<td>Missing code, input or configuration identity</td>
+<td>Review safe evidence requirements</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="12-publication-status">12. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.11 — Type Hints.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/logging.html">Python logging</a></li>
+<li><a href="https://docs.python.org/3/howto/logging.html">Python logging HOWTO</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html#unittest.TestCase.assertLogs">Python unittest assertLogs</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.09-exception-handling.html">Previous · 20.9 — Exception Handling</a><a href="20.11-type-hints.html">Next · 20.11 — Type Hints</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

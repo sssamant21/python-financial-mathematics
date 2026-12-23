@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.1 — Why Functions Matter in Financial Computing</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="31--why-functions-matter-in-financial-computing">3.1 — Why Functions Matter in Financial Computing</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch03_review.md">Scoped review recorded</a>. Earlier approvals refer to manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<h2 id="purpose">Purpose</h2>
+<p>Chapter 2 introduced control flow: conditions, loops, validation rules, stopping rules, scenario processing, and explicit financial state transitions. As financial models grow, repeated calculations become harder to maintain, test, review, and reuse. Python functions allow a calculation or operation to be given a meaningful name and invoked whenever needed.</p>
+<p>The annotations preview Section 3.7. Here <code>Decimal</code> represents a decimal quantity, <code>int</code> counts whole periods and the arrow identifies the intended return type.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -&gt; Decimal:
+    return present_value * (Decimal("1") + rate) ** periods
+
+
+value = future_value(Decimal("10000"), Decimal("0.05"), 10)</code></pre>
+<p>For the ordinary undecorated function above, executing the definition creates a function object and binds its name; the body executes on invocation. Defaults and decorators can be evaluated at definition time; generator and coroutine bodies have different execution rules.</p>
+<p>The arithmetic snippets in this section are small teaching components for already validated inputs: finite compatible Decimal amounts and effective periodic rates greater than -1, nonnegative integer period counts (excluding Boolean values), matching currency and time units, and magnitudes for which the active Decimal context can represent the arithmetic. The examples do not enforce a complete public input or numerical contract; Section 3.14 develops a guarded library with a fixed context.</p>
+<blockquote>
+<p><strong>A financial function should make a model easier to reuse without making its assumptions harder to understand.</strong></p>
+</blockquote>
+<h2 id="from-formula-to-reusable-component">From Formula to Reusable Component</h2>
+<p>For periodic compound accumulation:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV = PV(1+r)^n</annotation></semantics></math></span></p>
+<p>where <code>r</code> is the effective rate per modeled period and <code>n</code> is the number of corresponding periods. Rate and period frequency must agree.</p>
+<p>A reusable implementation centralizes the relationship and reduces duplicated logic, maintenance risk, review effort, and accidental inconsistency.</p>
+<h2 id="abstraction-and-readability">Abstraction and Readability</h2>
+<p>A call such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>future_value(Decimal("10000"), Decimal("0.05"), 10)</code></pre>
+<p>allows the caller to reason in financial terms rather than repeatedly rewriting the formula. Abstraction should follow understanding of the underlying mathematics.</p>
+<p>Meaningful names such as <code>present_value</code>, <code>future_value</code>, <code>discount_factor</code>, <code>loan_payment</code>, <code>portfolio_return</code>, and <code>bond_price</code> expose financial intent.</p>
+<h2 id="calculation-versus-orchestration">Calculation Versus Orchestration</h2>
+<p>A reusable state transition can be separated from scenario and time orchestration:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from decimal import Decimal
+
+
+def next_balance(balance: Decimal, rate: Decimal, contribution: Decimal) -&gt; Decimal:
+    return balance * (Decimal("1") + rate) + contribution</code></pre>
+<p>This transition adds the contribution at the end of the modeled period, after return is applied. The function represents the financial state transition; loops and conditions represent model orchestration.</p>
+<h2 id="financial-assumptions">Financial Assumptions</h2>
+<p>A future-value function can still depend on assumptions including a constant effective rate per modeled period, matching rate/period units, no intermediate cash flows, and a particular compounding convention. Functions provide a place to define, document, validate, and test assumptions; they do not eliminate them.</p>
+<p>A function name is not a complete financial specification. <code>future_value(...)</code> alone does not establish simple versus compound accumulation, discrete versus continuous compounding, nominal versus effective rates, period frequency, timing conventions, or adjustments such as taxes and fees.</p>
+<blockquote>
+<p><strong>Function names communicate intent, but the implementation and documented assumptions define the model.</strong></p>
+</blockquote>
+<h2 id="testability-and-invariants">Testability and Invariants</h2>
+<p>Centralized financial logic is easier to verify. Illustrative invariants include:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>assert future_value(Decimal("1000"), Decimal("0"), 10) == Decimal("1000")
+assert future_value(Decimal("1000"), Decimal("0.05"), 0) == Decimal("1000")</code></pre>
+<p>These follow from <code>FV(PV,0,n)=PV</code> and <code>FV(PV,r,0)=PV</code>. Formal testing architecture is developed in Section 3.13.</p>
+<h2 id="reproducibility">Reproducibility</h2>
+<p>Functions support reproducibility by reducing independent reimplementation of the same calculation. They do not guarantee reproducibility, which can also depend on input data, assumptions, numerical representation, rounding and quantization policy, configuration, software versions, and execution environment.</p>
+<h2 id="numerical-policy">Numerical Policy</h2>
+<p>Financial functions should preserve the distinction:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>input representation
+        ↓
+internal arithmetic
+        ↓
+optional business quantization
+        ↓
+presentation formatting</code></pre>
+<p>A computational function should generally return a numeric value rather than a formatted string when downstream calculations may use the result. <code>Decimal</code> representation does not imply unlimited precision; decimal arithmetic operates under a context controlling precision and rounding.</p>
+<h2 id="contract-boundaries">Contract Boundaries</h2>
+<p>A financial function contract should make the following dimensions understandable:</p>
+<ul>
+<li>inputs,</li>
+<li>financial interpretation,</li>
+<li>units,</li>
+<li>timing convention,</li>
+<li>supported domain,</li>
+<li>implemented relationship,</li>
+<li>numerical policy,</li>
+<li>output semantics,</li>
+<li>failure behavior.</li>
+</ul>
+<p>Validation should occur at the appropriate system boundary. Public functions may enforce their own contract; trusted internal functions may receive values already validated by an external boundary.</p>
+<blockquote>
+<p><strong>A financial function should define the assumptions required by its contract and enforce them at the appropriate system boundary.</strong></p>
+</blockquote>
+<h2 id="error-localization-and-auditability">Error Localization and Auditability</h2>
+<p>Meaningful function boundaries allow calculations such as rate conversion, discount factors, present values, and aggregation to be inspected independently. This improves debugging and creates smaller review units. Functions can support auditability, but complete auditability also depends on documentation, inputs, configuration, versioning, execution records, and other controls.</p>
+<h2 id="small-functions-and-composition">Small Functions and Composition</h2>
+<p>A small function can represent a meaningful financial relationship:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
+
+
+def discount_factor(rate: Decimal, period: int) -&gt; Decimal:
+    return Decimal("1") / (Decimal("1") + rate) ** period
+
+
+def present_value(cash_flow: Decimal, rate: Decimal, period: int) -&gt; Decimal:
+    return cash_flow * discount_factor(rate, period)</code></pre>
+<p>with:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><msub><mi>F</mi><mi>t</mi></msub><mo>=</mo><mfrac><mn>1</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac></mrow><annotation encoding="application/x-tex">DF_t=\frac{1}{(1+r)^t}</annotation></semantics></math></span></p>
+<p>and:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mi>C</mi><msub><mi>F</mi><mi>t</mi></msub><mo>×</mo><mi>D</mi><msub><mi>F</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">PV_0=CF_t\times DF_t.</annotation></semantics></math></span></p>
+<p>Here the effective discount rate and modeled period use matching units. Both values are measured in the original currency; PV is evaluated at period 0, while CF is due at period t. Function composition is treated directly in Section 3.11.</p>
+<h2 id="clear-responsibilities">Clear Responsibilities</h2>
+<p>Avoid combining unrelated responsibilities such as input acquisition, calculation, currency formatting, persistence, and notification into one function unless that combined responsibility is intentional. Separating financial calculation from presentation improves reuse and testing.</p>
+<h2 id="scenario-analysis">Scenario Analysis</h2>
+<p>When a financial function is applied across scenarios, the scenario loop determines which assumptions are evaluated while the function determines how the financial quantity is calculated. Reusing a function across scenarios does not turn scenarios into forecasts or probabilities.</p>
+<h2 id="pure-computation">Pure Computation</h2>
+<p>Functions whose intended results depend only on explicit inputs and which do not modify external state are especially easy to reason about. Reading the caller’s mutable Decimal context is an implicit dependency, and arithmetic can set its flags; the introductory snippets are not strictly pure across contexts. This supports testing, reproducibility, debugging, composition, and review. Pure functions are treated directly in Section 3.12.</p>
+<h2 id="reusability-does-not-guarantee-correctness">Reusability Does Not Guarantee Correctness</h2>
+<p>A reusable function can still implement the wrong formula, assumptions, domain, timing convention, or numerical policy.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>reusability
+    ≠
+correctness</code></pre>
+<p>Functions make logic easier to centralize, test, document, and review; correctness still has to be established.</p>
+<h2 id="financial-understanding-remains-essential">Financial Understanding Remains Essential</h2>
+<p>A strong workflow is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="text"><code>understand financial relationship
+        ↓
+understand assumptions
+        ↓
+understand function contract
+        ↓
+validate inputs
+        ↓
+execute function
+        ↓
+verify or reconcile result
+        ↓
+interpret financial meaning</code></pre>
+<p>Functions make financial reasoning more manageable; they do not replace it.</p>
+<h2 id="from-chapter-2-to-chapter-3">From Chapter 2 to Chapter 3</h2>
+<p>Chapter 2 wrote financial state transitions explicitly inside loops. Chapter 3 asks which parts represent reusable financial operations. A one-period accumulation function can isolate the state transition while the loop continues to represent time progression.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>explicit model logic
+        ↓
+identify reusable operation
+        ↓
+name the operation
+        ↓
+define its contract
+        ↓
+reuse it within the model</code></pre>
+<h2 id="when-to-create-a-function">When to Create a Function</h2>
+<p>A function is especially useful when a calculation is repeated, an operation has clear financial meaning, logic requires independent testing, assumptions need documentation, implementation should be isolated for review, or abstraction makes the larger model easier to understand. Not every statement needs to become a function; the objective is clear model structure rather than the maximum number of functions.</p>
+<h2 id="common-design-mistakes">Common Design Mistakes</h2>
+<p>Common mistakes include copying financial formulas throughout a program, mixing calculation and presentation, hiding assumptions, overloading one function with unrelated responsibilities, assuming reuse means correctness, using ambiguous names, mixing rate and period units, and hiding timing conventions.</p>
+<h2 id="production-perspective">Production Perspective</h2>
+<p>Production financial functions may eventually require documented assumptions, type expectations, input validation, numerical policy, known-value tests, boundary tests, invariant tests, explicit failure behavior, version control, and review. The exact architecture depends on the system.</p>
+<h2 id="chapter-3-design-progression">Chapter 3 Design Progression</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="text"><code>financial relationship
+      ↓
+Python function
+      ↓
+parameters and arguments
+      ↓
+return values
+      ↓
+defaults and keywords
+      ↓
+scope
+      ↓
+type hints
+      ↓
+documented assumptions
+      ↓
+financial function design
+      ↓
+composition
+      ↓
+pure computation
+      ↓
+testing
+      ↓
+reusable financial library</code></pre>
+<p>The objective is to design reusable, explainable, testable financial computations.</p>
+<h2 id="key-takeaways">Key Takeaways</h2>
+<p>Functions reduce duplicated financial logic, expose intent, create useful abstraction and review boundaries, and support testing and reproducibility. Financial assumptions remain necessary. Rate and period units must agree. Function names do not replace financial specifications. Internal arithmetic, business quantization, and display formatting are distinct. A useful financial function has an understandable contract, including timing and numerical policy. Reusability does not imply correctness, and functions do not replace understanding of financial mathematics.</p>
+<h2 id="worked-check">Worked check</h2>
+<p>To check the timing against Chapter 2, start with 1,000, earn 5% and add 100 at year-end. The next balance is 1,150. Depositing first gives 1,155 because the extra 100 also earns 5%.</p>
+<h2 id="references">References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions">Python tutorial — Defining Functions</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>The Python behavior described in this section is based primarily on the official Python documentation, especially the Python Language Reference material on function definitions and calls, the Python Data Model material on user-defined functions, the Python Tutorial material on defining functions, and the standard-library <code>decimal</code> documentation.</p>
+<p>The financial mathematics uses established time-value-of-money relationships for compound accumulation, present value, and discount factors, interpreted using explicitly stated rate, period, timing, and compounding assumptions. <a href="https://openstax.org/books/principles-finance/pages/7-summary">OpenStax Principles of Finance, Chapter 7 summary</a> provides a time-value-of-money and compounding reference; <a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">Section 8.2</a> discusses payment timing.</p>
+<p>The explanatory prose, Python examples, diagrams, model architecture, function-contract framework, debugging examples, and instructional progression are presented as instructional material; author provenance and distribution rights remain subject to separate review.</p>
+<h2 id="closing-principle">Closing Principle</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="text"><code>understand the mathematics
+        ↓
+write the calculation
+        ↓
+validate the calculation
+        ↓
+identify reusable financial behavior
+        ↓
+create a function
+        ↓
+define its contract
+        ↓
+document its assumptions
+        ↓
+test its behavior
+        ↓
+reuse it safely</code></pre>
+<blockquote>
+<p><strong>A financial function should make a model easier to reuse without making its assumptions harder to understand.</strong></p>
+</blockquote>
+<p><strong>3.1 — Why Functions Matter in Financial Computing → REVISED FINAL / CANONICAL EDITION — COMPLETE.</strong></p>
+<p>This historical internal manuscript workflow label does not establish independent review, supported-platform validation, copyright clearance or public-release approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-02/2.13-exercises-and-applied-problems.html">Previous · 2.13 — Exercises and Applied Problems</a><a href="3.02-defining-and-calling-functions.html">Next · 3.2 — Defining and Calling Functions</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

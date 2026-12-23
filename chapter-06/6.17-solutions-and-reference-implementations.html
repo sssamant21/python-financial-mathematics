@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.17 — Solutions and Reference Implementations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="617--solutions-and-reference-implementations">6.17 — Solutions and Reference Implementations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<p>This companion answers the <a href="6.17-exercises-and-applied-problems.html">twenty chapter-wide problems</a>. It is supplementary material under Section 6.17, not an additional numbered canonical section. Read each explanation as well as its executable check; code assertions do not capture every semantic requirement.</p>
+<h2 id="answers">Answers</h2>
+<h3 id="solution-01--array-contract">Solution 01 — Array contract</h3>
+<p>Shape (3,), ndim 1, dtype float64. A separate contract must identify these as prices, currency, instrument, and observation times.</p>
+<h3 id="solution-02--integer-truncation">Solution 02 — Integer truncation</h3>
+<p>The integer destination stores 1, losing the fractional part. A float64 destination stores 1.75. Casting after truncation cannot recover the original fraction.</p>
+<h3 id="solution-03--slice-ownership">Solution 03 — Slice ownership</h3>
+<p>A basic slice shares storage: after assigning zero through the slice the source is [100., 0., 102.]. A copied slice has separate storage; using the existing fixture, assigning 9 to the first copied element leaves the source [100., 0., 102.].</p>
+<h3 id="solution-04--fixed-quantity-pl">Solution 04 — Fixed-quantity P&amp;L</h3>
+<p>Results are [50,20,0] currency units. Negative quantity represents a short; this arithmetic excludes borrow fees, distributions, trades, and FX. Section 6.16 deliberately has a narrower long-only contract.</p>
+<h3 id="solution-05--broadcasting-direction">Solution 05 — Broadcasting direction</h3>
+<p>(2,2) / (2,) broadcasts the opening vector across rows. The output has shape (2,2), with the same scenario rows and asset columns; returns are [[.10,-.05],[-.20,.05]]. Equal row and column counts can hide a wrong axis; document column identities.</p>
+<h3 id="solution-06--aggregation-axes">Solution 06 — Aggregation axes</h3>
+<p>Row means [.025,-.075]; column means [-.05,0]. Row means imply equal asset weights if interpreted as portfolio returns. Column means equally weight scenarios without supplied probabilities.</p>
+<h3 id="solution-07--cash-flow-vector">Solution 07 — Cash-flow vector</h3>
+<p>The vector calculation is <code>np.sum(c / 1.05**t)</code> for c=[100,100,1100] and t=[1,2,3]. The scalar calculation is 100/1.05 + 100/1.05² + 1100/1.05³, approximately 1136.162401469. Times are years from valuation and all flows share currency. These are deterministic promised flows under a supplied flat rate.</p>
+<h3 id="solution-08--successive-returns">Solution 08 — Successive returns</h3>
+<p>Interval returns [.10,-.10]. Linked return (1.1*.9)-1 = -.01. Adding the interval returns gives zero and is incorrect for this time path.</p>
+<h3 id="solution-09--opening-weights">Solution 09 — Opening weights</h3>
+<p>Weights [.6,.3,.1], portfolio return .045. These are opening-value weights for the same interval; using closing weights changes the calculation.</p>
+<h3 id="solution-10--multiple-portfolios">Solution 10 — Multiple portfolios</h3>
+<p>Output shape (2 scenarios,2 portfolios), values [[.045,-.05],[-.105,.05]]. Rows of W are alternative opening-weight portfolios; all asset columns must align.</p>
+<h3 id="solution-11--linear-system">Solution 11 — Linear system</h3>
+<p>x=2, y=1. The two row products are 2×2+1=5 and 2+3×1=5, so A @ solution − b has residual [0,0] in exact arithmetic. A small residual alone does not guarantee sensitivity is low for every system.</p>
+<h3 id="solution-12--singular-model">Solution 12 — Singular model</h3>
+<p>The second equation repeats the first after scaling. np.linalg.solve raises LinAlgError for this fixture. A least-squares policy would be a different explicitly specified problem.</p>
+<h3 id="solution-13--random-protocol">Solution 13 — Random protocol</h3>
+<p>Fresh generators with the same explicit generator, seed, calls, and environment reproduce this draw. A subsequent call advances state. These synthetic innovations are not calibrated financial forecasts; record versions and call order.</p>
+<h3 id="solution-14--tiny-linked-changes">Solution 14 — Tiny linked changes</h3>
+<p>The product route rounds each 1+1e-17 to 1 in this float64 fixture and yields zero. The log1p/expm1 route retains approximately 3e-17. This example does not establish a universal accuracy ordering.</p>
+<h3 id="solution-15--tolerance-and-shape">Solution 15 — Tolerance and shape</h3>
+<p>Arrays of ones with those shapes compare true after broadcasting, despite different intended axes. Check shape equality, finite values, and chosen rtol/atol before comparing results.</p>
+<h3 id="solution-16--finite-input-gate">Solution 16 — Finite input gate</h3>
+<p>isfinite yields [True,False,False]. Reject or route missing/invalid observations under a stated policy; zero return or zero price has a financial meaning and is not a neutral repair.</p>
+<h3 id="solution-17--payload-budget">Solution 17 — Payload budget</h3>
+<p>160000 bytes = 1000<em>20</em>8. Peak process memory also includes other arrays, temporaries, Python objects, library state, and conversion costs. A payload bound is not a process-memory cap.</p>
+<h3 id="solution-18--benchmark-boundary">Solution 18 — Benchmark boundary</h3>
+<p>The python_pnl and numpy_pnl functions below both return lists and include their own arithmetic/allocation; NumPy includes list conversion and tolist. They assume aligned, finite numeric lists in the supplied fixed-quantity price-only contract, and reject unequal lengths rather than silently truncating zip. They are exercise functions, not general validated APIs for arbitrary inputs. Warm each case, repeat timing, retain raw samples and environment, exclude setup equally. A resident-array kernel is a separate boundary; no universal speedup follows.</p>
+<h3 id="solution-19--project-reconciliation">Solution 19 — Project reconciliation</h3>
+<p>Opening value 1000; ending values [1045,895,1000]; P&amp;L [45,-105,0]; returns [.045,-.105,0]. Opening weights [.6,.3,.1] multiply the asset return rows: .6×.10 + .3×(−.05) = .045, .6×(−.20) + .3×.05 = −.105, and the flat row gives zero. Multiplying those three returns by 1000 reproduces direct P&amp;L. Independent scenarios must not be compounded. This standalone check complements, rather than imports or reruns, the full Section 6.16 validation suite.</p>
+<h3 id="solution-20--identity-and-permutation">Solution 20 — Identity and permutation</h3>
+<p>The aligned return is .045. Reversing weights alone gives -.005. Preserve labels with every axis and require exact identity/order or use a separately validated alignment adapter. Numeric arrays cannot detect a plausible but mislabeled column.</p>
+<h2 id="complete-runnable-reference-suite">Complete Runnable Reference Suite</h2>
+<p>Save the following listing as <code>numpy_lab_617/chapter06_solutions.py</code>. It has no imports from earlier labs and requires only NumPy plus Python's standard library. The code checks the fixed fixtures; it is not a reusable validated financial API for arbitrary inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Standalone acceptance checks for all twenty Chapter 6 problems."""
+import unittest
+import numpy as np
+
+
+def python_pnl(quantities: list[float], opening: list[float], closing: list[float]) -&gt; list[float]:
+    """Price-only P&amp;L for aligned finite numeric lists; no trades/fees/FX."""
+    if not len(quantities) == len(opening) == len(closing):
+        raise ValueError('aligned equal-length lists required')
+    return [q * (end - start) for q, start, end in zip(quantities, opening, closing)]
+
+
+def numpy_pnl(quantities: list[float], opening: list[float], closing: list[float]) -&gt; list[float]:
+    """Same list-to-list boundary, including array conversion and tolist."""
+    if not len(quantities) == len(opening) == len(closing):
+        raise ValueError('aligned equal-length lists required')
+    result: list[float] = (np.asarray(quantities) * (np.asarray(closing) - np.asarray(opening))).tolist()
+    return result
+
+
+class ChapterSixSolutions(unittest.TestCase):
+    def test_problem_01(self) -&gt; None:
+        a=np.array([100,102,99],dtype=np.float64)
+        self.assertEqual(a.shape,(3,))
+        self.assertEqual(a.ndim,1)
+        self.assertEqual(a.dtype,np.float64)
+
+    def test_problem_02(self) -&gt; None:
+        a=np.array([1,2]); a[0]=1.75
+        self.assertEqual(a[0],1)
+        b=np.array([1,2],dtype=np.float64); b[0]=1.75
+        self.assertEqual(b[0],1.75)
+
+    def test_problem_03(self) -&gt; None:
+        a=np.array([100.,101.,102.]); b=a[1:]; b[0]=0
+        self.assertEqual(a[1],0)
+        c=a[1:].copy(); c[0]=9
+        self.assertEqual(a[1],0)
+        self.assertFalse(np.shares_memory(a,c))
+
+    def test_problem_04(self) -&gt; None:
+        q=np.array([10,-5,0.]); p0=np.array([100,80,50.]); p1=np.array([105,76,52.])
+        np.testing.assert_array_equal(q*(p1-p0),[50,20,0])
+
+    def test_problem_05(self) -&gt; None:
+        p=np.array([[110,95],[80,105.]])
+        r=p/np.array([100,100.])-1
+        np.testing.assert_allclose(r,[[.1,-.05],[-.2,.05]],rtol=0,atol=1e-12)
+
+    def test_problem_06(self) -&gt; None:
+        r=np.array([[.1,-.05],[-.2,.05]])
+        np.testing.assert_allclose(r.mean(axis=1),[.025,-.075],rtol=0,atol=1e-12)
+        np.testing.assert_allclose(r.mean(axis=0),[-.05,0],rtol=0,atol=1e-12)
+
+    def test_problem_07(self) -&gt; None:
+        c=np.array([100,100,1100.]); t=np.array([1,2,3])
+        pv=np.sum(c/1.05**t)
+        expected=100/1.05+100/1.05**2+1100/1.05**3
+        self.assertAlmostEqual(pv,expected,places=10)
+
+    def test_problem_08(self) -&gt; None:
+        p=np.array([100.,110.,99.]); r=p[1:]/p[:-1]-1
+        np.testing.assert_allclose(r,[.1,-.1],rtol=0,atol=1e-12)
+        self.assertAlmostEqual(np.prod(1+r)-1,-.01)
+
+    def test_problem_09(self) -&gt; None:
+        v=np.array([600.,300.,100.]); w=v/v.sum()
+        np.testing.assert_allclose(w,[.6,.3,.1],rtol=0,atol=1e-12)
+        self.assertAlmostEqual(w@np.array([.1,-.05,0]),.045)
+
+    def test_problem_10(self) -&gt; None:
+        r=np.array([[.1,-.05,0],[-.2,.05,0]])
+        w=np.array([[.6,.3,.1],[0,1,0]])
+        np.testing.assert_allclose(r@w.T,[[.045,-.05],[-.105,.05]],rtol=0,atol=1e-12)
+
+    def test_problem_11(self) -&gt; None:
+        a=np.array([[2.,1.],[1.,3.]]); b=np.array([5.,5.])
+        x=np.linalg.solve(a,b)
+        np.testing.assert_allclose(x,[2,1],rtol=0,atol=1e-12)
+        np.testing.assert_allclose(a@x,b,rtol=0,atol=1e-12)
+
+    def test_problem_12(self) -&gt; None:
+        with self.assertRaises(np.linalg.LinAlgError):
+            np.linalg.solve([[1.,2.],[2.,4.]],[3.,6.])
+
+    def test_problem_13(self) -&gt; None:
+        a=np.random.Generator(np.random.PCG64(42)); b=np.random.Generator(np.random.PCG64(42))
+        x=a.standard_normal(5); y=b.standard_normal(5)
+        np.testing.assert_array_equal(x,y)
+        self.assertFalse(np.array_equal(x,a.standard_normal(5)))
+
+    def test_problem_14(self) -&gt; None:
+        r=np.full(3,1e-17)
+        self.assertEqual(np.prod(1+r)-1,0)
+        self.assertAlmostEqual(float(np.expm1(np.log1p(r).sum()))/3e-17,1,places=14)
+
+    def test_problem_15(self) -&gt; None:
+        a=np.ones((2,1)); b=np.ones(2)
+        self.assertTrue(np.allclose(a,b))
+        self.assertNotEqual(a.shape,b.shape)
+
+    def test_problem_16(self) -&gt; None:
+        a=np.array([1.,np.nan,np.inf])
+        np.testing.assert_array_equal(np.isfinite(a),[True,False,False])
+        self.assertFalse(np.isfinite(a).all())
+
+    def test_problem_17(self) -&gt; None:
+        a=np.zeros((1000,20),dtype=np.float64)
+        self.assertEqual(a.nbytes,160000)
+
+    def test_problem_18(self) -&gt; None:
+        q=[10.,-5.,0.]; a=[100.,80.,50.]; b=[105.,76.,52.]
+        python_result=python_pnl(q,a,b)
+        numpy_result=numpy_pnl(q,a,b)
+        self.assertIs(type(python_result),list)
+        self.assertIs(type(numpy_result),list)
+        self.assertEqual(python_result,[50.,20.,0.])
+        np.testing.assert_allclose(python_result,numpy_result,rtol=0,atol=1e-12)
+        for function in (python_pnl,numpy_pnl):
+            with self.assertRaises(ValueError):
+                function(q,a,b[:-1])
+
+    def test_problem_19(self) -&gt; None:
+        q=np.array([6.,3.,1.]); p0=np.full(3,100.); p1=np.array([[110,95,100],[80,105,100],[100,100,100.]])
+        v=q*p0; total=v.sum(); ends=p1@q; r=(p1/p0-1)@(v/total)
+        np.testing.assert_allclose(ends,[1045,895,1000],rtol=0,atol=1e-10)
+        np.testing.assert_allclose(ends-total,total*r,rtol=1e-12,atol=1e-10)
+
+    def test_problem_20(self) -&gt; None:
+        r=np.array([.1,-.05,0]); w=np.array([.6,.3,.1]); order=[2,0,1]
+        self.assertAlmostEqual(r[order]@w[order],r@w)
+        self.assertAlmostEqual(r@w[::-1],-.005)
+        self.assertFalse(np.isclose(r@w[::-1],r@w))
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<h2 id="setup-and-execution">Setup and Execution</h2>
+<p>Continue in the chapter environment. If a fresh environment is needed, on PowerShell run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install numpy==2.3.5
+New-Item -ItemType Directory -Force numpy_lab_617</code></pre>
+<p>On Linux/macOS use:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy==2.3.5
+mkdir -p numpy_lab_617</code></pre>
+<p>After saving the listing, run from the parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python -m unittest discover -s numpy_lab_617 -p chapter06_solutions.py -v
+python -m compileall -q numpy_lab_617</code></pre>
+<p>The same test commands work in activated PowerShell. The filename does not start with <code>test</code>, so retain the explicit discovery pattern. Expected result: <code>Ran 20 tests</code> followed by <code>OK</code> and compilation without an error.</p>
+<p>Recorded local evidence: Python 3.12.14, NumPy 2.3.5, Linux; all twenty test methods and compilation passed. This is execution evidence for these reference fixtures, not exhaustive validation of arbitrary financial data. Windows instructions were not executed locally.</p>
+<h2 id="interpreting-numerical-checks">Interpreting Numerical Checks</h2>
+<p>Small return fixtures use absolute tolerance 1e-12 where stated; holdings values use fixture-specific currency tolerances. Residual checks and scenario reconciliation compare distinct calculation routes. Random checks compare fresh generators in the same environment rather than embedding a cross-version random-output promise. Problem 18 verifies equality only: it deliberately makes no speed assertion and runs no benchmark.</p>
+<p>Problem 15 demonstrates why broadcasting-aware numerical comparison must not substitute for a shape contract. Problem 20 demonstrates why correct dimensions must not substitute for an identity contract. A reliable financial result needs both.</p>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-06-answer-review/README.md">scoped Book 1 answer review</a> retains the original listing and the Problem 18 prompt-alignment failure. The missing callable functions are now supplied and checked; the same twenty reference methods and independent scalar benchmarks were rerun. This follow-up is not independent acceptance or a performance benchmark.</p>
+<h2 id="verified-primary-references">Verified Primary References</h2>
+<ul>
+<li><a href="https://numpy.org/doc/2.3/user/basics.indexing.html">NumPy 2.3: basic indexing</a>, for slice/view behavior.</li>
+<li><a href="https://numpy.org/doc/2.3/reference/generated/numpy.allclose.html">NumPy 2.3: numpy.allclose</a>, for tolerances and broadcasting behavior.</li>
+<li><a href="https://numpy.org/doc/2.3/reference/generated/numpy.linalg.solve.html">NumPy 2.3: numpy.linalg.solve</a>, for linear-system solving and singular-system errors.</li>
+</ul>
+<p>Official references support the API behavior. Financial assumptions and exercise interpretations are stated in the problems and answers. The chapter's earlier sections retain additional topic-specific references.</p>
+<h2 id="editorial-record">Editorial Record</h2>
+<p>Draft: wrote twenty matching answers and checks. Technical + Source Review: ran the standalone suite, reviewed independent scalar calculations, shape/identity examples, and primary documentation. Production + Copyright Review: checked complete listings, cross-links, commands, and original wording. Revised Final / Canonical Edition: twenty reference checks and compilation passed. This describes author review, not independent review.</p>
+<p><strong>Next:</strong> 7.1 — Why pandas?</p>
+</main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

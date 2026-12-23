@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.9 — Duration</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="129--duration">12.9 — Duration</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define Macaulay duration as present-value-weighted cash-flow time, derive the weighting formula, compute duration for coupon and zero-coupon bonds, connect it to interest-rate sensitivity, and validate the result with Python.</p>
+<h2 id="1-duration-measures-the-timing-of-value">1. Duration measures the timing of value</h2>
+<p>A bond can promise many payments at different dates. <strong>Macaulay duration</strong> summarizes when those payments arrive, weighted by their contribution to the bond's present value. It is measured in <strong>years</strong> when cash-flow times are measured in years.</p>
+<p>Duration is not the same as contractual maturity. A conventional coupon bond pays some value before maturity, so its Macaulay duration is usually shorter than its maturity. A zero-coupon bond makes only one maturity payment, so its Macaulay duration equals its time to maturity.</p>
+<h2 id="2-pricing-and-present-value-weights">2. Pricing and present-value weights</h2>
+<p>For cash flows CF(k) at times t(k) and a flat nominal annual yield y compounded m times per year, let i=y/m. With t(k)=k/m:</p>
+<p><strong>PV(k) = CF(k)/(1+i)^k.</strong></p>
+<p><strong>P = Σ PV(k).</strong></p>
+<p>Define the normalized present-value weight:</p>
+<p><strong>w(k) = PV(k)/P.</strong></p>
+<p>For strictly positive payments, every corresponding weight is positive; zero cash flows have zero weight. For nonnegative cash flows with at least one positive payment, <strong>Σw(k)=1</strong>. The weights provide a distribution over cash-flow payment dates.</p>
+<h2 id="3-macaulay-duration-formula">3. Macaulay duration formula</h2>
+<p><strong>D_Mac = Σ[t(k) × w(k)] = [Σ t(k)PV(k)]/P.</strong></p>
+<p>For a conventional fixed-coupon bullet bond with n periods, coupon C=Fc/m, and final principal F:</p>
+<p><strong>D_Mac = [Σ from k=1 to n of (k/m)C/(1+i)^k + (n/m)F/(1+i)^n] / P.</strong></p>
+<p>The formula explicitly counts the final coupon through the sum and counts the final principal once through the additional term.</p>
+<h2 id="4-worked-example--three-year-6-coupon-bond">4. Worked example — Three-year 6% coupon bond</h2>
+<p>Assume face value <strong>$1,000</strong>, coupon rate <strong>6%</strong>, semiannual frequency <strong>m=2</strong>, three years to maturity, and nominal annual yield <strong>y=6%</strong>.</p>
+<p>The coupon is <strong>$30</strong>, periodic yield <strong>3%</strong>, and n=6. Because coupon and yield rates match, <strong>P=$1,000</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Payment time (years)</th>
+<th style="text-align: right;">Cash flow</th>
+<th>Present value</th>
+<th>PV weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">$30</td>
+<td>30/(1.03)</td>
+<td>PV/1000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">$30</td>
+<td>30/(1.03)^2</td>
+<td>PV/1000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">$30</td>
+<td>30/(1.03)^3</td>
+<td>PV/1000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">$30</td>
+<td>30/(1.03)^4</td>
+<td>PV/1000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">$30</td>
+<td>30/(1.03)^5</td>
+<td>PV/1000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">$1,030</td>
+<td>1030/(1.03)^6</td>
+<td>PV/1000</td>
+</tr>
+</tbody>
+</table>
+</div><p>Multiply each time by its present-value weight and add the results. The resulting Macaulay duration is <strong>less than three years</strong> because some value arrives before maturity.</p>
+<p>The Python lab calculates the full-precision value without rounding intermediate cash-flow weights.</p>
+<h2 id="5-zero-coupon-bond-duration">5. Zero-coupon bond duration</h2>
+<p>A zero-coupon bond has one positive promised payment at maturity T. Its present-value weight is 1, so:</p>
+<p><strong>D_Mac = T × 1 = T.</strong></p>
+<p>For a three-year zero-coupon bond, Macaulay duration is <strong>three years</strong> regardless of its yield, provided the single-payment model applies.</p>
+<h2 id="6-coupon-rate-and-maturity-effects">6. Coupon-rate and maturity effects</h2>
+<p>Holding other features comparable:</p>
+<ul>
+<li>Higher coupons move more present value to earlier dates and generally <strong>reduce Macaulay duration</strong>.</li>
+<li>Lower coupons concentrate more value at maturity and generally <strong>increase duration</strong>.</li>
+<li>Longer maturity usually increases duration, although comparisons involving unusual structures or yields require calculation.</li>
+<li>Zero-coupon bonds have the largest Macaulay duration among otherwise comparable positive-cash-flow bullet structures with the same maturity.</li>
+</ul>
+<p>Macaulay duration is a <strong>present-value-weighted average time</strong>, not a prediction of the date on which an investor recovers their purchase price.</p>
+<h2 id="7-connection-to-modified-duration">7. Connection to modified duration</h2>
+<p>Macaulay duration and modified duration are related but distinct.</p>
+<p>For a flat yield with nominal annual compounding m times per year:</p>
+<p><strong>D_Mod = D_Mac/(1+y/m).</strong></p>
+<p>Modified duration normalizes the derivative of price with respect to nominal annual yield:</p>
+<p><strong>D_Mod = -(1/P)(dP/dy).</strong></p>
+<p>Therefore for a small yield change Δy:</p>
+<p><strong>ΔP/P ≈ -D_Mod × Δy.</strong></p>
+<p>This is the first-order approximation. Section 12.10 studies modified duration in detail.</p>
+<h2 id="8-example-of-a-yield-shock">8. Example of a yield shock</h2>
+<p>Suppose a bond has price $1,000 and modified duration 2.7. A <strong>+25 basis point</strong> yield change equals <strong>+0.0025</strong>.</p>
+<p>The duration-only price approximation is:</p>
+<p><strong>ΔP ≈ -1000 × 2.7 × 0.0025 = -$6.75.</strong></p>
+<p>The estimated new price is <strong>$993.25</strong>. Exact repricing may differ because the price/yield curve has curvature.</p>
+<h2 id="9-units-and-interpretation">9. Units and interpretation</h2>
+<ul>
+<li><strong>Macaulay duration:</strong> years, as a present-value-weighted average payment time.</li>
+<li><strong>Modified duration:</strong> sensitivity to a unit change in yield expressed in decimal form; often described in years under the stated compounding convention.</li>
+<li><strong>Dollar duration:</strong> approximate currency price change per unit yield change, equal to P×D_Mod in magnitude.</li>
+<li><strong>DV01/PV01:</strong> approximate currency price change for a one-basis-point yield move, commonly <strong>P×D_Mod×0.0001</strong> for a parallel change under this model.</li>
+</ul>
+<p>Always specify the yield convention, currency notional, and whether sensitivity is per unit, per $100 face, or for a full position.</p>
+<h2 id="10-limitations">10. Limitations</h2>
+<p>Macaulay duration assumes known cash flows and discounting conventions. It does not fully describe callable, prepayable, floating-rate, or default-sensitive instruments when expected cash flows change with interest rates.</p>
+<p>A single duration number also cannot describe exposure to every point on a nonparallel yield curve. Key-rate duration and scenario-based repricing are useful extensions.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save the following as <strong>bond_duration.py</strong>. Run <code>python bond_duration.py</code> and <code>python -m compileall -q bond_duration.py</code>.</p>
+<p>Use Python 3.9 or later and the standard library; no prior script or data file is required. The lab uses rational arithmetic on the decimal text of its inputs before reporting finite floats. The shock output is a linear estimate, not repricing. The lab computes cash flows, present-value weights, Macaulay and modified duration, and a first-order yield-shock estimate. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from typing import Callable, TypedDict
+from fractions import Fraction
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def _terms(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; tuple[Fraction, Fraction]:
+    _positive_int(periods,"periods")
+    _positive_int(frequency,"frequency")
+    F=_number(face,"face",positive=True)
+    return F,F*_number(coupon_rate,"coupon rate")/frequency
+
+def _flows(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; list[Fraction]:
+    F,C=_terms(face,coupon_rate,periods,frequency)
+    return [C]*(periods-1)+[C+F]
+
+def cashflows(face: float, coupon_rate: float, periods: int, frequency: int = 2) -&gt; list[tuple[float, float]]:
+    flows=_flows(face,coupon_rate,periods,frequency)
+    return [(_report(Fraction(k,frequency),"time"),_report(cf,"cash flow"))
+            for k,cf in enumerate(flows,1)]
+
+def _exact(face: float, coupon_rate: float, periods: int, yield_rate: float, frequency: int) -&gt; tuple[Fraction, Fraction, Fraction, list[Fraction]]:
+    flows=_flows(face,coupon_rate,periods,frequency)
+    y=_number(yield_rate,"yield",signed=True)
+    base=1+y/frequency
+    if base&lt;=0:
+        raise ValueError("periodic yield must exceed -100%")
+    values=[cf/base**k for k,cf in enumerate(flows,1)]
+    p=sum(values, Fraction(0))
+    weights=[pv/p for pv in values]
+    macaulay=sum((Fraction(k,frequency)*weight for k,weight in enumerate(weights,1)), Fraction(0))
+    return p,macaulay,macaulay/base,weights
+
+class Analytics(TypedDict):
+    price: float
+    macaulay_duration: float
+    modified_duration: float
+    weights: list[float]
+
+def analytics(face: float, coupon_rate: float, periods: int, yield_rate: float, frequency: int = 2) -&gt; Analytics:
+    p,mac,mod,weights=_exact(face,coupon_rate,periods,yield_rate,frequency)
+    return dict(price=_report(p,"price"),macaulay_duration=_report(mac,"Macaulay duration"),
+                modified_duration=_report(mod,"modified duration"),
+                weights=[_report(w,"weight") for w in weights])
+
+def approximate_change(face: float, coupon_rate: float, periods: int, yield_rate: float, delta_y: float, frequency: int = 2) -&gt; float:
+    shock=_number(delta_y,"yield shock",signed=True)
+    p,_,mod,_=_exact(face,coupon_rate,periods,yield_rate,frequency)
+    return _report(-p*mod*shock,"price change")
+
+class Tests(unittest.TestCase):
+    def test_01_par(self) -&gt; None:self.assertAlmostEqual(analytics(1000,.06,6,.06)['price'],1000)
+    def test_02_weights(self) -&gt; None:self.assertAlmostEqual(sum(analytics(1000,.06,6,.06)['weights'], Fraction(0)),1)
+    def test_03_duration_positive(self) -&gt; None:self.assertGreater(analytics(1000,.06,6,.06)['macaulay_duration'],0)
+    def test_04_less_than_maturity(self) -&gt; None:self.assertLess(analytics(1000,.06,6,.06)['macaulay_duration'],3)
+    def test_05_zero_coupon(self) -&gt; None:self.assertAlmostEqual(analytics(1000,0,6,.06)['macaulay_duration'],3)
+    def test_06_modified(self) -&gt; None:
+        a=analytics(1000,.06,6,.06)
+        self.assertAlmostEqual(a['modified_duration'],a['macaulay_duration']/1.03)
+    def test_07_price_sensitivity(self) -&gt; None:self.assertLess(approximate_change(1000,.06,6,.06,.001),0)
+    def test_08_negative_shock(self) -&gt; None:self.assertGreater(approximate_change(1000,.06,6,.06,-.001),0)
+    def test_09_longer_zero(self) -&gt; None:self.assertGreater(analytics(1000,0,10,.06)['macaulay_duration'],analytics(1000,0,6,.06)['macaulay_duration'])
+    def test_10_lower_coupon(self) -&gt; None:self.assertGreater(analytics(1000,.02,6,.06)['macaulay_duration'],analytics(1000,.08,6,.06)['macaulay_duration'])
+    def test_11_finite_difference(self) -&gt; None:
+        a=analytics(1000,.06,6,.06);h=1e-5
+        slope=(analytics(1000,.06,6,.06+h)['price']-analytics(1000,.06,6,.06-h)['price'])/(2*h)
+        self.assertAlmostEqual(-slope/a['price'],a['modified_duration'],delta=1e-7)
+    def test_12_validation(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:analytics(0,.06,6,.06),lambda:analytics(1000,-.01,6,.06),lambda:analytics(1000,.06,0,.06),lambda:analytics(1000,.06,6,-2))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(ValueError): approximate_change(1000,.06,6,.06,True)
+        self.assertEqual(analytics(1e308,0,3,0,1)["macaulay_duration"],3)
+if __name__=='__main__':
+    a=analytics(1000,.06,6,.06)
+    print('Price',round(a['price'],4),'Macaulay',round(a['macaulay_duration'],6),'Modified',round(a['modified_duration'],6))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="12-exercises-with-worked-answers">12. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is Macaulay duration? <strong>Answer:</strong> The PV-weighted average time to promised payments.</li>
+<li><strong>Units:</strong> What units does Macaulay duration use? <strong>Answer:</strong> Years if time is in years.</li>
+<li><strong>Weight:</strong> Define w(k). <strong>Answer:</strong> PV(k)/P.</li>
+<li><strong>Weight sum:</strong> What is Σw(k)? <strong>Answer:</strong> One.</li>
+<li><strong>Coupon:</strong> Semiannual coupon on $1,000 at 6%? <strong>Answer:</strong> $30.</li>
+<li><strong>Periods:</strong> Three years semiannually? <strong>Answer:</strong> Six.</li>
+<li><strong>Price:</strong> Price at matching 6% coupon and yield? <strong>Answer:</strong> $1,000.</li>
+<li><strong>Maturity:</strong> Is a conventional coupon bond's Macaulay duration typically shorter than maturity? <strong>Answer:</strong> Yes, for positive interim coupons.</li>
+<li><strong>Zero coupon:</strong> Duration of a five-year zero-coupon bond? <strong>Answer:</strong> Five years.</li>
+<li><strong>Higher coupon:</strong> What is the usual duration effect? <strong>Answer:</strong> Duration decreases.</li>
+<li><strong>Lower coupon:</strong> What is the usual duration effect? <strong>Answer:</strong> Duration increases.</li>
+<li><strong>Modified relation:</strong> State D_Mod. <strong>Answer:</strong> D_Mac/(1+y/m).</li>
+<li><strong>Yield units:</strong> Convert 25 bp to decimal yield. <strong>Answer:</strong> 0.0025.</li>
+<li><strong>Shock:</strong> Estimate ΔP for P=$1,000, D_Mod=2.7, and +25 bp. <strong>Answer:</strong> -$6.75.</li>
+<li><strong>New price:</strong> What is the approximate price? <strong>Answer:</strong> $993.25.</li>
+<li><strong>Dollar duration:</strong> What is its magnitude for P and D_Mod? <strong>Answer:</strong> P×D_Mod per unit decimal yield.</li>
+<li><strong>DV01:</strong> Give the approximate formula. <strong>Answer:</strong> P×D_Mod×0.0001.</li>
+<li><strong>Limitation:</strong> Why may duration fail for callable bonds? <strong>Answer:</strong> Their expected cash flows can change as yields change.</li>
+</ol>
+<h2 id="13-applied-mini-project--duration-comparison">13. Applied mini-project — Duration comparison</h2>
+<p>Build a duration report for $1,000 face-value bonds with three-year maturity, semiannual payments, and annual coupons of <strong>0%, 2%, 4%, 6%, and 8%</strong>, all valued at a 6% nominal annual yield.</p>
+<p>For each bond, report price, sum of present-value weights, Macaulay duration, modified duration, and the first-order price impact of a +50-bp yield shock. Reprice exactly and compare.</p>
+<p><strong>Acceptance criteria:</strong> Weights sum to 1; zero-coupon Macaulay duration equals three years; positive-coupon Macaulay durations are less than maturity; duration decreases as coupon increases in this comparison; and all 12 reference tests pass.</p>
+<h2 id="14-next-section">14. Next section</h2>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.10 — Modified Duration.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties">CFA Institute — Yield-Based Bond Duration Measures and Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-convexity-and-portfolio-properties">CFA Institute — Yield-Based Bond Convexity and Portfolio Properties (2026 public overview)</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://openstax.org/details/books/principles-finance-2e">OpenStax — Principles of Finance 2e</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.08-accrued-interest-and-clean-vs-dirty-price.html">Previous · 12.8 — Accrued Interest and Clean vs. Dirty Price</a><a href="12.10-modified-duration.html">Next · 12.10 — Modified Duration</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

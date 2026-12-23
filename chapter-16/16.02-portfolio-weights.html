@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.2 — Portfolio Weights</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="162--portfolio-weights">16.2 — Portfolio Weights</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate portfolio weights from position market values, distinguish long-only and signed weights, quantify net and gross exposure, measure concentration, calculate drifted allocations, and derive basic target rebalancing trades. Recognize valuation, cash, financing, and execution assumptions.</p>
+<h2 id="1-portfolio-weights-as-a-valuation-ratio">1. Portfolio weights as a valuation ratio</h2>
+<p>Let qᵢ be the quantity of asset i, Pᵢ its consistently timed and currency-converted price, and Vᵢ=qᵢPᵢ its market value. Let total net asset value be V=ΣVᵢ, assuming all relevant positions and cash are represented and V&gt;0.</p>
+<p>The <strong>portfolio value weight</strong> is:</p>
+<p><strong>wᵢ=Vᵢ/V.</strong></p>
+<p>For long-only assets worth $600 and $400, V=$1,000 and weights are <strong>[.60,.40]</strong>.</p>
+<p>This is a <em>point-in-time</em> measure. Weights change with prices, deposits, withdrawals, and trades.</p>
+<h2 id="2-fully-invested-weights-and-cash">2. Fully invested weights and cash</h2>
+<p>If every asset, cash balance, and liability relevant to the chosen portfolio definition is included:</p>
+<p><strong>Σᵢwᵢ=1.</strong></p>
+<p>A portfolio with risky-asset weights [.6,.3] and cash .1 is fully represented as [.6,.3,.1]. Calling [.6,.3] a fully invested portfolio without recording cash would omit an exposure.</p>
+<p>A residual weight can be calculated as <strong>w_cash=1−Σw_risky</strong>, but only when the denominator, leverage, and balance-sheet treatment are clear.</p>
+<h2 id="3-from-shares-and-prices-to-weights">3. From shares and prices to weights</h2>
+<p>Suppose a portfolio holds:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th style="text-align: right;">Quantity</th>
+<th style="text-align: right;">Unit price</th>
+<th style="text-align: right;">Market value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">$100</td>
+<td style="text-align: right;">$200</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">$50</td>
+<td style="text-align: right;">$150</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>$350</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>Weights are <strong>200/350=4/7≈57.14%</strong> and <strong>150/350=3/7≈42.86%</strong>.</p>
+<p>For securities in different currencies, convert market values into one base currency at a documented valuation timestamp before calculating weights.</p>
+<h2 id="4-long-only-and-signed-weights">4. Long-only and signed weights</h2>
+<p>A <strong>long-only</strong> portfolio has nonnegative weights. A short position may produce a negative value weight, but signed weights alone do not model collateral, margin, financing, and derivative notional conventions.</p>
+<p>For signed weights <strong>[1.2,−.2]</strong>:</p>
+<ul>
+<li>Net exposure: 1.2−.2=<strong>1.0</strong>.</li>
+<li>Long exposure: <strong>1.2</strong>.</li>
+<li>Signed short exposure: <strong>−.2</strong>.</li>
+<li>Gross exposure: |1.2|+|−.2|=<strong>1.4</strong>.</li>
+</ul>
+<p>Gross exposure above 1 indicates leveraged gross positions relative to the chosen NAV denominator. Net exposure of 1 does not imply unleveraged risk.</p>
+<h2 id="5-weight-normalization-and-validation">5. Weight normalization and validation</h2>
+<p>When position values are nonnegative and their total is positive, weights follow by dividing each value by the total.</p>
+<p>For signed values, NAV normalization is meaningful only when net asset value is positive and the accounting treatment is defined.</p>
+<p>Practical checks include:</p>
+<ol type="1">
+<li>Numeric, finite position values and prices.</li>
+<li>Correct currency conversion and valuation timestamps.</li>
+<li>Positive net asset value.</li>
+<li>Explicit treatment of cash, borrowing, liabilities, and shorts.</li>
+<li>A declared floating-point tolerance for Σw=1.</li>
+<li>Clear constraints on negative weights and leverage.</li>
+</ol>
+<p>Do not silently renormalize an invalid portfolio when the discrepancy could represent omitted cash or a data-quality error.</p>
+<h2 id="6-concentration-measures">6. Concentration measures</h2>
+<p>A simple concentration metric for <strong>long-only, nonnegative weights</strong> is the Herfindahl–Hirschman Index:</p>
+<p><strong>HHI=Σᵢwᵢ².</strong></p>
+<p>For equal weights [.5,.5], HHI=.25+.25=.5. For [1,0], HHI=1.</p>
+<p>The <strong>concentration-equivalent number of holdings</strong> is:</p>
+<p><strong>N_eff=1/HHI</strong>.</p>
+<p>For two equal holdings, N_eff=2. For four equal holdings, HHI=.25 and N_eff=4.</p>
+<p>HHI is not a covariance-aware risk measure: two equally weighted assets can still be highly correlated. Signed leveraged portfolios require more carefully defined concentration metrics.</p>
+<h2 id="7-portfolio-return-and-starting-weights">7. Portfolio return and starting weights</h2>
+<p>If wᵢ,0 are <strong>beginning-of-period</strong> weights and Rᵢ are consistent one-period asset returns, then, before external cash flows and costs:</p>
+<p><strong>Rₚ=Σᵢwᵢ,0Rᵢ.</strong></p>
+<p>For weights [.6,.4] and returns [.10,−.05], portfolio return=.06−.02=.04, or <strong>4%</strong>.</p>
+<p>Using end-of-period weights in this formula generally creates an error. The distinction becomes important in rebalancing and performance attribution.</p>
+<h2 id="8-weight-drift-after-market-returns">8. Weight drift after market returns</h2>
+<p>For a long-only portfolio with no interim trades or external cash flows:</p>
+<p><strong>wᵢ,1=wᵢ,0(1+Rᵢ)/Σⱼwⱼ,0(1+Rⱼ).</strong></p>
+<p>For equal starting weights and returns [.10,0]:</p>
+<p><strong>w_A,1=.55/1.05=1.1/2.1≈.52381</strong>.</p>
+<p><strong>w_B,1=.50/1.05=1/2.1≈.47619</strong>.</p>
+<p>The denominator is <strong>1+Rₚ</strong>. This example assumes no complete loss of a position; the reference helper requires individual returns greater than −100%.</p>
+<h2 id="9-rebalancing-to-target-weights">9. Rebalancing to target weights</h2>
+<p>Given current position values Vᵢ and a target allocation wᵢ*, a simple <strong>pre-cost, fully invested</strong> dollar trade is:</p>
+<p><strong>Tradeᵢ=wᵢ*V−Vᵢ.</strong></p>
+<p>For current values [$600,$400], total V=$1,000, and target [.5,.5]:</p>
+<p><strong>Trade_A=$500−$600=−$100</strong> (sell).</p>
+<p><strong>Trade_B=$500−$400=+$100</strong> (buy).</p>
+<p>The trades sum to zero before costs. Real implementations must account for transaction costs, whole shares, cash reserves, tax lots, settlement, and liquidity constraints.</p>
+<p>A common <strong>one-way turnover</strong> convention is half the sum of absolute trade values divided by NAV:</p>
+<p><strong>Turnover=(Σ|Tradeᵢ|)/(2V)</strong>.</p>
+<p>Here turnover=$200/(2×$1,000)=<strong>10%</strong>. Alternative turnover conventions exist and should be declared.</p>
+<h2 id="10-practical-constraints">10. Practical constraints</h2>
+<p>Examples include maximum issuer weight, sector exposure limits, minimum cash, gross leverage cap, short-sale restrictions, and lot-size constraints.</p>
+<p>A 30% maximum issuer weight rejects a 40% allocation even when all weights sum to one. Constraints may conflict, so feasibility must be checked before generating orders.</p>
+<h2 id="11-numerical-considerations">11. Numerical considerations</h2>
+<p>Weights often contain floating-point approximations. A strict test of <code>sum(weights) == 1.0</code> can fail for harmless rounding errors. Use a documented absolute tolerance such as <code>1e-10</code> for educational examples, but do not use tolerance to conceal material missing exposure.</p>
+<p>For very large or offsetting signed positions, numerical precision and denominator stability need additional review.</p>
+<h2 id="12-python-reference-implementation">12. Python reference implementation</h2>
+<p>Save as <code>portfolio_weights.py</code>. The reference implementation calculates position values, normalized weights, exposure, long-only HHI, post-return drift, and pre-cost target trades. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+
+from typing import Callable, Sequence, TypedDict, Union
+from decimal import Decimal
+
+ExposuresResult = TypedDict("ExposuresResult", {
+    "net": float,
+    "gross": float,
+    "long": float,
+    "short": float,
+})
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: object) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def finite(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError("nonempty sequence required")
+    if any(not finite_number(v) for v in values):
+        raise ValueError("finite numeric values required")
+    return list(values)
+
+def market_values(quantities: Sequence[float], prices: Sequence[float]) -&gt; list[float]:
+    q,p=finite(quantities),finite(prices)
+    if len(q)!=len(p) or any(v&lt;=0 for v in p):
+        raise ValueError("aligned quantities and positive prices required")
+    return [report(exact(a)*exact(b)) for a,b in zip(q,p)]
+
+def weights_from_values(values: Sequence[float], long_only: bool = True) -&gt; list[float]:
+    if type(long_only) is not bool:
+        raise ValueError("boolean long_only required")
+    v=finite(values)
+    if long_only and any(x&lt;0 for x in v):
+        raise ValueError("long-only values must be nonnegative")
+    total=sum((map(exact,v)), Fraction(0))
+    if total&lt;=0:
+        raise ValueError("positive net asset value required")
+    result=[report(exact(x)/total) for x in v]
+    # Large offsetting signed ratios may lose the net budget on reporting.
+    validate_weights(result,long_only=long_only)
+    return result
+
+def validate_weights(weights: Sequence[float], long_only: bool = True, tol: float = 1e-10) -&gt; list[float]:
+    if type(long_only) is not bool or not finite_number(tol) or not 0&lt;=tol&lt;1:
+        raise ValueError("boolean policy and finite tolerance in [0,1) required")
+    w=finite(weights)
+    if long_only and any(x&lt;0 for x in w):
+        raise ValueError("negative weight in long-only portfolio")
+    if abs(sum((map(exact,w)), Fraction(0))-1)&gt;exact(tol):
+        raise ValueError("weights must sum to one within tolerance")
+    return w
+
+def exposures(weights: Sequence[float]) -&gt; ExposuresResult:
+    w=list(map(exact,validate_weights(weights,long_only=False)))
+    return {"net":report(sum(w, Fraction(0))),"gross":report(sum((abs(x) for x in w), Fraction(0))),
+            "long":report(sum((max(x,Fraction(0)) for x in w), Fraction(0))),"short":report(sum((min(x,Fraction(0)) for x in w), Fraction(0)))}
+
+def concentration_hhi(weights: Sequence[float]) -&gt; float:
+    w=validate_weights(weights,long_only=True)
+    return report(sum((exact(x)**2 for x in w), Fraction(0)))
+
+def drifted_weights(weights: Sequence[float], returns: Sequence[float]) -&gt; list[float]:
+    w=validate_weights(weights,long_only=True);r=finite(returns)
+    if len(w)!=len(r) or any(x&lt;=-1 for x in r):
+        raise ValueError("aligned returns greater than -100% required")
+    end_values=[exact(a)*(1+exact(x)) for a,x in zip(w,r)]
+    total=sum(end_values, Fraction(0))
+    if total&lt;=0:
+        raise ValueError("nonpositive ending value")
+    result=[report(v/total) for v in end_values]
+    validate_weights(result)
+    return result
+
+def target_trades(current_values: Sequence[float], target_weights: Sequence[float]) -&gt; list[float]:
+    v=finite(current_values)
+    if any(x&lt;0 for x in v):
+        raise ValueError("long-only current values required")
+    w=validate_weights(target_weights,long_only=True)
+    if len(v)!=len(w):
+        raise ValueError("aligned current values and target weights required")
+    total=sum((map(exact,v)), Fraction(0))
+    if total&lt;=0:
+        raise ValueError("positive portfolio value required")
+    # Explicitly normalize only targets already accepted within tolerance,
+    # so a tiny weight residual cannot create a material dollar cash flow.
+    budget=sum((map(exact,w)), Fraction(0))
+    return [report(total*exact(target)/budget-exact(current)) for target,current in zip(w,v)]
+
+class PortfolioWeightTests(unittest.TestCase):
+    def test_01_values(self) -&gt; None: self.assertEqual(market_values([2,3],[100,50]),[200,150])
+    def test_02_weights(self) -&gt; None: self.assertEqual(weights_from_values([600,400]),[.6,.4])
+    def test_03_cash(self) -&gt; None: self.assertEqual(validate_weights([.6,.3,.1]),[.6,.3,.1])
+    def test_04_short(self) -&gt; None: self.assertEqual(weights_from_values([120,-20],False),[1.2,-.2])
+    def test_05_gross(self) -&gt; None: self.assertAlmostEqual(exposures([1.2,-.2])["gross"],1.4)
+    def test_06_long(self) -&gt; None: self.assertAlmostEqual(exposures([1.2,-.2])["long"],1.2)
+    def test_07_short_exposure(self) -&gt; None: self.assertAlmostEqual(exposures([1.2,-.2])["short"],-.2)
+    def test_08_hhi(self) -&gt; None: self.assertAlmostEqual(concentration_hhi([.5,.5]),.5)
+    def test_09_drift(self) -&gt; None:
+        self.assertAlmostEqual(drifted_weights([.5,.5],[.1,0])[0],1.1/2.1)
+    def test_10_trades(self) -&gt; None: self.assertEqual(target_trades([600,400],[.5,.5]),[-100,100])
+    def test_11_zero_weight(self) -&gt; None: self.assertEqual(weights_from_values([100,0]),[1,0])
+    def test_12_invalid(self) -&gt; None:
+        invalid: tuple[Callable[[], object], ...] = (lambda:validate_weights([.6,.3]),
+                   lambda:validate_weights([1.2,-.2]),
+                   lambda:weights_from_values([0,0]),
+                   lambda:market_values([1],[0]),
+                   lambda:drifted_weights([.5,.5],[-1,0]),
+                   lambda:target_trades([1,2],[1]))
+        for fn in invalid:
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    print("Weights:",weights_from_values([600,400]))
+    print("Rebalance trades:",target_trades([600,400],[.5,.5]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python portfolio_weights.py
+python -m compileall -q portfolio_weights.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-weights-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<p>Integer inputs retain their precision; rational intermediate arithmetic interprets floats by displayed decimal values. Every reported numeric field must be finite and nonzero values may not silently underflow. Normalized output weights must still satisfy the declared budget tolerance; otherwise reporting is rejected. Each market-value field must be representable, while a trade calculation can use an oversized internal NAV if final trades are representable. Rounded exposure components can lose a small net when recombined; net exposure is computed from the original inputs before rounding.</p>
+<p>Weight validation requires boolean policy and finite absolute tolerance in [0,1). It does not silently normalize general portfolios. <code>target_trades</code> explicitly normalizes only target vectors already accepted within tolerance, preserving the pre-cost dollar budget rather than amplifying tiny weight residuals at large NAV. Invalid budgets remain rejected. Budget conservation holds in rational intermediates; reported floats can have rounding residuals and are not lot-rounded executable orders. These educational conventions do not imply binary-float compatibility, margin-model acceptance or performance suitability.</p>
+<h2 id="13-hands-on-lab--portfolio-allocation-and-rebalancing">13. Hands-on lab — Portfolio allocation and rebalancing</h2>
+<p><strong>Scenario:</strong> A fictional investor has positions worth [$600,$400] and wants to study a 50/50 target allocation.</p>
+<ol type="1">
+<li>Calculate initial weights.</li>
+<li>Verify full investment.</li>
+<li>Compute long-only concentration HHI.</li>
+<li>Model returns [.10,−.05] and calculate the portfolio return.</li>
+<li>Compute end-of-period weights without trading.</li>
+<li>Distinguish stages: an independent initial 50/50 rebalance of [600,400] trades [−100,+100]. After the modeled returns, current values are [660,380], NAV=1040 and the main post-return 50/50 rebalance trades [−140,+140] before costs.</li>
+<li>Initial-stage gross traded value is 200 and one-way turnover=.10; post-return gross traded value is 280 and turnover=140/1040=7/52. Do not mix the two valuation times.</li>
+<li>At the post-return stage, hypothetical cost .001 times gross traded value is .28. Fund it from wealth: post-cost NAV=1039.72, equal target values=519.86 and trades=[−140.14,+139.86], summing to −.28. This supplemental cost design is separate from the source pre-cost helper; the initial-stage cost quote remains .20.</li>
+<li>Post-return prices [110,47.5] imply fractional target shares, so exact whole-share implementation may be infeasible. A 5% cash minimum requires an explicit cash slot, for example [.475,.475,.05]; the separate pre-cost target for current [660,380,0] trades [−166,+114,+52]. This is not a constrained order optimizer.</li>
+<li>Record synthetic initial/post-return labels, fictional USD, source hash and assumptions; real dates and actual execution prices, taxes, lot sizes, liquidity and financing are unavailable.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> Initial weights [.6,.4], HHI=.52, portfolio return=.04. The initial pre-cost rebalance to [.5,.5] requires selling $100 of A and buying $100 of B.</p>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Value weights:</strong> Asset values $600 and $400. <strong>Worked solution:</strong> [.6,.4].</p></li>
+<li><p><strong>Share holdings:</strong> 2 shares at $100, 3 at $50. <strong>Worked solution:</strong> Values $200,$150; weights 4/7,3/7.</p></li>
+<li><p><strong>Cash:</strong> Weights [.6,.3,.1]. <strong>Worked solution:</strong> Includes 10% cash; sums to 1.</p></li>
+<li><p><strong>Unallocated cash:</strong> Weights [.6,.3]. <strong>Worked solution:</strong> Missing 10% if fully invested including cash.</p></li>
+<li><p><strong>Long-only:</strong> Weights [.7,.3]. <strong>Worked solution:</strong> Valid nonnegative allocations.</p></li>
+<li><p><strong>Short position:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> Net=1, gross=1.4.</p></li>
+<li><p><strong>Long exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> 1.2.</p></li>
+<li><p><strong>Short exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> −.2 signed; absolute short exposure .2.</p></li>
+<li><p><strong>Concentration HHI:</strong> Weights [.5,.5]. <strong>Worked solution:</strong> HHI=.5.</p></li>
+<li><p><strong>Concentration HHI:</strong> Weights [1,0]. <strong>Worked solution:</strong> HHI=1.</p></li>
+<li><p><strong>Effective holdings:</strong> HHI=.25. <strong>Worked solution:</strong> 1/HHI=4 as concentration-equivalent count.</p></li>
+<li><p><strong>Weight drift:</strong> 50/50 portfolio, returns 10%,0%. <strong>Worked solution:</strong> New weights ≈.52381,.47619.</p></li>
+<li><p><strong>Return weighting:</strong> Weights [.6,.4], returns .10,−.05. <strong>Worked solution:</strong> Portfolio return=.04.</p></li>
+<li><p><strong>Target trade:</strong> Current values $600,$400, target 50/50. <strong>Worked solution:</strong> Sell $100 A, buy $100 B before costs.</p></li>
+<li><p><strong>Turnover:</strong> Trades −$100,+$100, NAV $1,000. <strong>Worked solution:</strong> One-way turnover=100/1000=.10 under half-absolute convention.</p></li>
+<li><p><strong>Fee impact:</strong> Gross traded $200, 10bp cost per dollar traded. <strong>Worked solution:</strong> Cost=$0.20.</p></li>
+<li><p><strong>Tolerance:</strong> Weights sum .999999999999. <strong>Worked solution:</strong> Small floating error can be accepted under declared tolerance.</p></li>
+<li><p><strong>Negative NAV:</strong> Signed position values total ≤0. <strong>Worked solution:</strong> Conventional NAV weight normalization invalid or economically problematic.</p></li>
+<li><p><strong>Price timing:</strong> One asset close at 4pm, another stale. <strong>Worked solution:</strong> Weights may be mismeasured; align valuation timestamps.</p></li>
+<li><p><strong>FX conversion:</strong> €100 position, USD/EUR 1.10. <strong>Worked solution:</strong> Base-currency value=$110.</p></li>
+<li><p><strong>Leverage:</strong> Gross exposure 1.4. <strong>Worked solution:</strong> Gross exposures exceed 100% of NAV.</p></li>
+<li><p><strong>Weight cap:</strong> Issuer maximum .30. <strong>Worked solution:</strong> Weight .40 violates limit.</p></li>
+<li><p><strong>Rebalancing:</strong> Target and current weights differ. <strong>Worked solution:</strong> Trade sizes depend on current NAV, costs, and constraints.</p></li>
+<li><p><strong>Rounding:</strong> Whole-share portfolio. <strong>Worked solution:</strong> Exact target weights may be infeasible after lot-size constraints.</p></li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weights sum to .9</td>
+<td>Cash or position omitted</td>
+<td>Reconcile all assets and liabilities</td>
+</tr>
+<tr class="even">
+<td>Gross exposure unexpectedly high</td>
+<td>Shorting or leverage</td>
+<td>Report net and gross separately</td>
+</tr>
+<tr class="odd">
+<td>Negative weights rejected</td>
+<td>Long-only policy</td>
+<td>Explicitly permit and govern shorts</td>
+</tr>
+<tr class="even">
+<td>Weights drift without trades</td>
+<td>Unequal market returns</td>
+<td>Recompute post-period values</td>
+</tr>
+<tr class="odd">
+<td>Target trades do not balance</td>
+<td>Cash or costs excluded</td>
+<td>Reconcile portfolio accounting</td>
+</tr>
+<tr class="even">
+<td>Incorrect concentration</td>
+<td>Signed HHI used naively</td>
+<td>Use a metric appropriate to exposures</td>
+</tr>
+<tr class="odd">
+<td>Different weights across systems</td>
+<td>Currency/time mismatch</td>
+<td>Standardize price snapshots</td>
+</tr>
+<tr class="even">
+<td>Tiny sum-to-one mismatch</td>
+<td>Floating-point rounding</td>
+<td>Apply documented tolerance</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-status">16. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, broader integration and independent acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 16.3 — Portfolio Return.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.statistics.html">NumPy statistics</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="16.01-portfolio-fundamentals.html">Previous · 16.1 — Portfolio Fundamentals</a><a href="16.03-portfolio-return.html">Next · 16.3 — Portfolio Return</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

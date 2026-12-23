@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.14 — Chapter Project — Financial Statistical Analysis Toolkit</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1514--chapter-project--financial-statistical-analysis-toolkit">15.14 — Chapter Project — Financial Statistical Analysis Toolkit</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="project-overview">Project overview</h2>
+<p>Build a reproducible <strong>Financial Statistical Analysis Toolkit</strong> for a fictional asset and market benchmark. The project integrates the chapter's descriptive statistics, covariance and correlation, sampling uncertainty, linear regression, financial return measurement, rolling analytics, and data-quality safeguards.</p>
+<p>The objective is <strong>auditable analysis</strong>, not automated trading or investment advice. A mathematically correct calculation is not sufficient if timestamps, corporate actions, or the sampling universe are invalid.</p>
+<h2 id="learning-outcomes">Learning outcomes</h2>
+<p>After completing the project, a learner should be able to:</p>
+<ol type="1">
+<li>Ingest and validate chronological asset and benchmark price series.</li>
+<li>Calculate simple returns, arithmetic means, sample volatility, and compounded performance.</li>
+<li>Estimate sample covariance, Pearson correlation, and a simple market-model regression.</li>
+<li>Construct a normal-approximation confidence interval while documenting when it is unreliable.</li>
+<li>Calculate rolling means and empirical tail-loss metrics with explicit conventions.</li>
+<li>Design checks for missingness, data leakage, survivorship, and overlapping observations.</li>
+<li>Produce a reproducible report and a structured acceptance-evidence package.</li>
+<li>Distinguish <strong>reference tests included</strong> from <strong>runtime validation actually performed</strong>.</li>
+</ol>
+<h2 id="1-problem-statement">1. Problem statement</h2>
+<p>An investment research team receives two aligned, hypothetical end-of-day price series: one for an asset and one for a benchmark. It needs a compact, transparent statistical summary before approving a larger research study.</p>
+<p>The toolkit must answer:</p>
+<ul>
+<li>What is the asset's observed mean simple return and sample volatility?</li>
+<li>What was its realized compounded return?</li>
+<li>How closely did its returns move with the benchmark?</li>
+<li>What intercept and slope result from a simple OLS market regression?</li>
+<li>How did the trailing mean change over the observation window?</li>
+<li>What are the selected empirical VaR and expected-shortfall estimates?</li>
+<li>What are the major statistical and data-engineering limitations?</li>
+</ul>
+<h2 id="2-requirements-and-non-goals">2. Requirements and non-goals</h2>
+<h3 id="functional-requirements">Functional requirements</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Requirement</th>
+<th>Acceptance criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FR-01</td>
+<td>Price validation</td>
+<td>Reject nonfinite and nonpositive prices</td>
+</tr>
+<tr class="even">
+<td>FR-02</td>
+<td>Chronological alignment</td>
+<td>Equal-length, matched-date price series</td>
+</tr>
+<tr class="odd">
+<td>FR-03</td>
+<td>Simple returns</td>
+<td>Calculate Pₜ/Pₜ₋₁−1</td>
+</tr>
+<tr class="even">
+<td>FR-04</td>
+<td>Descriptive statistics</td>
+<td>Mean and sample SD</td>
+</tr>
+<tr class="odd">
+<td>FR-05</td>
+<td>Dependence</td>
+<td>Sample covariance and Pearson correlation</td>
+</tr>
+<tr class="even">
+<td>FR-06</td>
+<td>Regression</td>
+<td>OLS intercept, slope, R², SSE</td>
+</tr>
+<tr class="odd">
+<td>FR-07</td>
+<td>Uncertainty</td>
+<td>Normal-approximation mean CI with warning</td>
+</tr>
+<tr class="even">
+<td>FR-08</td>
+<td>Rolling statistics</td>
+<td>Full-window trailing mean</td>
+</tr>
+<tr class="odd">
+<td>FR-09</td>
+<td>Tail risk</td>
+<td>Documented nearest-rank VaR and discrete ES</td>
+</tr>
+<tr class="even">
+<td>FR-10</td>
+<td>Evidence</td>
+<td>Deterministic tests and provenance checklist</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="non-goals">Non-goals</h3>
+<p>The reference implementation does <strong>not</strong> claim to provide institutional-grade portfolio analytics, HAC standard errors, bootstrap inference, corporate-action normalization, point-in-time universe reconstruction, production data security, or regulatory VaR/ES certification. Those are separate extensions.</p>
+<h2 id="3-architecture-and-data-flow">3. Architecture and data flow</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>CSV or validated price arrays
+        |
+        v
+Schema / date / positivity checks
+        |
+        v
+Chronologically aligned simple returns
+        |
+        +--&gt; Descriptive statistics
+        +--&gt; Covariance / correlation
+        +--&gt; OLS alpha / beta / R²
+        +--&gt; Approximate mean confidence interval
+        +--&gt; Rolling mean
+        +--&gt; Historical VaR / ES
+        |
+        v
+Structured report + assumptions + evidence log</code></pre>
+<p>The toolkit uses Python's standard library to keep the mathematical operations visible. The example CSV loader is intentionally minimal and should be hardened before real-world ingestion.</p>
+<h2 id="4-input-contract">4. Input contract</h2>
+<p>The CSV schema is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="csv"><code>date,asset_price,benchmark_price
+2026-01-05,100,100
+2026-01-06,101,102
+2026-01-07,103,104
+2026-01-08,102,103
+2026-01-09,105,106</code></pre>
+<p>Input rules:</p>
+<ul>
+<li><code>date</code> must be a unique, ascending ISO-formatted date string.</li>
+<li><code>asset_price</code> and <code>benchmark_price</code> must be finite, strictly positive numeric values.</li>
+<li>Prices must represent aligned observation times and a consistent adjustment convention.</li>
+<li>At least four price observations are required to estimate regression on at least three returns.</li>
+<li>The source universe, currency, calendar, and corporate-action policy must be documented.</li>
+</ul>
+<p><strong>Scope:</strong> The loader validates exact schema/row shape and parses canonical YYYY-MM-DD calendar dates, rejecting impossible, duplicate or descending dates. A common CSV row declares positional date alignment; it does not verify actual venue time zones, session cutoffs, source availability or corporate actions. Those require external provenance and as-of alignment.</p>
+<h2 id="5-statistical-design">5. Statistical design</h2>
+<h3 id="returns">Returns</h3>
+<p>For prices Pₜ&gt;0, compute:</p>
+<p><strong>Rₜ=Pₜ/Pₜ₋₁−1</strong>.</p>
+<h3 id="sample-statistics">Sample statistics</h3>
+<p><strong>Mean:</strong> R̄=(1/n)ΣRᵢ.</p>
+<p><strong>Sample SD:</strong> s=√[(1/(n−1))Σ(Rᵢ−R̄)²].</p>
+<p><strong>Sample covariance:</strong> cov(x,y)=Σ(xᵢ−x̄)(yᵢ−ȳ)/(n−1).</p>
+<p><strong>Pearson correlation:</strong> r=cov(x,y)/(sₓsᵧ), provided both standard deviations are nonzero.</p>
+<h3 id="ols-market-model">OLS market model</h3>
+<p><strong>R_asset,t=α+βR_benchmark,t+εₜ</strong>.</p>
+<p><strong>β̂=cov(x,y)/var(x)</strong>, and <strong>α̂=ȳ−β̂x̄</strong>.</p>
+<p>This is a descriptive market model. The intercept is not proof of alpha generation or causal performance.</p>
+<h3 id="approximate-confidence-interval">Approximate confidence interval</h3>
+<p><strong>R̄ ± z₀.₉₇₅ s/√n</strong> for a nominal 95% normal approximation.</p>
+<p>The reference toolkit labels this result <code>normal_ci_approx</code>. It is <strong>not</strong> an exact small-sample t interval, and financial dependence or heavy tails may invalidate its coverage.</p>
+<h3 id="tail-loss-conventions">Tail-loss conventions</h3>
+<p>For sorted returns r₍₁₎≤⋯≤r₍ₙ₎, use k=max(1,ceil(αn)):</p>
+<p><strong>Historical VaR=−r₍ₖ₎</strong>.</p>
+<p><strong>Discrete historical ES=−(1/k)Σᵢ₌₁ᵏ r₍ᵢ₎</strong>.</p>
+<p>This nearest-rank convention is explicit but not unique. For short series, tail estimates are extremely unstable. The signed VaR threshold can be negative if all returns are positive.</p>
+<h2 id="6-reference-python-implementation">6. Reference Python implementation</h2>
+<p>Save the following as <code>financial_statistics_toolkit.py</code>. It includes reusable calculations, a CSV loader, a report function, and <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union, TypedDict
+import csv
+import re
+import math
+import unittest
+from dataclasses import dataclass
+from pathlib import Path
+from datetime import date
+from decimal import Decimal, Context, InvalidOperation, DivisionByZero, Overflow, ROUND_HALF_EVEN, localcontext
+from fractions import Fraction
+
+class Summary(TypedDict):
+    observations: int
+    mean_return: float
+    volatility: float
+    cumulative_return: float
+    correlation: float
+    regression: dict[str, float]
+    normal_ci_approx: tuple[float, float]
+    historical_tail: dict[str, float]
+    rolling_mean: list[float]
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def as_float(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def decimal(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator)/Decimal(x.denominator)
+
+def root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return as_float(decimal(x).sqrt())
+
+def validate(xs: Sequence[float], minimum: int = 1) -&gt; list[float]:
+    if type(minimum) is not int or minimum&lt;1:
+        raise ValueError("positive integer minimum required")
+    if not isinstance(xs,(list,tuple)) or len(xs)&lt;minimum:
+        raise ValueError("insufficient observations")
+    if any(not finite_number(v) for v in xs):
+        raise ValueError("all values must be finite numbers")
+    return list(xs)
+
+def mean(xs: Sequence[float]) -&gt; float:
+    a=list(map(exact,validate(xs)))
+    return as_float(sum(a, Fraction(0))/len(a))
+
+def exact_variance(xs: Sequence[float]) -&gt; Fraction:
+    a=list(map(exact,validate(xs,2)));m=sum(a, Fraction(0))/len(a)
+    return sum(((v-m)**2 for v in a), Fraction(0))/(len(a)-1)
+
+def sample_sd(xs: Sequence[float]) -&gt; float:
+    return root(exact_variance(xs))
+
+def paired_moments(xs: Sequence[float], ys: Sequence[float]) -&gt; tuple[Fraction, Fraction, Fraction]:
+    raw_a,raw_b=validate(xs,2),validate(ys,2)
+    if len(raw_a)!=len(raw_b):
+        raise ValueError("equal-length positional series required")
+    a=list(map(exact,raw_a));b=list(map(exact,raw_b));n=len(a)
+    ma=sum(a, Fraction(0))/n;mb=sum(b, Fraction(0))/n
+    dx=[v-ma for v in a];dy=[v-mb for v in b]
+    return (sum((v*v for v in dx), Fraction(0))/(n-1),sum((x*y for x,y in zip(dx,dy)), Fraction(0))/(n-1),sum((v*v for v in dy), Fraction(0))/(n-1))
+
+def sample_covariance(xs: Sequence[float], ys: Sequence[float]) -&gt; float:
+    return as_float(paired_moments(xs,ys)[1])
+
+def pearson(xs: Sequence[float], ys: Sequence[float]) -&gt; float:
+    vx,cov,vy=paired_moments(xs,ys)
+    if vx==0 or vy==0:
+        raise ValueError("correlation undefined for constant series")
+    return root(cov*cov/(vx*vy))*(1 if cov&gt;=0 else -1)
+
+def simple_returns(prices: Sequence[float]) -&gt; list[float]:
+    p=validate(prices,2)
+    if any(v&lt;=0 for v in p):
+        raise ValueError("prices must be positive")
+    out=[]
+    for i in range(1,len(p)):
+        value=as_float(exact(p[i])/exact(p[i-1])-1)
+        if value==-1:
+            raise ValueError("positive price would falsely round to total loss")
+        out.append(value)
+    return out
+
+def compounded(returns: Sequence[float]) -&gt; float:
+    r=validate(returns)
+    if any(v &lt; -1 for v in r):
+        raise ValueError("invalid simple return")
+    if -1 in r:
+        return -1.0
+    gross=math.prod((1+exact(v) for v in r),start=Fraction(1))
+    result=as_float(gross-1)
+    if result==-1:
+        raise ValueError("positive wealth would falsely round to total loss")
+    return result
+
+def rolling_mean(xs: Sequence[float], window: int) -&gt; list[float]:
+    a=validate(xs)
+    if type(window) is not int or not 1&lt;=window&lt;=len(a):
+        raise ValueError("invalid window")
+    return [mean(a[i-window:i]) for i in range(window,len(a)+1)]
+
+def normal_mean_ci(xs: Sequence[float], confidence: float = .95) -&gt; tuple[float, float]:
+    a=validate(xs,2)
+    if not finite_number(confidence) or not 0&lt;confidence&lt;1:
+        raise ValueError("invalid confidence")
+    from statistics import NormalDist
+    tail=(1-exact(confidence))/2
+    # Lower tail avoids rounding (1+confidence)/2 to exactly one.
+    z=-NormalDist().inv_cdf(as_float(tail))
+    if z&lt;=0:
+        raise ValueError("critical value outside reportable resolution")
+    values=list(map(exact,a));m=sum(values, Fraction(0))/len(values);var=exact_variance(a)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        half=Decimal(str(z))*decimal(var/len(a)).sqrt()
+        lo,hi=as_float(decimal(m)-half),as_float(decimal(m)+half)
+    if var and not lo&lt;hi:
+        raise ValueError("positive CI width lost in float reporting")
+    return lo,hi
+
+def ols(xs: Sequence[float], ys: Sequence[float]) -&gt; dict[str, float]:
+    raw_a,raw_b=validate(xs,3),validate(ys,3)
+    if len(raw_a)!=len(raw_b):
+        raise ValueError("equal-length positional series required")
+    vx,cov,_=paired_moments(raw_a,raw_b)
+    if vx==0:
+        raise ValueError("constant predictor")
+    a=list(map(exact,raw_a));b=list(map(exact,raw_b));n=len(a)
+    beta=cov/vx;my=sum(b, Fraction(0))/n;alpha=my-beta*sum(a, Fraction(0))/n
+    fitted=[alpha+beta*x for x in a]
+    sse=sum(((y-f)**2 for y,f in zip(b,fitted)), Fraction(0));sst=sum(((y-my)**2 for y in b), Fraction(0))
+    r2=1-sse/sst if sst else Fraction(1)
+    return {"alpha":as_float(alpha),"beta":as_float(beta),"r2":as_float(r2),"sse":as_float(sse)}
+
+def historical_tail(returns: Sequence[float], tail: float = .05) -&gt; dict[str, float]:
+    r=sorted(validate(returns),key=exact)
+    if not finite_number(tail) or not 0&lt;tail&lt;1:
+        raise ValueError("invalid tail")
+    k=max(1,math.ceil(exact(tail)*len(r)))
+    return {"var":as_float(-exact(r[k-1])),"es":as_float(-sum(map(exact,r[:k]), Fraction(0))/k),"tail_count":k}
+
+def parse_price(text: str) -&gt; float:
+    # Decimal alone silently strips underscores, even in malformed prices.
+    if re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", text.strip()) is None:
+        raise ValueError("invalid numeric price")
+    try:
+        value=Decimal(text)
+    except (InvalidOperation,TypeError,ValueError) as exc:
+        raise ValueError("invalid numeric price") from exc
+    if not value.is_finite() or value&lt;=0:
+        raise ValueError("finite positive price required")
+    if value.adjusted() &gt; 308:
+        raise ValueError("price outside supported numeric range")
+    # Preserve integral CSV prices, avoiding irreversible float coercion.
+    result=int(value) if value==value.to_integral_value() else as_float(value)
+    if isinstance(result, float) and Decimal(str(result)) != value:
+        raise ValueError("price loses decimal precision in float conversion")
+    if not finite_number(result):
+        raise ValueError("price outside supported numeric range")
+    return result
+
+def load_prices_csv(path: Union[str, Path]) -&gt; tuple[list[str], list[float], list[float]]:
+    """Exact columns date,asset_price,benchmark_price; canonical ISO dates."""
+    try:
+        with Path(path).open(newline="",encoding="utf-8") as handle:
+            reader=csv.DictReader(handle,strict=True)
+            required={"date","asset_price","benchmark_price"}
+            if reader.fieldnames is None or len(reader.fieldnames)!=3 or set(reader.fieldnames)!=required:
+                raise ValueError("exactly date, asset_price, benchmark_price columns required")
+            rows=list(reader)
+    except csv.Error as exc:
+        raise ValueError("malformed CSV") from exc
+    if len(rows)&lt;4:
+        raise ValueError("at least four price dates required")
+    if any(set(row)!=required or any(row[k] is None or row[k]=="" for k in required) for row in rows):
+        raise ValueError("each CSV row requires exactly three nonempty fields")
+    dates=[row["date"] for row in rows]
+    try:
+        parsed=[date.fromisoformat(v) for v in dates]
+    except ValueError as exc:
+        raise ValueError("valid ISO calendar dates required") from exc
+    if any(v.isoformat()!=raw for v,raw in zip(parsed,dates)) or len(set(parsed))!=len(parsed) or parsed!=sorted(parsed):
+        raise ValueError("dates must be canonical, unique and increasing YYYY-MM-DD")
+    asset=[parse_price(row["asset_price"]) for row in rows]
+    bench=[parse_price(row["benchmark_price"]) for row in rows]
+    return dates,asset,bench
+
+def report(asset_prices: Sequence[float], benchmark_prices: Sequence[float], window: int = 2) -&gt; Summary:
+    asset=simple_returns(asset_prices)
+    bench=simple_returns(benchmark_prices)
+    if len(asset)!=len(bench):
+        raise ValueError("aligned prices required")
+    return {"observations":len(asset),
+            "mean_return":mean(asset),
+            "volatility":sample_sd(asset),
+            # The intermediate price ratios cancel before any float rounding.
+            "cumulative_return":simple_returns([asset_prices[0],asset_prices[-1]])[0],
+            "correlation":pearson(asset,bench),
+            "regression":ols(bench,asset),
+            "normal_ci_approx":normal_mean_ci(asset),
+            "historical_tail":historical_tail(asset),
+            "rolling_mean":rolling_mean(asset,window)}
+
+class ToolkitTests(unittest.TestCase):
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(mean([1,2,3]),2)
+    def test_02_sd(self) -&gt; None: self.assertAlmostEqual(sample_sd([1,2,3]),1)
+    def test_03_covariance(self) -&gt; None: self.assertAlmostEqual(sample_covariance([1,2,3],[2,4,6]),2)
+    def test_04_correlation(self) -&gt; None: self.assertAlmostEqual(pearson([1,2,3],[2,4,6]),1)
+    def test_05_returns(self) -&gt; None: self.assertAlmostEqual(simple_returns([100,110])[0],.1)
+    def test_06_compounding(self) -&gt; None: self.assertAlmostEqual(compounded([.1,-.1]),-.01)
+    def test_07_rolling(self) -&gt; None: self.assertEqual(rolling_mean([1,2,3,4],2),[1.5,2.5,3.5])
+    def test_08_ci_center(self) -&gt; None:
+        lo,hi=normal_mean_ci([1,2,3])
+        self.assertAlmostEqual((lo+hi)/2,2)
+    def test_09_ols(self) -&gt; None:
+        m=ols([1,2,3,4],[3,5,7,9])
+        self.assertAlmostEqual(m["beta"],2)
+        self.assertAlmostEqual(m["alpha"],1)
+    def test_10_tail(self) -&gt; None:
+        self.assertAlmostEqual(historical_tail([-.1,-.05,.01,.02],.5)["es"],.075)
+    def test_11_report(self) -&gt; None:
+        for start in (3, 3*10**15):
+            path = [start, 1, start, start]
+            self.assertEqual(report(path,[100,101,99,102])["cumulative_return"],0)
+        self.assertEqual(parse_price("1e+2"),100)
+        self.assertEqual(parse_price("100.2500"),100.25)
+        self.assertEqual(parse_price("9007199254740993"),9007199254740993)
+        for raw in ("1__0", "1_.2", "1e_2", "100_", "100.000000000000001", "100.000000000000002", "1e400"):
+            with self.assertRaises(ValueError):
+                parse_price(raw)
+        r=report([100,101,103,102,105],[100,102,104,103,106],2)
+        self.assertEqual(r["observations"],4)
+        self.assertEqual(len(r["rolling_mean"]),3)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:sample_sd([1]),lambda:pearson([1,1,1],[1,2,3]),
+                  lambda:ols([1,1,1],[2,3,4]),lambda:simple_returns([100,0]),
+                  lambda:historical_tail([.1],0),lambda:rolling_mean([1,2],3),
+                  lambda:report([100,101,102,103],[100,101],2))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    asset=[100,101,103,102,105]
+    benchmark=[100,102,104,103,106]
+    print(report(asset,benchmark))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python financial_statistics_toolkit.py
+python -m compileall -q financial_statistics_toolkit.py</code></pre>
+<p><strong>Reconciling cumulative return.</strong> For a positive price series without external flows or separate distributions, multiplying consecutive price ratios cancels every intermediate price. The report therefore computes the final price divided by the initial price, minus one, before converting to a float. For prices 3, 1, 3, 3 the result is exactly zero. Linking rounded period returns can introduce a small residual, especially after a loss close to 100%. Use <code>compounded</code> when the returns themselves are the supplied observations.</p>
+<p><strong>CSV price syntax.</strong> Use decimal digits with an optional decimal point and optional signed exponent. Surrounding whitespace is allowed. A price must be positive. For example, <code>1e2</code> means 100, while <code>1e_2</code> is rejected.</p>
+<p>Numerical policy: preserve integer inputs; use rational intermediates with displayed-decimal float values, and 80-digit Decimal roots/endpoint arithmetic before reporting floats. Nonzero unreportable outputs, false −100% loss rounding and collapsed positive-width CIs raise <code>ValueError</code>. Constant-response OLS reports R²=1 by explicit perfect-fit convention even though the usual variance fraction is undefined. CSV integral prices retain integers; nonintegral prices must retain their decimal value when converted to a float and back through its shortest decimal representation. For example, 100.2500 is accepted, while 100.000000000000001 would become 100.0 and is rejected. For finer price grids, use integer ticks at a documented common scale before importing. This prevents distinct prices from silently producing a zero return. Numeric arrays validate positional pairing only. The combined report fails explicitly if required correlation/regression is undefined; it is not a partial-report API. These educational conventions do not imply performance or binary-float compatibility.</p>
+<p>To use the CSV loader from another Python script:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from financial_statistics_toolkit import load_prices_csv, report
+
+dates, asset, benchmark = load_prices_csv("prices.csv")
+summary = report(asset, benchmark, window=2)
+print(dates[0], dates[-1], summary)</code></pre>
+<p>Scoped exact-source demonstration, CSV-helper execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-toolkit-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="7-hands-on-implementation-lab">7. Hands-on implementation lab</h2>
+<h3 id="lab-a--create-and-validate-the-dataset">Lab A — Create and validate the dataset</h3>
+<ol type="1">
+<li>Create <code>prices.csv</code> with the five sample dates.</li>
+<li>Read the CSV using <code>load_prices_csv</code>.</li>
+<li>Verify that dates are strictly increasing and unique.</li>
+<li>Inject a zero price and confirm that validation rejects it.</li>
+<li>Inject a duplicate date and confirm that validation rejects it.</li>
+<li>Document whether prices are raw or adjusted.</li>
+</ol>
+<h3 id="lab-b--calculate-returns-and-summary-statistics">Lab B — Calculate returns and summary statistics</h3>
+<ol type="1">
+<li>Compute asset and benchmark simple returns.</li>
+<li>Calculate mean and sample volatility.</li>
+<li>Calculate compounded return using the reference rational gross-product arithmetic; distinguish exact intermediate products from a float log1p/expm1 implementation.</li>
+<li>Compare arithmetic and compounded returns.</li>
+<li>For a separate disclosed stress fixture [.01,.02,−.50,.03], compute cumulative return and compare the loss impact; do not silently replace the original price-derived dataset.</li>
+</ol>
+<h3 id="lab-c--dependence-and-regression">Lab C — Dependence and regression</h3>
+<ol type="1">
+<li>Calculate covariance and correlation on aligned returns.</li>
+<li>Fit the simple market-model OLS regression.</li>
+<li>Report α̂, β̂, R², and SSE.</li>
+<li>Explain why a high R² is not a causal statement.</li>
+<li>Describe how serial dependence would affect conventional inference.</li>
+</ol>
+<h3 id="lab-d--uncertainty-and-tail-risk">Lab D — Uncertainty and tail risk</h3>
+<ol type="1">
+<li>Compute the normal-approximation mean confidence interval.</li>
+<li>Explain why a four-return sample is too small for reliable generic asymptotic inference.</li>
+<li>Compute empirical VaR and ES.</li>
+<li>Document the tail probability and discrete quantile convention.</li>
+<li>Describe why the worst one observation cannot reliably characterize a rare-event tail.</li>
+</ol>
+<h3 id="lab-e--rolling-analytics">Lab E — Rolling analytics</h3>
+<ol type="1">
+<li>Compute a trailing two-observation mean.</li>
+<li>Check that output length is n−w+1.</li>
+<li>Explain warm-up behavior.</li>
+<li>Compare windows w=2 and w=3.</li>
+<li>Specify when each rolling value becomes available for a hypothetical trading decision.</li>
+</ol>
+<h3 id="lab-f--data-quality-and-research-integrity-audit">Lab F — Data-quality and research-integrity audit</h3>
+<ol type="1">
+<li>List potential corporate actions affecting price history.</li>
+<li>Define a point-in-time universe policy, including delistings.</li>
+<li>Record feature publication and availability timestamps.</li>
+<li>Review missing data and stale prices.</li>
+<li>Count research variants to identify data-snooping exposure.</li>
+<li>Propose a chronological holdout evaluation and net-of-cost performance analysis.</li>
+</ol>
+<h2 id="8-twelve-reference-acceptance-tests">8. Twelve reference acceptance tests</h2>
+<p>The embedded <code>ToolkitTests</code> class covers:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Capability</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>Mean</td>
+<td>mean([1,2,3])=2</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>Sample SD</td>
+<td>sample_sd([1,2,3])=1</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>Covariance</td>
+<td>cov([1,2,3],[2,4,6])=2</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>Correlation</td>
+<td>r=1 for perfect positive linear relation</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Simple return</td>
+<td>100→110 gives +10%</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>Compounding</td>
+<td>+10%,−10% gives −1%</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Rolling mean</td>
+<td>[1.5,2.5,3.5]</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>Confidence interval</td>
+<td>Symmetric interval centered on mean</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td>OLS</td>
+<td>Slope=2 and intercept=1</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Historical ES</td>
+<td>Worst-half loss=.075</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>End-to-end report</td>
+<td>Four returns and three w=2 rolling means</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Invalid inputs</td>
+<td>Expected ValueError paths</td>
+</tr>
+</tbody>
+</table>
+</div><p>These remain twelve distinct reference test definitions. Their scoped execution is recorded in the linked QA evidence; it does not establish independent acceptance or production readiness.</p>
+<h2 id="9-production-readiness-checklist">9. Production-readiness checklist</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Domain</th>
+<th>Acceptance evidence needed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data provenance</td>
+<td>Source identifier, snapshot hash, adjustment policy</td>
+</tr>
+<tr class="even">
+<td>Alignment</td>
+<td>Timestamp join rules and exchange calendar</td>
+</tr>
+<tr class="odd">
+<td>Mathematical correctness</td>
+<td>Independent formula verification</td>
+</tr>
+<tr class="even">
+<td>Reproducibility</td>
+<td>Python version, code commit, deterministic fixtures</td>
+</tr>
+<tr class="odd">
+<td>Numerical stability</td>
+<td>Extreme values and cancellation checks</td>
+</tr>
+<tr class="even">
+<td>Security</td>
+<td>Input sanitization and approved storage locations</td>
+</tr>
+<tr class="odd">
+<td>Performance</td>
+<td>Benchmark against representative dataset sizes</td>
+</tr>
+<tr class="even">
+<td>Observability</td>
+<td>Runtime, error counts, validation failures</td>
+</tr>
+<tr class="odd">
+<td>Bias control</td>
+<td>Survivorship, leakage, selection, and missingness audits</td>
+</tr>
+<tr class="even">
+<td>Inference</td>
+<td>Dependence, heteroskedasticity, and model diagnostics</td>
+</tr>
+<tr class="odd">
+<td>Change management</td>
+<td>Versioned assumptions and review approvals</td>
+</tr>
+<tr class="even">
+<td>Acceptance</td>
+<td>Executed tests with recorded pass/fail evidence</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Current certification:</strong> NOT_CERTIFIED. Publication of reference code is not proof of runtime or enterprise validation.</p>
+<h2 id="10-failure-scenarios-and-remediation">10. Failure scenarios and remediation</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Failure</th>
+<th>Likely cause</th>
+<th>Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Division by zero in returns</td>
+<td>Zero price</td>
+<td>Reject invalid input</td>
+</tr>
+<tr class="even">
+<td>Undefined correlation</td>
+<td>Constant series</td>
+<td>Raise explicit validation error</td>
+</tr>
+<tr class="odd">
+<td>Undefined OLS slope</td>
+<td>Zero predictor variance</td>
+<td>Require variable benchmark</td>
+</tr>
+<tr class="even">
+<td>Unexpected high returns</td>
+<td>Unadjusted split</td>
+<td>Reconcile corporate actions</td>
+</tr>
+<tr class="odd">
+<td>Regression sample mismatch</td>
+<td>Different dates</td>
+<td>Align observation timestamps</td>
+</tr>
+<tr class="even">
+<td>CI unrealistically narrow</td>
+<td>iid approximation invalid</td>
+<td>Dependence-aware inference</td>
+</tr>
+<tr class="odd">
+<td>VaR/ES unstable</td>
+<td>Very small tail sample</td>
+<td>Expand history and stress test</td>
+</tr>
+<tr class="even">
+<td>Rolling values used too early</td>
+<td>Look-ahead</td>
+<td>Enforce signal availability and lag</td>
+</tr>
+<tr class="odd">
+<td>Backtest deteriorates live</td>
+<td>Overfit strategy or regime change</td>
+<td>Holdout and prospective monitoring</td>
+</tr>
+<tr class="even">
+<td>CSV parsing failure</td>
+<td>Missing fields or malformed numbers</td>
+<td>Validate schema and fail explicitly</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-twenty-four-worked-exercises">11. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Mean:</strong> Returns [.01,.02,.03]. <strong>Worked solution:</strong> Mean=.02.</p></li>
+<li><p><strong>Sample SD:</strong> Same returns. <strong>Worked solution:</strong> s=.01.</p></li>
+<li><p><strong>Covariance:</strong> x=[1,2,3], y=[2,4,6]. <strong>Worked solution:</strong> Sample covariance=2.</p></li>
+<li><p><strong>Correlation:</strong> Same x and y. <strong>Worked solution:</strong> Pearson r=1.</p></li>
+<li><p><strong>Simple return:</strong> Price 100→110. <strong>Worked solution:</strong> Return=.1.</p></li>
+<li><p><strong>Compounded return:</strong> Returns [.1,−.1]. <strong>Worked solution:</strong> Cumulative=−.01.</p></li>
+<li><p><strong>Rolling mean:</strong> Values [1,2,3,4], w=2. <strong>Worked solution:</strong> [1.5,2.5,3.5].</p></li>
+<li><p><strong>CI center:</strong> Values [1,2,3]. <strong>Worked solution:</strong> Symmetric normal approximation centered at 2.</p></li>
+<li><p><strong>OLS slope:</strong> x=[1,2,3,4], y=[3,5,7,9]. <strong>Worked solution:</strong> β̂=2.</p></li>
+<li><p><strong>OLS intercept:</strong> Same data. <strong>Worked solution:</strong> α̂=1.</p></li>
+<li><p><strong>OLS fit:</strong> Same data. <strong>Worked solution:</strong> R²=1.</p></li>
+<li><p><strong>Historical VaR:</strong> Returns [−.1,−.05,.01,.02], α=.25. <strong>Worked solution:</strong> Nearest-rank VaR=.1.</p></li>
+<li><p><strong>Historical ES:</strong> Same returns, α=.5. <strong>Worked solution:</strong> ES=.075.</p></li>
+<li><p><strong>Warm-up:</strong> n=20, w=5. <strong>Worked solution:</strong> 16 full-window estimates.</p></li>
+<li><p><strong>Correlation undefined:</strong> Constant predictor. <strong>Worked solution:</strong> Raise an explicit error.</p></li>
+<li><p><strong>Confidence level:</strong> 95% normal interval. <strong>Worked solution:</strong> z≈1.959964.</p></li>
+<li><p><strong>Small sample:</strong> n=3. <strong>Worked solution:</strong> Normal approximation not generally justified.</p></li>
+<li><p><strong>Return alignment:</strong> Asset and benchmark with mismatched dates. <strong>Worked solution:</strong> Join timestamps before regression.</p></li>
+<li><p><strong>Split adjustment:</strong> Unadjusted stock split. <strong>Worked solution:</strong> Artificial return must be corrected.</p></li>
+<li><p><strong>As-of data:</strong> Feature available after decision. <strong>Worked solution:</strong> Exclude from that decision.</p></li>
+<li><p><strong>Multiple testing:</strong> 20 tests, α=.05 familywise. <strong>Worked solution:</strong> Bonferroni per-test threshold=.0025.</p></li>
+<li><p><strong>Annualization:</strong> Daily s=.01, 252 days. <strong>Worked solution:</strong> Annualized approximation=.01√252 with assumptions.</p></li>
+<li><p><strong>Economic significance:</strong> Gross strategy profit. <strong>Worked solution:</strong> Subtract trading costs and assess capacity.</p></li>
+<li><p><strong>Audit evidence:</strong> Toolkit acceptance. <strong>Worked solution:</strong> Capture code revision, source hash, environment, seed, outputs, and known limitations.</p></li>
+</ol>
+<h2 id="12-final-project-deliverables">12. Final project deliverables</h2>
+<p>The learner should produce:</p>
+<ol type="1">
+<li><code>prices.csv</code> with the documented fictional fixture.</li>
+<li><code>financial_statistics_toolkit.py</code> with the complete reference implementation.</li>
+<li>A statistical report containing all required metrics.</li>
+<li>An assumptions and data-quality register.</li>
+<li>A test evidence log with commands, environment, results, and deviations.</li>
+<li>A short interpretation separating descriptive results from investment conclusions.</li>
+<li>A list of unresolved model risks and recommended future improvements.</li>
+</ol>
+<h2 id="13-publication-status">13. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.15 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/csv.html">Python csv</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm">NIST Engineering Statistics Handbook §1.3.5.1, location</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST Engineering Statistics Handbook §1.3.5.6, sample variance and scale</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The standard-deviation/correlation root and approximate normal interval computations use an explicit local 80-digit Decimal context with half-even rounding, fixed exponent bounds and traps for invalid operation, division by zero and overflow. The caller's Decimal context does not determine these reports or receive their flags. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-statistical-project-context-2026-11-29/README.md">scoped context evidence</a>. This does not validate the statistical assumptions of a particular financial sample.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.13-statistical-pitfalls-in-financial-data.html">Previous · 15.13 — Statistical Pitfalls in Financial Data</a><a href="15.15-exercises-and-applied-problems.html">Next · 15.15 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

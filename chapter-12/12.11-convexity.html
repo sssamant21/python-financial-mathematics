@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.11 — Convexity</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1211--convexity">12.11 — Convexity</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive bond convexity from the second derivative of price with respect to yield, explain positive convexity for conventional fixed cash flows, combine convexity with modified duration, verify derivatives numerically, and analyze yield-shock approximation errors.</p>
+<h2 id="1-why-duration-alone-is-not-enough">1. Why duration alone is not enough</h2>
+<p>Modified duration measures the <strong>local slope</strong> of the price/yield curve. It approximates the percentage price response to a small yield change using a tangent line.</p>
+<p>But a conventional fixed-coupon bond's price/yield relationship is curved, not straight. <strong>Convexity</strong> measures the curvature and improves the estimate of price changes for larger yield shocks.</p>
+<p>A first-order estimate is:</p>
+<p><strong>ΔP/P ≈ −D_Mod × Δy.</strong></p>
+<p>A second-order estimate is:</p>
+<p><strong>ΔP/P ≈ −D_Mod × Δy + 0.5 × Convexity × (Δy)².</strong></p>
+<p>Here Δy is a nominal annual yield change expressed as a decimal, consistent with the bond's compounding convention.</p>
+<h2 id="2-bond-price-function">2. Bond price function</h2>
+<p>Let F be face value, c the annual coupon rate, m coupon payments per year, n remaining periods, and i=y/m the periodic yield.</p>
+<p>For promised payments CF(k):</p>
+<p><strong>P(y) = Σ from k=1 to n of CF(k)/(1+y/m)^k.</strong></p>
+<p>For a fixed-coupon bullet bond, CF(k)=Fc/m except the final cash flow also includes F.</p>
+<p>The derivations below hold cash flows fixed as yield changes and require <strong>y/m &gt; −1</strong>.</p>
+<h2 id="3-first-derivative--modified-duration">3. First derivative — Modified duration</h2>
+<p>Differentiate price with respect to nominal annual yield y:</p>
+<p><strong>dP/dy = −(1/m) Σ k × CF(k)/(1+y/m)^(k+1).</strong></p>
+<p>Because all cash flows are positive, the derivative is negative. Normalizing its magnitude by price gives:</p>
+<p><strong>D_Mod = −(1/P)(dP/dy).</strong></p>
+<p>This is the duration term in the first-order price approximation.</p>
+<h2 id="4-second-derivative--convexity">4. Second derivative — Convexity</h2>
+<p>Differentiate again:</p>
+<p><strong>d²P/dy² = (1/m²) Σ k(k+1) × CF(k)/(1+y/m)^(k+2).</strong></p>
+<p>Define the yield-based convexity measure:</p>
+<p><strong>Convexity = (1/P)(d²P/dy²).</strong></p>
+<p>Therefore:</p>
+<p><strong>Convexity = [Σ k(k+1) × CF(k)/(1+y/m)^(k+2)] / (m²P).</strong></p>
+<p>For positive fixed cash flows, all terms are positive, so <strong>Convexity &gt; 0</strong>.</p>
+<p>The convexity value depends on how yield is defined. A measure calculated using semiannual nominal yield is not numerically interchangeable with one calculated using a different yield convention without adjustment.</p>
+<h2 id="5-the-second-order-taylor-approximation">5. The second-order Taylor approximation</h2>
+<p>Expand the price function around the starting yield y:</p>
+<p><strong>P(y+Δy) ≈ P(y) + (dP/dy)Δy + 0.5(d²P/dy²)(Δy)².</strong></p>
+<p>Divide by P(y):</p>
+<p><strong>ΔP/P ≈ −D_ModΔy + 0.5 Convexity(Δy)².</strong></p>
+<p>The quadratic correction is positive for both positive and negative shocks when convexity is positive.</p>
+<p>For example, suppose <strong>D_Mod=2.7</strong>, <strong>Convexity=9.5</strong>, and yield rises by <strong>100 bp</strong> (Δy=0.01).</p>
+<ul>
+<li>Duration-only percentage change: <strong>−2.70%</strong>.</li>
+<li>Convexity correction: <strong>0.5×9.5×0.01² = 0.000475 = +0.0475%</strong>.</li>
+<li>Duration-plus-convexity estimate: <strong>−2.6525%</strong>.</li>
+</ul>
+<p>These are illustrative sensitivities, not exact results for the worked bond below.</p>
+<h2 id="6-worked-bond--three-year-semiannual-coupon">6. Worked bond — Three-year semiannual coupon</h2>
+<p>Consider:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Face value</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+<tr class="even">
+<td>Annual coupon</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr class="odd">
+<td>Payment frequency</td>
+<td style="text-align: right;">2 per year</td>
+</tr>
+<tr class="even">
+<td>Remaining periods</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td>Nominal annual yield</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr class="even">
+<td>Periodic yield</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr class="odd">
+<td>Coupon per period</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td>Base price</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+</tbody>
+</table>
+</div><p>Calculate each cash flow's present value, weight by k(k+1), and sum to obtain the second derivative.</p>
+<p><strong>Convexity = [Σ k(k+1)PV(k)]/[m²P(1+i)²].</strong></p>
+<p>This equivalent form is convenient for numerical implementation because PV(k) already contains the factor (1+i)^(-k).</p>
+<p>The lab computes exact duration, convexity, and prices after positive and negative yield shocks.</p>
+<h2 id="7-why-gains-and-losses-are-asymmetric">7. Why gains and losses are asymmetric</h2>
+<p>For a conventional positive-convexity bond, a yield decrease raises the price and a yield increase lowers it.</p>
+<p>For equal-sized shocks around the same initial yield, the <strong>gain from the yield decline</strong> is typically larger than the <strong>loss from the yield increase</strong>, measured in currency magnitude, because the curve bends upward.</p>
+<p>The quadratic correction is positive in either direction. This is a local property of the fixed-cash-flow price function; it should not be generalized to all option-embedded instruments.</p>
+<h2 id="8-zero-coupon-bond-convexity">8. Zero-coupon bond convexity</h2>
+<p>For a zero-coupon bond with n periods:</p>
+<p><strong>P = F/(1+i)^n.</strong></p>
+<p>Its convexity under nominal annual yield y with frequency m is:</p>
+<p><strong>Convexity_zero = n(n+1)/[m²(1+i)²].</strong></p>
+<p>For n=6, m=2, and i=0.03:</p>
+<p><strong>Convexity_zero = 6×7/[4×1.03²].</strong></p>
+<p>The Python unit tests verify this closed-form result.</p>
+<h2 id="9-exact-repricing-and-error-analysis">9. Exact repricing and error analysis</h2>
+<p>For each yield shock Δy, compare:</p>
+<p><strong>Exact change = [P(y+Δy)−P(y)]/P(y).</strong></p>
+<p><strong>Duration estimate = −D_ModΔy.</strong></p>
+<p><strong>Duration + convexity estimate = −D_ModΔy + 0.5 Convexity(Δy)².</strong></p>
+<p>The second-order estimate will often be more accurate for moderate shocks, but it is still an approximation. Higher-order terms, yield-convention mismatches, and changes in expected cash flows can all matter.</p>
+<h2 id="10-finite-difference-verification">10. Finite-difference verification</h2>
+<p>Approximate the second derivative using a central difference with a small step h:</p>
+<p><strong>d²P/dy² ≈ [P(y+h)−2P(y)+P(y−h)]/h².</strong></p>
+<p>Then divide by P(y) to estimate convexity.</p>
+<p>Extremely small h can magnify floating-point cancellation; overly large h creates truncation error. A practical test compares finite-difference and analytical results with a stated tolerance.</p>
+<h2 id="11-effective-and-negative-convexity">11. Effective and negative convexity</h2>
+<p>The positive-convexity derivation assumes fixed, positive cash flows.</p>
+<p>For callable bonds, mortgage-backed securities, and other option-sensitive assets, cash flows may change when rates move. Their <strong>effective convexity</strong> can become low or negative in some rate ranges. In such cases, price scenarios should revalue the instrument using rate-dependent expected cash flows rather than simply applying the fixed-cash-flow formula.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>bond_convexity.py</strong>. Run <code>python bond_convexity.py</code> and <code>python -m compileall -q bond_convexity.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library; no prior listing or data is needed. Inputs are interpreted from their decimal text. The calculations use rational arithmetic before reporting checked floats, and both yields in each scenario must remain in the model domain. The program calculates price, modified duration, analytical convexity, and exact versus first- and second-order price changes. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from typing import Callable
+from fractions import Fraction
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def _terms(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; tuple[Fraction, Fraction]:
+    _positive_int(periods,"periods")
+    _positive_int(frequency,"frequency")
+    F=_number(face,"face",positive=True)
+    return F,F*_number(coupon_rate,"coupon rate")/frequency
+
+def _values(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, list[Fraction]]:
+    base=1+y/m
+    if base&lt;=0:
+        raise ValueError("periodic yield must exceed -100%")
+    values=[(C+(F if k==n else 0))/base**k for k in range(1,n+1)]
+    return base,values
+
+def _stats(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, Fraction, Fraction]:
+    base,values=_values(F,C,n,y,m)
+    price=sum(values, Fraction(0))
+    first=-sum((k*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)
+    second=sum((k*(k+1)*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)**2
+    return price,first,second
+
+def analytics(face: float, coupon_rate: float, periods: int, yield_rate: float, frequency: int = 2) -&gt; dict[str, float]:
+    F,C=_terms(face,coupon_rate,periods,frequency)
+    y=_number(yield_rate,"yield",signed=True)
+    p,d1,d2=_stats(F,C,periods,y,frequency)
+    result=dict(price=p,modified_duration=-d1/p,convexity=d2/p,slope=d1,curvature=d2)
+    return {key:_report(value,key) for key,value in result.items()}
+
+def scenario(face: float, coupon_rate: float, periods: int, yield_rate: float, change: float, frequency: int = 2) -&gt; dict[str, float]:
+    F,C=_terms(face,coupon_rate,periods,frequency)
+    y=_number(yield_rate,"yield",signed=True)
+    dy=_number(change,"yield change",signed=True)
+    p,d1,d2=_stats(F,C,periods,y,frequency)
+    _,bumped=_values(F,C,periods,y+dy,frequency)
+    linear=d1*dy/p
+    result=dict(exact_pct=(sum(bumped, Fraction(0))-p)/p,duration_pct=linear,
+                duration_convexity_pct=linear+d2*dy**2/(2*p))
+    return {key:_report(value,key) for key,value in result.items()}
+
+class Tests(unittest.TestCase):
+    def test_01_par(self) -&gt; None:self.assertAlmostEqual(analytics(1000,.06,6,.06)['price'],1000)
+    def test_02_negative_slope(self) -&gt; None:self.assertLess(analytics(1000,.06,6,.06)['slope'],0)
+    def test_03_positive_curvature(self) -&gt; None:self.assertGreater(analytics(1000,.06,6,.06)['curvature'],0)
+    def test_04_positive_convexity(self) -&gt; None:self.assertGreater(analytics(1000,.06,6,.06)['convexity'],0)
+    def test_05_duration_positive(self) -&gt; None:self.assertGreater(analytics(1000,.06,6,.06)['modified_duration'],0)
+    def test_06_zero_coupon(self) -&gt; None:
+        a=analytics(1000,0,6,.06);self.assertAlmostEqual(a['convexity'],6*7/(4*1.03**2))
+    def test_07_central_difference(self) -&gt; None:
+        a=analytics(1000,.06,6,.06);h=.0001
+        second=(analytics(1000,.06,6,.06+h)['price']-2*a['price']+analytics(1000,.06,6,.06-h)['price'])/h**2
+        self.assertAlmostEqual(second,a['curvature'],delta=.1)
+    def test_08_up(self) -&gt; None:self.assertLess(scenario(1000,.06,6,.06,.01)['exact_pct'],0)
+    def test_09_down(self) -&gt; None:self.assertGreater(scenario(1000,.06,6,.06,-.01)['exact_pct'],0)
+    def test_10_improved_positive_shock(self) -&gt; None:
+        s=scenario(1000,.06,6,.06,.01)
+        self.assertLess(abs(s['exact_pct']-s['duration_convexity_pct']),abs(s['exact_pct']-s['duration_pct']))
+    def test_11_improved_negative_shock(self) -&gt; None:
+        s=scenario(1000,.06,6,.06,-.01)
+        self.assertLess(abs(s['exact_pct']-s['duration_convexity_pct']),abs(s['exact_pct']-s['duration_pct']))
+    def test_12_validation(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:analytics(0,.06,6,.06),lambda:analytics(1000,-.01,6,.06),lambda:analytics(1000,.06,0,.06),lambda:analytics(1000,.06,6,-2),lambda:scenario(1000,.06,6,.06,float('nan')))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        self.assertLess(scenario(1000,.06,6,.06,1e-25)["exact_pct"],0)
+        with self.assertRaises(ValueError): analytics(1e308,0,3,0,1)
+if __name__=='__main__':
+    a=analytics(1000,.06,6,.06)
+    print('Price',round(a['price'],4),'Duration',round(a['modified_duration'],6),'Convexity',round(a['convexity'],6))
+    for bp in (-100,-50,25,50,100):
+        s=scenario(1000,.06,6,.06,bp/10000)
+        print(bp,'bp',s)
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-answers">13. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Concept:</strong> What does convexity measure? <strong>Answer:</strong> Curvature of the price/yield relationship.</li>
+<li><strong>Derivative:</strong> Which derivative determines convexity? <strong>Answer:</strong> The second derivative of price with respect to yield.</li>
+<li><strong>Definition:</strong> State the formula. <strong>Answer:</strong> Convexity=(1/P)(d²P/dy²).</li>
+<li><strong>Sign:</strong> What is the sign for positive fixed cash flows? <strong>Answer:</strong> Positive.</li>
+<li><strong>First order:</strong> State the duration-only approximation. <strong>Answer:</strong> ΔP/P≈−D_ModΔy.</li>
+<li><strong>Second order:</strong> Add the convexity term. <strong>Answer:</strong> +0.5 Convexity(Δy)².</li>
+<li><strong>Units:</strong> Convert +100 bp to decimal yield. <strong>Answer:</strong> +0.01.</li>
+<li><strong>Duration:</strong> D_Mod=2.7 and +100 bp gives what? <strong>Answer:</strong> −2.70%.</li>
+<li><strong>Correction:</strong> Convexity=9.5 and Δy=0.01 gives what? <strong>Answer:</strong> +0.0475%.</li>
+<li><strong>Combined:</strong> Add Exercises 8 and 9. <strong>Answer:</strong> −2.6525%.</li>
+<li><strong>Negative shock:</strong> Does the quadratic correction change sign? <strong>Answer:</strong> No, because Δy is squared.</li>
+<li><strong>Coupon:</strong> Semiannual coupon on $1,000 at 6%? <strong>Answer:</strong> $30.</li>
+<li><strong>Periods:</strong> Three years semiannually? <strong>Answer:</strong> Six.</li>
+<li><strong>Par:</strong> Price when coupon and yield both equal 6%? <strong>Answer:</strong> $1,000.</li>
+<li><strong>Zero coupon:</strong> State its convexity formula. <strong>Answer:</strong> n(n+1)/[m²(1+i)²].</li>
+<li><strong>Finite difference:</strong> State a numerical curvature formula. <strong>Answer:</strong> [P(y+h)−2P(y)+P(y−h)]/h².</li>
+<li><strong>Approximation:</strong> Is the duration-plus-convexity estimate exact? <strong>Answer:</strong> No; higher-order terms remain.</li>
+<li><strong>Options:</strong> Why can effective convexity be negative? <strong>Answer:</strong> Expected cash flows can change when embedded options are exercised.</li>
+</ol>
+<h2 id="14-applied-mini-project--convexity-scenario-engine">14. Applied mini-project — Convexity scenario engine</h2>
+<p>For the $1,000 face-value, 6%-coupon, three-year semiannual bond at a 6% nominal annual yield:</p>
+<ol type="1">
+<li>Compute base price, modified duration, and convexity.</li>
+<li>Reprice at <strong>−200, −100, −50, −25, +25, +50, +100, and +200 bp</strong>.</li>
+<li>For every scenario, calculate exact percentage change, duration-only approximation, duration-plus-convexity approximation, and both absolute approximation errors.</li>
+<li>Check analytical curvature against a central finite-difference estimate.</li>
+<li>Explain when the quadratic correction improves accuracy and why the approximation is still imperfect.</li>
+</ol>
+<p><strong>Acceptance criteria:</strong> Base price $1,000; negative price slope; positive convexity; zero-coupon closed-form check; consistent basis-point conversion; and 12 passing tests.</p>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Convexity complements modified duration by capturing curvature. The next section combines sensitivity measures into practical interest-rate risk analysis.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.12 — Interest-Rate Sensitivity.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-convexity-and-portfolio-properties">CFA Institute — Yield-Based Bond Convexity and Portfolio Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/curve-based-and-empirical-fixed-income-risk-measures">CFA Institute — Curve-Based and Empirical Fixed-Income Risk Measures (2026 public overview)</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://openstax.org/details/books/principles-finance-2e">OpenStax — Principles of Finance 2e</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.10-modified-duration.html">Previous · 12.10 — Modified Duration</a><a href="12.12-interest-rate-sensitivity.html">Next · 12.12 — Interest-Rate Sensitivity</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.9 — Representing Cash-Flow Schedules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="49--representing-cash-flow-schedules">4.9 — Representing Cash-Flow Schedules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="491-purpose">4.9.1 Purpose</h2>
+<p>A cash-flow schedule connects amounts to times and identifies whose perspective determines their signs. A list of numbers alone cannot tell a reader when payments occur, which currency they use, or whether two equal payments are separate events.</p>
+<p>This section develops a small dated schedule with explicit metadata and event identities. The lab validates, orders, and groups events without changing their amounts. Present-value calculations, day-count conventions, and contractual payment generation are developed later in the book.</p>
+<h2 id="492-learning-objectives">4.9.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Distinguish list position, period number, and payment date.</li>
+<li>Document sign, currency, and schedule perspective.</li>
+<li>Preserve separate events sharing one date.</li>
+<li>Validate event identity independently of date ordering.</li>
+<li>Distinguish zero, missing payments, and empty schedules.</li>
+<li>Build independent chronological and date-grouped views.</li>
+<li>Test schema, dates, signed amounts, and preservation of events.</li>
+</ol>
+<h2 id="493-amounts-need-a-timeline">4.9.3 Amounts Need a Timeline</h2>
+<p>In a regular period model, the list index may represent time only if that convention is stated. Here period zero is the initial investment date, and each subsequent index is one equal model period later. The unit of a period must be supplied by the model.</p>
+<p>Run these introductory Python blocks in order in one session.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from datetime import date
+from decimal import Decimal
+
+period_amounts = [Decimal("-1000"), Decimal("40"), Decimal("1040")]
+period_pairs = list(enumerate(period_amounts))
+assert period_pairs == [
+    (0, Decimal("-1000")),
+    (1, Decimal("40")),
+    (2, Decimal("1040")),
+]</code></pre>
+<p>The synthetic example adopts the investor's perspective: negative means cash paid, positive means cash received. Reversing perspective requires an explicit transformation. It should not happen because a function guesses from a field name.</p>
+<p>A dated schedule does not imply equal spacing. A calendar date also does not specify an intraday timestamp, settlement cutoff, holiday calendar, or discounting year fraction.</p>
+<h2 id="494-records-preserve-event-meaning">4.9.4 Records Preserve Event Meaning</h2>
+<p>An event needs an identity as well as a date and amount. Consider two receipts on the same day: a distribution and a principal repayment. The schedule should preserve both even if another report later presents their net amount.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>events = [
+    {"event_id": "E-0", "payment_date": date(2027, 1, 15), "amount": Decimal("-1000")},
+    {"event_id": "E-1", "payment_date": date(2027, 7, 15), "amount": Decimal("40")},
+    {"event_id": "E-2", "payment_date": date(2028, 1, 15), "amount": Decimal("40")},
+    {"event_id": "E-3", "payment_date": date(2028, 1, 15), "amount": Decimal("1000")},
+]
+assert events[2]["payment_date"] == events[3]["payment_date"]
+assert events[2]["event_id"] != events[3]["event_id"]</code></pre>
+<p>The amounts are supplied teaching data, not a derived bond contract. The code does not establish contractual entitlement, accrual, or investment return.</p>
+<p>A dictionary keyed only by date can overwrite earlier events. Instead use a list of event records or a dictionary whose values are lists of events.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>by_date = {}
+for event in events:
+    payment_date = event["payment_date"]
+    by_date.setdefault(payment_date, []).append(dict(event))
+assert len(by_date[date(2028, 1, 15)]) == 2
+assert [event["event_id"] for event in by_date[date(2028, 1, 15)]] == ["E-2", "E-3"]</code></pre>
+<p>Grouping preserves the two original amounts. This introductory loop groups dates in their first-encounter order and events within each date in input order; the lab explicitly sorts first, so it does not depend on source ordering. Netting would be a separate operation requiring a currency rule, precision policy, and decision about which identities remain available for audit.</p>
+<h2 id="495-choose-the-representation-deliberately">4.9.5 Choose the Representation Deliberately</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Representation</th>
+<th>Useful when</th>
+<th>Required caution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>List of amounts</td>
+<td>Regular model periods</td>
+<td>Define index zero and period unit</td>
+</tr>
+<tr class="even">
+<td>List of period/amount pairs</td>
+<td>Explicit model periods</td>
+<td>Validate period identity and spacing</td>
+</tr>
+<tr class="odd">
+<td>List of dated records</td>
+<td>Irregular dates or multiple events</td>
+<td>Preserve event IDs and metadata</td>
+</tr>
+<tr class="even">
+<td>Date to list-of-records mapping</td>
+<td>Inspecting daily events</td>
+<td>Do not replace the list with one amount accidentally</td>
+</tr>
+</tbody>
+</table>
+</div><p>The lab uses a schedule dictionary containing metadata and an event list. Currency and perspective apply to every event in that schedule. Combining schedules first requires checking that those meanings agree, resolving schedule/event identity scope, and documenting the common observation or contractual basis. A currency label change is not conversion.</p>
+<h2 id="496-missing-zero-and-empty-are-different">4.9.6 Missing, Zero, and Empty Are Different</h2>
+<p>An explicit zero amount is a valid event in this teaching schema. It may preserve a placeholder whose meaning is documented elsewhere. A missing amount is a schema error, not a zero payment.</p>
+<p>An empty event list is valid and retains the schedule metadata. It is not proof that no contractual obligations exist. Likewise, the absence of a date from the grouped view means no supplied event exists on that date; it does not establish completeness of the source.</p>
+<p>Past and future dates are both accepted. This function does not decide whether an event is forecast, settled, overdue, canceled, or eligible for valuation. Those statuses need additional fields and contracts.</p>
+<h2 id="497-lab-contract--canonical-dated-schedule">4.9.7 Lab Contract — Canonical Dated Schedule</h2>
+<p>Save the complete lab as <code>cash_flow_schedule_lab.py</code>. Use Python 3.10 or later with the standard library.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Field or behavior</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Outer schema</td>
+<td>Exact built-in dictionary; exactly schedule_id, currency, perspective, events as exact string keys</td>
+</tr>
+<tr class="even">
+<td>schedule_id</td>
+<td>Exact nonempty unpadded string; case preserved</td>
+</tr>
+<tr class="odd">
+<td>currency</td>
+<td>USD or EUR; one currency per schedule</td>
+</tr>
+<tr class="even">
+<td>perspective</td>
+<td>Exactly investor</td>
+</tr>
+<tr class="odd">
+<td>events</td>
+<td>Exact built-in list of exact built-in dictionaries</td>
+</tr>
+<tr class="even">
+<td>Event schema</td>
+<td>Exactly event_id, payment_date, amount as exact string keys</td>
+</tr>
+<tr class="odd">
+<td>event_id</td>
+<td>Exact nonempty unpadded string, unique within schedule; case preserved, internal whitespace not otherwise restricted</td>
+</tr>
+<tr class="even">
+<td>payment_date</td>
+<td>Python date, excluding datetime and subclasses</td>
+</tr>
+<tr class="odd">
+<td>amount</td>
+<td>Exact finite Decimal; negative, positive and both signs of zero accepted and preserved</td>
+</tr>
+<tr class="even">
+<td>Order</td>
+<td>Date ascending, then event_id ascending by Python string order; date groups inserted chronologically</td>
+</tr>
+<tr class="odd">
+<td>Repeated dates</td>
+<td>Accepted; every distinct event retained</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>New schedule and new date-grouped event view</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>Mutable containers shared with neither source nor the other output view</td>
+</tr>
+<tr class="even">
+<td>Failure</td>
+<td>TypeError for wrong types; ValueError for schema/domain/identity violations</td>
+</tr>
+</tbody>
+</table>
+</div><p>The exact date-type policy avoids silently truncating timestamps. The ID tie rule is deterministic for the same events, not evidence of which same-day payment occurred first. Parse external strings at a separate boundary under a documented input format. Python's date constructor rejects impossible calendar dates; this lab accepts already constructed date objects.</p>
+<p>All events must pass validation before either output is returned; the function fails at the first invalid observation. Repeated source field names may already have been overwritten in dictionary construction, so enforce raw-source field uniqueness at ingestion if required. No amounts are added, negated, rounded, or discounted. The result is a normalized representation, not a valuation.</p>
+<h2 id="498-complete-runnable-lab">4.9.8 Complete Runnable Lab</h2>
+<p>The lab accepts exact scalar types (str, Decimal and date), exact built-in dict/list containers, and exact string field keys. Reject unsupported representations with TypeError before relying on custom lookup, iteration, field equality or comparison. Supply trusted built-in data and keep it stable throughout the call. This is not an arbitrary-object sandbox, concurrency snapshot or transaction guarantee.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Preserve signed cash-flow events in chronological and grouped views."""
+
+from datetime import date, datetime
+from decimal import Decimal
+import unittest
+
+Event = tuple[date, str, Decimal]
+
+
+def checked_identifier(value: object, label: str) -&gt; str:
+    if type(value) is not str:
+        raise TypeError(f"{label} must be a string")
+    if not value or value.strip() != value:
+        raise ValueError(f"{label} must be nonempty and unpadded")
+    return value
+
+
+def event_key(event: Event) -&gt; tuple[date, str]:
+    return event[0], event[1]
+
+
+def event_record(event: Event) -&gt; dict[str, object]:
+    payment_date, event_id, amount = event
+    return {"event_id": event_id, "payment_date": payment_date, "amount": amount}
+
+
+def normalize_schedule(
+    value: object,
+) -&gt; tuple[dict[str, object], dict[date, list[dict[str, object]]]]:
+    """Validate an investor schedule and return independent ordered views.
+
+    One USD or EUR schedule; signed finite Decimal amounts are preserved.
+    Require exact built-in dict/list containers and exact str field keys.
+    Repeated dates are allowed, repeated event IDs are rejected.
+    """
+    if type(value) is not dict:
+        raise TypeError("schedule must be a built-in dictionary")
+    if any(type(key) is not str for key in value):
+        raise TypeError("schedule field names must be strings")
+    if set(value) != {"schedule_id", "currency", "perspective", "events"}:
+        raise ValueError("schedule has incorrect fields")
+    schedule_id = checked_identifier(value["schedule_id"], "schedule_id")
+    currency = value["currency"]
+    if type(currency) is not str:
+        raise TypeError("currency must be a string")
+    if currency not in {"USD", "EUR"}:
+        raise ValueError("currency must be USD or EUR")
+    perspective = value["perspective"]
+    if type(perspective) is not str:
+        raise TypeError("perspective must be a string")
+    if perspective != "investor":
+        raise ValueError("perspective must be investor")
+    source_events = value["events"]
+    if type(source_events) is not list:
+        raise TypeError("events must be a built-in list")
+
+    validated: list[Event] = []
+    seen: set[str] = set()
+    for index, row in enumerate(source_events):
+        if type(row) is not dict:
+            raise TypeError(f"event {index} must be a built-in dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError(f"event {index} field names must be strings")
+        if set(row) != {"event_id", "payment_date", "amount"}:
+            raise ValueError(f"event {index} has incorrect fields")
+        event_id = checked_identifier(row["event_id"], f"event {index} ID")
+        payment_date = row["payment_date"]
+        if type(payment_date) is not date:
+            raise TypeError(f"event {index} payment_date must be an exact date")
+        amount = row["amount"]
+        if type(amount) is not Decimal:
+            raise TypeError(f"event {index} amount must be Decimal")
+        if not amount.is_finite():
+            raise ValueError(f"event {index} amount must be finite")
+        if event_id in seen:
+            raise ValueError(f"duplicate event_id: {event_id}")
+        seen.add(event_id)
+        validated.append((payment_date, event_id, amount))
+
+    ordered = sorted(validated, key=event_key)
+    normalized_events = [event_record(event) for event in ordered]
+    grouped: dict[date, list[dict[str, object]]] = {}
+    for event in ordered:
+        grouped.setdefault(event[0], []).append(event_record(event))
+    normalized: dict[str, object] = {
+        "schedule_id": schedule_id,
+        "currency": currency,
+        "perspective": perspective,
+        "events": normalized_events,
+    }
+    return normalized, grouped
+
+
+def sample_schedule() -&gt; dict[str, object]:
+    return {
+        "schedule_id": "SCH-01", "currency": "USD", "perspective": "investor",
+        "events": [
+            {"event_id": "E-3", "payment_date": date(2028, 1, 15), "amount": Decimal("1000")},
+            {"event_id": "E-0", "payment_date": date(2027, 1, 15), "amount": Decimal("-1000")},
+            {"event_id": "E-2", "payment_date": date(2028, 1, 15), "amount": Decimal("40")},
+            {"event_id": "E-1", "payment_date": date(2027, 7, 15), "amount": Decimal("0")},
+        ],
+    }
+
+
+def schedule_with_events(events: object) -&gt; dict[str, object]:
+    schedule = sample_schedule()
+    schedule["events"] = events
+    return schedule
+
+
+class ScheduleTests(unittest.TestCase):
+    def test_exact_order_and_grouping(self) -&gt; None:
+        normalized, grouped = normalize_schedule(sample_schedule())
+        expected = [
+            {"event_id": "E-0", "payment_date": date(2027, 1, 15), "amount": Decimal("-1000")},
+            {"event_id": "E-1", "payment_date": date(2027, 7, 15), "amount": Decimal("0")},
+            {"event_id": "E-2", "payment_date": date(2028, 1, 15), "amount": Decimal("40")},
+            {"event_id": "E-3", "payment_date": date(2028, 1, 15), "amount": Decimal("1000")},
+        ]
+        self.assertEqual(normalized, {
+            "schedule_id": "SCH-01", "currency": "USD", "perspective": "investor", "events": expected
+        })
+        self.assertEqual(list(grouped), [date(2027, 1, 15), date(2027, 7, 15), date(2028, 1, 15)])
+        self.assertEqual(grouped[date(2028, 1, 15)], expected[2:])
+        self.assertEqual(sum(len(rows) for rows in grouped.values()), 4)
+        reversed_source = sample_schedule()
+        events = reversed_source["events"]
+        if not isinstance(events, list):
+            self.fail("fixture events must be list")
+        reversed_source["events"] = list(reversed(events))
+        self.assertEqual(normalize_schedule(reversed_source), (normalized, grouped))
+        signed_zero = Decimal("-0.000")
+        same_day = date(2028, 2, 29)
+        _, zero_group = normalize_schedule(schedule_with_events([
+            {"event_id": "a", "payment_date": same_day, "amount": signed_zero},
+            {"event_id": "A", "payment_date": same_day, "amount": Decimal("0")},
+        ]))
+        self.assertEqual([r["event_id"] for r in zero_group[same_day]], ["A", "a"])
+        self.assertIs(zero_group[same_day][1]["amount"], signed_zero)
+
+    def test_empty_retains_metadata(self) -&gt; None:
+        normalized, grouped = normalize_schedule(schedule_with_events([]))
+        self.assertEqual(normalized["schedule_id"], "SCH-01")
+        self.assertEqual(normalized["events"], [])
+        self.assertEqual(grouped, {})
+
+    def test_duplicate_identity_across_dates(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            normalize_schedule(schedule_with_events([
+                {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": Decimal("1")},
+                {"event_id": "A", "payment_date": date(2028, 1, 1), "amount": Decimal("2")},
+            ]))
+
+    def test_date_and_amount_validation(self) -&gt; None:
+        class DateSubclass(date):
+            pass
+
+        for bad_date in ("2027-01-01", None, datetime(2027, 1, 1),
+                         DateSubclass(2027, 1, 1)):
+            with self.subTest(bad_date=bad_date):
+                with self.assertRaises(TypeError):
+                    normalize_schedule(schedule_with_events([
+                        {"event_id": "A", "payment_date": bad_date, "amount": Decimal("0")}
+                    ]))
+        for amount in (None, True, 1, 1.5, "1"):
+            with self.subTest(amount=amount):
+                with self.assertRaises(TypeError):
+                    normalize_schedule(schedule_with_events([
+                        {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": amount}
+                    ]))
+        for text in ("NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    normalize_schedule(schedule_with_events([
+                        {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": Decimal(text)}
+                    ]))
+
+    def test_schema_and_metadata(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            normalize_schedule([])
+        with self.assertRaises(ValueError):
+            normalize_schedule({})
+        with self.assertRaises(TypeError):
+            normalize_schedule(schedule_with_events(None))
+        with self.assertRaises(TypeError):
+            normalize_schedule(schedule_with_events([None]))
+        with self.assertRaises(ValueError):
+            normalize_schedule(schedule_with_events([{"event_id": "A"}]))
+
+        class ScheduleDict(dict[str, object]):
+            pass
+
+        class EventList(list[dict[str, object]]):
+            pass
+
+        for invalid in (
+            ScheduleDict(sample_schedule()),
+            schedule_with_events(EventList([])),
+            schedule_with_events([ScheduleDict({
+                "event_id": "A", "payment_date": date(2027, 1, 1),
+                "amount": Decimal("0"),
+            })]),
+            {"schedule_id": "SCH", "currency": "USD", "perspective": "investor", 1: []},
+            schedule_with_events([{"event_id": "A", "payment_date": date(2027, 1, 1),
+                                   1: Decimal("0")}]),
+            schedule_with_events([{"event_id": 1, "payment_date": date(2027, 1, 1),
+                                   "amount": Decimal("0")}]),
+        ):
+            with self.assertRaises(TypeError):
+                normalize_schedule(invalid)
+        with self.assertRaises(ValueError):
+            normalize_schedule(schedule_with_events([
+                {"event_id": "A", "payment_date": date(2027, 1, 1),
+                 "amount": Decimal("0"), "extra": 1},
+            ]))
+        for field, bad, error in (
+            ("currency", "GBP", ValueError), ("currency", None, TypeError),
+            ("perspective", "issuer", ValueError), ("perspective", 1, TypeError),
+            ("schedule_id", " ", ValueError), ("schedule_id", 1, TypeError),
+        ):
+            with self.subTest(field=field):
+                source = sample_schedule()
+                source[field] = bad
+                with self.assertRaises(error):
+                    normalize_schedule(source)
+        for event_id in ("", " A", "A "):
+            with self.assertRaises(ValueError):
+                normalize_schedule(schedule_with_events([
+                    {"event_id": event_id, "payment_date": date(2027, 1, 1), "amount": Decimal("0")}
+                ]))
+
+    def test_independent_output_views(self) -&gt; None:
+        source = sample_schedule()
+        normalized, grouped = normalize_schedule(source)
+        rows = normalized["events"]
+        self.assertIsInstance(rows, list)
+        if not isinstance(rows, list):
+            self.fail("events must be list")
+        rows[0]["amount"] = Decimal("99")
+        grouped[date(2028, 1, 15)][0]["amount"] = Decimal("88")
+        self.assertEqual(source, sample_schedule())
+        self.assertEqual(grouped[date(2027, 1, 15)][0]["amount"], Decimal("-1000"))
+        self.assertEqual(rows[2]["amount"], Decimal("40"))
+        fresh, _ = normalize_schedule(source)
+        self.assertNotEqual(normalized, fresh)
+
+    def test_invalid_later_event_preserves_source(self) -&gt; None:
+        source = schedule_with_events([
+            {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": Decimal("1")},
+            {"event_id": "B", "payment_date": date(2028, 1, 1), "amount": "missing"},
+        ])
+        original_events = source["events"]
+        with self.assertRaises(TypeError):
+            normalize_schedule(source)
+        self.assertIs(source["events"], original_events)
+        self.assertEqual(source["events"], [
+            {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": Decimal("1")},
+            {"event_id": "B", "payment_date": date(2028, 1, 1), "amount": "missing"},
+        ])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="499-run-and-inspect">4.9.9 Run and Inspect</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -3 cash_flow_schedule_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 cash_flow_schedule_lab.py</code></pre>
+<p>Expected result: seven test methods pass and the runner reports <code>OK</code>. Subtests check additional invalid values.</p>
+<p>The lab fixture deliberately contains a zero event, whereas the introductory illustrative schedule contains a receipt of 40 at that date. They are separate synthetic datasets. The lab's ordered event IDs are E-0, E-1, E-2, E-3; its final date contains two records. No zero event disappears and no repeated date overwrites another event.</p>
+<p>The output schedule retains currency and perspective. It preserves exact immutable Decimal and date objects, including signed zero, without arithmetic or changes to the active Decimal context. The grouped mapping is a companion view; use it with the normalized schedule metadata rather than treating bare amounts as self-describing.</p>
+<h2 id="4910-representation-is-not-discounting">4.9.10 Representation Is Not Discounting</h2>
+<p>A calendar interval can be measured in days, but mapping it to model years requires a stated convention. An integer index is not automatically a year fraction. Likewise, adding a fixed number of days is not a general contractual monthly schedule generator.</p>
+<p>This section accepts dates already supplied by the caller. Holiday adjustment, end-of-month rules, accrual periods, payment status, and principal/coupon classification would require an expanded schema and policy. Preserve the source events when deriving any aggregated or valued view so that transformations remain inspectable.</p>
+<h2 id="4911-troubleshooting">4.9.11 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One same-day payment disappears</td>
+<td>Date used as a unique event key</td>
+<td>Store a list per date</td>
+</tr>
+<tr class="even">
+<td>Initial investment appears as a receipt</td>
+<td>Perspective/sign policy changed</td>
+<td>Record the perspective explicitly</td>
+</tr>
+<tr class="odd">
+<td>A missing payment becomes zero</td>
+<td>Default amount inserted</td>
+<td>Validate required fields</td>
+</tr>
+<tr class="even">
+<td>Timestamp silently loses time</td>
+<td>Automatic date truncation</td>
+<td>Reject or explicitly normalize at the boundary</td>
+</tr>
+<tr class="odd">
+<td>Source changes when report changes</td>
+<td>Shared record dictionaries</td>
+<td>Reconstruct each output view</td>
+</tr>
+<tr class="even">
+<td>Event appears twice</td>
+<td>Duplicate identity accepted</td>
+<td>Validate IDs across the whole schedule</td>
+</tr>
+<tr class="odd">
+<td>Empty output loses context</td>
+<td>Metadata stored only in child rows</td>
+<td>Preserve the schedule wrapper</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4912-exercises">4.9.12 Exercises</h2>
+<ol type="1">
+<li>Add a second event on the first payment date. Verify that the grouped view preserves both identities.</li>
+<li>Explain why event ID and payment date solve different problems.</li>
+<li>Adapt the fixture to EUR without changing the amount values. Explain why this edit is relabeling, not FX conversion.</li>
+<li>Add a test rejecting a numeric event ID and another rejecting an extra event field.</li>
+<li>Define a separate string-parsing boundary accepting exactly YYYY-MM-DD. Test a leap day, an impossible date, and padded input.</li>
+<li>Extend the schema with a payment status. Specify whether planned and settled events may share an event identity.</li>
+<li>Design a daily net-amount view while retaining the original events and documenting currency and Decimal precision policies.</li>
+<li>Describe the metadata needed to interpret period zero and equal periods in a list-of-amounts model.</li>
+<li>Add an input-reversal test showing that date/ID ordering gives identical normalized output.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14; their separate detailed review remains pending.</p>
+<h2 id="4913-key-takeaways">4.9.13 Key Takeaways</h2>
+<p>A usable cash-flow schedule preserves time, amount, currency, perspective, and event identity. Repeated dates are valid and should not erase payments.</p>
+<p>Keep representation, aggregation, payment generation, and valuation as separately specified transformations. Validate all events and preserve source ownership before deriving report views.</p>
+<h2 id="references">References</h2>
+<p>Official Python 3.12 sources checked on 2026-12-22:</p>
+<ul>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/datetime.html#available-types">datetime</a> — date/datetime distinctions; <a href="https://docs.python.org/3.12/library/datetime.html#datetime.date.fromisoformat">date.fromisoformat</a> — parsing and calendar validity.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html#decimal.Decimal.is_finite">Decimal.is_finite</a> — finite amount classification.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#isinstance">isinstance</a> and <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> — subclass-inclusive versus exact type checks.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/howto/sorting.html">Sorting Techniques</a> and <a href="https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict">mapping types</a> — ordering, identity and grouped mapping behavior.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/re.html#re.fullmatch">re.fullmatch</a> — exact input-format boundary for the local parsing exercise.</li>
+</ul>
+<p>The synthetic cash flows, sign and schema policies are instructional choices. Python references support language semantics; independent provenance, originality and distribution rights require acceptance. The lab is not a contractual schedule or valuation source.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>Historical records below predate this detailed review. Current reproducible evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-09/README.md">Section 4.9 scoped review</a>. Strict mypy rerun and independent release acceptance remain pending.</p>
+<ul>
+<li><strong>Draft:</strong> Developed period and dated representations, identity policy, grouped view, lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official Python references; reviewed exact date validation, signed finite amounts, duplicate rejection, deterministic ordering, and independent outputs.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, references, and platform commands.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all three introductory blocks and seven lab test methods. Mypy 2.4.0 passed the complete lab with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Instructional schedule representation; no contractual calendar, payment completeness, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.08-sorting-and-filtering-financial-records.html">4.8 — Sorting and Filtering Financial Records</a><br>
+<strong>Next:</strong> <a href="4.10-representing-securities-and-portfolios.html">4.10 — Representing Securities and Portfolios</a></p>
+<p><strong>4.9 — Representing Cash-Flow Schedules → Detailed scoped review recorded; independent release acceptance pending.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.08-sorting-and-filtering-financial-records.html">Previous · 4.8 — Sorting and Filtering Financial Records</a><a href="4.10-representing-securities-and-portfolios.html">Next · 4.10 — Representing Securities and Portfolios</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

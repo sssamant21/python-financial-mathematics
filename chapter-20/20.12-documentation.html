@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.12 — Documentation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2012--documentation">20.12 — Documentation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Document financial functions, units, assumptions, errors and numerical policies; write examples and docstrings; distinguish software documentation from model validation; and retain information needed to reproduce a calculation.</p>
+<h2 id="1-why-documentation-matters">1. Why documentation matters</h2>
+<p>Financial code can produce a plausible number under the wrong convention. Documentation makes its contract reviewable: what the function calculates, accepted inputs, units, timing and limitations. Update documentation with the code and review both.</p>
+<p>Documentation does not prove that the implementation or model is correct. Tests, data checks and independent model validation remain necessary.</p>
+<h2 id="2-a-financial-function-contract">2. A financial function contract</h2>
+<p>State purpose, formula, input types and domains, units, timing, compounding, output, rounding, exceptions and limitations. For a periodic NPV function, identify the time-zero flow and the effective rate per period. A value of 5 is ambiguous unless its unit is specified; 5% is .05 in decimal units.</p>
+<p>For [−100,110] with the second flow one year later and a 10% annual effective rate, <strong>NPV=−100+110/1.1=0</strong> in exact arithmetic. State assumptions so readers can independently reproduce the benchmark.</p>
+<h2 id="3-docstrings-and-comments">3. Docstrings and comments</h2>
+<p>A docstring describes a function's contract and can be accessed through Python's help function. Comments explain non-obvious choices near code. Avoid stale comments and descriptions that contradict implementation.</p>
+<p>Type hints and docstrings do not automatically validate inputs. Runtime checks and tests should agree with the documented interface.</p>
+<h2 id="4-errors-and-boundaries">4. Errors and boundaries</h2>
+<p>Document invalid inputs and exceptions. For the annual effective discount model, r&gt;−1: −.05 is valid while −1 is not. State behavior for empty flows, nonfinite values and numerical overflow.</p>
+<p>Do not turn every failure into a plausible result such as zero. Error messages and logs should not expose credentials or confidential financial input.</p>
+<h2 id="5-numerical-and-rounding-policies">5. Numerical and rounding policies</h2>
+<p>Specify float versus Decimal, precision, rounding and tolerances. A currency price tolerance is not a yield tolerance. A displayed two-decimal result does not imply that intermediate values were rounded. Currency minor units and settlement policies differ.</p>
+<p>Document any supported numerical range and known underflow or cancellation risks. Passing a few tests does not establish accuracy over every magnitude.</p>
+<h2 id="6-data-timing-and-provenance">6. Data, timing and provenance</h2>
+<p>Record source, instrument identifier, currency, price type, observation and availability time, revisions and corporate-action treatment where relevant. A date is not automatically an instant or publication time.</p>
+<p>A current corrected dataset may not reconstruct what was known historically. State such gaps instead of claiming a backtest is free of look-ahead.</p>
+<h2 id="7-examples-and-evidence">7. Examples and evidence</h2>
+<p>Use synthetic inputs where possible. Derive benchmark values independently and state dependencies and commands. An example or test included in documentation is not evidence that it has run.</p>
+<p>Record actual test command, output, code revision, Python and dependency versions, and a safe input identity. Distinguish a draft, a tested implementation and an independently validated model.</p>
+<h2 id="8-reference-implementation">8. Reference implementation</h2>
+<p>Save as <code>documented_finance.py</code>. It includes a documented periodic NPV function and a reference test suite.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from collections.abc import Iterable
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    """Calculate NPV for equally spaced periodic cash flows.
+
+    The first flow is at time zero and subsequent flows are one period apart.
+    Rate must be a built-in finite float: a decimal effective rate per
+    period greater than -1.
+    Cash flows must be a nonempty iterable of finite built-in floats.
+
+    Return a float in the same monetary unit, without display rounding.
+    Raise ValueError for contract-invalid input,including a noniterable,
+    or detected numerical range failure. Only failure to obtain an iterator
+    is translated;exceptions raised while consuming it propagate.
+    Materialization precedes rate validation;no resource bound is imposed.
+    Underflow and cancellation remain possible. Dates, currencies, fees,
+    taxes and day-count conventions are not modeled.
+
+    Example: [-100.0, 110.0] at 0.10 has NPV zero in exact arithmetic.
+    """
+    try:
+        iterator = iter(cashflows)
+    except TypeError as exc:
+        raise ValueError("cash flows must be iterable") from exc
+    flows = list(iterator)
+    if not flows or any(type(x) is not float or not math.isfinite(x) for x in flows):
+        raise ValueError("nonempty finite float cash flows required")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1:
+        raise ValueError("finite float rate &gt; -1 required")
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite NPV")
+    return result
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_known_value(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(math.isclose(npv([-100.0, 110.0], 0.1), 0, rel_tol=0, abs_tol=1e-10))
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(npv([0.0, 100.0], 0.0), 100.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(math.isclose(npv([0.0, 95.0], -0.05), 100, rel_tol=0, abs_tol=1e-10))
+
+    def test_generator(self) -&gt; None:
+        self.assertEqual(npv((x for x in [0.0, 100.0]), 0.0), 100.0)
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100.0], -1.0)
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([], 0.0)
+
+    def test_integer_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100], 0.0)
+
+    def test_boolean_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([True], 0.0)
+
+    def test_nonfinite_flow(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([float("nan")], 0.0)
+
+    def test_nonfinite_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100.0], float("inf"))
+
+    def test_docstring_exists(self) -&gt; None:
+        self.assertIsNotNone(npv.__doc__)
+
+    def test_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                npv([-200.0, 220.0], 0.05),
+                2 * npv([-100.0, 110.0], 0.05),
+                rel_tol=1e-12,
+                abs_tol=1e-10,
+            )
+        )
+
+
+if __name__ == "__main__":
+    print(npv.__doc__)
+    unittest.main(verbosity=2)</code></pre>
+<p>The example deliberately rejects integers at runtime even though many static type checkers accept integers for a float annotation. It consumes the iterable and does not support dated payments or Decimal values. The presence of a docstring does not prove that its contents are accurate. This review aligns noniterable error behavior with the documented ValueError contract while retaining later iterator exceptions and consumption order. The exponential implementation can reject some mathematically finite extreme cases before final reporting; all-range NPV accuracy and resource/collection-shape policy remain open.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python documented_finance.py
+python -m compileall -q documented_finance.py</code></pre>
+<p>The 12 existing reference methods passed direct, module and optimized execution in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-docs-review/README.md">scoped documentation review</a>;32 source predicates, six commands and four separate documentation-visibility observations are retained. This does not certify the documentation, financial model or production readiness.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Write the formula, cash-flow timing and rate convention.</li>
+<li>Independently calculate the example NPV.</li>
+<li>Save the code and record Python version.</li>
+<li>Inspect the docstring using help after importing the function.</li>
+<li>Identify supported runtime types and the invalid rate boundary.</li>
+<li>Describe output units and rounding.</li>
+<li>List unsupported dates, currency, fees and tax.</li>
+<li>Compare the type hint with the stricter runtime float-only rule.</li>
+<li>Propose a change note for a modified rate convention.</li>
+<li>Identify safe input and environment metadata needed for replay.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record documentation gaps for later Book 1 QA.</li>
+</ol>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Contract:</strong> Why document units? <strong>Answer:</strong> A number alone does not convey financial meaning.</li>
+<li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Time zero:</strong> Which flow? <strong>Answer:</strong> The first.</li>
+<li><strong>Rate .10:</strong> Meaning? <strong>Answer:</strong> 10% effective per period.</li>
+<li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
+<li><strong>Rate −.05:</strong> Valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>Cash-flow sign:</strong> Negative flows valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>Empty input:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Integer:</strong> Accepted by runtime example? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Output unit:</strong> What is it? <strong>Answer:</strong> The cash-flow monetary unit.</li>
+<li><strong>Rounding:</strong> Applied for display? <strong>Answer:</strong> No.</li>
+<li><strong>Dates:</strong> Modeled? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Validated? <strong>Answer:</strong> No.</li>
+<li><strong>Fees:</strong> Included? <strong>Answer:</strong> No.</li>
+<li><strong>Docstring:</strong> Does it enforce inputs? <strong>Answer:</strong> No.</li>
+<li><strong>Type hint:</strong> Automatically enforced? <strong>Answer:</strong> No.</li>
+<li><strong>Static checker:</strong> Might it accept int for float? <strong>Answer:</strong> Yes.</li>
+<li><strong>Iterable:</strong> Can a generator be consumed? <strong>Answer:</strong> Yes.</li>
+<li><strong>Exception:</strong> Why document it? <strong>Answer:</strong> Callers need failure behavior.</li>
+<li><strong>Overflow:</strong> Can it occur? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Fully detected? <strong>Answer:</strong> No.</li>
+<li><strong>Example:</strong> Should it use real credentials? <strong>Answer:</strong> No.</li>
+<li><strong>Price type:</strong> Why document it? <strong>Answer:</strong> Raw and adjusted prices can differ.</li>
+<li><strong>Date:</strong> Automatically availability time? <strong>Answer:</strong> No.</li>
+<li><strong>Revision:</strong> Can it introduce look-ahead? <strong>Answer:</strong> Yes.</li>
+<li><strong>Tolerance:</strong> Why specify units? <strong>Answer:</strong> Price and rate errors differ.</li>
+<li><strong>Decimal:</strong> Does it choose a business rounding policy? <strong>Answer:</strong> No.</li>
+<li><strong>Comment:</strong> When useful? <strong>Answer:</strong> For non-obvious decisions.</li>
+<li><strong>Outdated documentation:</strong> Risk? <strong>Answer:</strong> Incorrect use.</li>
+<li><strong>Test:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Passing tests:</strong> Prove model suitability? <strong>Answer:</strong> No.</li>
+<li><strong>Version:</strong> Why record revision? <strong>Answer:</strong> To identify behavior used.</li>
+<li><strong>Schema:</strong> Can a unit change be breaking? <strong>Answer:</strong> Yes.</li>
+<li><strong>Secret:</strong> Put it in examples? <strong>Answer:</strong> No.</li>
+<li><strong>Audit:</strong> Do logs alone prove correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> Why derive independently? <strong>Answer:</strong> To reduce shared errors.</li>
+<li><strong>Model review:</strong> Replaced by docstring? <strong>Answer:</strong> No.</li>
+<li><strong>Production readiness:</strong> Established by this example? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rate interpreted incorrectly</td>
+<td>Unit or convention omitted</td>
+<td>Clarify contract and examples</td>
+</tr>
+<tr class="even">
+<td>Code and docstring disagree</td>
+<td>Change not documented</td>
+<td>Reconcile implementation and tests</td>
+</tr>
+<tr class="odd">
+<td>Example fails elsewhere</td>
+<td>Version or dependency omitted</td>
+<td>Record environment</td>
+</tr>
+<tr class="even">
+<td>Correct NPV but wrong financial result</td>
+<td>Timing or model assumptions differ</td>
+<td>Review conventions independently</td>
+</tr>
+<tr class="odd">
+<td>Error exposes sensitive input</td>
+<td>Unsafe exception or logging policy</td>
+<td>Redact and restrict detail</td>
+</tr>
+<tr class="even">
+<td>Test status unclear</td>
+<td>Reference tests confused with execution</td>
+<td>Retain actual command and output</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="12-publication-status">12. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.13 — Reproducibility.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/controlflow.html#documentation-strings">Python documentation strings</a></li>
+<li><a href="https://docs.python.org/3/library/typing.html">Python typing</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.11-type-hints.html">Previous · 20.11 — Type Hints</a><a href="20.13-reproducibility.html">Next · 20.13 — Reproducibility</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

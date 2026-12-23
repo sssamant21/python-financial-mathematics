@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.8 — Input Validation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="208--input-validation">20.8 — Input Validation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define financial input contracts; distinguish type, domain and cross-field checks; handle missing and nonfinite values; validate units and timing; raise explicit errors; and test boundaries without claiming that validation proves data or model accuracy.</p>
+<h2 id="1-why-validate-inputs">1. Why validate inputs?</h2>
+<p>Financial calculations are only meaningful when inputs fit the model and its conventions. A price, rate or cash flow may be numerically valid but have the wrong unit, currency, timestamp or sign.</p>
+<p>Input validation checks a documented contract before computation. It cannot by itself establish that a market price is current, a source is trustworthy or a model is appropriate.</p>
+<h2 id="2-contract-layers">2. Contract layers</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Presence and shape</td>
+<td>Required fields exist; cash-flow list is not empty</td>
+</tr>
+<tr class="even">
+<td>Type</td>
+<td>Rate is a supported finite numeric value</td>
+</tr>
+<tr class="odd">
+<td>Domain</td>
+<td>Annual effective rate r&gt;−1</td>
+</tr>
+<tr class="even">
+<td>Cross-field</td>
+<td>Starting and ending prices refer to compatible units</td>
+</tr>
+<tr class="odd">
+<td>Temporal</td>
+<td>Data was available by decision time</td>
+</tr>
+<tr class="even">
+<td>Business</td>
+<td>Currency, instrument and price type match the use</td>
+</tr>
+</tbody>
+</table>
+</div><p>Choose rules for each specific model. A negative interest rate can be valid; a blanket “all rates positive” check is often wrong.</p>
+<h2 id="3-cash-flow-example">3. Cash-flow example</h2>
+<p>For periodic cash flows Cₜ, use the effective rate r for one cash-flow period. Use an annual effective rate directly only when the period is one year.</p>
+<p><strong>NPV=Σ Cₜ/(1+r)ᵗ</strong>, with r&gt;−1.</p>
+<p>The input list must identify time-zero and subsequent periods. Under this section's contract, it must be nonempty and contain finite built-in numeric values. Negative cash flows are valid; r=−.05 is valid and r=−1 is invalid.</p>
+<p>For [−100,110] at 10%, NPV is zero in exact arithmetic. A validation rule does not verify that these cash flows, dates or rate are appropriate for an actual transaction.</p>
+<h2 id="4-return-example">4. Return example</h2>
+<p>For simple return R=(P₁−P₀)/P₀, this section requires P₀&gt;0 and P₁≥0. A zero starting price is invalid because it is a denominator; a zero ending price gives −100%.</p>
+<p>This is a contract for an asset-price example. Other financial quantities may legitimately be negative and need different rules.</p>
+<h2 id="5-missing-null-and-zero">5. Missing, null and zero</h2>
+<p>A missing input, <code>None</code>, an empty list and numeric zero are distinct. Do not silently replace unknown prices with zero. Define whether each case is rejected, quarantined or accepted and record an error category without leaking sensitive values.</p>
+<p>Python's <code>bool</code> is a subclass of <code>int</code>. If booleans are not meaningful financial quantities, reject them explicitly.</p>
+<h2 id="6-finite-values-and-numerical-limits">6. Finite values and numerical limits</h2>
+<p>NaN and infinity can propagate and make comparisons misleading. Reject them where finite values are required. A mathematically valid input can still exceed floating-point range or underflow; define supported ranges and behavior separately from the mathematical domain.</p>
+<p>The example catches exponential overflow and rejects nonfinite results, but it cannot detect every underflow or cancellation case.</p>
+<h2 id="7-units-currency-and-time">7. Units, currency and time</h2>
+<p>Five percent is .05 as a decimal; 100 basis points is .01. Record currency, price type, rate convention, payment timing and units. An observation date is not a publication timestamp. In backtests, check whether data was available by the decision time and preserve revisions where available.</p>
+<p>A generic numeric validator cannot infer whether 5 means 5%, 500% or five basis points. Require explicit units in the surrounding contract.</p>
+<h2 id="8-explicit-exceptions">8. Explicit exceptions</h2>
+<p>Raise a documented exception for invalid input. Do not rely solely on <code>assert</code>, since Python can omit assert statements under optimization. Do not catch every error and return zero: zero may be a valid NPV or return and would hide the failure.</p>
+<p>Error messages should be useful without exposing credentials, account data or confidential input. Decide whether processing is fail-fast or whether invalid records are quarantined and reported.</p>
+<h2 id="9-reference-implementation">9. Reference implementation</h2>
+<p>Save as <code>financial_input_validation.py</code>. The code validates a narrow periodic NPV and simple-return contract. It does not validate financial data sources, dates or currencies.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from typing import cast  # Deliberately malformed fixtures exercise runtime checks.
+from array import array
+from collections.abc import Iterable, Mapping, Set
+import math
+import sys
+from fractions import Fraction
+from itertools import islice
+import unittest
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def exports_buffer(value: object) -&gt; bool:
+    if sys.version_info &gt;= (3, 12):
+        from collections.abc import Buffer
+
+        return isinstance(value, Buffer)
+    # Earlier versions have no Buffer ABC. Probe without iterating.
+    from typing import TYPE_CHECKING
+
+    if TYPE_CHECKING:
+        from typing_extensions import Buffer as LegacyBuffer
+    try:
+        # The cast permits the probe. Only a successful call establishes support.
+        view = memoryview(cast("LegacyBuffer", value))
+    except TypeError:
+        return False
+    view.release()
+    return True
+
+
+def validate_cashflows(cashflows: Iterable[float]) -&gt; list[float]:
+    if cashflows is None:
+        raise ValueError("cash flows required")
+    if isinstance(cashflows, (Mapping, Set, str, bytes, bytearray, memoryview)) or exports_buffer(
+        cashflows
+    ):
+        raise ValueError(
+            "ordered cash-flow iterable required; mappings, sets, text and buffers are not supported"
+        )
+    try:
+        iterator = iter(cashflows)
+    except TypeError as exc:
+        raise ValueError("cash flows must be iterable") from exc
+    # Later iterator failures are not misclassified as noniterability.
+    # Read one extra item to detect an exceeded teaching count bound.
+    flows = list(islice(iterator, 1001))
+    if len(flows) &gt; 1000:
+        raise ValueError("cash-flow count exceeds the supported limit of 1000")
+    if not flows or not all(finite_number(x) for x in flows):
+        raise ValueError("nonempty finite numeric cash flows required")
+    return flows
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    # Reject invalid scalar rates before obtaining or consuming upstream iterators.
+    if not finite_number(rate) or rate &lt;= -1:
+        raise ValueError("finite rate greater than -1 required")
+    flows = validate_cashflows(cashflows)
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite NPV")
+    return result
+
+
+def simple_return(start: float, end: float) -&gt; float:
+    if not all(finite_number(x) for x in (start, end)):
+        raise ValueError("finite numeric prices required")
+    if start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive start and nonnegative end required")
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        result = float(exact)
+    except OverflowError as exc:
+        raise ValueError("return outside finite float range") from exc
+    if not math.isfinite(result):
+        raise ValueError("return outside finite float range")
+    return result
+
+
+class InputValidationTests(unittest.TestCase):
+    def test_known_npv(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(math.isclose(npv([-100, 110], 0.1), 0, rel_tol=0, abs_tol=1e-10))
+
+    def test_valid_negative_rate(self) -&gt; None:
+        self.assertTrue(math.isclose(npv([0, 95], -0.05), 100, rel_tol=0, abs_tol=1e-10))
+
+    def test_negative_cashflow(self) -&gt; None:
+        self.assertTrue(math.isclose(npv([0, -110], 0.1), -100, rel_tol=0, abs_tol=1e-10))
+
+    def test_zero_end(self) -&gt; None:
+        self.assertEqual(simple_return(100, 0), -1)
+
+    def test_zero_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(0, 100)
+
+    def test_negative_end(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(100, -1)
+
+    def test_rate_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100], -1)
+
+    def test_empty_flows(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([], 0.05)
+        for buffer in (array("B", [1, 2]), array("d", [1.0, 2.0])):
+            with self.subTest(typecode=buffer.typecode), self.assertRaises(ValueError):
+                npv(buffer, 0.0)
+
+    def test_missing_flows(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv(cast(Iterable[float], None), 0.05)
+
+    def test_nan(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([float("nan")], 0.05)
+
+    def test_infinity(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(100, float("inf"))
+
+    def test_boolean(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([True], 0.05)
+
+    def test_string(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv(cast(Iterable[float], ["100"]), 0.05)
+
+    def test_cashflow_count(self) -&gt; None:
+        self.assertEqual(len(validate_cashflows(iter(range(1000)))), 1000)
+        with self.assertRaises(ValueError):
+            validate_cashflows(iter(range(1001)))
+
+    def test_noniterable(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_cashflows(cast(Iterable[float], 100))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The validator rejects integers outside the finite float range. It evaluates the price return as an exact fraction of the supplied numbers before converting to float. Final overflow raises <code>ValueError</code>. NPV rejects an invalid rate before obtaining or consuming the cash-flow iterator. The teaching listing accepts at most 1,000 cash flows and reads at most 1,001 items to detect excess. This count bound does not authenticate upstream period order, limit the time spent inside an iterator, or guarantee memory limits for objects supplied by a caller. Only failure to obtain an iterator is classified as noniterability. Errors raised later during iteration propagate and require the caller's error/logging policy.</p>
+<p>The validator rejects mappings, sets, text and direct buffer inputs before iteration. Python 3.12 and later provide the Buffer abstract base class. Earlier versions use a temporary memory view to detect objects that provide a buffer. A released or otherwise inaccessible buffer can raise an error during this probe. Lists, tuples and explicitly supplied iterators remain supported; materialization preserves their supplied order within the item-count bound but has no general byte, object-size or wall-time ingestion cap. An iterator can hide an unordered upstream source, so the caller must still establish financial period ordering and provenance. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/collection-f209-review/README.md">F209 scoped follow-up</a> records policy probes, original acceptances and corrected checks; upstream ordering/resources and broader integration remain open.</p>
+<p>The contract intentionally accepts only built-in integers and floats, rejects booleans and Decimal values, and treats the input sequence as positional periods. Text is rejected at the collection boundary rather than interpreted as periods. Decimal, arrays or dated cash flows require a separate explicit contract and tests.</p>
+<p>For a controlled file import, check the size before decoding, require an explicit period column starting at zero, and reject gaps, duplicates and out-of-order rows before removing that column. Confirm currency and rate period against the approved schedule. An iterator made from a set can conceal its origin. Converting it to a list cannot restore payment timing. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/input_boundary.py">bounded input examples</a> for an illustrative, separately tested import contract.</p>
+<p>For a local check:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_input_validation.py
+python -m compileall -q financial_input_validation.py</code></pre>
+<p>The 15 reference tests were unexecuted during the initial manuscript publication; later <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f209-ordered-handoff-2026-12-21/README.md">scoped regression and integration evidence</a> records actual execution. They do not certify financial data quality, model suitability or production readiness.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>State the NPV rate and timing conventions.</li>
+<li>Calculate NPV for [−100,110] at 10%.</li>
+<li>Save the implementation and record Python version.</li>
+<li>Test a valid negative rate and negative cash flow.</li>
+<li>Test r=−1 and an empty cash-flow list.</li>
+<li>Compare zero starting and zero ending prices.</li>
+<li>Try None, text, booleans, NaN and infinity.</li>
+<li>Identify the unit and currency information absent from the function interface.</li>
+<li>Propose a separate input contract for Decimal values.</li>
+<li>Describe an availability-time check needed for historical data.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record supported ranges, assumptions and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="11-forty-worked-exercises">11. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Rate −.05:</strong> Valid? <strong>Answer:</strong> Yes under this model.</li>
+<li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
+<li><strong>Negative cash flow:</strong> Automatically invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Zero start:</strong> Valid for simple return? <strong>Answer:</strong> No.</li>
+<li><strong>Zero end:</strong> Return from 100 to 0. <strong>Answer:</strong> −1.</li>
+<li><strong>Negative end:</strong> Accepted by this contract? <strong>Answer:</strong> No.</li>
+<li><strong>Empty flows:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>None flows:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean:</strong> Accepted as cash flow? <strong>Answer:</strong> No.</li>
+<li><strong>String number:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal input:</strong> Accepted by this implementation? <strong>Answer:</strong> No.</li>
+<li><strong>Rate 5%:</strong> Decimal value? <strong>Answer:</strong> .05.</li>
+<li><strong>100 bp:</strong> Decimal value? <strong>Answer:</strong> .01.</li>
+<li><strong>Currency:</strong> Does npv validate it? <strong>Answer:</strong> No.</li>
+<li><strong>Dates:</strong> Does npv validate them? <strong>Answer:</strong> No.</li>
+<li><strong>Timing:</strong> What does the first cash flow mean? <strong>Answer:</strong> Time zero.</li>
+<li><strong>Missing:</strong> Same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>assert:</strong> Safe as sole production validation? <strong>Answer:</strong> No.</li>
+<li><strong>Error handling:</strong> Should every exception become zero? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> Can it occur for valid mathematical inputs? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Does the code detect all cases? <strong>Answer:</strong> No.</li>
+<li><strong>Domain:</strong> Does r&gt;−1 establish an appropriate real-world rate? <strong>Answer:</strong> No.</li>
+<li><strong>Price type:</strong> Validated? <strong>Answer:</strong> No.</li>
+<li><strong>Availability:</strong> Validated? <strong>Answer:</strong> No.</li>
+<li><strong>Cross-field rule:</strong> Example? <strong>Answer:</strong> Confirm both prices use the same currency.</li>
+<li><strong>Timestamp:</strong> Is a date alone an instant? <strong>Answer:</strong> No.</li>
+<li><strong>Quarantine:</strong> Purpose? <strong>Answer:</strong> Separate invalid records for review.</li>
+<li><strong>Partial batch:</strong> Automatically complete? <strong>Answer:</strong> No.</li>
+<li><strong>Error text:</strong> Should it expose secrets? <strong>Answer:</strong> No.</li>
+<li><strong>Model suitability:</strong> Proved by valid types? <strong>Answer:</strong> No.</li>
+<li><strong>Calendar:</strong> Does the code validate trading days? <strong>Answer:</strong> No.</li>
+<li><strong>Rate −1.01:</strong> Valid? <strong>Answer:</strong> No.</li>
+<li><strong>Zero rate:</strong> Valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>Zero NPV:</strong> Is it necessarily an error? <strong>Answer:</strong> No.</li>
+<li><strong>Source accuracy:</strong> Does this code certify it? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Production:</strong> Do these checks alone certify readiness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="12-troubleshooting">12. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Valid negative rate rejected</td>
+<td>Overly broad domain rule</td>
+<td>Check the model's stated boundary</td>
+</tr>
+<tr class="even">
+<td>Missing price becomes zero</td>
+<td>Implicit coercion</td>
+<td>Apply explicit missing-data policy</td>
+</tr>
+<tr class="odd">
+<td>NaN reaches calculation</td>
+<td>Missing finiteness check</td>
+<td>Validate inputs and outputs</td>
+</tr>
+<tr class="even">
+<td>Correct number but wrong result</td>
+<td>Units or timing mismatch</td>
+<td>Review the surrounding contract</td>
+</tr>
+<tr class="odd">
+<td>Valid input overflows</td>
+<td>Numerical range exceeded</td>
+<td>Define supported range and stable method</td>
+</tr>
+<tr class="even">
+<td>Error message exposes data</td>
+<td>Logging or exception policy</td>
+<td>Redact sensitive information</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-publication-status">13. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.9 — Exception Handling.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/exceptions.html">Python exceptions</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.07-financial-invariants.html">Previous · 20.7 — Financial Invariants</a><a href="20.09-exception-handling.html">Next · 20.9 — Exception Handling</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.2 — Comparison and Logical Operators</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="22--comparison-and-logical-operators">2.2 — Comparison and Logical Operators</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<h2 id="from-financial-conditions-to-operators">From Financial Conditions to Operators</h2>
+<p>Section 2.1 introduced Boolean financial conditions. Comparison operators construct individual conditions, while logical operators combine or modify them to form compound rules. This section develops those operators while reserving conditional execution for Section 2.3.</p>
+<h2 id="comparison-operators">Comparison Operators</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>==</code></td>
+<td>equal to</td>
+</tr>
+<tr class="even">
+<td><code>!=</code></td>
+<td>not equal to</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;</code></td>
+<td>less than</td>
+</tr>
+<tr class="even">
+<td><code>&lt;=</code></td>
+<td>less than or equal to</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;</code></td>
+<td>greater than</td>
+</tr>
+<tr class="even">
+<td><code>&gt;=</code></td>
+<td>greater than or equal to</td>
+</tr>
+</tbody>
+</table>
+</div><p>For the ordinary built-in numeric and <code>Decimal</code> values used in this book, these comparisons produce Boolean results.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+balance = Decimal("12500.00")
+minimum_balance = Decimal("10000.00")
+meets_minimum_balance = balance &gt;= minimum_balance</code></pre>
+<h2 id="assignment-versus-equality">Assignment Versus Equality</h2>
+<p><code>=</code> assigns a value; <code>==</code> compares values.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>balance = Decimal("1000.00")
+is_exact_value = balance == Decimal("1000.00")</code></pre>
+<h2 id="inclusive-and-exclusive-boundaries">Inclusive and Exclusive Boundaries</h2>
+<p><code>&lt;</code> and <code>&gt;</code> exclude equality. <code>&lt;=</code> and <code>&gt;=</code> include equality. A single equality boundary can change the financial meaning of a rule.</p>
+<p>Common translations include: equal to → <code>==</code>; different from → <code>!=</code>; below → <code>&lt;</code>; at most → <code>&lt;=</code>; above → <code>&gt;</code>; at least → <code>&gt;=</code>. These are translation aids; the governing specification determines the actual boundary.</p>
+<h2 id="exact-equality-versus-financial-tolerance">Exact Equality Versus Financial Tolerance</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>system_a = Decimal("1000.000")
+system_b = Decimal("1000.006")
+tolerance = Decimal("0.010")
+
+difference = abs(system_a - system_b)
+is_reconciled = difference &lt;= tolerance</code></pre>
+<p>For these compatible finite amounts and nonnegative tolerance, the active decimal context has sufficient working precision to compute the exact difference. Larger or higher-precision inputs may require a different working context; never assume Decimal construction alone guarantees exact arithmetic. Although the systems are numerically unequal, the reconciliation condition is <code>True</code> under this tolerance-based model. Numerical inequality does not necessarily imply a financial reconciliation exception when an acceptable tolerance is defined.</p>
+<h2 id="storing-comparison-results">Storing Comparison Results</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>meets_minimum_balance = balance &gt;= minimum_balance
+exceeds_exposure_limit = exposure &gt; exposure_limit
+has_reconciliation_exception = difference &gt; tolerance</code></pre>
+<p>Descriptive Boolean names make the financial meaning of <code>True</code> visible.</p>
+<h2 id="logical-operators">Logical Operators</h2>
+<p>Python's primary logical operators are <code>and</code>, <code>or</code>, and <code>not</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>A</th>
+<th>B</th>
+<th><code>A and B</code></th>
+<th><code>A or B</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td><code>False</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+</div><div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>A</th>
+<th><code>not A</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>True</code></td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="compound-financial-conditions">Compound Financial Conditions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>investment_amount = Decimal("25000.00")
+profit_loss = Decimal("2000.00")
+return_rate = Decimal("0.08")
+target_return = Decimal("0.05")
+minimum_investment = Decimal("10000.00")
+
+is_profitable = profit_loss &gt; 0
+meets_target_return = return_rate &gt;= target_return
+meets_minimum_investment = investment_amount &gt;= minimum_investment
+
+meets_model_requirements = (
+    is_profitable
+    and meets_target_return
+    and meets_minimum_investment
+)</code></pre>
+<p>Named intermediate conditions improve readability, testing, debugging, and reviewability when they expose important financial reasoning.</p>
+<h2 id="truthiness-and-operand-returning-behavior">Truthiness and Operand-Returning Behavior</h2>
+<p><code>and</code> and <code>or</code> use truth-value testing and do not necessarily return literal <code>True</code> or <code>False</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>print(0 or 100)    # 100
+print(50 and 100)  # 100</code></pre>
+<p>They can return operands. By contrast, <code>not</code> produces a Boolean result. Explicit comparisons and descriptive Boolean variables are generally clearer for financial rules.</p>
+<h2 id="logical-versus-bitwise-operators">Logical Versus Bitwise Operators</h2>
+<p>Do not confuse logical <code>and</code>, <code>or</code>, and <code>not</code> with bitwise operators such as <code>&amp;</code>, <code>|</code>, and <code>^</code>. For the ordinary Boolean financial conditions developed here, use logical operators. Bitwise operations serve different purposes.</p>
+<h2 id="short-circuit-evaluation">Short-Circuit Evaluation</h2>
+<p>Python evaluates <code>and</code> and <code>or</code> from left to right and may stop before evaluating every operand.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>initial_investment = Decimal("0.00")
+profit_loss = Decimal("500.00")
+target_rate = Decimal("0.05")
+
+has_nonzero_investment = initial_investment != 0
+
+meets_target = (
+    has_nonzero_investment
+    and (
+        profit_loss / initial_investment &gt;= target_rate
+    )
+)</code></pre>
+<p>Because the left operand is false, the dependent division is not evaluated. Short-circuit evaluation can guard a dependent expression, but it does not make invalid input valid and does not replace proper input validation.</p>
+<h2 id="operator-precedence-and-parentheses">Operator Precedence and Parentheses</h2>
+<p>For the operators relevant here, a useful hierarchy is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="text"><code>comparisons
+     ↓
+not
+     ↓
+and
+     ↓
+or</code></pre>
+<p>Thus <code>A or B and C</code> is interpreted as <code>A or (B and C)</code>, and <code>not a == b</code> means <code>not (a == b)</code>. An expression such as <code>a == not b</code> is invalid syntax.</p>
+<p>Even when precedence already produces the desired result, parentheses can expose financial intent:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>requires_review = (
+    exceeds_limit
+    or (
+        is_unreconciled
+        and is_material
+    )
+)</code></pre>
+<h2 id="chained-comparisons">Chained Comparisons</h2>
+<p>Python supports chained comparisons:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>minimum_rate = Decimal("0.02")
+maximum_rate = Decimal("0.10")
+rate = Decimal("0.06")
+
+is_within_range = minimum_rate &lt;= rate &lt;= maximum_rate</code></pre>
+<p>This maps naturally to the mathematical relationship <code>minimum_rate ≤ rate ≤ maximum_rate</code>. The middle expression is evaluated only once, and chained comparisons short-circuit if an earlier comparison fails.</p>
+<p>Boundary behavior:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Rate</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.019</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.020</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.060</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.100</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.101</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="equality-versus-identity">Equality Versus Identity</h2>
+<p><code>==</code> tests value equality; <code>is</code> tests object identity. Do not use <code>amount is Decimal("100.00")</code> to test financial value equality. Use <code>amount == Decimal("100.00")</code>.</p>
+<p>Identity testing is appropriate for singleton objects such as <code>None</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>value is None</code></pre>
+<h2 id="membership-conditions">Membership Conditions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>allowed_currencies = {"USD", "EUR", "GBP"}
+currency = "USD"
+is_supported_currency = currency in allowed_currencies</code></pre>
+<p><code>in</code> and <code>not in</code> support conditions based on membership in approved categories. For dictionaries, membership tests keys.</p>
+<h2 id="decimal-special-values">Decimal Special Values</h2>
+<p><code>Decimal</code> can represent <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>rate = Decimal("NaN")
+is_finite_rate = rate.is_finite()</code></pre>
+<p>For a quiet Decimal NaN (<code>NaN</code>), <code>==</code> returns <code>False</code> and <code>!=</code> returns <code>True</code> without signaling. Ordering comparisons using <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, or <code>&gt;=</code> signal <code>InvalidOperation</code>. A signaling NaN (<code>sNaN</code>) also signals on equality and inequality comparisons. If the signal is trapped, the comparison raises; otherwise, the flag is set and <code>!=</code> returns <code>True</code> while the other five comparisons return <code>False</code>. Both kinds fail <code>is_finite()</code>.</p>
+<p>Financial quantities expected to be ordinary finite values should normally be validated before ordered comparisons are relied upon.</p>
+<h2 id="representative-financial-models">Representative Financial Models</h2>
+<h3 id="minimum-balance">Minimum balance</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>minimum_balance = Decimal("25000.00")
+meets_minimum_balance = balance &gt;= minimum_balance</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Balance</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">24,999.99</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">25,000.00</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25,000.01</td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="reconciliation">Reconciliation</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>tolerance = Decimal("0.01")
+difference = abs(system_a - system_b)
+is_reconciled = difference &lt;= tolerance</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 6"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Difference</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.009</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.010</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.011</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="inclusive-rate-range">Inclusive rate range</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>is_valid_rate = minimum_rate &lt;= rate &lt;= maximum_rate</code></pre>
+<h3 id="compound-review-rule">Compound review rule</h3>
+<p>In this illustrative rule, materiality is measured by the reconciliation difference. Section 2.4 uses item amount as a different, explicitly chosen decision variable. Neither is a universal materiality rule.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>exceeds_limit = exposure &gt; exposure_limit
+is_unreconciled = difference &gt; tolerance
+is_material = difference &gt;= materiality_threshold
+
+requires_review = (
+    exceeds_limit
+    or (
+        is_unreconciled
+        and is_material
+    )
+)</code></pre>
+<h2 id="scenario-based-verification">Scenario-Based Verification</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 7"><table>
+<thead>
+<tr class="header">
+<th>Exceeds Limit</th>
+<th>Unreconciled</th>
+<th>Material</th>
+<th>Expected Review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td><code>False</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+</tr>
+<tr class="odd">
+<td><code>False</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Scenario tables state the intended model independently from its implementation and help verify compound logic.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<p>Common mistakes include confusing <code>=</code> with <code>==</code>, choosing the wrong equality boundary, using exact equality where tolerance is specified, assuming <code>and</code> and <code>or</code> always return <code>bool</code>, confusing logical and bitwise operators, ignoring short-circuit evaluation order, using unnecessarily complex negation, relying on implicit precedence in complex rules, confusing identity with equality, and assuming every <code>Decimal</code> represents an ordinary finite amount.</p>
+<h2 id="financial-condition-design-pattern">Financial Condition Design Pattern</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="text"><code>1. Write the financial rule
+          ↓
+2. Identify independent conditions
+          ↓
+3. Define boundaries explicitly
+          ↓
+4. Validate numerical prerequisites
+          ↓
+5. Perform required calculations
+          ↓
+6. Implement individual comparisons
+          ↓
+7. Give important conditions descriptive names
+          ↓
+8. Combine conditions with logical operators
+          ↓
+9. Use parentheses to expose intended grouping
+          ↓
+10. Test boundaries and logical scenarios
+          ↓
+11. Verify the financial interpretation</code></pre>
+<p>A useful correctness hierarchy is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="text"><code>Python-valid
+     ↓
+numerically valid
+     ↓
+mathematically valid
+     ↓
+model-valid
+     ↓
+financially meaningful</code></pre>
+<p>Valid syntax is only the beginning; executable code can still implement the wrong financial rule.</p>
+<h2 id="production-minded-perspective">Production-Minded Perspective</h2>
+<p>Important financial conditions should trace to explicit requirements, use the intended numerical representation, validate necessary prerequisites, define inclusive and exclusive boundaries precisely, distinguish exact equality from tolerance-based equivalence, expose important logical structure, account for evaluation order, and be tested at boundaries and across meaningful logical combinations.</p>
+<p>The examples here demonstrate programming and modeling principles; they are not complete production financial policy engines or universal accounting, investment, contractual, compliance, credit, fraud, regulatory, or risk-management rules.</p>
+<h2 id="from-expressions-to-conditional-execution">From Expressions to Conditional Execution</h2>
+<p>The progression so far is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>financial values
+      ↓
+comparison
+      ↓
+Boolean condition
+      ↓
+logical combination
+      ↓
+compound condition</code></pre>
+<p>Section 2.3 introduces <code>if</code>, <code>elif</code>, and <code>else</code> and shows how these conditions determine which statements Python executes.</p>
+<h2 id="section-summary">Section Summary</h2>
+<p>The primary comparison operators are <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>. The primary logical operators are <code>and</code>, <code>or</code>, and <code>not</code>.</p>
+<p>Key principles include assignment versus equality, inclusive versus exclusive boundaries, exact equality versus tolerance-based equivalence, operand-returning behavior of <code>and</code> and <code>or</code>, short-circuit evaluation, logical precedence, explicit grouping, chained comparisons, equality versus identity, membership conditions, <code>Decimal</code> special-value handling, and scenario-based verification.</p>
+<p>The central progression is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="text"><code>financial specification
+       ↓
+mathematical relationship
+       ↓
+comparison
+       ↓
+Boolean condition
+       ↓
+logical structure
+       ↓
+verified compound condition</code></pre>
+<h2 id="worked-check">Worked check</h2>
+<p>To test the review rule, hold exposure at its limit and move the difference above tolerance but below materiality. The item still passes this screen. Now increase exposure above its limit while setting the difference to zero. The exposure branch alone triggers review.</p>
+<h2 id="authoritative-references">Authoritative References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing">Python built-in types and truth values</a>, <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, and <a href="https://docs.python.org/3.12/reference/expressions.html">Python expression semantics</a>.</p>
+<p>Technical behavior in this section should be validated against official Python documentation for built-in types and truth-value testing, the Python Language Reference for expressions and comparisons, and the Python <code>decimal</code> documentation for <code>Decimal</code>, special values, signals, traps, and <code>InvalidOperation</code>.</p>
+<p>The financial thresholds, tolerances, ranges, exposure limits, qualification conditions, and review rules are independently developed instructional examples.</p>
+<h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
+<p>These labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<p><strong>Section:</strong> 2.2 — Comparison and Logical Operators<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Draft:</strong> COMPLETE<br>
+<strong>Technical + Source Review:</strong> PASS WITH TECHNICAL REVISIONS<br>
+<strong>Production + Copyright Review:</strong> PASS WITH EDITORIAL REVISIONS<br>
+<strong>Technical revisions incorporated:</strong> YES<br>
+<strong>Editorial revisions incorporated:</strong> YES<br>
+<strong>Source strategy:</strong> APPROVED<br>
+<strong>Copyright/originality:</strong> PASS<br>
+<strong>Copyright risk:</strong> LOW<br>
+<strong>Publication blockers:</strong> None recorded at the manuscript stage; rights-holder and final release decisions remain open.<br>
+<strong>Canonical status:</strong> COMPLETE</p>
+<p><strong>Final Disposition:</strong> 2.2 — COMPARISON AND LOGICAL OPERATORS — REVISED FINAL / CANONICAL EDITION — APPROVED</p>
+<nav class="reading" aria-label="Section navigation"><a href="2.01-boolean-expressions-and-financial-conditions.html">Previous · 2.1 — Boolean Expressions and Financial Conditions</a><a href="2.03-if-elif-and-else.html">Next · 2.3 — if, elif, and else</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

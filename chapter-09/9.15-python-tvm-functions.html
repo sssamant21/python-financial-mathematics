@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.15 — Python TVM Functions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="915--python-tvm-functions">9.15 — Python TVM Functions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Build a coherent, reusable Python API for the time value of money (TVM); enforce rate and time units; implement present value, future value, nominal/effective conversion, continuous compounding, inverse rate and time solvers, and net present value; and verify cross-function identities with automated tests.</p>
+<h2 id="why-a-reusable-tvm-module">Why a reusable TVM module?</h2>
+<p>Earlier sections introduced formulas individually. A reusable module prevents repeated ad hoc calculations and makes financial assumptions explicit. Functions should accept a clearly defined rate convention, use consistent units, reject invalid inputs, and produce results that can be checked against known examples and inverse identities.</p>
+<p>This chapter uses <strong>decimal rates</strong>: 6% is entered as <code>0.06</code>, not <code>6</code>. Times are <strong>years</strong> unless a function explicitly states otherwise. The <code>frequency</code> argument is the positive integer number of equal compounding periods per year. All monetary amounts are illustrative signed floating-point values, not a production ledger's fixed-point accounting amounts.</p>
+<h2 id="api-and-mathematical-contract">API and mathematical contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Purpose</th>
+<th>Mathematical contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>future_value(P,j,t,m)</code></td>
+<td>Discrete accumulation</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(1+j/m)^{mt}</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><code>present_value(F,j,t,m)</code></td>
+<td>Discrete discounting</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>m</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">F(1+j/m)^{-mt}</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><code>continuous_future_value(P,r,t)</code></td>
+<td>Continuous accumulation</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">Pe^{rt}</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><code>continuous_present_value(F,r,t)</code></td>
+<td>Continuous discounting</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">Fe^{-rt}</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><code>effective_annual(j,m)</code></td>
+<td>Nominal to effective</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1+j/m)^m-1</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><code>nominal_from_effective(e,m)</code></td>
+<td>Effective to nominal</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>m</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">m[(1+e)^{1/m}-1]</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><code>solve_nominal_rate(P,F,t,m)</code></td>
+<td>Implied nominal annual rate</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">m[(F/P)^{1/(mt)}-1]</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><code>solve_years(P,F,j,m)</code></td>
+<td>Implied nonnegative years</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>m</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\ln(F/P)/[m\ln(1+j/m)]</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><code>net_present_value(flows,j,m)</code></td>
+<td>Value dated signed cash flows</td>
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>m</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">\sum_i C_i(1+j/m)^{-mt_i}</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+</div><p>The discrete formulas require a positive periodic factor and nonnegative model years; inverse rate needs a positive horizon and nonzero same-sign balances. Inverse time also requires nonzero growth and a feasible nonnegative solution. The discrete formulas use the mathematical extension to fractional years. Real contractual posting rules may restrict accrual to complete periods or require an explicitly chosen stub-period convention.</p>
+<h2 id="design-principles">Design principles</h2>
+<p><strong>1. One rate convention per function.</strong> The discrete functions accept a nominal annual rate and frequency. Continuous functions accept a continuously compounded annual rate. Do not mix them without conversion.</p>
+<p><strong>2. Explicit time coordinates.</strong> Every cash flow in the NPV function is a <code>(year, amount)</code> pair, including any initial investment at year zero. The function does not silently subtract a separate initial cost.</p>
+<p><strong>3. Signed cash flows.</strong> Outflows are negative and inflows positive. This convention makes project comparisons and reconciliation transparent.</p>
+<p><strong>4. Reversible calculations.</strong> Where the values are representable, discounting an accumulated amount should recover the initial amount. Solving a rate and applying it back to the same model should recover the final balance.</p>
+<p><strong>5. Safe failure modes.</strong> Reject booleans masquerading as numbers, nonfinite values, unsupported growth factors, nonpositive frequencies, and impossible inverse problems. Avoid quietly returning a meaningless result.</p>
+<h2 id="worked-example-investment-growth">Worked example: investment growth</h2>
+<p>For 1,000 USD, 6% nominal annually, monthly conversion, and two years:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0.06</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>24</mn></msup><mo>≈</mo><mn>1127.1598</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=1000(1+0.06/12)^{24}\approx1127.1598.</annotation></semantics></math></span></p>
+<p>The balance is approximately <strong>1,127.16 USD</strong>. Discounting the unrounded future value with the same rate and horizon recovers 1,000 USD.</p>
+<h2 id="worked-example-net-present-value">Worked example: net present value</h2>
+<p>An illustrative project costs 1,000 USD immediately and returns 1,100 USD after one year. With a 10% effective annual discount rate:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 11"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>P</mi><mi>V</mi><mo>=</mo><mi>−</mi><mn>1000</mn><mo>+</mo><mfrac><mn>1100</mn><mn>1.10</mn></mfrac><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">NPV=-1000+\frac{1100}{1.10}=0.</annotation></semantics></math></span></p>
+<p>The project breaks even at that modeled discount rate. This is a valuation identity, not a decision rule that accounts for uncertainty, taxes, or capital constraints.</p>
+<h2 id="numerical-engineering-notes">Numerical engineering notes</h2>
+<p>Use <code>math.log1p</code> for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ln(1+x)</annotation></semantics></math></span> when <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> is small, <code>math.expm1</code> for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span>, and <code>math.fsum</code> to reduce summation error across discounted cash flows. A positive finite mathematical accumulation factor may still overflow or underflow in binary floating-point; this implementation raises errors for those cases. The API does not attempt high-precision currency accounting, vectorization, a yield curve, or day-count-aware schedules. Those are deliberate future extensions. Nonzero inputs lost during float conversion, nonfinite total periods, and nonzero inferred growth or time lost to zero are rejected. Nearby balance magnitudes use <code>log1p</code> of their relative change; separated magnitudes use log differences to avoid ratio overflow. These safeguards preserve represented growth without promising arbitrary precision.</p>
+<p>The NPV function accepts an iterable of <code>(time, amount)</code> pairs and values each event at its own date. It returns only a scalar NPV, not event-level audit rows; Section 9.16 provides a separate report. An empty iterable has a modeled NPV of zero. Negative cash-flow times are rejected because this educational API values nonnegative dates relative to time zero.</p>
+<h2 id="standalone-hands-on-lab">Standalone hands-on lab</h2>
+<p>Save as <code>tvm_functions.py</code> and execute:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python tvm_functions.py
+python -m compileall -q tvm_functions.py</code></pre>
+<p>The module is self-contained, uses only Python's standard library, and includes eight reference tests.</p>
+<p>Tripling a balance in 0.001 years implies an annual effective rate of <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>1000</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3^{1000}-1</annotation></semantics></math></span>, beyond the finite float range. The solver reports a <code>ValueError</code> even though the input balances are finite. The same exception flags overflow during NPV summation. Even when later cash flows would offset the sum, an intermediate subtotal can exceed the float range.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""A reusable, standard-library time-value-of-money module."""
+import math
+from numbers import Real
+import unittest
+from collections.abc import Callable, Iterable
+
+def _finite(value: object, label: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{label} must be real")
+    original = value
+    try:
+        value = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside float range") from exc
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be finite")
+    if original != 0 and value == 0:
+        raise ValueError(f"{label} underflow during float conversion")
+    return value
+
+def _years(value: object) -&gt; float:
+    t = _finite(value, "years")
+    if t &lt; 0:
+        raise ValueError("years must be nonnegative")
+    return t
+
+def _frequency(value: object) -&gt; int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError("frequency must be an integer")
+    if value &lt;= 0:
+        raise ValueError("frequency must be positive")
+    try:
+        float(value)
+    except OverflowError as exc:
+        raise ValueError("frequency outside float range") from exc
+    return value
+
+def _log_factor(rate: object, frequency: object) -&gt; float:
+    r = _finite(rate, "nominal annual rate")
+    m = _frequency(frequency)
+    periodic = r / m
+    if r != 0 and periodic == 0:
+        raise ValueError("periodic rate underflow")
+    if periodic &lt;= -1:
+        raise ValueError("periodic growth factor must be positive")
+    result = m * math.log1p(periodic)
+    if not math.isfinite(result):
+        raise ValueError("log growth outside float range")
+    return result
+
+def _scale(amount: object, exponent: float) -&gt; float:
+    amount = _finite(amount, "amount")
+    if not math.isfinite(exponent):
+        raise ValueError("exponent outside float range")
+    try:
+        factor = math.exp(exponent)
+    except OverflowError as exc:
+        raise ValueError("growth factor overflow") from exc
+    if factor == 0 or not math.isfinite(factor):
+        raise ValueError("growth factor underflow or overflow")
+    result = amount * factor
+    if not math.isfinite(result) or (amount != 0 and result == 0):
+        raise ValueError("scaled amount underflow or overflow")
+    return result
+
+def future_value(present: object, nominal_rate: object, years: object, frequency: object = 1) -&gt; float:
+    return _scale(present, _years(years) * _log_factor(nominal_rate, frequency))
+
+def present_value(future: object, nominal_rate: object, years: object, frequency: object = 1) -&gt; float:
+    return _scale(future, -_years(years) * _log_factor(nominal_rate, frequency))
+
+def continuous_future_value(present: object, continuous_rate: object, years: object) -&gt; float:
+    return _scale(present, _finite(continuous_rate, "continuous rate") * _years(years))
+
+def continuous_present_value(future: object, continuous_rate: object, years: object) -&gt; float:
+    return _scale(future, -_finite(continuous_rate, "continuous rate") * _years(years))
+
+def effective_annual(nominal_rate: object, frequency: object = 1) -&gt; float:
+    try:
+        value = math.expm1(_log_factor(nominal_rate, frequency))
+    except OverflowError as exc:
+        raise ValueError("effective rate overflow") from exc
+    if not math.isfinite(value) or value &lt;= -1:
+        raise ValueError("effective rate outside supported range")
+    return value
+
+def nominal_from_effective(effective_rate: object, frequency: object = 1) -&gt; float:
+    e = _finite(effective_rate, "effective rate")
+    m = _frequency(frequency)
+    if e &lt;= -1:
+        raise ValueError("effective annual growth must be positive")
+    result = m * math.expm1(math.log1p(e) / m)
+    if not math.isfinite(result) or (e != 0 and result == 0):
+        raise ValueError("nominal rate outside supported range")
+    return result
+
+def _log_balance_ratio(present: object, future: object) -&gt; float:
+    p, f = _finite(present, "present"), _finite(future, "future")
+    if p == 0 or f == 0 or (p &gt; 0) != (f &gt; 0):
+        raise ValueError("nonzero balances must have matching signs")
+    pa, fa = abs(p), abs(f)
+    if pa / 2 &lt;= fa and fa / 2 &lt;= pa:
+        return math.log1p((fa - pa) / pa)
+    return math.log(fa) - math.log(pa)
+
+def solve_nominal_rate(present: object, future: object, years: object, frequency: object = 1) -&gt; float:
+    t = _years(years)
+    m = _frequency(frequency)
+    if t == 0:
+        raise ValueError("rate is not identifiable at zero horizon")
+    periods = m * t
+    if not math.isfinite(periods):
+        raise ValueError("total periods outside supported range")
+    change = _log_balance_ratio(present, future)
+    try:
+        result = m * math.expm1(change / periods)
+    except OverflowError as exc:
+        raise ValueError("implied rate outside float range") from exc
+    if (not math.isfinite(result) or result / m &lt;= -1
+            or (change != 0 and result == 0)):
+        raise ValueError("implied rate outside supported range")
+    return result
+
+def solve_years(present: object, future: object, nominal_rate: object, frequency: object = 1) -&gt; float:
+    growth = _log_factor(nominal_rate, frequency)
+    change = _log_balance_ratio(present, future)
+    if growth == 0:
+        raise ValueError("zero growth gives no unique finite time")
+    years = change / growth
+    if (not math.isfinite(years) or years &lt; 0
+            or (change != 0 and years == 0)):
+        raise ValueError("no finite nonnegative solution")
+    return years
+
+def net_present_value(cash_flows: Iterable[tuple[object, object]], nominal_rate: object, frequency: object = 1) -&gt; float:
+    """Sequence of (time_in_years, signed_cash_flow) pairs."""
+    growth = _log_factor(nominal_rate, frequency)
+    terms = []
+    for year, amount in cash_flows:
+        terms.append(_scale(amount, -_years(year) * growth))
+    try:
+        total = math.fsum(terms)
+    except OverflowError as exc:
+        raise ValueError("NPV summation outside float range") from exc
+    if not math.isfinite(total):
+        raise ValueError("NPV outside supported range")
+    return total
+
+class TVMTests(unittest.TestCase):
+    def test_01_future_value(self) -&gt; None:
+        self.assertAlmostEqual(future_value(1000, .1, 2), 1210)
+    def test_02_present_value(self) -&gt; None:
+        self.assertAlmostEqual(present_value(1210, .1, 2), 1000)
+    def test_03_monthly(self) -&gt; None:
+        self.assertAlmostEqual(future_value(1000, .06, 2, 12),
+                               1000*(1+.06/12)**24)
+    def test_04_continuous(self) -&gt; None:
+        f = continuous_future_value(1000, .04, 3)
+        self.assertAlmostEqual(continuous_present_value(f, .04, 3), 1000)
+    def test_05_rate_conversion(self) -&gt; None:
+        self.assertAlmostEqual(nominal_from_effective(
+            effective_annual(.06, 12), 12), .06)
+    def test_06_solve_rate_and_time(self) -&gt; None:
+        self.assertAlmostEqual(solve_nominal_rate(1000, 1210, 2), .1)
+        self.assertAlmostEqual(solve_years(1000, 1210, .1), 2)
+    def test_07_npv_and_signed_flows(self) -&gt; None:
+        self.assertAlmostEqual(net_present_value(
+            [(0, -1000), (1, 1100)], .1), 0, places=9)
+        self.assertAlmostEqual(future_value(-100, .1, 1), -110)
+    def test_08_validation(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            solve_nominal_rate(1, 3, .001)
+        with self.assertRaises(ValueError):
+            solve_nominal_rate(1, 3, 1, 10**400)
+        with self.assertRaises(ValueError):
+            net_present_value([(0, 1e308)] * 2, 0)
+        with self.assertRaises(ValueError):
+            future_value(100, -1, 2)
+        with self.assertRaises(TypeError):
+            future_value(100, .05, 2, 12.0)
+        with self.assertRaises(ValueError):
+            solve_years(100, 110, 0)
+        with self.assertRaises(ValueError):
+            solve_nominal_rate(100, 110, 0)
+        with self.assertRaises(ValueError):
+            net_present_value([(0, 100), (-1, 200)], .05)
+        with self.assertRaises(TypeError):
+            effective_annual(True, 12)
+        from fractions import Fraction
+        tiny = Fraction(1, 10**400)
+        cases: tuple[Callable[[], float], ...] = (lambda: future_value(tiny, .05, 1),
+                     lambda: future_value(100, tiny, 1),
+                     lambda: nominal_from_effective(5e-324, 12),
+                     lambda: solve_nominal_rate(1, 2, 1e308, 12),
+                     lambda: solve_nominal_rate(1, math.nextafter(1., 2.), 1e308),
+                     lambda: solve_years(1, math.nextafter(1., 0.),
+                                         -8e307, 10**308))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+        p = 1e300
+        up, down = math.nextafter(p, math.inf), math.nextafter(p, 0.)
+        self.assertGreater(solve_years(p, up, .05), 0)
+        self.assertGreater(solve_years(p, down, -.05), 0)
+        self.assertGreater(solve_nominal_rate(p, up, 1), 0)
+        self.assertLess(solve_nominal_rate(p, down, 1), 0)
+        with self.assertRaises(ValueError):
+            solve_years(p, up, -.05)
+
+if __name__ == "__main__":
+    print(f"FV: {future_value(1000, .06, 2, 12):,.2f}")
+    print(f"EAR: {effective_annual(.06, 12):.6%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="exercises-with-answers">Exercises with answers</h2>
+<ol type="1">
+<li><strong>Future value:</strong> What is 2,000 USD after two years at 5% effective annually? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>2205</mn></mrow><annotation encoding="application/x-tex">2000(1.05)^2=2205</annotation></semantics></math></span> USD.</li>
+<li><strong>Present value:</strong> What is 2,205 USD due in two years worth at 5% effective annually? <strong>Answer:</strong> 2,000 USD.</li>
+<li><strong>Rate conversion:</strong> Convert 6% nominal monthly into an effective annual rate. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>.06</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>6.16778119</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">(1+.06/12)^{12}-1\approx6.16778119\%</annotation></semantics></math></span>.</li>
+<li><strong>Continuous:</strong> Compute the value of 500 USD after three years at 4% continuous. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 18"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><msup><mi>e</mi><mn>0.12</mn></msup><mo>≈</mo><mn>563.75</mn></mrow><annotation encoding="application/x-tex">500e^{0.12}\approx563.75</annotation></semantics></math></span> USD.</li>
+<li><strong>NPV:</strong> Value a 100 USD cost now and 110 USD received after one year at 10% effective annual. <strong>Answer:</strong> Zero NPV.</li>
+<li><strong>Design:</strong> Why include the initial cost as a dated negative cash flow? <strong>Answer:</strong> It prevents double subtraction, preserves a complete audit trail, and makes valuation dates explicit.</li>
+</ol>
+<p><strong>Next:</strong> 9.16 — Chapter Project — Time Value of Money Engine.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates">OpenStax — Principles of Finance 2e, 8.4: Stated versus Effective Rates</a> — financial rate conventions.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 — math</a> — <code>log1p</code>, <code>expm1</code>, <code>exp</code>, and <code>fsum</code>.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 — unittest</a> — standard-library test framework.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax — Principles of Finance 2e, 7.3: Methods for Solving Time Value of Money Problems</a> — single-payment PV/FV and inverse calculations.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/16-2-net-present-value-npv-method">OpenStax — Principles of Finance 2e, 16.2: Net Present Value (NPV) Method</a> — common-date signed NPV.</p></li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. API definitions, original examples, tests, and source references have undergone author review. This does not constitute independent runtime certification or financial-model approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.14-solving-for-time.html">Previous · 9.14 — Solving for Time</a><a href="9.16-chapter-project-time-value-of-money-engine.html">Next · 9.16 — Chapter Project — Time Value of Money Engine</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

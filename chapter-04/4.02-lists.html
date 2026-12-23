@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.2 — Lists</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="42--lists">4.2 — Lists</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="421-purpose">4.2.1 Purpose</h2>
+<p>A list stores an ordered, mutable sequence of objects. Financial examples include payment amounts, observed returns, scenario results, and identifiers.</p>
+<p>Order and duplicates are preserved, but their financial meaning must be supplied by the model. Index 0 might represent period 0 or the first future payment; Python cannot decide which.</p>
+<p>This section covers creation, indexing, slicing, updates, iteration, copying, and common list errors. Comprehensions, sorting financial records, and detailed cash-flow schedules follow later in this chapter.</p>
+<h2 id="422-learning-objectives">4.2.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Create lists and inspect their size and contents.</li>
+<li>Use positive and negative indexes and half-open slices.</li>
+<li>Distinguish append, extend, insert, remove, and pop.</li>
+<li>Iterate while preserving period meaning.</li>
+<li>Explain aliasing and shallow copies.</li>
+<li>Validate a list of amounts and filter into a new list without changing its input.</li>
+</ol>
+<p>Run the seven introductory Python examples in order in the same session; later examples reuse earlier variables and the Decimal import. The test lab is a separate, self-contained module.</p>
+<h2 id="423-creating-a-financial-list">4.2.3 Creating a Financial List</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+cash_flows = [
+    Decimal("-1000"),
+    Decimal("400"),
+    Decimal("400"),
+    Decimal("400"),
+]
+
+assert len(cash_flows) == 4
+assert cash_flows.count(Decimal("400")) == 3</code></pre>
+<p>For this example only, index 0 is a period-0 investment outflow. Indexes 1–3 are receipts at the ends of three successive equal periods. All amounts share a currency.</p>
+<p>A list permits repeated values. Three equal receipts are not automatically duplicates to remove.</p>
+<p>An empty list is written []. A list can hold mixed types, but a financial amount collection should normally enforce the intended representation rather than rely on that flexibility.</p>
+<h2 id="424-indexing-and-boundaries">4.2.4 Indexing and Boundaries</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>assert cash_flows[0] == Decimal("-1000")
+assert cash_flows[1] == Decimal("400")
+assert cash_flows[-1] == Decimal("400")
+
+try:
+    cash_flows[4]
+except IndexError:
+    pass
+else:
+    raise AssertionError("Expected out-of-range access")</code></pre>
+<p>Indexes begin at zero. A negative index counts from the end. Index -1 refers to the final item only when the list is nonempty.</p>
+<p>Indexing an empty list raises IndexError. Check whether the list has the required observation before retrieving it. Do not invent a zero payment to conceal missing data.</p>
+<h2 id="425-slices-are-half-open">4.2.5 Slices Are Half-Open</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>future_receipts = cash_flows[1:4]
+assert future_receipts == [Decimal("400"), Decimal("400"), Decimal("400")]
+assert cash_flows[:1] == [Decimal("-1000")]
+assert cash_flows[99:] == []
+assert cash_flows[::-1][0] == cash_flows[-1]</code></pre>
+<p>For an ordinary forward slice, the start is included and the stop is excluded. Omitted bounds depend on the step direction (the reversing example uses a step of −1). Bounds are clipped to the valid slicing range, unlike individual indexing. A zero step raises ValueError.</p>
+<p>A slice creates a new outer list. Its elements still reference the same objects as the source. Reversing order changes the implied timeline if positions encode dates or periods.</p>
+<h2 id="426-adding-items">4.2.6 Adding Items</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>receipts = [Decimal("100")]
+receipts.append(Decimal("200"))
+receipts.extend([Decimal("300"), Decimal("400")])
+receipts.insert(0, Decimal("50"))
+
+assert receipts == [
+    Decimal("50"), Decimal("100"), Decimal("200"),
+    Decimal("300"), Decimal("400"),
+]</code></pre>
+<p>append adds one object, extend adds each item from an iterable, and insert places an object before the specified position.</p>
+<p>Appending a list creates a nested list; extending by that list adds its individual members. Be deliberate about the required shape.</p>
+<p>These operations mutate the list and return None. Do not assign the result of append back to the list variable.</p>
+<h2 id="427-replacing-and-removing-items">4.2.7 Replacing and Removing Items</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>revised = receipts.copy()
+revised[0] = Decimal("75")
+removed = revised.pop()
+assert removed == Decimal("400")
+
+revised.remove(Decimal("200"))
+del revised[0]
+assert revised == [Decimal("100"), Decimal("300")]
+assert len(receipts) == 5</code></pre>
+<p>Assignment replaces an item at a position. pop removes and returns an item, using the final position by default. remove deletes the first equal value and raises ValueError when none exists. del deletes by position or slice. clear empties a list.</p>
+<p>Removing an amount by value may select the wrong transaction when equal amounts occur repeatedly. Use a record's identifier when the business operation targets a specific transaction.</p>
+<h2 id="428-membership-and-search">4.2.8 Membership and Search</h2>
+<p>The expression value in values tests membership; it does not return the matching position. index returns the first matching index and raises ValueError when absent.</p>
+<p>An index of zero is a valid position. Avoid treating it as missing through a truthiness check.</p>
+<p>Equality of amounts does not establish payment identity. A list of named records can preserve additional fields when amount-only lists are insufficient.</p>
+<h2 id="429-iteration-and-period-meaning">4.2.9 Iteration and Period Meaning</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>observed_periods = []
+for period, amount in enumerate(cash_flows):
+    observed_periods.append(period)
+
+assert observed_periods == [0, 1, 2, 3]</code></pre>
+<p>enumerate supplies positions with values. Its default start is zero. Use start=1 only when the first element actually represents period 1.</p>
+<p>A list containing period-1 receipts should not be interpreted as beginning at period 0 merely because its first index is zero. Document the mapping.</p>
+<p>Avoid adding or deleting items from the same list while iterating over it. A new result list is clearer for selection; the lab demonstrates that approach.</p>
+<h2 id="4210-aliasing-versus-copying">4.2.10 Aliasing Versus Copying</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>source = [Decimal("100"), Decimal("200")]
+alias = source
+copied = source.copy()
+
+alias.append(Decimal("300"))
+assert len(source) == 3
+assert len(copied) == 2
+assert alias is source
+assert copied is not source</code></pre>
+<p>Assignment does not copy a list. list.copy, slicing, and list(source) create shallow copies.</p>
+<p>For a list of immutable Decimal amounts, replacing or appending an outer item in a copied list does not change the source list. If elements are mutable records or lists, those nested objects remain shared.</p>
+<p>The repetition expression [record] * 3 repeats references to the same record. It does not create three independent mutable records. Section 4.6 explores nested structures further.</p>
+<h2 id="4211-common-financial-mistakes">4.2.11 Common Financial Mistakes</h2>
+<p>A list does not enforce currency, chronological ordering, unique identifiers, or consistent period spacing.</p>
+<p>Sorting an amount-only cash-flow list can destroy the original period mapping when elements move; preserve the timing metadata before reordering. Removing repeated payments may discard real observations. Parallel lists of dates and amounts can become misaligned after an update.</p>
+<p>For this introductory lab, amounts are assumed to share one currency and the investor sign perspective (positive receipts, negative payments). Dates, discounting, and portfolio valuation are deliberately excluded.</p>
+<h2 id="4212-hands-on-lab--validate-and-select-cash-flows">4.2.12 Hands-On Lab — Validate and Select Cash Flows</h2>
+<p>Save as lists_lab.py. It requires Python 3.10 or later and only the standard library.</p>
+<p>The helper requires an exact built-in list containing exact finite Decimal amounts. Signed and zero amounts are accepted. It returns a new list containing strictly positive amounts in original order, preserving duplicate receipts. Both Decimal("0") and Decimal("-0") compare equal to zero and are excluded; no rounding or currency-scale quantization is performed.</p>
+<p>Selection performs no monetary arithmetic. It neither changes the input nor sets a Decimal numerical policy. It does not turn the selected amounts into a complete cash-flow schedule: their original periods would need to be retained for valuation.</p>
+<p>The lab rejects list subclasses before iteration with TypeError: a subclass can override iteration, hide entries, or mutate its own contents. Decimal subclasses are likewise rejected before comparison and finiteness checks. The caller must provide a stable list for the duration of the operation. This explicit representation and ownership policy is not a sandbox or concurrent-mutation guarantee.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>"""List selection with explicit representation and ownership rules."""
+
+from decimal import Decimal
+import unittest
+
+
+def positive_cash_flows(values: object) -&gt; list[Decimal]:
+    """Return positive flows from an exact list of exact finite Decimals.
+
+    Preserve order and duplicates; accept signed and zero source values.
+    Assume one currency and perspective already established by the caller.
+    Return a fresh list, including for empty input. Do not mutate input.
+    Raise TypeError for list/element representations and ValueError for
+    non-finite amounts. Validate all entries before returning a result.
+    """
+    if type(values) is not list:
+        raise TypeError("values must be an exact list")
+    selected: list[Decimal] = []
+    for amount in values:
+        if type(amount) is not Decimal:
+            raise TypeError("each amount must be Decimal")
+        if not amount.is_finite():
+            raise ValueError("each amount must be finite")
+        if amount &gt; 0:
+            selected.append(amount)
+    return selected
+
+
+class TestFinancialLists(unittest.TestCase):
+    """Verify sequence behavior and selected cash-flow boundaries."""
+
+    def test_order_and_duplicates(self) -&gt; None:
+        source = [
+            Decimal("-1000"), Decimal("400"), Decimal("0"),
+            Decimal("400"), Decimal("100"),
+        ]
+        before = source.copy()
+        selected = positive_cash_flows(source)
+        self.assertEqual(
+            selected, [Decimal("400"), Decimal("400"), Decimal("100")]
+        )
+        self.assertEqual(source, before)
+        self.assertIsNot(selected, source)
+
+    def test_empty_and_no_receipts(self) -&gt; None:
+        empty: list[Decimal] = []
+        result = positive_cash_flows(empty)
+        self.assertEqual(result, [])
+        self.assertIsNot(result, empty)
+        self.assertEqual(
+            positive_cash_flows([Decimal("-10"), Decimal("0")]), []
+        )
+
+    def test_invalid_values(self) -&gt; None:
+        for value in (None, (Decimal("100"),), "100"):
+            with self.subTest(value=value):
+                with self.assertRaises(TypeError):
+                    positive_cash_flows(value)
+        class ListSubclass(list[Decimal]):
+            pass
+
+        class DecimalSubclass(Decimal):
+            pass
+
+        with self.assertRaises(TypeError):
+            positive_cash_flows(ListSubclass([Decimal("100")]))
+        for invalid_item in ("100", 100, 100.0, True, None, DecimalSubclass("100")):
+            with self.subTest(value=invalid_item):
+                with self.assertRaises(TypeError):
+                    positive_cash_flows([Decimal("100"), invalid_item])
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    positive_cash_flows([Decimal("100"), Decimal(value)])
+
+    def test_index_and_slice_boundaries(self) -&gt; None:
+        values = [Decimal("10"), Decimal("20"), Decimal("30")]
+        self.assertEqual(values[-1], Decimal("30"))
+        self.assertEqual(values[1:3], [Decimal("20"), Decimal("30")])
+        self.assertEqual(values[99:], [])
+        with self.assertRaises(IndexError):
+            _ = values[3]
+        with self.assertRaises(IndexError):
+            _ = values[-4]
+        with self.assertRaises(ValueError):
+            _ = values[::0]
+
+    def test_append_extend_and_pop(self) -&gt; None:
+        values = [Decimal("10")]
+        values.append(Decimal("20"))
+        values.extend([Decimal("30"), Decimal("40")])
+        self.assertEqual(len(values), 4)
+        self.assertEqual(values.pop(), Decimal("40"))
+        self.assertEqual(values, [Decimal("10"), Decimal("20"), Decimal("30")])
+        empty: list[Decimal] = []
+        with self.assertRaises(IndexError):
+            empty.pop()
+
+    def test_shallow_copy(self) -&gt; None:
+        original = [{"amount": Decimal("100")}]
+        copied = original.copy()
+        self.assertIsNot(copied, original)
+        self.assertIs(copied[0], original[0])
+        copied[0]["amount"] = Decimal("200")
+        self.assertEqual(original[0]["amount"], Decimal("200"))
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="powershell"><code>py -m unittest -v lists_lab</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="bash"><code>python3 -m unittest -v lists_lab</code></pre>
+<p>Expected summary: <strong>6 tests, OK</strong>. Subtests exercise additional invalid cases.</p>
+<p>The helper validates every entry before returning. A valid positive first item does not hide an invalid later item. Intermediate selection stays local when an exception occurs.</p>
+<h2 id="4213-operational-boundaries">4.2.13 Operational Boundaries</h2>
+<p>Lists are convenient for sequential processing and moderate in-memory collections. Repeated insertions or removals near the front can require shifting elements; a queue-oriented structure may fit a queue workload better.</p>
+<p>Do not infer performance requirements from this small lab. Large numerical datasets later use NumPy and pandas where appropriate.</p>
+<p>The return annotation list[Decimal] describes the result type for static tooling; it does not enforce types at runtime. The input is annotated object because this helper checks the exact representation at an external boundary.</p>
+<h2 id="4214-exercises-and-applied-problems">4.2.14 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Create a list with a period-0 outflow and four later receipts. Explain its index-to-period mapping.</li>
+<li>Retrieve the first two future receipts with a slice and state which stop boundary is excluded.</li>
+<li>Demonstrate the shape difference between append([x, y]) and extend([x, y]).</li>
+<li>Explain why remove(Decimal("100")) cannot identify a particular payment among equal amounts.</li>
+<li>Add a test for pop on an empty list.</li>
+<li>Show that aliasing and a shallow copy behave differently when an item is appended.</li>
+<li>Explain why a shallow copy of records still shares nested dictionaries.</li>
+<li>Write a selection function that returns original index/amount pairs so period information is preserved.</li>
+<li>Explain why filtering positive amounts and renumbering them from zero would misrepresent a valuation timeline.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14. The scoped evidence below includes reference notes and an executable supplemental index-preserving selection for Exercise 8.</p>
+<h2 id="4215-troubleshooting-guide">4.2.15 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>List variable becomes None</td>
+<td>Assigned a mutating method's result</td>
+<td>Call the method without rebinding</td>
+</tr>
+<tr class="even">
+<td>IndexError</td>
+<td>Missing observation or invalid position</td>
+<td>Check the required boundary</td>
+</tr>
+<tr class="odd">
+<td>ValueError from remove or index</td>
+<td>Requested value absent</td>
+<td>Handle absence deliberately</td>
+</tr>
+<tr class="even">
+<td>Repeated payment disappears</td>
+<td>Duplicate amounts treated as duplicate events</td>
+<td>Preserve transaction identity</td>
+</tr>
+<tr class="odd">
+<td>Source list changes unexpectedly</td>
+<td>Aliased list</td>
+<td>Apply the ownership contract</td>
+</tr>
+<tr class="even">
+<td>Copied record changes the original</td>
+<td>Shared nested object</td>
+<td>Review shallow-copy limits</td>
+</tr>
+<tr class="odd">
+<td>Valuation timeline shifts after filtering</td>
+<td>Original positions discarded</td>
+<td>Retain dates or period identifiers</td>
+</tr>
+<tr class="even">
+<td>Loop skips items after removal</td>
+<td>Iterated list was mutated</td>
+<td>Build a separate result list</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4216-key-takeaways">4.2.16 Key Takeaways</h2>
+<p>Lists preserve order and duplicates and allow in-place updates. Their positions need a documented financial interpretation.</p>
+<p>Keep mutation, copying, validation, and identity explicit. Preserve period metadata when selecting or reorganizing cash flows.</p>
+<h2 id="references">References</h2>
+<p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/datastructures.html#more-on-lists">More on Lists</a>. Supports list methods, mutation, and copying.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/stdtypes.html#sequence-types-list-tuple-range">Sequence Types</a>. Supports indexing, slicing, sequence operations, and repetition semantics.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports immutable Decimal values and finite-value checks established earlier.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a>. Supports verification methods established in Chapter 3.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/copy.html">Copying objects</a>. Supports the distinction between shallow copying and copying nested objects.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#enumerate">enumerate</a>. Supports position/value iteration with an explicit start.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/collections.html#collections.deque">deque</a>. Supports queue-oriented operations and the documented cost of list front insertions and removals.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> and <a href="https://docs.python.org/3.12/library/functions.html#isinstance">isinstance</a>. Support the difference between exact type and subclass-inclusive classification.</li>
+</ol>
+<p>The examples, synthetic cash flows, exercises and tables are presented as instructional synthesis, without external transactions or figures. Authorship, originality and distribution rights remain subject to review.</p>
+<p><strong>Current scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-02/README.md">Section 4.2 evidence</a> records the exact-source checks, list subclass correction, short-prompt notes and current strict-check limitation.</p>
+<h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed list semantics, financial examples, ownership contracts, lab, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed indexing, slicing, method results, aliases, shallow copying, validation, and timeline qualifications.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, code layout, commands, references, and original content.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed seven introductory code blocks and all six lab tests. Mypy 2.4.0 passed the revised lab with --strict.</li>
+<li><strong>Validation scope:</strong> Selected instructional sequence checks; not production cash-flow valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.01-financial-data-as-structured-information.html">4.1 — Financial Data as Structured Information</a><br>
+<strong>Next:</strong> <a href="4.03-tuples.html">4.3 — Tuples</a></p>
+<p><strong>4.2 — Lists → Revised manuscript; scoped review recorded.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.01-financial-data-as-structured-information.html">Previous · 4.1 — Financial Data as Structured Information</a><a href="4.03-tuples.html">Next · 4.3 — Tuples</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.13 — Avoiding Look-Ahead and Data Leakage</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1913--avoiding-look-ahead-and-data-leakage">19.13 — Avoiding Look-Ahead and Data Leakage</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Identify look-ahead and data leakage; distinguish event, effective, publication and ingestion times; construct an as-of selection under explicit assumptions; handle revisions; separate training and evaluation periods; and document point-in-time limitations.</p>
+<h2 id="1-why-leakage-matters">1. Why leakage matters</h2>
+<p>Look-ahead bias occurs when a historical decision uses information that was not available at that decision time. Data leakage more broadly occurs when information from evaluation or future outcomes improperly influences model development or features. Both can produce impressive historical results that are not reproducible in real use.</p>
+<p>A correct formula and clean schema do not prevent leakage. The key question is <strong>what could the process have known at that time?</strong></p>
+<h2 id="2-observation-versus-availability">2. Observation versus availability</h2>
+<p>A financial statement may describe a quarter ending March 31 but be published on May 1. A strategy making a decision on April 15 cannot use that statement merely because its period ended in March.</p>
+<p>Separate:</p>
+<ul>
+<li><strong>Effective or observation date:</strong> the period or date the value describes.</li>
+<li><strong>Publication time:</strong> when the provider released a version.</li>
+<li><strong>Ingestion time:</strong> when your system received it.</li>
+<li><strong>Decision time:</strong> when the strategy or analysis acts.</li>
+<li><strong>Revision identity:</strong> which version of a record was available.</li>
+</ul>
+<p>A realistic availability policy may require both publication and ingestion times to be no later than the decision. Source definitions and operational latency matter.</p>
+<h2 id="3-a-revision-example">3. A revision example</h2>
+<p>Suppose a quarter's value is initially published as 100 on May 1 and corrected to 105 on May 10.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Decision time</th>
+<th style="text-align: right;">Latest published version under the example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>April 15</td>
+<td style="text-align: right;">None</td>
+</tr>
+<tr class="even">
+<td>May 5</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>May 12</td>
+<td style="text-align: right;">105</td>
+</tr>
+</tbody>
+</table>
+</div><p>The corrected value has the same effective period but a later availability time. Replacing the original history with 105 and using it on May 5 creates look-ahead.</p>
+<h2 id="4-point-in-time-selection">4. Point-in-time selection</h2>
+<p>An as-of query chooses among versions that satisfy an explicit availability rule. A common rule is to select the latest version with both publication and ingestion time ≤ decision time, for the requested instrument and effective period.</p>
+<p>Ties need a documented deterministic rule or rejection. If historical versions, publication times or ingestion evidence are missing, point-in-time correctness cannot be established merely by using a current snapshot.</p>
+<h2 id="5-market-close-and-execution-timing">5. Market close and execution timing</h2>
+<p>A daily closing price may only be known after the close. A strategy cannot generally use that close to make an order executed at an earlier time in the same session. Specify signal time, data availability, order time and execution assumptions.</p>
+<p>Market calendars, timezones, early closes, vendor latency and corrections matter. A date-only join is often too coarse to prove that data was available before a decision.</p>
+<h2 id="6-train-validation-and-test-leakage">6. Train, validation and test leakage</h2>
+<p>For predictive models, splitting observations randomly can leak future information when data are time ordered. Fit preprocessing, feature selection and model parameters using the training period only; apply the fitted transformations to later validation and test data.</p>
+<p>A chronological split alone may not prevent leakage when labels overlap in time or features use future windows. Depending on the problem, remove overlapping observations or apply an appropriately defined gap. The split and evaluation design must match the intended use.</p>
+<h2 id="7-rolling-calculations">7. Rolling calculations</h2>
+<p>A rolling statistic must use only observations available by the signal time. A centered rolling window includes future points and can leak. Even a trailing window can leak if the current period's value is not available until after the decision.</p>
+<p>For a signal at the open, a same-day close is not yet known. Shift the input or decision convention according to the actual timeline and test boundary cases.</p>
+<h2 id="8-scaling-and-preprocessing">8. Scaling and preprocessing</h2>
+<p>Computing a mean or standard deviation from the entire dataset before splitting lets test-period information affect training features. Fit scaling or imputation parameters on the training set and apply them unchanged to later data, or use a carefully specified expanding or rolling procedure.</p>
+<p>Imputation can leak as well: backward-filling a missing earlier value with a later observation uses future information. Forward fill also needs freshness, calendar and availability policies.</p>
+<h2 id="9-survivorship-and-universe-selection">9. Survivorship and universe selection</h2>
+<p>Using only securities that survive to the end of a historical period can omit failed or delisted instruments. Selecting today's index constituents for an older backtest can use future membership information.</p>
+<p>Use a point-in-time universe with effective dates, availability and delisting treatment where available. Historical coverage limitations should be explicit.</p>
+<h2 id="10-corporate-actions-and-vendor-revisions">10. Corporate actions and vendor revisions</h2>
+<p>Adjusted prices and reference mappings can be revised after a split, dividend or correction. A current adjusted series can differ from what a strategy could have observed historically. Record the vendor's adjustment and revision policy; do not assume a current series is point-in-time.</p>
+<p>Check instrument identifiers, venue, price type, currency and publication timing as well as price values.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>point_in_time.py</code>. It selects the latest eligible revision for one instrument and effective period. Timestamps must contain explicit offsets. The example rejects ties at the latest publication time rather than inventing a precedence rule.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import re
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+import unittest
+
+FIELDS = {"instrument", "effective_date", "published_at", "ingested_at", "value"}
+TS_PATTERN = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$"
+)
+
+from typing import Iterable, TypedDict, Optional
+
+
+class Record(TypedDict):
+    instrument: str
+    effective_date: date
+    published_at: datetime
+    ingested_at: datetime
+    value: Decimal
+
+
+def instant(text: str) -&gt; datetime:
+    if not isinstance(text, str) or not TS_PATTERN.fullmatch(text):
+        raise ValueError("offset-aware timestamp required")
+    if not text.endswith("Z"):
+        hours, minutes = map(int, text[-5:].split(":"))
+        if hours &gt; 23 or minutes &gt; 59:
+            raise ValueError("offset hours/minutes outside supported range")
+    value = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        return datetime.fromisoformat(value).astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("invalid timestamp or UTC calendar range") from exc
+
+
+def parse_record(row: object) -&gt; Record:
+    if not isinstance(row, dict) or set(row) != FIELDS:
+        raise ValueError("schema")
+    if any(not isinstance(row[k], str) for k in FIELDS):
+        raise ValueError("string fields required")
+    if not row["instrument"].strip():
+        raise ValueError("instrument required")
+    try:
+        effective = date.fromisoformat(row["effective_date"])
+        value = Decimal(row["value"])
+    except (ValueError, InvalidOperation) as exc:
+        raise ValueError("invalid date or value") from exc
+    if effective.isoformat() != row["effective_date"] or not value.is_finite():
+        raise ValueError("invalid date or value")
+    return {
+        "instrument": row["instrument"].strip(),
+        "effective_date": effective,
+        "published_at": instant(row["published_at"]),
+        "ingested_at": instant(row["ingested_at"]),
+        "value": value,
+    }
+
+
+def select_as_of(
+    rows: Iterable[object], instrument: str, effective_date: str, decision: str
+) -&gt; Optional[Record]:
+    if not isinstance(instrument, str) or not instrument.strip():
+        raise ValueError("instrument required")
+    try:
+        effective = date.fromisoformat(effective_date)
+    except (ValueError, TypeError) as exc:
+        raise ValueError("invalid effective date") from exc
+    if effective.isoformat() != effective_date:
+        raise ValueError("invalid effective date")
+    cutoff = instant(decision)
+    candidates = []
+    for row in rows:
+        record = parse_record(row)
+        if (
+            record["instrument"] == instrument.strip()
+            and record["effective_date"] == effective
+            and record["published_at"] &lt;= cutoff
+            and record["ingested_at"] &lt;= cutoff
+        ):
+            candidates.append(record)
+    if not candidates:
+        return None
+    latest = max(item["published_at"] for item in candidates)
+    winners = [item for item in candidates if item["published_at"] == latest]
+    if len(winners) != 1:
+        raise ValueError("ambiguous latest publication")
+    return winners[0]
+
+
+def example_rows() -&gt; list[dict[str, str]]:
+    return [
+        {
+            "instrument": "EXAMPLE",
+            "effective_date": "2026-03-31",
+            "published_at": "2026-05-01T12:00:00Z",
+            "ingested_at": "2026-05-01T12:01:00Z",
+            "value": "100",
+        },
+        {
+            "instrument": "EXAMPLE",
+            "effective_date": "2026-03-31",
+            "published_at": "2026-05-10T12:00:00Z",
+            "ingested_at": "2026-05-10T12:01:00Z",
+            "value": "105",
+        },
+    ]
+
+
+class PointInTimeTests(unittest.TestCase):
+    def test_before_publication(self) -&gt; None:
+        self.assertIsNone(
+            select_as_of(example_rows(), "EXAMPLE", "2026-03-31", "2026-04-15T00:00:00Z")
+        )
+
+    def test_initial(self) -&gt; None:
+        result = select_as_of(example_rows(), "EXAMPLE", "2026-03-31", "2026-05-05T00:00:00Z")
+        assert result is not None
+        self.assertEqual(result["value"], Decimal("100"))
+
+    def test_revision(self) -&gt; None:
+        result = select_as_of(example_rows(), "EXAMPLE", "2026-03-31", "2026-05-12T00:00:00Z")
+        assert result is not None
+        self.assertEqual(result["value"], Decimal("105"))
+
+    def test_ingestion_delay(self) -&gt; None:
+        self.assertIsNone(
+            select_as_of(example_rows(), "EXAMPLE", "2026-03-31", "2026-05-01T12:00:30Z")
+        )
+
+    def test_equal_cutoff(self) -&gt; None:
+        result = select_as_of(example_rows(), "EXAMPLE", "2026-03-31", "2026-05-01T12:01:00Z")
+        assert result is not None
+        self.assertEqual(result["value"], Decimal("100"))
+
+    def test_offset(self) -&gt; None:
+        self.assertEqual(
+            instant("2026-05-01T08:00:00-04:00"), instant("2026-05-01T12:00:00Z")
+        )
+
+    def test_naive(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            instant("2026-05-01T12:00:00")
+
+    def test_tie(self) -&gt; None:
+        rows = example_rows()
+        rows.append(dict(rows[1]))
+        with self.assertRaises(ValueError):
+            select_as_of(rows, "EXAMPLE", "2026-03-31", "2026-05-12T00:00:00Z")
+
+    def test_bad_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            select_as_of(example_rows(), "EXAMPLE", "20260331", "2026-05-12T00:00:00Z")
+
+    def test_missing_field(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({"instrument": "EXAMPLE"})
+
+    def test_nonfinite(self) -&gt; None:
+        bad = {**example_rows()[0], "value": "NaN"}
+        with self.assertRaises(ValueError):
+            parse_record(bad)
+
+    def test_other_instrument(self) -&gt; None:
+        self.assertIsNone(
+            select_as_of(example_rows(), "OTHER", "2026-03-31", "2026-05-12T00:00:00Z")
+        )
+
+
+if __name__ == "__main__":
+    for decision in ("2026-04-15T00:00:00Z", "2026-05-05T00:00:00Z", "2026-05-12T00:00:00Z"):
+        print(decision, select_as_of(example_rows(), "EXAMPLE", "2026-03-31", decision))
+    unittest.main(verbosity=2)</code></pre>
+<p>Offset hours must be 00–23 and minutes 00–59. The parser rejects malformed offsets before Python can normalize them. UTC conversion outside years 1–9999 raises ValueError. This is the restricted fixed-offset policy used in Section 19.9. It does not infer named-zone rules or unknown-offset protocol semantics.</p>
+<p>The example requires both publication and ingestion by the cutoff, then ranks eligible versions by publication time. This is one explicit policy; other sources may require a revision sequence or different precedence. It parses every row and rejects invalid input even if the row is irrelevant to the requested instrument. It does not verify historical completeness, source truth, market calendars, corporate actions or training/test separation.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python point_in_time.py
+python -m compileall -q point_in_time.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify point-in-time accuracy or production readiness.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Document the effective period, publication, ingestion and decision times.</li>
+<li>Calculate which revision is available on April 15, May 5 and May 12.</li>
+<li>Save the implementation and record Python version.</li>
+<li>Run the example and compare with the table in Section 3.</li>
+<li>Test a decision after publication but before ingestion.</li>
+<li>Test a decision exactly at the ingestion time.</li>
+<li>Add two eligible revisions with the same latest publication time and inspect the rejection.</li>
+<li>Try a naive timestamp and verify the offset requirement.</li>
+<li>Sketch a chronological training, validation and test split with a suitable gap if labels overlap.</li>
+<li>Identify a feature that could leak through a centered rolling window.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document missing revision history, calendar and source assumptions for later Book 1 QA.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Quarter end:</strong> Is it automatically publication time? <strong>Answer:</strong> No.</li>
+<li><strong>April 15:</strong> Value published May 1 available? <strong>Answer:</strong> No.</li>
+<li><strong>May 5:</strong> Original value under example? <strong>Answer:</strong> 100.</li>
+<li><strong>May 12:</strong> Latest eligible value? <strong>Answer:</strong> 105.</li>
+<li><strong>Correction:</strong> Using 105 on May 5? <strong>Answer:</strong> Look-ahead.</li>
+<li><strong>Publication:</strong> Same as ingestion? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Delay:</strong> Published by the cutoff but ingested afterward? <strong>Answer:</strong> Not eligible.</li>
+<li><strong>Equality:</strong> Availability exactly at decision under code's rule? <strong>Answer:</strong> Eligible.</li>
+<li><strong>Offset:</strong> 08:00−04:00 equals what UTC time? <strong>Answer:</strong> 12:00Z.</li>
+<li><strong>Naive timestamp:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Tie:</strong> Equal latest publication times? <strong>Answer:</strong> Reject as ambiguous.</li>
+<li><strong>Effective date:</strong> Does it establish availability? <strong>Answer:</strong> No.</li>
+<li><strong>Current snapshot:</strong> Automatically point-in-time? <strong>Answer:</strong> No.</li>
+<li><strong>Revision history:</strong> Why retain it? <strong>Answer:</strong> To reconstruct eligible versions.</li>
+<li><strong>Close at open:</strong> Can same-day close be known at the open? <strong>Answer:</strong> Generally no.</li>
+<li><strong>Signal time:</strong> Why record it? <strong>Answer:</strong> To compare with data availability and execution.</li>
+<li><strong>Centered rolling window:</strong> Leakage risk? <strong>Answer:</strong> It can include future observations.</li>
+<li><strong>Trailing window:</strong> Always safe? <strong>Answer:</strong> No; current value may not yet be available.</li>
+<li><strong>Backward fill:</strong> Risk? <strong>Answer:</strong> Uses a later observation for an earlier gap.</li>
+<li><strong>Forward fill:</strong> Automatically safe? <strong>Answer:</strong> No; freshness and availability rules matter.</li>
+<li><strong>Scaling:</strong> Fit on all data before split? <strong>Answer:</strong> Can leak evaluation-period information.</li>
+<li><strong>Training scaler:</strong> How use on test data? <strong>Answer:</strong> Apply parameters fitted on training data.</li>
+<li><strong>Random split:</strong> Always appropriate for time series? <strong>Answer:</strong> No.</li>
+<li><strong>Overlapping labels:</strong> Can chronological split still leak? <strong>Answer:</strong> Yes.</li>
+<li><strong>Gap:</strong> Why use one when justified? <strong>Answer:</strong> To limit information overlap.</li>
+<li><strong>Survivorship:</strong> What can be omitted? <strong>Answer:</strong> Failed or delisted instruments.</li>
+<li><strong>Today's index members:</strong> Safe historical universe? <strong>Answer:</strong> Not automatically.</li>
+<li><strong>Adjusted prices:</strong> Can vendor history change? <strong>Answer:</strong> Yes.</li>
+<li><strong>Corporate action:</strong> Can it affect historical prices? <strong>Answer:</strong> Yes.</li>
+<li><strong>Timezone:</strong> Why record it? <strong>Answer:</strong> To compare instants correctly.</li>
+<li><strong>Calendar:</strong> Does this code validate exchange sessions? <strong>Answer:</strong> No.</li>
+<li><strong>Source truth:</strong> Does timestamp parsing prove it? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate version:</strong> Should precedence be invented? <strong>Answer:</strong> No; use a contract or reject.</li>
+<li><strong>Irrelevant invalid row:</strong> What does reference code do? <strong>Answer:</strong> Rejects it while parsing all rows.</li>
+<li><strong>Decimal:</strong> Does a valid value prove availability? <strong>Answer:</strong> No.</li>
+<li><strong>Missing history:</strong> Can point-in-time accuracy be certified? <strong>Answer:</strong> Not without sufficient evidence.</li>
+<li><strong>Test set:</strong> Should it guide feature selection without a new evaluation set? <strong>Answer:</strong> No.</li>
+<li><strong>Latency:</strong> Why include ingestion? <strong>Answer:</strong> The system may receive published data later.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Reproducibility:</strong> Does it alone prove absence of leakage? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Backtest uses data before release</td>
+<td>Effective date confused with availability</td>
+<td>Inspect publication and ingestion times</td>
+</tr>
+<tr class="even">
+<td>Historical results change after refresh</td>
+<td>Revised or adjusted data overwritten</td>
+<td>Review versioned source history</td>
+</tr>
+<tr class="odd">
+<td>Excellent test metrics degrade live</td>
+<td>Future leakage or regime change</td>
+<td>Audit splits, features and availability</td>
+</tr>
+<tr class="even">
+<td>Multiple as-of records tie</td>
+<td>Missing revision precedence</td>
+<td>Apply documented rule or reject</td>
+</tr>
+<tr class="odd">
+<td>Same-day signal looks too good</td>
+<td>Close used before it was known</td>
+<td>Align signal, order and execution times</td>
+</tr>
+<tr class="even">
+<td>Universe omits failures</td>
+<td>Survivorship bias</td>
+<td>Review point-in-time membership and delistings</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.14 — Chapter Project — Financial Data Pipeline.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://docs.python.org/3/library/zoneinfo.html">Python zoneinfo</a></li>
+<li><a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn common pitfalls</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.12-reproducible-data-pipelines.html">Previous · 19.12 — Reproducible Data Pipelines</a><a href="19.14-chapter-project-financial-data-pipeline.html">Next · 19.14 — Chapter Project — Financial Data Pipeline</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

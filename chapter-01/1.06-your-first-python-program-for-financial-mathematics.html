@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.6 — Your First Python Program for Financial Mathematics</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="16--your-first-python-program-for-financial-mathematics">1.6 — Your First Python Program for Financial Mathematics</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> <em>Python Foundations for Financial Mathematics</em><br>
+<strong>Chapter 1:</strong> Introduction to Python for Financial Mathematics<br>
+<strong>Edition:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition.</p></details>
+<h2 id="161-from-a-financial-formula-to-an-executable-program">1.6.1 From a Financial Formula to an Executable Program</h2>
+<p>Consider compound growth:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span></p>
+<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV</annotation></semantics></math></span> is future value, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is principal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the <strong>effective interest rate per compounding period</strong>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> is the number of those compounding periods.</p>
+<p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P=1000</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>1157.625</mn></mrow><annotation encoding="application/x-tex">FV=1000(1.05)^3=1157.625</annotation></semantics></math></span></p>
+<p>The fundamental progression is <strong>financial problem → mathematical model → Python program → numerical result</strong>.</p>
+<h2 id="162-your-first-program">1.6.2 Your First Program</h2>
+<p>Create <code>future_value.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>principal = 1_000.0
+rate = 0.05
+periods = 3
+
+future_value = principal * (1 + rate) ** periods
+
+print(future_value)</code></pre>
+<p>Run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python future_value.py</code></pre>
+<p>Typical output on a binary64 Python implementation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>1157.6250000000002</code></pre>
+<p>The mathematical result, 1157.625, is exactly halfway between 1157.62 and 1157.63. The binary computation shown here lands just above that midpoint. Formatting this computed value gives 1,157.63, while applying half-even cent rounding to the exact decimal value gives 1,157.62. Section 1.11 explains how to choose a rounding policy.</p>
+<h2 id="163-assignment-and-numeric-literals">1.6.3 Assignment and Numeric Literals</h2>
+<p>In:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>principal = 1_000.0</code></pre>
+<p>Python's assignment statement binds the name <code>principal</code> to the resulting object/value. Underscores are permitted in numeric literals and can improve readability, so <code>1000.0</code> and <code>1_000.0</code> represent the same numeric value.</p>
+<p>For financial programs, separators make large quantities easier to inspect:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>notional = 10_000_000.0</code></pre>
+<h2 id="164-variables-should-communicate-financial-meaning">1.6.4 Variables Should Communicate Financial Meaning</h2>
+<p>Prefer descriptive names:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>principal = 1_000.0
+rate = 0.05
+periods = 3</code></pre>
+<p>over cryptic names when clarity matters. Useful names include <code>interest_rate</code>, <code>rate_per_period</code>, <code>cash_flow</code>, <code>discount_rate</code>, and <code>portfolio_value</code>.</p>
+<p>PEP 8 generally recommends lowercase names with underscores for ordinary functions and variables, such as <code>calculate_future_value</code>.</p>
+<h2 id="165-python-names-are-case-sensitive">1.6.5 Python Names Are Case-Sensitive</h2>
+<p><code>rate</code>, <code>Rate</code>, and <code>RATE</code> are different names. Consistent naming helps keep quantitative code understandable and reviewable.</p>
+<h2 id="166-integers-and-floating-point-numbers">1.6.6 Integers and Floating-Point Numbers</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>periods = 3
+rate = 0.05
+
+print(type(periods))
+print(type(rate))</code></pre>
+<p>Typical output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="text"><code>&lt;class 'int'&gt;
+&lt;class 'float'&gt;</code></pre>
+<p>Python <code>float</code> uses binary floating-point representation. Many decimal fractions cannot be represented exactly in binary floating point. Therefore <code>0.05</code> is convenient decimal source notation, but readers should not infer exact internal decimal representation.</p>
+<h2 id="167-percentages-and-decimal-rates">1.6.7 Percentages and Decimal Rates</h2>
+<p>A rate of 5% means:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>%</mi><mo>=</mo><mfrac><mn>5</mn><mn>100</mn></mfrac><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">5\%=\frac{5}{100}=0.05</annotation></semantics></math></span></p>
+<p>Thus:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>rate = 0.05</code></pre>
+<p>represents 5% when the financial model expects a decimal rate. Python itself does not know that this number represents an interest rate; the financial model supplies that meaning.</p>
+<h2 id="168-rate-and-period-units-must-match">1.6.8 Rate and Period Units Must Match</h2>
+<p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span>, the rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> and period count <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> must use compatible periods. An effective annual rate naturally pairs with a number of years in this simplified model; an effective monthly rate pairs with months.</p>
+<p>A program can be syntactically valid while mixing incompatible financial units.</p>
+<h2 id="169-do-not-automatically-divide-every-annual-rate-by-12">1.6.9 Do Not Automatically Divide Every Annual Rate by 12</h2>
+<p>The relationship</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 14"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>m</mi><mi>o</mi><mi>n</mi><mi>t</mi><mi>h</mi><mi>l</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>r</mi><mrow><mi>a</mi><mi>n</mi><mi>n</mi><mi>u</mi><mi>a</mi><mi>l</mi></mrow></msub><mn>12</mn></mfrac></mrow><annotation encoding="application/x-tex">r_{monthly}=\frac{r_{annual}}{12}</annotation></semantics></math></span></p>
+<p>is not a universal conversion rule. The correct conversion depends on how the quoted annual rate is defined.</p>
+<p>If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>a</mi></msub><annotation encoding="application/x-tex">r_a</annotation></semantics></math></span> is an annual effective rate and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>m</mi></msub><annotation encoding="application/x-tex">r_m</annotation></semantics></math></span> is the equivalent monthly effective rate:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 17"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">(1+r_m)^{12}=1+r_a</annotation></semantics></math></span></p>
+<p>so:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 18"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>m</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>a</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r_m=(1+r_a)^{1/12}-1</annotation></semantics></math></span></p>
+<p>Detailed rate conventions are covered later. The rule here is: <strong>rate conversion depends on the rate convention</strong>.</p>
+<h2 id="1610-arithmetic-operators">1.6.10 Arithmetic Operators</h2>
+<p>In:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>future_value = principal * (1 + rate) ** periods</code></pre>
+<p><code>+</code> means addition, <code>*</code> multiplication, and <code>**</code> exponentiation.</p>
+<p>Thus <code>(1 + rate) ** periods</code> represents <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 19"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><annotation encoding="application/x-tex">(1+r)^n</annotation></semantics></math></span>.</p>
+<h2 id="1611-python-uses--not--for-exponentiation">1.6.11 Python Uses <code>**</code>, Not <code>^</code>, for Exponentiation</h2>
+<p>Incorrect:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>(1 + rate) ^ periods</code></pre>
+<p>Correct:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>(1 + rate) ** periods</code></pre>
+<p>For applicable operands, <code>^</code> is bitwise exclusive OR; Python uses <code>**</code> for exponentiation.</p>
+<h2 id="1612-parentheses-and-precedence">1.6.12 Parentheses and Precedence</h2>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 20"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>1.157625</mn></mrow><annotation encoding="application/x-tex">(1.05)^3=1.157625</annotation></semantics></math></span></p>
+<p>while:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 21"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>1.000125</mn></mrow><annotation encoding="application/x-tex">1+(0.05)^3=1.000125</annotation></semantics></math></span></p>
+<p>These are different financial calculations. Parentheses communicate the intended mathematical structure. Python also defines operator-precedence rules, but quantitative code should favor readability rather than rely unnecessarily on a reader remembering every rule.</p>
+<h2 id="1613-displaying-the-result">1.6.13 Displaying the Result</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>print(future_value)</code></pre>
+<p>produces an unexplained number. A label adds context:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>print("Future value:", future_value)</code></pre>
+<p>A useful principle is <strong>numerical result + context = more useful output</strong>.</p>
+<h2 id="1614-formatted-string-literals">1.6.14 Formatted String Literals</h2>
+<p>Python f-strings allow expressions to be embedded in strings:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>print(f"Future value: {future_value}")</code></pre>
+<p>For financial display:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>print(f"Future value: ${future_value:,.2f}")</code></pre>
+<p>For the binary floating-point result above, the displayed result is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>Future value: $1,157.63</code></pre>
+<h2 id="1615-display-formatting-is-not-a-financial-rounding-policy">1.6.15 Display Formatting Is Not a Financial Rounding Policy</h2>
+<p><code>f"{future_value:,.2f}"</code> asks Python to display the floating-point value with two digits after the decimal point. It does not establish a universal financial rounding rule. The computed approximation lies just above the exact decimal midpoint 1157.625. Rounding the exact decimal amount to cents with ties-to-even would instead give 1157.62; rounding that exact amount with ties-away-from-zero would give 1157.63.</p>
+<p>Financial applications may have contractual, accounting, currency-specific, regulatory, or calculation-specific rounding policies. Therefore <strong>Python display formatting is not the same as a financial rounding policy</strong>.</p>
+<p>Later sections cover binary floating point, <code>round()</code>, <code>decimal.Decimal</code>, rounding modes, currency calculations, and numerical error.</p>
+<h2 id="1616-percentage-formatting">1.6.16 Percentage Formatting</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>rate = 0.05
+print(f"Interest rate: {rate:.2%}")</code></pre>
+<p>outputs:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="text"><code>Interest rate: 5.00%</code></pre>
+<p>The underlying variable remains <code>0.05</code>. Stored/computed value and displayed representation are distinct concepts.</p>
+<h2 id="1617-a-more-useful-first-program">1.6.17 A More Useful First Program</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>principal = 1_000.0
+rate_per_period = 0.05
+periods = 3
+
+future_value = principal * (1 + rate_per_period) ** periods
+
+print(f"Principal: ${principal:,.2f}")
+print(f"Rate per period: {rate_per_period:.2%}")
+print(f"Periods: {periods}")
+print(f"Future value: ${future_value:,.2f}")</code></pre>
+<p>Possible output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="text"><code>Principal: $1,000.00
+Rate per period: 5.00%
+Periods: 3
+Future value: $1,157.63</code></pre>
+<p>The name <code>rate_per_period</code> makes an important assumption visible in the code.</p>
+<h2 id="1618-comments-should-explain-meaning">1.6.18 Comments Should Explain Meaning</h2>
+<p>Useful:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code># Effective interest rate per modeled compounding period
+rate_per_period = 0.05</code></pre>
+<p>Less useful:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code># Set rate to 0.05
+rate_per_period = 0.05</code></pre>
+<p>Comments should add financial or computational meaning rather than merely repeat the code.</p>
+<h2 id="1619-financial-models-have-assumptions">1.6.19 Financial Models Have Assumptions</h2>
+<p>The simple relationship <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 22"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span> assumes, for this example, that the effective rate per period is constant, rate and period count use compatible periods, compounding follows the modeled period, and no additional deposits, withdrawals, fees, or taxes are modeled.</p>
+<p>A useful principle is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 23"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Financial Model</mtext><mo>=</mo><mtext mathvariant="normal">Formula</mtext><mo>+</mo><mtext mathvariant="normal">Definitions</mtext><mo>+</mo><mtext mathvariant="normal">Assumptions</mtext></mrow><annotation encoding="application/x-tex">\text{Financial Model}=\text{Formula}+\text{Definitions}+\text{Assumptions}</annotation></semantics></math></span></p>
+<p>A mathematically correct calculation can still be inappropriate if its assumptions do not match the actual problem.</p>
+<h2 id="1620-validate-the-result-independently">1.6.20 Validate the Result Independently</h2>
+<p>Do not assume a program is correct merely because it runs.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 24"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1.05</mn><mn>3</mn></msup><mo>=</mo><mn>1.157625</mn></mrow><annotation encoding="application/x-tex">1.05^3=1.157625</annotation></semantics></math></span></p>
+<p>and:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 25"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.157625</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1157.625</mn></mrow><annotation encoding="application/x-tex">1000(1.157625)=1157.625</annotation></semantics></math></span></p>
+<p>The Python result should agree with the independently expected result.</p>
+<h2 id="1621-floating-point-comparison">1.6.21 Floating-Point Comparison</h2>
+<p>Exact equality is not generally appropriate for every floating-point computation. Python provides <code>math.isclose()</code> for testing whether values are close according to relative and absolute tolerances:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>import math
+
+future_value = 1_000.0 * (1 + 0.05) ** 3
+expected_value = 1_157.625
+
+print(math.isclose(future_value, expected_value))</code></pre>
+<p>Tolerance selection and numerical testing are covered later. The principle is: <strong>numerical validation is not blind exact equality</strong>.</p>
+<h2 id="1622-our-first-financial-function">1.6.22 Our First Financial Function</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>def calculate_future_value(
+    principal: float, rate_per_period: float, periods: int
+) -&gt; float:
+    return float(principal * (1 + rate_per_period) ** periods)</code></pre>
+<p>Use it:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>future_value = calculate_future_value(
+    principal=1_000.0,
+    rate_per_period=0.05,
+    periods=3,
+)
+
+print(f"Future value: ${future_value:,.2f}")</code></pre>
+<p>This provides a reusable computational representation of the financial relationship.</p>
+<h2 id="1623-scenario-analysis">1.6.23 Scenario Analysis</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="python"><code>def calculate_future_value(
+    principal: float, rate_per_period: float, periods: int
+) -&gt; float:
+    return float(principal * (1 + rate_per_period) ** periods)
+
+
+fv_3_percent = calculate_future_value(1_000.0, 0.03, 3)
+fv_5_percent = calculate_future_value(1_000.0, 0.05, 3)
+fv_7_percent = calculate_future_value(1_000.0, 0.07, 3)
+
+print(f"3%: ${fv_3_percent:,.2f}")
+print(f"5%: ${fv_5_percent:,.2f}")
+print(f"7%: ${fv_7_percent:,.2f}")</code></pre>
+<p>This is our first simple example of scenario analysis.</p>
+<h2 id="1624-separate-calculation-from-presentation">1.6.24 Separate Calculation from Presentation</h2>
+<p>A calculation function should return a numeric result:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>def calculate_future_value(
+    principal: float, rate_per_period: float, periods: int
+) -&gt; float:
+    return float(principal * (1 + rate_per_period) ** periods)</code></pre>
+<p>Formatting can occur separately. This allows the result to feed another calculation, a test, table, chart, notebook, report, API, or financial application.</p>
+<h2 id="1625-the-quantitative-programming-workflow">1.6.25 The Quantitative Programming Workflow</h2>
+<ol type="1">
+<li>Define the financial problem.</li>
+<li>Define the mathematical model.</li>
+<li>Define variables and units.</li>
+<li>State assumptions.</li>
+<li>Implement the model.</li>
+<li>Execute it.</li>
+<li>Validate independently.</li>
+<li>Present and interpret the result.</li>
+</ol>
+<p>In compact form:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 26"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Problem</mtext><mo>→</mo><mtext mathvariant="normal">Model</mtext><mo>→</mo><mtext mathvariant="normal">Units</mtext><mo>→</mo><mtext mathvariant="normal">Assumptions</mtext><mo>→</mo><mtext mathvariant="normal">Code</mtext><mo>→</mo><mtext mathvariant="normal">Validation</mtext><mo>→</mo><mtext mathvariant="normal">Interpretation</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Problem}\rightarrow\text{Model}\rightarrow\text{Units}\rightarrow\text{Assumptions}\rightarrow\text{Code}\rightarrow\text{Validation}\rightarrow\text{Interpretation}}</annotation></semantics></math></span></p>
+<h2 id="1626-common-beginner-mistakes">1.6.26 Common Beginner Mistakes</h2>
+<ul>
+<li>Writing <code>5</code> instead of <code>0.05</code> when the model expects a decimal 5% rate.</li>
+<li>Using <code>^</code> instead of <code>**</code> for exponentiation.</li>
+<li>Mixing incompatible rate and time units.</li>
+<li>Assuming annual rate divided by 12 is universally correct.</li>
+<li>Confusing display formatting with financial rounding.</li>
+<li>Assuming decimal-looking floats are exact.</li>
+<li>Trusting a program merely because it executes.</li>
+</ul>
+<p>The core warning is: <strong>runs successfully does not imply financially correct</strong>.</p>
+<h2 id="1627-exercises">1.6.27 Exercises</h2>
+<h3 id="exercise-1--future-value">Exercise 1 — Future Value</h3>
+<p>Calculate future value for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 27"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">P=5000</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 28"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 29"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">n=5</annotation></semantics></math></span>. Display principal, rate per period, periods, and future value. Format monetary values to two decimal places for display and the rate as a percentage.</p>
+<h3 id="exercise-2--scenario-analysis">Exercise 2 — Scenario Analysis</h3>
+<p>Using <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 30"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">P=10,000</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 31"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">n=10</annotation></semantics></math></span>, calculate future value for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 32"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0.03</mn><mo>,</mo><mn>0.05</mn><mo>,</mo><mn>0.07</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">r\in\{0.03,0.05,0.07\}</annotation></semantics></math></span> using a function. Compare the results and consider how sensitivity to the assumed rate changes over a longer horizon.</p>
+<h3 id="exercise-3--find-the-financial-error">Exercise 3 — Find the Financial Error</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>principal = 1_000.0
+annual_effective_rate = 5
+years = 3
+
+future_value = principal * (1 + annual_effective_rate) ** years</code></pre>
+<p>Explain why the program is syntactically valid but does not represent a 5% annual effective rate correctly, then correct it.</p>
+<h3 id="exercise-4--validation">Exercise 4 — Validation</h3>
+<p>Write <code>calculate_future_value(...)</code> for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 33"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>2500</mn></mrow><annotation encoding="application/x-tex">P=2500</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 34"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">r=0.06</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 35"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n=4</annotation></semantics></math></span>. Calculate the expected value independently and use <code>math.isclose()</code> to compare the computed and expected results. Do not modify tolerance arguments yet; their proper selection is covered later.</p>
+<h2 id="1628-key-takeaways">1.6.28 Key Takeaways</h2>
+<ol type="1">
+<li>Financial relationships can be translated into executable Python.</li>
+<li>Variables should communicate financial meaning and conventional Python code generally uses <code>snake_case</code> for ordinary functions and variables.</li>
+<li><code>int</code> and <code>float</code> are distinct numeric types; Python <code>float</code> uses binary floating-point representation.</li>
+<li>A 5% rate is represented as <code>0.05</code> when the model expects a decimal rate.</li>
+<li>Rate and period definitions must be compatible, and rate conversion depends on the quoted-rate convention.</li>
+<li>Python uses <code>**</code> for exponentiation, not <code>^</code>.</li>
+<li>f-strings provide convenient formatted output, but display formatting is not a financial rounding policy.</li>
+<li>Financial formulas should be accompanied by definitions, units, and assumptions.</li>
+<li>Program results should be independently validated; <code>math.isclose()</code> provides a standard approximate-comparison tool.</li>
+<li>Python functions allow financial calculations to be reused, and calculation should generally remain separate from presentation.</li>
+<li>Programming makes scenario analysis straightforward.</li>
+<li>Successful execution does not guarantee mathematical or financial correctness.</li>
+</ol>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Python Software Foundation, <strong>Simple Statements</strong>. <a href="https://docs.python.org/3/reference/simple_stmts.html">Python 3 — 7. Simple statements</a></li>
+<li>Python Software Foundation, <strong>Lexical Analysis</strong>. <a href="https://docs.python.org/3/reference/lexical_analysis.html">Python 3 — 2. Lexical analysis</a></li>
+<li>Python Software Foundation, <strong>Built-in Types</strong>. <a href="https://docs.python.org/3/library/stdtypes.html">Python 3 — Built-in Types</a></li>
+<li>Python Software Foundation, <strong>Expressions</strong>. <a href="https://docs.python.org/3/reference/expressions.html">Python 3 — 6. Expressions</a></li>
+<li>Python Software Foundation, <strong>Built-in Functions — <code>print()</code></strong>. <a href="https://docs.python.org/3/library/functions.html#print">Python 3 — print</a></li>
+<li>Python Software Foundation, <strong>Format Specification Mini-Language</strong>. <a href="https://docs.python.org/3/library/string.html#formatspec">Python 3 — format specification mini-language</a></li>
+<li>Python Software Foundation, <strong>Function Definitions</strong>. <a href="https://docs.python.org/3/reference/compound_stmts.html#function-definitions">Python 3 — function definitions</a></li>
+<li>Python Software Foundation, <strong>Floating-Point Arithmetic: Issues and Limitations</strong>. <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python 3 — 15. Floating-Point Arithmetic: Issues and Limitations</a></li>
+<li>Python Software Foundation, <strong><code>math.isclose()</code></strong>. <a href="https://docs.python.org/3/library/math.html#math.isclose">Python 3 — math.isclose</a></li>
+<li>Python Enhancement Proposal 8, <strong>Style Guide for Python Code</strong>. <a href="https://peps.python.org/pep-0008/">PEP 8 – Style Guide for Python Code | peps.python.org</a></li>
+</ol>
+<h2 id="source-and-copyright-record">Source and Copyright Record</h2>
+<p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<ul>
+<li>Assignment semantics, identifiers, numeric literals, numeric types, operators, formatting, comments, function definitions, floating-point behavior, and <code>math.isclose()</code>: verified against official Python documentation.</li>
+<li>Naming convention: verified against PEP 8.</li>
+<li>Compound-growth calculation: independently developed and verified (<code>1157.625</code>).</li>
+<li>Rate definition, period compatibility, and rate-conversion qualification: incorporated into the canonical edition.</li>
+<li>Financial examples, scenario examples, and exercises: original.</li>
+<li>External figures, tables, exercises, and datasets reproduced: none.</li>
+<li>Third-party source code reproduced: none beyond ordinary documented Python syntax/API usage required for instruction.</li>
+<li>Copyright posture: PASS.</li>
+</ul>
+<h2 id="section-completion-record">Section Completion Record</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Workflow Stage</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Draft</td>
+<td>Complete</td>
+</tr>
+<tr class="even">
+<td>Technical + Source Review</td>
+<td>Complete</td>
+</tr>
+<tr class="odd">
+<td>Production + Copyright Review</td>
+<td>Complete</td>
+</tr>
+<tr class="even">
+<td>Revised Final / Canonical Edition</td>
+<td>Complete</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>1.6 — COMPLETE / CANONICAL</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="1.05-setting-up-the-python-environment.html">Previous · 1.5 — Setting Up the Python Environment</a><a href="1.07-python-variables-data-types-and-financial-data-representation.html">Next · 1.7 — Python Variables, Data Types, and Financial Data Representation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

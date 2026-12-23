@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.10 — Portfolio Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2110--portfolio-module">21.10 — Portfolio Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate a one-period portfolio return from beginning weights and aligned asset returns, specify weight and data contracts, distinguish realized from expected return and return from risk, and use independent benchmarks and financial invariants in the capstone package.</p>
+<h2 id="1-scope-and-assumptions">1. Scope and assumptions</h2>
+<p>This educational module computes a weighted average of one-period simple asset returns. Weights represent each asset's fraction of the portfolio value at the <strong>beginning</strong> of the same period. The return at position <code>i</code> must correspond to the asset at weight position <code>i</code>; vectors are unlabeled, so the function cannot verify instrument identity. All asset returns must use consistent period, currency, valuation, distribution and fee conventions. The calculation assumes the supplied returns and weights already reflect any relevant cash holdings and flows for the specified period.</p>
+<p>The reference contract is long-only and approximately fully invested: each weight is between zero and one and the sum is within an absolute tolerance of <code>1e-12</code> of one. The function does <strong>not</strong> renormalize accepted weights. It accepts simple returns at least −100%; shorts, leverage and negative-wealth models require a different contract. It does not calculate covariance, volatility, diversification benefit, rebalancing, transaction costs, tax, external-flow-adjusted performance, FX, or optimization. A portfolio return is not a measure of portfolio risk or an investment recommendation.</p>
+<p>This is a draft educational example, not a production-certified portfolio system. Reconcile data, timing, currency, holdings, distributions, cash and the intended model before real use.</p>
+<h2 id="2-weighted-return">2. Weighted return</h2>
+<p>For beginning weights <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>i</mi></msub><annotation encoding="application/x-tex">w_i</annotation></semantics></math></span> and corresponding one-period simple asset returns <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>R</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">R_p=\sum_{i=1}^{n}w_iR_i.</annotation></semantics></math></span></p>
+<p>Under the ideal long-only fully invested assumptions, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_i\ge0</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_iw_i=1</annotation></semantics></math></span>. For weights <code>[0.6, 0.4]</code> and returns <code>[0.10, -0.05]</code>, the exact weighted return is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">0.6(0.10)+0.4(-0.05)=0.04</annotation></semantics></math></span>, or 4%. If both inputs are expected returns for the same period and weights are fixed, the same linear formula gives expected portfolio return; that expectation is not a guarantee of realized performance.</p>
+<p>For exactly normalized long-only weights, the weighted return lies between the smallest and largest asset returns. The sum tolerance can permit a slight deviation. For example, weights 0.5 and 0.5000000000005 pass the sum check. If both assets lose 100%, their weighted return is −1.0000000000005. The toolkit rejects that result. Reconcile the holdings before linking returns.</p>
+<p>Section 21.9 treats −1 as a total loss, so a near-total loss must remain distinguishable from −1. Suppose 75% of the portfolio is wiped out and the remaining 25% earns the next representable float above −1. The surviving fraction of initial wealth is 2⁻⁵⁵. Rounding the weighted return to a float would erase that balance. The function raises <code>ValueError</code> instead. It also rejects a mismatch between a reported total loss and the returns of assets with positive weights. The caller must resolve inconsistent weights or use higher precision.</p>
+<h2 id="3-timing-alignment-and-risk">3. Timing, alignment and risk</h2>
+<p>A beginning weight differs from an end-of-period weight after prices move. Using ending weights with that period's returns can give a different answer and introduce look-ahead. For multi-period performance, calculate each period with appropriate beginning weights and link the resulting portfolio returns, provided the assumptions of Section 21.9 hold. Rebalancing and external flows require their own explicit treatment.</p>
+<p>The implementation cannot determine whether the first weight and first return refer to the same instrument, whether a return includes distributions, or whether values are available at the relevant time. Production input layers need identifiers, timestamps, currency, source provenance, missing-data rules and alignment checks. Returning a finite number is not proof those checks occurred.</p>
+<p>Portfolio variance is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><mi>Σ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">w^T\Sigma w</annotation></semantics></math></span> under a consistent covariance model, and volatility is the square root when the variance is nonnegative. The reference function below does <strong>not</strong> calculate either, validate a covariance matrix or estimate risk. Covariance units and observation period must match the return horizon, and estimated parameters carry uncertainty.</p>
+<h2 id="4-interface-and-numerical-contract">4. Interface and numerical contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Teaching policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Containers</td>
+<td>Nonempty built-in lists or tuples of equal length, at most 10,000 entries each.</td>
+</tr>
+<tr class="even">
+<td>Weights</td>
+<td>Finite built-in floats in <code>[0, 1]</code>; Exact sum of represented weights must be within the represented <code>1e-12</code> absolute tolerance of 1.0.</td>
+</tr>
+<tr class="odd">
+<td>Returns</td>
+<td>Finite built-in floats greater than or equal to −1, in decimal return units.</td>
+</tr>
+<tr class="even">
+<td>Result</td>
+<td>Finite float at least −1. No automatic weight normalization.</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>Invalid input, overflow, nonzero result rounded to zero, loss below −1 or inconsistent total loss raises <code>ValueError</code>.</td>
+</tr>
+<tr class="even">
+<td>Numeric behavior</td>
+<td>Exact rational represented-input products are summed before one final rounding; the length limit is not a performance guarantee.</td>
+</tr>
+</tbody>
+</table>
+</div><p>Integers, Boolean values and Decimal are rejected rather than silently converted. Zero weights are accepted, but their corresponding returns must still satisfy the contract. The function checks every input and does not mutate the input vectors. Accepted inputs and a valid sum do not validate asset alignment or financial suitability.</p>
+<h2 id="5-reference-implementation">5. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, apply package updates through Section 21.9. Create <code>src/financial_toolkit/portfolio.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational long-only one-period portfolio return."""
+
+import math
+from fractions import Fraction
+
+MAX_ASSETS = 10_000
+WEIGHT_SUM_TOLERANCE = 1e-12
+
+
+def portfolio_return(
+    weights: list[float] | tuple[float, ...], returns: list[float] | tuple[float, ...]
+) -&gt; float:
+    """Return a weighted one-period simple return without normalization.
+
+    Inputs must be equal-length nonempty built-in lists or tuples of finite
+    built-in floats. Weights are in [0, 1] and sum within 1e-12 of one;
+    returns are &gt;= -1. Invalid inputs or unreportable final return raise
+    ValueError; represented inputs are accumulated exactly before rounding.
+    """
+    if type(weights) not in (list, tuple) or type(returns) not in (list, tuple):
+        raise ValueError("weights and returns must be lists or tuples")
+    if not weights or len(weights) != len(returns) or len(weights) &gt; MAX_ASSETS:
+        raise ValueError("inputs must be nonempty, aligned and within the length limit")
+    if any(
+        type(w) is not float or not math.isfinite(w) or not 0.0 &lt;= w &lt;= 1.0 for w in weights
+    ):
+        raise ValueError("weights must be finite floats in [0, 1]")
+    if any(type(r) is not float or not math.isfinite(r) or r &lt; -1.0 for r in returns):
+        raise ValueError("returns must be finite floats &gt;= -1")
+    exact_weights = tuple(map(Fraction, weights))
+    if abs(sum(exact_weights, Fraction(0)) - 1) &gt; Fraction(WEIGHT_SUM_TOLERANCE):
+        raise ValueError("weights must sum to one within tolerance")
+
+    exact = sum(w * Fraction(r) for w, r in zip(exact_weights, returns))
+    try:
+        result = float(exact)
+    except OverflowError as exc:
+        raise ValueError("portfolio return overflow") from exc
+    if not math.isfinite(result) or (exact and result == 0):
+        raise ValueError("portfolio return outside reportable float range")
+    total_loss = all(r == -1.0 for w, r in zip(weights, returns) if w &gt; 0.0)
+    if exact &lt; -1 or (result == -1.0 and exact != -1) or (result == -1.0) != total_loss:
+        raise ValueError("inconsistent or unreportable portfolio loss")
+    return result</code></pre>
+<p>The exact represented weight sum is compared with the represented tolerance before reporting; no normalization. Exact product accumulation cannot recover precision already lost during input conversion. The code is reference material embedded in this section; it does not create a separate installed package in the repository.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> and retain all prior exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+from .bonds import fixed_coupon_bond_price
+from .returns import simple_price_return, linked_return
+from .portfolio import portfolio_return
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+    "fixed_coupon_bond_price",
+    "simple_price_return",
+    "linked_return",
+    "portfolio_return",
+]</code></pre>
+<h2 id="6-worked-integration-example">6. Worked integration example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import simple_price_return, portfolio_return
+
+asset_a = simple_price_return(100.0, 110.0)
+asset_b = simple_price_return(100.0, 95.0)
+value = portfolio_return([0.6, 0.4], [asset_a, asset_b])
+print(f"One-period portfolio price return: {value:.2%}")</code></pre>
+<p>The exact result is 4% under the stated assumptions. Because Section 21.9's function calculates <strong>price</strong> returns, this example excludes distributions and fees. The weights must refer to the same assets in the same order and to the beginning of the period. Formatting does not change the stored float.</p>
+<p>For two separately calculated portfolio returns of 4% and −2%, linking gives <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.04</mn><mo>×</mo><mn>0.98</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0.0192</mn></mrow><annotation encoding="application/x-tex">1.04\times0.98-1=0.0192</annotation></semantics></math></span>, or 1.92% in exact arithmetic. The weights used to calculate the second period must be appropriate to that period; carrying the first period's weights forward implies an additional rebalancing assumption. The portfolio module does not update weights automatically.</p>
+<h2 id="7-python-reference-tests">7. Python reference tests</h2>
+<p>Save as <code>tests/test_portfolio.py</code> in the teaching project after applying the earlier capstone module updates. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open. Return tolerances are illustrative in decimal return units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from financial_toolkit import portfolio_return, simple_price_return
+
+
+class PortfolioTests(unittest.TestCase):
+    def test_exact_reportability(self) -&gt; None:
+        self.assertEqual(portfolio_return([0.5, 0.5], [5e-324, 5e-324]), 5e-324)
+        with self.assertRaises(ValueError):
+            portfolio_return([0.25, 0.75], [5e-324, 0.0])
+        self.assertEqual(portfolio_return([1.0, 1e-12], [0.1, 0.0]), 0.1)
+
+    def test_weight_drift_at_total_loss(self) -&gt; None:
+        for last in (0.5000000000005, 0.4999999999995):
+            with self.assertRaises(ValueError):
+                portfolio_return([0.5, last], [-1.0, -1.0])
+
+    def test_surviving_wealth_rounds_away(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            portfolio_return([0.75, 0.25], [-1.0, math.nextafter(-1.0, 0.0)])
+
+    def test_offsetting_excess_weight(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            portfolio_return([1.0, 1e-13], [-1.0, 0.0])
+
+    def test_only_held_assets_determine_total_loss(self) -&gt; None:
+        self.assertEqual(portfolio_return([1.0, 0.0], [-1.0, 0.1]), -1.0)
+        residual = math.nextafter(-1.0, 0.0)
+        self.assertEqual(portfolio_return([1.0], [residual]), residual)
+
+    def test_two_asset_benchmark(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                portfolio_return([0.6, 0.4], [0.1, -0.05]), 0.04, rel_tol=0.0, abs_tol=1e-12
+            )
+        )
+
+    def test_single_asset(self) -&gt; None:
+        self.assertEqual(portfolio_return([1.0], [0.05]), 0.05)
+
+    def test_zero_weights(self) -&gt; None:
+        self.assertEqual(portfolio_return([1.0, 0.0], [0.1, -1.0]), 0.1)
+
+    def test_total_loss(self) -&gt; None:
+        self.assertEqual(portfolio_return([0.5, 0.5], [-1.0, -1.0]), -1.0)
+
+    def test_matching_returns(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                portfolio_return([0.25, 0.75], [0.1, 0.1]), 0.1, rel_tol=0.0, abs_tol=1e-12
+            )
+        )
+
+    def test_price_return_integration(self) -&gt; None:
+        a = simple_price_return(100.0, 110.0)
+        b = simple_price_return(100.0, 95.0)
+        self.assertTrue(
+            math.isclose(
+                portfolio_return([0.6, 0.4], [a, b]), 0.04, rel_tol=0.0, abs_tol=1e-12
+            )
+        )
+
+    def test_inputs_not_mutated(self) -&gt; None:
+        weights, returns = [0.6, 0.4], [0.1, -0.05]
+        portfolio_return(weights, returns)
+        self.assertEqual(weights, [0.6, 0.4])
+        self.assertEqual(returns, [0.1, -0.05])
+
+    def test_empty_and_mismatched(self) -&gt; None:
+        for weights, returns in (([], []), ([1.0], [0.1, 0.2])):
+            with self.subTest(weights=weights, returns=returns):
+                with self.assertRaises(ValueError):
+                    portfolio_return(weights, returns)
+
+    def test_invalid_weights(self) -&gt; None:
+        for weights in ([1], [True], [-0.1, 1.0], [0.4, 0.4], [float("nan")]):
+            with self.subTest(weights=weights):
+                with self.assertRaises(ValueError):
+                    portfolio_return(cast(list[float], weights), [0.0] * len(weights))
+
+    def test_invalid_returns(self) -&gt; None:
+        for returns in ([True], [0], [-1.01], [float("inf")]):
+            with self.subTest(returns=returns):
+                with self.assertRaises(ValueError):
+                    portfolio_return([1.0], cast(list[float], returns))
+
+    def test_weight_tolerance_without_normalization(self) -&gt; None:
+        weights = [0.5, 0.5000000000005]
+        result = portfolio_return(weights, [1.0, 1.0])
+        self.assertEqual(result, math.fsum(weights))
+
+    def test_oversized(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            portfolio_return([0.0] * 10001, [0.0] * 10001)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, run from the teaching project root using the environment containing the updated package:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery runs other tests in <code>tests/</code> too. Record actual output, commands, revision, interpreter, platform and installation mode. Add boundary cases on both sides of the weight tolerance, extreme returns, underflow, identifier alignment and data timing to the comprehensive review. For release acceptance, test a newly built wheel in a separate clean environment outside the checkout as described in Section 21.3.</p>
+<h2 id="8-twelve-step-hands-on-lab">8. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 teaching scaffold and apply the package updates through Section 21.9.</li>
+<li>Add <code>portfolio.py</code> and update the public exports.</li>
+<li>Save the reference tests in <code>tests/</code>.</li>
+<li>Define two synthetic assets, their identifiers, beginning weights, currency and period.</li>
+<li>Independently derive the 4% benchmark for 60% at 10% and 40% at −5%.</li>
+<li>Trace the price-return integration example and explain its exclusion of distributions.</li>
+<li>Swap only the return order and explain why length validation cannot detect the misalignment.</li>
+<li>Define a second period and calculate its own beginning weights before linking returns.</li>
+<li>Explain the sum tolerance and demonstrate why the function does not normalize.</li>
+<li>Propose separate checks for covariance matrix validity and data provenance; neither is implemented here.</li>
+<li>During deferred QA, run the commands and capture actual output, revision and environment.</li>
+<li>Record numerical limitations, data-quality findings, model assumptions and the necessary review decision.</li>
+</ol>
+<h2 id="9-forty-worked-exercises">9. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Weights:</strong> What do the input weights represent? <strong>Answer:</strong> Beginning-of-period portfolio fractions.</li>
+<li><strong>Benchmark:</strong> 60% at 10% and 40% at −5%? <strong>Answer:</strong> 4% in exact arithmetic.</li>
+<li><strong>One asset:</strong> A 100% weight and 5% return give what portfolio return? <strong>Answer:</strong> 5%.</li>
+<li><strong>Zero weight:</strong> Does an asset at zero weight affect the exact weighted sum? <strong>Answer:</strong> No.</li>
+<li><strong>Validation:</strong> Is its return still validated? <strong>Answer:</strong> Yes.</li>
+<li><strong>All equal:</strong> If all asset returns are 10% and weights sum exactly to one, what is the result? <strong>Answer:</strong> 10% in exact arithmetic.</li>
+<li><strong>Total loss:</strong> What if all held assets return −100%? <strong>Answer:</strong> −100% for exactly normalized weights.</li>
+<li><strong>Rate notation:</strong> How is 4% expressed? <strong>Answer:</strong> As <code>0.04</code>.</li>
+<li><strong>Alignment:</strong> Must each weight correspond to the same-position return? <strong>Answer:</strong> Yes.</li>
+<li><strong>Identity:</strong> Can this unlabeled function verify instrument identifiers? <strong>Answer:</strong> No.</li>
+<li><strong>Timing:</strong> Are ending weights suitable as beginning weights without further analysis? <strong>Answer:</strong> No; they may cause a different result or look-ahead.</li>
+<li><strong>Currency:</strong> Can USD and EUR returns be combined without a currency policy? <strong>Answer:</strong> No; use a consistent currency convention.</li>
+<li><strong>Distribution:</strong> Does the integration example include dividends? <strong>Answer:</strong> No; it uses price returns.</li>
+<li><strong>Fees:</strong> Are transaction costs included automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Weight sum:</strong> What is the accepted absolute tolerance? <strong>Answer:</strong> <code>1e-12</code> from one.</li>
+<li><strong>Normalization:</strong> Are accepted weights adjusted to sum to one? <strong>Answer:</strong> No.</li>
+<li><strong>Bound:</strong> Must the returned value lie strictly between asset returns when accepted weights sum slightly above one? <strong>Answer:</strong> No; the tolerance and rounding can permit a slight deviation.</li>
+<li><strong>Shorts:</strong> Is a negative weight accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Leverage:</strong> Is a weight above one accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Loss boundary:</strong> Is a simple return of −100% accepted? <strong>Answer:</strong> Yes.</li>
+<li><strong>Below boundary:</strong> Is −101% accepted? <strong>Answer:</strong> No under this teaching contract.</li>
+<li><strong>Type:</strong> Is integer <code>1</code> accepted as a weight? <strong>Answer:</strong> No; use <code>1.0</code>.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Nonfinite:</strong> Is NaN accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Empty:</strong> Are empty inputs accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Length:</strong> Are vectors of different length accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Limit:</strong> What is the maximum number of assets? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Mutation:</strong> Are input lists changed? <strong>Answer:</strong> No.</li>
+<li><strong>Output:</strong> Is the result rounded to a percentage? <strong>Answer:</strong> No; it is an unrounded decimal return.</li>
+<li><strong>Float:</strong> Does exact represented-input accumulation recover all input precision? <strong>Answer:</strong> No; input conversion and final float rounding still matter.</li>
+<li><strong>Expected return:</strong> Can the formula combine expected returns under fixed weights? <strong>Answer:</strong> Yes, with consistent definitions and periods.</li>
+<li><strong>Forecast:</strong> Is an expected return guaranteed to occur? <strong>Answer:</strong> No.</li>
+<li><strong>Risk:</strong> Does a 4% return reveal portfolio volatility? <strong>Answer:</strong> No.</li>
+<li><strong>Variance:</strong> What is the standard covariance expression? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><mi>Σ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">w^T\Sigma w</annotation></semantics></math></span>, under a compatible covariance model.</li>
+<li><strong>Covariance:</strong> Does this function validate a covariance matrix? <strong>Answer:</strong> No.</li>
+<li><strong>Linking:</strong> Link portfolio returns of 4% and −2%. <strong>Answer:</strong> 1.92% in exact arithmetic.</li>
+<li><strong>Rebalancing:</strong> Does this function update weights for the next period? <strong>Answer:</strong> No.</li>
+<li><strong>External flows:</strong> Does it calculate flow-adjusted account performance automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> Have the reference tests been run? <strong>Answer:</strong> Yes, in the current section and installed wheel runs. Broader independent, model, platform and release acceptance remains pending.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.11 — Statistical Module.</li>
+</ol>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Export or installed artifact is stale</td>
+<td>Check interpreter, package version and exports</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code> for weights</td>
+<td>Wrong type, range, length or sum</td>
+<td>Review the documented input contract and source values</td>
+</tr>
+<tr class="odd">
+<td>Result differs from account performance</td>
+<td>Fees, cash flows, distributions, currency or timing differ</td>
+<td>Reconcile the methodology and input data</td>
+</tr>
+<tr class="even">
+<td>Plausible but wrong result</td>
+<td>Asset order or dates are misaligned</td>
+<td>Check identifiers, timestamps and return definitions before calculation</td>
+</tr>
+<tr class="odd">
+<td>Tiny numerical difference</td>
+<td>Float rounding or accepted weight-sum tolerance</td>
+<td>Reconcile assumptions and use a justified return-unit tolerance</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html#math.fsum">Python documentation: <code>math.fsum</code></a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="21.09-return-and-performance-module.html">Section 21.9 — Return and Performance Module</a></li>
+<li><a href="21.04-numerical-and-decimal-policies.html">Section 21.4 — Numerical and Decimal Policies</a></li>
+</ul>
+<p><strong>Next:</strong> 21.11 — Statistical Module.</p>
+<h2 id="later-scoped-validation-evidence">Later scoped validation evidence</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-portfolio-review/README.md">earlier portfolio review</a> covers the original implementation. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">current review</a> tests the revised loss boundary and its compatibility with Section 21.9.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.09-return-and-performance-module.html">Previous · 21.9 — Return and Performance Module</a><a href="21.11-statistical-module.html">Next · 21.11 — Statistical Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

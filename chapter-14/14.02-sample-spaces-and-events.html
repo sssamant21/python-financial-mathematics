@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.2 — Sample Spaces and Events</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="142--sample-spaces-and-events">14.2 — Sample Spaces and Events</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define a sample space and event, distinguish elementary and compound outcomes, construct unions, intersections, complements, and partitions, and assign probabilities to finite financial scenarios. Implement set-based event analysis in Python and recognize limitations of discrete models.</p>
+<h2 id="1-what-is-a-sample-space">1. What is a sample space?</h2>
+<p>A <strong>sample space</strong>, denoted Ω, is the collection of all possible outcomes of a specified random experiment.</p>
+<p>For a hypothetical one-period equity investment, suppose the model allows three outcomes:</p>
+<p><strong>Ω = {up, flat, down}.</strong></p>
+<p>A sample space must be clearly defined and exhaustive <strong>within the assumptions of the model</strong>. A real asset has many possible prices; a three-state representation is a deliberately simplified approximation.</p>
+<h3 id="elementary-versus-compound-outcomes">Elementary versus compound outcomes</h3>
+<p>An elementary outcome is one particular result, such as <em>down</em>. If two assets each have outcomes up or down, the joint sample space is:</p>
+<p><strong>Ω = {(up,up),(up,down),(down,up),(down,down)}.</strong></p>
+<p>Each ordered pair is an elementary outcome of the <strong>joint</strong> experiment. The first component refers to asset A, the second to asset B.</p>
+<h2 id="2-what-is-an-event">2. What is an event?</h2>
+<p>An <strong>event</strong> is a subset of the sample space.</p>
+<p>For Ω={up,flat,down}:</p>
+<ul>
+<li><strong>A = {up}</strong>: the stock rises.</li>
+<li><strong>B = {flat,down}</strong>: the stock does not rise.</li>
+<li><strong>C = {up,flat}</strong>: the stock does not fall.</li>
+</ul>
+<p>An event may contain one, several, all, or none of the possible outcomes.</p>
+<p>The <strong>certain event</strong> is Ω itself. The <strong>impossible event</strong> is the empty set ∅.</p>
+<h2 id="3-sample-space-completeness-and-financial-modeling">3. Sample-space completeness and financial modeling</h2>
+<p>Before calculating probabilities, define exactly what each state represents.</p>
+<p>Consider a credit-risk model that includes only <strong>default</strong> and <strong>no default</strong>. This is a valid binary sample space if the modeled question is whether a loan defaults during a specified horizon.</p>
+<p>However, the same two-state model may be insufficient for estimating loss severity, because defaults can produce different recovery amounts. A richer model might include default with high recovery, default with low recovery, and no default.</p>
+<p>The appropriate sample space depends on the <strong>decision question</strong>.</p>
+<h2 id="4-union-of-events">4. Union of events</h2>
+<p>The union <strong>A ∪ B</strong> includes outcomes belonging to A, B, or both.</p>
+<p>For A={up,flat} and B={flat,down}:</p>
+<p><strong>A ∪ B = {up,flat,down} = Ω.</strong></p>
+<p>In finance, the union might represent “the market falls <strong>or</strong> a borrower defaults,” including scenarios where both happen.</p>
+<h2 id="5-intersection-of-events">5. Intersection of events</h2>
+<p>The intersection <strong>A ∩ B</strong> includes outcomes belonging to both A and B.</p>
+<p>For A={up,flat} and B={flat,down}:</p>
+<p><strong>A ∩ B = {flat}.</strong></p>
+<p>For a two-loan credit model, the intersection of “loan A defaults” and “loan B defaults” is the event that <strong>both</strong> default.</p>
+<h2 id="6-complement-of-an-event">6. Complement of an event</h2>
+<p>The complement <strong>Aᶜ</strong> includes all outcomes in Ω that are not in A.</p>
+<p>For A={down}:</p>
+<p><strong>Aᶜ = {up,flat}.</strong></p>
+<p>If A represents a portfolio loss, Aᶜ represents no loss <strong>under the specified outcome definitions</strong>.</p>
+<p>A fundamental identity is:</p>
+<p><strong>P(Aᶜ)=1−P(A).</strong></p>
+<h2 id="7-mutually-exclusive-and-exhaustive-events">7. Mutually exclusive and exhaustive events</h2>
+<p>Two events are <strong>mutually exclusive</strong> (disjoint) if they cannot occur together:</p>
+<p><strong>A ∩ B = ∅.</strong></p>
+<p>Events are <strong>collectively exhaustive</strong> if their union covers the sample space:</p>
+<p><strong>A₁ ∪ A₂ ∪ ... ∪ Aₙ = Ω.</strong></p>
+<p>A <strong>partition</strong> consists of pairwise disjoint events whose union is Ω. The three states {up}, {flat}, and {down} form a partition of the three-state equity model.</p>
+<p>Disjointness and independence are different concepts. Two nonempty disjoint events with positive probabilities cannot be independent.</p>
+<h2 id="8-assigning-probabilities-to-finite-sample-spaces">8. Assigning probabilities to finite sample spaces</h2>
+<p>For a finite discrete sample space, each elementary outcome ω receives a probability p(ω) satisfying:</p>
+<p><strong>0 ≤ p(ω) ≤ 1</strong> and <strong>Σω∈Ω p(ω)=1</strong>.</p>
+<p>The probability of event A is:</p>
+<p><strong>P(A)=Σω∈A p(ω).</strong></p>
+<h3 id="worked-example-a--three-market-states">Worked example A — Three market states</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th style="text-align: right;">Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Up</td>
+<td style="text-align: right;">50%</td>
+</tr>
+<tr class="even">
+<td>Flat</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="odd">
+<td>Down</td>
+<td style="text-align: right;">30%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The probability of a decline is <strong>30%</strong>.</p>
+<p>The probability of no decline is <strong>50%+20%=70%</strong>.</p>
+<p>The probability of any market state in Ω is <strong>100%</strong>.</p>
+<h2 id="9-event-probability-identities">9. Event probability identities</h2>
+<p>For any events A and B:</p>
+<p><strong>P(A∪B)=P(A)+P(B)−P(A∩B).</strong></p>
+<p>If A and B are disjoint, their intersection has probability zero, so:</p>
+<p><strong>P(A∪B)=P(A)+P(B).</strong></p>
+<h3 id="worked-example-b--overlapping-risk-events">Worked example B — Overlapping risk events</h3>
+<p>Suppose P(market decline)=40%, P(credit stress)=30%, and P(both)=10%.</p>
+<p>Then:</p>
+<p><strong>P(market decline or credit stress)=0.40+0.30−0.10=0.60=60%.</strong></p>
+<p>Adding 40% and 30% without subtracting the overlap would double-count the 10% joint event.</p>
+<h2 id="10-cartesian-products-and-joint-scenarios">10. Cartesian products and joint scenarios</h2>
+<p>If asset A has three states and asset B has two states, their joint sample space has:</p>
+<p><strong>3×2=6 elementary outcomes.</strong></p>
+<p>This is a counting fact, not an independence assumption. The probability of a joint outcome cannot generally be calculated by multiplying marginal probabilities unless independence or a suitable conditional probability model is justified.</p>
+<h3 id="worked-example-c--two-loans">Worked example C — Two loans</h3>
+<p>Let S mean survive and D mean default:</p>
+<p><strong>Ω={(S,S),(S,D),(D,S),(D,D)}.</strong></p>
+<p>The event <strong>exactly one default</strong> is:</p>
+<p><strong>E={(S,D),(D,S)}.</strong></p>
+<p>The event <strong>at least one default</strong> is:</p>
+<p><strong>F={(S,D),(D,S),(D,D)}.</strong></p>
+<p>Their probabilities depend on the specified joint distribution.</p>
+<h2 id="11-finite-versus-continuous-sample-spaces">11. Finite versus continuous sample spaces</h2>
+<p>A sample space need not be finite. A stock return may be modeled as a continuous quantity. In that case, an event might be:</p>
+<p><strong>A={R:R&lt;−0.10}</strong>, representing a loss greater than 10%.</p>
+<p>For continuous models, probabilities are typically computed using distributions or integrals rather than summing a short table of elementary outcomes. Later sections develop random variables and continuous distributions.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>sample_spaces_and_events.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python sample_spaces_and_events.py
+python -m compileall -q sample_spaces_and_events.py</code></pre>
+<p>The standard-library lab constructs Cartesian-product sample spaces, defines events with predicates, calculates union/intersection/complement, validates finite distributions, and evaluates event probabilities. Use Python 3.8 or later. The first command prints the example and runs <strong>12 reference unit tests</strong>; the second compiles without running. Supply nonempty finite iterables of distinct hashable labels. Distribution keys define the space for <code>probability</code>; if the model supplies a separate space, compare its keys with that space first. Weights within an absolute tolerance of 1e−12 are normalized as exact fractions before calculating event probabilities.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Iterable, Mapping, Sequence, Hashable, TypeVar
+K = TypeVar("K", bound=Hashable)
+from itertools import product
+from fractions import Fraction
+import unittest
+
+def sample_space(*dimensions: Iterable[K]) -&gt; tuple[tuple[K, ...], ...]:
+    axes = [tuple(dimension) for dimension in dimensions]
+    if not axes or any(not axis for axis in axes):
+        raise ValueError("at least one nonempty dimension required")
+    for axis in axes:
+        try:
+            unique = set(axis)
+        except TypeError as exc:
+            raise ValueError("outcome labels must be hashable") from exc
+        if len(unique) != len(axis):
+            raise ValueError("outcome labels must be distinct within a dimension")
+    return tuple(product(*axes))
+
+def event(space: Iterable[K], predicate: Callable[[K], bool]) -&gt; frozenset[K]:
+    return frozenset(outcome for outcome in space if predicate(outcome))
+
+def validate_distribution(weights: Mapping[K, float]) -&gt; dict[K, Fraction]:
+    if not weights:
+        raise ValueError("empty distribution")
+    result = {}
+    for outcome, probability in weights.items():
+        if isinstance(probability, bool) or not isinstance(probability, (int,float)):
+            raise ValueError("probability must be numeric")
+        if not 0 &lt;= probability &lt;= 1:
+            raise ValueError("probability outside [0,1]")
+        result[outcome] = Fraction(str(probability))
+    mass = sum(result.values(), Fraction(0))
+    if abs(mass - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("probabilities must sum to 1 within 1e-12")
+    return {outcome: weight / mass for outcome, weight in result.items()}
+
+def probability(weights: Mapping[K, float], outcomes: Iterable[K]) -&gt; float:
+    distribution = validate_distribution(weights)
+    selected = frozenset(outcomes)
+    if not selected.issubset(distribution):
+        raise ValueError("event contains outcome outside sample space")
+    return float(sum((distribution[o] for o in selected), Fraction(0)))
+
+def complement(space: Iterable[K], selected: Iterable[K]) -&gt; frozenset[K]:
+    universe = frozenset(space)
+    selected = frozenset(selected)
+    if not selected.issubset(universe):
+        raise ValueError("event outside sample space")
+    return universe - selected
+
+def union(a: Iterable[K], b: Iterable[K]) -&gt; frozenset[K]:
+    return frozenset(a) | frozenset(b)
+
+def intersection(a: Iterable[K], b: Iterable[K]) -&gt; frozenset[K]:
+    return frozenset(a) &amp; frozenset(b)
+
+def disjoint(a: Iterable[K], b: Iterable[K]) -&gt; bool:
+    return not intersection(a,b)
+
+class SampleSpaceTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.s = ("up","flat","down")
+        self.p = {"up":.5,"flat":.2,"down":.3}
+    def test_01_space(self) -&gt; None:
+        self.assertEqual(len(sample_space(("up","down"),("pay","default"))),4)
+    def test_02_event(self) -&gt; None:
+        self.assertEqual(event(self.s,lambda x:x!="flat"),frozenset({"up","down"}))
+    def test_03_singleton(self) -&gt; None:
+        self.assertAlmostEqual(probability(self.p,{"down"}),.3)
+    def test_04_complement(self) -&gt; None:
+        self.assertEqual(complement(self.s,{"down"}),frozenset({"up","flat"}))
+    def test_05_complement_probability(self) -&gt; None:
+        self.assertAlmostEqual(probability(self.p,complement(self.s,{"down"})),.7)
+    def test_06_union(self) -&gt; None:
+        self.assertEqual(union({"up"},{"down"}),frozenset({"up","down"}))
+    def test_07_intersection(self) -&gt; None:
+        self.assertEqual(intersection({"up","flat"},{"flat","down"}),frozenset({"flat"}))
+    def test_08_disjoint(self) -&gt; None:
+        self.assertTrue(disjoint({"up"},{"down"}))
+    def test_09_overlap(self) -&gt; None:
+        self.assertFalse(disjoint({"up","flat"},{"flat","down"}))
+    def test_10_empty_event(self) -&gt; None:
+        self.assertEqual(probability(self.p,set()),0)
+    def test_11_certain_event(self) -&gt; None:
+        self.assertAlmostEqual(probability(self.p,self.s),1)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:sample_space(),
+                   lambda:validate_distribution({"a":.7,"b":.4}),
+                   lambda:probability(self.p,{"missing"}),
+                   lambda:complement(self.s,{"missing"}))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    weights={"up":.5,"flat":.2,"down":.3}
+    print("Sample space:",tuple(weights))
+    print("Probability of loss:",probability(weights,{"down"}))
+    print("Probability of no loss:",probability(weights,{"up","flat"}))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Define a sample space:</strong> One stock can rise, stay flat, or fall. <strong>Worked answer:</strong> Ω={up,flat,down}.</p></li>
+<li><p><strong>Count states:</strong> Two assets each have three possible states. <strong>Worked answer:</strong> 3×3=9 ordered joint outcomes.</p></li>
+<li><p><strong>One-coin analogy:</strong> A fair coin has heads and tails. <strong>Worked answer:</strong> Ω={H,T}; each outcome has probability 1/2.</p></li>
+<li><p><strong>Event definition:</strong> The event that the stock does not fall. <strong>Worked answer:</strong> A={up,flat}.</p></li>
+<li><p><strong>Complement:</strong> A={down} in Ω={up,flat,down}. <strong>Worked answer:</strong> Aᶜ={up,flat}.</p></li>
+<li><p><strong>Empty event:</strong> An event contains no possible outcomes. <strong>Worked answer:</strong> ∅ with probability 0.</p></li>
+<li><p><strong>Certain event:</strong> Every possible outcome is included. <strong>Worked answer:</strong> Ω with probability 1.</p></li>
+<li><p><strong>Singleton event:</strong> A market has outcomes up,flat,down. <strong>Worked answer:</strong> {down} is a singleton event.</p></li>
+<li><p><strong>Union:</strong> A={up,flat}, B={flat,down}. <strong>Worked answer:</strong> A∪B=Ω.</p></li>
+<li><p><strong>Intersection:</strong> Same A and B. <strong>Worked answer:</strong> A∩B={flat}.</p></li>
+<li><p><strong>Disjoint events:</strong> A={up}, B={down}. <strong>Worked answer:</strong> A∩B=∅; the events are disjoint.</p></li>
+<li><p><strong>Overlapping events:</strong> A={up,flat}, B={flat,down}. <strong>Worked answer:</strong> They overlap in {flat}.</p></li>
+<li><p><strong>Event probability:</strong> P(up)=.5, P(flat)=.2, P(down)=.3. <strong>Worked answer:</strong> P({up,flat})=.7.</p></li>
+<li><p><strong>Loss probability:</strong> Same probabilities; only down is a loss. <strong>Worked answer:</strong> P(loss)=.3.</p></li>
+<li><p><strong>No-loss complement:</strong> P(loss)=.3. <strong>Worked answer:</strong> P(no loss)=1−.3=.7.</p></li>
+<li><p><strong>Union probability:</strong> P(A)=.6, P(B)=.5, P(A∩B)=.2. <strong>Worked answer:</strong> P(A∪B)=.6+.5−.2=.9.</p></li>
+<li><p><strong>Invalid distribution:</strong> Weights .4,.4,.4. <strong>Worked answer:</strong> Invalid: sum 1.2.</p></li>
+<li><p><strong>Two defaults:</strong> Loan A and B each can default or survive. <strong>Worked answer:</strong> Ω={(S,S),(S,D),(D,S),(D,D)}.</p></li>
+<li><p><strong>Exactly one default:</strong> Use the two-loan sample space. <strong>Worked answer:</strong> {(S,D),(D,S)}.</p></li>
+<li><p><strong>At least one default:</strong> Use the two-loan sample space. <strong>Worked answer:</strong> {(S,D),(D,S),(D,D)}.</p></li>
+<li><p><strong>Independence caveat:</strong> Two borrowers share an employer. <strong>Worked answer:</strong> The joint sample space is valid, but product probabilities require an independence assumption.</p></li>
+<li><p><strong>Finite partition:</strong> A={up}, B={flat}, C={down}. <strong>Worked answer:</strong> They are pairwise disjoint and their union is Ω.</p></li>
+<li><p><strong>Continuous outcomes:</strong> A stock return can take any real value above −100% in a simplified long-only model. <strong>Worked answer:</strong> The sample space may be continuous rather than a short list of discrete states.</p></li>
+<li><p><strong>Model completeness:</strong> The sample space includes only up and down but the asset can be flat. <strong>Worked answer:</strong> Incomplete model; include flat or explicitly define why it is excluded.</p></li>
+</ol>
+<h2 id="14-applied-mini-project--joint-credit-and-market-event-monitor">14. Applied mini-project — Joint credit and market event monitor</h2>
+<p>A risk team models two binary dimensions: market state (<strong>normal</strong>, <strong>stress</strong>) and borrower status (<strong>survive</strong>, <strong>default</strong>).</p>
+<p>The sample space is:</p>
+<p><strong>Ω={(normal,survive),(normal,default),(stress,survive),(stress,default)}.</strong></p>
+<p>Assume the following illustrative <strong>joint</strong> probabilities:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Market</th>
+<th>Borrower</th>
+<th style="text-align: right;">Joint probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normal</td>
+<td>Survive</td>
+<td style="text-align: right;">72%</td>
+</tr>
+<tr class="even">
+<td>Normal</td>
+<td>Default</td>
+<td style="text-align: right;">8%</td>
+</tr>
+<tr class="odd">
+<td>Stress</td>
+<td>Survive</td>
+<td style="text-align: right;">15%</td>
+</tr>
+<tr class="even">
+<td>Stress</td>
+<td>Default</td>
+<td style="text-align: right;">5%</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="tasks">Tasks</h3>
+<ol type="1">
+<li>Verify that the joint probabilities sum to one.</li>
+<li>Define event A: market stress.</li>
+<li>Define event B: borrower default.</li>
+<li>Calculate P(A), P(B), and P(A∩B).</li>
+<li>Calculate P(A∪B).</li>
+<li>Calculate P(default | stress), explaining the denominator.</li>
+<li>Test whether A and B are independent.</li>
+<li>Implement the events in Python using tuples and sets.</li>
+<li>Add an outcome such as (recovery, default) to an event and verify that probability evaluation rejects it. Check separately that distribution keys equal the declared Cartesian space.</li>
+<li>Generate an auditable event report with the outcome weights, event memberships, calculated probabilities, and the assumption that the joint weights are hypothetical.</li>
+</ol>
+<h3 id="worked-solution">Worked solution</h3>
+<p><strong>P(stress)=15%+5%=20%.</strong></p>
+<p><strong>P(default)=8%+5%=13%.</strong></p>
+<p><strong>P(stress and default)=5%.</strong></p>
+<p><strong>P(stress or default)=20%+13%−5%=28%.</strong></p>
+<p><strong>P(default | stress)=5%/20%=25%.</strong></p>
+<p>If the events were independent, their intersection would have probability <strong>0.20×0.13=2.6%</strong>, but the actual joint probability is <strong>5%</strong>. Thus they are <strong>not independent</strong> in this model.</p>
+<h3 id="acceptance-criteria">Acceptance criteria</h3>
+<ul>
+<li>Joint distribution validates to 100%.</li>
+<li>Event probabilities match the worked results.</li>
+<li>Union/intersection identities reconcile.</li>
+<li>Conditional probability uses a nonzero conditioning probability.</li>
+<li>Dependence is tested against the joint probability.</li>
+<li>The report distinguishes hypothetical model probabilities from measured real-world frequencies.</li>
+<li>All 12 reference tests pass when independently executed.</li>
+</ul>
+<h2 id="15-common-mistakes-and-production-considerations">15. Common mistakes and production considerations</h2>
+<ul>
+<li><strong>Incomplete sample spaces:</strong> Missing outcomes can make probability totals misleading.</li>
+<li><strong>Double-counting overlaps:</strong> Union probability requires subtraction of intersections.</li>
+<li><strong>Confusing disjointness with independence:</strong> They describe different relationships.</li>
+<li><strong>Incorrect event horizon:</strong> “Default this month” differs from “default this year.”</li>
+<li><strong>Inconsistent units:</strong> A loss threshold of 10% is 0.10 in decimal-return calculations.</li>
+<li><strong>Assuming joint independence:</strong> Shared economic shocks often induce dependence.</li>
+<li><strong>Invalid scenario weights:</strong> Probabilities must be finite, nonnegative, and sum to one.</li>
+<li><strong>Missing provenance:</strong> Financial models should record the source, date, and version of scenario definitions.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Sample spaces describe what can happen; events specify which outcomes matter to a financial decision. Set operations allow complex financial risks to be expressed clearly, while probability assignments quantify those events under an explicit model.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.3 — Probability Rules.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/itertools.html">Python itertools documentation</a></li>
+<li><a href="https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset">Python sets documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability">OpenStax Introductory Statistics 2e §3.3, probability rules</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.01-why-probability-matters-in-finance.html">Previous · 14.1 — Why Probability Matters in Finance</a><a href="14.03-probability-rules.html">Next · 14.3 — Probability Rules</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

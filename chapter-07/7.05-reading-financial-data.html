@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.5 — Reading Financial Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="75--reading-financial-data">7.5 — Reading Financial Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="751-purpose">7.5.1 Purpose</h2>
+<p>A successful file read establishes that software interpreted some input. It does not establish that the records describe the expected assets, currency, valuation date, units, or complete holdings population.</p>
+<p>This section introduces pandas readers and develops a reproducible local CSV lab. The loader separates text parsing from financial validation, preserves identifiers before numeric conversion, rejects incompatible snapshots, and records a hash of the exact bytes used. File loading and calculation are treated as a connected, inspectable workflow.</p>
+<h2 id="752-learning-objectives">7.5.2 Learning Objectives</h2>
+<ol type="1">
+<li>Choose a reader according to the source format and contract.</li>
+<li>Set explicit CSV delimiter, dtype, and missing-token policies.</li>
+<li>Preserve leading-zero identifiers and literal identifier text.</li>
+<li>Reject malformed headers, records, duplicate keys, and unsupported numeric tokens.</li>
+<li>Verify supplied currency and valuation-date expectations.</li>
+<li>Reconcile loaded holdings with an independent known value.</li>
+<li>Record source-byte evidence without claiming it proves source correctness.</li>
+<li>Recognize the boundaries of local, in-memory ingestion.</li>
+</ol>
+<h2 id="753-readers-and-source-contracts">7.5.3 Readers and Source Contracts</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>pandas entry point</th>
+<th>Decisions before analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV or delimited text</td>
+<td><code>read_csv</code></td>
+<td>Encoding, delimiter, header, quoting, identifiers and missing tokens</td>
+</tr>
+<tr class="even">
+<td>Excel workbook</td>
+<td><code>read_excel</code></td>
+<td>Workbook engine, sheet, header rows, cell interpretation</td>
+</tr>
+<tr class="odd">
+<td>JSON</td>
+<td><code>read_json</code></td>
+<td>Record orientation, nesting and schema</td>
+</tr>
+<tr class="even">
+<td>Parquet</td>
+<td><code>read_parquet</code></td>
+<td>Engine, stored schema and expected fields</td>
+</tr>
+<tr class="odd">
+<td>SQL query</td>
+<td><code>read_sql_query</code></td>
+<td>Connection, query, parameter binding and result schema</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are orientation examples, not executed integrations. Optional dependencies, source access and version-specific settings must be checked for the chosen format. The complete lab uses only a local UTF-8 CSV and needs no credentials or remote service.</p>
+<p>A source contract should state one row's meaning, key fields, allowed columns, field types, units, coverage, valuation time and missingness policy. For a holdings snapshot, one row per asset differs from one row per transaction or one row per asset-date. Do not aggregate until that meaning is established.</p>
+<h2 id="754-synthetic-csv-contract">7.5.4 Synthetic CSV Contract</h2>
+<p>The fixture represents a single long-only snapshot. Each asset has a nonnegative quantity and a nonnegative per-unit price. All rows must match caller-supplied currency USD and calendar label 2026-01-30. Prices and quantities share compatible unit conventions. There are no trades, distributions, fees, FX effects or contract multipliers.</p>
+<p>The valuation date is a calendar date, not proof of an exchange close time, timezone or synchronization between sources. The caller supplies expectations independently of the file. Setting expectations to whatever appears in the first record would weaken that check.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>asset</td>
+<td>Unique, trimmed, nonempty string; leading zeros preserved</td>
+</tr>
+<tr class="even">
+<td>quantity</td>
+<td>Unsigned ordinary decimal text; zero and fractions allowed</td>
+</tr>
+<tr class="odd">
+<td>price</td>
+<td>Same numeric grammar; currency per unit</td>
+</tr>
+<tr class="even">
+<td>currency</td>
+<td>Exact expected uppercase three-letter label</td>
+</tr>
+<tr class="odd">
+<td>valuation_date</td>
+<td>Exact expected valid ISO calendar-date string</td>
+</tr>
+</tbody>
+</table>
+</div><p>The code requires the exact ordered header and rejects extra columns. An uppercase three-letter label passes syntax validation; the code does not verify ISO currency registration. Common currency is checked, not converted.</p>
+<h2 id="755-preserve-text-before-converting-numbers">7.5.5 Preserve Text Before Converting Numbers</h2>
+<p>A generic <code>pd.read_csv(path)</code> can infer numeric types and recognize default missing-value tokens. That is convenient for exploration, but potentially wrong for identifiers. A numeric-looking asset identifier such as 00123 must remain text. The identifier NA is literal text in this fixture and must not become missing.</p>
+<p>The lab uses <code>dtype=str</code>, <code>keep_default_na=False</code>, and <code>na_filter=False</code> so fields first enter pandas as text without automatic missing-token conversion. Explicit validators then reject empty or invalid numeric fields, while accepting the literal identifier NA. No missing price is replaced by zero.</p>
+<p>This is one deliberate policy. Another source might reserve NA as a missing identifier or provide documented null tokens. Set policy from the source contract, rather than copying options without understanding their consequences.</p>
+<p>Convert validated text with float so a representable quantity such as 0.0000000000000000001 survives parsing. Reject positive inputs or products that become zero. This check cannot eliminate general floating-point rounding.</p>
+<p>Numeric text in this lab excludes signs, exponents, grouping separators, decimal commas, and surrounding whitespace. Values such as 6, 0 and 0.5 are accepted; 1e2, −1, 1,000 and a blank price are rejected. A different feed can support a broader grammar, but its parsing rules must be explicit and tested. <code>errors='raise'</code> avoids silently coercing malformed numbers into missing values.</p>
+<h2 id="756-structural-checks-before-pandas-construction">7.5.6 Structural Checks Before pandas Construction</h2>
+<p>The loader first reads at most 1,000,001 bytes from a local file and rejects snapshots larger than 1,000,000 bytes. It strictly decodes UTF-8 and uses Python's CSV reader to check the original header and each record's field count before pandas parsing.</p>
+<p>This preflight matters because a parser can normalize a malformed source into a plausible table. Duplicate header names should be detected at the source boundary, and <code>on_bad_lines='error'</code> alone is not a complete schema validator. The preflight rejects both short and long records, blank records, and more than 10,000 data records. A quoted field containing a delimiter is handled by CSV parsing rather than naive string splitting.</p>
+<p>The pandas read uses the same in-memory text snapshot. Hashing and parsing therefore refer to the same bytes, rather than separately rereading a changing path. The loader also requires exact agreement on the decoded field contents, order and shape before type conversion. Embedded NUL characters are unsupported; a shape-only check would not detect silent truncation of a field by the pandas C parser. It is a small local-file workflow, not an arbitrary-format parser or streaming pipeline.</p>
+<p>File-access errors, strict UTF-8 decoding errors, CSV syntax errors and pandas conversion errors may propagate as their native exception types. Application-level contract failures raise ValueError. A calling application can handle these categories explicitly without swallowing a failed ingestion.</p>
+<h2 id="757-complete-fixture--holdingscsv">7.5.7 Complete Fixture — holdings.csv</h2>
+<p>Save this UTF-8 text as <code>pandas_lab_75/holdings.csv</code> with a final newline:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="csv"><code>asset,quantity,price,currency,valuation_date
+00123,6,100,USD,2026-01-30
+BETA,3,100,USD,2026-01-30
+NA,1,100,USD,2026-01-30</code></pre>
+<p>The expected derived market values are 600, 300 and 100; their total is 1,000 USD. All identifiers are synthetic. The fixture deliberately includes both a leading-zero identifier and a default-looking missing token.</p>
+<h2 id="758-environment-and-files">7.5.8 Environment and Files</h2>
+<p>Continue in the Chapter 7 environment, with Python 3.12, pandas 2.2.3 and NumPy 2.3.5. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_75</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_75</code></pre>
+<p>Python 3.12 must already be installed. Save the fixture and the following two complete Python listings in that folder. The executable locates the CSV beside its own script, so changing the shell's working directory does not change which fixture it opens. Tests create temporary input files and do not modify the fixture.</p>
+<h2 id="759-complete-loader--read_holdingspy">7.5.9 Complete Loader — read_holdings.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Strict small local UTF-8 CSV ingestion for a synthetic snapshot."""
+import csv
+import hashlib
+from io import StringIO
+from pathlib import Path
+import re
+import numpy as np
+import pandas as pd
+
+HEADER=['asset','quantity','price','currency','valuation_date']
+MAX_BYTES=1_000_000
+MAX_ROWS=10_000
+NUMBER=re.compile(r'(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z')
+
+
+def load_holdings(path: Path | str, *, currency: object, valuation_date: object) -&gt; tuple[pd.DataFrame, float, dict[str, object]]:
+    """Read local CSV; reject incomplete or incompatible snapshots.
+
+    Numeric grammar: unsigned decimal, no grouping, exponent or whitespace.
+    Expected currency/date are explicit strings. Date is a calendar label,
+    not an intraday timestamp or exchange close convention.
+    """
+    if not isinstance(currency,str) or re.fullmatch(r'[A-Z]{3}',currency) is None:
+        raise ValueError('expected currency must be three uppercase letters')
+    if not isinstance(valuation_date,str) or re.fullmatch(r'\d{4}-\d{2}-\d{2}',valuation_date) is None:
+        raise ValueError('expected date must be YYYY-MM-DD')
+    from datetime import date
+    date.fromisoformat(valuation_date)
+    # Bounded read, then hash and parse the same byte snapshot.
+    with Path(path).open('rb') as handle:
+        payload=handle.read(MAX_BYTES+1)
+    if len(payload)&gt;MAX_BYTES:
+        raise ValueError('file exceeds byte limit')
+    text=payload.decode('utf-8',errors='strict')
+    if '\x00' in text:
+        raise ValueError('embedded NUL is outside the CSV contract')
+    reader=csv.reader(StringIO(text,newline=''),strict=True)
+    try:
+        header=next(reader)
+        if header!=HEADER:
+            raise ValueError('exact ordered header required')
+        records: list[list[str]]=[]
+        for row in reader:
+            if len(records)&gt;=MAX_ROWS or len(row)!=len(HEADER):
+                raise ValueError('row limit or field count violation')
+            records.append(row)
+        if not records:
+            raise ValueError('at least one record required')
+    except StopIteration as exc:
+        raise ValueError('header required') from exc
+    # Keep identifiers such as 00123 and NA as literal text until validated.
+    frame=pd.read_csv(StringIO(text),sep=',',dtype=str,keep_default_na=False,
+                      na_filter=False,skip_blank_lines=False,index_col=False,
+                      on_bad_lines='error')
+    if (frame.columns.tolist()!=HEADER or len(frame)!=len(records)
+            or frame.to_numpy(dtype=object).tolist()!=records):
+        raise ValueError('parser field content or shape disagreement')
+    asset=frame['asset']
+    if asset.duplicated().any() or any(not x or x!=x.strip() for x in asset):
+        raise ValueError('unique trimmed nonempty asset identifiers required')
+    if not frame['currency'].eq(currency).all():
+        raise ValueError('currency differs from expected snapshot')
+    if not frame['valuation_date'].eq(valuation_date).all():
+        raise ValueError('date differs from expected snapshot')
+    for name in ('quantity','price'):
+        if not frame[name].map(lambda x:NUMBER.fullmatch(x) is not None).all():
+            raise ValueError(f'{name}: unsigned decimal text required')
+        parsed=frame[name].map(float)
+        if (parsed.eq(0) &amp; frame[name].str.contains('[1-9]')).any():
+            raise ValueError('positive decimal underflowed to zero')
+        frame[name]=parsed
+        if not np.isfinite(frame[name].to_numpy()).all():
+            raise ValueError(f'{name}: finite values required')
+    frame=frame.set_index('asset',verify_integrity=True)
+    try:
+        with np.errstate(over='raise',invalid='raise'):
+            frame['market_value']=frame['quantity']*frame['price']
+            total=float(frame['market_value'].sum(skipna=False))
+    except FloatingPointError as exc:
+        raise ValueError('unsupported numerical range') from exc
+    if (frame['quantity'].gt(0) &amp; frame['price'].gt(0) &amp; frame['market_value'].eq(0)).any():
+        raise ValueError('positive valuation underflowed to zero')
+    if not np.isfinite(frame['market_value'].to_numpy()).all() or not np.isfinite(total):
+        raise ValueError('nonfinite valuation')
+    evidence={'sha256':hashlib.sha256(payload).hexdigest(),'bytes':len(payload),
+              'rows':len(frame),'currency':currency,'valuation_date':valuation_date}
+    return frame,total,evidence
+
+
+if __name__=='__main__':
+    path=Path(__file__).with_name('holdings.csv')
+    table,total,evidence=load_holdings(path,currency='USD',valuation_date='2026-01-30')
+    print(table[['quantity','price','market_value']].to_string(float_format=lambda x:f'{x:.2f}'))
+    print(f'Total: {total:.2f} USD')
+    print(f'Rows: {evidence["rows"]}; SHA-256: {evidence["sha256"]}')</code></pre>
+<h2 id="7510-complete-tests--test_read_holdingspy">7.5.10 Complete Tests — test_read_holdings.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import hashlib
+from pathlib import Path
+import tempfile
+import unittest
+import pandas as pd
+from read_holdings import load_holdings,MAX_BYTES,MAX_ROWS
+
+FIXTURE=Path(__file__).with_name('holdings.csv').read_text(encoding='utf-8')
+
+class ReadTests(unittest.TestCase):
+    def read(self, text: str = FIXTURE, **kwargs: object) -&gt; tuple[pd.DataFrame, float, dict[str, object]]:
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'input.csv'; path.write_bytes(text.encode('utf-8'))
+            return load_holdings(path,currency=kwargs.get('currency','USD'),
+                                 valuation_date=kwargs.get('valuation_date','2026-01-30'))
+
+    def test_known_values_and_identifiers(self) -&gt; None:
+        t,total,e=self.read()
+        self.assertEqual(t.index.tolist(),['00123','BETA','NA'])
+        self.assertEqual(total,1000)
+        self.assertEqual(t['market_value'].tolist(),[600,300,100])
+        self.assertEqual(str(t['quantity'].dtype),'float64')
+        self.assertEqual(e['rows'],3)
+
+    def test_snapshot_hash(self) -&gt; None:
+        _,_,e=self.read()
+        self.assertEqual(e['sha256'],hashlib.sha256(FIXTURE.encode()).hexdigest())
+        self.assertEqual(e['bytes'],len(FIXTURE.encode()))
+
+    def test_header_and_record_shape(self) -&gt; None:
+        for text in ['',FIXTURE.splitlines()[0]+'\n',FIXTURE.replace('asset,quantity','quantity,asset',1),
+                     FIXTURE.replace('asset,quantity','asset,asset',1),
+                     FIXTURE.replace('00123,6,100,','00123,6,100,extra,',1),
+                     FIXTURE.replace('00123,6,100,','00123,6,',1),FIXTURE+'\n']:
+            with self.subTest(text=text),self.assertRaises(ValueError): self.read(text)
+
+        for old,new in [('USD','USD\x00EUR'),('100','100\x00oops'),
+                        ('00123','00123\x00X'),('2026-01-30','2026-01-30\x00wrong')]:
+            with self.subTest(old=old),self.assertRaises(ValueError):
+                self.read(FIXTURE.replace(old,new,1))
+        quoted,_,_=self.read(FIXTURE.replace('00123,','"A,B",',1))
+        self.assertEqual(quoted.index[0],'A,B')
+
+    def test_identity_rejections(self) -&gt; None:
+        for text in [FIXTURE.replace('BETA','00123'),FIXTURE.replace('BETA',' BETA'),
+                     FIXTURE.replace('BETA,',',')]:
+            with self.assertRaises(ValueError): self.read(text)
+
+    def test_numeric_rejections(self) -&gt; None:
+        for token in ['','NA','NaN','inf','-1','1e2',' 6','True','1,000']:
+            text=FIXTURE.replace('00123,6,',f'00123,"{token}",',1)
+            with self.subTest(token=token),self.assertRaises(ValueError): self.read(text)
+
+    def test_context_rejections(self) -&gt; None:
+        for text in [FIXTURE.replace('USD','EUR',1),FIXTURE.replace('2026-01-30','2026-01-29',1)]:
+            with self.assertRaises(ValueError): self.read(text)
+        for context in [dict(currency='usd'),dict(valuation_date='2026-02-30')]:
+            with self.assertRaises(ValueError): self.read(**context)
+
+    def test_zero_fraction_and_reordered_rows(self) -&gt; None:
+        tiny='0.'+'0'*18+'1'
+        small,_,_=self.read(FIXTURE.replace('00123,6,',f'00123,{tiny},'))
+        self.assertEqual(small.loc['00123','quantity'],1e-19)
+        with self.assertRaises(ValueError):
+            self.read(FIXTURE.replace('00123,6,','00123,0.'+'0'*330+'1,'))
+        text=FIXTURE.replace('00123,6,','00123,0.5,').replace('BETA,3,','BETA,0,')
+        t,total,_=self.read(text)
+        self.assertEqual(total,150)
+        lines=FIXTURE.splitlines(); reordered='\n'.join([lines[0],*lines[:0:-1]])+'\n'
+        other,other_total,_=self.read(reordered)
+        self.assertEqual(other.index.tolist(),['NA','BETA','00123']); self.assertEqual(other_total,1000)
+
+    def test_limits_and_overflow(self) -&gt; None:
+        with self.assertRaises(ValueError): self.read('x'*(MAX_BYTES+1))
+        rows=''.join(f'A{i},1,1,USD,2026-01-30\n' for i in range(MAX_ROWS+1))
+        with self.assertRaises(ValueError): self.read(FIXTURE.splitlines()[0]+'\n'+rows)
+        huge='1'+'0'*200
+        text=FIXTURE.replace('00123,6,100,',f'00123,{huge},{huge},')
+        with self.assertRaises(ValueError): self.read(text)
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="7511-run-and-recorded-evidence">7.5.11 Run and Recorded Evidence</h2>
+<p>From the parent directory containing <code>pandas_lab_75</code>, run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python pandas_lab_75/read_holdings.py
+python -m unittest discover -s pandas_lab_75 -v
+python -m compileall -q pandas_lab_75</code></pre>
+<p>The commands also work in activated PowerShell. Expected financial output, apart from spacing:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>       quantity  price  market_value
+asset
+00123      6.00 100.00        600.00
+BETA       3.00 100.00        300.00
+NA         1.00 100.00        100.00
+Total: 1000.00 USD
+Rows: 3; SHA-256: &lt;hash of the exact local file bytes&gt;</code></pre>
+<p>Recorded local validation used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. Eight test methods, the demonstration and compilation passed. The local LF-terminated fixture hash was <code>e68b437d0a8476c1b21a01a0ae4577144b54c79b8383d1f0d9779dd958297c11</code>.</p>
+<p>A Windows editor may save CRLF line endings, which changes the byte hash while preserving these parsed financial records. The test calculates the expected hash from its generated file bytes rather than requiring a cross-platform newline convention. Preserve exact bytes when byte-for-byte reproduction is a requirement. Windows execution and external financial sources were not exercised here.</p>
+<h2 id="7512-what-the-checks-establish">7.5.12 What the Checks Establish</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Known fixture</td>
+<td>Preserved identifiers, float64 numeric columns, values and total</td>
+</tr>
+<tr class="even">
+<td>Snapshot identity</td>
+<td>SHA-256 and byte count match the actual test payload</td>
+</tr>
+<tr class="odd">
+<td>Structure</td>
+<td>Empty/header-only input, wrong/duplicate header, short/long/blank records rejected</td>
+</tr>
+<tr class="even">
+<td>Asset identity</td>
+<td>Duplicates, surrounding whitespace and empty identifiers rejected</td>
+</tr>
+<tr class="odd">
+<td>Numeric grammar</td>
+<td>Blank, missing-looking, infinite, negative, exponent, whitespace, Boolean-looking and grouped text rejected</td>
+</tr>
+<tr class="even">
+<td>Context</td>
+<td>Wrong currency/date and invalid expected calendar date rejected</td>
+</tr>
+<tr class="odd">
+<td>Valid alternatives</td>
+<td>Fractional and zero quantities, row reordering accepted</td>
+</tr>
+<tr class="even">
+<td>Workload/range</td>
+<td>Oversized file, excessive rows and extreme numerical input rejected</td>
+</tr>
+</tbody>
+</table>
+</div><p>The hash identifies a byte sequence; it does not authenticate a vendor, prove economic correctness, or establish a complete holdings universe. The loader checks uniqueness, but has no independently supplied expected asset set. A missing entire record can therefore pass unless a wider workflow checks coverage or control totals.</p>
+<h2 id="7513-numerical-and-operational-limits">7.5.13 Numerical and Operational Limits</h2>
+<p>Float64 conversion is approximate. Large integers can lose precision, tiny products can underflow, and huge numeric strings may fail conversion before arithmetic. Per-asset values and the total must be finite; that check alone does not establish cent-exact accounting. This is an analysis pipeline, not a settlement ledger.</p>
+<p>The input-byte and row limits bound this teaching snapshot. pandas objects, decoded strings, CSV preflight, conversions and output columns still consume additional memory. Reading a full local snapshot and parsing it twice is appropriate here for clarity; it is not a scaling recommendation for large datasets. A chunked design must additionally enforce cross-chunk key uniqueness, schema consistency and aggregate completeness.</p>
+<p>Do not use skipped bad rows to make an ingestion succeed without a documented rejection-report workflow. A partial holdings table can produce a plausible understated total. Retain original source files and recorded expectations when investigating rejected records.</p>
+<h2 id="7514-troubleshooting-and-exercises">7.5.14 Troubleshooting and Exercises</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>File not found</td>
+<td>Fixture not saved beside script</td>
+<td>Check the script-relative path</td>
+</tr>
+<tr class="even">
+<td>Header rejected</td>
+<td>Extra, duplicate, reordered or misspelled field</td>
+<td>Verify the original export schema</td>
+</tr>
+<tr class="odd">
+<td>Identifier loses zeros in another workflow</td>
+<td>Numeric inference happened upstream</td>
+<td>Preserve identifier text at first ingestion</td>
+</tr>
+<tr class="even">
+<td>Numeric token rejected</td>
+<td>Locale, formatting or missingness differs</td>
+<td>Define a supported grammar before extending the parser</td>
+</tr>
+<tr class="odd">
+<td>Currency/date mismatch</td>
+<td>Export is from another context</td>
+<td>Obtain the expected snapshot; do not rewrite context to force acceptance</td>
+</tr>
+<tr class="even">
+<td>Hash differs but table matches</td>
+<td>Bytes or line endings differ</td>
+<td>Compare original bytes and recorded provenance</td>
+</tr>
+</tbody>
+</table>
+</div><ol type="1">
+<li>Change 00123 to 00007 and confirm the new identifier stays text.</li>
+<li>Remove one complete asset record. Explain why uniqueness still passes and what independent coverage evidence is missing.</li>
+<li>Change one currency or date and inspect the rejection.</li>
+<li>Put an empty numeric field into the CSV. Explain why zero-filling would change the model.</li>
+<li>Save an equivalent CRLF fixture and compare its hash with the LF version.</li>
+<li>Reorder complete records and verify that asset-level values and total are preserved, while the source hash changes.</li>
+<li>Design an expected-asset-set parameter with missing/extra asset rejection tests before implementing it.</li>
+<li>Describe how a larger chunked workflow would detect duplicate assets appearing in different chunks.</li>
+</ol>
+<h2 id="7515-primary-references">7.5.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.read_csv.html">pandas 2.2.3: read_csv</a>, for reader configuration, text types and missing-value options.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/io.html">pandas 2.2.3: IO tools</a>, for format-specific readers and parsing context.</li>
+<li><a href="https://docs.python.org/3.12/library/csv.html">Python 3.12: csv</a>, for CSV parsing and quoting rules.</li>
+</ul>
+<p>Versioned official references were checked. Financial fixtures, prose, loader policy and test implementations are original instructional material.</p>
+<h2 id="7516-editorial-record">7.5.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined the local CSV contract, byte evidence and known valuation fixture.</li>
+<li><strong>Technical + Source Review:</strong> verified official reader behavior, structural preflight, eight tests and local demonstration.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete file listings, setup commands, units, limitations and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> demonstration, eight tests and compilation passed on the stated Linux runtime. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.6 — Data Types and Conversion.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.04-indexing-and-selection.html">Previous · 7.4 — Indexing and Selection</a><a href="7.06-data-types-and-conversion.html">Next · 7.6 — Data Types and Conversion</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

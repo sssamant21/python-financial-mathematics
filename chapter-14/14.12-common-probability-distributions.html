@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.12 — Common Probability Distributions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1412--common-probability-distributions">14.12 — Common Probability Distributions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Recognize and compare Bernoulli, binomial, geometric, Poisson, discrete uniform, continuous uniform, exponential, normal, and lognormal distributions; choose models based on support and assumptions; calculate key probabilities and moments; and implement an auditable Python reference lab.</p>
+<h2 id="1-why-distribution-choice-matters">1. Why distribution choice matters</h2>
+<p>A probability distribution maps possible outcomes to probabilities. Different financial problems have different supports, event mechanisms, and tail behaviors.</p>
+<p>A loan-default indicator is binary, a count of defaults is integer-valued, a settlement waiting time is nonnegative, and an idealized continuously compounded return may be modeled on the entire real line.</p>
+<p>A convenient distribution is not automatically a calibrated or realistic one. Model choice requires checking assumptions, historical evidence, dependence, and stress behavior.</p>
+<h2 id="2-comparison-of-common-distributions">2. Comparison of common distributions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Distribution</th>
+<th>Support</th>
+<th>Parameters</th>
+<th>Mean</th>
+<th>Variance</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bernoulli</td>
+<td>0,1</td>
+<td>p</td>
+<td>p</td>
+<td>p(1−p)</td>
+<td>One loan default</td>
+</tr>
+<tr class="even">
+<td>Binomial</td>
+<td>0,...,n</td>
+<td>n,p</td>
+<td>np</td>
+<td>np(1−p)</td>
+<td>Defaults in n iid loans</td>
+</tr>
+<tr class="odd">
+<td>Geometric (trial count)</td>
+<td>1,2,...</td>
+<td>p</td>
+<td>1/p</td>
+<td>(1−p)/p²</td>
+<td>Trials until first event</td>
+</tr>
+<tr class="even">
+<td>Poisson</td>
+<td>0,1,...</td>
+<td>λ</td>
+<td>λ</td>
+<td>λ</td>
+<td>Claims count</td>
+</tr>
+<tr class="odd">
+<td>Discrete uniform</td>
+<td>n equally likely states</td>
+<td>n</td>
+<td>Depends on labels</td>
+<td>Depends on labels</td>
+<td>Simplified scenario selector</td>
+</tr>
+<tr class="even">
+<td>Continuous uniform</td>
+<td>[a,b]</td>
+<td>a,b</td>
+<td>(a+b)/2</td>
+<td>(b−a)²/12</td>
+<td>Bounded baseline</td>
+</tr>
+<tr class="odd">
+<td>Exponential</td>
+<td>[0,∞)</td>
+<td>λ</td>
+<td>1/λ</td>
+<td>1/λ²</td>
+<td>Waiting time</td>
+</tr>
+<tr class="even">
+<td>Normal</td>
+<td>(−∞,∞)</td>
+<td>μ,σ</td>
+<td>μ</td>
+<td>σ²</td>
+<td>Stylized returns</td>
+</tr>
+<tr class="odd">
+<td>Lognormal</td>
+<td>(0,∞)</td>
+<td>μ,σ for log X</td>
+<td>e^(μ+σ²/2)</td>
+<td>(e^σ²−1)e^(2μ+σ²)</td>
+<td>Stylized prices</td>
+</tr>
+</tbody>
+</table>
+</div><p>For geometric distributions, parameterization matters: this section counts <strong>trials including the success</strong>, rather than failures before success.</p>
+<h2 id="3-bernoulli-distribution">3. Bernoulli distribution</h2>
+<p>A Bernoulli variable D equals 1 when an event occurs and 0 otherwise:</p>
+<p><strong>P(D=1)=p</strong>, <strong>P(D=0)=1−p</strong>.</p>
+<p><strong>E[D]=p</strong> and <strong>Var(D)=p(1−p)</strong>.</p>
+<h3 id="worked-example-a--single-default">Worked example A — Single default</h3>
+<p>For p=.02:</p>
+<p><strong>P(D=1)=.02</strong>, <strong>P(D=0)=.98</strong>, <strong>Var(D)=.02(.98)=.0196</strong>.</p>
+<p>If loss on default is a fixed $4,000, expected loss is $80.</p>
+<h2 id="4-binomial-distribution">4. Binomial distribution</h2>
+<p>If X counts successes in n independent, identically distributed Bernoulli trials:</p>
+<p><strong>P(X=k)=C(n,k)p^k(1−p)^(n−k)</strong> for k=0,...,n.</p>
+<p><strong>E[X]=np</strong>, <strong>Var(X)=np(1−p)</strong>.</p>
+<h3 id="worked-example-b--ten-loans">Worked example B — Ten loans</h3>
+<p>For n=10, p=.1:</p>
+<p><strong>P(X=0)=.9^10≈.34867844</strong>.</p>
+<p><strong>P(X=1)=10(.1)(.9)^9≈.38742049</strong>.</p>
+<p><strong>P(X≥1)=1−.9^10≈.65132156</strong>.</p>
+<p>Real portfolios often contain heterogeneous probabilities and correlated defaults. A binomial model may be useful pedagogically but inadequate operationally.</p>
+<h2 id="5-geometric-distribution">5. Geometric distribution</h2>
+<p>Let T count independent Bernoulli trials until the first success, with constant success probability p&gt;0:</p>
+<p><strong>P(T=k)=(1−p)^(k−1)p</strong>, k=1,2,...</p>
+<p><strong>E[T]=1/p</strong>, <strong>Var(T)=(1−p)/p²</strong>.</p>
+<p>If p=.2, the expected number of trials until first success is 5.</p>
+<p>A changing event probability or dependence between trials violates the simple geometric model.</p>
+<h2 id="6-poisson-distribution">6. Poisson distribution</h2>
+<p>For a nonnegative integer count X and rate parameter λ&gt;0:</p>
+<p><strong>P(X=k)=e^(−λ)λ^k/k!</strong>.</p>
+<p><strong>E[X]=λ</strong>, <strong>Var(X)=λ</strong>.</p>
+<h3 id="worked-example-c--claims">Worked example C — Claims</h3>
+<p>Suppose a simplified model expects two claims per day, λ=2.</p>
+<p><strong>P(X=0)=e^(−2)≈.135335</strong>.</p>
+<p><strong>P(X=1)=2e^(−2)≈.270671</strong>.</p>
+<p>Overdispersion, common shocks, seasonality, or clustering may make a Poisson model unsuitable.</p>
+<h2 id="7-uniform-distributions">7. Uniform distributions</h2>
+<h3 id="discrete-uniform">Discrete uniform</h3>
+<p>If n distinct outcomes are equally likely, each has probability <strong>1/n</strong>.</p>
+<p>For equally likely integer values 1,...,n:</p>
+<p><strong>E[X]=(n+1)/2</strong> and <strong>Var(X)=(n²−1)/12</strong>.</p>
+<h3 id="continuous-uniform">Continuous uniform</h3>
+<p>For X uniform on [a,b] with a&lt;b:</p>
+<p><strong>f_X(x)=1/(b−a)</strong> inside the interval, zero outside.</p>
+<p><strong>P(c≤X≤d)=(d−c)/(b−a)</strong> for a≤c≤d≤b.</p>
+<p>For X uniform on [0,10]:</p>
+<p><strong>P(2≤X≤5)=3/10=.3</strong>.</p>
+<p>Uniform assumptions are transparent but often unrealistic for financial returns.</p>
+<h2 id="8-exponential-distribution">8. Exponential distribution</h2>
+<p>For waiting time T≥0 with rate λ&gt;0:</p>
+<p><strong>f_T(t)=λe^(−λt)</strong>.</p>
+<p><strong>F_T(t)=1−e^(−λt)</strong> and <strong>P(T&gt;t)=e^(−λt)</strong> for t≥0.</p>
+<p><strong>E[T]=1/λ</strong> and <strong>Var(T)=1/λ²</strong>.</p>
+<p>For λ=.5 per hour:</p>
+<p><strong>E[T]=2 hours</strong> and <strong>P(T&gt;2)=e^(−1)≈.367879</strong>.</p>
+<p>The constant hazard assumption should be checked against real operational patterns.</p>
+<h2 id="9-normal-distribution-preview">9. Normal distribution preview</h2>
+<p>For X~Normal(μ,σ²), σ&gt;0:</p>
+<p><strong>f_X(x)=[1/(σ√(2π))] exp(−(x−μ)²/(2σ²))</strong>.</p>
+<p><strong>E[X]=μ</strong> and <strong>Var(X)=σ²</strong>.</p>
+<p>The standardized variable is:</p>
+<p><strong>Z=(X−μ)/σ</strong>.</p>
+<p>A standard normal has mean zero and standard deviation one, with:</p>
+<p><strong>P(Z≤0)=.5</strong>.</p>
+<p>Normal distributions are symmetric and have relatively light tails compared with many observed financial-return series. Section 14.13 explores normal probability calculations in detail.</p>
+<h2 id="10-lognormal-distribution-preview">10. Lognormal distribution preview</h2>
+<p>X is lognormal when <strong>ln X</strong> follows a normal distribution.</p>
+<p>This ensures X&gt;0 and introduces right skew.</p>
+<p>A stylized asset price may be modeled lognormally over a fixed horizon under specified assumptions, but actual asset prices may experience jumps, volatility changes, and other deviations.</p>
+<p>Do not assume an ordinary simple return is lognormal merely because the associated price is modeled as lognormal.</p>
+<h2 id="11-selecting-an-appropriate-distribution">11. Selecting an appropriate distribution</h2>
+<p>Use these questions before choosing a model:</p>
+<ol type="1">
+<li>Is the variable binary, a count, a bounded continuous quantity, or an unbounded continuous quantity?</li>
+<li>Are events independent, identically distributed, or correlated?</li>
+<li>Is the event rate stable through time?</li>
+<li>Does the observed variance match the proposed distribution's variance?</li>
+<li>Are tails, skewness, and zero-inflation adequately represented?</li>
+<li>Are the units and observation horizon consistent?</li>
+<li>Does the model remain credible under stress scenarios?</li>
+</ol>
+<h2 id="12-numerical-methods-and-reproducibility">12. Numerical methods and reproducibility</h2>
+<p>Use exact formulas when tractable and simulation when necessary. For rare-event probabilities, floating-point underflow or cancellation can affect direct calculations.</p>
+<p>Record the parameterization, input data, seed, sample size, and software version. Reproducibility does not establish calibration or forecast accuracy.</p>
+<h2 id="13-python-hands-on-lab">13. Python hands-on lab</h2>
+<p>Save as <strong>common_probability_distributions.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python common_probability_distributions.py
+python -m compileall -q common_probability_distributions.py</code></pre>
+<p>The standard-library lab calculates Bernoulli, binomial, and Poisson probability masses; uniform, exponential, and normal CDFs; and reproducible default-count simulations. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Binomial arithmetic and CDF standardization use exact fractions (float inputs are read via decimal text) before converting results. The normal CDF uses the complementary error function to preserve representable left tails. The Poisson log formula and the sampler use ordinary floating-point arithmetic; extreme rates and probabilities require separate numerical validation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence
+from fractions import Fraction
+from math import comb, erfc, exp, expm1, fsum, isfinite, lgamma, log, sqrt
+from random import Random
+import unittest
+
+def _number(x: float) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float, Fraction)):
+        raise ValueError("finite numeric input required")
+    if isinstance(x, float):
+        if not isfinite(x):
+            raise ValueError("finite numeric input required")
+        return Fraction(str(x))
+    return Fraction(x)
+
+def probability(p: float) -&gt; Fraction:
+    exact_p = _number(p)
+    if not 0 &lt;= exact_p &lt;= 1:
+        raise ValueError("probability must lie in [0,1]")
+    return exact_p
+
+def integer(n: int, minimum: int = 0) -&gt; int:
+    if type(n) is not int or n &lt; minimum:
+        raise ValueError("invalid integer count")
+    return n
+
+def positive(x: float) -&gt; Fraction:
+    exact_x = _number(x)
+    if exact_x &lt;= 0:
+        raise ValueError("positive finite parameter required")
+    return exact_x
+
+def bernoulli_pmf(k: int, p: float) -&gt; float:
+    integer(k)
+    exact_p = probability(p)
+    return float(1-exact_p if k == 0 else exact_p if k == 1 else 0)
+
+def binomial_pmf(k: int, n: int, p: float) -&gt; float:
+    integer(k)
+    integer(n)
+    exact_p = probability(p)
+    return float(comb(n,k)*exact_p**k*(1-exact_p)**(n-k)) if k &lt;= n else 0.0
+
+def poisson_pmf(k: int, rate: float) -&gt; float:
+    integer(k)
+    exact_rate = positive(rate)
+    try:
+        r = float(exact_rate)
+        if not isfinite(r) or r == 0:
+            raise ValueError("Poisson rate outside float range")
+        log_mass = -r+k*log(r)-lgamma(k+1)
+    except OverflowError as exc:
+        raise ValueError("Poisson parameters outside float range") from exc
+    if not isfinite(log_mass) or log_mass &gt; 0:
+        raise ValueError("Poisson log mass outside supported numerical range")
+    return exp(log_mass)
+
+def uniform_cdf(x: float, a: float, b: float) -&gt; float:
+    exact_x,exact_a,exact_b = map(_number,(x,a,b))
+    if exact_a &gt;= exact_b:
+        raise ValueError("invalid uniform inputs")
+    return 0.0 if exact_x &lt;= exact_a else 1.0 if exact_x &gt;= exact_b else float((exact_x-exact_a)/(exact_b-exact_a))
+
+def exponential_cdf(x: float, rate: float) -&gt; float:
+    exact_rate, exact_x = positive(rate), _number(x)
+    if exact_x &lt;= 0:
+        return 0.0
+    z = exact_rate*exact_x
+    return 1.0 if z &gt;= 40 else -expm1(-float(z))
+
+def normal_cdf(x: float, mu: float = 0.0, sigma: float = 1.0) -&gt; float:
+    z = (_number(x)-_number(mu))/positive(sigma)
+    if z &lt;= -40:
+        return 0.0
+    if z &gt;= 40:
+        return 1.0
+    return .5*erfc(-float(z)/sqrt(2))
+
+def simulate_defaults(n: int, p: float, trials: int = 10000, seed: int = 42) -&gt; list[int]:
+    integer(n)
+    exact_p = float(probability(p))
+    integer(trials,1)
+    integer(seed,0)
+    rng=Random(seed)
+    return [sum(rng.random()&lt;exact_p for _ in range(n)) for _ in range(trials)]
+
+class DistributionTests(unittest.TestCase):
+    def test_01_bernoulli(self) -&gt; None: self.assertAlmostEqual(bernoulli_pmf(1,.02),.02)
+    def test_02_bernoulli_zero(self) -&gt; None: self.assertAlmostEqual(bernoulli_pmf(0,.02),.98)
+    def test_03_binomial_zero(self) -&gt; None: self.assertAlmostEqual(binomial_pmf(0,10,.1),.9**10)
+    def test_04_binomial_one(self) -&gt; None: self.assertAlmostEqual(binomial_pmf(1,10,.1),10*.1*.9**9)
+    def test_05_binomial_normalization(self) -&gt; None: self.assertAlmostEqual(fsum(binomial_pmf(k,10,.1) for k in range(11)),1)
+    def test_06_poisson_zero(self) -&gt; None: self.assertAlmostEqual(poisson_pmf(0,2),exp(-2))
+    def test_07_poisson_one(self) -&gt; None: self.assertAlmostEqual(poisson_pmf(1,2),2*exp(-2))
+    def test_08_uniform(self) -&gt; None: self.assertAlmostEqual(uniform_cdf(5,0,10),.5)
+    def test_09_exponential(self) -&gt; None: self.assertAlmostEqual(exponential_cdf(1,.5),1-exp(-.5))
+    def test_10_normal(self) -&gt; None: self.assertAlmostEqual(normal_cdf(0),.5)
+    def test_11_seed(self) -&gt; None: self.assertEqual(simulate_defaults(4,.1,20,7),simulate_defaults(4,.1,20,7))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:bernoulli_pmf(1,1.2),
+                   lambda:binomial_pmf(0,-1,.1),
+                   lambda:poisson_pmf(0,0),
+                   lambda:uniform_cdf(1,2,2),
+                   lambda:normal_cdf(0,0,0),
+                   lambda:simulate_defaults(1,.1,0))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__=="__main__":
+    result=unittest.TextTestRunner(verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromTestCase(DistributionTests))
+    if not result.wasSuccessful(): raise SystemExit(1)</code></pre>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Bernoulli event:</strong> Default probability p=.02. <strong>Solution:</strong> P(D=1)=.02.</p></li>
+<li><p><strong>Bernoulli no event:</strong> p=.02. <strong>Solution:</strong> P(D=0)=.98.</p></li>
+<li><p><strong>Bernoulli mean:</strong> p=.02. <strong>Solution:</strong> E[D]=.02.</p></li>
+<li><p><strong>Bernoulli variance:</strong> p=.02. <strong>Solution:</strong> Var(D)=.0196.</p></li>
+<li><p><strong>Binomial zero:</strong> n=10,p=.1. <strong>Solution:</strong> P(X=0)=.9^10≈.34867844.</p></li>
+<li><p><strong>Binomial one:</strong> n=10,p=.1. <strong>Solution:</strong> P(X=1)=10(.1)(.9)^9≈.38742049.</p></li>
+<li><p><strong>Binomial two:</strong> n=4,p=.25. <strong>Solution:</strong> P(X=2)=6(.25)^2(.75)^2=.2109375.</p></li>
+<li><p><strong>Binomial mean:</strong> n=10,p=.1. <strong>Solution:</strong> E[X]=1.</p></li>
+<li><p><strong>Binomial variance:</strong> n=10,p=.1. <strong>Solution:</strong> Var(X)=.9.</p></li>
+<li><p><strong>At least one default:</strong> n=10,p=.1. <strong>Solution:</strong> P(X≥1)=1−.9^10≈.65132156.</p></li>
+<li><p><strong>Poisson zero:</strong> λ=2. <strong>Solution:</strong> P(X=0)=e^(−2)≈.135335.</p></li>
+<li><p><strong>Poisson one:</strong> λ=2. <strong>Solution:</strong> P(X=1)=2e^(−2)≈.270671.</p></li>
+<li><p><strong>Poisson mean:</strong> λ=2. <strong>Solution:</strong> E[X]=2.</p></li>
+<li><p><strong>Poisson variance:</strong> λ=2. <strong>Solution:</strong> Var(X)=2.</p></li>
+<li><p><strong>Uniform density:</strong> X uniform on [0,10]. <strong>Solution:</strong> f(x)=.1 inside support.</p></li>
+<li><p><strong>Uniform interval:</strong> X uniform on [0,10]. <strong>Solution:</strong> P(2≤X≤5)=.3.</p></li>
+<li><p><strong>Uniform mean:</strong> X uniform on [0,10]. <strong>Solution:</strong> E[X]=5.</p></li>
+<li><p><strong>Uniform variance:</strong> X uniform on [0,10]. <strong>Solution:</strong> Var(X)=100/12≈8.3333.</p></li>
+<li><p><strong>Exponential mean:</strong> Rate λ=.5 per hour. <strong>Solution:</strong> E[T]=2 hours.</p></li>
+<li><p><strong>Exponential tail:</strong> λ=.5 per hour. <strong>Solution:</strong> P(T&gt;2)=e^(−1)≈.367879.</p></li>
+<li><p><strong>Normal center:</strong> Z standard normal. <strong>Solution:</strong> P(Z≤0)=.5.</p></li>
+<li><p><strong>Normal symmetry:</strong> Z standard normal. <strong>Solution:</strong> P(Z&gt;1)=P(Z&lt;−1)≈.158655.</p></li>
+<li><p><strong>Distribution selection:</strong> Defaults correlated across borrowers. <strong>Solution:</strong> Simple binomial assumptions are violated.</p></li>
+<li><p><strong>Model governance:</strong> Observed claims are more variable than their mean. <strong>Solution:</strong> Poisson variance-equals-mean assumption may be unsuitable.</p></li>
+</ol>
+<h2 id="15-applied-mini-project--distribution-selection-and-default-count-stress-test">15. Applied mini-project — Distribution selection and default-count stress test</h2>
+<p>Build a model-comparison report for a hypothetical loan portfolio with <strong>n=10</strong> loans and one-year default probability <strong>p=.1</strong>, initially assuming independent, identical default indicators.</p>
+<h3 id="requirements">Requirements</h3>
+<ol type="1">
+<li>Calculate Bernoulli probabilities for one loan.</li>
+<li>Construct the binomial PMF for 0,...,10 defaults.</li>
+<li>Check PMF normalization and calculate P(X=0), P(X=1), and P(X≥1).</li>
+<li>Calculate exact mean and variance.</li>
+<li>Simulate 20,000 portfolio years using a fixed seed.</li>
+<li>Compare the empirical count distribution with exact binomial values.</li>
+<li>Construct a Poisson comparison with λ=np=1 and explain its approximation limitations.</li>
+<li>Discuss how correlated defaults violate the binomial model.</li>
+<li>Describe a stress scenario with elevated common-factor default risk.</li>
+<li>Document assumptions, validation checks, and model limitations.</li>
+</ol>
+<h3 id="exact-checkpoints">Exact checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binomial mean</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>Binomial variance</td>
+<td style="text-align: right;">.9</td>
+</tr>
+<tr class="odd">
+<td>Binomial P(X=0)</td>
+<td style="text-align: right;">≈.34867844</td>
+</tr>
+<tr class="even">
+<td>Binomial P(X=1)</td>
+<td style="text-align: right;">≈.38742049</td>
+</tr>
+<tr class="odd">
+<td>Binomial P(X≥1)</td>
+<td style="text-align: right;">≈.65132156</td>
+</tr>
+<tr class="even">
+<td>Poisson(1) P(X=0)</td>
+<td style="text-align: right;">≈.36787944</td>
+</tr>
+</tbody>
+</table>
+</div><p>In the reference runtime, seed 42 gives 6,960 years with zero defaults and 7,766 with one (34.80% and 38.83%), with sample mean 1.0017. Poisson(1) has variance 1 rather than .9 and assigns positive mass to counts above 10, so it is an approximation, not an exact replacement. As a dependence stress, let the ten loans default together in 10% of years; the mean is still 1 but the probability of all ten defaulting becomes .1 rather than 10⁻¹⁰.</p>
+<h3 id="acceptance-gate">Acceptance gate</h3>
+<p>Probabilities must reconcile; invalid parameters must raise errors; simulations must be reproducible with a fixed seed; and all 12 reference tests must pass when independently executed. Differences between binomial and Poisson models must be documented rather than hidden.</p>
+<h2 id="16-troubleshooting-and-operational-controls">16. Troubleshooting and operational controls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Count probabilities exceed one in total</td>
+<td>Formula or normalization error</td>
+<td>Reconcile PMF</td>
+</tr>
+<tr class="even">
+<td>Poisson understates variability</td>
+<td>Overdispersion or dependence</td>
+<td>Consider alternative count models</td>
+</tr>
+<tr class="odd">
+<td>Binomial default estimates fail in stress</td>
+<td>Correlated borrowers</td>
+<td>Model common risk factors</td>
+</tr>
+<tr class="even">
+<td>Negative simulated waiting time</td>
+<td>Invalid sampler or units</td>
+<td>Validate support</td>
+</tr>
+<tr class="odd">
+<td>Normal model produces impossible values</td>
+<td>Wrong support assumption</td>
+<td>Use suitable bounded/positive model</td>
+</tr>
+<tr class="even">
+<td>Tail events occur more often than predicted</td>
+<td>Thin-tail model</td>
+<td>Stress test and recalibrate</td>
+</tr>
+<tr class="odd">
+<td>Results change across runs</td>
+<td>Seed not recorded</td>
+<td>Set and document reproducibility inputs</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-completion-and-next-section">17. Completion and next section</h2>
+<p>Distribution families provide reusable building blocks for financial probability models. Their usefulness depends on matching mathematical assumptions to the underlying data and decision context.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.13 — Normal Distribution.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/5-key-terms">OpenStax Introductory Statistics 2e Ch. 5, continuous uniform and exponential models</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/6-key-terms">OpenStax Introductory Statistics 2e Ch. 6, normal model and standardization</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.11-covariance-and-correlation.html">Previous · 14.11 — Covariance and Correlation</a><a href="14.13-normal-distribution.html">Next · 14.13 — Normal Distribution</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

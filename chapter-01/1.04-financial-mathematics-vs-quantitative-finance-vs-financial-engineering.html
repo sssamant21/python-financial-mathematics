@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.4 — Financial Mathematics vs. Quantitative Finance vs. Financial Engineering</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="14--financial-mathematics-vs-quantitative-finance-vs-financial-engineering">1.4 — Financial Mathematics vs. Quantitative Finance vs. Financial Engineering</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Edition:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition.</p></details>
+<h2 id="purpose">Purpose</h2>
+<p>Financial mathematics, mathematical finance, quantitative finance, computational finance, and financial engineering overlap substantially and do not have universally standardized boundaries. This series therefore uses explicit working definitions rather than presenting the terms as mutually exclusive disciplines.</p>
+<p>A useful conceptual model is:</p>
+<blockquote>
+<p><strong>Substantial overlap + different emphases</strong></p>
+</blockquote>
+<h2 id="financial-mathematics">Financial Mathematics</h2>
+<p>Financial mathematics is treated here as a field of applied mathematics concerned with formulating and solving financial problems using mathematical methods and models. Its foundations can include arithmetic, algebra, calculus, linear algebra, probability, statistics, stochastic processes, optimization, and numerical methods.</p>
+<p>Conceptually:</p>
+<p><code>Financial Mathematics ~ Financial Problems + Mathematical Models</code></p>
+<p>The symbol <code>~</code> denotes a pedagogical relationship, not a formal identity.</p>
+<h2 id="mathematical-finance">Mathematical Finance</h2>
+<p>For consistency in this series:</p>
+<p><code>Financial Mathematics ≈ Mathematical Finance</code></p>
+<p>This is a working convention, not a claim of universal equivalence.</p>
+<h2 id="quantitative-finance">Quantitative Finance</h2>
+<p>Quantitative finance emphasizes the application of mathematical, statistical, computational, and data-oriented methods to financial problems.</p>
+<p>Conceptually:</p>
+<p><code>Quantitative Finance ~ Finance + Mathematics + Statistics + Data + Computation</code></p>
+<p>A quantitative workflow may include obtaining and validating data, calculating returns, estimating parameters and covariance, constructing portfolios, solving optimization problems, testing models, measuring risk, and interpreting results.</p>
+<h2 id="computational-finance">Computational Finance</h2>
+<p>Computational finance emphasizes the numerical and computational realization of financial models.</p>
+<p>Conceptually:</p>
+<p><code>Computational Finance ~ Financial Model + Numerical Algorithm + Computer Implementation</code></p>
+<p>Examples include numerical root finding, optimization, matrix computation, Monte Carlo simulation, numerical integration, tree methods, and numerical differential-equation methods.</p>
+<h2 id="financial-engineering">Financial Engineering</h2>
+<p>Financial engineering emphasizes applying quantitative and engineering methods to the design and implementation of financial solutions. It may involve financial-product design, pricing models, hedging methods, risk methodologies, optimization, quantitative algorithms, model calibration, and computational implementation.</p>
+<p>Importantly:</p>
+<p><code>Financial Engineering ≠ Production Software Engineering</code></p>
+<p>Production engineering may be required when a quantitative solution must become an operational system, but it is an extension rather than the definition of financial engineering.</p>
+<h2 id="the-four-layer-framework-used-in-this-series">The Four-Layer Framework Used in This Series</h2>
+<p>This series uses an original pedagogical framework:</p>
+<ol type="1">
+<li><strong>Financial Problem</strong> — identify what must be understood or solved.</li>
+<li><strong>Mathematical Model</strong> — formulate the problem mathematically.</li>
+<li><strong>Computational Model</strong> — translate the mathematics into an executable algorithm.</li>
+<li><strong>Financial Application</strong> — use the result in research, valuation, portfolio analysis, risk analysis, reporting, trading, software, or another financial context.</li>
+</ol>
+<p><code>Financial Problem → Mathematical Model → Computational Model → Financial Application</code></p>
+<h2 id="correctness-hierarchy">Correctness Hierarchy</h2>
+<p>Correct software does not guarantee correct mathematics, and correct mathematics does not guarantee an appropriate financial model.</p>
+<p>The validation layers are:</p>
+<p><code>Software Correctness → Numerical Correctness → Mathematical Correctness → Model Validity → Financial Interpretation</code></p>
+<p>The arrows identify separate layers of validation; one layer does not automatically guarantee the next.</p>
+<h2 id="example--portfolio-return">Example — Portfolio Return</h2>
+<p>Use beginning-of-period weights and simple returns over the same interval, measured in one currency. Assume no external flows or rebalancing. Keep each asset in the same position in both arrays.</p>
+<p>For weights</p>
+<p><code>w = [0.40, 0.35, 0.25]</code></p>
+<p>and simplified single-period returns</p>
+<p><code>r = [0.05, 0.02, -0.01]</code>,</p>
+<p>the weighted portfolio return is:</p>
+<p><code>R_p = w^T r = 0.40(0.05) + 0.35(0.02) + 0.25(-0.01) = 0.0245 = 2.45%</code></p>
+<p>A Python implementation is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import numpy as np
+
+weights = np.array([0.40, 0.35, 0.25])
+returns = np.array([0.05, 0.02, -0.01])
+
+portfolio_return = weights @ returns</code></pre>
+<p>For one-dimensional NumPy arrays, this operation produces the inner product. A 10,000 portfolio begins with 4,000, 3,500 and 2,500. Its gains are 200 and 70, offset by a loss of 25. The net gain of 245 divided by 10,000 independently confirms 2.45%.</p>
+<h2 id="example--option-pricing">Example — Option Pricing</h2>
+<p>In a simplified schematic model, an option value might be represented as:</p>
+<p><code>V = f(S, K, r, sigma, T)</code></p>
+<p>Here S is the current underlying price, K the strike, r the rate, sigma the volatility and T the remaining term. The exercise style, payoff and units must also be specified. More sophisticated models may involve dividends, yield curves, stochastic volatility, jumps, path dependence, multiple risk factors, and additional state variables.</p>
+<h2 id="terminology-standard">Terminology Standard</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Working meaning in this series</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Financial Mathematics</td>
+<td>Mathematical formulation and analysis of financial problems</td>
+</tr>
+<tr class="even">
+<td>Mathematical Finance</td>
+<td>Generally treated as closely synonymous with financial mathematics</td>
+</tr>
+<tr class="odd">
+<td>Quantitative Finance</td>
+<td>Financial analysis emphasizing mathematics, statistics, data, and computation</td>
+</tr>
+<tr class="even">
+<td>Computational Finance</td>
+<td>Computational and numerical realization of financial models</td>
+</tr>
+<tr class="odd">
+<td>Financial Engineering</td>
+<td>Application of quantitative and engineering methods to financial solution design</td>
+</tr>
+<tr class="even">
+<td>Quant / Quantitative Analyst</td>
+<td>Broad practitioner terminology whose meaning depends on the role</td>
+</tr>
+</tbody>
+</table>
+</div><p>These definitions are editorial conventions for consistency, not claims that every university, textbook, employer, or practitioner uses the terms identically.</p>
+<h2 id="source-architecture">Source Architecture</h2>
+<p>Theory and implementation claims are verified separately. Academic and mathematical sources support disciplinary and theoretical claims; official software documentation supports API behavior. Exposition, examples, code, tables, and conceptual frameworks are independently developed for this series.</p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Stanford University, <strong>Mathematical and Computational Finance Program</strong>. <a href="https://mcf.stanford.edu/program">Stanford — Mathematical and Computational Finance</a></li>
+<li>Johns Hopkins University, Department of Applied Mathematics and Statistics, <strong>Financial Mathematics</strong>. <a href="https://engineering.jhu.edu/ams/research/financial-mathematics/">Financial Mathematics Research | Hopkins Applied Mathematics &amp; Statistics</a></li>
+<li>Carnegie Mellon University, MSCF, <strong>FAQ</strong>. <a href="https://www.cmu.edu/mscf/admissions/faq">Carnegie Mellon — MSCF Program FAQ</a></li>
+<li>Carnegie Mellon University, MSCF, <strong>Academics</strong>. <a href="https://www.cmu.edu/mscf/academics">Carnegie Mellon — Academics</a></li>
+<li>Carnegie Mellon University, MSCF, <strong>Curriculum</strong>. <a href="https://www.cmu.edu/mscf/academics/curriculum">Carnegie Mellon — Curriculum</a></li>
+<li>Northwestern University, McCormick School of Engineering, <strong>Financial Engineering</strong>. <a href="https://www.mccormick.northwestern.edu/industrial/research/research-areas/financial-engineering.html">Northwestern — Financial Engineering</a></li>
+<li>NumPy Developers, <strong>numpy.matmul</strong>. <a href="https://numpy.org/doc/stable/reference/generated/numpy.matmul.html">numpy.matmul</a></li>
+</ol>
+<h2 id="source-and-copyright-record">Source and Copyright Record</h2>
+<p>Scope: this is an internal manuscript/source assessment. Authorship, commercial reuse rights, exhaustive similarity review and publication acceptance are not established by this record.</p>
+<ul>
+<li>Working definitions clearly identified: <strong>Complete</strong></li>
+<li>Financial engineering vs. production software engineering distinction: <strong>Complete</strong></li>
+<li>Four-layer framework identified as book-developed: <strong>Complete</strong></li>
+<li>Portfolio calculation verified: <strong>2.45%</strong></li>
+<li>NumPy implementation source retained: <strong>Complete</strong></li>
+<li>Option-pricing schematic qualified: <strong>Complete</strong></li>
+<li>Original exposition, Python examples, tables, and conceptual frameworks: <strong>Pass</strong></li>
+<li>External figures/tables/exercises/datasets reproduced: <strong>None</strong></li>
+<li>Third-party source code reproduced: <strong>None</strong></li>
+</ul>
+<p><strong>Workflow:</strong> Draft → Technical + Source Review → Production + Copyright Review → <strong>Revised Final / Canonical Edition — Complete</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="1.03-python-in-finance-and-quantitative-computing.html">Previous · 1.3 — Python in Finance and Quantitative Computing</a><a href="1.05-setting-up-the-python-environment.html">Next · 1.5 — Setting Up the Python Environment</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

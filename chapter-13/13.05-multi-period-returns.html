@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.5 — Multi-Period Returns</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="135--multi-period-returns">13.5 — Multi-Period Returns</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Compute and reconcile compounded multi-period returns; derive wealth paths and return indices; compare arithmetic and geometric averages; annualize linked returns with explicit period conventions; understand cash-flow segmentation; and implement validation tests in Python.</p>
+<h2 id="1-why-single-period-returns-are-not-enough">1. Why single-period returns are not enough</h2>
+<p>An investment held over multiple periods experiences gains and losses on a changing capital base. Each period's return applies to the <strong>wealth remaining at the start of that period</strong>, not necessarily to the original investment.</p>
+<p>Let V_(t−1) be beginning wealth and V_t ending wealth for period t. Assuming no external contributions or withdrawals and consistent treatment of distributions:</p>
+<p><strong>R_t = V_t / V_(t−1) − 1</strong>.</p>
+<p>The associated gross factor is <strong>G_t=1+R_t</strong>.</p>
+<p>For n consecutive periods:</p>
+<p><strong>V_n=V_0∏[t=1..n](1+R_t)</strong>.</p>
+<p>The cumulative multi-period simple return is therefore:</p>
+<p><strong>R_(0,n)=∏[t=1..n](1+R_t)−1</strong>.</p>
+<h2 id="2-derivation-of-the-compounding-rule">2. Derivation of the compounding rule</h2>
+<p>For two periods:</p>
+<p><strong>V_1=V_0(1+R_1)</strong>.</p>
+<p><strong>V_2=V_1(1+R_2)=V_0(1+R_1)(1+R_2)</strong>.</p>
+<p>Dividing by V_0 and subtracting one:</p>
+<p><strong>R_(0,2)=(1+R_1)(1+R_2)−1</strong>.</p>
+<p>Expanding:</p>
+<p><strong>R_(0,2)=R_1+R_2+R_1R_2</strong>.</p>
+<p>The interaction term <strong>R_1R_2</strong> explains why adding simple returns generally gives the wrong multi-period result.</p>
+<h3 id="worked-example-a--gain-followed-by-loss">Worked example A — Gain followed by loss</h3>
+<p>An asset gains 20% and then loses 20%.</p>
+<p><strong>G_total=1.20×0.80=0.96</strong>.</p>
+<p><strong>R_total=−4%</strong>.</p>
+<p>An initial $1,000 ends at <strong>$960</strong>, despite the arithmetic sum of the two returns being zero.</p>
+<h2 id="3-wealth-paths">3. Wealth paths</h2>
+<p>A wealth path reports the hypothetical investment value after each return.</p>
+<p>Starting with $10,000 and earning +10%, −10%, +5%, and −2%:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Return</th>
+<th style="text-align: right;">Gross factor</th>
+<th style="text-align: right;">End-of-period wealth</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">$10,000.00</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">$11,000.00</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">$9,900.00</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">+5%</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">$10,395.00</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">$10,187.10</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Cumulative return = 10,187.10 / 10,000 − 1 = 1.871%.</strong></p>
+<p>A wealth path helps reveal intermediate drawdowns and recovery dynamics that a final cumulative return alone does not show.</p>
+<h2 id="4-return-indices-and-rebasing">4. Return indices and rebasing</h2>
+<p>A <strong>total-return index</strong> can begin at an arbitrary base value such as 100 or 1,000:</p>
+<p><strong>Index_0=100</strong>.</p>
+<p><strong>Index_t=Index_(t−1)(1+R_t)</strong>.</p>
+<p>For returns +5%, −2%, and +4%, an index beginning at 100 follows:</p>
+<p><strong>100 → 105 → 102.9 → 107.016</strong>.</p>
+<p>The cumulative return is <strong>7.016%</strong>.</p>
+<p>Changing the starting index base from 100 to 1,000 changes the displayed index levels, but not the returns.</p>
+<p>A price-return index excludes distributions; a total-return index must specify the treatment of dividends, coupons, and reinvestment.</p>
+<h2 id="5-endpoint-price-reconciliation">5. Endpoint-price reconciliation</h2>
+<p>For a strictly positive price series P0,…,Pn with no distributions or adjustments omitted:</p>
+<p><strong>1+R_t=P_t/P_(t−1)</strong>.</p>
+<p>Multiplying gives:</p>
+<p><strong>∏(1+R_t)=P_n/P_0</strong>.</p>
+<p>The intermediate prices cancel. This telescoping identity provides a valuable QA invariant.</p>
+<p>For prices $100, $110, $99, and $108.90:</p>
+<ul>
+<li>Period returns: +10%, −10%, +10%.</li>
+<li>Linked gross factor: 1.10×0.90×1.10=1.089.</li>
+<li>Endpoint gross factor: 108.90/100=1.089.</li>
+<li>Cumulative return: <strong>8.9%</strong>.</li>
+</ul>
+<p>This reconciliation assumes the same price adjustments, units, and timestamps are used throughout.</p>
+<h2 id="6-arithmetic-sum-versus-compound-return">6. Arithmetic sum versus compound return</h2>
+<p>For +10%, −10%, +5%, and −2%:</p>
+<p><strong>Arithmetic sum = 10%−10%+5%−2%=3%.</strong></p>
+<p><strong>Compounded return = 1.10×0.90×1.05×0.98−1=1.871%.</strong></p>
+<p>The arithmetic sum can approximate cumulative return when individual returns are sufficiently small and interaction terms are negligible, but it is not generally exact.</p>
+<p>The arithmetic <strong>mean</strong> is a different statistic:</p>
+<p><strong>R_arithmetic_mean = (ΣR_t)/n</strong>.</p>
+<p>It summarizes average period returns; it does not directly measure realized cumulative growth.</p>
+<h2 id="7-geometric-average-return">7. Geometric average return</h2>
+<p>The <strong>geometric mean</strong> is the constant period return that reproduces the same final wealth:</p>
+<p><strong>R_geo = [∏(1+R_t)]^(1/n)−1</strong>.</p>
+<p>For +10% and −10%:</p>
+<p><strong>R_geo=sqrt(0.99)−1≈−0.5013% per period</strong>.</p>
+<p>The arithmetic mean is 0%. The geometric mean captures the compounding drag of alternating gains and losses.</p>
+<p>For a long-only series containing a −100% return, the compounded ending wealth is zero, and the equivalent geometric mean return is −100%.</p>
+<h2 id="8-annualizing-multi-period-returns">8. Annualizing multi-period returns</h2>
+<p>If n observations span T years, the annualized effective return is:</p>
+<p><strong>R_annual = (1+R_cumulative)^(1/T)−1</strong>,</p>
+<p>provided cumulative gross return is positive.</p>
+<p>For regularly spaced periods with k periods per year, <strong>T=n/k</strong>, so:</p>
+<p><strong>R_annual = [∏(1+R_t)]^(k/n)−1</strong>.</p>
+<p>For two consecutive annual returns of +10% each:</p>
+<p><strong>R_cumulative=1.1²−1=21%</strong>.</p>
+<p><strong>R_annual=(1.21)^(1/2)−1=10%</strong>.</p>
+<p>An assumed 252 trading days per year is a convention, not an exact statement about every calendar year. Short sample annualizations can be unstable and should be labeled clearly.</p>
+<h2 id="9-logarithmic-linking">9. Logarithmic linking</h2>
+<p>When every gross factor is strictly positive:</p>
+<p><strong>ln(1+R_cumulative)=Σ ln(1+R_t)</strong>.</p>
+<p>For small returns, Python's <code>math.log1p</code> and <code>math.expm1</code> can improve numerical accuracy. Log linking is particularly useful for long return series, but it cannot directly represent a −100% return because ln(0) is undefined.</p>
+<h2 id="10-external-cash-flows-and-time-weighted-linking">10. External cash flows and time-weighted linking</h2>
+<p>Suppose a portfolio begins at $100, grows to $110, receives a new investor contribution of $50, and then falls 10% from $160 to $144.</p>
+<p>The investment subperiod returns are:</p>
+<p><strong>First period: 110/100−1=+10%.</strong></p>
+<p><strong>Second period: 144/160−1=−10%.</strong></p>
+<p>The linked <strong>time-weighted return</strong> is:</p>
+<p><strong>(1.10)(0.90)−1=−1%.</strong></p>
+<p>A naive endpoint calculation <strong>144/100−1=+44%</strong> wrongly treats the $50 contribution as investment performance.</p>
+<p>In practice, external cash flows must be timestamped and subperiod valuation conventions established. Exact time-weighted performance standards and approximations are covered in Section 13.9.</p>
+<h2 id="11-multi-period-returns-across-assets">11. Multi-period returns across assets</h2>
+<p>A portfolio's one-period simple return with beginning-period weights w_i is:</p>
+<p><strong>R_portfolio,t=Σw_(i,t−1)R_(i,t)</strong>,</p>
+<p>assuming a self-financing, unlevered portfolio and consistent timing.</p>
+<p>To calculate multi-period portfolio return, first determine <strong>each period's portfolio return</strong>, accounting for weight drift or rebalancing, then compound across time:</p>
+<p><strong>R_portfolio,cumulative=∏(1+R_portfolio,t)−1</strong>.</p>
+<p>Do not multiply different assets' same-period gross factors as though they were successive periods.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>multi_period_returns.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python multi_period_returns.py
+python -m compileall -q multi_period_returns.py</code></pre>
+<p>Use Python 3.9 or later and its standard library; no previous listing or external data is required. Inputs are interpreted as decimal text. The lab links exact rational factors and uses a local Decimal context for equivalent rates before reporting checked floats. Use the return-input route to represent a total loss; the price series helper requires strictly positive observations. The lab implements cumulative return, wealth-path construction, endpoint reconciliation, geometric means, annualization, and introductory time-weighted linking. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, Decimal, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, Decimal, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def _linked(returns: Sequence[float]) -&gt; tuple[Fraction, int]:
+    factors=[1+_return(r) for r in returns]
+    if not factors:
+        raise ValueError("returns required")
+    return math.prod(factors, start=Fraction(1)),len(factors)
+
+def _equivalent(factor: Fraction, years: Fraction) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            g=Decimal(factor.numerator)/Decimal(factor.denominator)
+            t=Decimal(years.numerator)/Decimal(years.denominator)
+            result=(g.ln()/t).exp()-1
+    except DecimalException as exc:
+        raise ValueError("equivalent return outside supported range") from exc
+    if result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return _reported_return(result)
+
+def valid_return(r: float) -&gt; float:
+    return float(_return(r))
+
+def cumulative_return(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_linked(returns)[0]-1)
+
+def wealth_path(initial: float, returns: Sequence[float]) -&gt; list[float]:
+    balance=_number(initial,"initial wealth",positive=True)
+    factors=[1+_return(r) for r in returns]
+    if not factors:
+        raise ValueError("returns required")
+    wealth=[_report(balance,"initial wealth")]
+    for factor in factors:
+        balance*=factor
+        wealth.append(_report(balance,"wealth"))
+    return wealth
+
+def price_returns(prices: Sequence[float]) -&gt; list[float]:
+    values=[_number(p,"price",positive=True) for p in prices]
+    if len(values)&lt;2:
+        raise ValueError("at least two prices required")
+    return [_reported_return((b-a)/a) for a,b in zip(values,values[1:])]
+
+def geometric_mean(returns: Sequence[float]) -&gt; float:
+    factor,count=_linked(returns)
+    return -1.0 if factor==0 else _equivalent(factor,Fraction(count))
+
+def annualized_return(returns: Sequence[float], periods_per_year: float) -&gt; float:
+    frequency=_number(periods_per_year,"periods per year",positive=True)
+    factor,count=_linked(returns)
+    return -1.0 if factor==0 else _equivalent(factor,count/frequency)
+
+def time_weighted(subperiod_returns: Sequence[float]) -&gt; float:
+    return cumulative_return(subperiod_returns)
+
+def endpoint_return(start: float, end: float) -&gt; float:
+    a=_number(start,"start",positive=True)
+    b=_number(end,"end")
+    return _reported_return((b-a)/a)
+
+class MultiPeriodTests(unittest.TestCase):
+    def test_01_one_period(self) -&gt; None: self.assertAlmostEqual(cumulative_return([.1]), .1)
+    def test_02_two_periods(self) -&gt; None: self.assertAlmostEqual(cumulative_return([.1,-.1]), -.01)
+    def test_03_three_periods(self) -&gt; None: self.assertAlmostEqual(cumulative_return([.1,-.1,.1]), .089)
+    def test_04_zero_return(self) -&gt; None: self.assertEqual(cumulative_return([0,0]), 0)
+    def test_05_total_loss(self) -&gt; None: self.assertEqual(cumulative_return([.1,-1,.2]), -1)
+    def test_06_wealth_path(self) -&gt; None: self.assertEqual(len(wealth_path(100,[.1,-.1])),3)
+    def test_07_wealth_endpoint(self) -&gt; None: self.assertAlmostEqual(wealth_path(100,[.1,-.1])[-1],99)
+    def test_08_price_reconciliation(self) -&gt; None:
+        prices=[100,110,99,108.9]
+        self.assertAlmostEqual(cumulative_return(price_returns(prices)),endpoint_return(prices[0],prices[-1]))
+    def test_09_geometric(self) -&gt; None: self.assertAlmostEqual(geometric_mean([.1,-.1]),math.sqrt(.99)-1)
+    def test_10_annualization(self) -&gt; None: self.assertAlmostEqual(annualized_return([.1,.1],1),.1)
+    def test_11_twr(self) -&gt; None: self.assertAlmostEqual(time_weighted([.1,-.1]),-.01)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:cumulative_return([]),lambda:cumulative_return([-1.01]),
+               lambda:wealth_path(0,[.1]),lambda:price_returns([100,0]),
+               lambda:annualized_return([.1],0),lambda:geometric_mean([])]
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        self.assertEqual(cumulative_return([1e-30]),1e-30)
+        with self.assertRaises(ValueError): annualized_return([-.99],252)
+
+if __name__=='__main__':
+    returns=[.10,-.10,.05,-.02]
+    path=wealth_path(10000,returns)
+    print('Wealth path:',[round(v,4) for v in path])
+    print('Cumulative return:',f'{cumulative_return(returns):.4%}')
+    print('Geometric mean per period:',f'{geometric_mean(returns):.4%}')
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-solutions">13. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>Two gains:</strong> +10%, then +10%. <strong>Solution:</strong> 1.1²−1=21%.</li>
+<li><strong>Gain and loss:</strong> +20%, then −20%. <strong>Solution:</strong> 1.2×0.8−1=−4%.</li>
+<li><strong>Two losses:</strong> −10%, then −10%. <strong>Solution:</strong> 0.9²−1=−19%.</li>
+<li><strong>Three periods:</strong> +10%, −10%, +10%. <strong>Solution:</strong> 1.1×0.9×1.1−1=8.9%.</li>
+<li><strong>Four periods:</strong> +10%, −10%, +5%, −2%. <strong>Solution:</strong> 1.01871−1=1.871%.</li>
+<li><strong>Wealth:</strong> $10,000 at cumulative +1.871%. <strong>Solution:</strong> $10,187.10.</li>
+<li><strong>Index rebasing:</strong> Base 100, return +5%. <strong>Solution:</strong> Index=105.</li>
+<li><strong>Index loss:</strong> Index 105, return −2%. <strong>Solution:</strong> Index=102.9.</li>
+<li><strong>Index recovery:</strong> Index 102.9, return +4%. <strong>Solution:</strong> Index=107.016.</li>
+<li><strong>Endpoint:</strong> Price $100 to $108.90. <strong>Solution:</strong> 8.9%.</li>
+<li><strong>Arithmetic sum:</strong> +10%, −10%, +5%, −2%. <strong>Solution:</strong> 3%; not equal to compounded 1.871%.</li>
+<li><strong>Geometric mean:</strong> +10%, −10%. <strong>Solution:</strong> sqrt(0.99)−1≈−0.5013%.</li>
+<li><strong>Annualization:</strong> 21% over two years. <strong>Solution:</strong> 10% annual effective.</li>
+<li><strong>Total loss:</strong> +20%, then −100%, then +50%. <strong>Solution:</strong> Cumulative −100%; wealth remains zero.</li>
+<li><strong>Contribution:</strong> Portfolio $100→$110, then $50 contribution. <strong>Solution:</strong> First subperiod return +10%; contribution is not return.</li>
+<li><strong>Post-contribution:</strong> $160→$144. <strong>Solution:</strong> −10% second subperiod return.</li>
+<li><strong>Time-weighted:</strong> Link +10% and −10%. <strong>Solution:</strong> −1%.</li>
+<li><strong>QA invariant:</strong> Why should linked price returns match Pn/P0−1? <strong>Solution:</strong> Intermediate price ratios cancel when multiplied.</li>
+</ol>
+<h2 id="14-applied-mini-project--return-index-and-wealth-path-engine">14. Applied mini-project — Return index and wealth-path engine</h2>
+<p>Use these five daily returns:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Day</th>
+<th style="text-align: right;">Simple return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+3%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−2%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+4%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Starting wealth is <strong>$25,000</strong>.</p>
+<p>Build a report containing:</p>
+<ol type="1">
+<li>Daily gross factors and running cumulative gross factor.</li>
+<li>Daily ending wealth and a return index rebased to 100.</li>
+<li>Final cumulative return and final wealth.</li>
+<li>Arithmetic and geometric mean daily returns.</li>
+<li>Annualized equivalent using an explicitly stated <strong>252-trading-day</strong> convention.</li>
+<li>A reconciliation between simulated ending wealth and the product of gross factors.</li>
+<li>A stress scenario replacing day 3's return with −100%, with explicit boundary handling.</li>
+</ol>
+<p><strong>Worked checkpoint:</strong> After days 1 and 2, the cumulative factor is <strong>1.03×0.98=1.0094</strong>, so wealth is <strong>$25,235</strong>. The final cumulative return is <strong>6.00638048%</strong>, ending wealth <strong>$26,501.60</strong>, and the return index <strong>106.00638048</strong>. Arithmetic mean is <strong>1.20%</strong> and geometric mean approximately <strong>1.173413%</strong> per day. The constant-equivalent 252-day annualization is approximately <strong>1,791.18%</strong>, not a forecast. Replacing day 3 with −100% leaves wealth and the index at zero thereafter without a new contribution.</p>
+<p><strong>Acceptance criteria:</strong> Reconciliation errors remain within documented numerical tolerance; zero-wealth scenarios remain zero in the long-only model; all inputs are finite and within the stated domain; and all 12 reference tests pass.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Record time zones, trading calendars, market-close conventions, and data sources.</li>
+<li>Apply corporate-action adjustments before generating price returns.</li>
+<li>Keep external contributions and withdrawals separate from investment gains.</li>
+<li>Track the distinction between price-return and total-return indices.</li>
+<li>Preserve sufficient numerical precision before display rounding.</li>
+<li>Test linked-versus-endpoint reconciliation.</li>
+<li>Avoid silently dropping zero-wealth events or invalid observations.</li>
+<li>Define how missing dates and stale prices are handled.</li>
+<li>Distinguish portfolio weight drift from periodic rebalancing.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Multi-period returns turn a sequence of single-period outcomes into cumulative wealth growth. The next section examines <strong>annualization</strong> in greater detail, including uneven time spans and interpretation pitfalls.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.6 — Annualization.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2.2 (multiperiod and average returns)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.04-logarithmic-returns.html">Previous · 13.4 — Logarithmic Returns</a><a href="13.06-annualization.html">Next · 13.6 — Annualization</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

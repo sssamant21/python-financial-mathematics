@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.13 — Chapter Project — Portfolio Holdings Manager</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="413--chapter-project--portfolio-holdings-manager">4.13 — Chapter Project — Portfolio Holdings Manager</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Scoped review recorded. Independent release acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<p><strong>Input policy.</strong> The lab uses built-in lists and dictionaries with exact string field names. Container subclasses can change iteration or field access, so validation rejects them with <code>TypeError</code>. Keep the inputs stable during the call. Check for repeated field names when parsing raw data, before dictionary construction can discard an earlier value.</p>
+<h2 id="4131-project-goal">4.13.1 Project Goal</h2>
+<p>Build an in-memory manager for one portfolio snapshot. It loads validated holdings, resolves security descriptions, supports explicit add/replace/remove operations, and produces a deterministic report. Each operation returns a new portfolio dictionary so a failed command cannot partially change the baseline.</p>
+<p>The project integrates lists, tuples, dictionaries, sets, comprehensions, sorting, and ownership contracts. It manages supplied instrument quantities. It does not execute trades or compute market values, weights, returns, or currency conversions.</p>
+<h2 id="4132-learning-objectives">4.13.2 Learning Objectives</h2>
+<p>On completion, you should be able to:</p>
+<ol type="1">
+<li>Validate a catalog and portfolio before constructing a report.</li>
+<li>Enforce unique identity and reference integrity.</li>
+<li>Distinguish add, replace, and remove behavior.</li>
+<li>Preserve baseline records through successful and failed operations.</li>
+<li>Carry a caller-supplied revision label into a new snapshot.</li>
+<li>Report all or active holdings in a stable, explicit ID order.</li>
+<li>Verify end-to-end command sequences and rejection cases.</li>
+</ol>
+<h2 id="4133-requirements-and-boundaries">4.13.3 Requirements and Boundaries</h2>
+<p>This is a long-only aggregate-holdings model: one holding per security in one portfolio. Quantity is finite nonnegative Decimal instrument units; zero holdings remain stored until explicitly removed. Fractional units are accepted under this teaching contract.</p>
+<p>The catalog contains synthetic internal security IDs, display names, and quote currencies. Only USD and EUR labels are supported. Quote currency is metadata for a potential price observation, not a conversion rate or reporting-currency declaration.</p>
+<p>The manager uses no database, network service, global mutable state, or background cache. A revision label distinguishes the immediate result from its parent; the program does not enforce global label uniqueness or persist an audit history. The caller retains prior snapshots and associates them with source/version metadata.</p>
+<h2 id="4134-schemas-and-identity">4.13.4 Schemas and Identity</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Record</th>
+<th>Exact fields</th>
+<th>Identity scope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Catalog row</td>
+<td>security_id, name, quote_currency</td>
+<td>security_id unique in supplied catalog</td>
+</tr>
+<tr class="even">
+<td>Portfolio</td>
+<td>portfolio_id, snapshot_id, holdings</td>
+<td>One caller-supplied portfolio snapshot</td>
+</tr>
+<tr class="odd">
+<td>Holding</td>
+<td>security_id, quantity</td>
+<td>security_id unique in this portfolio</td>
+</tr>
+<tr class="even">
+<td>Report row</td>
+<td>security_id, name, quote_currency, quantity</td>
+<td>One row per selected holding</td>
+</tr>
+</tbody>
+</table>
+</div><p>IDs and names must be exact nonempty unpadded strings. Quantities must be exact Decimal values. Exact scalar types keep the ownership contract narrow and exclude subclasses with extra behavior.</p>
+<p>Portfolio identity is preserved by commands. A new snapshot_id must differ from the immediate input label, including for a replacement with the same quantity. It is a caller-chosen revision identifier, not a computed valuation timestamp.</p>
+<h2 id="4135-structure-choices">4.13.5 Structure Choices</h2>
+<p>The input catalog is a list so duplicate IDs can be detected before creating its dictionary index. The index supports reference lookup. A set detects repeated holding IDs. Holdings remain a list to preserve source order, and each validated pair is temporarily represented by a tuple.</p>
+<p>Report rows are reconstructed and sorted by security_id using Python's case-sensitive string ordering. The report wrapper retains portfolio and snapshot identity even when its row list is empty. Reports are disposable views and do not update a portfolio when edited.</p>
+<h2 id="4136-command-contracts">4.13.6 Command Contracts</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Preconditions</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>add</td>
+<td>Security exists in catalog and is absent from holdings</td>
+<td>Append one holding</td>
+</tr>
+<tr class="even">
+<td>replace</td>
+<td>Holding already exists</td>
+<td>Replace its quantity at the same position</td>
+</tr>
+<tr class="odd">
+<td>remove</td>
+<td>Holding already exists; quantity argument is None</td>
+<td>Remove that holding</td>
+</tr>
+<tr class="even">
+<td>report</td>
+<td>Complete valid catalog and portfolio</td>
+<td>Fresh ID-sorted enriched view</td>
+</tr>
+</tbody>
+</table>
+</div><p>Unknown operations, unknown securities, duplicate additions, missing replacement/removal targets, reused immediate snapshot labels, and invalid quantities are errors. Removing a holding is a deliberate data operation, not a trade or liquidation.</p>
+<p>The whole input catalog and portfolio are validated before command application or report filtering. Even an unused catalog record or excluded zero holding must satisfy its schema. Type errors raise TypeError; schema, domain, identity, and reference errors raise ValueError.</p>
+<h2 id="4137-implementation-plan">4.13.7 Implementation Plan</h2>
+<p>Implement the project in three pieces, supplied below in full:</p>
+<ol type="1">
+<li>Validate input and return fresh canonical records plus a catalog lookup.</li>
+<li>Construct a new command result without modifying the canonical baseline.</li>
+<li>Build reports from validated inputs and test all public workflows.</li>
+</ol>
+<p>Validation helpers are shared so command and report functions apply the same rules. They do not use dictionary defaults to turn missing quantities into zero. There is no partial output on validation failure.</p>
+<h2 id="4138-complete-runnable-project">4.13.8 Complete Runnable Project</h2>
+<p>Save this entire block as <code>portfolio_holdings_manager.py</code>. Use Python 3.10 or later with the standard library.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""In-memory aggregate holdings commands with explicit validation and ownership."""
+
+from decimal import Decimal
+import unittest
+
+Catalog = dict[str, tuple[str, str]]
+Holding = tuple[str, Decimal]
+
+
+def text(value: object, label: str) -&gt; str:
+    if type(value) is not str:
+        raise TypeError(f"{label} must be an exact str")
+    if not value or value.strip() != value:
+        raise ValueError(f"{label} must be nonempty and unpadded")
+    return value
+
+
+def quantity_value(value: object) -&gt; Decimal:
+    if type(value) is not Decimal:
+        raise TypeError("quantity must be an exact Decimal")
+    if not value.is_finite() or value &lt; 0:
+        raise ValueError("quantity must be finite and nonnegative")
+    return value
+
+
+def validated_inputs(
+    catalog_value: object, portfolio_value: object,
+) -&gt; tuple[Catalog, str, str, list[Holding]]:
+    if type(catalog_value) is not list:
+        raise TypeError("catalog must be a list")
+    catalog: Catalog = {}
+    for row in catalog_value:
+        if type(row) is not dict:
+            raise TypeError("catalog row must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"security_id", "name", "quote_currency"}:
+            raise ValueError("catalog row has incorrect fields")
+        sid = text(row["security_id"], "security_id")
+        name = text(row["name"], "name")
+        currency = text(row["quote_currency"], "quote_currency")
+        if currency not in {"USD", "EUR"}:
+            raise ValueError("quote_currency must be USD or EUR")
+        if sid in catalog:
+            raise ValueError(f"duplicate catalog ID: {sid}")
+        catalog[sid] = (name, currency)
+    if type(portfolio_value) is not dict:
+        raise TypeError("portfolio must be a dictionary")
+    if any(type(key) is not str for key in portfolio_value):
+        raise TypeError("field names must be exact strings")
+    if set(portfolio_value) != {"portfolio_id", "snapshot_id", "holdings"}:
+        raise ValueError("portfolio has incorrect fields")
+    pid = text(portfolio_value["portfolio_id"], "portfolio_id")
+    revision = text(portfolio_value["snapshot_id"], "snapshot_id")
+    rows = portfolio_value["holdings"]
+    if type(rows) is not list:
+        raise TypeError("holdings must be a list")
+    holdings: list[Holding] = []
+    seen: set[str] = set()
+    for row in rows:
+        if type(row) is not dict:
+            raise TypeError("holding must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"security_id", "quantity"}:
+            raise ValueError("holding has incorrect fields")
+        sid = text(row["security_id"], "holding security_id")
+        amount = quantity_value(row["quantity"])
+        if sid in seen:
+            raise ValueError(f"duplicate holding ID: {sid}")
+        if sid not in catalog:
+            raise ValueError(f"unknown holding security: {sid}")
+        seen.add(sid)
+        holdings.append((sid, amount))
+    return catalog, pid, revision, holdings
+
+
+def portfolio_record(pid: str, revision: str, holdings: list[Holding]) -&gt; dict[str, object]:
+    return {
+        "portfolio_id": pid, "snapshot_id": revision,
+        "holdings": [{"security_id": sid, "quantity": q} for sid, q in holdings],
+    }
+
+
+def apply_command(
+    catalog_value: object, portfolio_value: object, *, operation: object,
+    security_id: object, quantity: object = None, next_snapshot_id: object,
+) -&gt; dict[str, object]:
+    """Return a new snapshot after add/replace/remove; never mutate the input.
+
+    Quantity is an absolute replacement, not a trade delta. Remove requires
+    quantity=None. Revision labels differ from the immediate parent only.
+    """
+    catalog, pid, revision, holdings = validated_inputs(catalog_value, portfolio_value)
+    action = text(operation, "operation")
+    if action not in {"add", "replace", "remove"}:
+        raise ValueError("operation must be add, replace, or remove")
+    target = text(security_id, "security_id")
+    new_revision = text(next_snapshot_id, "next_snapshot_id")
+    if new_revision == revision:
+        raise ValueError("next_snapshot_id must differ from the parent")
+    if target not in catalog:
+        raise ValueError(f"unknown security: {target}")
+    present = target in {sid for sid, q in holdings}
+    if action == "add" and present:
+        raise ValueError("add target already exists")
+    if action in {"replace", "remove"} and not present:
+        raise ValueError("target holding does not exist")
+    if action == "remove":
+        if quantity is not None:
+            raise ValueError("remove requires quantity=None")
+        changed = [(sid, q) for sid, q in holdings if sid != target]
+    else:
+        amount = quantity_value(quantity)
+        if action == "add":
+            changed = holdings + [(target, amount)]
+        else:
+            changed = [(sid, amount if sid == target else q) for sid, q in holdings]
+    return portfolio_record(pid, new_revision, changed)
+
+
+def holding_key(row: Holding) -&gt; str:
+    return row[0]
+
+
+def holdings_report(
+    catalog_value: object, portfolio_value: object, *, active_only: object = False,
+) -&gt; dict[str, object]:
+    """Return fresh ID-sorted rows; active means strictly positive quantity."""
+    catalog, pid, revision, holdings = validated_inputs(catalog_value, portfolio_value)
+    if type(active_only) is not bool:
+        raise TypeError("active_only must be bool")
+    selected = [(sid, q) for sid, q in holdings if not active_only or q &gt; 0]
+    rows: list[dict[str, object]] = []
+    for sid, amount in sorted(selected, key=holding_key):
+        name, currency = catalog[sid]
+        rows.append({"security_id": sid, "name": name,
+                     "quote_currency": currency, "quantity": amount})
+    return {"portfolio_id": pid, "snapshot_id": revision, "rows": rows}
+
+
+def sample_catalog() -&gt; list[dict[str, object]]:
+    return [
+        {"security_id": "SEC-A", "name": "Example Equity", "quote_currency": "USD"},
+        {"security_id": "SEC-B", "name": "Example Fund", "quote_currency": "EUR"},
+        {"security_id": "SEC-C", "name": "Example Holding", "quote_currency": "USD"},
+    ]
+
+
+def sample_portfolio() -&gt; dict[str, object]:
+    return portfolio_record("PORT-01", "S0", [
+        ("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5")),
+    ])
+
+
+class ManagerTests(unittest.TestCase):
+    def test_exact_report_and_active_selection(self) -&gt; None:
+        catalog, source = sample_catalog(), sample_portfolio()
+        expected = [
+            {"security_id": "SEC-A", "name": "Example Equity", "quote_currency": "USD", "quantity": Decimal("12.5")},
+            {"security_id": "SEC-B", "name": "Example Fund", "quote_currency": "EUR", "quantity": Decimal("0")},
+        ]
+        self.assertEqual(holdings_report(catalog, source), {
+            "portfolio_id": "PORT-01", "snapshot_id": "S0", "rows": expected
+        })
+        self.assertEqual(holdings_report(catalog, source, active_only=True)["rows"], expected[:1])
+
+    def test_command_sequence(self) -&gt; None:
+        catalog, baseline = sample_catalog(), sample_portfolio()
+        added = apply_command(catalog, baseline, operation="add", security_id="SEC-C",
+                              quantity=Decimal("3"), next_snapshot_id="S1")
+        replaced = apply_command(catalog, added, operation="replace", security_id="SEC-A",
+                                 quantity=Decimal("20"), next_snapshot_id="S2")
+        removed = apply_command(catalog, replaced, operation="remove", security_id="SEC-B",
+                                next_snapshot_id="S3")
+        self.assertEqual(removed, portfolio_record("PORT-01", "S3", [
+            ("SEC-A", Decimal("20")), ("SEC-C", Decimal("3"))
+        ]))
+        self.assertEqual(baseline, sample_portfolio())
+        self.assertEqual(added, portfolio_record("PORT-01", "S1", [
+            ("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5")), ("SEC-C", Decimal("3"))
+        ]))
+
+    def test_empty_and_remove_last(self) -&gt; None:
+        empty = portfolio_record("P", "S0", [])
+        self.assertEqual(holdings_report([], empty), {"portfolio_id": "P", "snapshot_id": "S0", "rows": []})
+        one = apply_command(sample_catalog(), empty, operation="add", security_id="SEC-A",
+                            quantity=Decimal("0"), next_snapshot_id="S1")
+        self.assertEqual(apply_command(sample_catalog(), one, operation="remove", security_id="SEC-A",
+                                       next_snapshot_id="S2"), portfolio_record("P", "S2", []))
+
+    def test_failed_commands_preserve_baseline(self) -&gt; None:
+        source = sample_portfolio()
+        for action, sid, quantity in (
+            ("add", "SEC-A", Decimal("1")), ("replace", "SEC-C", Decimal("1")),
+            ("remove", "SEC-C", None), ("add", "UNKNOWN", Decimal("1")),
+            ("trade", "SEC-A", Decimal("1")), ("remove", "SEC-A", Decimal("0")),
+        ):
+            with self.subTest(action=action, sid=sid):
+                with self.assertRaises(ValueError):
+                    apply_command(sample_catalog(), source, operation=action, security_id=sid,
+                                  quantity=quantity, next_snapshot_id="S1")
+                self.assertEqual(source, sample_portfolio())
+
+    def test_revision_and_command_types(self) -&gt; None:
+        for revision in ("S0", "", " S1"):
+            with self.assertRaises(ValueError):
+                apply_command(sample_catalog(), sample_portfolio(), operation="replace", security_id="SEC-A",
+                              quantity=Decimal("1"), next_snapshot_id=revision)
+        with self.assertRaises(TypeError):
+            apply_command(sample_catalog(), sample_portfolio(), operation=None, security_id="SEC-A",
+                          quantity=Decimal("1"), next_snapshot_id="S1")
+        with self.assertRaises(TypeError):
+            holdings_report(sample_catalog(), sample_portfolio(), active_only=1)
+
+    def test_quantity_rejection(self) -&gt; None:
+        for quantity in (True, 1, 1.5, "1", None):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(TypeError):
+                    apply_command(sample_catalog(), sample_portfolio(), operation="replace", security_id="SEC-A",
+                                  quantity=quantity, next_snapshot_id="S1")
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity", "-1"):
+            with self.assertRaises(ValueError):
+                apply_command(sample_catalog(), sample_portfolio(), operation="add", security_id="SEC-C",
+                              quantity=Decimal(value), next_snapshot_id="S1")
+
+    def test_duplicate_and_unknown_inputs(self) -&gt; None:
+        catalog = sample_catalog()
+        catalog.append(dict(catalog[0]))
+        with self.assertRaises(ValueError):
+            holdings_report(catalog, sample_portfolio())
+        for rows in ([ ("SEC-A", Decimal("1")), ("SEC-A", Decimal("2")) ],
+                     [ ("UNKNOWN", Decimal("0")) ]):
+            with self.assertRaises(ValueError):
+                holdings_report(sample_catalog(), portfolio_record("P", "S", rows), active_only=True)
+
+    def test_schema_and_unused_catalog(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            holdings_report({}, sample_portfolio())
+        with self.assertRaises(ValueError):
+            holdings_report(sample_catalog(), {})
+        with self.assertRaises(TypeError):
+            holdings_report([None], sample_portfolio())
+        with self.assertRaises(ValueError):
+            holdings_report([{}], sample_portfolio())
+        bad = sample_catalog()
+        bad[2]["quote_currency"] = "GBP"
+        with self.assertRaises(ValueError):
+            holdings_report(bad, sample_portfolio())
+        source = sample_portfolio()
+        source["holdings"] = [{"security_id": "SEC-A", "quantity": Decimal("1"), "extra": 1}]
+        with self.assertRaises(ValueError):
+            holdings_report(sample_catalog(), source)
+
+    def test_output_ownership(self) -&gt; None:
+        catalog, source = sample_catalog(), sample_portfolio()
+        changed = apply_command(catalog, source, operation="replace", security_id="SEC-A",
+                                quantity=Decimal("99"), next_snapshot_id="S1")
+        rows = changed["holdings"]
+        if type(rows) is not list:
+            self.fail("holdings must be a list")
+        rows[0]["quantity"] = Decimal("88")
+        report = holdings_report(catalog, source)
+        report_rows = report["rows"]
+        if not isinstance(report_rows, list):
+            self.fail("rows must be a list")
+        report_rows[0]["name"] = "Changed"
+        self.assertEqual(source, sample_portfolio())
+        self.assertEqual(catalog, sample_catalog())
+        fresh_rows = holdings_report(catalog, source)["rows"]
+        if not isinstance(fresh_rows, list):
+            self.fail("rows must be a list")
+        self.assertEqual(fresh_rows[0]["name"], "Example Equity")
+
+    def test_invalid_later_input_prevents_command(self) -&gt; None:
+        source = sample_portfolio()
+        source["holdings"] = [
+            {"security_id": "SEC-A", "quantity": Decimal("1")},
+            {"security_id": "SEC-B", "quantity": "invalid"},
+        ]
+        before = source["holdings"]
+        with self.assertRaises(TypeError):
+            apply_command(sample_catalog(), source, operation="replace", security_id="SEC-A",
+                          quantity=Decimal("2"), next_snapshot_id="S1")
+        self.assertIs(source["holdings"], before)
+        self.assertEqual(source["holdings"], [
+            {"security_id": "SEC-A", "quantity": Decimal("1")},
+            {"security_id": "SEC-B", "quantity": "invalid"},
+        ])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="4139-run-the-acceptance-tests">4.13.9 Run the Acceptance Tests</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3 portfolio_holdings_manager.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 portfolio_holdings_manager.py</code></pre>
+<p>Expected result: ten test methods pass and the runner reports <code>OK</code>. Subtests exercise additional invalid commands and quantities.</p>
+<p>The acceptance sequence starts at S0, adds SEC-C at S1, replaces SEC-A at S2, and explicitly removes the zero SEC-B holding at S3. Each earlier snapshot remains available with its original values.</p>
+<h2 id="41310-hands-on-workflow">4.13.10 Hands-On Workflow</h2>
+<p>Save the next block as <code>demo_holdings_manager.py</code> beside the project file. Run it with <code>py -3 demo_holdings_manager.py</code> on Windows or <code>python3 demo_holdings_manager.py</code> on Linux/macOS.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
+from portfolio_holdings_manager import (
+    apply_command, holdings_report, sample_catalog, sample_portfolio,
+)
+
+catalog = sample_catalog()
+baseline = sample_portfolio()
+scenario = apply_command(
+    catalog, baseline, operation="add", security_id="SEC-C",
+    quantity=Decimal("3"), next_snapshot_id="S1",
+)
+report = holdings_report(catalog, scenario, active_only=True)
+assert report == {
+    "portfolio_id": "PORT-01", "snapshot_id": "S1", "rows": [
+        {"security_id": "SEC-A", "name": "Example Equity", "quote_currency": "USD", "quantity": Decimal("12.5")},
+        {"security_id": "SEC-C", "name": "Example Holding", "quote_currency": "USD", "quantity": Decimal("3")},
+    ],
+}
+assert baseline == sample_portfolio()
+print("PASS: active report contains SEC-A and SEC-C; S0 baseline preserved")</code></pre>
+<p>Then deliberately try to add SEC-A again. Catch ValueError at the application boundary and inspect the original snapshot afterward. Do not catch every exception and return an empty report: that would make invalid input indistinguishable from an empty portfolio.</p>
+<p>The project module runs tests only when executed directly. Importing its functions for the demonstration does not start its test runner.</p>
+<h2 id="41311-review-the-failure-boundary">4.13.11 Review the Failure Boundary</h2>
+<p>A command builds its result locally and returns only after successful validation. This provides input preservation in this single-process function design. It does not provide database transactions, concurrent update protection, or durable rollback.</p>
+<p>If two callers start with S0 independently, both can create competing successors. A persisted application would need version checks and a commit policy. Reusing a historical label other than the immediate parent's is also possible here; global revision management belongs outside this teaching function.</p>
+<p>Reports retain IDs, names, currencies, and quantities but omit cash flows, prices, lots, and settlement states. No monetary comparison is implied by sorting security IDs or counting rows.</p>
+<h2 id="41312-acceptance-checklist">4.13.12 Acceptance Checklist</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Requirement</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exact schema and valid scalar values</td>
+<td>Validation and negative-input tests</td>
+</tr>
+<tr class="even">
+<td>Catalog and holding uniqueness</td>
+<td>Duplicate tests</td>
+</tr>
+<tr class="odd">
+<td>Known references including zero holdings</td>
+<td>Unknown-zero-reference test</td>
+</tr>
+<tr class="even">
+<td>Distinct command semantics</td>
+<td>Successful sequence and failed-command tests</td>
+</tr>
+<tr class="odd">
+<td>New immediate revision label</td>
+<td>Revision tests</td>
+</tr>
+<tr class="even">
+<td>Deterministic ID report order</td>
+<td>Independently stated exact report</td>
+</tr>
+<tr class="odd">
+<td>Active filtering preserves stored zero</td>
+<td>All/active report comparison</td>
+</tr>
+<tr class="even">
+<td>Empty portfolio remains identifiable</td>
+<td>Empty/remove-last test</td>
+</tr>
+<tr class="odd">
+<td>Baseline and catalog remain unchanged</td>
+<td>Ownership and failure tests</td>
+</tr>
+<tr class="even">
+<td>End-to-end use</td>
+<td>Demonstration assertions</td>
+</tr>
+</tbody>
+</table>
+</div><p>These checks verify the declared instructional behavior. They do not certify position completeness or financial valuation.</p>
+<h2 id="41313-troubleshooting">4.13.13 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Duplicate add rejected</td>
+<td>Target already held</td>
+<td>Use replace for an absolute new quantity</td>
+</tr>
+<tr class="even">
+<td>Missing target on replace</td>
+<td>Target absent from holdings</td>
+<td>Use add if insertion is intended</td>
+</tr>
+<tr class="odd">
+<td>Zero holding still listed</td>
+<td>Storage policy retains zero</td>
+<td>Use active report or explicit remove</td>
+</tr>
+<tr class="even">
+<td>Revision rejected</td>
+<td>Same immediate parent label</td>
+<td>Supply a new revision ID</td>
+</tr>
+<tr class="odd">
+<td>Unknown security rejected</td>
+<td>Catalog reference unresolved</td>
+<td>Supply correct validated catalog metadata</td>
+</tr>
+<tr class="even">
+<td>Report edit does not update holdings</td>
+<td>Report is a disposable view</td>
+<td>Apply a command to the portfolio</td>
+</tr>
+<tr class="odd">
+<td>Invalid unused catalog row blocks operation</td>
+<td>Full catalog validation</td>
+<td>Correct the supplied catalog</td>
+</tr>
+<tr class="even">
+<td>Mixed currencies lack total</td>
+<td>No valuation inputs</td>
+<td>Specify a separate valuation model</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="41314-extensions-and-exercises">4.13.14 Extensions and Exercises</h2>
+<ol type="1">
+<li>Add tests rejecting padded command IDs, numeric revision IDs, and a missing holding quantity.</li>
+<li>Add a lookup function that returns a fresh holding record and rejects an absent target.</li>
+<li>Add a membership report containing all stored IDs, including zero holdings.</li>
+<li>Define a multi-portfolio wrapper and test the same security in different portfolios.</li>
+<li>Design tax-lot identity before allowing repeated securities in a portfolio.</li>
+<li>Extend snapshot metadata with a catalog version and observation basis.</li>
+<li>Specify a command batch that validates all commands before returning a single successor. Define its revision policy first.</li>
+<li>Design persistence and concurrent revision checks without treating an in-memory copy as a transaction.</li>
+<li>Add supplied price records only after documenting price units, timestamps, currency rules, and arithmetic policy.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 4.14.</p>
+<h2 id="41315-key-takeaways">4.13.15 Key Takeaways</h2>
+<p>The manager combines structures around explicit identity, validation, and ownership rules. Commands construct successors; reports derive independent views; zero and empty data retain their declared meanings.</p>
+<p>A holdings manager is a foundation for later financial models. Correct collection handling must precede valuation, persistence, and operational integration.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/datastructures.html">Data Structures</a>. Verifies collection construction and lookup operations.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/unittest.html">unittest</a>. Verifies the test runner and assertion APIs.</li>
+</ol>
+<p>All portfolio records, schema and revision policies, explanations, exercises, demonstration, and implementations are independently developed. No external holdings, prices, or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>The following record describes earlier revisions. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/README.md">current validation evidence</a> for the checks repeated here.</p>
+<ul>
+<li><strong>Draft:</strong> Developed project scope, shared validation, distinct commands, deterministic report, acceptance tests, demonstration, and extensions.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed full-input validation, unknown references, command semantics, revision scope, output ownership, and financial limitations.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original content, continuity, commands, runnable files, and references.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all ten acceptance test methods and the end-to-end demonstration. Mypy 2.4.0 passed both extracted Python files with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Local instructional command/report workflows; no live integrations, persistence, concurrent updates, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.12-choosing-appropriate-data-structures.html">4.12 — Choosing Appropriate Data Structures</a><br>
+<strong>Next:</strong> 4.14 — Exercises and Applied Problems</p>
+<p><strong>4.13 — Chapter Project — Portfolio Holdings Manager → Validation in progress.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.12-choosing-appropriate-data-structures.html">Previous · 4.12 — Choosing Appropriate Data Structures</a><a href="4.14-exercises-and-applied-problems.html">Next · 4.14 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

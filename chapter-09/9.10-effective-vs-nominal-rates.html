@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.10 — Effective vs. Nominal Rates</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="910--effective-vs-nominal-rates">9.10 — Effective vs. Nominal Rates</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish an effective periodic rate from a nominal annual quote, convert between nominal and effective annual rates, compare compatible offers on a common basis, and use numerically careful Python conversions. State the frequency, units, and assumptions that make a rate meaningful.</p>
+<h2 id="a-quoted-percentage-needs-a-convention">A quoted percentage needs a convention</h2>
+<p>Earlier sections required an effective rate for the same period counted in the exponent. A quote such as “6% annually, compounded monthly” introduces a different representation: a nominal annual rate together with a compounding frequency.</p>
+<p>Let j be a nominal annual rate convertible m times per year. Under the mathematical convention used here, its periodic effective rate is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>p</mi></msub><mo>=</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">i_p=\frac{j}{m}.</annotation></semantics></math></span></p>
+<p>There are m equal periods in one year, so the annual accumulation factor is (1+j/m)^m. Define the effective annual rate e by matching this factor:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>e</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><menclose notation="box"><mrow><mi>e</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>−</mo><mn>1</mn></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">1+e=\left(1+\frac{j}{m}\right)^m,
+\qquad
+\boxed{e=\left(1+\frac{j}{m}\right)^m-1}.</annotation></semantics></math></span></p>
+<p>An effective rate describes proportional change over its named period after compounding within that period. A nominal annual quote scales the periodic rate by frequency; it is not generally the year's compounded proportional change. OpenStax's stated-versus-effective discussion explains the role of within-year compounding [1].</p>
+<p>Assume constant rates, equal compounding intervals, retained interest, one currency, and no fees, taxes, interim flows, default, or posting-rounding adjustments. These equations convert a mathematical convention; they do not determine a product's complete contractual or legal disclosure terms.</p>
+<h2 id="an-original-monthly-example">An original monthly example</h2>
+<p>For nominal annual j=.06 with m=12,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>p</mi></msub><mo>=</mo><mn>.06</mn><mi>/</mi><mn>12</mn><mo>=</mo><mn>.005</mn><mo>=</mo><mn>0.5</mn><mi>%</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> per month</mtext></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">i_p=.06/12=.005=0.5\%\text{ per month},</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>.0616778118644996</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">e=(1.005)^{12}-1\approx.0616778118644996.</annotation></semantics></math></span></p>
+<p>Thus <strong>6% nominal annually, compounded monthly</strong> corresponds to approximately <strong>6.16778119% effective annually</strong> under the stated assumptions. On 10,000 illustrative USD, one year's model balance is approximately 10,616.78.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Rate description</th>
+<th style="text-align: right;">Fractional input</th>
+<th>Named period or frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nominal annual quote j</td>
+<td style="text-align: right;">.06</td>
+<td>Convertible 12 times per year</td>
+</tr>
+<tr class="even">
+<td>Periodic effective rate i_p</td>
+<td style="text-align: right;">.005</td>
+<td>One month</td>
+</tr>
+<tr class="odd">
+<td>Effective annual rate e</td>
+<td style="text-align: right;">.0616778118644996…</td>
+<td>One year</td>
+</tr>
+</tbody>
+</table>
+</div><p>Multiplying .005 by 12 recovers the nominal quote .06. It does not recover the effective annual rate because it omits interest on retained interest. For positive j and m&gt;1, the effective annual rate exceeds j. At m=1 the two annual representations agree; at zero rate they also agree. Negative rates require their own domain checks rather than a blanket positive-rate interpretation.</p>
+<h2 id="convert-an-effective-annual-rate-back">Convert an effective annual rate back</h2>
+<p>Starting from a known effective annual rate e, solve the factor equation:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>p</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>m</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">i_p=(1+e)^{1/m}-1,</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>j</mi><mo>=</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>m</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{j=m\left[(1+e)^{1/m}-1\right]}.</annotation></semantics></math></span></p>
+<p>For <strong>6% effective annually</strong>, the equivalent nominal annual quote convertible monthly is approximately <strong>5.84106068%</strong>, and its monthly rate is approximately .48675506%.</p>
+<p>This differs from the preceding 6% nominal example. One starts with a nominal annual quote of .06; the other starts with an effective annual rate of .06. Equal printed numbers under different conventions do not imply equivalent growth.</p>
+<p>Dividing .06 by 12 is appropriate when .06 is the nominal quote defined by j=mi_p. Dividing an effective annual .06 by 12 does not produce its equivalent monthly effective rate. Use the root formula for that conversion.</p>
+<h2 id="preserve-valuation-when-changing-representation">Preserve valuation when changing representation</h2>
+<p>With a whole-year horizon y and equivalent annual rate e,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>y</mi></mrow></msup><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">P\left(1+\frac{j}{m}\right)^{my}=P(1+e)^y.</annotation></semantics></math></span></p>
+<p>For the nominal 6% monthly example, 10,000 accumulated for 36 months agrees with 10,000 accumulated for three years at the converted effective annual rate. The test verifies this with numerical tolerance. Discounting a payment through the corresponding factors also preserves value because both representations use the same accumulation factor.</p>
+<p>Feeding the unconverted nominal .06 into an annual-effective valuation function instead computes a different scenario, P(1.06)^y. A mathematically valid function call can still express the wrong financial assumption if the quote convention was not converted first.</p>
+<p>The annual factor equality alone does not establish partial-period accrual rules. If a contract defines daily accrual, irregular credit dates, or special settlement rules, use those terms explicitly rather than assuming equal monthly periods or arbitrary fractional powers.</p>
+<h2 id="compare-on-a-common-basis">Compare on a common basis</h2>
+<p>Consider two synthetic fee-free one-year accumulation alternatives with otherwise identical assumptions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Alternative</th>
+<th>Quoted rate</th>
+<th style="text-align: right;">Effective annual rate</th>
+<th style="text-align: right;">Year-end value of 10,000 USD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>6% nominal annual, monthly compounding</td>
+<td style="text-align: right;">Approximately 6.16778119%</td>
+<td style="text-align: right;">Approximately 10,616.78</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>6.15% effective annual</td>
+<td style="text-align: right;">6.15%</td>
+<td style="text-align: right;">10,615.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>A produces the slightly larger year-end amount in this narrowly defined comparison. Comparing 6% directly with 6.15% would give the wrong ranking because the quote conventions differ. Equivalent annual conversion creates a common mathematical basis; it does not remove differences in fees, payment restrictions, credit quality, taxes, or rate variability from a real offer.</p>
+<h2 id="clarify-the-meaning-of-nominal">Clarify the meaning of nominal</h2>
+<p>Here, nominal means an annual quote constructed by multiplying a periodic rate by m. In inflation discussions, nominal instead means measured without adjusting for changes in purchasing power. These are different distinctions. An effective annual rate can itself be nominal in purchasing-power terminology.</p>
+<p>Similarly, do not identify this fee-free mathematical j automatically with a regulated APR, or e automatically with every advertised yield disclosure. The code implements no disclosure rules, fee allocation, payment-schedule regulation, or jurisdiction-specific requirements. Read the actual convention attached to a quoted product before translating it into model inputs.</p>
+<h2 id="domains-and-numerical-care">Domains and numerical care</h2>
+<p>Require m to be a positive integer and 1+j/m&gt;0. The reverse conversion requires e&gt;−1. Rates in (−1,0) on an effective annual basis are supported as mathematical scenarios. Zero rates map to zero; rates at or beyond a zero annual accumulation boundary are outside this model.</p>
+<p>Directly evaluating a tiny rate with <code>(1+j/m)**m - 1</code> can lose information when floating-point addition rounds 1+j/m to one. The lab evaluates the same expression through</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 8"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>log1p</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">e=\operatorname{expm1}\left(m\operatorname{log1p}(j/m)\right),</annotation></semantics></math></span></p>
+<p>and reverses it with</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>m</mi><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>log1p</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">j=m\operatorname{expm1}\left(\operatorname{log1p}(e)/m\right).</annotation></semantics></math></span></p>
+<p><code>log1p(x)</code> and <code>expm1(x)</code> are designed to improve accuracy for small arguments compared with naive subtraction/addition expressions [2]. Their use does not change the compounding convention and does not introduce continuous compounding; these are computational identities for the discrete formulas.</p>
+<h2 id="standalone-python-lab">Standalone Python lab</h2>
+<p>Save the complete listing as <code>rate_conventions.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python rate_conventions.py
+python -m compileall -q rate_conventions.py</code></pre>
+<p>On Windows, <code>py -3.12</code> may replace <code>python</code>. No third-party packages are required. Publication checks used Python 3.12.14 on Linux; Windows execution was not performed.</p>
+<p>The functions accept finite real numeric rates and reject booleans. A nonzero scalar that becomes zero during float conversion is rejected. Frequency is a built-in integer limited to 1 through 1,000,000 as a teaching implementation bound, not a financial law. The functions reject selected overflow, complete underflow, and outputs rounded onto an unsupported domain boundary. Very small intermediate values or near-boundary rates can still have limited relative accuracy. These finite-precision checks do not provide arbitrary-range arithmetic or exact settlement rounding. Keep full returned precision until formatting the result.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Fee-free nominal/effective conversion with equally spaced periods."""
+import math
+from numbers import Real
+from fractions import Fraction
+import unittest
+
+
+def finite(value: object, name: str) -&gt; float:
+    if isinstance(value,bool) or not isinstance(value,Real):
+        raise TypeError(f'{name} must be real, not bool')
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f'{name} outside float range') from exc
+    if result == 0 and value != 0:
+        raise ValueError('nonzero input underflowed during float conversion')
+    if not math.isfinite(result):
+        raise ValueError(f'{name} must be finite')
+    return result
+
+
+def frequency(value: object) -&gt; int:
+    if isinstance(value,bool) or not isinstance(value,int):
+        raise TypeError('frequency must be an integer, not bool')
+    if value &lt; 1 or value &gt; 1000000:
+        raise ValueError('supported frequency range is 1 through 1000000')
+    return value
+
+
+def checked(value: float, source: float) -&gt; float:
+    if not math.isfinite(value) or (source != 0 and value == 0):
+        raise ValueError('conversion outside supported float range')
+    return value
+
+
+def nominal_to_effective(nominal: object, m: object) -&gt; float:
+    j=finite(nominal,'nominal'); m=frequency(m)
+    periodic=j/m
+    if periodic &lt;= -1:
+        raise ValueError('nominal divided by frequency must exceed -1')
+    if j != 0 and periodic == 0:
+        raise ValueError('periodic rate underflow')
+    try:
+        result=math.expm1(m*math.log1p(periodic))
+    except OverflowError as exc:
+        raise ValueError('effective rate overflow') from exc
+    result=checked(result,j)
+    if result &lt;= -1:
+        raise ValueError('effective rate rounded to unsupported boundary')
+    return result
+
+
+def effective_to_nominal(effective: object, m: object) -&gt; float:
+    e=finite(effective,'effective'); m=frequency(m)
+    if e &lt;= -1:
+        raise ValueError('effective rate must exceed -1')
+    result=checked(m*math.expm1(math.log1p(e)/m),e)
+    if result/m &lt;= -1:
+        raise ValueError('periodic rate rounded to unsupported boundary')
+    return result
+
+
+class RateTests(unittest.TestCase):
+    def test_01_monthly_example(self) -&gt; None:
+        self.assertAlmostEqual(nominal_to_effective(.06,12),.06167781186449957)
+
+    def test_02_reverse_conversion(self) -&gt; None:
+        j=effective_to_nominal(.06,12)
+        self.assertAlmostEqual(j,.0584106067841163)
+        self.assertAlmostEqual(nominal_to_effective(j,12),.06)
+
+    def test_03_round_trip_frequencies(self) -&gt; None:
+        for m in [1,2,4,12,365]:
+            for e in [0,.01,.06,-.02]:
+                self.assertTrue(math.isclose(nominal_to_effective(effective_to_nominal(e,m),m),e,
+                                             rel_tol=1e-12,abs_tol=1e-15))
+
+    def test_04_comparable_offer_ranking(self) -&gt; None:
+        a=nominal_to_effective(.06,12); b=.0615
+        self.assertGreater(a,b)
+        self.assertGreater(10000*(1+.06/12)**12,10000*(1+b))
+
+    def test_05_equivalent_balances(self) -&gt; None:
+        e=nominal_to_effective(.06,12)
+        monthly=10000*(1+.06/12)**36
+        annual=10000*(1+e)**3
+        self.assertAlmostEqual(monthly,annual,places=8)
+        self.assertNotAlmostEqual(monthly,10000*1.06**3)
+
+    def test_06_zero_annual_and_negative(self) -&gt; None:
+        self.assertEqual(nominal_to_effective(0,12),0)
+        self.assertEqual(effective_to_nominal(0,12),0)
+        self.assertAlmostEqual(nominal_to_effective(.06,1),.06)
+        negative=nominal_to_effective(-.02,12)
+        self.assertTrue(-1 &lt; negative &lt; 0)
+        self.assertAlmostEqual(effective_to_nominal(negative,12),-.02)
+
+    def test_07_invalid_inputs(self) -&gt; None:
+        for function in [nominal_to_effective,effective_to_nominal]:
+            for bad in [True,'0.06',None]:
+                with self.assertRaises(TypeError): function(bad,12)
+            for bad in [float('nan'),float('inf')]:
+                with self.assertRaises(ValueError): function(bad,12)
+            for m in [True,12.0]:
+                with self.assertRaises(TypeError): function(.06,m)
+            for m in [0,-1,1000001]:
+                with self.assertRaises(ValueError): function(.06,m)
+        with self.assertRaises(ValueError): nominal_to_effective(-12,12)
+        with self.assertRaises(ValueError): effective_to_nominal(-1,12)
+
+    def test_08_small_rates_and_range(self) -&gt; None:
+        for function in (nominal_to_effective, effective_to_nominal):
+            with self.assertRaises(ValueError): function(Fraction(1, 1&lt;&lt;2000), 12)
+        # Directly subtracting one from (1+j/m)**m loses this tiny input.
+        e=nominal_to_effective(1e-16,12)
+        self.assertGreater(e,0)
+        self.assertTrue(math.isclose(e,1e-16,rel_tol=1e-12))
+        with self.assertRaises(ValueError): nominal_to_effective(1e308,12)
+        with self.assertRaises(ValueError): nominal_to_effective(-11.99,12)
+        with self.assertRaises(ValueError): nominal_to_effective(5e-324,12)
+
+
+if __name__=='__main__':
+    print(f'6% nominal, monthly -&gt; effective annual {nominal_to_effective(.06,12):.8%}')
+    print(f'6% effective annual -&gt; nominal, monthly {effective_to_nominal(.06,12):.8%}')
+    unittest.main(verbosity=2)</code></pre>
+<p>Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>6% nominal, monthly -&gt; effective annual 6.16778119%
+6% effective annual -&gt; nominal, monthly 5.84106068%</code></pre>
+<p>Eight tests pass, and compilation succeeds. Checks cover both conversions, round trips across frequencies, common-basis offer ranking, equivalent multi-year balances, annual/zero/negative cases, rejected inputs, small-rate preservation, and selected numerical failures. No chart export or visual-inspection claim is made; tables display the quote comparisons.</p>
+<h2 id="practice-with-answers">Practice with answers</h2>
+<ol type="1">
+<li>A nominal annual rate is 8% convertible quarterly. Find its periodic rate and effective annual rate. <strong>Answer:</strong> 2% per quarter; (1.02)^4−1=.08243216, or 8.243216% annually.</li>
+<li>An effective annual rate is 8%. Find an equivalent nominal quote convertible quarterly. <strong>Answer:</strong> 4[(1.08)^(1/4)−1], approximately 7.77061876% nominal annually.</li>
+<li>At annual compounding, how do the nominal and effective annual rates relate? <strong>Answer:</strong> they are equal under this mathematical convention because m=1.</li>
+<li>Does 6% effective annually imply .5% effective monthly? <strong>Answer:</strong> no. The equivalent monthly rate is (1.06)^(1/12)−1, approximately .48675506%.</li>
+<li>Does converting a quote to an effective annual rate account for an upfront fee automatically? <strong>Answer:</strong> no. A fee changes the cash flows and needs a separate consistent valuation or cost calculation.</li>
+</ol>
+<p>Next: <strong>9.11 — Compounding Frequency</strong>.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates">OpenStax — Principles of Finance 2e, 8.4: Stated versus Effective Rates</a>. Educational reference for within-year compounding and the stated/effective distinction. Examples, derivations, prose, tables, code, and exercises here are independently developed; no source examples or figures are reproduced.</li>
+<li><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 math documentation</a>. Reference for log1p, expm1, finite-value checks, and floating-point comparison.</li>
+<li><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 unittest documentation</a>. Reference for the executable checks.</li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition completed by the author. Review checked quote definitions, matching units, forward/reverse conversions, equivalent balances, comparison assumptions, negative-rate domains, inflation/disclosure distinctions, numerical limits, original examples, sources, and listing consistency. Eight tests and compilation passed on the recorded Linux runtime. This author review is not independent certification. No external data, charts, or source prose are reproduced.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.09-net-present-value.html">Previous · 9.9 — Net Present Value</a><a href="9.11-compounding-frequency.html">Next · 9.11 — Compounding Frequency</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.13 — Chapter Project — Financial Analytics Dashboard</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="813--chapter-project--financial-analytics-dashboard">8.13 — Chapter Project — Financial Analytics Dashboard</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-project-purpose">1. Project Purpose</h2>
+<p>Build a reproducible financial reporting dashboard from a small CSV of synthetic USD prices. The project combines Chapter 7's validation and alignment habits with Chapter 8's indexed paths, cumulative returns, histograms, scatter plots, and explicit chart-design policies.</p>
+<p>The deliverable is a <strong>static four-panel report</strong>, audit tables, and a machine-readable evidence record. It is not a hosted website, a live market-data application, an interactive trading screen, or an investment recommendation. No external account, API, credential, or network connection is needed to run the lab.</p>
+<p>The dashboard must report incomplete evidence honestly. Its primary success case intentionally contains a missing price observation. A valid report preserves that gap, distinguishes endpoint-only changes from complete linked paths, and discloses the sample used in each panel.</p>
+<h2 id="2-learning-objectives-and-deliverables">2. Learning Objectives and Deliverables</h2>
+<p>After completing the project, you should be able to:</p>
+<ol type="1">
+<li>Validate bounded CSV bytes before calculating financial outputs.</li>
+<li>Align a declared asset universe to an independently supplied expected time grid.</li>
+<li>Derive adjacent price returns and strict linked returns without filling gaps.</li>
+<li>Reuse one validated analysis result across multiple chart families.</li>
+<li>Reconcile plot values, coverage counts, and numerical audit exports.</li>
+<li>Record input/code/output hashes and runtime versions without overstating what they establish.</li>
+<li>Separate automatic checks, visual review, and broader financial-data validation.</li>
+</ol>
+<p>The output directory contains:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dashboard.png</code></td>
+<td>Raster four-panel report</td>
+</tr>
+<tr class="even">
+<td><code>dashboard.svg</code></td>
+<td>Vector-format version of the report</td>
+</tr>
+<tr class="odd">
+<td><code>aligned_prices.csv</code></td>
+<td>Expected-grid prices; <code>NA</code> denotes unknown values</td>
+</tr>
+<tr class="even">
+<td><code>adjacent_returns.csv</code></td>
+<td>Decimal simple returns; baseline and unknown intervals remain <code>NA</code></td>
+</tr>
+<tr class="odd">
+<td><code>strict_linked_returns.csv</code></td>
+<td>Decimal cumulative series; zero baseline and strict gap propagation</td>
+</tr>
+<tr class="even">
+<td><code>complete_return_pairs.csv</code></td>
+<td>Exact pairwise-complete rows used by the scatter panel</td>
+</tr>
+<tr class="odd">
+<td><code>evidence.json</code></td>
+<td>Coverage, per-asset release results, input/code hashes, runtime versions, and hashes of the six preceding outputs</td>
+</tr>
+</tbody>
+</table>
+</div><p>The JSON record is written last. It records successful completion of those writes in this program, not independent model certification or source authenticity.</p>
+<h2 id="3-requirements-and-analytical-contract">3. Requirements and Analytical Contract</h2>
+<p>The project uses two fixed fictional assets, <code>ALPHA</code> and <code>BETA</code>, on six UTC midnight instants from January 1 through January 6, 2026. Every neighboring expected instant is exactly 24 hours apart. This is a synthetic calendar-day schedule, including weekend dates; it is not an exchange calendar.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Requirement</th>
+<th>Policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Source format</td>
+<td>UTF-8 CSV with exact ordered header <code>timestamp,asset,currency,price</code></td>
+</tr>
+<tr class="even">
+<td>Size</td>
+<td>1–100,000 bytes; bounded read from the input file</td>
+</tr>
+<tr class="odd">
+<td>Source rows</td>
+<td>1 through twice the number of expected grid instants</td>
+</tr>
+<tr class="even">
+<td>Timestamp tokens</td>
+<td>Exact ASCII <code>YYYY-MM-DDTHH:MM:SSZ</code>; valid calendar instants</td>
+</tr>
+<tr class="odd">
+<td>Assets/currency</td>
+<td>Only ALPHA/BETA and exact USD</td>
+</tr>
+<tr class="even">
+<td>Price tokens</td>
+<td>Unsigned ASCII decimal digits with optional fractional digits; no exponent, sign, whitespace, NaN, or infinity tokens</td>
+</tr>
+<tr class="odd">
+<td>Observed price bounds</td>
+<td><code>[1e-6,1e6]</code> USD</td>
+</tr>
+<tr class="even">
+<td>Keys</td>
+<td>Unique <code>(timestamp, asset)</code>; every source timestamp must belong to the supplied grid</td>
+</tr>
+<tr class="odd">
+<td>Missingness</td>
+<td>Absent asset/time rows become NaN on alignment; no filling</td>
+</tr>
+<tr class="even">
+<td>Baseline</td>
+<td>Both assets need observed prices at the first expected instant</td>
+</tr>
+<tr class="odd">
+<td>Returns</td>
+<td>Adjacent expected-grid price ratios minus one</td>
+</tr>
+<tr class="even">
+<td>Linked path</td>
+<td>Zero baseline; stop releasing the path from the first unknown required ratio onward</td>
+</tr>
+<tr class="odd">
+<td>Paired returns</td>
+<td>Same expected interval and both values known</td>
+</tr>
+<tr class="even">
+<td>Reporting basis</td>
+<td>Price-only USD; no distributions, fees, taxes, FX, or annualization</td>
+</tr>
+</tbody>
+</table>
+</div><p>An empty price field is invalid input, not a missing-value token. Omit a missing asset/time record to express structural missingness under this CSV contract. A different provider format needs a different explicitly tested parser.</p>
+<p>The numerical analysis helper also accepts a directly supplied aligned DataFrame under its stated validation rules, but the published CLI enters through the CSV loader.</p>
+<h2 id="4-source-fixture-and-expected-coverage">4. Source Fixture and Expected Coverage</h2>
+<p>Save the following as <code>prices.csv</code> inside <code>visualization_lab_813</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="csv"><code>timestamp,asset,currency,price
+2026-01-01T00:00:00Z,ALPHA,USD,100
+2026-01-01T00:00:00Z,BETA,USD,200
+2026-01-02T00:00:00Z,ALPHA,USD,110
+2026-01-02T00:00:00Z,BETA,USD,202
+2026-01-03T00:00:00Z,ALPHA,USD,99
+2026-01-03T00:00:00Z,BETA,USD,204
+2026-01-04T00:00:00Z,BETA,USD,206
+2026-01-05T00:00:00Z,ALPHA,USD,108
+2026-01-05T00:00:00Z,BETA,USD,208
+2026-01-06T00:00:00Z,ALPHA,USD,108
+2026-01-06T00:00:00Z,BETA,USD,210</code></pre>
+<p>ALPHA has no January 4 observation. BETA has all six prices. After alignment:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>UTC date</th>
+<th style="text-align: right;">ALPHA price</th>
+<th style="text-align: right;">BETA price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Jan 1</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="even">
+<td>Jan 2</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">202</td>
+</tr>
+<tr class="odd">
+<td>Jan 3</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">204</td>
+</tr>
+<tr class="even">
+<td>Jan 4</td>
+<td style="text-align: right;">Unknown</td>
+<td style="text-align: right;">206</td>
+</tr>
+<tr class="odd">
+<td>Jan 5</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">208</td>
+</tr>
+<tr class="even">
+<td>Jan 6</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">210</td>
+</tr>
+</tbody>
+</table>
+</div><p>There are 12 expected price cells and 11 supplied observed prices. The CSV row order is not significant because the loader validates keys and aligns by timestamp/asset labels. Sorting or reordering complete source rows must not alter calculated results; their raw-byte hash can nevertheless change.</p>
+<p>The expected grid is defined independently in the program. It cannot be safely inferred solely from the rows that arrived, because doing so could hide a completely missing time point.</p>
+<h2 id="5-numerical-products-and-release-policies">5. Numerical Products and Release Policies</h2>
+<p>For each asset, define the indexed price and adjacent simple return:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn>100</mn><mfrac><msub><mi>P</mi><mi>t</mi></msub><msub><mi>P</mi><mn>0</mn></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mfrac><msub><mi>P</mi><mi>t</mi></msub><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mfrac><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">I_t=100\frac{P_t}{P_0},\qquad r_t=\frac{P_t}{P_{t-1}}-1.</annotation></semantics></math></span></p>
+<p>The first adjacent return is undefined because no preceding in-sample point exists. Missing prices block both neighboring required interval returns. No prior price is carried forward.</p>
+<p>Define the strict linked path from the initial baseline:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover><mfrac><msub><mi>P</mi><mi>i</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mfrac><mo>−</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">C_0=0,\qquad C_t=\prod_{i=1}^{t}\frac{P_i}{P_{i-1}}-1,</annotation></semantics></math></span></p>
+<p>with the reporting rule that an unknown required factor makes that and every later linked value unknown. The implementation sums interval log returns along the time axis and applies <code>expm1</code> to recover the compounded change. Ordinary <code>cumsum</code> propagates missing values. As in Section 8.5, ratios in [0.5, 2] use the price difference divided by the previous price and <code>log1p</code> to retain small changes. A later valid interval does not repair the missing earlier history.</p>
+<p>For ALPHA, the adjacent returns after the baseline are <code>[+10%, -10%, unknown, unknown, 0%]</code>. Its strict linked values are <code>[0%, +10%, -1%, unknown, unknown, unknown]</code>. Its independently observed final/baseline price ratio is +8%, recorded as an <strong>endpoint-only change</strong>, not spliced into the strict linked line.</p>
+<p>BETA's adjacent ratios are all known. Its final strict linked return is +5%, matching <code>210 / 200 - 1</code> within numerical tolerance. It therefore has a full released linked path, while ALPHA does not.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Coverage/product</th>
+<th style="text-align: right;">ALPHA</th>
+<th style="text-align: right;">BETA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Observed prices</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr class="even">
+<td>Known adjacent intervals</td>
+<td style="text-align: right;">3/5</td>
+<td style="text-align: right;">5/5</td>
+</tr>
+<tr class="odd">
+<td>Endpoint-only price change</td>
+<td style="text-align: right;">+8%</td>
+<td style="text-align: right;">+5%</td>
+</tr>
+<tr class="even">
+<td>Final strict linked return</td>
+<td style="text-align: right;">Withheld (<code>null</code> in JSON)</td>
+<td style="text-align: right;">+5%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The complete scatter pairs occur at Jan 2, Jan 3, and Jan 6. Its x-coordinate is BETA return and y-coordinate ALPHA return. The genuine ALPHA zero on Jan 6 remains a valid paired observation.</p>
+<h2 id="6-four-panels-four-questions">6. Four Panels, Four Questions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<thead>
+<tr class="header">
+<th>Panel</th>
+<th>Question</th>
+<th>Data/coverage policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Indexed prices</td>
+<td>How do supplied price observations compare from a common baseline?</td>
+<td>Preserve aligned NaNs; show later observed endpoints without inventing a gap path</td>
+</tr>
+<tr class="even">
+<td>Strict linked returns</td>
+<td>Which cumulative paths have every required ratio from the original baseline?</td>
+<td>Propagate unknowns; never skip or restart</td>
+</tr>
+<tr class="odd">
+<td>Return count histograms</td>
+<td>How are the known same-horizon adjacent returns distributed in this tiny sample?</td>
+<td>Shared bins; ALPHA <code>n=3/5</code>, BETA <code>n=5/5</code>; no fitted model</td>
+</tr>
+<tr class="even">
+<td>Paired-return scatter</td>
+<td>How do contemporaneous known returns compare?</td>
+<td>Exactly three complete pairs from five expected intervals; no fitted line or correlation release</td>
+</tr>
+</tbody>
+</table>
+</div><p>Both time-series panels retain every observation and display up to six date labels, including the first and last dates. The two panels use UTC date coordinates and consistent asset colors, markers, and line styles. The histogram panel uses common edges covering every finite observed return, with a minimum display support of -15% through +15%. Its y-axis is count, not density or probability. Differing sample sizes are disclosed in the legend.</p>
+<p>The scatter's axes represent returns, not time. Zero reference lines aid sign interpretation. The asset with less variation can appear visually compressed when zero is included on its axis; inspect the numeric pairs rather than inferring predictive strength from the cloud's shape. There is no fitted relationship, hypothesis test, or causal interpretation.</p>
+<p>When no complete return pair exists, the scatter panel reports “No complete pairs.” The histogram still supports empty observed interval samples with zero counts, while the title retains price coverage. The test suite exercises this degenerate but valid diagnostic case.</p>
+<h2 id="7-architecture-and-reproducibility">7. Architecture and Reproducibility</h2>
+<p>The program separates five responsibilities:</p>
+<ol type="1">
+<li><code>validate_grid</code> checks the independently supplied time grid and normalizes it to UTC.</li>
+<li><code>load_prices</code> reads bounded input bytes, validates CSV fields and keys, hashes those same bytes, and aligns prices.</li>
+<li><code>analyze</code> creates copied numeric products, complete pairs, and coverage/release summaries.</li>
+<li><code>build_dashboard</code> renders those products without a second calculation policy for each panel.</li>
+<li><code>run</code> creates a fresh output directory, writes the report/audit files, and writes JSON evidence last.</li>
+</ol>
+<p>The loader checks the original decimal price against both bounds before float64 conversion. A value just outside a bound can otherwise round onto it and pass. The loader uses Python's CSV reader, which returns field strings before the application's explicit conversion checks [1]. pandas alignment creates missing values at absent expected labels [3]. Matplotlib subplots organize the report panels [4].</p>
+<p>The SHA-256 input digest identifies the bytes consumed in that run [2]. The code digest identifies the local <code>dashboard.py</code> bytes at export time. Runtime versions provide additional reproduction context. None of these establishes that a quote is authentic, economically valid, or independently verified.</p>
+<p>Image bytes need not match between runs: rendering libraries, fonts, SVG identifiers/metadata, and environment settings can change exported bytes without changing financial values. Each run hashes its own generated outputs. Compare policies and numerical audit tables when assessing analytical equivalence, rather than requiring identical image digests.</p>
+<h2 id="8-output-isolation-and-failure-behavior">8. Output Isolation and Failure Behavior</h2>
+<p>The output path must not already exist. This prevents a new run from reusing an old successful report directory and accidentally combining stale and current files. Input parsing and financial analysis finish before the directory is created.</p>
+<p>If a later export or write fails, a partial new directory may remain. The files are not committed as an atomic transaction. Do not treat a partial directory as a completed report. A successful run writes <code>evidence.json</code> last, and readers should verify its listed hashes against the referenced files before relying on a copied bundle.</p>
+<p>An existing directory is rejected without replacing its files. For another demonstration run, select a new path, such as <code>output/run02</code>. Tests use temporary fresh directories and clean them automatically. No cleanup command that deletes reader data is needed to reproduce the lab.</p>
+<p>The program records <code>null</code> for an unavailable final strict linked return. It uses JSON serialization with <code>allow_nan=False</code>, so unhandled nonstandard NaN values cannot silently become JSON numeric literals. CSV audit outputs use the explicit marker <code>NA</code>; interpret it as unknown or baseline-undefined according to the relevant column/product.</p>
+<h2 id="9-implementation--dashboardpy">9. Implementation — <code>dashboard.py</code></h2>
+<p>Create <code>visualization_lab_813</code> and save the fixture above, this implementation, and the tests below. No earlier lab modules are imported.</p>
+<p>The general helpers accept an expected grid of 3–31 consecutive 24-hour aware instants in supported UTC years 2000–2100. The asset universe remains exactly ALPHA/BETA. <code>main</code> deliberately supplies the fixed six-instant fixture grid; supporting another window requires editing that explicit declaration and reviewing labels/output expectations.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Reproducible static financial dashboard with coverage and audit exports."""
+import argparse
+import csv
+from decimal import Decimal
+import hashlib
+import io
+import json
+from pathlib import Path
+import platform
+import re
+from datetime import timezone
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+import matplotlib.dates as mdates
+from typing import Callable
+from datetime import tzinfo
+# Local signatures for the Matplotlib date functions used in this lab.
+date_numbers: Callable[[object], "np.ndarray"] = mdates.date2num
+date_formatter: Callable[[str, tzinfo], mdates.DateFormatter] = mdates.DateFormatter
+from matplotlib.ticker import PercentFormatter, MaxNLocator
+import numpy as np
+import pandas as pd
+
+ASSETS = ('ALPHA', 'BETA')
+HEADER = ['timestamp', 'asset', 'currency', 'price']
+
+
+from typing import TypedDict
+
+
+class AssetSummary(TypedDict):
+    asset: str
+    observed_prices: int
+    known_intervals: int
+    endpoint_only_change: float | None
+    final_strict_linked: float | None
+
+
+class Coverage(TypedDict):
+    assets: list[AssetSummary]
+    expected_price_cells: int
+    observed_price_cells: int
+    expected_intervals_per_asset: int
+    complete_pair_intervals: int
+    full_linked_paths: int
+
+
+class Analysis(TypedDict):
+    prices: pd.DataFrame
+    indexed: pd.DataFrame
+    returns: pd.DataFrame
+    linked: pd.DataFrame
+    pairs: pd.DataFrame
+    report: Coverage
+
+
+def validate_grid(grid: object) -&gt; pd.DatetimeIndex:
+    if (not isinstance(grid, pd.DatetimeIndex) or grid.tz is None or grid.hasnans
+            or not grid.is_unique or not grid.is_monotonic_increasing
+            or not 3 &lt;= len(grid) &lt;= 31):
+        raise ValueError('expected grid needs 3..31 sorted unique aware instants')
+    grid = grid.tz_convert('UTC').copy()
+    if (grid[0].year &lt; 2000 or grid[-1].year &gt; 2100
+            or not (grid[1:]-grid[:-1] == pd.Timedelta(days=1)).all()):
+        raise ValueError('grid must contain consecutive 24-hour instants in 2000..2100')
+    return grid
+
+
+def load_prices(path: Path | str, expected: object) -&gt; tuple[pd.DataFrame, dict[str, object]]:
+    grid = validate_grid(expected)
+    with Path(path).open('rb') as stream:
+        raw = stream.read(100001)
+    if not 1 &lt;= len(raw) &lt;= 100000:
+        raise ValueError('CSV must contain 1..100000 bytes')
+    try:
+        rows = list(csv.reader(io.StringIO(raw.decode('utf-8'), newline=''), strict=True))
+    except (UnicodeError, csv.Error) as exc:
+        raise ValueError('invalid UTF-8 CSV') from exc
+    if not rows or rows[0] != HEADER or not 1 &lt;= len(rows)-1 &lt;= len(grid)*2:
+        raise ValueError('wrong header or row count')
+    records = []; seen = set()
+    for row in rows[1:]:
+        if len(row) != 4:
+            raise ValueError('each row must have exactly four fields')
+        timestamp, asset, currency, token = row
+        if (not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', timestamp)
+                or asset not in ASSETS or currency != 'USD'
+                or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', token)):
+            raise ValueError('invalid timestamp, asset, currency, or decimal token')
+        instant = pd.Timestamp(timestamp)
+        amount = Decimal(token)
+        if not Decimal('0.000001') &lt;= amount &lt;= Decimal('1000000'):
+            raise ValueError('decimal price outside the input bounds')
+        price = float(amount)
+        key = (instant, asset)
+        if key in seen or instant not in grid or not 1e-6 &lt;= price &lt;= 1e6:
+            raise ValueError('duplicate/off-grid key or price outside [1e-6,1e6]')
+        seen.add(key); records.append((instant, asset, price))
+    table = pd.DataFrame(records, columns=['timestamp', 'asset', 'price'])
+    prices = table.pivot(index='timestamp', columns='asset', values='price').reindex(index=grid, columns=ASSETS)
+    prices.columns.name = None; prices.index.name = 'timestamp'
+    return prices, {'input_sha256': hashlib.sha256(raw).hexdigest(), 'source_rows': len(records)}
+
+
+def analyze(prices: object) -&gt; Analysis:
+    if (not isinstance(prices, pd.DataFrame) or tuple(prices.columns) != ASSETS
+            or any(dtype != np.dtype('float64') for dtype in prices.dtypes)):
+        raise ValueError('prices must have ALPHA/BETA float64 columns')
+    grid = validate_grid(prices.index)
+    p = prices.to_numpy(copy=True)
+    finite = p[np.isfinite(p)]
+    if (np.isinf(p).any() or (finite &lt; 1e-6).any() or (finite &gt; 1e6).any()
+            or not np.isfinite(p[0]).all()):
+        raise ValueError('valid positive observed prices and both baselines required')
+    clean = pd.DataFrame(p, index=grid, columns=ASSETS)
+    clean.index.name = 'timestamp'
+    gross = p[1:] / p[:-1]
+    near = (gross &gt;= 0.5) &amp; (gross &lt;= 2.0)
+    changes = gross - 1.0
+    np.divide(p[1:] - p[:-1], p[:-1], where=near, out=changes)
+    logs = np.log(gross)
+    logs[near] = np.log1p(changes[near])
+    # A missing interval makes every subsequent cumulative sum unknown.
+    accumulated = np.cumsum(logs, axis=0)
+    cumulative = np.expm1(accumulated, where=np.isfinite(accumulated),
+                          out=np.full_like(accumulated, np.nan))
+    returns = pd.DataFrame(np.vstack([np.full(2, np.nan), changes]), index=grid, columns=ASSETS)
+    linked = pd.DataFrame(np.vstack([np.zeros(2), cumulative]), index=grid, columns=ASSETS)
+    indexed = 100*clean/clean.iloc[0]
+    pairs = returns.iloc[1:].dropna(how='any').copy()
+    summaries: list[AssetSummary] = []
+    for j, asset in enumerate(ASSETS):
+        endpoint = (p[-1,j]-p[0,j])/p[0,j] if np.isfinite(p[-1,j]) else None
+        final_linked = float(linked.iat[-1,j]) if pd.notna(linked.iat[-1,j]) else None
+        summaries.append({'asset': asset, 'observed_prices': int(np.isfinite(p[:,j]).sum()),
+                          'known_intervals': int(returns[asset].iloc[1:].notna().sum()),
+                          'endpoint_only_change': endpoint, 'final_strict_linked': final_linked})
+    report: Coverage = {'assets': summaries, 'expected_price_cells': int(p.size),
+              'observed_price_cells': int(np.isfinite(p).sum()),
+              'expected_intervals_per_asset': len(grid)-1, 'complete_pair_intervals': len(pairs),
+              'full_linked_paths': sum(s['final_strict_linked'] is not None for s in summaries)}
+    return {'prices': clean, 'indexed': indexed, 'returns': returns, 'linked': linked,
+            'pairs': pairs, 'report': report}
+
+
+def build_dashboard(result: Analysis) -&gt; tuple[Figure, np.ndarray]:
+    prices, returns = result['prices'], result['returns']; report = result['report']
+    x = date_numbers(pd.DatetimeIndex(prices.index).to_pydatetime())
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout='constrained')
+    styles = [('ALPHA', '#0072B2', 'o', '-'), ('BETA', '#D55E00', 's', '--')]
+    for asset, color, marker, style in styles:
+        axes[0,0].plot(x, result['indexed'][asset], color=color, marker=marker, linestyle=style, label=asset)
+        axes[0,1].plot(x, result['linked'][asset], color=color, marker=marker, linestyle=style, label=asset)
+    axes[0,0].set(title='Indexed supplied prices | gaps retained', ylabel='Price index (baseline 100)')
+    axes[0,1].set(title='Strict linked returns | no skip or restart', ylabel='Cumulative price return')
+    axes[0,1].yaxis.set_major_formatter(PercentFormatter(xmax=1.))
+    for ax in axes[0]:
+        ticks = np.linspace(0, len(x)-1, min(6, len(x)), dtype=int)
+        ax.legend(fontsize=8); ax.grid(alpha=.2); ax.set_xticks(x[ticks])
+        ax.xaxis.set_major_formatter(date_formatter('%b %d', timezone.utc))
+        ax.set_xlabel('UTC observation date')
+    observed = returns.iloc[1:].to_numpy(); finite = observed[np.isfinite(observed)]
+    lower = min(-.15, float(finite.min())) if len(finite) else -.15
+    upper = max(.15, float(finite.max())) if len(finite) else .15
+    edges = np.linspace(lower, upper, 7)
+    for asset, color, marker, style in styles:
+        sample = returns[asset].iloc[1:].dropna().to_numpy()
+        counts, _ = np.histogram(sample, bins=edges)
+        axes[1,0].stairs(counts, edges, color=color, linestyle=style, linewidth=2,
+                         label=f'{asset}: n={len(sample)}/{len(prices)-1}')
+    axes[1,0].set(title='Observed adjacent-return counts | shared bins',
+                  xlabel='24-hour simple price return', ylabel='Observed intervals')
+    axes[1,0].xaxis.set_major_formatter(PercentFormatter(xmax=1., decimals=0))
+    axes[1,0].yaxis.set_major_locator(MaxNLocator(integer=True)); axes[1,0].set_ylim(bottom=0)
+    axes[1,0].legend(fontsize=8); axes[1,0].grid(alpha=.2)
+    pairs = result['pairs']
+    if len(pairs):
+        axes[1,1].scatter(pairs.BETA, pairs.ALPHA, color='#0072B2', edgecolors='black', linewidths=.5)
+    else:
+        axes[1,1].text(.5, .5, 'No complete pairs', transform=axes[1,1].transAxes, ha='center')
+    axes[1,1].axhline(0, color='gray', linewidth=.7); axes[1,1].axvline(0, color='gray', linewidth=.7)
+    axes[1,1].set(title=f'Paired adjacent returns | complete {len(pairs)}/{len(prices)-1}',
+                  xlabel='BETA simple price return', ylabel='ALPHA simple price return')
+    for axis in [axes[1,1].xaxis, axes[1,1].yaxis]: axis.set_major_formatter(PercentFormatter(xmax=1., decimals=2))
+    axes[1,1].grid(alpha=.2)
+    window = f'{prices.index[0]:%Y-%m-%d} to {prices.index[-1]:%Y-%m-%d} UTC'
+    fig.suptitle(f'Synthetic financial analytics dashboard | {window}\n'
+                 f'Prices {report["observed_price_cells"]}/{report["expected_price_cells"]}; '
+                 f'full linked paths {report["full_linked_paths"]}/2; no filling', fontsize=12)
+    fig.supxlabel('Price-only USD inputs | no portfolio aggregation, annualization, fitted distribution, or causal inference', fontsize=9)
+    return fig, axes
+
+
+def run(input_path: Path | str, output_dir: Path | str, expected: object) -&gt; dict[str, object]:
+    prices, metadata = load_prices(input_path, expected)
+    result = analyze(prices)
+    output = Path(output_dir)
+    # Fresh directory prevents old report files from being mistaken for this run.
+    output.mkdir(parents=True, exist_ok=False)
+    fig, _ = build_dashboard(result)
+    try:
+        fig.savefig(output/'dashboard.png', dpi=150)
+        fig.savefig(output/'dashboard.svg')
+    finally:
+        plt.close(fig)
+    result['prices'].to_csv(output/'aligned_prices.csv', na_rep='NA')
+    result['returns'].to_csv(output/'adjacent_returns.csv', na_rep='NA')
+    result['linked'].to_csv(output/'strict_linked_returns.csv', na_rep='NA')
+    result['pairs'].to_csv(output/'complete_return_pairs.csv', na_rep='NA')
+    evidence = {**metadata, **result['report'], 'window_start': prices.index[0].isoformat(),
+                'window_end': prices.index[-1].isoformat(), 'currency': 'USD',
+                'policy': 'point prices; adjacent 24h returns; strict linked paths; no filling',
+                'code_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                'runtime': {'python': platform.python_version(), 'numpy': np.__version__,
+                            'pandas': pd.__version__, 'matplotlib': matplotlib.__version__}}
+    evidence['output_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in sorted(output.iterdir()) if p.is_file()}
+    # Write evidence last. It records completion of these writes, not model certification.
+    (output/'evidence.json').write_text(json.dumps(evidence, indent=2, allow_nan=False)+'\n', encoding='utf-8')
+    return evidence
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input', default='prices.csv')
+    parser.add_argument('--out', default='output/run01')
+    args = parser.parse_args()
+    expected = pd.date_range('2026-01-01T00:00:00Z', periods=6, freq='D')
+    evidence = run(args.input, args.out, expected)
+    print(f'Price coverage: {evidence["observed_price_cells"]}/{evidence["expected_price_cells"]}')
+    print(f'Complete return pairs: {evidence["complete_pair_intervals"]}/5')
+    print(f'Full strict linked paths: {evidence["full_linked_paths"]}/2')
+    print(f'Input SHA-256: {evidence["input_sha256"]}')
+    print(f'Saved dashboard, audit tables, and evidence to {args.out}')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The byte limit bounds the read, and the row/field/key checks run before pivoting. The application rejects off-grid and duplicate records rather than relying on pivoting or reindexing to resolve them. Blank rows, altered headers, missing fields, unsupported tokens, and invalid calendar timestamps are not silently repaired.</p>
+<p>The analysis helper copies arrays before constructing products. The common initial prices are required even if later cells are missing. It permits missing endpoints, in which case the endpoint-only summary is also withheld. It makes no portfolio aggregation claim because no holdings or portfolio-weight inputs are supplied.</p>
+<h2 id="10-acceptance-tests--test_dashboardpy">10. Acceptance Tests — <code>test_dashboard.py</code></h2>
+<p>Save this file beside <code>dashboard.py</code> and <code>prices.csv</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+import numpy as np
+import pandas as pd
+from numpy.testing import assert_allclose, assert_array_equal
+from pandas.testing import assert_frame_equal
+from dashboard import Analysis, load_prices, analyze, build_dashboard, run
+import matplotlib.pyplot as plt
+
+HERE = Path(__file__).resolve().parent
+RAW = (HERE/'prices.csv').read_bytes()
+GRID = pd.date_range('2026-01-01T00:00:00Z', periods=6, freq='D')
+
+
+class DashboardTests(unittest.TestCase):
+    def load_bytes(self, raw: bytes) -&gt; tuple[pd.DataFrame, dict[str, object]]:
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'prices.csv'; path.write_bytes(raw)
+            return load_prices(path, GRID)
+
+    def result(self) -&gt; Analysis:
+        return analyze(self.load_bytes(RAW)[0])
+
+    def test_01_ingestion_hash_and_grid_coverage(self) -&gt; None:
+        prices, meta=self.load_bytes(RAW)
+        self.assertEqual(meta['input_sha256'],hashlib.sha256(RAW).hexdigest())
+        self.assertEqual(meta['source_rows'],11); self.assertEqual(prices.shape,(6,2))
+        self.assertTrue(pd.isna(prices.iloc[3,0])); self.assertEqual(prices.notna().sum().sum(),11)
+
+    def test_02_exact_returns_and_genuine_zero(self) -&gt; None:
+        result=self.result(); r=result['returns']
+        assert_allclose(r.ALPHA.iloc[1:3],[.1,-.1])
+        assert_array_equal(r.ALPHA.notna(),[False,True,True,False,False,True])
+        self.assertEqual(r.ALPHA.iloc[-1],0.)
+        assert_allclose(r.BETA.iloc[1:],np.array([202/200,204/202,206/204,208/206,210/208])-1)
+
+    def test_03_strict_linking_and_endpoint_separation(self) -&gt; None:
+        result=self.result(); linked=result['linked']
+        assert_allclose(linked.ALPHA.iloc[:3],[0,.1,-.01],atol=1e-14)
+        self.assertTrue(linked.ALPHA.iloc[3:].isna().all())
+        a,b=result['report']['assets']
+        if a['endpoint_only_change'] is None: self.fail('expected endpoint_only_change')
+        self.assertAlmostEqual(a['endpoint_only_change'],.08)
+        self.assertIsNone(a['final_strict_linked'])
+        if b['final_strict_linked'] is None: self.fail('expected final_strict_linked')
+        self.assertAlmostEqual(b['final_strict_linked'],.05)
+        self.assertEqual(result['report']['full_linked_paths'],1)
+
+    def test_04_exact_complete_pair_selection(self) -&gt; None:
+        result=self.result(); pairs=result['pairs']
+        assert_array_equal(pairs.index,GRID[[1,2,5]])
+        assert_allclose(pairs.ALPHA,[.1,-.1,0])
+        self.assertEqual(result['report']['complete_pair_intervals'],3)
+
+    def test_05_duplicate_key_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError): self.load_bytes(RAW+RAW.splitlines(keepends=True)[1])
+
+    def test_06_schema_and_field_count_rejected(self) -&gt; None:
+        for raw in [RAW.replace(b'timestamp,asset,currency,price',b'timestamp,asset,price,currency'),
+                    RAW.replace(b',USD,100\n',b',USD,100,extra\n',1)]:
+            with self.assertRaises(ValueError): self.load_bytes(raw)
+
+    def test_07_currency_and_asset_rejected(self) -&gt; None:
+        for raw in [RAW.replace(b'USD',b'EUR',1),RAW.replace(b'ALPHA',b'OTHER',1)]:
+            with self.assertRaises(ValueError): self.load_bytes(raw)
+
+    def test_08_timestamp_and_offgrid_rejected(self) -&gt; None:
+        for raw in [RAW.replace(b'00:00:00Z',b'00:00:00',1),
+                    RAW.replace(b'2026-01-01T00:00:00Z',b'2026-01-01T00:01:00Z',1)]:
+            with self.assertRaises(ValueError): self.load_bytes(raw)
+
+    def test_09_bad_price_tokens_and_bounds(self) -&gt; None:
+        for token in [b'NaN',b'inf',b'1e2',b' 100',b'0',b'1000001',b'1000000.00000000001',b'0.00000099999999999999999']:
+            with self.assertRaises(ValueError): self.load_bytes(RAW.replace(b',USD,100\n',b',USD,'+token+b'\n',1))
+
+    def test_10_byte_limit_and_encoding(self) -&gt; None:
+        for raw in [b'',b'x'*100001,RAW+b'\xff']:
+            with self.assertRaises(ValueError): self.load_bytes(raw)
+
+    def test_11_expected_grid_and_baseline(self) -&gt; None:
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'p.csv'; path.write_bytes(RAW)
+            with self.assertRaises(ValueError): load_prices(path,GRID.tz_localize(None))
+            with self.assertRaises(ValueError): load_prices(path,GRID.delete(2))
+        prices=self.load_bytes(RAW)[0]; prices.iloc[0,0]=np.nan
+        with self.assertRaises(ValueError): analyze(prices)
+
+    def test_12_row_order_and_source_preservation(self) -&gt; None:
+        lines=RAW.decode().splitlines()
+        reverse=('\n'.join([lines[0]]+lines[:0:-1])+'\n').encode()
+        a=self.load_bytes(RAW)[0]; b=self.load_bytes(reverse)[0]
+        assert_frame_equal(a,b)
+        original=a.copy(deep=True); result=analyze(a); result['prices'].iloc[0,0]=999
+        assert_frame_equal(a,original)
+
+    def test_13_no_complete_intervals_diagnostic(self) -&gt; None:
+        prices=self.load_bytes(RAW)[0]; prices.iloc[1:]=np.nan
+        result=analyze(prices); self.assertEqual(len(result['pairs']),0)
+        fig,axes=build_dashboard(result)
+        try: self.assertEqual(axes[1,1].texts[0].get_text(),'No complete pairs')
+        finally: plt.close(fig)
+
+    def test_14_plot_values_and_histogram_accounting(self) -&gt; None:
+        result=self.result(); fig,axes=build_dashboard(result)
+        try:
+            assert_allclose(axes[0,0].lines[0].get_ydata(),[100,110,99,np.nan,108,108],equal_nan=True)
+            self.assertTrue(np.isnan(axes[0,1].lines[0].get_ydata()[3:]).all())
+            self.assertEqual(axes[1,0].patches[0].get_data().values.sum(),3)
+            self.assertEqual(axes[1,0].patches[1].get_data().values.sum(),5)
+            assert_allclose(axes[1,1].collections[0].get_offsets(),result['pairs'][['BETA','ALPHA']].to_numpy())
+        finally: plt.close(fig)
+
+        grid = pd.date_range('2026-01-01', periods=31, tz='UTC')
+        dense = pd.DataFrame({'ALPHA': 100.+np.arange(31), 'BETA': 200.+np.arange(31)}, index=grid)
+        fig, axes = build_dashboard(analyze(dense))
+        try:
+            fig.canvas.draw()
+            for ax in axes[0]:
+                boxes = [label.get_window_extent() for label in ax.get_xticklabels()]
+                self.assertEqual(len(boxes), 6)
+                self.assertFalse(any(a.overlaps(b) for a,b in zip(boxes,boxes[1:])))
+                self.assertEqual(len(ax.lines[0].get_xdata()), 31)
+        finally: plt.close(fig)
+
+    def test_15_full_export_hashes_json_csv_and_cleanup(self) -&gt; None:
+        before=set(plt.get_fignums())
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'p.csv'; path.write_bytes(RAW); output=Path(folder)/'run'
+            evidence=run(path,output,GRID)
+            stored=json.loads((output/'evidence.json').read_text())
+            self.assertEqual(stored,evidence); self.assertEqual(len(stored['output_sha256']),6)
+            for name,digest in stored['output_sha256'].items():
+                self.assertEqual(hashlib.sha256((output/name).read_bytes()).hexdigest(),digest)
+            self.assertEqual((output/'dashboard.png').read_bytes()[:8],b'\x89PNG\r\n\x1a\n')
+            self.assertTrue(ElementTree.parse(output/'dashboard.svg').getroot().tag.endswith('svg'))
+            exported=pd.read_csv(output/'adjacent_returns.csv',index_col=0)
+            self.assertTrue(pd.isna(exported.ALPHA.iloc[3])); self.assertEqual(exported.ALPHA.iloc[-1],0)
+            self.assertIsNone(stored['assets'][0]['final_strict_linked'])
+        self.assertEqual(set(plt.get_fignums()),before)
+
+    def test_16_existing_output_and_validation_before_writes(self) -&gt; None:
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'p.csv'; path.write_bytes(RAW)
+            existing=Path(folder)/'existing'; existing.mkdir(); marker=existing/'keep'; marker.write_text('keep')
+            with self.assertRaises(FileExistsError): run(path,existing,GRID)
+            self.assertEqual(marker.read_text(),'keep')
+            bad=Path(folder)/'bad.csv'; bad.write_text('bad')
+            output=Path(folder)/'new'
+            with self.assertRaises(ValueError): run(bad,output,GRID)
+            self.assertFalse(output.exists())
+
+
+if __name__=='__main__':
+    unittest.main()</code></pre>
+<p>The suite has <strong>16 test methods</strong>, covering:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 6"><table>
+<thead>
+<tr class="header">
+<th>Acceptance area</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input identity and grid</td>
+<td>SHA-256 of consumed bytes, source row count, aligned dimensions and gap</td>
+</tr>
+<tr class="even">
+<td>Financial arithmetic</td>
+<td>Exact known returns, observed zero, strict linking, endpoint-only separation</td>
+</tr>
+<tr class="odd">
+<td>Pair selection</td>
+<td>Exact three interval labels and coordinate values</td>
+</tr>
+<tr class="even">
+<td>Rejection behavior</td>
+<td>Duplicate keys, wrong header/field count, asset/currency, timestamps, tokens, bounds, byte limit, encoding, invalid grid/baseline</td>
+</tr>
+<tr class="odd">
+<td>Source integrity</td>
+<td>Row-order invariance and unchanged input frame after analysis/output mutation</td>
+</tr>
+<tr class="even">
+<td>Diagnostic edge case</td>
+<td>No complete return intervals or scatter pairs</td>
+</tr>
+<tr class="odd">
+<td>Plot mapping</td>
+<td>Indexed/linked lines, histogram count totals, scatter offsets</td>
+</tr>
+<tr class="even">
+<td>Export bundle</td>
+<td>PNG signature, SVG XML, CSV missing/zero distinctions, strict JSON <code>null</code>, all six output hashes, figure cleanup</td>
+</tr>
+<tr class="odd">
+<td>Output safety</td>
+<td>Existing output retained; invalid input creates no new output directory</td>
+</tr>
+</tbody>
+</table>
+</div><p>These checks verify the program's defined ingestion, calculation, and report contract. They do not certify a real price feed, a financial risk model, or accessibility compliance. A separate visual inspection of the exported PNG remains required.</p>
+<h2 id="11-environment-and-execution">11. Environment and Execution</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, pandas 2.2.3, and Matplotlib 3.10.8 on Linux. These are tested versions, not a claim about the latest releases. Standard-library dependencies require no separate package installation.</p>
+<p>Windows PowerShell, from the parent of the lab directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3.12 -m venv .venv-813
+.\.venv-813\Scripts\python.exe -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+Set-Location visualization_lab_813
+..\.venv-813\Scripts\python.exe -m unittest -v
+..\.venv-813\Scripts\python.exe dashboard.py --input prices.csv --out output/run01
+..\.venv-813\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3.12 -m venv .venv-813
+.venv-813/bin/python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+cd visualization_lab_813
+../.venv-813/bin/python -m unittest -v
+../.venv-813/bin/python dashboard.py --input prices.csv --out output/run01
+../.venv-813/bin/python -m compileall -q .</code></pre>
+<p>Publication execution was on Linux. Windows and macOS command paths are provided for readers and were not executed for this publication. Agg writes files without opening a desktop chart window. The suite reports 16 passing methods; compilation succeeds quietly.</p>
+<p>Expected coverage output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>Price coverage: 11/12
+Complete return pairs: 3/5
+Full strict linked paths: 1/2
+Input SHA-256: &lt;digest of the exact local prices.csv bytes&gt;
+Saved dashboard, audit tables, and evidence to output/run01</code></pre>
+<p>For the exact LF-terminated UTF-8 fixture used in publication, the input digest was:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>0f9ec721d779423c2505a6c7788b81d60fba107e8347c7891c1f4973c006f27c</code></pre>
+<p>Changing line endings, row ordering, or numeric formatting can change that digest while preserving parsed price values. Do not modify a file merely to force its hash to match an example; inspect and record the bytes actually consumed. A second local publication demonstration used a fresh <code>output/run02</code> after implementation review, consistent with the no-reuse output policy.</p>
+<h2 id="12-inspect-the-published-shape-dashboard">12. Inspect the Published-Shape Dashboard</h2>
+<p>Open the generated <code>dashboard.png</code> at its intended reading size and check:</p>
+<ol type="1">
+<li>The title names the UTC window and coverage <code>11/12</code> prices, <code>1/2</code> full linked paths, and no filling.</li>
+<li>ALPHA's indexed path breaks at Jan 4 but later observed prices at index 108 remain visible. BETA's index reaches 105.</li>
+<li>ALPHA's strict linked path ends after -1% on Jan 3; it does not resume at its later endpoint-only +8% price change.</li>
+<li>BETA's full strict linked path ends at +5%.</li>
+<li>Histogram legends disclose ALPHA <code>n=3/5</code> and BETA <code>n=5/5</code>; common edges include all observed interval returns.</li>
+<li>The scatter includes exactly three points, including ALPHA's observed zero paired with BETA's Jan 6 return.</li>
+<li>Axis units, legends, date labels, and the price-only/no-inference scope note are legible.</li>
+</ol>
+<p>The publication PNG was rendered and visually inspected. The SVG was structurally validated by XML parsing; no separate browser rendering or assistive-technology assessment of the SVG is claimed.</p>
+<p>For exact-value review, open the CSV audit tables alongside the image. Visual interpolation between supplied price observations is not an observed intraday path. Histogram appearance from three or five values supports no market-distribution conclusion. A three-point scatter supports no reliable statistical inference here, so the report intentionally releases no correlation or fitted line.</p>
+<h2 id="13-evidence-verification-exercise">13. Evidence Verification Exercise</h2>
+<p>Save the following optional helper as <code>verify_outputs.py</code> if you want a direct hash check of a generated bundle. It reads only the selected output directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>import hashlib
+import json
+from pathlib import Path
+
+folder = Path("output/run01")
+evidence = json.loads((folder / "evidence.json").read_text(encoding="utf-8"))
+for name, expected_digest in evidence["output_sha256"].items():
+    actual = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+    if actual != expected_digest:
+        raise ValueError(f"Output digest mismatch: {name}")
+print("All recorded output digests match.")</code></pre>
+<p>Use the actual fresh run path if it differs. The acceptance test performs the same comparison for its temporary output bundle. This helper checks consistency with the recorded evidence; because the evidence is not independently signed or authenticated, it does not prove provenance against an adversarially modified bundle.</p>
+<h2 id="14-troubleshooting-and-reporting-decisions">14. Troubleshooting and Reporting Decisions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 7"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause or meaning</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FileExistsError</code> at output creation</td>
+<td>The selected run directory already exists</td>
+<td>Choose a new run path; inspect the prior directory separately</td>
+</tr>
+<tr class="even">
+<td>Wrong header or field count</td>
+<td>Source format differs from the contract</td>
+<td>Correct the declared source/export or write a separately tested parser</td>
+</tr>
+<tr class="odd">
+<td>Invalid decimal token</td>
+<td>Exponents, blanks, signs, or missing-value strings are present</td>
+<td>Apply an explicit ingestion policy; do not coerce silently</td>
+</tr>
+<tr class="even">
+<td>Duplicate key rejected</td>
+<td>More than one price is supplied for an asset/instant</td>
+<td>Resolve under an upstream documented rule</td>
+</tr>
+<tr class="odd">
+<td>Off-grid timestamp rejected</td>
+<td>The source and expected observation schedule differ</td>
+<td>Reconcile timestamp semantics and schedule before plotting</td>
+</tr>
+<tr class="even">
+<td>Baseline missing</td>
+<td>One common initial price is unavailable</td>
+<td>Correct the data or define a new explicit comparison baseline</td>
+</tr>
+<tr class="odd">
+<td>Linked path stops while endpoint price exists</td>
+<td>A required intermediate ratio is unknown</td>
+<td>Retain the strict path policy and label endpoint-only output separately</td>
+</tr>
+<tr class="even">
+<td>Histograms have different sample sizes</td>
+<td>The assets have different interval coverage</td>
+<td>Read the disclosed counts; do not interpret heights without denominators</td>
+</tr>
+<tr class="odd">
+<td>Scatter says no complete pairs</td>
+<td>No interval has both returns</td>
+<td>Investigate coverage rather than inventing pairs</td>
+</tr>
+<tr class="even">
+<td>Partial output directory without evidence</td>
+<td>Export did not finish</td>
+<td>Diagnose the error and use a fresh directory for the next attempt</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-applied-exercises-and-extensions">15. Applied Exercises and Extensions</h2>
+<ol type="1">
+<li><strong>Known arithmetic:</strong> Reconcile ALPHA's +10%, -10%, and linked -1% through Jan 3 using the source prices.<br>
+<strong>Guidance:</strong> <code>110/100 - 1</code>, <code>99/110 - 1</code>, and <code>99/100 - 1</code> give the required values.</li>
+<li><strong>Gap policy:</strong> Why does ALPHA's final zero adjacent return not restore its linked path?<br>
+<strong>Guidance:</strong> The earlier unknown ratios remain required to link from the original baseline.</li>
+<li><strong>Coverage:</strong> Which interval endpoints form the scatter pairs?<br>
+<strong>Guidance:</strong> Jan 2, Jan 3, and Jan 6. Confirm them in <code>complete_return_pairs.csv</code>.</li>
+<li><strong>Source order:</strong> Reverse the data rows without changing the header. What should change?<br>
+<strong>Guidance:</strong> The byte hash changes; aligned prices and financial outputs remain the same.</li>
+<li><strong>Rejection:</strong> Add an identical duplicate key and run into a new output path. What should happen?<br>
+<strong>Guidance:</strong> Validation fails before creating the new report directory.</li>
+<li><strong>Complete fixture:</strong> In a separate test fixture, supply an ALPHA Jan 4 price of 105. What becomes releasable?<br>
+<strong>Guidance:</strong> All ALPHA adjacent intervals and its final strict linked +8% path become known; complete pair coverage rises to 5/5.</li>
+<li><strong>Independent schedule:</strong> Why not infer the expected grid from source timestamps?<br>
+<strong>Guidance:</strong> A completely absent time point could then disappear from the expectations and coverage count.</li>
+<li><strong>Extension scope:</strong> What must change before this becomes a real portfolio dashboard?<br>
+<strong>Guidance:</strong> Add complete holdings/weights, valuation and currency conventions, data lineage, portfolio-return definitions, and appropriate acceptance tests. Two asset price paths alone do not establish a portfolio result.</li>
+</ol>
+<p>Further extensions should preserve the separation between input validation, financial calculations, report design, and release evidence. Adding an interactive interface does not remove any of those responsibilities. A probabilistic forecast, risk statistic, or new contract type needs its own model definition and validation before receiving a new panel.</p>
+<h2 id="16-verified-primary-references">16. Verified Primary References</h2>
+<p>NumPy documents <a href="https://numpy.org/doc/2.3/reference/generated/numpy.log1p.html">log1p</a>, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.cumsum.html">cumsum</a> and <a href="https://numpy.org/doc/2.3/reference/generated/numpy.expm1.html">expm1</a> for the linked-return implementation.</p>
+<ol type="1">
+<li>Python 3.12, <a href="https://docs.python.org/3.12/library/csv.html"><code>csv</code> — CSV File Reading and Writing</a>: explicit CSV parsing and string-field behavior.</li>
+<li>Python 3.12, <a href="https://docs.python.org/3.12/library/hashlib.html"><code>hashlib</code> — Secure hashes and message digests</a>: SHA-256 digests of consumed/generated bytes.</li>
+<li>pandas 2.2.3, <a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.reindex.html"><code>DataFrame.reindex</code></a>: alignment to declared row/column labels and absent-label missing values.</li>
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.pyplot.subplots.html"><code>pyplot.subplots</code></a>: explicit arrangement and ownership of report Axes.</li>
+</ol>
+<p>The version-family Python documentation may display a newer patch number than the tested interpreter. The price fixture, financial definitions, dashboard design, code, tests, tables, exercises, and prose were independently developed. No market feed, external dashboard, client data, or source example implementation was copied.</p>
+<h2 id="17-editorial-and-validation-record">17. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original project requirements, CSV fixture, financial policies, four-panel report, audit/evidence exports, complete implementation, acceptance suite, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Official version-specific documentation checked; 16 tests, full demonstration exports, and compilation passed in the stated Linux runtime. Coverage, returns, strict linking, endpoint separation, pair selection, histogram counts, output hashes, and rejection behavior were reconciled.</li>
+<li><strong>Production + Copyright Review:</strong> PNG rendered and visually inspected for gaps, linked-path withholding, sample-size labels, scatter pairs, units, legends, and layout. SVG parsed structurally. Full executable code, fixture, and references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this project's defined teaching scope. Review was author-performed, not independent financial-model/data certification, production deployment validation, accessibility certification, or Windows runtime evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.14 — Exercises and Applied Problems.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.12-effective-financial-chart-design.html">Previous · 8.12 — Effective Financial Chart Design</a><a href="8.14-exercises-and-applied-problems.html">Next · 8.14 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.15 — Chapter Project — Production-Quality Financial Library</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2015--chapter-project--production-quality-financial-library">20.15 — Chapter Project — Production-Quality Financial Library</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Design a small financial library with a documented contract, predictable exceptions, financial invariants, reference tests and a reproducible release process. Separate a production-quality engineering goal from evidence that a particular library is ready for production.</p>
+<h2 id="1-project-brief-and-scope">1. Project brief and scope</h2>
+<p>Build <code>finlib</code>, a small, dependency-free educational library that discounts a sequence of equally spaced cash flows. The first element is at time zero; subsequent elements occur at the end of consecutive periods. One constant effective rate applies per period. Amounts share one currency and unit; signs indicate inflows and outflows from the same perspective. The function returns an unrounded binary floating-point amount.</p>
+<p>For cash flows <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>C</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">C_0,\ldots,C_n</annotation></semantics></math></span> and effective per-period rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>P</mi><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mfrac><msub><mi>C</mi><mi>t</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">NPV=\sum_{t=0}^{n}\frac{C_t}{(1+r)^t}.</annotation></semantics></math></span></p>
+<p>Example: <code>[-100.0, 110.0]</code> at 10% has NPV zero in exact arithmetic. <code>[-100.0, 60.0, 60.0]</code> at 10% has NPV approximately 4.1322314050. These are synthetic examples, not investment recommendations.</p>
+<p>The model assumes deterministic cash flows and a flat periodic rate. It excludes actual dates, day counts, taxes, fees, credit, inflation, liquidity, currency conversion and cash-flow uncertainty. It does not calculate IRR. Rate period and cash-flow interval must match. Model suitability requires independent review even if software tests pass.</p>
+<h2 id="2-contract-and-design-decisions">2. Contract and design decisions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Concern</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inputs</td>
+<td>A nonempty <code>list</code> or <code>tuple</code> of built-in <code>float</code> values and a built-in <code>float</code> rate. Booleans, integers and other numeric types are rejected.</td>
+</tr>
+<tr class="even">
+<td>Domain</td>
+<td>Inputs must be finite; rate must be greater than −1. Negative cash flows and negative rates above −1 are permitted.</td>
+</tr>
+<tr class="odd">
+<td>Result</td>
+<td>Finite <code>float</code>, in the same units as the cash flows; no automatic currency rounding.</td>
+</tr>
+<tr class="even">
+<td>Failures</td>
+<td>Invalid input or nonfinite intermediate/result raises <code>ValueError</code>; callers handle failure explicitly.</td>
+</tr>
+<tr class="odd">
+<td>Numerics</td>
+<td>Floating-point rounding, cancellation and underflow may occur; overflow and a lost nonzero rate with nonzero future flows are rejected. Extreme cases can be unsuitable.</td>
+</tr>
+<tr class="even">
+<td>Side effects</td>
+<td>Calculation is deterministic and does not read files, configure logging, fetch data or mutate the input.</td>
+</tr>
+</tbody>
+</table>
+</div><p>This strict teaching interface is intentionally narrower than Python's general numeric ecosystem. The annotations do not enforce it at runtime, and some static checkers allow an <code>int</code> where <code>float</code> is annotated. Decimal accounting, rounding policies, currency metadata and input-size limits need explicit requirements before real use.</p>
+<h2 id="3-project-layout">3. Project layout</h2>
+<p>Create these files in an isolated directory. The package is imported from the project root; packaging and installation are future release tasks, not supplied by this example.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>financial-library/
+  finlib/
+    __init__.py
+    valuation.py
+  tests/
+    test_valuation.py</code></pre>
+<h3 id="finlib__init__py"><code>finlib/__init__.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from .valuation import npv
+
+__all__ = ["npv"]</code></pre>
+<h3 id="finlibvaluationpy"><code>finlib/valuation.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Educational periodic cash-flow valuation; see the documented scope."""
+
+import math
+
+
+def npv(cashflows: list[float] | tuple[float, ...], rate: float) -&gt; float:
+    """Return periodic NPV in cash-flow units, without currency rounding.
+
+    The first cash flow is at t=0; the rate is effective per period.
+    Only finite built-in floats are accepted, with rate &gt; -1.
+    Invalid inputs, a lost rate with future payments and nonfinite intermediates raise ValueError.
+    Floating-point rounding, cancellation and underflow are possible.
+    """
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1.0:
+        raise ValueError("rate must be a finite float greater than -1")
+    if type(cashflows) not in (list, tuple) or not cashflows:
+        raise ValueError("cashflows must be a nonempty list or tuple")
+    if any(type(c) is not float or not math.isfinite(c) for c in cashflows):
+        raise ValueError("cashflows must contain finite floats")
+
+    # Discount backwards using Horner's method. Check each intermediate:
+    # finite inputs can still produce an infinite intermediate.
+    value = 0.0
+    denominator = 1.0 + rate
+    if rate and denominator == 1.0 and any(cashflows[1:]):
+        raise ValueError("rate lost in floating-point addition")
+    for cashflow in reversed(cashflows):
+        value = cashflow + value / denominator
+        if not math.isfinite(value):
+            raise ValueError("nonfinite valuation intermediate")
+    return value</code></pre>
+<p>When adding a nonzero rate to one loses the entire rate, the implementation rejects streams with future payments. For example, at a rate of 1e-16 the flows −10¹⁶ and 10¹⁶ have an NPV near −1, yet the rounded denominator would give zero. Other rounding effects remain possible.</p>
+<p>Horner's method evaluates <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C_0+(C_1+(C_2+\cdots)/(1+r))/(1+r)</annotation></semantics></math></span>. The reverse traversal gives time zero its correct weight. It does not eliminate rounding or overflow, and intermediate overflow may reject cases whose exact final answer is finite. The strict contract makes the outcome explicit rather than silently returning infinity.</p>
+<h3 id="example-use">Example use</h3>
+<p>From the project root, after saving the files:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from finlib import npv
+
+value = npv([-100.0, 60.0, 60.0], 0.10)
+print(f"NPV: {value:.6f}")  # approximately 4.132231</code></pre>
+<p>The display rounds to six decimal places; the function itself does not. Do not interpret the displayed value as a guarantee of six accurate decimals for all inputs.</p>
+<h2 id="4-reference-tests">4. Reference tests</h2>
+<p>Save the following as <code>tests/test_valuation.py</code>. Expected values are derived from the stated formula; invariants complement, rather than replace, independent benchmarks. Tolerances are illustrative in cash-flow units and must be chosen for the intended application.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from typing import cast  # Deliberately malformed fixtures exercise runtime checks.
+import math
+import unittest
+
+from finlib import npv
+
+
+class ValuationTests(unittest.TestCase):
+    def test_one_period_break_even(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(npv([-100.0, 110.0], 0.1), 0.0, rel_tol=0.0, abs_tol=1e-10)
+        )
+
+    def test_two_period_benchmark(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                npv([-100.0, 60.0, 60.0], 0.1), 4.13223140495868, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(npv([-100.0, 60.0, 60.0], 0.0), 20.0)
+
+    def test_time_zero_only(self) -&gt; None:
+        self.assertEqual(npv((25.0,), 0.1), 25.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(npv([0.0, 95.0], -0.05), 100.0, rel_tol=0.0, abs_tol=1e-10)
+        )
+
+    def test_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                npv([-200.0, 120.0, 120.0], 0.1),
+                2.0 * npv([-100.0, 60.0, 60.0], 0.1),
+                rel_tol=1e-12,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_rate_monotonicity_positive_future_flow(self) -&gt; None:
+        self.assertGreater(npv([0.0, 100.0], 0.05), npv([0.0, 100.0], 0.10))
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([], 0.1)
+
+    def test_invalid_rate_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([1.0], -1.0)
+
+    def test_nonfinite_inputs(self) -&gt; None:
+        for flows, rate in [([float("nan")], 0.1), ([1.0], float("inf"))]:
+            with self.subTest(flows=flows, rate=rate):
+                with self.assertRaises(ValueError):
+                    npv(flows, rate)
+
+    def test_wrong_types(self) -&gt; None:
+        for flows, rate in [([1], 0.1), ([1.0], True), ("1", 0.1)]:
+            with self.subTest(flows=flows, rate=rate):
+                with self.assertRaises(ValueError):
+                    npv(cast(list[float], flows), rate)
+
+    def test_nonfinite_intermediate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([-1e16, 1e16], 1e-16)
+        self.assertEqual(npv([1.0, 0.0], 1e-16), 1.0)
+        with self.assertRaises(ValueError):
+            npv([0.0, 1e308], -0.5)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, using Python 3.10 or newer, from the project root:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q finlib tests</code></pre>
+<p>Record the command, Python version, platform, source revision and actual output. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-project-review/README.md">earlier project review</a> records the original relative-only tolerance failure and the corrected absolute tolerance near zero. Running from the project root leaves packaging, installation and independent model approval open.</p>
+<h2 id="5-engineering-and-release-workflow">5. Engineering and release workflow</h2>
+<ol type="1">
+<li>Write requirements and a traceable specification: timing, rate convention, units, input domain and error policy.</li>
+<li>Review the design and derive benchmarks independently. Include cancellation and extreme-value cases appropriate to the use.</li>
+<li>Implement small, side-effect-free functions and preserve clear boundaries between calculation and input/output.</li>
+<li>Review source and run unit, integration, property and regression tests appropriate to risk. Use financial invariants with their assumptions stated.</li>
+<li>Check types, formatting, dependencies and security as applicable; pin and record the build environment and dependency provenance.</li>
+<li>Perform independent mathematical, numerical and model review; reconcile differences with appropriate benchmarks.</li>
+<li>Package and install in a clean environment; test the installed artifact, documentation examples and supported platforms.</li>
+<li>Version the artifact, document changes and known limitations, obtain required approvals, and retain review and test evidence.</li>
+<li>Monitor usage, errors and model performance; define ownership, rollback and change control.</li>
+</ol>
+<p>Library code should not configure application-wide logging. Applications may log operation identifiers and sanitized failure categories; avoid sensitive cash flows, secrets and uncontrolled exception details. A release gate must be based on observed evidence, not merely on the presence of a checklist.</p>
+<h2 id="6-twelve-step-hands-on-lab">6. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the project directories in an isolated workspace.</li>
+<li>Save both package files and the test file exactly as shown.</li>
+<li>Write the input, output, timing and rate contracts in your own words.</li>
+<li>Derive the one-period break-even result by hand.</li>
+<li>Derive the two-period example independently and compare its units.</li>
+<li>Trace the reverse iteration for the two-period example.</li>
+<li>Explain why a rate of −1 is invalid and −5% is allowed.</li>
+<li>Identify the assumptions that make monotonicity valid in the supplied test.</li>
+<li>Propose an extreme or cancellation case and define an expected result and tolerance.</li>
+<li>During deferred QA, run the stated commands and capture real output and environment details.</li>
+<li>Record one model limitation and one software limitation as separate findings.</li>
+<li>Draft a release decision listing evidence, outstanding findings, owner and intended use. Do not claim approval without the applicable review.</li>
+</ol>
+<h2 id="7-forty-worked-exercises">7. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Time zero:</strong> NPV of <code>[50.0]</code> at 10%? <strong>Answer:</strong> 50; it is not discounted.</li>
+<li><strong>Break-even:</strong> NPV of <code>[-100.0, 110.0]</code> at 10%? <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Two periods:</strong> NPV of <code>[-100.0, 60.0, 60.0]</code> at 10%? <strong>Answer:</strong> Approximately 4.132231405.</li>
+<li><strong>Zero rate:</strong> NPV of <code>[-100.0, 60.0, 60.0]</code> at 0%? <strong>Answer:</strong> 20.</li>
+<li><strong>Negative rate:</strong> PV of 95 one period ahead at −5%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Rate boundary:</strong> Why reject −1? <strong>Answer:</strong> The discount denominator is zero.</li>
+<li><strong>Units:</strong> What unit does NPV use? <strong>Answer:</strong> The common cash-flow unit.</li>
+<li><strong>Signs:</strong> Can a cash flow be negative? <strong>Answer:</strong> Yes; signs must follow a consistent perspective.</li>
+<li><strong>Frequency:</strong> Can an annual rate directly discount monthly periods? <strong>Answer:</strong> No; first convert to a consistent effective monthly rate.</li>
+<li><strong>Timing:</strong> Where is the first flow? <strong>Answer:</strong> At time zero.</li>
+<li><strong>Scale:</strong> Double every cash flow. What happens in exact arithmetic? <strong>Answer:</strong> NPV doubles.</li>
+<li><strong>Additivity:</strong> What happens if corresponding flows of two equal-length schedules are added? <strong>Answer:</strong> Their NPV is the sum of individual NPVs in exact arithmetic, at the same rate.</li>
+<li><strong>Rate sensitivity:</strong> What happens to a positive future payment's PV when rate rises? <strong>Answer:</strong> It falls, all else equal.</li>
+<li><strong>Mixed signs:</strong> Is total NPV always decreasing with rate? <strong>Answer:</strong> No; cash-flow signs and timing matter.</li>
+<li><strong>Empty schedule:</strong> What is the specified behavior? <strong>Answer:</strong> Raise <code>ValueError</code>.</li>
+<li><strong>Integer input:</strong> Does <code>[100]</code> satisfy this contract? <strong>Answer:</strong> No; use built-in floats.</li>
+<li><strong>Boolean rate:</strong> Is <code>True</code> accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Is NaN a valid amount? <strong>Answer:</strong> No; nonfinite inputs are rejected.</li>
+<li><strong>Infinity:</strong> Is an infinite rate accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Mutation:</strong> Does the function modify the input list? <strong>Answer:</strong> No.</li>
+<li><strong>Underflow:</strong> Can a small contribution become zero? <strong>Answer:</strong> Yes, with floating-point underflow or rounding.</li>
+<li><strong>Overflow:</strong> Can finite inputs yield a nonfinite intermediate? <strong>Answer:</strong> Yes; the function raises <code>ValueError</code>.</li>
+<li><strong>Cancellation:</strong> Why can close positive and negative terms be difficult? <strong>Answer:</strong> Significant digits can be lost in subtraction.</li>
+<li><strong>Tolerance:</strong> Why use an absolute tolerance around zero? <strong>Answer:</strong> Relative tolerance alone is ineffective against a zero benchmark.</li>
+<li><strong>Rounding:</strong> Does formatted output change the stored result? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Does the function round to cents? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal:</strong> Can <code>Decimal</code> be passed directly? <strong>Answer:</strong> No; this contract accepts built-in floats only.</li>
+<li><strong>Type hints:</strong> Do annotations alone enforce the contract? <strong>Answer:</strong> No; runtime checks do that.</li>
+<li><strong>Exceptions:</strong> Why avoid returning zero on invalid input? <strong>Answer:</strong> Zero could be mistaken for a valid valuation.</li>
+<li><strong>Horner:</strong> Why traverse in reverse? <strong>Answer:</strong> It builds the nested discount expression from the last payment to time zero.</li>
+<li><strong>Tests:</strong> Does a passing test prove all inputs correct? <strong>Answer:</strong> No; it checks specified examples and properties.</li>
+<li><strong>Independence:</strong> Why derive a benchmark separately? <strong>Answer:</strong> To reduce the chance of reproducing the same error.</li>
+<li><strong>Model:</strong> Do software tests establish suitability for a risky bond? <strong>Answer:</strong> No; credit and other omitted risks need review.</li>
+<li><strong>Regression:</strong> What does a regression test protect? <strong>Answer:</strong> A documented expected behavior against unintended changes.</li>
+<li><strong>Logging:</strong> Should the library configure the root logger? <strong>Answer:</strong> No; leave application logging configuration to the caller.</li>
+<li><strong>Sensitive data:</strong> Should all cash flows be logged by default? <strong>Answer:</strong> No; minimize sensitive data in logs.</li>
+<li><strong>Reproducibility:</strong> Which evidence identifies a test run? <strong>Answer:</strong> Revision, environment, command and actual results.</li>
+<li><strong>Installation:</strong> Is importing from the project root an installed-package test? <strong>Answer:</strong> No.</li>
+<li><strong>Release:</strong> Does the title imply production approval? <strong>Answer:</strong> No; actual readiness requires appropriate evidence and authorization.</li>
+<li><strong>Next:</strong> What remains after this section? <strong>Answer:</strong> Section 20.16, Exercises and Applied Problems.</li>
+</ol>
+<h2 id="8-troubleshooting">8. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ModuleNotFoundError</code></td>
+<td>Command run outside project root or files misplaced</td>
+<td>Check layout and run discovery from project root</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Wrong type, invalid rate, nonfinite input or intermediate</td>
+<td>Inspect sanitized inputs and contract; do not substitute zero</td>
+</tr>
+<tr class="odd">
+<td>Small benchmark discrepancy</td>
+<td>Binary floating-point rounding</td>
+<td>Reconcile convention and use a justified tolerance</td>
+</tr>
+<tr class="even">
+<td>Large discrepancy</td>
+<td>Rate frequency, timing, sign or units differ</td>
+<td>Reconcile assumptions before changing tolerances</td>
+</tr>
+<tr class="odd">
+<td>Tests pass but use is unsuitable</td>
+<td>Model assumptions omit material risk</td>
+<td>Perform independent model review</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="9-key-takeaways">9. Key takeaways</h2>
+<p>A financial library requires a precise contract, tested implementation, numerical policy, documented limitations and reproducible evidence. The project demonstrates a small foundation; a production release also needs context-specific validation, controls and operational ownership.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python documentation: <code>unittest</code></a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python documentation: <code>math.isclose</code></a></li>
+</ul>
+<p><strong>Next:</strong> 20.16 — Exercises and Applied Problems.</p>
+<nav class="reading" aria-label="Section navigation"><a href="20.14-model-validation-vs-software-validation.html">Previous · 20.14 — Model Validation vs. Software Validation</a><a href="20.16-exercises-and-applied-problems.html">Next · 20.16 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

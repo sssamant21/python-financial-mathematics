@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.2 — Simple Returns</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="132--simple-returns">13.2 — Simple Returns</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Compute simple (arithmetic) returns from successive prices; distinguish dollar and percentage changes; calculate total simple returns with cash distributions and costs; link simple returns across periods; explain recovery asymmetry and the arithmetic-versus-compounded distinction; and implement validated calculations in Python.</p>
+<h2 id="1-definition">1. Definition</h2>
+<p>A <strong>simple return</strong> measures the percentage change in investment value over a specified period. Given a strictly positive beginning price P0 and a nonnegative ending price P1:</p>
+<p><strong>R = (P1−P0)/P0 = P1/P0−1.</strong></p>
+<p>The numerator is the dollar price change; the denominator is the capital initially exposed to that change. A simple return is dimensionless and can be reported as a decimal or percentage.</p>
+<p>The term <em>arithmetic return</em> is often used as a synonym for a simple period return. It does <strong>not</strong> mean that multi-period returns should be added rather than compounded.</p>
+<h3 id="worked-example-a--gain">Worked example A — Gain</h3>
+<p>A share rises from $80 to $92.</p>
+<p><strong>R=(92−80)/80=0.15=15%.</strong></p>
+<p>Dollar gain=$12; percentage gain=15%.</p>
+<h3 id="worked-example-b--loss">Worked example B — Loss</h3>
+<p>A share falls from $80 to $68.</p>
+<p><strong>R=(68−80)/80=−0.15=−15%.</strong></p>
+<p>Dollar loss=−$12; percentage loss=−15%.</p>
+<h2 id="2-gross-return-factor">2. Gross return factor</h2>
+<p>The <strong>gross return factor</strong> is:</p>
+<p><strong>G = 1+R = P1/P0.</strong></p>
+<p>For a +15% simple return, G=1.15. For a −15% simple return, G=0.85.</p>
+<p>The gross return factor is useful for compounding because <strong>successive factors multiply</strong>.</p>
+<p>For an unlevered long-only asset with nonnegative ending price, <strong>R ≥ −100%</strong>. Leverage, short positions, and liability exposures require a different model and may have returns below −100% relative to posted capital.</p>
+<h2 id="3-return-versus-dollar-change">3. Return versus dollar change</h2>
+<p>Two assets can have identical dollar gains but very different percentage returns.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Beginning value</th>
+<th style="text-align: right;">Ending value</th>
+<th style="text-align: right;">Dollar gain</th>
+<th style="text-align: right;">Simple return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">$50</td>
+<td style="text-align: right;">$55</td>
+<td style="text-align: right;">$5</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">$500</td>
+<td style="text-align: right;">$505</td>
+<td style="text-align: right;">$5</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">$5,000</td>
+<td style="text-align: right;">$5,005</td>
+<td style="text-align: right;">$5</td>
+<td style="text-align: right;">0.1%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Percentage returns normalize by beginning capital, but comparing returns also requires matching observation windows, currencies, risk exposures, and fee conventions.</p>
+<h2 id="4-total-simple-return">4. Total simple return</h2>
+<p>If an asset pays cash income D during the holding period and investor-borne costs C are not already included in ending value:</p>
+<p><strong>R_total=(P1−P0+D−C)/P0.</strong></p>
+<p>For a share purchased at $100, valued at $105 at the end of the period, with a $3 dividend and $1 cost:</p>
+<p><strong>R_price=(105−100)/100=5%.</strong></p>
+<p><strong>R_total=(105−100+3−1)/100=7%.</strong></p>
+<p>The formula assumes a single holding period, no external investor contributions or withdrawals, and no interim reinvestment of the cash distribution. When dividends are reinvested, or cash flows occur at different times, a return-index or subperiod-linking methodology is needed.</p>
+<h2 id="5-simple-returns-from-a-price-series">5. Simple returns from a price series</h2>
+<p>For observed prices P0,P1,…,Pn, calculate:</p>
+<p><strong>R_t = P_t/P_(t−1)−1</strong> for t=1,…,n.</p>
+<p>Example:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Time</th>
+<th style="text-align: right;">Price</th>
+<th style="text-align: right;">Simple return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">$100</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">$110</td>
+<td style="text-align: right;">+10%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">$99</td>
+<td style="text-align: right;">−10%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">$108.90</td>
+<td style="text-align: right;">+10%</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are <strong>period-by-period</strong> returns, not cumulative returns measured from the original $100.</p>
+<p>The endpoint return is:</p>
+<p><strong>108.90/100−1=8.9%.</strong></p>
+<h2 id="6-multi-period-linking">6. Multi-period linking</h2>
+<p>With no external cash flows and consistent valuations:</p>
+<p><strong>1+R_total = (1+R1)(1+R2)…(1+Rn).</strong></p>
+<p>Therefore:</p>
+<p><strong>R_total=∏(1+R_t)−1.</strong></p>
+<p>For +10%, −10%, and +10%:</p>
+<p><strong>(1.10)(0.90)(1.10)−1=8.9%.</strong></p>
+<p>Adding the simple returns gives 10%, which is <strong>not</strong> the compounded cumulative return.</p>
+<p>For a price-only series with valid nonzero intermediate prices, the factors telescope:</p>
+<p><strong>∏[P_t/P_(t−1)] = P_n/P_0.</strong></p>
+<p>Thus, linked simple price returns reconcile with the endpoint price return. This identity provides an excellent test invariant.</p>
+<h2 id="7-arithmetic-average-versus-compound-growth">7. Arithmetic average versus compound growth</h2>
+<p>For period returns R1,…,Rn, the arithmetic mean is:</p>
+<p><strong>R_arithmetic=(R1+…+Rn)/n.</strong></p>
+<p>The geometric mean, when all gross return factors are positive, is:</p>
+<p><strong>R_geometric=[∏(1+R_t)]^(1/n)−1.</strong></p>
+<p>For +10% and −10%:</p>
+<p><strong>Arithmetic mean = 0%.</strong></p>
+<p><strong>Geometric mean = sqrt(0.99)−1 ≈ −0.5013%.</strong></p>
+<p>The arithmetic mean describes an average one-period observation. The geometric mean describes an equivalent constant compound growth rate over the observations. Their distinct uses are examined in Section 13.8.</p>
+<h2 id="8-loss-and-recovery-asymmetry">8. Loss and recovery asymmetry</h2>
+<p>If capital declines by fraction L, where 0&lt;L&lt;1, the return required to recover the original capital is:</p>
+<p><strong>R_recovery = 1/(1−L)−1 = L/(1−L).</strong></p>
+<p>For a 20% loss:</p>
+<p><strong>R_recovery=0.20/0.80=25%.</strong></p>
+<p>For a 50% loss:</p>
+<p><strong>R_recovery=0.50/0.50=100%.</strong></p>
+<p>This asymmetry is a consequence of the smaller post-loss capital base.</p>
+<h2 id="9-cross-currency-returns">9. Cross-currency returns</h2>
+<p>Suppose an asset earns local-currency simple return R_local and the investor's domestic-currency value of one local-currency unit changes by R_FX.</p>
+<p>Then:</p>
+<p><strong>1+R_domestic=(1+R_local)(1+R_FX).</strong></p>
+<p>If the asset gains 8% locally and the local currency depreciates 2% against the investor's domestic currency:</p>
+<p><strong>R_domestic=1.08×0.98−1=5.84%.</strong></p>
+<p>The FX quote direction is essential. Reversing the exchange-rate quotation without transforming the FX return produces the wrong answer.</p>
+<h2 id="10-edge-cases-and-data-quality">10. Edge cases and data quality</h2>
+<ul>
+<li>A beginning price of zero makes the standard simple-return formula undefined.</li>
+<li>Missing, stale, or nonpositive prices should be investigated; the introductory long-only model rejects negative prices.</li>
+<li>A zero ending value corresponds to a −100% price return.</li>
+<li>Splits and distributions must be handled to avoid artificial price-return jumps.</li>
+<li>An extreme return can reflect bad data, a corporate action, or a genuine market move.</li>
+<li>Compare returns over the same intervals, currencies, and fee bases.</li>
+<li>Never interpret a simple price return as a total return when distributions are relevant.</li>
+<li>For multiple observations, distinguish arithmetic averaging from geometric linking.</li>
+</ul>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save the following as <strong>simple_returns.py</strong> and run <code>python simple_returns.py</code> and <code>python -m compileall -q simple_returns.py</code>.</p>
+<p>Use Python 3.9 or later and the standard library; no earlier listing or data is needed. The lab interprets the decimal text of inputs and uses rational calculations before checked float reporting. The unlevered model excludes returns below −100%. The lab computes simple and total returns, wealth changes, linked returns, arithmetic averages, FX-adjusted returns, and returns from price series. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def number(x: float, label: str) -&gt; None:
+    finite_number(x,label)
+
+def simple_return(start: float, end: float) -&gt; float:
+    return total_return(start,end)
+
+def total_return(start: float, end: float, distribution: float = 0.0, cost: float = 0.0) -&gt; float:
+    initial=_number(start,"start",positive=True)
+    terminal=_number(end,"end")+_number(distribution,"distribution")-_number(cost,"cost")
+    if terminal&lt;0:
+        raise ValueError("negative closing wealth is outside this model")
+    return _reported_return((terminal-initial)/initial)
+
+def wealth_after(start: float, r: float) -&gt; float:
+    return _report(_number(start,"start")*(1+_return(r)),"wealth")
+
+def link_returns(returns: Sequence[float]) -&gt; float:
+    values=[1+_return(r) for r in returns]
+    if not values:
+        raise ValueError("returns required")
+    return _reported_return(math.prod(values)-1)
+
+def arithmetic_average(returns: Sequence[float]) -&gt; float:
+    values=[_return(r) for r in returns]
+    if not values:
+        raise ValueError("returns required")
+    return _reported_return(sum(values)/len(values))
+
+def fx_converted_return(local_return: float, fx_return: float) -&gt; float:
+    return _reported_return((1+_return(local_return))*(1+_return(fx_return))-1)
+
+def period_returns(prices: Sequence[float]) -&gt; list[float]:
+    if len(prices)&lt;2:
+        raise ValueError("two or more prices required")
+    return [simple_return(a,b) for a,b in zip(prices,prices[1:])]
+
+class Tests(unittest.TestCase):
+    def test_01_gain(self) -&gt; None:self.assertAlmostEqual(simple_return(100, 112), .12)
+    def test_02_loss(self) -&gt; None:self.assertAlmostEqual(simple_return(100, 88), -.12)
+    def test_03_flat(self) -&gt; None:self.assertEqual(simple_return(100, 100), 0)
+    def test_04_total_loss(self) -&gt; None:self.assertEqual(simple_return(100, 0), -1)
+    def test_05_distribution(self) -&gt; None:self.assertAlmostEqual(total_return(100, 105, 3), .08)
+    def test_06_cost(self) -&gt; None:self.assertAlmostEqual(total_return(100, 105, 3, 1), .07)
+    def test_07_wealth(self) -&gt; None:self.assertAlmostEqual(wealth_after(100, .12), 112)
+    def test_08_compound(self) -&gt; None:self.assertAlmostEqual(link_returns([.1, -.1]), -.01)
+    def test_09_average(self) -&gt; None:self.assertAlmostEqual(arithmetic_average([.1, -.1]), 0)
+    def test_10_fx(self) -&gt; None:self.assertAlmostEqual(fx_converted_return(.08, -.02), .0584)
+    def test_11_price_series(self) -&gt; None:
+        x = period_returns([100, 110, 99]);self.assertEqual(len(x), 2)
+        self.assertAlmostEqual(link_returns(x), -.01)
+    def test_12_validation(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:simple_return(0, 10), lambda:simple_return(100, -1),
+                 lambda:link_returns([]),lambda:link_returns([-.2, -1.1]),
+                 lambda:arithmetic_average([]),lambda:period_returns([100])]
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(ValueError): total_return(100,0,0,1)
+        self.assertEqual(fx_converted_return(1e-30,0),1e-30)
+
+if __name__ == '__main__':
+    prices = [100, 110, 99, 108.9]
+    returns = period_returns(prices)
+    print('Prices:', prices)
+    print('Simple period returns:', [round(x, 6) for x in returns])
+    print('Arithmetic mean:', arithmetic_average(returns))
+    print('Linked return:', link_returns(returns))
+    print('Endpoint return:', simple_return(prices[0], prices[-1]))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="12-exercises-with-worked-answers">12. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Price gain:</strong> $100 to $112. <strong>Answer:</strong> +12%.</li>
+<li><strong>Price loss:</strong> $100 to $88. <strong>Answer:</strong> −12%.</li>
+<li><strong>Flat price:</strong> $100 to $100. <strong>Answer:</strong> 0%.</li>
+<li><strong>Total loss:</strong> $100 to $0. <strong>Answer:</strong> −100%.</li>
+<li><strong>Dollar gain:</strong> $250 to $280. <strong>Answer:</strong> $30.</li>
+<li><strong>Percentage gain:</strong> Same asset. <strong>Answer:</strong> 30/250=12%.</li>
+<li><strong>Gross factor:</strong> R=8%. <strong>Answer:</strong> 1.08.</li>
+<li><strong>Gross factor:</strong> R=−30%. <strong>Answer:</strong> 0.70.</li>
+<li><strong>Dividend:</strong> Buy $100, end $105, receive $3. <strong>Answer:</strong> 8% total simple return.</li>
+<li><strong>Costs:</strong> Same asset with $1 cost. <strong>Answer:</strong> 7% total simple return.</li>
+<li><strong>Two periods:</strong> +10%, then −10%. <strong>Answer:</strong> (1.1)(0.9)−1=−1%.</li>
+<li><strong>Three periods:</strong> +10%, −10%, +10%. <strong>Answer:</strong> 8.9%.</li>
+<li><strong>Arithmetic mean:</strong> +10%, −10%. <strong>Answer:</strong> 0%.</li>
+<li><strong>Geometric mean:</strong> +10%, −10%. <strong>Answer:</strong> sqrt(0.99)−1≈−0.5013%.</li>
+<li><strong>Recovery:</strong> After a 20% loss, what gain restores capital? <strong>Answer:</strong> 25%.</li>
+<li><strong>Recovery:</strong> After a 50% loss? <strong>Answer:</strong> 100%.</li>
+<li><strong>Currency:</strong> Local asset +8%, local currency −2%. <strong>Answer:</strong> +5.84% domestic-currency return.</li>
+<li><strong>Invalid input:</strong> Why is P0=0 invalid? <strong>Answer:</strong> It makes the percentage-return denominator zero.</li>
+</ol>
+<h2 id="13-applied-mini-project--price-return-analytics-and-reconciliation">13. Applied mini-project — Price return analytics and reconciliation</h2>
+<p>Analyze the price series:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Day</th>
+<th style="text-align: right;">Price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">$100.00</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">$103.00</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">$99.91</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">$104.9055</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td style="text-align: right;">$102.80739</td>
+</tr>
+</tbody>
+</table>
+</div><p>Tasks:</p>
+<ol type="1">
+<li>Compute the four daily simple returns.</li>
+<li>Compute each daily gross return factor.</li>
+<li>Calculate the arithmetic mean daily return.</li>
+<li>Calculate the compounded cumulative return.</li>
+<li>Verify that the linked return equals <strong>P4/P0−1</strong> within floating-point tolerance.</li>
+<li>Simulate an additional $0.50 dividend received at the end of day 4 and explain how the total return differs from the price-only return, assuming no interim reinvestment or other costs.</li>
+<li>Explain why a percentage return and a dollar P&amp;L measure different quantities.</li>
+</ol>
+<p><strong>Worked check:</strong> The first two daily returns are <strong>+3%</strong> and <strong>−3%</strong>. The third is <strong>+5%</strong>. The fourth is <strong>−2%</strong>. The arithmetic mean is <strong>0.75%</strong> and the cumulative price return is <strong>+2.80739%</strong>. The terminal $0.50 dividend adds 0.50 percentage point relative to the $100 opening value, giving <strong>+3.30739%</strong> total return.</p>
+<p><strong>Acceptance criteria:</strong> All four period returns reproduce the stated checks; chained gross factors reconcile with the endpoint price ratio; total-return adjustments are not double-counted; and all 12 reference unit tests pass.</p>
+<h2 id="14-production-and-sre-considerations">14. Production and SRE considerations</h2>
+<p>Financial return pipelines require more than correct arithmetic:</p>
+<ul>
+<li>Preserve raw prices and the source timestamp.</li>
+<li>Record adjustment factors for corporate actions.</li>
+<li>Track missing or late data separately from valid zero returns.</li>
+<li>Make time-zone and trading-calendar assumptions explicit.</li>
+<li>Define return periods consistently across instruments.</li>
+<li>Validate price-to-return reconciliation as a pipeline quality gate.</li>
+<li>Record the price source and currency for auditability.</li>
+<li>Alert on implausible outliers without silently replacing genuine market movements.</li>
+</ul>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Simple returns are the fundamental building blocks for performance analysis. The next section focuses on <strong>gross returns</strong> and multiplicative return factors.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.3 — Gross Returns.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2.2 (simple, multiperiod and foreign investment returns)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.01-measuring-investment-returns.html">Previous · 13.1 — Measuring Investment Returns</a><a href="13.03-gross-returns.html">Next · 13.3 — Gross Returns</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

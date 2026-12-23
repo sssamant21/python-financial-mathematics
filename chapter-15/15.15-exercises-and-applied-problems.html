@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.15 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1515--exercises-and-applied-problems">15.15 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Integrate descriptive statistics, quantiles, dispersion, covariance, correlation, sampling, confidence intervals, hypothesis testing, regression, return measurement, rolling analysis, and financial-data quality. Explain assumptions, reproduce calculations in Python, and distinguish a published manuscript from a validated implementation.</p>
+<h2 id="exercise-conventions">Exercise conventions</h2>
+<p>Unless otherwise specified, use sample variance with denominator n−1, decimal returns (1%=.01), chronological and aligned series, and explicit empirical-quantile conventions. Statistical significance is not economic significance. Complete the questions before consulting the worked solutions.</p>
+<h2 id="part-a--forty-eight-worked-exercises">Part A — Forty-eight worked exercises</h2>
+<h3 id="exercise-01--mean">Exercise 01 — Mean</h3>
+<p><strong>Question:</strong> [1,2,3].</p>
+<p><strong>Worked answer:</strong> 2.</p>
+<h3 id="exercise-02--median">Exercise 02 — Median</h3>
+<p><strong>Question:</strong> [1,3,9].</p>
+<p><strong>Worked answer:</strong> 3.</p>
+<h3 id="exercise-03--quantile">Exercise 03 — Quantile</h3>
+<p><strong>Question:</strong> Nearest-rank 75th of [1,2,3,4].</p>
+<p><strong>Worked answer:</strong> 3.</p>
+<h3 id="exercise-04--sample-variance">Exercise 04 — Sample variance</h3>
+<p><strong>Question:</strong> [1,2,3].</p>
+<p><strong>Worked answer:</strong> 1.</p>
+<h3 id="exercise-05--population-variance">Exercise 05 — Population variance</h3>
+<p><strong>Question:</strong> [1,2,3].</p>
+<p><strong>Worked answer:</strong> 2/3.</p>
+<h3 id="exercise-06--sample-sd">Exercise 06 — Sample SD</h3>
+<p><strong>Question:</strong> [.01,.02,.03].</p>
+<p><strong>Worked answer:</strong> .01.</p>
+<h3 id="exercise-07--standard-error">Exercise 07 — Standard error</h3>
+<p><strong>Question:</strong> s=.1,n=25.</p>
+<p><strong>Worked answer:</strong> .02.</p>
+<h3 id="exercise-08--skewness">Exercise 08 — Skewness</h3>
+<p><strong>Question:</strong> Long left tail.</p>
+<p><strong>Worked answer:</strong> Negative skewness under standard moment convention.</p>
+<h3 id="exercise-09--excess-kurtosis">Exercise 09 — Excess kurtosis</h3>
+<p><strong>Question:</strong> Normal population.</p>
+<p><strong>Worked answer:</strong> 0.</p>
+<h3 id="exercise-10--covariance">Exercise 10 — Covariance</h3>
+<p><strong>Question:</strong> [1,2,3] and [2,4,6].</p>
+<p><strong>Worked answer:</strong> 2.</p>
+<h3 id="exercise-11--correlation">Exercise 11 — Correlation</h3>
+<p><strong>Question:</strong> Same series.</p>
+<p><strong>Worked answer:</strong> +1.</p>
+<h3 id="exercise-12--negative-correlation">Exercise 12 — Negative correlation</h3>
+<p><strong>Question:</strong> [1,2,3] and [6,4,2].</p>
+<p><strong>Worked answer:</strong> −1.</p>
+<h3 id="exercise-13--zero-variance">Exercise 13 — Zero variance</h3>
+<p><strong>Question:</strong> Correlation with constant x.</p>
+<p><strong>Worked answer:</strong> Undefined.</p>
+<h3 id="exercise-14--survivorship">Exercise 14 — Survivorship</h3>
+<p><strong>Question:</strong> Omitted delisted funds.</p>
+<p><strong>Worked answer:</strong> Reconstruct point-in-time universe.</p>
+<h3 id="exercise-15--normal-ci">Exercise 15 — Normal CI</h3>
+<p><strong>Question:</strong> Mean .02,s=.1,n=100.</p>
+<p><strong>Worked answer:</strong> Approx [.0004,.0396].</p>
+<h3 id="exercise-16--t-reference">Exercise 16 — t reference</h3>
+<p><strong>Question:</strong> n=5, unknown variance.</p>
+<p><strong>Worked answer:</strong> df=4 under normal iid model.</p>
+<h3 id="exercise-17--p-value">Exercise 17 — p-value</h3>
+<p><strong>Question:</strong> p=.03.</p>
+<p><strong>Worked answer:</strong> Under H0, at-least-as-extreme probability is 3%.</p>
+<h3 id="exercise-18--type-i">Exercise 18 — Type I</h3>
+<p><strong>Question:</strong> Reject true H0.</p>
+<p><strong>Worked answer:</strong> False positive.</p>
+<h3 id="exercise-19--power">Exercise 19 — Power</h3>
+<p><strong>Question:</strong> β=.2.</p>
+<p><strong>Worked answer:</strong> .8.</p>
+<h3 id="exercise-20--bonferroni">Exercise 20 — Bonferroni</h3>
+<p><strong>Question:</strong> 20 tests, α=.05.</p>
+<p><strong>Worked answer:</strong> .0025.</p>
+<h3 id="exercise-21--ols-slope">Exercise 21 — OLS slope</h3>
+<p><strong>Question:</strong> x=[1,2,3,4], y=[3,5,7,9].</p>
+<p><strong>Worked answer:</strong> 2.</p>
+<h3 id="exercise-22--ols-intercept">Exercise 22 — OLS intercept</h3>
+<p><strong>Question:</strong> Same.</p>
+<p><strong>Worked answer:</strong> 1.</p>
+<h3 id="exercise-23--ols-r²">Exercise 23 — OLS R²</h3>
+<p><strong>Question:</strong> Perfect fitted line with nonconstant response (SST&gt;0).</p>
+<p><strong>Worked answer:</strong> 1.</p>
+<h3 id="exercise-24--market-beta">Exercise 24 — Market beta</h3>
+<p><strong>Question:</strong> Asset on market regression.</p>
+<p><strong>Worked answer:</strong> Slope, not proof of causality.</p>
+<h3 id="exercise-25--simple-return">Exercise 25 — Simple return</h3>
+<p><strong>Question:</strong> 100→110.</p>
+<p><strong>Worked answer:</strong> 10%.</p>
+<h3 id="exercise-26--log-return">Exercise 26 — Log return</h3>
+<p><strong>Question:</strong> 100→110.</p>
+<p><strong>Worked answer:</strong> ln(1.1)≈.09531.</p>
+<h3 id="exercise-27--compounding">Exercise 27 — Compounding</h3>
+<p><strong>Question:</strong> +10%,−10%.</p>
+<p><strong>Worked answer:</strong> −1%.</p>
+<h3 id="exercise-28--arithmetic-mean">Exercise 28 — Arithmetic mean</h3>
+<p><strong>Question:</strong> +10%,−10%.</p>
+<p><strong>Worked answer:</strong> 0%.</p>
+<h3 id="exercise-29--geometric-mean">Exercise 29 — Geometric mean</h3>
+<p><strong>Question:</strong> +10%,−10%.</p>
+<p><strong>Worked answer:</strong> √.99−1≈−.00501256.</p>
+<h3 id="exercise-30--annualized-volatility">Exercise 30 — Annualized volatility</h3>
+<p><strong>Question:</strong> Daily 1%,252 sessions.</p>
+<p><strong>Worked answer:</strong> ≈15.87% under scaling assumptions.</p>
+<h3 id="exercise-31--var">Exercise 31 — VaR</h3>
+<p><strong>Question:</strong> [-.1,-.05,.01,.02], α=.25 nearest rank.</p>
+<p><strong>Worked answer:</strong> .10 loss.</p>
+<h3 id="exercise-32--es">Exercise 32 — ES</h3>
+<p><strong>Question:</strong> Same, α=.5.</p>
+<p><strong>Worked answer:</strong> .075 loss.</p>
+<h3 id="exercise-33--rolling-mean">Exercise 33 — Rolling mean</h3>
+<p><strong>Question:</strong> [1,2,3,4],w=2.</p>
+<p><strong>Worked answer:</strong> [1.5,2.5,3.5].</p>
+<h3 id="exercise-34--rolling-count">Exercise 34 — Rolling count</h3>
+<p><strong>Question:</strong> n=20,w=5.</p>
+<p><strong>Worked answer:</strong> 16.</p>
+<h3 id="exercise-35--rolling-correlation">Exercise 35 — Rolling correlation</h3>
+<p><strong>Question:</strong> Constant predictor.</p>
+<p><strong>Worked answer:</strong> Undefined.</p>
+<h3 id="exercise-36--look-ahead">Exercise 36 — Look-ahead</h3>
+<p><strong>Question:</strong> Use 4pm close for 3pm trade.</p>
+<p><strong>Worked answer:</strong> Invalid.</p>
+<h3 id="exercise-37--overlapping-returns">Exercise 37 — Overlapping returns</h3>
+<p><strong>Question:</strong> Days 1–2 and 2–3.</p>
+<p><strong>Worked answer:</strong> Shared observations generally induce dependence; do not assume aggregated observations are independent.</p>
+<h3 id="exercise-38--survivor-example">Exercise 38 — Survivor example</h3>
+<p><strong>Question:</strong> +20%,−50%, only winner survives.</p>
+<p><strong>Worked answer:</strong> Selected mean +20%, full mean −15%.</p>
+<h3 id="exercise-39--outlier">Exercise 39 — Outlier</h3>
+<p><strong>Question:</strong> −60% return.</p>
+<p><strong>Worked answer:</strong> Verify source before excluding.</p>
+<h3 id="exercise-40--missing-prices">Exercise 40 — Missing prices</h3>
+<p><strong>Question:</strong> Forward-fill stale quote.</p>
+<p><strong>Worked answer:</strong> May suppress volatility.</p>
+<h3 id="exercise-41--economic-significance">Exercise 41 — Economic significance</h3>
+<p><strong>Question:</strong> 1bp gross alpha, 4bp cost.</p>
+<p><strong>Worked answer:</strong> Net negative.</p>
+<h3 id="exercise-42--citest-duality">Exercise 42 — CI/test duality</h3>
+<p><strong>Question:</strong> Null outside matching 95% CI.</p>
+<p><strong>Worked answer:</strong> Reject matching two-sided test at 5%.</p>
+<h3 id="exercise-43--data-provenance">Exercise 43 — Data provenance</h3>
+<p><strong>Question:</strong> Audit record.</p>
+<p><strong>Worked answer:</strong> Snapshot, dates, code revision, conventions.</p>
+<h3 id="exercise-44--execution-evidence">Exercise 44 — Execution evidence</h3>
+<p><strong>Question:</strong> Reference tests in markdown.</p>
+<p><strong>Worked answer:</strong> Not proof tests passed.</p>
+<h3 id="exercise-45--var-limit">Exercise 45 — VaR limit</h3>
+<p><strong>Question:</strong> Historical VaR.</p>
+<p><strong>Worked answer:</strong> Not maximum possible loss.</p>
+<h3 id="exercise-46--causation">Exercise 46 — Causation</h3>
+<p><strong>Question:</strong> High correlation.</p>
+<p><strong>Worked answer:</strong> Does not establish causality.</p>
+<h3 id="exercise-47--serial-dependence">Exercise 47 — Serial dependence</h3>
+<p><strong>Question:</strong> Autocorrelated residuals.</p>
+<p><strong>Worked answer:</strong> Consider HAC inference.</p>
+<h3 id="exercise-48--sample-size">Exercise 48 — Sample size</h3>
+<p><strong>Question:</strong> Three observations.</p>
+<p><strong>Worked answer:</strong> Weak tail and asymptotic inference.</p>
+<h2 id="part-b--applied-case-study-descriptive-risk">Part B — Applied case study: Descriptive risk</h2>
+<p><strong>Dataset:</strong> Five hypothetical daily simple returns [.01,−.02,.03,0,.02].</p>
+<ol type="1">
+<li>Calculate count, arithmetic mean, median, minimum, maximum, and sample SD.</li>
+<li>Compute the compounded return with ∏(1+Rᵢ)−1.</li>
+<li>Calculate full-window rolling means for window=3.</li>
+<li>Append a −20% return as a sixth hypothetical period and compare the mean, sample SD and compounded return, retaining the original five-observation fixture.</li>
+<li>Describe why a five-observation sample cannot reliably estimate rare-event risk.</li>
+</ol>
+<p><strong>Reference solution:</strong> n=5; sum=.04; mean=.008; sorted observations [−.02,0,.01,.02,.03]; median=.01; min=−.02; max=.03. Rolling means are [.0066666667,.0033333333,.0166666667]. Sample variance=.00037 and sample SD=√.00037≈.0192353841. Compounded return=(1.01)(.98)(1.03)(1)(1.02)−1=.03988388. Appending −.20 gives mean=−2/75≈−.0266666667, sample SD≈0.0866410218, and compounded return=−.168092896. All results are descriptive; short samples have unstable tail estimates.</p>
+<h2 id="part-c--applied-case-study-linear-regression">Part C — Applied case study: Linear regression</h2>
+<p><strong>Dataset:</strong> Aligned x=[1,2,3,4], y=[3,5,7,9].</p>
+<ol type="1">
+<li>Compute x̄ and ȳ.</li>
+<li>Derive Sxx=Σ(x−x̄)² and Sxy=Σ(x−x̄)(y−ȳ).</li>
+<li>Estimate slope β̂=Sxy/Sxx and intercept α̂=ȳ−β̂x̄.</li>
+<li>Compute fitted values, residuals, SSE, and R².</li>
+<li>Predict y when x=5 and discuss extrapolation.</li>
+</ol>
+<p><strong>Reference solution:</strong> x̄=2.5, ȳ=6, Sxx=5, Sxy=10, slope=2, intercept=1, fitted values=[3,5,7,9], residuals=[0,0,0,0], SSE=0, R²=1, prediction=11. Perfect fit in a synthetic dataset does not prove a stable market relationship.</p>
+<h2 id="part-d--applied-case-study-inference-and-research-selection">Part D — Applied case study: Inference and research selection</h2>
+<p><strong>Scenario:</strong> An analyst has n=100 observations, sample mean=.02, sample SD=.10, and 20 candidate strategies.</p>
+<ol type="1">
+<li>Define H0: μ=0 and a two-sided alternative.</li>
+<li>Compute the estimated SE and nominal 95% normal-approximation interval.</li>
+<li>State why a normal interval is not automatically exact.</li>
+<li>Explain p-values, Type I/II errors, and power.</li>
+<li>Calculate the Bonferroni threshold for familywise α=.05.</li>
+<li>Describe the need for a chronological holdout and full experiment registry.</li>
+</ol>
+<p><strong>Reference solution:</strong> SE=.10/√100=.01; approximate 95% CI=.02±1.959964(.01), or [.00040036,.03959964]. Bonferroni threshold=.0025. Dependence, heavy tails, selection, and nonstationarity can invalidate nominal inference.</p>
+<h2 id="part-e--applied-case-study-bias-audit">Part E — Applied case study: Bias audit</h2>
+<p><strong>Scenario:</strong> A strategy uses present-day survivors, revised financial statements, and closing prices before those prices were published.</p>
+<p><strong>Tasks:</strong> Identify survivorship and look-ahead bias; rebuild historical constituents; track event, publication, availability, decision, and execution timestamps; audit missing data and stale prices; examine overlapping returns; include transaction costs; and propose an out-of-sample test.</p>
+<p><strong>Reference outcome:</strong> Reject the original backtest as decision-quality evidence until its universe and information timing are repaired. Retain all versions and audit records.</p>
+<h2 id="part-f--chapter-capstone-lab">Part F — Chapter capstone lab</h2>
+<p>Use <a href="15.14-chapter-project-financial-statistical-analysis-toolkit.html">15.14 — Financial Statistical Analysis Toolkit</a> to create a report containing validated price inputs, simple and compounded returns, mean, sample volatility, covariance, correlation, OLS alpha/beta/R², a qualified confidence interval, rolling statistics, and empirical VaR/ES. Include an assumptions register, time-alignment checks, and a reproducibility record.</p>
+<p><strong>Acceptance checklist:</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>Formula definitions and units documented for the synthetic scoped review.</label></li>
+<li><label><input type="checkbox">Price adjustments and calendar alignment checked.</label></li>
+<li><label><input type="checkbox" checked>Missing and nonfinite data rejection exercised on retained fixtures.</label></li>
+<li><label><input type="checkbox" checked>Statistical inference assumptions stated; actual calibration remains unverified.</label></li>
+<li><label><input type="checkbox" checked>Selection, survivorship, and look-ahead risks reviewed conceptually; real-data audits remain unresolved.</label></li>
+<li><label><input type="checkbox" checked>Empirical quantile and tail conventions documented.</label></li>
+<li><label><input type="checkbox" checked>Source hash, code revision, environment, and commands retained in linked QA evidence.</label></li>
+<li><label><input type="checkbox" checked>Scoped actual runtime results captured; broader platform/integration coverage remains open.</label></li>
+<li><label><input type="checkbox">Independent mathematical review and certification deferred.</label></li>
+</ul>
+<h2 id="part-g--python-reference-implementation-and-twelve-unit-tests">Part G — Python reference implementation and twelve unit tests</h2>
+<p>Save as <code>chapter15_applied_problems.py</code>. The standard-library code covers core calculations and supplies twelve reference tests. Scoped execution is recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-applied-answers-review/README.md">QA evidence</a>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def as_float(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return as_float((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def sample(x: Sequence[float]) -&gt; list[Fraction]:
+    if not isinstance(x,(list,tuple)) or not x or any(not finite_number(v) for v in x):
+        raise ValueError("finite nonempty sample required")
+    return list(map(exact,x))
+
+def mean(x: Sequence[float]) -&gt; float:
+    a=sample(x)
+    return as_float(sum(a, Fraction(0))/len(a))
+
+def sd(x: Sequence[float]) -&gt; float:
+    a=sample(x)
+    if len(a)&lt;2:
+        raise ValueError("n &gt;= 2 required")
+    m=sum(a, Fraction(0))/len(a)
+    return root(sum(((v-m)**2 for v in a), Fraction(0))/(len(a)-1))
+
+def cumulative(r: Sequence[float]) -&gt; float:
+    a=sample(r)
+    if any(x &lt; -1 for x in a):
+        raise ValueError("invalid return")
+    if -1 in a:
+        return -1.0
+    gross=math.prod((1+x for x in a),start=Fraction(1))
+    value=as_float(gross-1)
+    if value==-1:
+        raise ValueError("positive wealth would falsely round to total loss")
+    return value
+
+def rolling(x: Sequence[float], w: int) -&gt; list[float]:
+    sample(x)
+    if type(w) is not int or not 1&lt;=w&lt;=len(x):
+        raise ValueError("invalid window")
+    return [mean(x[i-w:i]) for i in range(w,len(x)+1)]
+
+def corr(x: Sequence[float], y: Sequence[float]) -&gt; float:
+    a,b=sample(x),sample(y)
+    if len(a)!=len(b) or len(a)&lt;2:
+        raise ValueError("unequal-length positional series or too few pairs")
+    mx=sum(a, Fraction(0))/len(a);my=sum(b, Fraction(0))/len(b)
+    dx=[v-mx for v in a];dy=[v-my for v in b]
+    xx=sum((v*v for v in dx), Fraction(0));yy=sum((v*v for v in dy), Fraction(0))
+    if xx==0 or yy==0:
+        raise ValueError("undefined correlation")
+    cross=sum((u*v for u,v in zip(dx,dy)), Fraction(0))
+    return root(cross**2/(xx*yy))*(1 if cross&gt;=0 else -1)
+
+def bonferroni(alpha: float, n: int) -&gt; float:
+    if not finite_number(alpha) or not 0&lt;alpha&lt;1 or type(n) is not int or n&lt;1:
+        raise ValueError("invalid arguments")
+    return as_float(exact(alpha)/n)
+
+class ReferenceTests(unittest.TestCase):
+    def test_01(self) -&gt; None: self.assertEqual(mean([1,2,3]),2)
+    def test_02(self) -&gt; None: self.assertAlmostEqual(sd([.01,.02,.03]),.01)
+    def test_03(self) -&gt; None: self.assertAlmostEqual(cumulative([.1,-.1]),-.01)
+    def test_04(self) -&gt; None: self.assertEqual(rolling([1,2,3,4],2),[1.5,2.5,3.5])
+    def test_05(self) -&gt; None: self.assertAlmostEqual(corr([1,2,3],[2,4,6]),1)
+    def test_06(self) -&gt; None: self.assertAlmostEqual(corr([1,2,3],[6,4,2]),-1)
+    def test_07(self) -&gt; None: self.assertAlmostEqual(bonferroni(.05,20),.0025)
+    def test_08(self) -&gt; None: self.assertAlmostEqual(bonferroni(.05,1),.05)
+    def test_09(self) -&gt; None: self.assertEqual(cumulative([.1,-1]),-1)
+    def test_10(self) -&gt; None: self.assertEqual(rolling([1,2,3],3),[2])
+    def test_11(self) -&gt; None: self.assertAlmostEqual(sd([1,2,3]),1)
+    def test_12(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:mean([]),lambda:sd([1]),lambda:cumulative([-1.01]),
+                   lambda:rolling([1,2],0),lambda:corr([1,1,1],[1,2,3]),
+                   lambda:bonferroni(.05,0))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python chapter15_applied_problems.py
+python -m compileall -q chapter15_applied_problems.py</code></pre>
+<p><strong>Execution status:</strong> The twelve existing tests and exact-source commands were executed in the linked scoped QA review. Independent reviewer acceptance and certification remain open. Integer/displayed-decimal inputs use rational intermediates with 80-digit Decimal roots before reporting floats. Nonzero unreportable outputs and false −100% loss rounding raise <code>ValueError</code>; constant correlation is rejected exactly. Numeric pairing does not verify real timestamps.</p>
+<h2 id="assessment-rubric">Assessment rubric</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Competency</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Descriptive statistics and quantiles</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Sampling, intervals, and hypothesis tests</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Covariance, correlation, and regression</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Returns, volatility, and tail risk</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Rolling calculations and time alignment</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>Bias, leakage, and data integrity</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Python reference implementation</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>Reproducibility and evidence</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>A formative target of 85/100 with no critical leakage is reasonable for classroom assessment, but <strong>not</strong> enterprise certification.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Likely cause</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Incorrect variance</td>
+<td>Wrong denominator</td>
+<td>Distinguish sample versus population</td>
+</tr>
+<tr class="even">
+<td>Implausible returns</td>
+<td>Unadjusted split</td>
+<td>Check corporate actions</td>
+</tr>
+<tr class="odd">
+<td>Misleading correlation</td>
+<td>Mismatched dates</td>
+<td>Align timestamps</td>
+</tr>
+<tr class="even">
+<td>Narrow confidence intervals</td>
+<td>iid assumption violated</td>
+<td>Use justified dependence-aware methods</td>
+</tr>
+<tr class="odd">
+<td>High R² but weak forecasting</td>
+<td>Overfit or nonstationary model</td>
+<td>Chronological holdout</td>
+</tr>
+<tr class="even">
+<td>Misreported cumulative return</td>
+<td>Summed simple returns</td>
+<td>Compound multiplicatively</td>
+</tr>
+<tr class="odd">
+<td>Rolling signal uses future data</td>
+<td>Availability-time error</td>
+<td>Enforce execution lag</td>
+</tr>
+<tr class="even">
+<td>“Tests passed” without run logs</td>
+<td>Publication mistaken for certification</td>
+<td>Capture actual evidence</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="chapter-completion-status">Chapter completion status</h2>
+<p><strong>All 15 Chapter 15 sections are drafted.</strong> All fifteen Chapter 15 workflows now have scoped lab/answer review evidence, including 336 local and 48 chapter-wide answer records. Book-wide validation, external platform checks, broader integration and independent acceptance remain open.</p>
+<p><strong>Certification:</strong> NOT_CERTIFIED. Consult the Book 1 master TOC for the next planned manuscript chapter.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm">NIST Engineering Statistics Handbook §7.1.4, interval interpretation</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/12-3-the-regression-equation">OpenStax Introductory Statistics 2e §12.3, least-squares line</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational exercises, worked answers, and reference Python code.</em></p>
+<p>Decimal root reporting uses an explicit local arithmetic context, independent of caller rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-remaining-statistics-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.14-chapter-project-financial-statistical-analysis-toolkit.html">Previous · 15.14 — Chapter Project — Financial Statistical Analysis Toolkit</a><a href="../chapter-16/16.01-portfolio-fundamentals.html">Next · 16.1 — Portfolio Fundamentals</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

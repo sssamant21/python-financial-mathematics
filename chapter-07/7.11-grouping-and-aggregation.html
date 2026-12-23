@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.11 — Grouping and Aggregation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="711--grouping-and-aggregation">7.11 — Grouping and Aggregation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="7111-purpose">7.11.1 Purpose</h2>
+<p>Grouping summarizes records according to a shared key, such as sector, account or instrument. The difficult financial question is often what may be combined and which denominator makes the summary meaningful.</p>
+<p>This section aggregates one complete long-only snapshot by sector. It reconciles asset counts, opening values, price-only profit/loss and portfolio return contributions. It also distinguishes a sector's own weighted return from its contribution to the entire portfolio, and preserves an undefined return for a sector with no opening value.</p>
+<h2 id="7112-learning-objectives">7.11.2 Learning Objectives</h2>
+<ol type="1">
+<li>Explain split-apply-combine and define the input record grain.</li>
+<li>Use named aggregation to produce explicit output fields.</li>
+<li>Distinguish size, count, sum and weighted ratios.</li>
+<li>Specify missing-key, category and group-order policies.</li>
+<li>Reconcile grouped values and contributions with portfolio calculations.</li>
+<li>Handle a zero-valued sector without inventing its return.</li>
+<li>Distinguish aggregation from row-aligned transformation.</li>
+<li>Test complete-input validation and numerical limits.</li>
+</ol>
+<h2 id="7113-record-grain-and-financial-assumptions">7.11.3 Record Grain and Financial Assumptions</h2>
+<p>The synthetic input contains one record per asset. Each asset belongs to exactly one sector under the supplied classification. Opening values are nonnegative and share one currency and valuation instant. Simple asset price returns cover one common interval. There are no trades, cash flows, distributions, fees, taxes, FX changes or rebalancing.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th>Sector</th>
+<th style="text-align: right;">Opening value</th>
+<th style="text-align: right;">Asset price return</th>
+<th style="text-align: right;">Price-only P&amp;L</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td>equity</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td>equity</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">−15</td>
+</tr>
+<tr class="odd">
+<td>CASH</td>
+<td>cash</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>ZERO</td>
+<td>unused</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div><p>Total opening value is 1,000. Total price-only P&amp;L is 45. Portfolio price return is 45/1,000 = 4.50%. The supplied return on ZERO is observed, but there was no opening exposure to that asset.</p>
+<p>Grouping does not validate sector classifications, currency conventions, observation availability or the completeness of the asset universe. Those remain source-contract requirements. Multiple accounts, dates or currencies would require additional keys or separate processing; merging them under sector alone could combine incompatible populations.</p>
+<h2 id="7114-split-apply-combine">7.11.4 Split, Apply, Combine</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>grouped = table.groupby('sector', sort=True, dropna=False, observed=True)
+report = grouped.agg(
+    asset_count=('asset', 'size'),
+    opening_value=('opening_value', 'sum'),
+    price_pnl=('price_pnl', 'sum'),
+)</code></pre>
+<p>The grouping key partitions records. Named aggregation specifies both the source measure and the operation, producing a report with sector labels as its index. This makes the output meaning clearer than aggregating every numeric field indiscriminately.</p>
+<p><code>sort=True</code> controls group-key ordering in the report; it is not a within-sector value ranking. <code>dropna=False</code> retains a missing-key group in general pandas usage. The public component rejects missing keys first, but still states the option explicitly. <code>observed=True</code> makes the observed-category policy explicit should categorical grouping be introduced; this fixture supplies ordinary strings.</p>
+<p>An unused category declared in a categorical vocabulary is different from the actual row labeled unused in this fixture. The latter is an observed sector whose value happens to be zero.</p>
+<h2 id="7115-units-and-denominators">7.11.5 Units and Denominators</h2>
+<p>For asset i, opening value V_i and price return r_i give price-only P&amp;L_i = V_i × r_i. Under the stated fixed-exposure assumptions, this is a currency change in value.</p>
+<p>For sector g:</p>
+<ul>
+<li>Sector opening value: V_g = sum of its asset opening values.</li>
+<li>Sector price-only P&amp;L: P_g = sum of its asset P&amp;L.</li>
+<li>Sector portfolio weight: W_g = V_g / V_total.</li>
+<li>Sector return: R_g = P_g / V_g, defined only for V_g &gt; 0.</li>
+<li>Contribution to portfolio return: C_g = P_g / V_total.</li>
+</ul>
+<p>Equity has opening value 900 and P&amp;L 45, so its weighted sector return is 5.00%. Its portfolio weight is 90%, and its contribution is 4.50 percentage points. A contribution of 0.045 is dimensionless; it is not 45 currency units, even though both numbers arise in this fixture.</p>
+<p>The simple mean of equity's asset returns is (10% − 5%)/2 = 2.50%. That mean gives equal importance to the two asset records, while opening-value weighting gives twice as much exposure to ALPHA. A group mean is not automatically a sector investment return.</p>
+<p>Sector contributions sum directly to portfolio return. Sector returns generally do not. For invested sectors, W_g × R_g = C_g. Avoid evaluating 0×undefined as though it were a valid reconciliation route for zero-valued groups; use the directly calculated contributions.</p>
+<h2 id="7116-zero-values-and-complete-data">7.11.6 Zero Values and Complete Data</h2>
+<p>A zero-opening-value sector remains visible in the report. Its P&amp;L and portfolio contribution are zero, while its own return is NaN because its denominator is zero. The code masks that denominator deliberately rather than replacing the return with zero.</p>
+<p>An all-zero portfolio is rejected because the portfolio return denominator must be positive. This differs from a holdings-value constructor, which may validly represent a zero-valued snapshot without calculating returns.</p>
+<p>All numeric inputs must be observed and finite before aggregation. Even a missing return on a zero-valued asset is rejected under this strict complete-input policy. A separate missing-data reporting workflow can preserve incomplete records as in Section 7.7; it must not silently omit them to make a grouped return appear complete.</p>
+<p>Group sums normally have missing-value behavior that may skip unknown observations. <code>min_count=1</code> can avoid converting an all-missing group sum into zero, but it does not establish complete asset coverage. The lab validates the complete source first, so named sum aggregation has no missing observations to skip.</p>
+<h2 id="7117-size-count-and-missing-keys">7.11.7 Size, Count and Missing Keys</h2>
+<p>Group size counts records. Count on a selected measure counts its nonmissing values. They agree for a complete field, but can differ when observations are missing.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>example = pd.DataFrame({'sector':['equity',None,'equity'],
+                        'value':[10.,20.,float('nan')]})
+with_missing_key = example.groupby('sector', dropna=False)</code></pre>
+<p>This general demonstration has three total grouped records but only two observed numeric values. With the default missing-key exclusion, only two records enter groups. The mechanical test shows these differences; the validated public function rejects that incomplete input.</p>
+<p>A missing key can conceal exposure from a report if it is dropped before reconciliation. Check grouped record counts against the validated source and define whether unknown classification is rejected or explicitly represented as a category. Relabeling unknown classifications without preserving evidence is a separate transformation policy.</p>
+<h2 id="7118-aggregation-versus-transformation">7.11.8 Aggregation Versus Transformation</h2>
+<p>Aggregation reduces each group to summary rows. Transformation can broadcast a group result back onto the original row axis:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>sector_values = table.groupby('sector')['opening_value'].transform('sum')</code></pre>
+<p>For the fixture, this produces [900,900,100,0] aligned to the original asset rows. It is useful for row-level shares or comparisons within sectors. Summing this repeated vector would double-count the equity sector total, so it is not a grouped summary table.</p>
+<p>Use built-in aggregations for these sums and counts rather than a custom apply function that obscures shapes and missingness. More complex group operations may need custom logic, but should retain explicit keys, units, expected result shape and tests. No performance benchmark is claimed here.</p>
+<h2 id="7119-reconciliation-and-numerical-policy">7.11.9 Reconciliation and Numerical Policy</h2>
+<p>Required checks include:</p>
+<ul>
+<li>Sum of grouped asset_count equals the input row count.</li>
+<li>Sum of grouped opening_value agrees with portfolio opening value.</li>
+<li>Sum of grouped price_pnl agrees with asset-level P&amp;L.</li>
+<li>Sum of sector portfolio weights agrees with one.</li>
+<li>Sum of sector portfolio contributions agrees with portfolio return.</li>
+</ul>
+<p>The independent scalar test calculates portfolio return from Python lists, not from the group report itself. Small fixture comparisons use appropriate floating-point tolerance through almost-equal checks. Exact equality in integer-like fixture totals is not a universal policy for all financial scales.</p>
+<p>The public function copies numeric columns to float64 and rejects nonfinite invested-sector output or portfolio return. Overflow is rejected; small products can still underflow and ordinary rounding remains. The intended NaN for a zero-value sector is checked separately from required finite outputs. This is approximate analytical arithmetic, not exact-decimal settlement accounting.</p>
+<h2 id="71110-environment-and-setup">7.11.10 Environment and Setup</h2>
+<p>Input has exactly asset, sector, opening_value and asset_return columns, in that order, with 1–10,000 rows. Asset and sector must be complete trimmed strings of at most 64 characters. Asset identities must be unique. Numeric fields require ordinary NumPy-backed real numeric dtypes; text, Boolean and pandas extension dtypes are outside this teaching boundary. Asset returns must be at least −1. The row cap is not a peak-memory guarantee.</p>
+<p>Continue in the Chapter 7 environment. Recorded execution used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_711</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_711</code></pre>
+<p>Python 3.12 must already be installed. Save the complete listings below in <code>pandas_lab_711</code>. No earlier lab module is imported. Windows instructions were not executed locally.</p>
+<h2 id="71111-complete-aggregation--groupingpy">7.11.11 Complete Aggregation — grouping.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""Sector aggregation for a complete, common-interval long-only snapshot."""
+import numpy as np
+import pandas as pd
+
+
+def summarize(raw: object) -&gt; tuple[pd.DataFrame, float]:
+    """Return sector report and portfolio price return; no flows/fees/FX.
+
+    opening_value is common-currency opening exposure. Asset returns share
+    one interval. Zero-value sectors remain visible with undefined return.
+    """
+    if not isinstance(raw,pd.DataFrame) or not 1&lt;=len(raw)&lt;=10_000:
+        raise ValueError('DataFrame with 1..10000 rows required')
+    if not raw.columns.is_unique or raw.columns.tolist()!=['asset','sector','opening_value','asset_return']:
+        raise ValueError('exact ordered schema required')
+    for c in ('asset','sector'):
+        if not raw[c].map(lambda x:isinstance(x,str) and 0&lt;len(x)&lt;=64 and x==x.strip()).all():
+            raise ValueError('complete trimmed asset and sector strings required')
+    if raw['asset'].duplicated().any(): raise ValueError('one record per asset required')
+    t=raw.reset_index(drop=True).copy(deep=True)
+    for c in ('opening_value','asset_return'):
+        if not isinstance(t[c].dtype,np.dtype) or t[c].dtype.kind not in 'iuf':
+            raise ValueError('ordinary real numeric columns required')
+        t[c]=t[c].astype('float64')
+        if not np.isfinite(t[c].to_numpy()).all(): raise ValueError('complete finite numbers required')
+    if (t['opening_value']&lt;0).any() or (t['asset_return'] &lt; -1).any():
+        raise ValueError('invalid long-only value or price return')
+    try:
+        with np.errstate(over='raise',invalid='raise',divide='raise'):
+            total=float(t['opening_value'].sum(skipna=False))
+            if not np.isfinite(total) or total&lt;=0: raise ValueError('positive finite portfolio value required')
+            t['price_pnl']=t['opening_value']*t['asset_return']
+            report=t.groupby('sector',sort=True,dropna=False,observed=True).agg(
+                asset_count=('asset','size'),opening_value=('opening_value','sum'),
+                price_pnl=('price_pnl','sum'))
+            report['portfolio_weight']=report['opening_value']/total
+            report['portfolio_contribution']=report['price_pnl']/total
+            denominator=report['opening_value'].where(report['opening_value']&gt;0)
+            report['sector_return']=report['price_pnl']/denominator
+            portfolio_return=float(t['price_pnl'].sum(skipna=False)/total)
+    except FloatingPointError as exc:
+        raise ValueError('unsupported numerical range') from exc
+    required=['opening_value','price_pnl','portfolio_weight','portfolio_contribution']
+    if not np.isfinite(report[required].to_numpy()).all() or not np.isfinite(portfolio_return):
+        raise ValueError('nonfinite output')
+    invested=report['opening_value']&gt;0
+    if not np.isfinite(report.loc[invested,'sector_return'].to_numpy()).all():
+        raise ValueError('nonfinite invested-sector return')
+    return report,portfolio_return
+
+
+def fixture() -&gt; pd.DataFrame:
+    return pd.DataFrame({'asset':['ALPHA','BETA','CASH','ZERO'],
+        'sector':['equity','equity','cash','unused'],
+        'opening_value':[600.,300.,100.,0.],'asset_return':[.1,-.05,0.,.2]})
+
+if __name__=='__main__':
+    report,total=summarize(fixture())
+    print(report.to_string(float_format=lambda x:f'{x:.4f}'))
+    print(f'Portfolio price return: {total:.2%}')</code></pre>
+<h2 id="71112-complete-tests--test_groupingpy">7.11.12 Complete Tests — test_grouping.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>import unittest
+import numpy as np
+import pandas as pd
+from grouping import summarize,fixture
+
+class GroupTests(unittest.TestCase):
+    def test_known_answers(self) -&gt; None:
+        r,total=summarize(fixture())
+        self.assertAlmostEqual(total,.045)
+        self.assertEqual(r.at['equity','opening_value'],900)
+        self.assertEqual(r.at['equity','price_pnl'],45)
+        self.assertAlmostEqual(r.at['equity','sector_return'],.05)
+        self.assertAlmostEqual(r.at['equity','portfolio_contribution'],.045)
+        self.assertEqual(r.at['equity','asset_count'],2)
+
+    def test_scalar_oracle_and_reconciliation(self) -&gt; None:
+        raw=fixture(); r,total=summarize(raw)
+        values=raw['opening_value'].tolist(); returns=raw['asset_return'].tolist()
+        scalar=sum(v*x for v,x in zip(values,returns))/sum(values)
+        self.assertAlmostEqual(total,scalar)
+        self.assertAlmostEqual(r['portfolio_weight'].sum(),1)
+        self.assertAlmostEqual(r['portfolio_contribution'].sum(),total)
+        self.assertEqual(int(r['asset_count'].sum()),len(raw))
+        self.assertEqual(r['opening_value'].sum(),sum(values))
+
+    def test_weighted_vs_simple_mean(self) -&gt; None:
+        raw=fixture(); self.assertAlmostEqual(raw.loc[:1,'asset_return'].mean(),.025)
+        self.assertAlmostEqual(summarize(raw)[0].at['equity','sector_return'],.05)
+
+    def test_zero_sector_and_zero_portfolio(self) -&gt; None:
+        r,_=summarize(fixture()); self.assertTrue(pd.isna(r.at['unused','sector_return']))
+        self.assertEqual(r.at['unused','portfolio_contribution'],0)
+        raw=fixture(); raw['opening_value']=0.
+        with self.assertRaises(ValueError): summarize(raw)
+
+    def test_permutation_and_source(self) -&gt; None:
+        raw=fixture(); before=raw.copy(deep=True); a,total=summarize(raw)
+        b,_=summarize(raw.iloc[::-1]); pd.testing.assert_frame_equal(a,b)
+        a.at['equity','opening_value']=0; pd.testing.assert_frame_equal(raw,before)
+
+    def test_missing_and_duplicate_rejections(self) -&gt; None:
+        for c,value in [('sector',None),('opening_value',np.nan),('asset_return',np.nan),('asset','BETA')]:
+            raw=fixture(); raw.loc[0,c]=value
+            with self.assertRaises(ValueError): summarize(raw)
+
+    def test_domain_schema_and_range(self) -&gt; None:
+        for c,value in [('opening_value',-1.),('asset_return',-1.1),('opening_value',np.inf)]:
+            raw=fixture(); raw.loc[0,c]=value
+            with self.assertRaises(ValueError): summarize(raw)
+        with self.assertRaises(ValueError): summarize(fixture().assign(extra=1))
+        raw=fixture(); raw.loc[0,['opening_value','asset_return']]=[1e308,1e308]
+        with self.assertRaises(ValueError): summarize(raw)
+
+    def test_groupby_missing_keys_and_transform(self) -&gt; None:
+        raw=pd.DataFrame({'sector':['equity',None,'equity'],'value':[10.,20.,np.nan]})
+        g=raw.groupby('sector',dropna=False)
+        self.assertEqual(int(g.size().sum()),3)
+        self.assertEqual(int(g['value'].count().sum()),2)
+        self.assertEqual(int(raw.groupby('sector').size().sum()),2)
+        full=fixture(); totals=full.groupby('sector')['opening_value'].transform('sum')
+        self.assertEqual(totals.tolist(),[900,900,100,0])
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="71113-execute-and-expected-results">7.11.13 Execute and Expected Results</h2>
+<p>Run from the parent directory containing <code>pandas_lab_711</code>, in the activated environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python pandas_lab_711/grouping.py
+python -m unittest discover -s pandas_lab_711 -v
+python -m compileall -q pandas_lab_711</code></pre>
+<p>The same commands work in activated PowerShell. The executable displays the full report, whose key results are:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Sector</th>
+<th style="text-align: right;">Asset count</th>
+<th style="text-align: right;">Opening value</th>
+<th style="text-align: right;">Price P&amp;L</th>
+<th style="text-align: right;">Portfolio weight</th>
+<th style="text-align: right;">Contribution</th>
+<th style="text-align: right;">Sector return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cash</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td>equity</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">900</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.045</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr class="odd">
+<td>unused</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">NaN</td>
+</tr>
+</tbody>
+</table>
+</div><p>The final line is <code>Portfolio price return: 4.50%</code>.</p>
+<p>Recorded evidence: eight test methods, the demonstration and compilation passed on the stated Linux runtime. The suite checks known answers, independent scalar reconciliation, weighted-versus-simple means, zero-sector/zero-portfolio behavior, permutation invariance, source preservation, missing/duplicate/domain/schema/range rejection, missing-key grouping and row-aligned transformation. No live source or external classification service was used.</p>
+<h2 id="71114-troubleshooting-and-exercises">7.11.14 Troubleshooting and Exercises</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Grouped records do not reconcile</td>
+<td>Missing classification keys were excluded</td>
+<td>Inspect key policy and compare counts</td>
+</tr>
+<tr class="even">
+<td>Sector mean differs from return</td>
+<td>Equal record weights used instead of opening values</td>
+<td>Divide group P&amp;L by group opening value</td>
+</tr>
+<tr class="odd">
+<td>Sector returns do not sum to portfolio return</td>
+<td>Different denominators</td>
+<td>Sum portfolio contributions instead</td>
+</tr>
+<tr class="even">
+<td>Zero group reports NaN</td>
+<td>No opening value for its own return</td>
+<td>Preserve undefined return; inspect contribution separately</td>
+</tr>
+<tr class="odd">
+<td>Transform results overstate totals</td>
+<td>Group totals repeated on each row</td>
+<td>Aggregate one row per group before summing</td>
+</tr>
+<tr class="even">
+<td>Report mixes currencies or dates</td>
+<td>Group key omitted context</td>
+<td>Validate or add the appropriate composite grouping keys</td>
+</tr>
+</tbody>
+</table>
+</div><ol type="1">
+<li>Reproduce equity's 2.50% simple mean, 5.00% weighted return and 4.50% portfolio contribution by hand.</li>
+<li>Reverse source ordering and verify report keys and results remain consistent for the fixture.</li>
+<li>Add another invested cash asset and reconcile group counts, values and contributions.</li>
+<li>Replace one sector with a missing value; contrast general pandas behavior with the public function's rejection.</li>
+<li>Add a zero-valued observed sector and explain its undefined return.</li>
+<li>Use transform to attach sector opening totals to rows, then explain why summing those repeated totals is wrong.</li>
+<li>Design account-and-sector keys for separate account reports; state which denominator each contribution should use.</li>
+<li>Explain why complete observed groups still require an independently expected asset population before claiming portfolio completeness.</li>
+</ol>
+<h2 id="71115-primary-references">7.11.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/groupby.html">pandas 2.2.3: Group by — split-apply-combine</a>, for aggregation, named outputs and row-aligned transformation.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.groupby.html">pandas 2.2.3: DataFrame.groupby</a>, for grouping keys, sorting, observed categories and missing-key policy.</li>
+</ul>
+<p>Versioned official references were checked. Financial fixtures, aggregation contracts, prose and executable examples are original instructional material.</p>
+<h2 id="71116-editorial-record">7.11.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined sector aggregation, denominators and zero-value behavior.</li>
+<li><strong>Technical + Source Review:</strong> checked official APIs, scalar/group reconciliation, eight tests and fixture output.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, setup commands, units and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> demonstration, eight tests and compilation passed on the stated Linux runtime. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.12 — Joining and Merging Financial Data.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.10-sorting-filtering-and-querying.html">Previous · 7.10 — Sorting, Filtering, and Querying</a><a href="7.12-joining-and-merging-financial-data.html">Next · 7.12 — Joining and Merging Financial Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.7 — List and Dictionary Comprehensions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="47--list-and-dictionary-comprehensions">4.7 — List and Dictionary Comprehensions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="471-purpose">4.7.1 Purpose</h2>
+<p>A comprehension constructs a collection from an iterable using an expression and optional selection conditions. It is useful when a financial transformation has a small, clear rule: select positive positions, extract instrument identifiers, or create a lookup from validated records.</p>
+<p>Concise syntax does not establish valid financial inputs. A dictionary comprehension can also conceal duplicate identifiers by replacing earlier values. This section combines compact transformations with explicit validation and identity policies.</p>
+<h2 id="472-learning-objectives">4.7.2 Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Translate an append loop into a list comprehension.</li>
+<li>Distinguish selection from conditional replacement.</li>
+<li>Construct a dictionary without silently losing duplicate records.</li>
+<li>Read nested comprehension clauses in loop order.</li>
+<li>Explain which objects a comprehension creates and which it shares.</li>
+<li>Keep validation and side effects in readable functions or loops.</li>
+<li>Verify equivalence, ordering, empty inputs, and rejection behavior.</li>
+</ol>
+<h2 id="473-from-a-loop-to-a-list-comprehension">4.7.3 From a Loop to a List Comprehension</h2>
+<p>Run the introductory Python blocks in order in one session. All data is synthetic.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+quantities = [Decimal("12.5"), Decimal("0"), Decimal("3")]
+positive_loop = []
+for quantity in quantities:
+    if quantity &gt; 0:
+        positive_loop.append(quantity)
+
+positive = [quantity for quantity in quantities if quantity &gt; 0]
+assert positive == positive_loop == [Decimal("12.5"), Decimal("3")]
+assert quantities == [Decimal("12.5"), Decimal("0"), Decimal("3")]</code></pre>
+<p>Read the comprehension as: visit each quantity, retain those above zero, and place each retained quantity in a new list. It preserves the traversal order of the selected items. It does not sort or deduplicate them.</p>
+<p>The general form is <code>[expression for item in iterable if condition]</code>. The trailing condition is optional. For each visited item, the condition determines whether the result expression is evaluated and appended.</p>
+<p>These quantities are already known to be valid finite Decimal values. Filtering on <code>quantity &gt; 0</code> is not a substitute for checking type, finiteness, or the policy for negative positions.</p>
+<h2 id="474-selection-versus-conditional-replacement">4.7.4 Selection Versus Conditional Replacement</h2>
+<p>A trailing <code>if</code> selects items. An expression containing <code>if ... else ...</code> produces a value for every visited item.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>selected = [q for q in quantities if q &gt; 0]
+labels = ["positive" if q &gt; 0 else "zero" for q in quantities]
+assert len(selected) == 2
+assert labels == ["positive", "zero", "positive"]
+
+# Explicit comparison retains zero; truth testing would remove it.
+zero_positions = [q for q in quantities if q == 0]
+assert zero_positions == [Decimal("0")]</code></pre>
+<p>The label rule assumes nonnegative input. Applied to negative input it would incorrectly label a negative quantity as zero. Domain assumptions belong beside the transformation.</p>
+<p>In financial data, zero can be meaningful. A condition such as <code>if amount</code> discards zero as well as other false values. Use an explicit business condition rather than truth testing when those distinctions matter.</p>
+<h2 id="475-dictionary-comprehensions-and-collisions">4.7.5 Dictionary Comprehensions and Collisions</h2>
+<p>A dictionary comprehension uses <code>{key_expression: value_expression for item in iterable}</code>. Keys must be hashable. Each produced key identifies one dictionary entry.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>pairs = [("BOND-A", Decimal("12.5")), ("ETF-B", Decimal("3"))]
+by_id = {instrument_id: quantity for instrument_id, quantity in pairs}
+assert list(by_id) == ["BOND-A", "ETF-B"]
+assert by_id["ETF-B"] == Decimal("3")
+
+repeated = [("BOND-A", Decimal("12.5")), ("BOND-A", Decimal("2"))]
+last_value = {instrument_id: quantity for instrument_id, quantity in repeated}
+assert last_value == {"BOND-A": Decimal("2")}</code></pre>
+<p>The second example deliberately demonstrates information loss. Repeated keys retain the last assigned value; they do not add quantities or preserve lots. Replacing a value for an existing key does not move that key to a new insertion position.</p>
+<p>Decide whether identity means instrument, account plus instrument, or individual tax lot before creating a lookup. The lab rejects repeated instrument IDs within its single-portfolio dataset. Aggregating lots is a separate transformation with its own unit and arithmetic rules.</p>
+<h2 id="476-nested-clauses-follow-loop-order">4.7.6 Nested Clauses Follow Loop Order</h2>
+<p>Flattening can be expressed with more than one <code>for</code> clause. Read the clauses left to right as nested loops, while reading the result expression as the output record.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>portfolios = [
+    {"portfolio_id": "P-1", "instrument_ids": ["BOND-A", "ETF-B"]},
+    {"portfolio_id": "P-2", "instrument_ids": ["BOND-A"]},
+    {"portfolio_id": "P-3", "instrument_ids": []},
+]
+flat = [
+    (portfolio["portfolio_id"], instrument_id)
+    for portfolio in portfolios
+    for instrument_id in portfolio["instrument_ids"]
+]
+assert flat == [("P-1", "BOND-A"), ("P-1", "ETF-B"), ("P-2", "BOND-A")]</code></pre>
+<p>The outer portfolio is visited first, then each of its instruments. Preserve the portfolio identifier because instrument IDs may repeat across portfolios. The empty portfolio produces no rows; retain a separate parent table if the report must preserve empty portfolios.</p>
+<p>Use an ordinary loop when additional nesting makes the relationship difficult to inspect. Compactness has little value if a reviewer cannot reconstruct the output contract.</p>
+<h2 id="477-new-containers-and-shared-records">4.7.7 New Containers and Shared Records</h2>
+<p>Creating a new list does not copy each selected record.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>records = [{"instrument_id": "BOND-A", "quantity": Decimal("12.5")}]
+selected_records = [record for record in records]
+assert selected_records is not records
+assert selected_records[0] is records[0]
+
+rebuilt_records = [
+    {"instrument_id": record["instrument_id"], "quantity": record["quantity"]}
+    for record in records
+]
+assert rebuilt_records[0] is not records[0]
+rebuilt_records[0]["quantity"] = Decimal("99")
+assert records[0]["quantity"] == Decimal("12.5")</code></pre>
+<p>Reconstruction creates independent record dictionaries for this schema. The retained strings and Decimal objects are immutable. Adding a mutable field, such as a list of tags, would require revisiting the ownership contract. Neither a comprehension nor a shallow dictionary copy automatically isolates all descendants.</p>
+<h2 id="478-keep-construction-free-of-hidden-work">4.7.8 Keep Construction Free of Hidden Work</h2>
+<p>Use comprehensions to build results. Do not build a throwaway list solely to call logging functions, write files, update source records, or send requests. An ordinary loop expresses those actions directly and allows clear failure handling.</p>
+<p>List and dictionary comprehensions eagerly build their output containers. Memory use grows with the materialized output. They are not a promise of faster execution, and a list comprehension should not be called vectorization. Measure representative workloads before making performance claims.</p>
+<p>In Python 3, comprehension target variables do not leak into the surrounding scope; the leftmost iterable expression is evaluated in that surrounding scope. Still choose descriptive names; scope rules do not make deeply nested expressions easier to maintain.</p>
+<h2 id="479-lab-contract--validated-position-views">4.7.9 Lab Contract — Validated Position Views</h2>
+<p>Save the complete next block as <code>comprehensions_lab.py</code> using Python 3.10 or later. It needs only the standard library.</p>
+<p>The input represents a supplied, stable list for one portfolio snapshot; it does not create a synchronized snapshot. The function does not accept lots, multiple portfolios, or mixed schemas.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input or output</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>Exact built-in list of exact built-in dictionaries with exactly instrument_id and quantity as exact string keys</td>
+</tr>
+<tr class="even">
+<td>instrument_id</td>
+<td>Exact nonempty string without surrounding whitespace; case preserved, internal whitespace not otherwise restricted</td>
+</tr>
+<tr class="odd">
+<td>quantity</td>
+<td>Exact finite nonnegative Decimal units; fractional and signed zero quantities allowed</td>
+</tr>
+<tr class="even">
+<td>Identity</td>
+<td>Instrument IDs unique across the entire input, including zero positions</td>
+</tr>
+<tr class="odd">
+<td>All records</td>
+<td>Validated before selection; invalid zero or later records are rejected</td>
+</tr>
+<tr class="even">
+<td>active_rows</td>
+<td>Fresh record dictionaries for strictly positive quantities, in input order</td>
+</tr>
+<tr class="odd">
+<td>quantities_by_id</td>
+<td>Lookup for active rows only; same insertion order</td>
+</tr>
+<tr class="even">
+<td>Empty input</td>
+<td>Empty list and empty dictionary</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>TypeError for wrong types; ValueError for schema/domain/duplicate violations</td>
+</tr>
+<tr class="even">
+<td>Ownership</td>
+<td>Source unchanged; returned mutable containers are independent</td>
+</tr>
+</tbody>
+</table>
+</div><p>The return value is a tuple containing the two views. The lookup deliberately omits zero quantities. Here active means strictly positive quantity, not instrument lifecycle or trading status. An absent ID could be a zero position or absent from the original snapshot; inspect the validated source to distinguish those cases. This section rejects leading/trailing ID whitespace, a stricter teaching contract than Section 4.6, and does not normalize case. No prices, currency conversions, totals, or valuation are calculated.</p>
+<p>Validation uses an explicit loop so errors identify a record and duplicates cannot disappear during dictionary construction. Duplicate source field names may already have been overwritten in a constructed dictionary; enforce such checks during ingestion if required. After validation, two comprehensions express the output rules. This separates the input contract from the selection policy.</p>
+<h2 id="4710-complete-runnable-lab">4.7.10 Complete Runnable Lab</h2>
+<p>The lab accepts exact scalar types (str and Decimal), exact built-in list and dict containers, and exact string field keys. Reject subclasses and non-string field keys with TypeError before relying on custom iteration, lookup, equality or validation. Use trusted constructed data and keep the source stable during the call; this is not an arbitrary-object sandbox or a concurrent snapshot guarantee.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""Build active position views from a validated single-portfolio snapshot."""
+
+from decimal import Decimal
+import unittest
+
+
+def build_active_views(
+    value: object,
+) -&gt; tuple[list[dict[str, object]], dict[str, Decimal]]:
+    """Validate every input row, reject duplicate IDs, then build fresh views.
+
+    Quantity is finite nonnegative Decimal instrument units. Zero positions
+    are valid but omitted from both returned views. No valuation is performed.
+    Require exact list, dict and str field keys. Mutable input/output
+    containers are not shared under this two-field schema.
+    """
+    if type(value) is not list:
+        raise TypeError("positions must be a built-in list")
+
+    validated: list[tuple[str, Decimal]] = []
+    seen: set[str] = set()
+    for index, row in enumerate(value):
+        if type(row) is not dict:
+            raise TypeError(f"position {index} must be a built-in dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError(f"position {index} field names must be strings")
+        if set(row) != {"instrument_id", "quantity"}:
+            raise ValueError(f"position {index} has incorrect fields")
+        instrument_id = row["instrument_id"]
+        quantity = row["quantity"]
+        if type(instrument_id) is not str:
+            raise TypeError(f"position {index} instrument_id must be a string")
+        if not instrument_id or instrument_id.strip() != instrument_id:
+            raise ValueError(f"position {index} instrument_id is blank or padded")
+        if type(quantity) is not Decimal:
+            raise TypeError(f"position {index} quantity must be Decimal")
+        if not quantity.is_finite() or quantity &lt; 0:
+            raise ValueError(f"position {index} quantity must be finite and nonnegative")
+        if instrument_id in seen:
+            raise ValueError(f"duplicate instrument_id: {instrument_id}")
+        seen.add(instrument_id)
+        validated.append((instrument_id, quantity))
+
+    active_rows: list[dict[str, object]] = [
+        {"instrument_id": instrument_id, "quantity": quantity}
+        for instrument_id, quantity in validated
+        if quantity &gt; 0
+    ]
+    quantities_by_id = {
+        instrument_id: quantity
+        for instrument_id, quantity in validated
+        if quantity &gt; 0
+    }
+    return active_rows, quantities_by_id
+
+
+def sample_positions() -&gt; list[dict[str, object]]:
+    return [
+        {"instrument_id": "BOND-A", "quantity": Decimal("12.5")},
+        {"instrument_id": "CASH-RESERVE", "quantity": Decimal("0")},
+        {"instrument_id": "ETF-B", "quantity": Decimal("3")},
+    ]
+
+
+class ComprehensionTests(unittest.TestCase):
+    def test_values_order_and_loop_equivalence(self) -&gt; None:
+        source = sample_positions()
+        rows, lookup = build_active_views(source)
+        expected = [
+            {"instrument_id": "BOND-A", "quantity": Decimal("12.5")},
+            {"instrument_id": "ETF-B", "quantity": Decimal("3")},
+        ]
+        self.assertEqual(rows, expected)
+        self.assertEqual(lookup, {"BOND-A": Decimal("12.5"), "ETF-B": Decimal("3")})
+        self.assertEqual(list(lookup), ["BOND-A", "ETF-B"])
+        loop_rows: list[dict[str, object]] = []
+        for row in source:
+            quantity = row["quantity"]
+            if isinstance(quantity, Decimal) and quantity &gt; 0:
+                loop_rows.append(dict(row))
+        self.assertEqual(rows, loop_rows)
+
+    def test_empty_and_all_zero(self) -&gt; None:
+        self.assertEqual(build_active_views([]), ([], {}))
+        self.assertEqual(build_active_views([
+            {"instrument_id": "A", "quantity": Decimal("0")},
+            {"instrument_id": "B", "quantity": Decimal("-0.000")},
+        ]), ([], {}))
+
+    def test_duplicate_even_when_zero(self) -&gt; None:
+        for quantity in (Decimal("0"), Decimal("2")):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(ValueError):
+                    build_active_views([
+                        {"instrument_id": "A", "quantity": Decimal("0")},
+                        {"instrument_id": "A", "quantity": quantity},
+                    ])
+
+    def test_quantity_type_and_domain(self) -&gt; None:
+        for quantity in (True, 1, 1.5, "2", None):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(TypeError):
+                    build_active_views([{"instrument_id": "A", "quantity": quantity}])
+        for text in ("NaN", "sNaN", "Infinity", "-Infinity", "-0.01"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    build_active_views([{"instrument_id": "A", "quantity": Decimal(text)}])
+
+    def test_structure_and_identity(self) -&gt; None:
+        invalid_inputs: list[object] = [None, {}, (), "positions"]
+        for value in invalid_inputs:
+            with self.subTest(value=value):
+                with self.assertRaises(TypeError):
+                    build_active_views(value)
+        with self.assertRaises(TypeError):
+            build_active_views([None])
+        for row in ({}, {"instrument_id": "A"}, {
+            "instrument_id": "A", "quantity": Decimal("0"), "extra": 1
+        }):
+            with self.subTest(row=row):
+                with self.assertRaises(ValueError):
+                    build_active_views([row])
+        for instrument_id in ("", " A", "A ", " "):
+            with self.subTest(instrument_id=instrument_id):
+                with self.assertRaises(ValueError):
+                    build_active_views([{
+                        "instrument_id": instrument_id, "quantity": Decimal("0")
+                    }])
+        with self.assertRaises(TypeError):
+            build_active_views([{"instrument_id": 1, "quantity": Decimal("0")}])
+
+        class RowDict(dict[str, object]):
+            pass
+
+        class PositionsList(list[dict[str, object]]):
+            pass
+
+        with self.assertRaises(TypeError):
+            build_active_views(PositionsList(sample_positions()))
+        with self.assertRaises(TypeError):
+            build_active_views([RowDict(sample_positions()[0])])
+        with self.assertRaises(TypeError):
+            build_active_views([{"instrument_id": "A", 1: Decimal("0")}])
+        rows, lookup = build_active_views([
+            {"instrument_id": "A", "quantity": Decimal("1")},
+            {"instrument_id": "a", "quantity": Decimal("2")},
+        ])
+        self.assertEqual([r["instrument_id"] for r in rows], ["A", "a"])
+        self.assertEqual(list(lookup), ["A", "a"])
+
+    def test_ownership_and_repeatability(self) -&gt; None:
+        source = sample_positions()
+        rows, lookup = build_active_views(source)
+        self.assertEqual(source, sample_positions())
+        self.assertIsNot(rows, source)
+        self.assertIsNot(rows[0], source[0])
+        rows[0]["quantity"] = Decimal("99")
+        lookup["ETF-B"] = Decimal("88")
+        self.assertEqual(source, sample_positions())
+        self.assertEqual(lookup["BOND-A"], Decimal("12.5"))
+        self.assertEqual(rows[1]["quantity"], Decimal("3"))
+        self.assertEqual(build_active_views(source), build_active_views(source))
+
+    def test_invalid_later_record_does_not_mutate_source(self) -&gt; None:
+        source = sample_positions()
+        source.append({"instrument_id": "BAD", "quantity": Decimal("NaN")})
+        before_ids = [id(row) for row in source]
+        with self.assertRaises(ValueError):
+            build_active_views(source)
+        self.assertEqual([id(row) for row in source], before_ids)
+        self.assertEqual(source[:3], sample_positions())
+        self.assertTrue(isinstance(source[3]["quantity"], Decimal))
+        self.assertEqual(str(source[3]["quantity"]), "NaN")
+        padded_zero = sample_positions()
+        padded_zero.append({"instrument_id": " BAD", "quantity": Decimal("0")})
+        with self.assertRaises(ValueError):
+            build_active_views(padded_zero)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="4711-run-and-inspect">4.7.11 Run and Inspect</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="powershell"><code>py -3 comprehensions_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python3 comprehensions_lab.py</code></pre>
+<p>Expected result: seven test methods pass and the runner reports <code>OK</code>. Subtests exercise additional type and domain cases within those methods.</p>
+<p>In an interactive Python session from the same directory, inspect <code>build_active_views(sample_positions())</code> after importing those two functions from <code>comprehensions_lab</code>. Check that the two active IDs appear in source order and that CASH-RESERVE is absent from both views.</p>
+<p>The tests compare independently stated values, preserve the selected ordering, exercise duplicate loss prevention, and change returned containers to check ownership. Classification and comparisons of finite Decimal quantities do not round or alter the caller's Decimal context; positive quantities retain their original immutable Decimal objects. Passing them establishes these instructional contracts; it does not certify a portfolio accounting system.</p>
+<h2 id="4712-common-mistakes-and-corrections">4.7.12 Common Mistakes and Corrections</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Position count shrinks unexpectedly</td>
+<td>Duplicate dictionary keys</td>
+<td>Validate identity before construction</td>
+</tr>
+<tr class="even">
+<td>Zero records vanish</td>
+<td>Truth testing used for selection</td>
+<td>State the comparison explicitly</td>
+</tr>
+<tr class="odd">
+<td>Invalid records are silently ignored</td>
+<td>Filtering used as validation</td>
+<td>Validate the entire input first</td>
+</tr>
+<tr class="even">
+<td>Source records change</td>
+<td>Selected dictionaries are shared</td>
+<td>Reconstruct the schema's mutable containers</td>
+</tr>
+<tr class="odd">
+<td>Empty portfolios disappear</td>
+<td>Flattening emits only child rows</td>
+<td>Preserve parent metadata separately</td>
+</tr>
+<tr class="even">
+<td>A label misclassifies negative data</td>
+<td>Rule assumes nonnegative inputs</td>
+<td>Validate the domain before applying the rule</td>
+</tr>
+<tr class="odd">
+<td>Expression is hard to debug</td>
+<td>Nested conditions and hidden actions</td>
+<td>Use named helpers or ordinary loops</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4713-exercises">4.7.13 Exercises</h2>
+<ol type="1">
+<li>Rewrite the positive-quantity comprehension as a loop without changing order.</li>
+<li>Build a list of active identifiers from the lab's returned rows. State the expected list.</li>
+<li>Change selection to include zero positions. Update both output contracts and the affected tests consistently.</li>
+<li>Explain why creating a dictionary first and comparing its length afterward cannot recover the overwritten quantities.</li>
+<li>Add two distinct IDs differing only by case. Verify that the current contract keeps both. Explain what an uppercase-normalization policy would need to check.</li>
+<li>Add a tags list to the schema. Demonstrate aliasing, then implement and test an explicit copy policy.</li>
+<li>Extend the input to multiple portfolios. Define a composite key and add tests for the same instrument in different portfolios and a duplicate within one portfolio.</li>
+<li>Write a test proving that an invalid final record is rejected even when it would not be included in the selected output.</li>
+<li>Explain why replacing the explicit validation loop with a single comprehension would make duplicate checks and error messages harder to review.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14; their separate detailed review remains pending. These local exercises reinforce the comprehension and validation contracts.</p>
+<h2 id="4714-key-takeaways">4.7.14 Key Takeaways</h2>
+<p>Use comprehensions when a collection transformation has a clear expression and selection rule. Preserve traversal order deliberately, reject duplicate identities before dictionary construction, and state whether returned records share mutable objects.</p>
+<p>Validation remains a separate responsibility. A short expression is useful only when its assumptions and output can be checked easily.</p>
+<h2 id="references">References</h2>
+<p>Official Python 3.12 sources checked on 2026-12-22:</p>
+<ul>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/datastructures.html#list-comprehensions">Data Structures</a> — list and nested comprehension construction.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/expressions.html#displays-for-lists-sets-and-dictionaries">Displays for lists, sets and dictionaries</a> — evaluation, conditions, and scope.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict">Mapping Types — dict</a> — key replacement and insertion order.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/copy.html">copy</a> — reference sharing and reconstruction boundaries.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#isinstance">isinstance</a> and <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> — subclass-inclusive versus exact runtime checks.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html#decimal.Decimal.is_finite">Decimal.is_finite</a> — finite quantity classification.</li>
+</ul>
+<p>The synthetic examples, lab and exercises are instructional synthesis. Python sources support language semantics; independent author provenance, originality and distribution rights require acceptance.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>Historical records below predate this detailed review. Current reproducible evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-07/README.md">Section 4.7 scoped review</a>. Strict mypy rerun and independent release acceptance remain pending.</p>
+<ul>
+<li><strong>Draft:</strong> Developed loop translations, selection examples, collision demonstration, ownership example, and complete lab.</li>
+<li><strong>Technical + Source Review:</strong> Checked comprehension semantics against official documentation; reviewed full-input validation, duplicate rejection, ordering, finite Decimal handling, and ownership.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, references, runnable code, and platform commands.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all five introductory blocks and seven lab test methods. Mypy 2.4.0 passed the complete lab with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Instructional collection transformation and selected schema checks; no valuation, accounting, or production certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.06-nested-financial-structures.html">4.6 — Nested Financial Structures</a><br>
+<strong>Next:</strong> <a href="4.08-sorting-and-filtering-financial-records.html">4.8 — Sorting and Filtering Financial Records</a></p>
+<p><strong>4.7 — List and Dictionary Comprehensions → Detailed scoped review recorded; independent release acceptance pending.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.06-nested-financial-structures.html">Previous · 4.6 — Nested Financial Structures</a><a href="4.08-sorting-and-filtering-financial-records.html">Next · 4.8 — Sorting and Filtering Financial Records</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

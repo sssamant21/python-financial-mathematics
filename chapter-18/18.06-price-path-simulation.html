@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.6 — Price-Path Simulation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="186--price-path-simulation">18.6 — Price-Path Simulation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Simulate a sequence of prices under explicit assumptions; distinguish drift from volatility and simple from log returns; use a geometric Brownian motion (GBM) model on a time grid; compare terminal results with analytical benchmarks; and explain sampling, monitoring and model limitations.</p>
+<h2 id="1-why-simulate-a-path">1. Why simulate a path?</h2>
+<p>A terminal price describes the end of a period. A path describes values at multiple times between the start and end. This distinction matters for a payoff depending on an average, a barrier or an intermediate loss.</p>
+<p>A simulated path is a possible outcome under a chosen model, not a guaranteed forecast. Define the horizon, time grid, units, probability measure, assumptions and payoff before generating paths.</p>
+<h2 id="2-compounding-on-a-grid">2. Compounding on a grid</h2>
+<p>For simple period returns R₁,…,Rₙ, price evolves as <strong>Sᵢ=Sᵢ₋₁(1+Rᵢ)</strong>. For log returns Lᵢ, <strong>Sᵢ=Sᵢ₋₁ exp(Lᵢ)</strong>. Log returns add, while simple returns compound.</p>
+<p>For S₀=100, returns +10% and −10% lead to 110 then 99. The cumulative return is −1%, not 0%.</p>
+<p>The time step must be consistent with the model's annualized parameters. A normal model for simple returns can generate R&lt;−1 and a negative price; this chapter uses a log-price model instead.</p>
+<h2 id="3-geometric-brownian-motion">3. Geometric Brownian motion</h2>
+<p>One common model is:</p>
+<p><strong>dSₜ=μSₜdt+σSₜdWₜ</strong>, with S₀&gt;0 and σ≥0.</p>
+<p>Here μ is the annualized drift of the price process, σ is annualized volatility, and W is Brownian motion under the chosen probability measure. For constant parameters, the exact update over Δt years is:</p>
+<p><strong>Sₜ₊Δt = Sₜ exp[(μ−σ²/2)Δt + σ√Δt Z]</strong>, with independent standard normal Z for non-overlapping time steps.</p>
+<p>The −σ²/2 term appears in the log-price drift. μ is not the expected log return per year; that quantity is μ−σ²/2. In exact arithmetic prices stay positive. Floating-point overflow or underflow can still occur.</p>
+<p>This update is exact at the sampled grid times for constant-parameter GBM. It does not make the model realistic or reveal what happens between grid points.</p>
+<h2 id="4-units-and-time-grid">4. Units and time grid</h2>
+<p>With T measured in years and n equal steps, Δt=T/n. One year with 12 steps uses Δt=1/12 year. Annualized σ is multiplied by √Δt and the log drift by Δt. For an irregular grid, use each interval's length and validate that times increase.</p>
+<p>A step count controls the observation grid, not the number of independent paths. For path-dependent quantities, a finer grid can change the result even when the exact GBM update is used at each grid point.</p>
+<h2 id="5-drift-and-probability-measure">5. Drift and probability measure</h2>
+<p>Under a specified measure with constant μ, GBM has <strong>E[Sₜ]=S₀e^(μt)</strong> and <strong>median(Sₜ)=S₀e^((μ−σ²/2)t)</strong>. The mean and median differ when volatility is nonzero.</p>
+<p>Real-world drift and risk-neutral drift have different purposes. Under suitable risk-neutral assumptions for an asset with no payouts, the drift is the continuously compounded risk-free rate; dividends, financing and other details change the setup. Do not substitute an estimated real-world drift into a pricing calculation without justification.</p>
+<h2 id="6-analytical-benchmark">6. Analytical benchmark</h2>
+<p>For S₀=100, μ=.05, σ=.20 and T=1 year, the GBM model gives:</p>
+<ul>
+<li>Expected terminal price: <strong>100e^.05 ≈ 105.12711</strong>.</li>
+<li>Median terminal price: <strong>100e^(.05−.20²/2)=100e^.03 ≈ 103.04545</strong>.</li>
+<li>Standard deviation of log terminal price relative to log S₀: <strong>σ√T=.20</strong>.</li>
+</ul>
+<p>At σ=0 the path is deterministic, Sₜ=S₀e^(μt), which provides a useful code benchmark. The analytical mean is an expectation under the specified model, not a promise about a realized asset.</p>
+<h2 id="7-terminal-and-path-dependent-outcomes">7. Terminal and path-dependent outcomes</h2>
+<p>For terminal payoff max(Sₜ−K,0), only the terminal price is needed once the model and payoff are specified. An average-price payoff requires intermediate observations; a barrier payoff depends on whether a threshold is crossed.</p>
+<p>A path recorded at discrete dates can miss a barrier crossing between dates. A finer monitoring grid can reduce this monitoring error but does not generally eliminate it; continuous-monitoring adjustments or bridge methods require separate assumptions and validation.</p>
+<h2 id="8-sampling-and-error">8. Sampling and error</h2>
+<p>For independent paths with finite-variance terminal values, estimate E[Sₜ] with the sample mean and its standard error by sample standard deviation divided by √N. Four times as many paths approximately halves sampling standard error. A larger individual run need not always be closer to the benchmark.</p>
+<p>Separate sampling error from model error, parameter uncertainty, floating-point error and monitoring/discretization effects. More paths do not fix an unsuitable model or missing between-grid crossings.</p>
+<h2 id="9-reproducibility">9. Reproducibility</h2>
+<p>Record S₀, μ, σ, T, steps, path count, seed, generator, versions, measure and output conventions. A seed supports replay only with compatible generator behavior, input order and environment. For parallel work, use documented stream spawning; duplicated streams can invalidate uncertainty estimates.</p>
+<h2 id="10-reference-implementation">10. Reference implementation</h2>
+<p>Save as <code>price_path_simulation.py</code>. It uses exact constant-parameter GBM updates on an equally spaced grid and a local standard-library generator. It is educational and does not model dividends, jumps, stochastic volatility, transaction costs or continuous barrier monitoring.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean: float
+    standard_error: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def _scaled_exp(initial: Fraction, log_return: Fraction) -&gt; float:
+    if log_return == 0:
+        return _report(initial)
+    # With a positive finite-float-range initial, these exponents cannot report.
+    if abs(log_return) &gt; 2000:
+        raise ValueError("unreportable scaled exponential")
+    with localcontext(
+        Context(
+            prec=100
+            + len(str(abs(initial.numerator)))
+            + len(str(initial.denominator))
+            + len(str(abs(log_return.numerator)))
+            + len(str(log_return.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        log_value = Decimal(log_return.numerator) / Decimal(log_return.denominator)
+        initial_value = Decimal(initial.numerator) / Decimal(initial.denominator)
+        return _float(initial_value * log_value.exp())
+
+
+def simulate_paths(
+    initial: float,
+    drift: float,
+    volatility: float,
+    horizon: float,
+    steps: int,
+    count: int,
+    seed: int,
+) -&gt; list[list[float]]:
+    exact_initial, exact_drift, exact_volatility, exact_horizon = map(
+        _number, (initial, drift, volatility, horizon)
+    )
+    if exact_initial &lt;= 0 or exact_volatility &lt; 0 or exact_horizon &lt;= 0:
+        raise ValueError("positive initial/horizon and nonnegative volatility required")
+    if type(steps) is not int or steps &lt; 1 or type(count) is not int or count &lt; 2:
+        raise ValueError("positive steps and at least two paths required")
+    if type(seed) is not int:
+        raise ValueError("integer seed required")
+    dt = exact_horizon / steps
+    log_drift = (exact_drift - exact_volatility * exact_volatility / 2) * dt
+    shock_scale = Fraction(str(_sqrt(exact_volatility * exact_volatility * dt)))
+    rng = random.Random(seed)
+    paths = []
+    for _ in range(count):
+        cumulative_log = Fraction(0)
+        path = [_report(exact_initial)]
+        for _ in range(steps):
+            z = Fraction.from_float(rng.normalvariate(0, 1))
+            cumulative_log += log_drift + shock_scale * z
+            path.append(_scaled_exp(exact_initial, cumulative_log))
+        paths.append(path)
+    return paths
+
+
+def summarize_terminal(paths: Iterable[Iterable[float]]) -&gt; Summary:
+    try:
+        paths = [list(path) for path in paths]
+    except TypeError as exc:
+        raise ValueError("iterable paths required") from exc
+    if len(paths) &lt; 2 or any(not p for p in paths):
+        raise ValueError("at least two nonempty paths required")
+    terminal = [_number(p[-1]) for p in paths]
+    if any(v &lt;= 0 for v in terminal):
+        raise ValueError("positive terminal values required")
+    n = len(terminal)
+    mean = sum(terminal, Fraction(0)) / n
+    variance = sum(((v - mean) ** 2 for v in terminal), Fraction(0)) / (n - 1)
+    return {"count": n, "mean": _report(mean), "standard_error": _sqrt(variance / n)}
+
+
+def expected_terminal(initial: float, drift: float, horizon: float) -&gt; float:
+    exact_initial, exact_drift, exact_horizon = map(_number, (initial, drift, horizon))
+    if exact_initial &lt;= 0 or exact_horizon &lt; 0:
+        raise ValueError("invalid benchmark inputs")
+    return _scaled_exp(exact_initial, exact_drift * exact_horizon)
+
+
+def observed_barrier_hit(path: Iterable[float], barrier: float) -&gt; bool:
+    exact_barrier = _number(barrier)
+    if exact_barrier &lt;= 0:
+        raise ValueError("positive barrier required")
+    try:
+        path = list(path)
+    except TypeError as exc:
+        raise ValueError("iterable path required") from exc
+    if not path:
+        raise ValueError("nonempty path required")
+    exact_path = list(map(_number, path))
+    if any(x &lt;= 0 for x in exact_path):
+        raise ValueError("positive path values required")
+    # Includes time zero; this is discrete monitoring only.
+    return any(x &lt;= exact_barrier for x in exact_path)
+
+
+class PathTests(unittest.TestCase):
+    def test_replay(self) -&gt; None:
+        args = (100, 0.05, 0.2, 1, 4, 3, 42)
+        self.assertEqual(simulate_paths(*args), simulate_paths(*args))
+
+    def test_shape(self) -&gt; None:
+        paths = simulate_paths(100, 0.05, 0.2, 1, 4, 3, 42)
+        self.assertEqual(len(paths), 3)
+        self.assertTrue(all(len(p) == 5 for p in paths))
+
+    def test_initial(self) -&gt; None:
+        self.assertTrue(all(p[0] == 100 for p in simulate_paths(100, 0.05, 0.2, 1, 4, 3, 42)))
+
+    def test_positive(self) -&gt; None:
+        self.assertTrue(
+            all(v &gt; 0 for p in simulate_paths(100, 0.05, 0.2, 1, 4, 3, 42) for v in p)
+        )
+
+    def test_zero_volatility(self) -&gt; None:
+        paths = simulate_paths(100, 0.05, 0, 1, 4, 3, 42)
+        for path in paths:
+            self.assertAlmostEqual(path[-1], 100 * math.exp(0.05))
+
+    def test_benchmark(self) -&gt; None:
+        self.assertAlmostEqual(expected_terminal(100, 0.05, 1), 100 * math.exp(0.05))
+
+    def test_barrier(self) -&gt; None:
+        self.assertTrue(observed_barrier_hit([100, 95, 90], 95))
+        self.assertFalse(observed_barrier_hit([100, 96, 97], 95))
+
+    def test_summary(self) -&gt; None:
+        result = summarize_terminal([[100, 90], [100, 110]])
+        self.assertEqual(result["mean"], 100)
+        self.assertAlmostEqual(result["standard_error"], 10)
+
+    def test_invalid_volatility(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_paths(100, 0.05, -0.2, 1, 4, 3, 42)
+
+    def test_invalid_steps(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_paths(100, 0.05, 0.2, 1, 0, 3, 42)
+
+
+if __name__ == "__main__":
+    paths = simulate_paths(100, 0.05, 0.2, 1, 12, 10000, 42)
+    print("terminal summary:", summarize_terminal(paths))
+    print("analytical mean:", expected_terminal(100, 0.05, 1))
+    unittest.main(verbosity=2)</code></pre>
+<p>The standard error test uses sample standard deviation: for terminal values 90 and 110, s=√200 and s/√2=10. The implementation rejects invalid numeric inputs and unreportable nonzero outputs (overflow or underflow to zero) with <code>ValueError</code>. Numeric inputs are finite int/float values within finite float range, excluding booleans; floats use displayed-decimal values, integers remain exact. It uses a rational time step/log drift and a reported square-root shock scale, accumulates log increments, and evaluates prices from the original initial value. This avoids a zero rounded time step silently discarding drift and preserves integer identity for zero dynamics. It can change last-bit results relative to repeated binary64 multiplication.</p>
+<p>Scaled exponentials use Decimal intermediates, rejecting exponents outside [−2000, 2000] early for positive finite-float-range initial values; final products are checked for reportability. Supporting a finite initial×exp(log-return) when exp(log-return) alone overflows is an explicit range extension to the earlier limitation. No support for every extreme combination, certified arbitrary precision, generator independence or continuous-monitoring accuracy is implied.</p>
+<p>Path and collection arguments may be one-pass iterables. Barrier checks consume them once, include time zero and count equality as a hit. <code>summarize_terminal</code> requires at least two nonempty paths and validates only their terminal prices, not intermediate observations, shared grid lengths, times or measure; callers retain those prerequisite contracts. The separate barrier function validates every supplied observed price. Sample SE is computed directly from variance/path-count without requiring a reportable intermediate SD.</p>
+<p>During scoped QA or any later independent review:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python price_path_simulation.py
+python -m compileall -q price_path_simulation.py</code></pre>
+<p>The ten existing methods, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-paths-review/README.md">Section 18.6 QA review</a>; original failures, observer correction and final execution are retained. They do not validate the financial model or certify production readiness.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record Python version, seed and the chosen probability measure.</li>
+<li>Write the constant-parameter GBM equation and specify units.</li>
+<li>Compute Δt for one year and 12 steps.</li>
+<li>Calculate analytical mean and median terminal prices for the benchmark.</li>
+<li>Save and run the reference simulation with 10,000 paths.</li>
+<li>Compare simulated mean with the analytical expectation using its standard error.</li>
+<li>Inspect individual paths and confirm each starts at 100.</li>
+<li>Set σ=0 and compare the terminal price with 100e^.05.</li>
+<li>Repeat using a different seed and record sampling variation.</li>
+<li>Count discrete observations at or below a barrier and explain missed crossings.</li>
+<li>Run invalid-input and reference tests, retaining actual outputs.</li>
+<li>Document model, numerical and monitoring limitations for the later Book 1 QA phase.</li>
+</ol>
+<h2 id="12-forty-worked-exercises">12. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Simple compounding:</strong> 100, +10%, then −10%. <strong>Answer:</strong> 99.</li>
+<li><strong>Cumulative return:</strong> Same path. <strong>Answer:</strong> −1%.</li>
+<li><strong>Log returns:</strong> How combine across periods? <strong>Answer:</strong> Add them.</li>
+<li><strong>Grid:</strong> T=1 year, n=12. <strong>Answer:</strong> Δt=1/12 year.</li>
+<li><strong>Grid:</strong> T=2 years, n=8. <strong>Answer:</strong> Δt=.25 year.</li>
+<li><strong>GBM drift:</strong> Annual price drift μ=.05 and σ=.2. Log drift? <strong>Answer:</strong> .05−.2²/2=.03.</li>
+<li><strong>Shock scale:</strong> σ=.2, Δt=.25. <strong>Answer:</strong> .2√.25=.1.</li>
+<li><strong>Zero volatility:</strong> S₀=100, μ=.05, T=1. <strong>Answer:</strong> 100e^.05≈105.12711.</li>
+<li><strong>Mean:</strong> Same S₀, μ and T with σ=.2. <strong>Answer:</strong> 100e^.05≈105.12711.</li>
+<li><strong>Median:</strong> Same parameters. <strong>Answer:</strong> 100e^.03≈103.04545.</li>
+<li><strong>Log SD:</strong> σ=.2, T=1. <strong>Answer:</strong> .2.</li>
+<li><strong>Log SD:</strong> σ=.2, T=4. <strong>Answer:</strong> .4 under the model.</li>
+<li><strong>Grid-time exactness:</strong> Does the GBM update remove model risk? <strong>Answer:</strong> No.</li>
+<li><strong>Barrier:</strong> Can a discrete grid miss crossings? <strong>Answer:</strong> Yes.</li>
+<li><strong>Time zero:</strong> Does the reference barrier check include S₀? <strong>Answer:</strong> Yes.</li>
+<li><strong>Step count:</strong> Is it the number of paths? <strong>Answer:</strong> No.</li>
+<li><strong>Paths:</strong> Do more paths fix model assumptions? <strong>Answer:</strong> No.</li>
+<li><strong>Sampling:</strong> Four times independent paths changes SE how? <strong>Answer:</strong> Approximately halves it.</li>
+<li><strong>Seed:</strong> Does a fixed seed prove accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Independent steps:</strong> What is assumed for non-overlapping Brownian increments? <strong>Answer:</strong> Independence.</li>
+<li><strong>Price positivity:</strong> Does GBM stay positive in exact arithmetic? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Can binary64 produce zero? <strong>Answer:</strong> Yes, for extreme inputs.</li>
+<li><strong>Overflow:</strong> Can exponential evaluation overflow? <strong>Answer:</strong> Yes.</li>
+<li><strong>Risk-neutral drift:</strong> Is it always the historical drift? <strong>Answer:</strong> No.</li>
+<li><strong>Dividend:</strong> Does the sample code include one? <strong>Answer:</strong> No.</li>
+<li><strong>Payoff:</strong> Is an average-price payoff path-dependent? <strong>Answer:</strong> Yes.</li>
+<li><strong>Call payoff:</strong> max(Sₜ−K,0) depends on what? <strong>Answer:</strong> Terminal Sₜ and K.</li>
+<li><strong>Start:</strong> Does each path include S₀? <strong>Answer:</strong> Yes.</li>
+<li><strong>Length:</strong> 12 steps gives how many recorded prices? <strong>Answer:</strong> 13, including time zero.</li>
+<li><strong>Input:</strong> Is negative volatility valid? <strong>Answer:</strong> No.</li>
+<li><strong>Horizon:</strong> Is zero allowed by simulate_paths? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark horizon:</strong> Is zero allowed by expected_terminal? <strong>Answer:</strong> Yes; it returns S₀.</li>
+<li><strong>Variance reduction:</strong> Does a fixed seed automatically reduce estimator variance? <strong>Answer:</strong> No.</li>
+<li><strong>Model:</strong> Does GBM capture jumps? <strong>Answer:</strong> Not in this constant-parameter form.</li>
+<li><strong>Monitoring:</strong> Does a finer grid guarantee every barrier crossing is observed? <strong>Answer:</strong> No.</li>
+<li><strong>Mean versus median:</strong> Why differ? <strong>Answer:</strong> The terminal distribution is right-skewed when σ&gt;0.</li>
+<li><strong>Annualization:</strong> Should μ and σ units match T? <strong>Answer:</strong> Yes.</li>
+<li><strong>Reproducibility:</strong> What else besides seed matters? <strong>Answer:</strong> Generator, versions, input order and parameters.</li>
+<li><strong>Validation:</strong> What is a deterministic benchmark? <strong>Answer:</strong> The σ=0 path S₀e^(μt).</li>
+<li><strong>Forecast:</strong> Is one simulated path guaranteed to occur? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="13-troubleshooting">13. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simulated mean differs from benchmark</td>
+<td>Sampling variation or code defect</td>
+<td>Compare SE and independent runs</td>
+</tr>
+<tr class="even">
+<td>Price becomes zero or infinite</td>
+<td>Underflow, overflow or extreme inputs</td>
+<td>Inspect units and model parameters</td>
+</tr>
+<tr class="odd">
+<td>Barrier rate changes with steps</td>
+<td>Discrete monitoring</td>
+<td>Examine grid and continuous-monitoring assumptions</td>
+</tr>
+<tr class="even">
+<td>Different results with same seed</td>
+<td>Changed generator or draw order</td>
+<td>Compare run metadata and environment</td>
+</tr>
+<tr class="odd">
+<td>Plausible mean but unrealistic tails</td>
+<td>Model misspecification</td>
+<td>Review calibration, jumps and volatility assumptions</td>
+</tr>
+<tr class="even">
+<td>Identical parallel paths</td>
+<td>Duplicate random streams</td>
+<td>Inspect seed and stream spawning</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.7 — Scenario Analysis.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/0d1260b891a96241316d883d4f5bfaec_MIT15_450F10_lec02.pdf#page=36">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 2, geometric Brownian motion</a></li>
+</ul>
+<p>The Decimal root and scaled exponential reports use an explicit local arithmetic context with the original input-dependent precision and fixed rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.05-return-simulations.html">Previous · 18.5 — Return Simulations</a><a href="18.07-scenario-analysis.html">Next · 18.7 — Scenario Analysis</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

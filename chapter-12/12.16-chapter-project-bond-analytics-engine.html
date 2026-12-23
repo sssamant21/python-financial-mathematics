@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.16 — Chapter Project — Bond Analytics Engine</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1216--chapter-project--bond-analytics-engine">12.16 — Chapter Project — Bond Analytics Engine</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="project-objective">Project objective</h2>
+<p>Build a small, auditable <strong>fixed-income analytics engine</strong> using only the Python standard library. The engine must connect bond cash-flow generation, yield-to-maturity inversion, flat-yield pricing, spot-curve pricing, Macaulay duration, modified duration, convexity, DV01, scenario repricing, and portfolio aggregation.</p>
+<p>This capstone integrates Sections 12.1–12.15. It is an educational reference implementation, not a production trading, accounting, or risk-management system.</p>
+<h2 id="1-architecture-and-scope">1. Architecture and scope</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Bond terms
+   |
+   +--&gt; Contractual cash flows --&gt; Flat-YTM price --&gt; Duration / convexity / DV01
+   |                                    |
+   |                                    +--&gt; YTM solver
+   |                                    +--&gt; Yield-shock scenarios
+   |
+   +--&gt; Spot-curve discount factors --&gt; Spot-curve price
+                                            |
+Portfolio positions ------------------------+--&gt; Scenario aggregation</code></pre>
+<p>The reference engine handles <strong>fixed-rate bullet bonds and zero-coupon bonds</strong> with equally spaced coupon periods. The bond's <code>periods</code> input is the number of <strong>remaining coupon payments</strong>, not the number of years. A three-year semiannual bond therefore has six periods.</p>
+<p>The engine excludes irregular first/last coupons, actual calendar settlement, accrued interest, day-count conventions, amortizing principal, defaults, embedded options, taxes, and transaction costs. These are essential extensions for production applications.</p>
+<h2 id="2-requirements-and-acceptance-contract">2. Requirements and acceptance contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Capability</th>
+<th>Required behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bond validation</td>
+<td>Positive face value; nonnegative coupon; positive integer periods and frequency</td>
+</tr>
+<tr class="even">
+<td>Cash-flow schedule</td>
+<td>Coupon at each period; principal added to final payment</td>
+</tr>
+<tr class="odd">
+<td>Flat-YTM pricing</td>
+<td>Nominal annual YTM compounded at coupon frequency</td>
+</tr>
+<tr class="even">
+<td>YTM inversion</td>
+<td>Bisection with an explicit bracketing interval</td>
+</tr>
+<tr class="odd">
+<td>Duration</td>
+<td>Macaulay and modified duration</td>
+</tr>
+<tr class="even">
+<td>Convexity</td>
+<td>Analytical second-order yield sensitivity</td>
+</tr>
+<tr class="odd">
+<td>DV01</td>
+<td>Positive loss magnitude for a +1-bp yield move</td>
+</tr>
+<tr class="even">
+<td>Spot pricing</td>
+<td>Annual-effective spot rate at every nonzero payment date</td>
+</tr>
+<tr class="odd">
+<td>Scenarios</td>
+<td>Exact, duration-only, and duration-plus-convexity P&amp;L</td>
+</tr>
+<tr class="even">
+<td>Portfolio</td>
+<td>Sum individual bond scenario dollar changes</td>
+</tr>
+<tr class="odd">
+<td>Tests</td>
+<td>Twelve standard-library reference unit tests</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Rate convention matters:</strong> The flat-YTM analytics use a <strong>nominal annual yield compounded m times per year</strong>. Spot-curve pricing uses <strong>annual-effective spot rates</strong>. To compare them, convert conventions explicitly.</p>
+<h2 id="3-mathematical-model">3. Mathematical model</h2>
+<p>For face value F, annual coupon rate c, coupon frequency m, and remaining periods n:</p>
+<p><strong>Coupon per period = Fc/m.</strong></p>
+<p>Cash flows are <strong>CF(k)=Fc/m</strong> for k=1,…,n−1, and <strong>CF(n)=Fc/m+F</strong>.</p>
+<p>The flat-YTM price is:</p>
+<p><strong>P(y)=Σ[k=1..n] CF(k)/(1+y/m)^k.</strong></p>
+<p>Let <strong>PV(k)=CF(k)/(1+y/m)^k</strong>.</p>
+<p>Then:</p>
+<p><strong>D_Mac = Σ k×PV(k)/(mP).</strong></p>
+<p><strong>D_Mod = D_Mac/(1+y/m).</strong></p>
+<p><strong>Convexity = Σ k(k+1)PV(k)/[m²P(1+y/m)²].</strong></p>
+<p><strong>DV01 = P×D_Mod×0.0001.</strong></p>
+<p>For a yield change Δy in decimal units:</p>
+<p><strong>ΔP_duration ≈ −P D_Mod Δy.</strong></p>
+<p><strong>ΔP_duration+convexity ≈ −P D_Mod Δy + 0.5 P Convexity (Δy)².</strong></p>
+<p>Exact repricing uses <strong>P(y+Δy)−P(y)</strong>.</p>
+<h2 id="4-yield-to-maturity-solver">4. Yield-to-maturity solver</h2>
+<p>Given a positive market dirty price, solve <strong>P(y)=market_price</strong> by bisection.</p>
+<p>For a conventional fixed-cash-flow bond with positive cash flows, price decreases monotonically with yield on the valid yield domain <strong>1+y/m&gt;0</strong>. This makes bisection robust when the desired root lies inside the supplied bracket.</p>
+<p>Algorithm:</p>
+<ol type="1">
+<li>Validate the market price and bracket endpoints.</li>
+<li>Evaluate price minus market price at both endpoints.</li>
+<li>Reject a bracket that does not contain a root.</li>
+<li>Bisect repeatedly and retain the half-interval containing the root.</li>
+<li>Resolve the yield bracket and check that the reported yield reprices within the relative tolerance (default 10⁻¹¹ of the observed price). Reject an unsatisfied tolerance.</li>
+</ol>
+<p>The implementation defaults to a wide educational bracket, but the solver must reject roots outside it rather than silently return an invented yield.</p>
+<h2 id="5-spot-curve-valuation">5. Spot-curve valuation</h2>
+<p>For cash flow CF at time t and annual-effective spot rate s(t):</p>
+<p><strong>DF(t)=[1+s(t)]^(−t).</strong></p>
+<p><strong>P_spot=Σ CF(t)DF(t).</strong></p>
+<p>The engine requires a spot rate at <strong>every exact nonzero payment time</strong> and raises an error when a node is missing. It does not silently interpolate or extrapolate. Curve construction and interpolation policy should be explicit in a larger system.</p>
+<h2 id="6-worked-example--par-coupon-bond">6. Worked example — Par coupon bond</h2>
+<p>Use:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Face</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+<tr class="even">
+<td>Coupon rate</td>
+<td style="text-align: right;">6% annually</td>
+</tr>
+<tr class="odd">
+<td>Frequency</td>
+<td style="text-align: right;">Semiannual</td>
+</tr>
+<tr class="even">
+<td>Remaining periods</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td>YTM</td>
+<td style="text-align: right;">6% nominal annual, semiannual compounding</td>
+</tr>
+</tbody>
+</table>
+</div><p>The six payments occur at 0.5, 1.0, 1.5, 2.0, 2.5, and 3.0 years.</p>
+<p>Each regular coupon is <strong>$30</strong>; the final cash flow is <strong>$1,030</strong>.</p>
+<p>Because coupon and YTM match under the same frequency convention, the price is <strong>$1,000</strong>.</p>
+<p>The YTM solver should recover <strong>6%</strong> from that price. Modified duration and convexity must both be positive.</p>
+<h2 id="7-flat-ytm-and-spot-rate-equivalence">7. Flat-YTM and spot-rate equivalence</h2>
+<p>A nominal 6% yield compounded semiannually has a periodic rate of 3%.</p>
+<p>Its equivalent annual-effective rate is:</p>
+<p><strong>r_eff=(1+0.06/2)²−1=6.09%.</strong></p>
+<p>Discounting every payment at this <strong>flat annual-effective spot rate</strong> produces the same value as discounting with nominal 6% semiannual YTM, provided cash-flow times align.</p>
+<p>This is a critical regression test. Using a 6% annual-effective spot rate directly would not be convention-equivalent.</p>
+<h2 id="8-portfolio-specification">8. Portfolio specification</h2>
+<p>Build a portfolio of three long positions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Bond</th>
+<th style="text-align: right;">Face</th>
+<th style="text-align: right;">Annual coupon</th>
+<th style="text-align: right;">Remaining term</th>
+<th style="text-align: right;">Frequency</th>
+<th style="text-align: right;">Nominal annual YTM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">3 years</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">$2,000</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">5 years</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">$1,500</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">4 years</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4.5%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The reference implementation treats face amounts as <strong>total held face values</strong>, so returned prices and dollar risk measures are position-level amounts.</p>
+<p>Calculate each position's price, Macaulay duration, modified duration, convexity, DV01, and recovered YTM.</p>
+<h2 id="9-scenario-and-risk-report">9. Scenario and risk report</h2>
+<p>For each common nominal-YTM shock <strong>−200, −100, −50, +50, +100, and +200 bp</strong>, calculate:</p>
+<ul>
+<li>Exact dollar P&amp;L.</li>
+<li>Duration-only dollar P&amp;L.</li>
+<li>Duration-plus-convexity dollar P&amp;L.</li>
+<li>Approximation errors relative to exact repricing.</li>
+<li>Portfolio totals as the sum of position-level dollar P&amp;L.</li>
+</ul>
+<p>A <strong>parallel YTM shock</strong> is a simplified scenario applied to each bond's quoted yield. It is not identical to a fully specified parallel shift of an arbitrage-free zero curve, and it does not isolate credit-spread movements.</p>
+<h2 id="10-python-implementation">10. Python implementation</h2>
+<p>Save as <strong>bond_analytics_engine.py</strong>. Run <code>python bond_analytics_engine.py</code> and <code>python -m compileall -q bond_analytics_engine.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library; no prior script or data is required. The reference uses rational inputs from their decimal text and a local Decimal context for spot pricing, then reports checked floats. It is intended for teaching-sized terms. It includes <strong>12 reference tests</strong>.</p>
+<p><strong>Which dates need a spot rate?</strong> A three-year zero-coupon bond pays only at maturity. At a 4% annual-effective spot rate, its value per 1,000 of face value is 1,000 / 1.04³ ≈ 889.00. A zero entry on an intermediate date is a schedule placeholder. The model skips that entry and still requires a rate for every nonzero payment, even when separate payments offset one another.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from dataclasses import dataclass
+import math
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+import unittest
+from typing import Callable
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def _terms(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; tuple[Fraction, Fraction]:
+    _positive_int(periods,"periods")
+    _positive_int(frequency,"frequency")
+    F=_number(face,"face",positive=True)
+    return F,F*_number(coupon_rate,"coupon rate")/frequency
+
+def _values(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, list[Fraction]]:
+    base=1+y/m
+    if base&lt;=0:
+        raise ValueError("periodic yield must exceed -100%")
+    values=[(C+(F if k==n else 0))/base**k for k in range(1,n+1)]
+    return base,values
+
+def _stats(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, Fraction, Fraction]:
+    base,values=_values(F,C,n,y,m)
+    price=sum(values, Fraction(0))
+    first=-sum((k*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)
+    second=sum((k*(k+1)*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)**2
+    return price,first,second
+
+def _evaluate(operation: Callable[[], Decimal], label: str, positive: bool = False) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            exact=operation()
+            result=float(exact)
+    except (DecimalException,OverflowError) as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result) or (result==0 and (positive or exact!=0)):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+@dataclass(frozen=True)
+class Bond:
+    face: float
+    coupon: float
+    periods: int
+    frequency: int
+
+    def __post_init__(self) -&gt; None:
+        _terms(self.face,self.coupon,self.periods,self.frequency)
+
+    def cashflows(self) -&gt; list[tuple[float, float]]:
+        F,C=_terms(self.face,self.coupon,self.periods,self.frequency)
+        return [(_report(Fraction(k,self.frequency),"payment time"),
+                 _report(C+(F if k==self.periods else 0),"cash flow"))
+                for k in range(1,self.periods+1)]
+
+def _yield(y: float, m: int) -&gt; Fraction:
+    _positive_int(m,"frequency")
+    value=_number(y,"yield",signed=True)
+    if value&lt;=-m:
+        raise ValueError("yield outside model domain")
+    return value
+
+def valid_yield(y: float, m: int) -&gt; None:
+    _yield(y,m)
+
+def _bond_terms(bond: Bond) -&gt; tuple[Fraction, Fraction, int, int]:
+    F,C=_terms(bond.face,bond.coupon,bond.periods,bond.frequency)
+    return F,C,bond.periods,bond.frequency
+
+def analytics(bond: Bond, y: float) -&gt; dict[str, float]:
+    F,C,n,m=_bond_terms(bond)
+    rate=_yield(y,m)
+    p,d1,d2=_stats(F,C,n,rate,m)
+    mod=-d1/p
+    values=dict(price=p,macaulay=mod*(1+rate/m),modified=mod,convexity=d2/p,dv01=-d1/10000)
+    return {key:_report(value,key) for key,value in values.items()}
+
+def _price(F: Fraction, C: Fraction, n: int, m: int, y: Fraction) -&gt; Fraction:
+    i=y/m
+    if i&lt;=-1:
+        raise ValueError("yield outside model domain")
+    if i==0:
+        return F+n*C
+    d=(1+i)**-n
+    return C*(1-d)/i+F*d
+
+def solve_ytm(bond: Bond, market_price: float, low: float = -0.90, high: float = 1.0, tolerance: float = 1e-11) -&gt; float:
+    F,C,n,m=_bond_terms(bond)
+    P=_number(market_price,"market price",positive=True)
+    tol=_number(tolerance,"relative repricing tolerance",positive=True)
+    lo,hi=_yield(low,m),_yield(high,m)
+    if lo&gt;=hi:
+        raise ValueError("invalid bracket")
+    f_lo,f_hi=_price(F,C,n,m,lo)-P,_price(F,C,n,m,hi)-P
+    if f_lo&lt;0 or f_hi&gt;0:
+        raise ValueError("yield not bracketed")
+    if f_lo==0:
+        mid=lo
+    elif f_hi==0:
+        mid=hi
+    elif P==F:
+        mid=Fraction(str(bond.coupon))
+    elif P==F+n*C:
+        mid=Fraction(0)
+    elif n==1:
+        mid=m*((F+C)/P-1)
+    else:
+        for _ in range(4096):
+            mid=(lo+hi)/2
+            error=_price(F,C,n,m,mid)-P
+            width=max(abs(mid)*Fraction("1e-20"),Fraction("1e-345"))
+            if error==0 or hi-lo&lt;=width:
+                break
+            if error&gt;0:
+                lo=mid
+            else:
+                hi=mid
+        else:
+            raise ValueError("yield bracket did not converge")
+    result=_report(mid,"yield")
+    quote=_yield(result,m)
+    if abs(_price(F,C,n,m,quote)-P)&gt;tol*P:
+        raise ValueError("reported yield does not meet relative repricing tolerance")
+    return result
+
+def _decimal(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator)/Decimal(x.denominator)
+
+def spot_price(bond: Bond, spot_by_time: dict[float, float]) -&gt; float:
+    F,C,n,m=_bond_terms(bond)
+    def calculate() -&gt; Decimal:
+        total=Decimal(0)
+        for k in range(1,n+1):
+            amount=C+(F if k==n else 0)
+            if not amount:
+                continue
+            t=Fraction(k,m)
+            key=float(t)
+            if key not in spot_by_time:
+                raise ValueError("missing spot node at cashflow date")
+            r=_yield(spot_by_time[key],1)
+            total+=(_decimal(amount).ln()-_decimal(t)*_decimal(1+r).ln()).exp()
+        return total
+    return _evaluate(calculate,"spot price",positive=True)
+
+def _scenario(bond: Bond, y: float, dy: Fraction) -&gt; dict[str, Fraction]:
+    F,C,n,m=_bond_terms(bond)
+    rate=_yield(y,m)
+    p,d1,d2=_stats(F,C,n,rate,m)
+    bumped=_price(F,C,n,m,rate+dy)
+    linear=d1*dy
+    return dict(exact=bumped-p,duration=linear,
+                duration_convexity=linear+d2*dy**2/2,shocked_price=bumped)
+
+def scenario(bond: Bond, y: float, shock_bp: float) -&gt; dict[str, float]:
+    values=_scenario(bond,y,_number(shock_bp,"basis points",signed=True)/10000)
+    return {key:_report(value,key) for key,value in values.items()}
+
+def portfolio_scenario(positions: list[tuple[Bond, float]], shock_bp: float) -&gt; dict[str, float]:
+    dy=_number(shock_bp,"basis points",signed=True)/10000
+    rows=[_scenario(bond,y,dy) for bond,y in positions]
+    if not rows:
+        raise ValueError("positions required")
+    return {key:_report(sum((row[key] for row in rows), Fraction(0)),key)
+            for key in ("exact","duration","duration_convexity")}
+
+class EngineTests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.b = Bond(1000, .06, 6, 2)
+    def test_01_cashflows(self) -&gt; None:
+        c = self.b.cashflows(); self.assertEqual(len(c), 6); self.assertEqual(c[0], (.5, 30)); self.assertEqual(c[-1], (3, 1030))
+    def test_02_par_price(self) -&gt; None: self.assertAlmostEqual(analytics(self.b, .06)['price'], 1000)
+    def test_03_ytm_roundtrip(self) -&gt; None: self.assertAlmostEqual(solve_ytm(self.b, 1000), .06, places=9)
+    def test_04_discount_price(self) -&gt; None: self.assertGreater(analytics(self.b, .07)['price'], 0)
+    def test_05_macaulay(self) -&gt; None: self.assertGreater(analytics(self.b, .06)['macaulay'], 0)
+    def test_06_modified(self) -&gt; None:
+        a = analytics(self.b, .06); self.assertAlmostEqual(a['modified'], a['macaulay']/1.03)
+    def test_07_convexity(self) -&gt; None: self.assertGreater(analytics(self.b, .06)['convexity'], 0)
+    def test_08_dv01(self) -&gt; None:
+        a = analytics(self.b, .06); self.assertAlmostEqual(a['dv01'], a['price'] * a['modified'] / 10000)
+    def test_09_spot_flat_equivalence(self) -&gt; None:
+        spots = {k / 2: (1.03**2 - 1) for k in range(1, 7)}
+        self.assertAlmostEqual(spot_price(self.b, spots), 1000)
+        zero = Bond(1000, 0, 6, 2)
+        self.assertAlmostEqual(spot_price(zero, {3: .04}), 1000/1.04**3)
+        with self.assertRaises(ValueError):
+            spot_price(zero, {1: .04})
+    def test_10_scenario_improvement(self) -&gt; None:
+        s = scenario(self.b, .06, 100)
+        self.assertLess(abs(s['exact'] - s['duration_convexity']), abs(s['exact'] - s['duration']))
+    def test_11_portfolio_additivity(self) -&gt; None:
+        a = scenario(self.b, .06, 50); p = portfolio_scenario([(self.b, .06), (self.b, .06)], 50)
+        self.assertAlmostEqual(p['exact'], 2*a['exact'])
+    def test_12_validation(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda: Bond(0, .06, 6, 2), lambda: Bond(1000, -.01, 6, 2),
+                   lambda: analytics(self.b, -2), lambda: solve_ytm(self.b, -1),
+                   lambda: spot_price(self.b, {1: .04}), lambda: scenario(self.b, .06, float('nan')))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+        with self.assertRaises(ValueError): solve_ytm(self.b,950,tolerance=True)
+        self.assertLess(scenario(self.b,.06,1e-21)["exact"],0)
+
+if __name__ == '__main__':
+    portfolio = [(Bond(1000, .06, 6, 2), .06), (Bond(2000, .04, 10, 2), .05),
+                 (Bond(1500, 0, 8, 2), .045)]
+    for index, (bond, y) in enumerate(portfolio, 1):
+        a = analytics(bond, y)
+        print('Bond', index, {k: round(v, 6) for k, v in a.items()})
+        print('Recovered YTM:', round(solve_ytm(bond, a['price']), 8))
+    for bp in (-200, -100, -50, 50, 100, 200):
+        print('Portfolio shock', bp, 'bp', portfolio_scenario(portfolio, bp))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-interpreting-the-output">11. Interpreting the output</h2>
+<p>A well-formed report should show:</p>
+<ol type="1">
+<li>Each bond's base price and risk metrics.</li>
+<li>A recovered YTM that agrees with its original input yield.</li>
+<li>Positive modified duration and convexity for the conventional long-only bonds.</li>
+<li>Positive DV01 magnitudes.</li>
+<li>Negative exact price changes when yields rise, and positive changes when yields fall.</li>
+<li>A portfolio scenario total that equals the sum of individual position changes.</li>
+<li>An error comparison showing the effect of adding convexity.</li>
+</ol>
+<p>Duration-plus-convexity generally improves approximation accuracy for modest shocks to fixed-cash-flow bonds, but the improvement is not guaranteed for every conceivable instrument or shock.</p>
+<h2 id="12-validation-strategy">12. Validation strategy</h2>
+<p><strong>Static checks:</strong> Python syntax compilation, import safety, finite-number checks, rate-domain checks, and reproducible output.</p>
+<p><strong>Numerical checks:</strong> Par price, YTM round trip, compounding-equivalence test, analytical duration and convexity signs, DV01 formula, and scenario additivity.</p>
+<p><strong>Independent QA:</strong> Run the lab in a clean Python environment, record the interpreter version and test results, review numerical tolerances, and retain evidence. The presence of reference tests in the manuscript does <strong>not</strong> establish that they were executed successfully.</p>
+<h2 id="13-operational-failure-scenarios">13. Operational failure scenarios</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Failure</th>
+<th>Likely cause</th>
+<th>Correct response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YTM solver cannot bracket root</td>
+<td>Price outside yields covered by bracket</td>
+<td>Check market price, conventions, and bracket</td>
+</tr>
+<tr class="even">
+<td>Missing spot rate</td>
+<td>Curve has no matching cash-flow node</td>
+<td>Supply an explicit interpolation/calibration policy</td>
+</tr>
+<tr class="odd">
+<td>Unexpected par-price mismatch</td>
+<td>Coupon and yield conventions differ</td>
+<td>Normalize compounding and coupon frequency</td>
+</tr>
+<tr class="even">
+<td>DV01 off by 100×</td>
+<td>Basis points confused with percent</td>
+<td>Use 1 bp = 0.0001</td>
+</tr>
+<tr class="odd">
+<td>Portfolio P&amp;L mismatch</td>
+<td>Unit face versus held face confusion</td>
+<td>Standardize position notional and units</td>
+</tr>
+<tr class="even">
+<td>Negative convexity on conventional bond</td>
+<td>Derivative or cash-flow bug</td>
+<td>Inspect second-derivative implementation</td>
+</tr>
+<tr class="odd">
+<td>Large duration approximation error</td>
+<td>Shock too large for linearization</td>
+<td>Use exact repricing and inspect convexity</td>
+</tr>
+<tr class="even">
+<td>Non-finite price</td>
+<td>Invalid yield domain or inputs</td>
+<td>Reject before valuation</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-exercises-with-worked-answers">14. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Coupon amount:</strong> $1,000 face at 6% with m=2? <strong>Answer:</strong> $30 per period.</li>
+<li><strong>Periods:</strong> Three years with semiannual payments? <strong>Answer:</strong> Six.</li>
+<li><strong>Final payment:</strong> Last cash flow in the par example? <strong>Answer:</strong> $1,030.</li>
+<li><strong>Par price:</strong> Coupon equals YTM under matching conventions? <strong>Answer:</strong> $1,000.</li>
+<li><strong>YTM definition:</strong> What does the solver invert? <strong>Answer:</strong> The flat-yield bond price equation.</li>
+<li><strong>Solver method:</strong> Which root-finding method is implemented? <strong>Answer:</strong> Bisection.</li>
+<li><strong>Macaulay:</strong> Formula? <strong>Answer:</strong> ΣkPV(k)/(mP).</li>
+<li><strong>Modified:</strong> Relation to Macaulay duration? <strong>Answer:</strong> D_Mac/(1+y/m).</li>
+<li><strong>Convexity:</strong> Formula? <strong>Answer:</strong> Σk(k+1)PV(k)/[m²P(1+y/m)²].</li>
+<li><strong>DV01:</strong> What is one basis point in decimal yield? <strong>Answer:</strong> 0.0001.</li>
+<li><strong>Duration P&amp;L:</strong> Formula? <strong>Answer:</strong> −P D_Mod Δy.</li>
+<li><strong>Convexity correction:</strong> Formula? <strong>Answer:</strong> +0.5P Convexity(Δy)².</li>
+<li><strong>Spot DF:</strong> Annual-effective formula? <strong>Answer:</strong> (1+s)^(-t).</li>
+<li><strong>Compounding:</strong> Nominal 6% semiannual to annual-effective? <strong>Answer:</strong> (1.03)²−1=6.09%.</li>
+<li><strong>Zero coupon:</strong> How many nonzero cash flows? <strong>Answer:</strong> One, at maturity.</li>
+<li><strong>Portfolio aggregation:</strong> How is exact P&amp;L calculated? <strong>Answer:</strong> Sum exact position-level dollar changes.</li>
+<li><strong>YTM shock:</strong> Is a common YTM shock necessarily a zero-curve parallel shift? <strong>Answer:</strong> No.</li>
+<li><strong>QA evidence:</strong> Do written tests alone prove runtime success? <strong>Answer:</strong> No; they must be executed and results recorded.</li>
+</ol>
+<h2 id="15-final-project-deliverables">15. Final project deliverables</h2>
+<p>Submit:</p>
+<ol type="1">
+<li>The complete <code>bond_analytics_engine.py</code> implementation.</li>
+<li>A test transcript showing the interpreter version and 12 test outcomes.</li>
+<li>A bond-level analytics table.</li>
+<li>A six-scenario portfolio stress report.</li>
+<li>A compounding-equivalence demonstration.</li>
+<li>A short limitations memo distinguishing this educational model from production fixed-income valuation.</li>
+</ol>
+<p><strong>Acceptance gate:</strong> All reference tests pass; par and YTM round-trip checks meet tolerance; no missing spot nodes are silently filled; portfolio P&amp;L reconciles; and the report clearly states rate conventions.</p>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>The bond analytics engine integrates the chapter's major quantitative concepts into a reproducible workflow.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.17 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties">CFA Institute — Yield-Based Bond Duration Measures and Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-convexity-and-portfolio-properties">CFA Institute — Yield-Based Bond Convexity and Portfolio Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/curve-based-and-empirical-fixed-income-risk-measures">CFA Institute — Curve-Based and Empirical Fixed-Income Risk Measures (2026 public overview)</a></li>
+<li><a href="https://www.bankofengland.co.uk/statistics/yield-curves/terminology-and-concepts">Bank of England — Yield curve terminology and concepts (spot and forward rates)</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">U.S. Treasury — Interest Rate Statistics</a></li>
+<li><a href="https://docs.python.org/3/library/dataclasses.html">Python dataclasses documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.15-forward-rates.html">Previous · 12.15 — Forward Rates</a><a href="12.17-exercises-and-applied-problems.html">Next · 12.17 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

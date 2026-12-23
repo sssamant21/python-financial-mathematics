@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.7 — Schema and Data Types</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="197--schema-and-data-types">19.7 — Schema and Data Types</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Design a financial data schema; distinguish physical types from business meaning; define keys, nullability, precision, scale and units; handle schema evolution; and validate synthetic records with explicit assumptions and provenance.</p>
+<h2 id="1-what-is-a-schema">1. What is a schema?</h2>
+<p>A schema describes the structure and constraints of data. It can specify field names, types, allowed values, nullability and relationships. A financial data contract also needs meaning: currency, units, price type, time semantics, source, availability and revision rules.</p>
+<p>A value can satisfy a type and still be wrong. For example, <code>100.00</code> is a valid decimal but cannot be interpreted as a financial price without knowing the instrument, currency and convention.</p>
+<h2 id="2-logical-and-physical-types">2. Logical and physical types</h2>
+<p>A logical concept can have different physical representations:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Possible representation</th>
+<th>Needed semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Price</td>
+<td>Decimal or decimal text</td>
+<td>Currency, scale, price type</td>
+</tr>
+<tr class="even">
+<td>Identifier</td>
+<td>String</td>
+<td>Identifier system, issuer or venue, effective dates</td>
+</tr>
+<tr class="odd">
+<td>Observation date</td>
+<td>Date or ISO text</td>
+<td>Calendar date, not automatically an instant</td>
+</tr>
+<tr class="even">
+<td>Event time</td>
+<td>Timezone-aware timestamp</td>
+<td>Timezone and precision</td>
+</tr>
+<tr class="odd">
+<td>Rate</td>
+<td>Decimal</td>
+<td>Decimal versus percent, compounding and period</td>
+</tr>
+<tr class="even">
+<td>Availability</td>
+<td>Timestamp</td>
+<td>When the record could be used</td>
+</tr>
+<tr class="odd">
+<td>Missing value</td>
+<td>Null or explicit status</td>
+<td>Meaning and allowed handling</td>
+</tr>
+</tbody>
+</table>
+</div><p>CSV often transports everything as text; JSON and columnar formats can carry types but still need a documented contract. Schema inference is useful for exploration, not a substitute for validation.</p>
+<h2 id="3-synthetic-price-schema">3. Synthetic price schema</h2>
+<p>This section uses:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Type</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>instrument</td>
+<td>Text</td>
+<td>Nonempty</td>
+</tr>
+<tr class="even">
+<td>observation_date</td>
+<td>ISO date text</td>
+<td>Exact YYYY-MM-DD</td>
+</tr>
+<tr class="odd">
+<td>close</td>
+<td>Decimal text</td>
+<td>Positive, at most two fractional digits and at most eight total decimal digits under the example rule</td>
+</tr>
+<tr class="even">
+<td>currency</td>
+<td>Text</td>
+<td>USD</td>
+</tr>
+<tr class="odd">
+<td>price_type</td>
+<td>Text</td>
+<td>unadjusted_close</td>
+</tr>
+</tbody>
+</table>
+</div><p>The example's identifier and limits are instructional, not universal standards. Its key is (instrument, observation_date, price_type); a real key may require source, venue, currency and revision.</p>
+<h2 id="4-precision-and-scale">4. Precision and scale</h2>
+<p>A fixed decimal type is often described by precision p (total digits) and scale s (digits after the decimal point). The exact rules for storage and rounding depend on the system. A value that exceeds the contract should be rejected or transformed only under an explicit policy.</p>
+<p>For this example, the reference code accepts plain nonnegative decimal strings with up to six integral digits and up to two fractional digits, counts leading zeros as supplied digits, and requires the numeric value to be positive. Thus <code>123456.78</code> is accepted, while <code>1234567.00</code> and <code>1.234</code> are rejected. The rule does not round values or accept scientific notation.</p>
+<p><code>Decimal</code> avoids some binary representation issues, but precision, rounding and calculation context still need a policy. Decimal storage alone does not determine economic meaning.</p>
+<h2 id="5-rates-and-units">5. Rates and units</h2>
+<p>A rate may be represented in decimal units, percent or basis points. Five percent is .05 as a decimal, and 100 basis points is .01. Record the unit, horizon, compounding convention and day-count basis as applicable.</p>
+<p>Do not apply a positive-only rule to every financial number: negative yields can be legitimate. A constraint belongs to a field's semantics and intended use, not merely its numeric type.</p>
+<h2 id="6-nullability-and-missingness">6. Nullability and missingness</h2>
+<p>A missing field, null, empty string and zero are different. Define whether each is allowed and why. A missing close should not automatically become 0; zero may represent a meaningful value in other contexts.</p>
+<p>Record quality status and rejection reason where appropriate. A nullable field needs a documented interpretation so downstream users know whether null means unavailable, not applicable or another condition.</p>
+<h2 id="7-keys-and-relationships">7. Keys and relationships</h2>
+<p>A key identifies a record under a stated scope. Tickers can change or be reused; identifier type, venue and effective dates can matter. Revisions may require version or publication time in the key rather than overwriting history.</p>
+<p>Duplicates must be investigated against the contract. “Keep last” is not a universal rule and can introduce look-ahead bias if a later correction is used at an earlier decision time.</p>
+<h2 id="8-dates-and-timestamps">8. Dates and timestamps</h2>
+<p>A date is a calendar day, not a timezone-aware instant. Event, publication, ingestion and effective times have different meanings. Timestamp timezone, precision and daylight-saving rules must be explicit.</p>
+<p>A schema containing only an observation date cannot prove point-in-time availability. Financial data engineering should preserve source revisions and availability times when supported.</p>
+<h2 id="9-schema-evolution">9. Schema evolution</h2>
+<p>Schemas change: fields are added, renamed, widened or reinterpreted. Define a version and compatibility policy. Adding an optional field can still affect strict consumers; changing a unit from percent to decimal without changing the contract is a semantic breaking change even if the physical type stays numeric.</p>
+<p>Test producers and consumers against the relevant versions, retain provenance and decide whether unknown fields are rejected, ignored or preserved. Never silently reinterpret a field.</p>
+<h2 id="10-validation-layers">10. Validation layers</h2>
+<p>Validate encoding and syntax, schema shape and types, domain constraints, cross-field consistency and cross-record relationships. Reconcile with source data and inspect outliers. A schema-valid record can still be stale, incorrect, unauthorized or based on future information.</p>
+<p>A raw-byte hash helps identify an input; it does not certify its contents or authenticity.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>schema_data_types.py</code>. It validates already-decoded synthetic dictionaries under the exact schema above. It is an instructional contract, not a universal financial schema or a parser for CSV/JSON.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import re
+from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = {"instrument", "observation_date", "close", "currency", "price_type"}
+PRICE_PATTERN = re.compile(r"^[0-9]{1,6}(?:\.[0-9]{1,2})?$")
+
+from typing import Iterable, TypedDict
+
+
+class Record(TypedDict):
+    instrument: str
+    observation_date: date
+    close: Decimal
+    currency: str
+    price_type: str
+
+
+def parse_record(row: object) -&gt; Record:
+    if not isinstance(row, dict) or set(row) != FIELDS:
+        raise ValueError("schema")
+    if any(not isinstance(row[k], str) for k in FIELDS):
+        raise ValueError("type")
+    instrument = row["instrument"].strip()
+    if not instrument:
+        raise ValueError("instrument")
+    if row["currency"] != "USD" or row["price_type"] != "unadjusted_close":
+        raise ValueError("semantics")
+    text = row["close"]
+    if not PRICE_PATTERN.fullmatch(text):
+        raise ValueError("precision_or_scale")
+    close = Decimal(text)
+    if close &lt;= 0:
+        raise ValueError("close")
+    try:
+        day = date.fromisoformat(row["observation_date"])
+    except ValueError as exc:
+        raise ValueError("date") from exc
+    if day.isoformat() != row["observation_date"]:
+        raise ValueError("date")
+    return {
+        "instrument": instrument,
+        "observation_date": day,
+        "close": close,
+        "currency": "USD",
+        "price_type": "unadjusted_close",
+    }
+
+
+def validate_unique(rows: Iterable[object]) -&gt; list[Record]:
+    records = []
+    seen = set()
+    for row in rows:
+        record = parse_record(row)
+        key = (record["instrument"], record["observation_date"], record["price_type"])
+        if key in seen:
+            raise ValueError("duplicate")
+        seen.add(key)
+        records.append(record)
+    return records
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+class SchemaTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.row = {
+            "instrument": "EXAMPLE",
+            "observation_date": "2026-01-05",
+            "close": "100.00",
+            "currency": "USD",
+            "price_type": "unadjusted_close",
+        }
+
+    def test_valid(self) -&gt; None:
+        self.assertEqual(parse_record(self.row)["close"], Decimal("100.00"))
+
+    def test_return(self) -&gt; None:
+        self.assertEqual(simple_return(Decimal("100"), Decimal("101.50")), Decimal(".015"))
+
+    def test_missing(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({"instrument": "X"})
+
+    def test_null(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": None})
+
+    def test_scale(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": "1.234"})
+
+    def test_integral_width(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": "1234567.00"})
+
+    def test_zero(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": "0.00"})
+
+    def test_notation(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": "1e2"})
+
+    def test_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "observation_date": "20260105"})
+
+    def test_currency(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "currency": "EUR"})
+
+    def test_duplicate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_unique([self.row, self.row])
+
+    def test_extra_field(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "venue": "X"})
+
+
+if __name__ == "__main__":
+    rows = [
+        {
+            "instrument": "EXAMPLE",
+            "observation_date": "2026-01-05",
+            "close": "100.00",
+            "currency": "USD",
+            "price_type": "unadjusted_close",
+        },
+        {
+            "instrument": "EXAMPLE",
+            "observation_date": "2026-01-06",
+            "close": "101.50",
+            "currency": "USD",
+            "price_type": "unadjusted_close",
+        },
+    ]
+    records = validate_unique(rows)
+    print("records:", records)
+    print("simple return:", simple_return(records[0]["close"], records[1]["close"]))
+    unittest.main(verbosity=2)</code></pre>
+<p>As in Section 19.1, <code>simple_return</code> subtracts the starting price before dividing and rounds the exact result once to 34 significant digits using half-even rounding. A private decimal context isolates the calculation from caller settings. The helper accepts a zero ending price and raises <code>ValueError</code> if a nonzero return would round to zero. Currency rounding and input size limits require separate policies. The record parser separately limits prices to six integral and two fractional digits.</p>
+<p>The implementation rejects all unknown fields and uses a strict price-text rule. It does not validate source identity, instrument lifecycle, exchange calendar, publication time or corporate actions. It retains records and keys in memory and permits an empty list; a production contract must state whether empty batches are acceptable.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python schema_data_types.py
+python -m compileall -q schema_data_types.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source data or production readiness.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the synthetic schema, key, unit and price-type assumptions.</li>
+<li>Save the implementation and record the Python version.</li>
+<li>Validate the two example records.</li>
+<li>Calculate the return and compare with 1.5%.</li>
+<li>Try an extra field, missing field and null close.</li>
+<li>Test maximum-width price 123456.78.</li>
+<li>Test excess scale, excess integral width and scientific notation.</li>
+<li>Add a duplicate key and inspect the error.</li>
+<li>Explain why a venue or revision may need to be part of a real key.</li>
+<li>Identify absent publication-time and source fields.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record schema version, input identity and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Schema:</strong> What does it define? <strong>Answer:</strong> Structure, types and specified constraints.</li>
+<li><strong>Meaning:</strong> Does a decimal alone identify currency? <strong>Answer:</strong> No.</li>
+<li><strong>Logical type:</strong> Example for a price? <strong>Answer:</strong> A decimal financial amount.</li>
+<li><strong>Physical type:</strong> Can CSV carry it as text? <strong>Answer:</strong> Yes.</li>
+<li><strong>Precision:</strong> General meaning? <strong>Answer:</strong> Total digits in a fixed-decimal definition.</li>
+<li><strong>Scale:</strong> General meaning? <strong>Answer:</strong> Digits after the decimal point.</li>
+<li><strong>Example:</strong> Is 123456.78 accepted? <strong>Answer:</strong> Yes.</li>
+<li><strong>Example:</strong> Is 1234567.00 accepted? <strong>Answer:</strong> No; integral width exceeds six.</li>
+<li><strong>Example:</strong> Is 1.234 accepted? <strong>Answer:</strong> No; scale exceeds two.</li>
+<li><strong>Example:</strong> Is 1e2 accepted? <strong>Answer:</strong> No; scientific notation is excluded.</li>
+<li><strong>Leading zeros:</strong> Are they counted in the example width? <strong>Answer:</strong> Yes.</li>
+<li><strong>Zero close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Negative yield:</strong> Always invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Null:</strong> Same as missing key? <strong>Answer:</strong> No.</li>
+<li><strong>Empty string:</strong> Same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean:</strong> Accepted for close in reference code? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Accepted value? <strong>Answer:</strong> USD.</li>
+<li><strong>Price type:</strong> Accepted value? <strong>Answer:</strong> unadjusted_close.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Rate:</strong> 5% as decimal. <strong>Answer:</strong> .05.</li>
+<li><strong>Basis points:</strong> 100 bp as decimal. <strong>Answer:</strong> .01.</li>
+<li><strong>Date:</strong> Is it an instant? <strong>Answer:</strong> No.</li>
+<li><strong>Availability:</strong> Is it present in the example schema? <strong>Answer:</strong> No.</li>
+<li><strong>Key:</strong> Example key? <strong>Answer:</strong> Instrument, observation date and price type.</li>
+<li><strong>Ticker:</strong> Always permanent and unique? <strong>Answer:</strong> No.</li>
+<li><strong>Revision:</strong> Is keep-last universally safe? <strong>Answer:</strong> No.</li>
+<li><strong>Schema evolution:</strong> Can adding an optional field break a strict consumer? <strong>Answer:</strong> Yes.</li>
+<li><strong>Unit change:</strong> Is percent→decimal semantic change potentially breaking? <strong>Answer:</strong> Yes.</li>
+<li><strong>Type inference:</strong> Does it establish business meaning? <strong>Answer:</strong> No.</li>
+<li><strong>Unknown field:</strong> Reference behavior? <strong>Answer:</strong> Reject.</li>
+<li><strong>Empty batch:</strong> Reference behavior? <strong>Answer:</strong> Accept; policy must be explicit.</li>
+<li><strong>Hash:</strong> Does it prove accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Calendar:</strong> Does ISO date validation prove a trading day? <strong>Answer:</strong> No.</li>
+<li><strong>Source:</strong> Is provenance included in this small schema? <strong>Answer:</strong> No.</li>
+<li><strong>Outlier:</strong> Automatically delete? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Float→Decimal:</strong> Does it recover the original exact entry? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Timezone:</strong> Included in an ISO date? <strong>Answer:</strong> No.</li>
+<li><strong>Cross-field check:</strong> Example? <strong>Answer:</strong> Verify currency against the instrument contract.</li>
+<li><strong>Tests:</strong> Were they run merely because they are present? <strong>Answer:</strong> No.</li>
+<li><strong>Schema-valid:</strong> Does that mean financially correct? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Price rejected</td>
+<td>Excess scale, width or notation</td>
+<td>Compare input with contract</td>
+</tr>
+<tr class="even">
+<td>Duplicate error</td>
+<td>Revision, venue or insufficient key</td>
+<td>Review identity and source semantics</td>
+</tr>
+<tr class="odd">
+<td>Extra field error</td>
+<td>Producer schema changed</td>
+<td>Apply a documented version policy</td>
+</tr>
+<tr class="even">
+<td>Valid record gives wrong return</td>
+<td>Currency or price type differs</td>
+<td>Check financial meaning and units</td>
+</tr>
+<tr class="odd">
+<td>Historical data appears too early</td>
+<td>Availability not represented</td>
+<td>Review source publication and revisions</td>
+</tr>
+<tr class="even">
+<td>Memory grows with batch</td>
+<td>Records and keys retained</td>
+<td>Design bounded-memory validation</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.8 — Missing and Invalid Values.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://parquet.apache.org/docs/">Apache Parquet documentation</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.06-parsing-and-validation.html">Previous · 19.6 — Parsing and Validation</a><a href="19.08-missing-and-invalid-values.html">Next · 19.8 — Missing and Invalid Values</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

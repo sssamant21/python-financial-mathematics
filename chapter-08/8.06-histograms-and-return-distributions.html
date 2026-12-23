@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.6 — Histograms and Return Distributions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="86--histograms-and-return-distributions">8.6 — Histograms and Return Distributions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-purpose">1. Purpose</h2>
+<p><strong>Array inputs.</strong> Pass plain NumPy arrays. The lab rejects subclasses, including masked arrays, because a downstream operation can count the stored value behind a mask. Use NaN only where the stated field permits missing observations.</p>
+<p>A return time-series chart preserves observation order. A histogram groups observed returns into numerical intervals and shows how often values fall into those intervals. It helps inspect concentration, spread, and the supplied sample's extremes, but it loses the original sequence.</p>
+<p>This section constructs histograms from an explicitly defined synthetic return sample. It distinguishes counts, sample shares, and density; makes bin boundaries reviewable; and accounts for unknown observations without turning them into zeros. The complete lab separates numerical binning from plotting so that counts and normalization can be checked independently of the exported picture.</p>
+<p>The example describes a sample. It does not fit a probability model, forecast future returns, or establish a tail-risk estimate.</p>
+<h2 id="2-learning-objectives">2. Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Explain how a histogram differs from a time-series chart and a category bar chart.</li>
+<li>Define explicit bin edges and apply their boundary convention.</li>
+<li>Distinguish bin counts, observed-sample shares, and probability-density heights.</li>
+<li>Verify both count conservation and density-area normalization.</li>
+<li>Report missing observations and retain genuine zero returns.</li>
+<li>Recognize how bin choices, sample selection, and missingness affect interpretation.</li>
+<li>Produce a reproducible histogram export with tested underlying data.</li>
+</ol>
+<p>Prerequisites: Section 8.5, NumPy arrays, missing-value policies, and basic unit testing. Probability and statistical inference receive fuller treatment in Chapters 14–15.</p>
+<h2 id="3-specify-a-comparable-return-sample">3. Specify a Comparable Return Sample</h2>
+<p>A histogram requires a numerical sample, but financial comparability requires more context. State the return definition, observation horizon, instrument or portfolio, reporting window, adjustment basis, and exclusion policy before interpreting its shape.</p>
+<p>Do not silently pool one-day, one-month, and irregular-gap returns into one distribution. Their numerical magnitudes refer to different exposure intervals. Likewise, simple price returns, log returns, and total returns are different measurements even when stored in arrays of the same shape.</p>
+<p>The lab receives already-derived synthetic <strong>simple price returns of one common horizon</strong>. It does not infer or verify that horizon from timestamps because none are supplied. A real pipeline must establish the metadata and calculation lineage upstream. These returns are decimal fractions: <code>0.01</code> means 1%.</p>
+<p>The sample slots are:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>-0.08, -0.04, -0.02, -0.01, 0, 0, 0.01,
+ 0.02,  0.03,  0.04,  0.10, unknown, unknown</code></pre>
+<p>There are 13 declared slots, 11 observed returns, and 2 unknowns. The two zero values are observed unchanged outcomes, not missing values. The list is arranged for inspection; it does not claim a particular historical time order.</p>
+<h2 id="4-bin-edges-define-the-question">4. Bin Edges Define the Question</h2>
+<p>A histogram partitions the numerical return axis. NumPy accepts explicit increasing bin edges [1]. With edges:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>edges = np.array([-0.10, -0.02, 0.00, 0.02, 0.10])</code></pre>
+<p>the bins use this convention: each bin includes its left edge and excludes its right edge, except the last bin, which also includes the final right edge [1]. For the fixture:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Return interval</th>
+<th>Included observed values</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>[-10%, -2%)</td>
+<td>-8%, -4%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>[-2%, 0%)</td>
+<td>-2%, -1%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>[0%, 2%)</td>
+<td>0%, 0%, 1%</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>[2%, 10%]</td>
+<td>2%, 3%, 4%, 10%</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+</div><p>The exact -2% observation belongs to the second bin. The exact zero observations belong to the third. The final +10% observation is included in the final bin. A boundary rule should be tested, especially when observations lie exactly on selected edges.</p>
+<p>Increasing edges alone do not guarantee that all data are counted. NumPy can exclude observations outside a supplied histogram range [1]. This lab deliberately rejects edges that fail to cover any observed return. It does not normalize a truncated subset silently.</p>
+<p>For a production report that intentionally focuses on a restricted range, disclose the excluded tail counts and the normalization denominator. Zooming the display, clipping data, and selecting histogram support are different operations.</p>
+<h2 id="5-counts-sample-shares-and-density">5. Counts, Sample Shares, and Density</h2>
+<p>Let <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span> be the number of observed included returns, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math></span> the count in bin <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>k</mi></msub><annotation encoding="application/x-tex">w_k</annotation></semantics></math></span> its width in decimal-return units.</p>
+<p>The three common height conventions are:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">count</mtext><mi>k</mi></msub><mo>=</mo><msub><mi>n</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mtext mathvariant="normal">share</mtext><mi>k</mi></msub><mo>=</mo><mfrac><msub><mi>n</mi><mi>k</mi></msub><mi>N</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mtext mathvariant="normal">density</mtext><mi>k</mi></msub><mo>=</mo><mfrac><msub><mi>n</mi><mi>k</mi></msub><mrow><mi>N</mi><msub><mi>w</mi><mi>k</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{count}_k=n_k,\qquad \text{share}_k=\frac{n_k}{N},\qquad
+\text{density}_k=\frac{n_k}{Nw_k}.</annotation></semantics></math></span></p>
+<p>They obey different normalization checks:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>n</mi><mi>k</mi></msub><mo>=</mo><mi>N</mi><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>k</mi></munder><msub><mtext mathvariant="normal">share</mtext><mi>k</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>k</mi></munder><msub><mtext mathvariant="normal">density</mtext><mi>k</mi></msub><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_k n_k=N,\qquad \sum_k\text{share}_k=1,\qquad
+\sum_k\text{density}_k\,w_k=1.</annotation></semantics></math></span></p>
+<p>Density height is not a probability or a percentage of observations. Its <strong>area over a bin</strong> equals that bin's observed-sample share. Heights can exceed one without violating normalization.</p>
+<p>For the unequal-width fixture bins:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Bin</th>
+<th style="text-align: right;">Width, decimal return</th>
+<th style="text-align: right;">Count</th>
+<th style="text-align: right;">Observed-sample share</th>
+<th style="text-align: right;">Density per unit decimal return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>[-10%, -2%)</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2/11</td>
+<td style="text-align: right;">2.272727…</td>
+</tr>
+<tr class="even">
+<td>[-2%, 0%)</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2/11</td>
+<td style="text-align: right;">9.090909…</td>
+</tr>
+<tr class="odd">
+<td>[0%, 2%)</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3/11</td>
+<td style="text-align: right;">13.636364…</td>
+</tr>
+<tr class="even">
+<td>[2%, 10%]</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4/11</td>
+<td style="text-align: right;">4.545455…</td>
+</tr>
+</tbody>
+</table>
+</div><p>The first two bins have equal counts and shares. The narrower second bin has four times the density height because the same sample share occupies one quarter of the numerical width.</p>
+<p>For the third bin, <code>13.636364 * 0.02</code> is approximately <code>0.272727</code>, or 27.27% of the observed sample. Adding the four density heights is not the normalization check. Multiply by the corresponding widths and then sum.</p>
+<h2 id="6-percentage-labels-do-not-change-density-units">6. Percentage Labels Do Not Change Density Units</h2>
+<p>The implementation stores returns and edges as decimal fractions. A percentage tick formatter labels <code>0.02</code> as 2%, but it does not rescale the underlying x coordinates or the density values.</p>
+<p>The density axis is therefore labeled <strong>per unit decimal return</strong>. If values and edges were instead multiplied by 100 and represented in percentage-point units, the numerical bin widths would be 100 times larger and the corresponding density heights 100 times smaller. The sample shares and areas would be unchanged.</p>
+<p>Do not label the density y-axis “probability (%)” merely because the horizontal ticks show percentages. A count chart has counts on its y-axis; a density chart has density units; a bin-share chart would need its own explicit share convention.</p>
+<h2 id="7-missingness-and-denominators">7. Missingness and Denominators</h2>
+<p>The helper excludes NaNs from the observed sample and records how many were excluded. It retains genuine zeros and rejects infinity as an invalid value. Infinity is not reclassified as missing just to permit plotting.</p>
+<p>The empirical negative fraction among observed returns is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>4</mn><mn>11</mn></mfrac><mo>≈</mo><mn>36.36</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{4}{11}\approx36.36\%.</annotation></semantics></math></span></p>
+<p>That is an observed-sample proportion. It is not <code>4/13</code>, because the two unknown slots have no known signs. It is not a forecast probability of a loss in the next interval. Missing observations may be related to market conditions or pipeline behavior, so exclusion can alter the visible sample in a systematic way.</p>
+<p>If every slot is missing, there is no observed distribution to normalize. The helper requires at least two observed values. That is a minimal teaching-data contract, not a claim that two values provide a statistically reliable distribution. An all-zero observed sample is accepted when explicit covering bin edges are supplied; it is concentrated in the zero-containing bin rather than treated as missing.</p>
+<p>The input slots here already represent intended return observations. A leading undefined return created from a price baseline should be distinguished upstream from missing expected intervals, as discussed in Section 8.5. The histogram helper cannot reconstruct that distinction from an unlabeled numeric array.</p>
+<h2 id="8-bin-choice-changes-the-visible-shape">8. Bin Choice Changes the Visible Shape</h2>
+<p>The figure uses the same observed sample twice:</p>
+<ul>
+<li>The left panel uses equal-width edges <code>[-10%, -5%, 0%, 5%, 10%]</code> and count heights <code>[1, 3, 6, 1]</code>.</li>
+<li>The right panel uses unequal-width edges <code>[-10%, -2%, 0%, 2%, 10%]</code> and density heights derived from counts <code>[2, 2, 3, 4]</code>.</li>
+</ul>
+<p>These panels illustrate different binning and normalization choices. Their y-values are not directly comparable. The titles and units identify the difference.</p>
+<p>Equal-width count bins make height comparisons straightforward. With unequal widths, density is useful because area, rather than raw height, represents sample share. Wider bins can contain more values simply because they span more possible outcomes.</p>
+<p>Automatic rules can provide candidate edges. NumPy's <code>histogram_bin_edges</code> supports strategies such as <code>auto</code> and <code>fd</code> [3]. For example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>candidate_edges = np.histogram_bin_edges(observed, bins="auto")</code></pre>
+<p>Here <code>observed</code> means an already validated finite sample; this illustrative call is not the lab's edge policy. An automatic rule does not establish the true number of modes or the correct financial support. Inspect sensitivity to reasonable alternative edges and retain the final edges in reproducibility records.</p>
+<p>When comparing two assets or reporting windows, use common bin edges and compatible return definitions. Count heights also reflect sample size, so comparing counts from different-sized samples can be misleading. Relative shares or densities address size normalization, while coverage and selection differences still require disclosure.</p>
+<h2 id="9-what-a-histogram-cannot-recover">9. What a Histogram Cannot Recover</h2>
+<p>Permuting a sample leaves its histogram unchanged. It can nevertheless change the sequence of gains and losses, interim peaks, drawdowns, and the experience of holding an investment. The tests demonstrate histogram permutation invariance, not equivalence of financial paths.</p>
+<p>A histogram also summarizes values within bins. It does not identify every individual return or resolve the exact location of an observation inside a bin. The source sample remains necessary for exact calculations, quantiles, threshold counts, and data investigation.</p>
+<p>A roughly bell-shaped display does not establish a normal probability model. Bin choices and small samples can alter apparent symmetry, gaps, and modes. A fitted curve would introduce a model and an estimation method; the lab fits none. An empty extreme bin means that this sample contains no observed value there, not that such an outcome is impossible.</p>
+<p>The fixture is too small and deliberately constructed to support empirical market conclusions. There is no Value at Risk, expected shortfall, confidence interval, dependence estimate, or annualization calculation here. Those topics need additional definitions, assumptions, and validation.</p>
+<h2 id="10-lab-contract-and-implementation">10. Lab Contract and Implementation</h2>
+<p>Create <code>visualization_lab_86</code> and save the following files. The lab is standalone and requires NumPy and Matplotlib; pandas is not required.</p>
+<p>Input returns must be a one-dimensional real numeric NumPy array with 2–10,000 declared slots. NaNs are allowed, infinity is rejected, and at least two observations must remain. Observed simple returns must lie in <code>[-1, 10]</code>, including a possible -100% value. The upper bound is a teaching limit, not a universal limit on financial returns. The code does not support arbitrary leveraged-return domains or log-return semantics.</p>
+<p>Edges must be a one-dimensional real numeric NumPy array containing 2–101 finite entries within <code>[-1, 10]</code>. Every width must be at least <code>1e-6</code>, and the support must cover every observed return. Those explicit limits avoid zero-width and extremely narrow demonstration bins.</p>
+<p>The reusable <code>summarize</code> function supports those bounds. The figure helper intentionally fixes its support to -10% through +10% and uses two fixed edge arrays; it rejects observations outside that support. Adapt both the edges and displayed x-range before plotting another return range. The figure assumes compatible return horizons supplied by the caller; the numeric array itself does not establish that metadata.</p>
+<h3 id="return_histogramspy"><code>return_histograms.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Explicit histogram edges, missingness accounting, and density normalization."""
+from pathlib import Path
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.ticker import PercentFormatter, MaxNLocator
+import numpy as np
+
+
+from typing import TypedDict
+
+
+class Distribution(TypedDict):
+    observed: np.ndarray
+    edges: np.ndarray
+    counts: np.ndarray
+    mass: np.ndarray
+    density: np.ndarray
+    total: int
+    missing: int
+
+
+def fixture() -&gt; np.ndarray:
+    # Already-derived, same-horizon synthetic simple price returns; two unknowns.
+    return np.array([-.08, -.04, -.02, -.01, 0., 0., .01,
+                     .02, .03, .04, .10, np.nan, np.nan])
+
+
+def summarize(returns: object, edges: object) -&gt; Distribution:
+    if (type(returns) is not np.ndarray or returns.ndim != 1
+            or returns.dtype.kind not in 'iuf' or not 2 &lt;= len(returns) &lt;= 10000):
+        raise ValueError('returns must be a 1-D real numeric array with 2..10000 slots')
+    values = returns.astype(float, copy=True)
+    if np.isinf(values).any():
+        raise ValueError('infinite returns are invalid, not missing')
+    observed = values[~np.isnan(values)]
+    if len(observed) &lt; 2 or np.any(observed &lt; -1) or np.any(observed &gt; 10):
+        raise ValueError('need at least two observed simple returns in [-1, 10]')
+    if (type(edges) is not np.ndarray or edges.ndim != 1
+            or edges.dtype.kind not in 'iuf' or not 2 &lt;= len(edges) &lt;= 101):
+        raise ValueError('edges must be a 1-D real numeric array with 2..101 entries')
+    bins = edges.astype(float, copy=True)
+    if (not np.isfinite(bins).all() or np.any(np.diff(bins) &lt; 1e-6)
+            or bins[0] &lt; -1 or bins[-1] &gt; 10):
+        raise ValueError('edges must be finite, within [-1,10], with widths &gt;= 1e-6')
+    if observed.min() &lt; bins[0] or observed.max() &gt; bins[-1]:
+        raise ValueError('edges must cover every observed return; no silent tail exclusion')
+    counts, _ = np.histogram(observed, bins=bins)
+    mass = counts / observed.size
+    density = mass / np.diff(bins)
+    return {'observed': observed, 'edges': bins, 'counts': counts,
+            'mass': mass, 'density': density, 'total': len(values),
+            'missing': int(np.isnan(values).sum())}
+
+
+def build_figure(returns: object) -&gt; tuple[Figure, np.ndarray]:
+    count_edges = np.array([-.10, -.05, 0., .05, .10])
+    density_edges = np.array([-.10, -.02, 0., .02, .10])
+    a = summarize(returns, count_edges)
+    b = summarize(returns, density_edges)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5), layout='constrained')
+    axes[0].stairs(a['counts'], a['edges'], fill=True,
+                   color='#0072B2', edgecolor='black', alpha=0.75)
+    axes[0].set(title='Equal-width bins | height = count', ylabel='Observed intervals')
+    axes[0].yaxis.set_major_locator(MaxNLocator(integer=True))
+    axes[1].stairs(b['density'], b['edges'], fill=True,
+                   color='#D55E00', edgecolor='black', alpha=0.75)
+    axes[1].set(title='Unequal-width bins | area = sample share',
+                ylabel='Density per unit decimal return')
+    for ax in axes:
+        ax.set(xlabel='Simple price return', ylim=(0, None), xlim=(-.10, .10))
+        ax.xaxis.set_major_formatter(PercentFormatter(xmax=1.0, decimals=0))
+        ax.set_xticks([-.10, -.05, 0, .05, .10])
+        ax.grid(axis='y', alpha=0.2)
+    fig.suptitle(f'Synthetic same-horizon returns | observed {len(a["observed"])}/{a["total"]}; '
+                 f'unknown {a["missing"]}', fontsize=12)
+    fig.supxlabel('Unknowns excluded and counted; zero returns retained. No fitted distribution or forecast.',
+                  fontsize=9)
+    return fig, axes
+
+
+def main() -&gt; None:
+    returns = fixture()
+    result = summarize(returns, np.array([-.10, -.02, 0., .02, .10]))
+    print(f'Slots: {result["total"]}; observed: {len(result["observed"])}; missing: {result["missing"]}')
+    print(f'Unequal-bin counts: {result["counts"].tolist()}')
+    print(f'Sample shares sum: {result["mass"].sum():.6f}')
+    area = np.sum(result['density'] * np.diff(result['edges']))
+    print(f'Density area: {area:.6f}')
+    print(f'Observed negative fraction: {np.mean(result["observed"] &lt; 0):.2%}')
+    fig, _ = build_figure(returns)
+    try:
+        Path('output').mkdir(exist_ok=True)
+        fig.savefig('output/return_histograms.png', dpi=150)
+    finally:
+        plt.close(fig)
+    print('Saved output/return_histograms.png')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The histogram is computed once for each declared edge array. Matplotlib's <code>stairs</code> draws the precomputed heights across those edges [2]. This separates the count/density calculation from the presentation and gives tests direct access to both.</p>
+<p>Each panel has a zero-based y-axis. Integer tick selection is used on the count axis. The density panel retains its numerical density scale, while percentage formatting applies only to the return x-axis. The caller owns the returned Figure and saves and closes it explicitly. Re-running the demonstration replaces the PNG.</p>
+<h2 id="11-reference-tests">11. Reference Tests</h2>
+<h3 id="test_return_histogramspy"><code>test_return_histograms.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import tempfile
+import unittest
+from pathlib import Path
+import numpy as np
+from numpy.testing import assert_allclose, assert_array_equal
+from return_histograms import fixture, summarize, build_figure
+import matplotlib.pyplot as plt
+
+
+class HistogramTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.edges = np.array([-.10, -.02, 0., .02, .10])
+
+    def test_known_counts_and_coverage(self) -&gt; None:
+        result = summarize(fixture(), self.edges)
+        assert_array_equal(result['counts'], [2, 2, 3, 4])
+        self.assertEqual(result['total'], 13); self.assertEqual(result['missing'], 2)
+        self.assertEqual(result['counts'].sum(), 11)
+        self.assertEqual((result['observed'] == 0).sum(), 2)
+        self.assertAlmostEqual(float(np.mean(result['observed'] &lt; 0)), 4/11)
+
+    def test_edge_assignment_including_final_edge(self) -&gt; None:
+        # Interior edges belong to the bin on their right; the last edge is included.
+        result = summarize(self.edges.copy(), self.edges)
+        assert_array_equal(result['counts'], [1, 1, 1, 2])
+
+    def test_density_area_and_independent_numpy_route(self) -&gt; None:
+        result = summarize(fixture(), self.edges)
+        assert_allclose(result['mass'], np.array([2, 2, 3, 4])/11)
+        self.assertAlmostEqual(result['mass'].sum(), 1)
+        self.assertAlmostEqual(np.sum(result['density'] * np.diff(self.edges)), 1)
+        expected, _ = np.histogram(result['observed'], bins=self.edges, density=True)
+        assert_allclose(result['density'], expected)
+        self.assertGreater(result['density'].max(), 1)
+
+    def test_permutation_invariance(self) -&gt; None:
+        a = summarize(fixture(), self.edges)
+        b = summarize(fixture()[::-1], self.edges)
+        assert_array_equal(a['counts'], b['counts'])
+        assert_allclose(a['density'], b['density'])
+
+    def test_invalid_returns(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            masked = np.asarray([0., .5]).view(np.ma.MaskedArray)
+            masked[1] = np.ma.masked
+            summarize(masked, np.array([-1., 1.]))
+        for bad in [np.array([np.nan, np.nan]), np.array([0., np.nan]),
+                    np.array([0., np.inf]), np.array([-1.01, 0.]),
+                    np.array([0., 11.]), np.array(['0', '1']),
+                    np.array([[0., .01]])]:
+            with self.subTest(values=bad), self.assertRaises(ValueError):
+                summarize(bad, self.edges)
+
+    def test_invalid_edges_and_uncovered_tails(self) -&gt; None:
+        for bad in [np.array([0., 0.]), self.edges[::-1], np.array([-.1, np.inf]),
+                    np.array([-.05, .05]), np.array([-.1, -.1 + 1e-8, .1])]:
+            with self.subTest(edges=bad), self.assertRaises(ValueError):
+                summarize(fixture(), bad)
+
+    def test_inputs_preserved_and_zero_sample_supported(self) -&gt; None:
+        values = fixture(); before = values.copy(); edges = self.edges.copy()
+        result = summarize(values, edges)
+        result['observed'][0] = 0; result['edges'][0] = -0.5
+        assert_allclose(values, before, equal_nan=True)
+        assert_array_equal(edges, self.edges)
+        zero = summarize(np.zeros(3), self.edges)
+        assert_array_equal(zero['counts'], [0, 0, 3, 0])
+
+    def test_artists_png_and_cleanup(self) -&gt; None:
+        before = set(plt.get_fignums()); fig, axes = build_figure(fixture())
+        try:
+            left = axes[0].patches[0].get_data()
+            right = axes[1].patches[0].get_data()
+            assert_array_equal(left.values, [1, 3, 6, 1])
+            assert_allclose(right.values, np.array([2, 2, 3, 4])/11/np.diff(self.edges))
+            self.assertIn('10', axes[0].xaxis.get_major_formatter()(.1))
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder)/'hist.png'; fig.savefig(path)
+                self.assertEqual(path.read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        finally:
+            plt.close(fig)
+        self.assertEqual(set(plt.get_fignums()), before)
+
+
+if __name__ == '__main__':
+    unittest.main()</code></pre>
+<p>The eight methods cover known counts and coverage, edge inclusion, density normalization and NumPy's independent <code>density=True</code> route, permutation invariance, invalid samples, invalid or tail-excluding edges, source preservation and an all-zero sample, and plotted stair heights plus PNG export and figure cleanup.</p>
+<p>The manual fixture counts make the first check independent of automatic edge selection. The edge test includes every supplied edge as an observation, including the final right edge. Density is reconciled through area rather than a sum of heights.</p>
+<p>Automated checks establish data assignment and file generation. They do not establish readability or whether the chart is appropriate for a real investment question. The exported PNG therefore also receives a separate visual inspection.</p>
+<h2 id="12-environment-and-execution">12. Environment and Execution</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, and Matplotlib 3.10.8 on Linux. These are tested versions, not a claim about the latest releases.</p>
+<p>Windows PowerShell, from the parent of the lab directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code>py -3.12 -m venv .venv-86
+.\.venv-86\Scripts\python.exe -m pip install numpy==2.3.5 matplotlib==3.10.8
+Set-Location visualization_lab_86
+..\.venv-86\Scripts\python.exe -m unittest -v
+..\.venv-86\Scripts\python.exe return_histograms.py
+..\.venv-86\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="bash"><code>python3.12 -m venv .venv-86
+.venv-86/bin/python -m pip install numpy==2.3.5 matplotlib==3.10.8
+cd visualization_lab_86
+../.venv-86/bin/python -m unittest -v
+../.venv-86/bin/python return_histograms.py
+../.venv-86/bin/python -m compileall -q .</code></pre>
+<p>Windows and macOS command paths are provided for readers; publication execution was on Linux. The Agg backend produces a file without opening a desktop plot window. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="text"><code>Slots: 13; observed: 11; missing: 2
+Unequal-bin counts: [2, 2, 3, 4]
+Sample shares sum: 1.000000
+Density area: 1.000000
+Observed negative fraction: 36.36%
+Saved output/return_histograms.png</code></pre>
+<p>The suite reports eight passing methods. Compilation succeeds quietly. The printed area and share sums are formatted numerical checks, not evidence that unknown observations were recovered or that future outcomes follow the sample.</p>
+<h2 id="13-inspect-and-reconcile-the-figure">13. Inspect and Reconcile the Figure</h2>
+<p>Open <code>output/return_histograms.png</code> and verify:</p>
+<ol type="1">
+<li>The title reports 11 observed values out of 13 slots and two unknowns.</li>
+<li>The left count histogram has four equal-width bins and heights 1, 3, 6, and 1.</li>
+<li>The right density histogram has narrower central bins and wider outer bins; its heights match the table within numerical tolerance.</li>
+<li>The horizontal axes identify simple price return and label decimals as percentages.</li>
+<li>The vertical labels distinguish interval counts from density per decimal-return unit.</li>
+<li>Both y-axes begin at zero, and the note states that zeros were retained and unknowns excluded and counted.</li>
+<li>No fitted probability curve or prediction is presented.</li>
+</ol>
+<p>For the central right-hand bin, multiply the height of about 13.636 by its decimal width of 0.02 to recover the 3/11 sample share. The other bin areas complete the total of one.</p>
+<p>The different shapes are produced from identical observations. They illustrate why an interpretation must survive reasonable changes in binning before it is treated as a finding worth further investigation.</p>
+<h2 id="14-common-errors-and-corrections">14. Common Errors and Corrections</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Consequence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Replacing NaNs with zero</td>
+<td>Adds invented mass at zero</td>
+<td>Exclude unknowns explicitly and disclose their count</td>
+</tr>
+<tr class="even">
+<td>Filtering out zero returns with a truthiness check</td>
+<td>Removes valid unchanged outcomes</td>
+<td>Select by missingness and validity, not nonzero value</td>
+</tr>
+<tr class="odd">
+<td>Selecting narrow support without accounting for tails</td>
+<td>Hides observations and changes normalization</td>
+<td>Cover all observations or disclose truncation and denominator</td>
+</tr>
+<tr class="even">
+<td>Treating density height as bin probability</td>
+<td>Can produce impossible-looking percentages</td>
+<td>Multiply density by the bin width</td>
+</tr>
+<tr class="odd">
+<td>Summing density heights to check normalization</td>
+<td>Fails for general widths</td>
+<td>Sum height times width</td>
+</tr>
+<tr class="even">
+<td>Comparing unequal-width count heights as concentration</td>
+<td>Wider bins gain a mechanical advantage</td>
+<td>Use density or explain the width effect</td>
+</tr>
+<tr class="odd">
+<td>Comparing count histograms with different sample sizes</td>
+<td>Height reflects sample size as well as composition</td>
+<td>Use compatible normalization and disclose sizes</td>
+</tr>
+<tr class="even">
+<td>Inferring a normal model from a bell-like chart</td>
+<td>Confuses appearance with model validation</td>
+<td>Treat it as a descriptive picture; test a separately specified model</td>
+</tr>
+<tr class="odd">
+<td>Mixing different return horizons</td>
+<td>Combines incompatible measurements</td>
+<td>Establish a consistent sample definition upstream</td>
+</tr>
+<tr class="even">
+<td>Treating an empty tail bin as zero future risk</td>
+<td>Overstates what a finite sample establishes</td>
+<td>Report the sample limit and avoid unsupported extrapolation</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-exercises-and-answer-guidance">15. Exercises and Answer Guidance</h2>
+<ol type="1">
+<li><strong>Boundary:</strong> Which unequal-width bin contains exactly -2%?<br>
+<strong>Guidance:</strong> <code>[-2%, 0%)</code>, because internal right edges are excluded from the preceding bin.</li>
+<li><strong>Final edge:</strong> Is exactly +10% included?<br>
+<strong>Guidance:</strong> Yes; the last bin includes its final right edge.</li>
+<li><strong>Denominator:</strong> Why is the observed negative fraction 4/11 rather than 4/13?<br>
+<strong>Guidance:</strong> Two slots have unknown signs. The stated fraction describes observed returns only.</li>
+<li><strong>Density:</strong> A bin contains 5 of 20 observations and has decimal width 0.05. Find its share and density.<br>
+<strong>Guidance:</strong> Share 0.25; density <code>0.25 / 0.05 = 5</code> per unit decimal return. Area is 0.25.</li>
+<li><strong>Units:</strong> If the same width is written as five percentage points instead of decimal 0.05, what is the corresponding density?<br>
+<strong>Guidance:</strong> <code>0.25 / 5 = 0.05</code> per percentage point; the area still represents the same share.</li>
+<li><strong>Permutation:</strong> Reverse the sample order. What remains unchanged and what information is unavailable?<br>
+<strong>Guidance:</strong> Counts and densities remain unchanged; the histogram cannot identify the original temporal sequence or its drawdown path.</li>
+<li><strong>Missing versus zero:</strong> What would filling the two NaNs with zero change?<br>
+<strong>Guidance:</strong> Observed size would be falsely increased to 13 and the zero-containing bin count increased by two, changing shares and densities.</li>
+<li><strong>Tail policy:</strong> Why does the figure reject a supplied -15% return?<br>
+<strong>Guidance:</strong> Its fixed support is [-10%, +10%]. Expand the declared edges and display range together instead of silently excluding it.</li>
+</ol>
+<h2 id="16-verified-primary-references">16. Verified Primary References</h2>
+<ol type="1">
+<li>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.histogram.html"><code>numpy.histogram</code></a>: explicit edges, inclusion conventions, range exclusions, counts, and density normalization.</li>
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.axes.Axes.stairs.html"><code>Axes.stairs</code></a>: drawing precomputed values across supplied edges.</li>
+<li>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.histogram_bin_edges.html"><code>numpy.histogram_bin_edges</code></a>: candidate edge-selection strategies, including <code>auto</code> and <code>fd</code>.</li>
+</ol>
+<p>The sample, manual bin accounting, normalization derivation, implementation, tests, exercises, and prose were independently developed. No market history, third-party chart, source example implementation, or fitted return distribution was copied.</p>
+<h2 id="17-editorial-and-validation-record">17. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original histogram explanation, synthetic return fixture, explicit edge policy, normalization tables, complete lab, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Official version-specific documentation checked; eight tests, demonstration, and compilation passed in the stated Linux runtime. Manual counts, edge inclusion, sample shares, density area, and plotted stair heights were reconciled.</li>
+<li><strong>Production + Copyright Review:</strong> PNG exported and visually inspected for readable units, count/density distinctions, unequal bin widths, missingness disclosure, and title/footnote layout. Full code and primary references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this section's teaching scope. Review was author-performed, not independent statistical-model validation, external editorial certification, or Windows runtime evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.7 — Scatter Plots and Relationships.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.05-return-charts.html">Previous · 8.5 — Return Charts</a><a href="8.07-scatter-plots-and-relationships.html">Next · 8.7 — Scatter Plots and Relationships</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

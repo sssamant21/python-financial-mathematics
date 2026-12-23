@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.5 — Interest and Principal Components</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="115--interest-and-principal-components">11.5 — Interest and Principal Components</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Decompose a fixed loan payment into interest and principal, derive the balance recurrence, explain the changing allocation over the loan term, reconcile an amortization schedule, and implement Python checks that identify mathematical and data-quality errors.</p>
+<h2 id="1-one-payment-two-components">1. One payment, two components</h2>
+<p>For a fully amortizing loan with level end-of-period payments, each scheduled payment consists of two components:</p>
+<p><strong>Payment = Interest charged + Principal repaid.</strong></p>
+<p>The interest component is the cost of borrowing for that period. The principal component reduces the outstanding debt. Although the total scheduled payment is fixed, these two components change as the outstanding balance falls.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Scheduled payment A
+        |
+        +-- Interest I(k) = r × B(k-1)
+        |
+        +-- Principal P(k) = A - I(k)
+                                |
+                                +-- Reduces outstanding balance</code></pre>
+<h2 id="2-model-and-timing-assumptions">2. Model and timing assumptions</h2>
+<p>Assume an original principal L &gt; 0, a constant effective rate r ≥ 0 per payment period, n equal end-of-period payments A, and no fees, missed payments, extra payments, or rate resets. Let B(k) denote the balance <strong>immediately after</strong> payment k, with B(0) = L.</p>
+<p>The rate must use the same period as the payment interval. For example, a nominal 6% annual rate compounded monthly corresponds to 0.5% per month.</p>
+<h2 id="3-deriving-interest-and-principal">3. Deriving interest and principal</h2>
+<p>During period k, interest accrues on the balance from the preceding payment:</p>
+<p><strong>I(k) = r × B(k-1).</strong></p>
+<p>Of the fixed payment A, the portion left after paying interest reduces principal:</p>
+<p><strong>P(k) = A - I(k).</strong></p>
+<p>The balance then becomes:</p>
+<p><strong>B(k) = B(k-1) - P(k).</strong></p>
+<p>Substituting the principal component gives the equivalent recurrence:</p>
+<p><strong>B(k) = B(k-1)(1+r) - A.</strong></p>
+<p>This recurrence is the foundation of an amortization schedule.</p>
+<h2 id="4-worked-example-first-three-payments">4. Worked example: first three payments</h2>
+<p>Consider a $10,000 loan at a 0.5% effective monthly rate, amortized through 24 monthly payments. The exact payment is determined by:</p>
+<p><strong>A = 10000 × 0.005/[1-(1.005)^(-24)] ≈ $443.21.</strong></p>
+<p><em>Illustrative values below are rounded for display; the internal calculation uses the unrounded payment.</em></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Interest</th>
+<th style="text-align: right;">Principal</th>
+<th style="text-align: right;">Ending balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">$50.00</td>
+<td style="text-align: right;">≈ $393.21</td>
+<td style="text-align: right;">≈ $9,606.79</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">≈ $48.03</td>
+<td style="text-align: right;">≈ $395.17</td>
+<td style="text-align: right;">≈ $9,211.62</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">≈ $46.06</td>
+<td style="text-align: right;">≈ $397.15</td>
+<td style="text-align: right;">≈ $8,814.47</td>
+</tr>
+</tbody>
+</table>
+</div><p>The interest portion declines because the balance declines, while the principal portion rises because the payment stays fixed.</p>
+<h2 id="5-why-the-allocation-changes">5. Why the allocation changes</h2>
+<p>With positive interest and a standard amortizing payment, the principal component follows:</p>
+<p><strong>P(k+1) = (1+r) × P(k).</strong></p>
+<p>To see this, note that the next interest charge is lower by r times the principal repaid in the previous period:</p>
+<p>I(k+1) = r[B(k-1)-P(k)] = I(k)-rP(k).</p>
+<p>Therefore P(k+1) = A-I(k+1) = P(k)(1+r).</p>
+<p>This geometric growth of the principal component explains why early payments are more interest-heavy than later payments.</p>
+<h2 id="6-reconciliation-identities">6. Reconciliation identities</h2>
+<p>A correct schedule must satisfy all of the following under exact arithmetic:</p>
+<ul>
+<li><strong>Each period:</strong> A = I(k) + P(k).</li>
+<li><strong>Balance movement:</strong> B(k) = B(k-1) - P(k).</li>
+<li><strong>Total principal:</strong> sum of P(k) for k = 1 through n equals L.</li>
+<li><strong>Total interest:</strong> sum of I(k) equals nA-L.</li>
+<li><strong>Final balance:</strong> B(n) = 0.</li>
+</ul>
+<p>Use tolerances in floating-point tests. Real lender schedules may round each payment or interest charge to cents and adjust the final installment.</p>
+<h2 id="7-special-cases-and-practical-risks">7. Special cases and practical risks</h2>
+<p><strong>Zero-rate loans:</strong> Interest is zero for every period, and principal reduction equals the payment.</p>
+<p><strong>Interest-only loans:</strong> Payment may cover interest without reducing principal; this is not the fully amortizing model used here.</p>
+<p><strong>Negative amortization:</strong> If a payment is smaller than accrued interest, principal reduction is negative and the balance increases. This can occur in other loan structures but should not occur in the standard fixed-rate fully amortizing schedule modeled here.</p>
+<p><strong>Extra payments:</strong> An additional principal payment changes future interest and the remaining schedule. That extension is covered in Section 11.9.</p>
+<h2 id="8-python-hands-on-lab">8. Python hands-on lab</h2>
+<p>Save as <code>interest_principal_components.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python interest_principal_components.py
+python -m compileall -q interest_principal_components.py</code></pre>
+<p>The lab uses prospective balances and the equivalent direct principal formula from Section 11.3, avoiding subtraction of nearly equal payment and interest amounts. Nonzero results lost to zero and unsupported payment or summary ranges raise an error. Values remain bounded floats; the exact model endpoint is not a cent-rounded servicing adjustment.</p>
+<p>The standard-library lab computes the payment, decomposes every period, and produces reconciliation totals. It includes <strong>12 reference tests</strong> for first-period components, payment and balance identities, declining interest, growing principal, final balance, zero-rate behavior, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Loan payment decomposition with independent reconciliation tests."""
+from __future__ import annotations
+import math
+from collections.abc import Callable
+import unittest
+
+def check(L: float, r: float, n: int) -&gt; None:
+    if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in (L,r)):
+        raise ValueError("nonfinite loan input")
+    if L&lt;=0 or r&lt;0 or isinstance(n,bool) or not isinstance(n,int) or n&lt;=0:
+        raise ValueError("invalid principal, rate, or term")
+
+def _positive(value: float, label: str) -&gt; float:
+    if not math.isfinite(value) or value &lt;= 0:
+        raise ValueError(f"{label} outside supported range")
+    return value
+
+def _loss(log_rate: float, periods: int) -&gt; float:
+    try:
+        return _positive(-math.expm1(-periods*log_rate), "discount loss")
+    except OverflowError as exc:
+        raise ValueError("discount loss outside supported range") from exc
+
+def payment(principal: float, rate: float, periods: int) -&gt; float:
+    L, r, n = principal, rate, periods
+    check(L,r,n)
+    if r == 0:
+        amount = L/n
+    elif n == 1:
+        amount = L*(1+r)
+    else:
+        amount = L*(r/_loss(math.log1p(r),n))
+    return _positive(amount,"payment")
+
+def _balance(L: float, log_rate: float, n: int, k: int, full_loss: float) -&gt; float:
+    if k == 0:
+        return L
+    if k == n:
+        return 0.0
+    fraction = (n-k)/n if log_rate == 0 else _loss(log_rate,n-k)/full_loss
+    return _positive(L*fraction,"balance")
+
+def amortization(principal: float, rate: float, periods: int) -&gt; list[dict[str, float]]:
+    L, r, n = principal, rate, periods
+    A = payment(L,r,n)
+    log_rate = math.log1p(r)
+    full_loss = _loss(log_rate,n) if r &gt; 0 and n &gt; 1 else 1.0  # Unused at zero rate or a boundary.
+    outstanding = L
+    rows = []
+    for k in range(1,n+1):
+        interest = 0.0 if r == 0 else _positive(outstanding*r,"interest")
+        if k == n:
+            principal = outstanding
+        elif r == 0:
+            principal = A
+        else:
+            # Equivalent to A - interest, without near-equal subtraction.
+            principal = _positive(A*math.exp(-(n-k+1)*log_rate),"principal")
+        outstanding = _balance(L,log_rate,n,k,full_loss)
+        rows.append({"period":k,"payment":A,"interest":interest,
+                     "principal":principal,"balance":outstanding})
+    return rows
+
+def summary(principal: float, rate: float, periods: int) -&gt; dict[str, float]:
+    rows = amortization(principal,rate,periods)
+    try:
+        interest = math.fsum(x["interest"] for x in rows)
+        repaid = math.fsum(x["principal"] for x in rows)
+    except OverflowError as exc:
+        raise ValueError("summary outside supported range") from exc
+    if not math.isfinite(interest) or not math.isfinite(repaid):
+        raise ValueError("summary outside supported range")
+    return {"payment":rows[0]["payment"],"interest":interest,
+            "principal":repaid,"final_balance":rows[-1]["balance"]}
+
+class Tests(unittest.TestCase):
+    def test_01_zero_rate(self) -&gt; None:
+        self.assertEqual(payment(1200,0,12),100)
+    def test_02_first_interest(self) -&gt; None:
+        self.assertAlmostEqual(amortization(1000,.01,12)[0]["interest"],10)
+    def test_03_first_principal(self) -&gt; None:
+        row=amortization(1000,.01,12)[0]
+        self.assertAlmostEqual(row["principal"],row["payment"]-row["interest"])
+    def test_04_balance_update(self) -&gt; None:
+        row=amortization(1000,.01,12)[0]
+        self.assertAlmostEqual(row["balance"],1000-row["principal"])
+    def test_05_payment_reconciliation(self) -&gt; None:
+        for row in amortization(1000,.01,12):
+            self.assertAlmostEqual(row["payment"],row["interest"]+row["principal"])
+    def test_06_interest_declines(self) -&gt; None:
+        rows=amortization(1000,.01,12)
+        self.assertLess(rows[-1]["interest"],rows[0]["interest"])
+    def test_07_principal_grows(self) -&gt; None:
+        rows=amortization(1000,.01,12)
+        self.assertGreater(rows[-1]["principal"],rows[0]["principal"])
+    def test_08_principal_total(self) -&gt; None:
+        self.assertAlmostEqual(summary(1000,.01,12)["principal"],1000)
+    def test_09_interest_total(self) -&gt; None:
+        s=summary(1000,.01,12)
+        self.assertAlmostEqual(s["interest"],12*s["payment"]-1000)
+    def test_10_final_balance(self) -&gt; None:
+        self.assertAlmostEqual(summary(1000,.01,12)["final_balance"],0,places=8)
+    def test_11_zero_rate_components(self) -&gt; None:
+        rows=amortization(1200,0,12)
+        self.assertTrue(all(x["interest"]==0 for x in rows))
+        self.assertAlmostEqual(rows[-1]["balance"],0)
+    def test_12_invalid_inputs(self) -&gt; None:
+        for args in ((0,.01,12),(100,-.01,12),(100,.01,0),(100,float("inf"),12)):
+            with self.assertRaises(ValueError): payment(*args)
+        self.assertAlmostEqual(payment(.1,5e-324,1),.1)
+        self.assertTrue(math.isclose(amortization(1,1e100,2)[0]["principal"],1e-100))
+        self.assertEqual(amortization(1,1e308,1)[0]["balance"],0)
+        cases: tuple[Callable[[], object], ...] = (lambda: payment(5e-324,0,2),
+                     lambda: payment(1e308,1,1),
+                     lambda: amortization(5e-324,.5,1),
+                     lambda: summary(1e308,1,3))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__=="__main__":
+    rows=amortization(10000,.005,24)
+    for row in rows[:3]:
+        print(row["period"],"payment",round(row["payment"],2),
+              "interest",round(row["interest"],2),
+              "principal",round(row["principal"],2),
+              "balance",round(row["balance"],2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="9-exercises-with-worked-answers">9. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Payment identity:</strong> What two components make up a standard loan payment? <strong>Answer:</strong> Interest and principal repayment.</li>
+<li><strong>Interest formula:</strong> How is period-k interest calculated? <strong>Answer:</strong> I(k) = rB(k-1).</li>
+<li><strong>Principal formula:</strong> How is period-k principal reduction calculated? <strong>Answer:</strong> P(k) = A-I(k).</li>
+<li><strong>Balance formula:</strong> State the recurrence. <strong>Answer:</strong> B(k) = B(k-1)(1+r)-A.</li>
+<li><strong>First interest:</strong> Find interest on $10,000 at 0.5% for one period. <strong>Answer:</strong> $50.</li>
+<li><strong>First principal:</strong> If payment is $443.21 and interest is $50, what is the approximate principal component? <strong>Answer:</strong> $393.21.</li>
+<li><strong>First balance:</strong> What is the approximate new balance after the first payment on the $10,000 loan in Exercise 5? <strong>Answer:</strong> $9,606.79.</li>
+<li><strong>Next interest:</strong> Estimate the second-period interest using the first balance. <strong>Answer:</strong> 0.005 × 9606.79 ≈ $48.03.</li>
+<li><strong>Direction:</strong> What happens to the interest portion over a normal amortizing schedule? <strong>Answer:</strong> It generally decreases.</li>
+<li><strong>Total principal:</strong> What should all principal components sum to? <strong>Answer:</strong> Original principal L.</li>
+<li><strong>Total interest:</strong> Express the total scheduled interest. <strong>Answer:</strong> nA-L.</li>
+<li><strong>Negative amortization:</strong> What happens if a payment is below accrued interest? <strong>Answer:</strong> The unpaid interest increases the balance, subject to the loan contract.</li>
+</ol>
+<h2 id="10-validation-and-next-section">10. Validation and next section</h2>
+<p>This section includes the derivation, worked allocation table, reconciliation identities, twelve exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.6 — Outstanding Loan Balance.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/">CFPB — Principal and interest versus total mortgage payment</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">CFPB — Understanding your mortgage</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.04-solving-for-payment.html">Previous · 11.4 — Solving for Payment</a><a href="11.06-outstanding-loan-balance.html">Next · 11.6 — Outstanding Loan Balance</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

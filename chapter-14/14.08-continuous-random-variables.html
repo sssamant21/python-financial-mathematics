@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.8 — Continuous Random Variables</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="148--continuous-random-variables">14.8 — Continuous Random Variables</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish density from probability, use cumulative distribution functions, calculate interval and tail probabilities, interpret quantiles and moments, apply continuous models to financial waiting times and returns, and implement a reproducible standard-library Python lab.</p>
+<h2 id="1-from-discrete-states-to-a-continuum">1. From discrete states to a continuum</h2>
+<p>A discrete random variable assigns probability mass to individual values. A <strong>continuous random variable with a probability density function</strong> instead assigns probabilities to intervals by integrating a density.</p>
+<p>Financial examples include an idealized asset return, interest rate, or time until a transaction arrives. Market data have finite recording precision, so continuity is a mathematical approximation.</p>
+<p>For a variable X with density f_X:</p>
+<p><strong>P(a&lt;X≤b)=∫ₐᵇ f_X(x)dx.</strong></p>
+<p>A valid density satisfies <strong>f_X(x)≥0</strong> and <strong>∫₋∞^∞ f_X(x)dx=1</strong>.</p>
+<p>A density is <strong>not</strong> itself a probability. It may exceed one where concentrated over a narrow interval.</p>
+<h2 id="2-point-probabilities">2. Point probabilities</h2>
+<p>For a random variable with a density:</p>
+<p><strong>P(X=x)=0</strong> for every fixed real x.</p>
+<p>This does not mean the outcome cannot occur. It means probability is assigned to ranges rather than isolated points.</p>
+<p>Not every real-valued random variable has a density: mixed distributions can include point masses, and some continuous distributions are singular. The formulas in this section assume a density where stated.</p>
+<h2 id="3-cumulative-distribution-function">3. Cumulative distribution function</h2>
+<p>For any real-valued random variable:</p>
+<p><strong>F_X(t)=P(X≤t).</strong></p>
+<p>If X has density f_X:</p>
+<p><strong>F_X(t)=∫₋∞ᵗ f_X(x)dx.</strong></p>
+<p>The CDF is nondecreasing, right-continuous, approaches zero toward −∞, and approaches one toward +∞.</p>
+<p>For a variable with a density:</p>
+<p><strong>P(a&lt;X≤b)=F_X(b)−F_X(a).</strong></p>
+<p>Endpoint inclusion does not affect interval probabilities in this setting.</p>
+<h2 id="4-survival-and-tail-probabilities">4. Survival and tail probabilities</h2>
+<p>The survival function is:</p>
+<p><strong>S_X(t)=P(X&gt;t)=1−F_X(t).</strong></p>
+<p>A financial operations team might use this to estimate the probability that a settlement delay exceeds a service-level threshold. A risk team may use an analogous tail calculation to estimate the probability of a return below a loss threshold.</p>
+<p>The event and sign convention matter: <strong>P(R&lt;−0.10)</strong> is a downside tail, whereas <strong>P(R&gt;0.10)</strong> is an upside tail.</p>
+<h2 id="5-worked-model--exponential-waiting-time">5. Worked model — Exponential waiting time</h2>
+<p>Let X be a nonnegative waiting time with exponential distribution of rate λ&gt;0:</p>
+<p><strong>f_X(x)=λe^(−λx)</strong> for x≥0, and zero otherwise.</p>
+<p>Its CDF is:</p>
+<p><strong>F_X(x)=1−e^(−λx)</strong> for x≥0.</p>
+<p>Its survival function is:</p>
+<p><strong>S_X(x)=e^(−λx)</strong> for x≥0.</p>
+<p>For λ=.5 per hour:</p>
+<p><strong>P(X≤1)=1−e^(−.5)≈39.35%.</strong></p>
+<p><strong>P(X&gt;2)=e^(−1)≈36.79%.</strong></p>
+<p><strong>P(1&lt;X≤2)=e^(−.5)−e^(−1)≈23.87%.</strong></p>
+<p>The exponential model assumes a constant hazard rate and has a memoryless property. Real financial operations may show time-of-day variation, queues, outages, or clustering that violate these assumptions.</p>
+<h2 id="6-expected-value-and-variance">6. Expected value and variance</h2>
+<p>For a continuous random variable with density and existing integrals:</p>
+<p><strong>E[X]=∫₋∞^∞ xf_X(x)dx.</strong></p>
+<p><strong>Var(X)=∫₋∞^∞ (x−E[X])²f_X(x)dx.</strong></p>
+<p>For an exponential variable:</p>
+<p><strong>E[X]=1/λ</strong>, <strong>Var(X)=1/λ²</strong>, and <strong>SD(X)=1/λ</strong>.</p>
+<p>At λ=.5 per hour, mean waiting time is <strong>2 hours</strong>, variance is <strong>4 hours²</strong>, and standard deviation is <strong>2 hours</strong>.</p>
+<h2 id="7-quantiles-and-percentiles">7. Quantiles and percentiles</h2>
+<p>For 0&lt;p&lt;1, a p-quantile is commonly defined as:</p>
+<p><strong>q_p=inf{x:F_X(x)≥p}.</strong></p>
+<p>For the exponential distribution with 0≤p&lt;1:</p>
+<p><strong>q_p=−ln(1−p)/λ.</strong></p>
+<p>At p=0 the lab uses the lower support endpoint, 0.</p>
+<p>At λ=.5:</p>
+<ul>
+<li>Median q_.5=ln(2)/.5≈1.3863 hours.</li>
+<li>90th percentile q_.9=−ln(.1)/.5≈4.6052 hours.</li>
+</ul>
+<p>A percentile threshold is not an average. The 90th percentile means that 90% of modeled observations are at or below the threshold.</p>
+<h2 id="8-uniform-distribution">8. Uniform distribution</h2>
+<p>For X uniformly distributed on [a,b], a&lt;b:</p>
+<p><strong>f_X(x)=1/(b−a)</strong> for a≤x≤b.</p>
+<p><strong>E[X]=(a+b)/2</strong> and <strong>Var(X)=(b−a)²/12</strong>.</p>
+<p>If X is uniform on [0,10], then:</p>
+<p><strong>P(2≤X≤5)=(5−2)/10=30%.</strong></p>
+<p>Uniform distributions can be useful as transparent baseline assumptions but are rarely adequate as realistic return models.</p>
+<h2 id="9-normal-and-lognormal-previews">9. Normal and lognormal previews</h2>
+<p>A normal distribution has support over the entire real line, making it a common introductory model for changes or returns. A lognormal distribution is supported on positive values and is often used for stylized asset-price models.</p>
+<p>Neither distribution is universally correct for financial data. Heavy tails, skewness, jumps, volatility clustering, and regime changes can cause large departures from textbook assumptions.</p>
+<p>Chapter 14.12 and 14.13 develop common distributions and the normal distribution in more depth.</p>
+<h2 id="10-transformations-and-units">10. Transformations and units</h2>
+<p>If Y=aX+b with a&gt;0, then:</p>
+<p><strong>F_Y(y)=F_X((y−b)/a).</strong></p>
+<p>For a&lt;0, the inequality reverses and the transformation requires corresponding care.</p>
+<p>For waiting times, converting hours to minutes gives Y=60X. The mean changes from 2 hours to 120 minutes; the variance changes from 4 hours² to <strong>14,400 minutes²</strong>.</p>
+<p>A density also changes units under scaling. Never compare a density value with a probability without accounting for its measurement unit.</p>
+<h2 id="11-numerical-stability-and-reproducibility">11. Numerical stability and reproducibility</h2>
+<p>Computing <strong>1−e^(−z)</strong> for very small positive z can lose floating-point precision. Python's <strong>math.expm1</strong> helps calculate e^u−1 accurately near zero.</p>
+<p>For an exponential quantile near p=0, <strong>math.log1p(−p)</strong> is more stable than log(1−p).</p>
+<p>Monte Carlo sampling approximates a theoretical distribution. Record the seed, number of samples, model parameters, and Python version. A fixed seed improves reproducibility but does not validate the distributional assumption.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>continuous_random_variables.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python continuous_random_variables.py
+python -m compileall -q continuous_random_variables.py</code></pre>
+<p>The standard-library implementation computes exponential densities, CDFs, survival probabilities, interval probabilities, quantiles, and seeded samples. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Supply finite numeric inputs and a positive rate in inverse time units. Interval probabilities factor the survival at the lower endpoint rather than subtracting nearly equal CDFs. Quantiles and draws that exceed float range raise an error; probabilities smaller than the float range may round to zero.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence
+from math import exp, expm1, isfinite, log, log1p
+from random import Random
+import unittest
+
+def _finite(value: float, label: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be finite and numeric")
+    try:
+        value = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} exceeds float range") from exc
+    if not isfinite(value):
+        raise ValueError(f"{label} must be finite and numeric")
+    return value
+
+def positive_rate(rate: float) -&gt; float:
+    rate = _finite(rate, "rate")
+    if rate &lt;= 0:
+        raise ValueError("rate must be positive")
+    return rate
+
+def exponential_pdf(x: float, rate: float) -&gt; float:
+    rate, x = positive_rate(rate), _finite(x, "time")
+    if x &lt; 0:
+        return 0.0
+    z = rate * x
+    return exp(log(rate) - z) if z &gt; 700 else rate * exp(-z)
+
+def exponential_cdf(x: float, rate: float) -&gt; float:
+    rate, x = positive_rate(rate), _finite(x, "time")
+    return -expm1(-rate*x) if x &gt; 0 else 0.0
+
+def exponential_survival(x: float, rate: float) -&gt; float:
+    rate, x = positive_rate(rate), _finite(x, "time")
+    return exp(-rate*x) if x &gt;= 0 else 1.0
+
+def interval_probability(a: float, b: float, rate: float) -&gt; float:
+    rate = positive_rate(rate)
+    a, b = _finite(a, "lower bound"), _finite(b, "upper bound")
+    if a &gt; b:
+        raise ValueError("invalid interval")
+    if b &lt;= 0 or a == b:
+        return 0.0
+    a = max(a, 0.0)
+    return exp(-rate*a) * (-expm1(-rate*(b-a)))
+
+def exponential_quantile(p: float, rate: float) -&gt; float:
+    rate, p = positive_rate(rate), _finite(p, "probability")
+    if not 0 &lt;= p &lt; 1:
+        raise ValueError("p must lie in [0,1)")
+    return _finite(-log1p(-p)/rate, "quantile")
+
+def sample_exponential(rate: float, n: int = 1000, seed: int = 42) -&gt; list[float]:
+    rate = positive_rate(rate)
+    if type(n) is not int or n &lt;= 0:
+        raise ValueError("n must be positive integer")
+    if type(seed) is not int:
+        raise ValueError("seed must be integer")
+    rng = Random(seed)
+    return [_finite(rng.expovariate(rate), "draw") for _ in range(n)]
+
+class ContinuousTests(unittest.TestCase):
+    def test_01_density_origin(self) -&gt; None: self.assertAlmostEqual(exponential_pdf(0,.5),.5)
+    def test_02_negative_density(self) -&gt; None: self.assertEqual(exponential_pdf(-1,.5),0)
+    def test_03_cdf_origin(self) -&gt; None: self.assertEqual(exponential_cdf(0,.5),0)
+    def test_04_cdf_negative(self) -&gt; None: self.assertEqual(exponential_cdf(-1,.5),0)
+    def test_05_cdf_one(self) -&gt; None: self.assertAlmostEqual(exponential_cdf(1,.5),1-exp(-.5))
+    def test_06_survival(self) -&gt; None: self.assertAlmostEqual(exponential_survival(2,.5),exp(-1))
+    def test_07_interval(self) -&gt; None: self.assertAlmostEqual(interval_probability(1,2,.5),exp(-.5)-exp(-1))
+    def test_08_quantile(self) -&gt; None: self.assertAlmostEqual(exponential_cdf(exponential_quantile(.9,.5),.5),.9)
+    def test_09_median(self) -&gt; None: self.assertAlmostEqual(exponential_quantile(.5,.5),log(2)/.5)
+    def test_10_seed(self) -&gt; None: self.assertEqual(sample_exponential(.5,10,9),sample_exponential(.5,10,9))
+    def test_11_sample_nonnegative(self) -&gt; None: self.assertTrue(all(x&gt;=0 for x in sample_exponential(.5,100)))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:exponential_pdf(1,0),
+                   lambda:exponential_cdf(float("nan"),.5),
+                   lambda:interval_probability(2,1,.5),
+                   lambda:exponential_quantile(1,.5),
+                   lambda:sample_exponential(.5,0))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__=="__main__":
+    result=unittest.TextTestRunner(verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromTestCase(ContinuousTests))
+    if not result.wasSuccessful(): raise SystemExit(1)</code></pre>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Density at zero:</strong> Exponential rate λ=.5. <strong>Worked solution:</strong> f(0)=.5 per unit time.</p></li>
+<li><p><strong>Density at one:</strong> λ=.5. <strong>Worked solution:</strong> f(1)=.5e^(−.5)≈.30327.</p></li>
+<li><p><strong>Negative support:</strong> Exponential waiting time X. <strong>Worked solution:</strong> f(−1)=0.</p></li>
+<li><p><strong>CDF at zero:</strong> λ=.5. <strong>Worked solution:</strong> F(0)=0.</p></li>
+<li><p><strong>CDF at one:</strong> λ=.5. <strong>Worked solution:</strong> F(1)=1−e^(−.5)≈.39347.</p></li>
+<li><p><strong>Survival at one:</strong> λ=.5. <strong>Worked solution:</strong> P(X&gt;1)=e^(−.5)≈.60653.</p></li>
+<li><p><strong>Survival at two:</strong> λ=.5. <strong>Worked solution:</strong> P(X&gt;2)=e^(−1)≈.36788.</p></li>
+<li><p><strong>Interval:</strong> λ=.5; 1&lt;X≤2. <strong>Worked solution:</strong> e^(−.5)−e^(−1)≈.23865.</p></li>
+<li><p><strong>Mean:</strong> λ=.5. <strong>Worked solution:</strong> E[X]=1/.5=2 time units.</p></li>
+<li><p><strong>Variance:</strong> λ=.5. <strong>Worked solution:</strong> Var(X)=1/(.5²)=4 time units².</p></li>
+<li><p><strong>Standard deviation:</strong> λ=.5. <strong>Worked solution:</strong> SD(X)=2 time units.</p></li>
+<li><p><strong>Median:</strong> λ=.5. <strong>Worked solution:</strong> ln(2)/.5≈1.38629.</p></li>
+<li><p><strong>90th percentile:</strong> λ=.5. <strong>Worked solution:</strong> −ln(.1)/.5≈4.60517.</p></li>
+<li><p><strong>Point probability:</strong> Continuous exponential X. <strong>Worked solution:</strong> P(X=1)=0.</p></li>
+<li><p><strong>Density vs probability:</strong> f(0)=.5. <strong>Worked solution:</strong> Density .5 is not P(X=0).</p></li>
+<li><p><strong>CDF monotonicity:</strong> a&lt;b. <strong>Worked solution:</strong> F(a)≤F(b).</p></li>
+<li><p><strong>Interval complement:</strong> P(X≤1)=.39347. <strong>Worked solution:</strong> P(X&gt;1)≈.60653.</p></li>
+<li><p><strong>Scaling time:</strong> X exponential rate .5 per hour; Y=60X minutes. <strong>Worked solution:</strong> E[Y]=120 minutes.</p></li>
+<li><p><strong>Higher rate:</strong> Exponential λ=2. <strong>Worked solution:</strong> Mean waiting time .5 time units.</p></li>
+<li><p><strong>Quantile interpretation:</strong> F(q_.9)=.9. <strong>Worked solution:</strong> 90% of modeled waiting times are ≤q_.9.</p></li>
+<li><p><strong>Uniform model:</strong> X uniform on [0,10]. <strong>Worked solution:</strong> f(x)=.1 inside interval; P(2≤X≤5)=.3.</p></li>
+<li><p><strong>Uniform expectation:</strong> X uniform on [0,10]. <strong>Worked solution:</strong> E[X]=5.</p></li>
+<li><p><strong>Lognormal caution:</strong> A strictly positive asset price is modeled lognormally. <strong>Worked solution:</strong> Price cannot be negative under this model, but assumptions need validation.</p></li>
+<li><p><strong>Model check:</strong> Waiting-time data show time-varying intensity. <strong>Worked solution:</strong> A constant-rate exponential model may be unsuitable.</p></li>
+</ol>
+<h2 id="14-applied-mini-project--settlement-waiting-time-risk-monitor">14. Applied mini-project — Settlement waiting-time risk monitor</h2>
+<p>A payment operations team uses an illustrative exponential model with <strong>λ=.5 per hour</strong> for settlement waiting time X.</p>
+<h3 id="requirements">Requirements</h3>
+<ol type="1">
+<li>Document the model's constant-hazard assumption.</li>
+<li>Calculate the density at 0 and 1 hour.</li>
+<li>Calculate P(X≤1), P(X&gt;2), and P(1&lt;X≤2).</li>
+<li>Calculate mean, variance, and standard deviation.</li>
+<li>Calculate the median and 90th percentile.</li>
+<li>Simulate 20,000 waiting times using a fixed seed.</li>
+<li>Compare the empirical mean and 90th percentile with the theoretical values.</li>
+<li>Test invalid rates, intervals, quantiles, and sample sizes.</li>
+<li>Document operational scenarios that violate a constant-rate assumption.</li>
+<li>Produce an auditable report with units and model version.</li>
+</ol>
+<h3 id="exact-checkpoints">Exact checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>f(0)</td>
+<td style="text-align: right;">0.5 per hour</td>
+</tr>
+<tr class="even">
+<td>P(X≤1)</td>
+<td style="text-align: right;">≈39.35%</td>
+</tr>
+<tr class="odd">
+<td>P(X&gt;2)</td>
+<td style="text-align: right;">≈36.79%</td>
+</tr>
+<tr class="even">
+<td>P(1&lt;X≤2)</td>
+<td style="text-align: right;">≈23.87%</td>
+</tr>
+<tr class="odd">
+<td>E[X]</td>
+<td style="text-align: right;">2 hours</td>
+</tr>
+<tr class="even">
+<td>Var(X)</td>
+<td style="text-align: right;">4 hours²</td>
+</tr>
+<tr class="odd">
+<td>Median</td>
+<td style="text-align: right;">≈1.3863 hours</td>
+</tr>
+<tr class="even">
+<td>90th percentile</td>
+<td style="text-align: right;">≈4.6052 hours</td>
+</tr>
+</tbody>
+</table>
+</div><p>With seed 42 and 20,000 draws in the reference runtime, the sample mean is <strong>2.0052 hours</strong> and the empirical nearest-rank 90th percentile is <strong>4.6075 hours</strong>. Define nearest rank as the sorted value at one-based rank ceil(.9n). Record the seed, sample size, rate units and quantile convention. Time-of-day queues and outages are examples where the constant-hazard assumption may fail.</p>
+<h3 id="acceptance-gate">Acceptance gate</h3>
+<p>The analytic identities must reconcile; invalid parameters must raise clear errors; simulations must be reproducible with a fixed seed; and all 12 reference tests must pass when independently executed. Model outputs must be labeled as hypothetical until calibrated against actual settlement observations.</p>
+<h2 id="15-common-mistakes-and-operational-controls">15. Common mistakes and operational controls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Mistake</th>
+<th>Why it matters</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Treating density as probability</td>
+<td>A density has units and can exceed one</td>
+<td>Integrate over an interval</td>
+</tr>
+<tr class="even">
+<td>Using P(X=x)&gt;0 for a density model</td>
+<td>Confuses mass and density</td>
+<td>Use interval probabilities</td>
+</tr>
+<tr class="odd">
+<td>Confusing upper and lower tails</td>
+<td>Misstates risk</td>
+<td>Write the event inequality first</td>
+</tr>
+<tr class="even">
+<td>Ignoring time units</td>
+<td>Changes rate and quantile interpretation</td>
+<td>Record hours, days, or minutes</td>
+</tr>
+<tr class="odd">
+<td>Assuming exponential arrivals everywhere</td>
+<td>Ignores nonstationarity and clustering</td>
+<td>Backtest hazard assumptions</td>
+</tr>
+<tr class="even">
+<td>Reporting exact simulation agreement</td>
+<td>Sampling is random</td>
+<td>Use tolerances and uncertainty intervals</td>
+</tr>
+<tr class="odd">
+<td>Using unstable subtraction</td>
+<td>Loses precision for small probabilities</td>
+<td>Use expm1/log1p</td>
+</tr>
+<tr class="even">
+<td>Applying a model beyond its support</td>
+<td>Produces impossible scenarios</td>
+<td>Validate domain assumptions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Continuous random variables extend probability analysis from isolated outcomes to ranges, tails, densities, and quantiles. These concepts support financial risk thresholds and operational reliability models.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.9 — Expected Value.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/5-key-terms">OpenStax Introductory Statistics 2e Ch. 5, continuous uniform and exponential models</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/6-key-terms">OpenStax Introductory Statistics 2e Ch. 6, normal model and standardization</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.07-discrete-random-variables.html">Previous · 14.7 — Discrete Random Variables</a><a href="14.09-expected-value.html">Next · 14.9 — Expected Value</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

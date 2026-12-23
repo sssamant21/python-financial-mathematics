@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.3 — JSON Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="193--json-data">19.3 — JSON Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Read financial JSON safely; distinguish objects, arrays and scalar types; validate a documented schema; preserve decimal text; handle duplicate keys, missing values and nonstandard numeric constants; and record source identity and time semantics.</p>
+<h2 id="1-json-in-financial-workflows">1. JSON in financial workflows</h2>
+<p>JSON commonly carries API responses, configuration, event messages and nested instrument records. It provides syntax for objects, arrays, strings, numbers, booleans and null; it does not define a financial schema, currency, units, publication time or data quality.</p>
+<p>A syntactically valid response can still be incomplete, stale or economically incorrect. Define a contract before parsing: required fields, types, allowed values, timestamps, numeric representation, versioning and error handling.</p>
+<h2 id="2-synthetic-example">2. Synthetic example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="json"><code>{
+  "instrument": "EXAMPLE",
+  "observation_date": "2026-01-06",
+  "close": "101.50",
+  "currency": "USD",
+  "price_type": "unadjusted_close"
+}</code></pre>
+<p>The value <code>"101.50"</code> is a string containing decimal text. The date is an observation date, not automatically a publication timestamp. The example is synthetic and has no live market connection.</p>
+<h2 id="3-objects-and-arrays">3. Objects and arrays</h2>
+<p>An object maps keys to values; an array holds an ordered list. A response might contain metadata and an array of observations:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="json"><code>{
+  "source": "synthetic",
+  "observations": [
+    {"date": "2026-01-05", "close": "100.00"},
+    {"date": "2026-01-06", "close": "101.50"}
+  ]
+}</code></pre>
+<p>Do not assume array order implies event-time order unless the source contract says so. Pagination, corrections and duplicate records require explicit handling.</p>
+<h2 id="4-missing-null-and-zero">4. Missing, null and zero</h2>
+<p>These cases differ:</p>
+<ul>
+<li>Missing key: the field is absent.</li>
+<li><code>null</code>: the key exists with no value.</li>
+<li><code>0</code>: a numeric zero.</li>
+<li><code>""</code>: an empty string.</li>
+</ul>
+<p>A required positive price should not silently treat any of these as another. Decide whether to reject, quarantine or retain missing data and record the reason.</p>
+<h2 id="5-numbers-and-decimal-precision">5. Numbers and decimal precision</h2>
+<p>A JSON number has a textual representation, but Python's default JSON decoder converts fractional numbers to binary floating-point. For financial quantities where decimal arithmetic is required, one option is to require a decimal string and parse with <code>Decimal</code>; another is to configure a parser's numeric hooks with a documented schema.</p>
+<p><code>Decimal</code> is not a complete financial policy: set appropriate precision, rounding, scale, units and currency. Avoid treating booleans as prices merely because Python's <code>bool</code> is a subclass of <code>int</code>.</p>
+<p>For prices 100.00 and 101.50, the simple return is <strong>.015</strong>, or 1.5%, assuming comparable values and a positive starting price.</p>
+<h2 id="6-nonstandard-numbers-and-duplicate-keys">6. Nonstandard numbers and duplicate keys</h2>
+<p>JSON standards do not define NaN or Infinity as numeric literals. Python's default decoder can accept these extensions unless configured otherwise. Reject nonstandard constants when the contract requires strict JSON.</p>
+<p>Duplicate object names are ambiguous for downstream systems: some parsers keep one value. A financial ingestion contract should define a policy; this section rejects duplicates at any object level.</p>
+<h2 id="7-dates-timestamps-and-availability">7. Dates, timestamps and availability</h2>
+<p>An ISO date identifies a calendar date; it does not by itself provide event time, timezone or publication time. Record when information became available, not only the period it describes. Corrections and revisions can change historical data; a current response does not automatically reconstruct what was known at an earlier decision time.</p>
+<h2 id="8-parsing-and-validation">8. Parsing and validation</h2>
+<p>Separate syntax parsing from schema and financial validation. Check top-level type, required and extra fields, key types, allowed currencies, date format and numeric domains. Reject malformed or unsupported records with actionable errors; do not silently replace missing values with zero.</p>
+<p>Schemas can evolve. Record schema version, source and transformation version, and define how unknown fields and older records are handled.</p>
+<h2 id="9-api-responses">9. API responses</h2>
+<p>An API can return an error object, an empty array, partial pages or revised records instead of the expected observations. Check status and response contract, pagination and source-specific limits. Record retrieval time and relevant response metadata without exposing credentials.</p>
+<p>A successful HTTP response alone does not prove that the dataset is complete or that a quote is current.</p>
+<h2 id="10-lineage-and-raw-bytes">10. Lineage and raw bytes</h2>
+<p>Retain permitted raw responses separately from transformed data. Hash the original bytes if byte identity matters, and record source, retrieval time, schema and code version. A digest detects changes in hashed bytes; it does not prove authenticity, correctness or authorization.</p>
+<p>Whitespace and key order can change raw-byte hashes without changing a JSON object's interpreted values. A canonicalization policy must be explicit if semantic equivalence is needed.</p>
+<h2 id="11-resource-limits-and-security">11. Resource limits and security</h2>
+<p>Untrusted JSON can be large or deeply nested. Set limits appropriate to the environment, handle decoding and parser errors, and avoid logging secrets or sensitive payloads. Do not evaluate JSON as Python code. Use a JSON parser, not <code>eval</code>.</p>
+<h2 id="12-reference-implementation">12. Reference implementation</h2>
+<p>Save as <code>financial_json_data.py</code>. This standard-library example accepts a small UTF-8 JSON object with a strict schema and a decimal-string close. It rejects duplicate keys and nonstandard constants. It does not perform live API calls.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import hashlib
+import json
+from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = {"instrument", "observation_date", "close", "currency", "price_type"}
+
+from typing import TypedDict, NoReturn
+
+
+class Record(TypedDict):
+    instrument: str
+    observation_date: date
+    close: Decimal
+    currency: str
+    price_type: str
+
+
+def reject_duplicates(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def reject_constant(value: str) -&gt; NoReturn:
+    raise ValueError("nonstandard numeric constant: " + value)
+
+
+def parse_record(raw: bytes) -&gt; Record:
+    if not isinstance(raw, bytes):
+        raise ValueError("raw bytes required")
+    try:
+        text = raw.decode("utf-8")
+        obj = json.loads(
+            text, object_pairs_hook=reject_duplicates, parse_constant=reject_constant
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("invalid UTF-8 or JSON") from exc
+    if not isinstance(obj, dict) or set(obj) != FIELDS:
+        raise ValueError("expected object with exact fields")
+    if any(not isinstance(obj[k], str) for k in FIELDS):
+        raise ValueError("all fields must be strings")
+    instrument = obj["instrument"].strip()
+    if not instrument or obj["currency"] != "USD":
+        raise ValueError("instrument and USD currency required")
+    if obj["price_type"] != "unadjusted_close":
+        raise ValueError("unsupported price type")
+    try:
+        day = date.fromisoformat(obj["observation_date"])
+        price = Decimal(obj["close"])
+    except (ValueError, InvalidOperation) as exc:
+        raise ValueError("invalid date or price") from exc
+    if not price.is_finite() or price &lt;= 0:
+        raise ValueError("positive finite close required")
+    return {
+        "instrument": instrument,
+        "observation_date": day,
+        "close": price,
+        "currency": obj["currency"],
+        "price_type": obj["price_type"],
+    }
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+def raw_sha256(raw: bytes) -&gt; str:
+    if not isinstance(raw, bytes):
+        raise ValueError("raw bytes required")
+    return hashlib.sha256(raw).hexdigest()
+
+
+class JsonTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.raw = (
+            b'{"instrument":"EXAMPLE","observation_date":"2026-01-06",'
+            b'"close":"101.50","currency":"USD","price_type":"unadjusted_close"}'
+        )
+
+    def test_parse(self) -&gt; None:
+        self.assertEqual(parse_record(self.raw)["close"], Decimal("101.50"))
+
+    def test_return(self) -&gt; None:
+        self.assertEqual(simple_return(Decimal("100"), Decimal("101.50")), Decimal(".015"))
+
+    def test_hash(self) -&gt; None:
+        self.assertEqual(raw_sha256(self.raw), raw_sha256(self.raw))
+
+    def test_duplicate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(
+                self.raw.replace(b'"close":"101.50"', b'"close":"101.50","close":"99"')
+            )
+
+    def test_missing(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(b'{"instrument":"EXAMPLE"}')
+
+    def test_null(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(self.raw.replace(b'"101.50"', b"null"))
+
+    def test_numeric_not_string(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(self.raw.replace(b'"101.50"', b"101.50"))
+
+    def test_nan(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(self.raw.replace(b'"101.50"', b"NaN"))
+
+    def test_bad_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(self.raw.replace(b"2026-01-06", b"not-a-date"))
+
+    def test_invalid_encoding(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record(b"\xff")
+
+
+if __name__ == "__main__":
+    example = (
+        b'{"instrument":"EXAMPLE","observation_date":"2026-01-06",'
+        b'"close":"101.50","currency":"USD","price_type":"unadjusted_close"}'
+    )
+    record = parse_record(example)
+    print("record:", record)
+    print("return:", simple_return(Decimal("100"), record["close"]))
+    print("raw sha256:", raw_sha256(example))
+    unittest.main(verbosity=2)</code></pre>
+<p>As in Section 19.1, <code>simple_return</code> subtracts the starting price before dividing and rounds the exact result once to 34 significant digits using half-even rounding. A private decimal context isolates the calculation from caller settings. The helper accepts a zero ending price and raises <code>ValueError</code> if a nonzero return would round to zero. Currency rounding and input size limits require separate policies.</p>
+<p>The parser intentionally requires USD, exact fields and decimal-string prices; a real contract may differ. It does not enforce input-size limits, exchange calendars, corporate actions, source authenticity or point-in-time correctness. Numeric JSON prices are rejected under this particular contract rather than silently converted.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python financial_json_data.py
+python -m compileall -q financial_json_data.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality, security or production readiness.</p>
+<h2 id="13-twelve-step-hands-on-lab">13. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Write the synthetic JSON object and record its field contract.</li>
+<li>Identify which fields are strings and what the date means.</li>
+<li>Record the UTF-8 raw-byte hash.</li>
+<li>Save the reference implementation and record Python version.</li>
+<li>Parse the record and calculate return from 100 to 101.50.</li>
+<li>Compare with the analytical 1.5% benchmark.</li>
+<li>Remove a required key and inspect the error.</li>
+<li>Replace close with null, a JSON number and NaN in separate trials.</li>
+<li>Add a duplicate close key and inspect the error.</li>
+<li>Change whitespace and compare raw hashes; discuss semantic equivalence.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document source, retrieval time, schema, limitations and QA evidence.</li>
+</ol>
+<h2 id="14-forty-worked-exercises">14. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Object:</strong> What maps names to values? <strong>Answer:</strong> A JSON object.</li>
+<li><strong>Array:</strong> What represents an ordered list? <strong>Answer:</strong> A JSON array.</li>
+<li><strong>Null:</strong> Is it the same as a missing key? <strong>Answer:</strong> No.</li>
+<li><strong>Zero:</strong> Is it the same as null? <strong>Answer:</strong> No.</li>
+<li><strong>Empty string:</strong> Is it a valid positive price under this contract? <strong>Answer:</strong> No.</li>
+<li><strong>Price:</strong> Is <code>"101.50"</code> a JSON number? <strong>Answer:</strong> No; it is a string.</li>
+<li><strong>Decimal:</strong> Why parse financial decimal text deliberately? <strong>Answer:</strong> To retain its specified decimal value under the chosen policy.</li>
+<li><strong>Boolean:</strong> Should true be accepted as a price? <strong>Answer:</strong> No, under this contract.</li>
+<li><strong>NaN:</strong> Is it a standard JSON number? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate key:</strong> Policy in reference code? <strong>Answer:</strong> Reject it.</li>
+<li><strong>Unknown key:</strong> Policy in reference code? <strong>Answer:</strong> Reject it.</li>
+<li><strong>Top-level array:</strong> Accepted as this single record? <strong>Answer:</strong> No.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Zero starting price:</strong> Valid for return division? <strong>Answer:</strong> No.</li>
+<li><strong>USD:</strong> Is EUR accepted by the example contract? <strong>Answer:</strong> No.</li>
+<li><strong>Price type:</strong> Is adjusted close accepted by the example? <strong>Answer:</strong> No.</li>
+<li><strong>Date:</strong> Does an ISO date include a timezone? <strong>Answer:</strong> No.</li>
+<li><strong>Publication:</strong> Why record availability time? <strong>Answer:</strong> To avoid using information before it was known.</li>
+<li><strong>Revision:</strong> Is today's response necessarily point-in-time? <strong>Answer:</strong> No.</li>
+<li><strong>Hash:</strong> What does raw SHA-256 identify? <strong>Answer:</strong> The input bytes hashed.</li>
+<li><strong>Whitespace:</strong> Can it change a raw hash? <strong>Answer:</strong> Yes.</li>
+<li><strong>Hash:</strong> Does it prove source authenticity? <strong>Answer:</strong> No.</li>
+<li><strong>Pagination:</strong> Why inspect it? <strong>Answer:</strong> Data may span multiple responses.</li>
+<li><strong>HTTP success:</strong> Does it prove complete financial data? <strong>Answer:</strong> No.</li>
+<li><strong>Array order:</strong> Is it automatically event-time order? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Can USD and EUR be directly compared without conversion? <strong>Answer:</strong> No.</li>
+<li><strong>Negative yield:</strong> Automatically invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Negative close:</strong> Valid under the example contract? <strong>Answer:</strong> No.</li>
+<li><strong>Schema version:</strong> Why retain it? <strong>Answer:</strong> To interpret and reproduce parsing rules.</li>
+<li><strong>Unknown field:</strong> Always safe to ignore? <strong>Answer:</strong> No; follow a defined policy.</li>
+<li><strong>Credentials:</strong> Should they appear in logs? <strong>Answer:</strong> No.</li>
+<li><strong>Untrusted payload:</strong> Should it be evaluated with eval? <strong>Answer:</strong> No.</li>
+<li><strong>Large input:</strong> Why set limits? <strong>Answer:</strong> To control resource use.</li>
+<li><strong>Raw response:</strong> Why retain it where permitted? <strong>Answer:</strong> For lineage and reprocessing.</li>
+<li><strong>Nonstandard constant:</strong> Does Python's default decoder necessarily reject NaN? <strong>Answer:</strong> No.</li>
+<li><strong>Missing price:</strong> Should it automatically become zero? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal policy:</strong> Is Decimal alone sufficient to validate finance semantics? <strong>Answer:</strong> No.</li>
+<li><strong>Corporate action:</strong> Does this parser apply one? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Do supplied tests establish that they were executed? <strong>Answer:</strong> No.</li>
+<li><strong>Source quality:</strong> Do parser tests certify it? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Duplicate key error</td>
+<td>Conflicting fields in source</td>
+<td>Inspect raw response and source contract</td>
+</tr>
+<tr class="even">
+<td>Close rejected</td>
+<td>Null, numeric type or invalid decimal</td>
+<td>Check the schema and source representation</td>
+</tr>
+<tr class="odd">
+<td>Hash changes with same values</td>
+<td>Whitespace, encoding or key order changed</td>
+<td>Compare raw bytes and canonicalization policy</td>
+</tr>
+<tr class="even">
+<td>Missing records</td>
+<td>Pagination or filtering</td>
+<td>Review API contract and retrieval evidence</td>
+</tr>
+<tr class="odd">
+<td>Historical result uses future data</td>
+<td>Availability time omitted</td>
+<td>Review publication and revision timestamps</td>
+</tr>
+<tr class="even">
+<td>Parsing exhausts resources</td>
+<td>Oversized or deeply nested input</td>
+<td>Apply appropriate limits</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-status">16. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.4 — Excel Data.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/json.html">Python json</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.02-csv-and-text-data.html">Previous · 19.2 — CSV and Text Data</a><a href="19.04-excel-data.html">Next · 19.4 — Excel Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

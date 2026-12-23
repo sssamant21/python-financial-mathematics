@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.5 — Sets</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="45--sets">4.5 — Sets</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="451-purpose">4.5.1 Purpose</h2>
+<p>A set stores membership once for each distinct hashable value; it does not model positional or chronological order. Financial uses include checking whether required identifiers arrived, finding unexpected accounts, and comparing instrument universes.</p>
+<p>A set intentionally discards multiplicity. That makes it useful for membership questions but insufficient for transaction histories or duplicate-count reconciliation.</p>
+<p>This section develops set operations and a reconciliation lab that preserves duplicate evidence separately before comparing identifier membership.</p>
+<h2 id="452-learning-objectives">4.5.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Construct empty and populated sets.</li>
+<li>Use membership, union, intersection, and differences.</li>
+<li>Distinguish membership equality from transaction equality.</li>
+<li>Explain mutation, hashability, and frozenset.</li>
+<li>Detect duplicates before conversion loses their counts.</li>
+<li>Produce deterministic reports from unordered results.</li>
+</ol>
+<h2 id="453-construction-and-membership">4.5.3 Construction and Membership</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>expected = {"P001", "P002", "P003"}
+received = set(["P001", "P001", "P004"])
+
+assert len(received) == 2
+assert "P001" in received
+assert "P002" not in received
+assert isinstance({}, dict)
+assert isinstance(set(), set)</code></pre>
+<p>Use set() for an empty set; {} creates an empty dictionary. A populated set literal uses comma-separated elements inside braces.</p>
+<p>The repeated P001 becomes one member. The resulting set cannot tell whether it originally appeared twice or ten times.</p>
+<p>Sets do not support indexing or slicing. Their iteration order must not be treated as an arrival sequence or a stable report order.</p>
+<h2 id="454-comparing-identifier-universes">4.5.4 Comparing Identifier Universes</h2>
+<p>Continue in the same Python session using the expected and received sets defined in Section 4.5.3.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>missing = expected - received
+unexpected = received - expected
+matched = expected &amp; received
+all_ids = expected | received
+different = expected ^ received
+
+assert missing == {"P002", "P003"}
+assert unexpected == {"P004"}
+assert matched == {"P001"}
+assert all_ids == {"P001", "P002", "P003", "P004"}
+assert different == {"P002", "P003", "P004"}</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A - B</td>
+<td>Members of A absent from B</td>
+</tr>
+<tr class="even">
+<td>A &amp; B</td>
+<td>Members shared by both</td>
+</tr>
+<tr class="odd">
+<td>A | B</td>
+<td>Members in either</td>
+</tr>
+<tr class="even">
+<td>A ^ B</td>
+<td>Members in exactly one</td>
+</tr>
+<tr class="odd">
+<td>A &lt;= B</td>
+<td>A is a subset of B</td>
+</tr>
+<tr class="even">
+<td>A.isdisjoint(B)</td>
+<td>No shared members</td>
+</tr>
+</tbody>
+</table>
+</div><p>Difference is directional. Reversing expected and received reverses the question.</p>
+<p>Subset operators express membership inclusion, not chronological or numeric ordering. Two sets can be incomparable by subset even though both contain valid identifiers.</p>
+<h2 id="455-updating-a-set">4.5.5 Updating a Set</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>reviewed = set()
+reviewed.add("P001")
+reviewed.update(["P002", "P003"])
+reviewed.discard("P999")
+reviewed.remove("P003")
+
+assert reviewed == {"P001", "P002"}</code></pre>
+<p>add inserts one object. update inserts objects from an iterable. discard ignores an absent member, whereas remove raises KeyError for absence.</p>
+<p>pop removes an arbitrary member; it does not mean the earliest or latest event. clear empties the set.</p>
+<p>Mutating methods such as add return None. Do not replace a set variable with that method's result.</p>
+<h2 id="456-hashability-and-frozenset">4.5.6 Hashability and frozenset</h2>
+<p>Set members must be hashable. Strings and suitable tuples are useful identifiers; lists and dictionaries cannot be ordinary set members.</p>
+<p>A mutable set cannot itself be an ordinary set member. A frozenset is an immutable set and is hashable, so it can represent an immutable membership group when that fits the model.</p>
+<p>Equal objects can collapse into one member, including equal numeric values across representations. For identifier processing, the lab requires strings and avoids mixed numeric/Boolean identifiers.</p>
+<p>A set of amounts is rarely a substitute for a payment collection. Equal amounts can correspond to different payments and dates.</p>
+<h2 id="457-copying-and-ownership">4.5.7 Copying and Ownership</h2>
+<p>Assignment aliases a set. set.copy creates a separate mutable set with the same members.</p>
+<p>Hashable objects are not universally guaranteed to be deeply immutable under every user-defined design. This lab uses immutable strings, keeping member ownership simple.</p>
+<p>A frozenset prevents membership edits; it does not establish provenance, financial correctness, or a durable audit record.</p>
+<h2 id="458-membership-is-only-one-reconciliation-dimension">4.5.8 Membership Is Only One Reconciliation Dimension</h2>
+<p>Matching identifier sets do not prove matching amounts, currencies, dates, statuses, or counts.</p>
+<p>For example, expected IDs P001 and P002 can match received IDs P001, P001, P002 after set conversion. A duplicate transaction remains unresolved even though no ID is missing.</p>
+<p>The lab therefore reports duplicate IDs separately. It identifies which IDs repeat, not the complete number of excess occurrences. Counting and full record reconciliation require additional structures and policies.</p>
+<h2 id="459-hands-on-lab--reconcile-payment-ids">4.5.9 Hands-On Lab — Reconcile Payment IDs</h2>
+<p>Save as sets_lab.py. It requires Python 3.10 or later and only the standard library.</p>
+<p>Inputs must be exact built-in lists of exact nonblank string IDs, compared exactly and case-sensitively. The helper uses strip only to reject whitespace-only IDs; it does not trim or normalize identifiers. For example, P001 and a space-prefixed P001 remain distinct. Validate any business-specific ID format or source namespace before invoking this helper. Expected IDs must be unique; repeated received IDs are preserved as duplicate evidence in a separate report.</p>
+<p>The result contains four fresh sets. It does not return arrival order, amounts, duplicate counts, or a transaction approval decision.</p>
+<p>List and string subclasses are rejected with TypeError: custom iterators could hide or inject observations, and custom string equality or hashing could change membership. Use ordinary lists created by trusted ingestion code, keep them stable during the call, and retain the original events. This is a representation contract, not a security sandbox or a concurrent snapshot guarantee.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Reconcile identifier membership without hiding duplicate evidence."""
+
+import unittest
+from collections.abc import Iterator
+
+
+def _validated_ids(values: object, name: str) -&gt; list[str]:
+    """Return validated IDs in supplied order without normalization."""
+    if type(values) is not list:
+        raise TypeError(f"{name} must be a built-in list")
+    validated: list[str] = []
+    for identifier in values:
+        if type(identifier) is not str:
+            raise TypeError("each identifier must be text")
+        if not identifier.strip():
+            raise ValueError("each identifier must be nonblank")
+        validated.append(identifier)
+    return validated
+
+
+def reconcile_ids(
+    expected: object,
+    received: object,
+) -&gt; dict[str, set[str]]:
+    """Return missing, unexpected, matched, and duplicate_received ID sets.
+
+    Require exact list inputs of exact nonblank case-sensitive strings. Expected IDs
+    must be unique. Preserve evidence of repeated received IDs separately
+    before performing membership comparisons. Do not normalize, mutate
+    inputs, reconcile amounts, or count excess occurrences.
+    Raise TypeError for representations; ValueError for invalid values
+    or duplicate expected IDs. Return fresh sets without an order promise.
+    """
+    expected_ids = _validated_ids(expected, "expected")
+    received_ids = _validated_ids(received, "received")
+    expected_set = set(expected_ids)
+    if len(expected_set) != len(expected_ids):
+        raise ValueError("expected identifiers must be unique")
+
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for identifier in received_ids:
+        if identifier in seen:
+            duplicates.add(identifier)
+        seen.add(identifier)
+
+    return {
+        "missing": expected_set - seen,
+        "unexpected": seen - expected_set,
+        "matched": expected_set &amp; seen,
+        "duplicate_received": duplicates,
+    }
+
+
+class TestIdentifierSets(unittest.TestCase):
+    """Verify membership, duplicate evidence, and validation."""
+
+    def test_reconciliation(self) -&gt; None:
+        result = reconcile_ids(
+            ["P001", "P002", "P003"],
+            ["P001", "P001", "P004"],
+        )
+        self.assertEqual(result["missing"], {"P002", "P003"})
+        self.assertEqual(result["unexpected"], {"P004"})
+        self.assertEqual(result["matched"], {"P001"})
+        self.assertEqual(result["duplicate_received"], {"P001"})
+
+    def test_membership_match_still_reports_duplicate(self) -&gt; None:
+        result = reconcile_ids(["P001"], ["P001", "P001", "P001"])
+        self.assertEqual(result["missing"], set())
+        self.assertEqual(result["unexpected"], set())
+        self.assertEqual(result["duplicate_received"], {"P001"})
+        unexpected = reconcile_ids(["P001"], ["P002", "P002"])
+        self.assertEqual(unexpected["unexpected"], {"P002"})
+        self.assertEqual(unexpected["duplicate_received"], {"P002"})
+
+    def test_empty_inputs(self) -&gt; None:
+        result = reconcile_ids([], [])
+        self.assertTrue(all(not group for group in result.values()))
+        self.assertEqual(reconcile_ids(["P001"], [])["missing"], {"P001"})
+        self.assertEqual(reconcile_ids([], ["P002"])["unexpected"], {"P002"})
+
+    def test_duplicate_expected_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            reconcile_ids(["P001", "P001"], [])
+
+    def test_invalid_inputs(self) -&gt; None:
+        class HiddenIds(list[object]):
+            def __iter__(self) -&gt; Iterator[object]:
+                return iter(["P001"])
+
+        for invalid in ("P001", None, {"P001"}, HiddenIds([1])):
+            with self.subTest(value=invalid):
+                with self.assertRaises(TypeError):
+                    reconcile_ids(invalid, [])
+                with self.assertRaises(TypeError):
+                    reconcile_ids([], invalid)
+        with self.assertRaises(TypeError):
+            reconcile_ids([], ["P001", 1])
+        with self.assertRaises(ValueError):
+            reconcile_ids([" "], [])
+        with self.assertRaises(ValueError):
+            reconcile_ids([], ["P001", ""])
+
+    def test_ownership_and_case_policy(self) -&gt; None:
+        expected = ["P001"]
+        received = ["p001"]
+        result = reconcile_ids(expected, received)
+        self.assertEqual(result["missing"], {"P001"})
+        self.assertEqual(result["unexpected"], {"p001"})
+        result["missing"].add("P999")
+        self.assertEqual(expected, ["P001"])
+        self.assertEqual(received, ["p001"])
+        self.assertNotIn("P999", result["unexpected"])
+        self.assertEqual(
+            reconcile_ids(["P001", " P001"], ["P001"])["missing"],
+            {" P001"},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -m unittest -v sets_lab</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 -m unittest -v sets_lab</code></pre>
+<p>Expected summary: <strong>6 tests, OK</strong>. Subtests exercise additional invalid inputs.</p>
+<p>This lab performs no monetary arithmetic and defines no valuation policy. A matching ID report is an input to further investigation, not proof that payments are financially reconciled.</p>
+<h2 id="4510-deterministic-presentation">4.5.10 Deterministic Presentation</h2>
+<p>After saving the lab, use sorted lists for repeatable textual output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from sets_lab import reconcile_ids
+
+report = reconcile_ids(
+    ["P001", "P002", "P003"],
+    ["P001", "P001", "P004"],
+)
+display_missing = sorted(report["missing"])
+assert display_missing == ["P002", "P003"]</code></pre>
+<p>Sorting strings supplies a deterministic lexical presentation for this example. It does not reconstruct arrival order or assign a business priority.</p>
+<p>Do not assert an exact printed set representation in tests. Compare set equality when order is irrelevant, or sort under an explicitly chosen presentation rule.</p>
+<h2 id="4511-reconciliation-invariants">4.5.11 Reconciliation Invariants</h2>
+<p>The missing and matched sets partition the expected identifier universe. The unexpected and matched sets partition the received membership universe.</p>
+<p>These relationships help detect implementation errors. They still do not establish counts or payment values.</p>
+<p>Duplicate_received can contain both expected and unexpected IDs. An unexpected ID repeated three times belongs in both relevant categories; the categories answer different questions.</p>
+<p>Avoid removing duplicates from the source solely to make a reconciliation report appear clean. Investigate them under the dataset's correction or event policy.</p>
+<h2 id="4512-exercises-and-applied-problems">4.5.12 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Explain why {} and set() create different containers.</li>
+<li>Reconcile expected A, B, C against received B, C, D and state both directional differences.</li>
+<li>Add a test for a repeated unexpected ID.</li>
+<li>Demonstrate remove and discard on an absent identifier.</li>
+<li>Explain why converting transactions directly to a set can lose valid repeated payments.</li>
+<li>Propose a compound identifier when different source systems can reuse payment IDs.</li>
+<li>Add tests for the partition invariants described above.</li>
+<li>Explain why sorted output is not a recovered event timeline.</li>
+<li>Describe what additional data is required to reconcile amounts and currencies after IDs match.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14; their separate detailed review remains pending.</p>
+<h2 id="4513-troubleshooting-guide">4.5.13 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Duplicate evidence disappears</td>
+<td>Converted to set before checking multiplicity</td>
+<td>Preserve source observations and detect repeats</td>
+</tr>
+<tr class="even">
+<td>Printed order changes</td>
+<td>Set iteration order treated as stable</td>
+<td>Sort for presentation</td>
+</tr>
+<tr class="odd">
+<td>Missing and unexpected reversed</td>
+<td>Difference operands swapped</td>
+<td>Label the two universes explicitly</td>
+</tr>
+<tr class="even">
+<td>Unhashable member error</td>
+<td>List or dictionary inserted</td>
+<td>Use a valid identity representation</td>
+</tr>
+<tr class="odd">
+<td>Equal amounts collapse</td>
+<td>Amount treated as transaction identity</td>
+<td>Retain record identifiers</td>
+</tr>
+<tr class="even">
+<td>ID sets match but totals differ</td>
+<td>Membership confused with full reconciliation</td>
+<td>Compare counts, amounts, currency, and dates</td>
+</tr>
+<tr class="odd">
+<td>Empty collection is a dictionary</td>
+<td>Used {}</td>
+<td>Use set()</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4514-key-takeaways">4.5.14 Key Takeaways</h2>
+<p>Sets answer distinct-membership questions and support useful comparisons. They discard multiplicity and do not preserve a financial timeline.</p>
+<p>Validate identity conventions, keep duplicate evidence separately, and present unordered results deterministically when needed.</p>
+<h2 id="references">References</h2>
+<p>Official Python 3.12 sources checked for relevance on 2026-12-22:</p>
+<ul>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/stdtypes.html#set-types-set-frozenset">Set types</a> — operations, mutation, ordering limits and frozenset.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/glossary.html#term-hashable">Hashable</a> — identity, equality and supported members.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#isinstance">Built-in functions</a> — subclass-inclusive checking; <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> — exact runtime type; <a href="https://docs.python.org/3.12/library/functions.html#sorted">sorted</a> — presentation.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a> — unit tests and subtests.</li>
+</ul>
+<p>The identifiers, examples and policies are instructional synthesis. Python references support language semantics; author provenance, originality and distribution rights require independent acceptance.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>Historical records below predate this detailed review. Current reproducible evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-05/README.md">Section 4.5 scoped review</a>. Strict mypy rerun and independent release acceptance remain pending.</p>
+<ul>
+<li><strong>Draft:</strong> Developed set concepts, reconciliation policies, examples, lab, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed directional differences, duplicate evidence, validation, ownership, and ordering limitations.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, code layout, commands, source links, and original content.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed four introductory/application blocks and all six lab test methods. Mypy 2.4.0 passed the lab with --strict.</li>
+<li><strong>Validation scope:</strong> Selected instructional ID reconciliation checks; not production payment reconciliation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.04-dictionaries.html">4.4 — Dictionaries</a><br>
+<strong>Next:</strong> <a href="4.06-nested-financial-structures.html">4.6 — Nested Financial Structures</a></p>
+<p><strong>4.5 — Sets → Detailed scoped review recorded; independent release acceptance pending.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.04-dictionaries.html">Previous · 4.4 — Dictionaries</a><a href="4.06-nested-financial-structures.html">Next · 4.6 — Nested Financial Structures</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

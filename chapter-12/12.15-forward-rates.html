@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.15 — Forward Rates</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1215--forward-rates">12.15 — Forward Rates</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define forward rates, derive them from spot rates and discount factors, convert between compounding conventions, build interval-forward tables, distinguish forward rates from forecasts, verify discount-factor consistency, and implement a Python lab with reproducible tests.</p>
+<h2 id="1-what-is-a-forward-rate">1. What is a forward rate?</h2>
+<p>A <strong>forward interest rate</strong> is the rate implied today for a specified future interval, such as the one-year period beginning one year from now. It is extracted from today's term structure under an explicitly defined discounting and compounding convention.</p>
+<p>A <strong>spot rate</strong> describes the discounting of a payment from today to a given maturity. A <strong>forward rate</strong> describes the rate consistent with discounting between two future dates.</p>
+<p>An implied forward rate is <strong>not a guaranteed forecast</strong> of the future realized short-term rate. Market forwards can reflect term premiums, liquidity, funding and collateral conventions, and other risk factors.</p>
+<h2 id="2-discount-factor-consistency">2. Discount-factor consistency</h2>
+<p>Let DF(t) be the present value today of one unit paid at maturity t. For dates <strong>0 ≤ t1 &lt; t2</strong>, a forward discount factor from t1 to t2 is:</p>
+<p><strong>DF(t1,t2) = DF(t2)/DF(t1).</strong></p>
+<p>Its reciprocal is the corresponding implied growth factor:</p>
+<p><strong>G(t1,t2) = DF(t1)/DF(t2).</strong></p>
+<p>These relationships follow from consistent valuation of a dated payment. The interval length is <strong>τ=t2−t1</strong> in years under the chosen year-fraction convention.</p>
+<h2 id="3-annual-effective-forward-rates">3. Annual-effective forward rates</h2>
+<p>For annual-effective compounding, the forward rate f(t1,t2) satisfies:</p>
+<p><strong>[1+f(t1,t2)]^τ = DF(t1)/DF(t2).</strong></p>
+<p>Therefore:</p>
+<p><strong>f(t1,t2) = [DF(t1)/DF(t2)]^(1/τ) − 1.</strong></p>
+<p>If the annual-effective spot rates are s1 and s2, then:</p>
+<p><strong>DF(t1) = (1+s1)^(-t1)</strong> and <strong>DF(t2) = (1+s2)^(-t2)</strong>.</p>
+<p>Substitution yields:</p>
+<p><strong>f(t1,t2) = [(1+s2)^t2/(1+s1)^t1]^[1/(t2−t1)] − 1.</strong></p>
+<p>This is a no-arbitrage consistency identity under the stated discount-factor model, not an independent prediction.</p>
+<h2 id="4-worked-example--one-year-forward-beginning-in-one-year">4. Worked example — One-year forward beginning in one year</h2>
+<p>Assume annual-effective spot rates:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Maturity</th>
+<th style="text-align: right;">Spot rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 year</td>
+<td style="text-align: right;">3.00%</td>
+</tr>
+<tr class="even">
+<td>2 years</td>
+<td style="text-align: right;">3.50%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The discount factors are:</p>
+<p><strong>DF(1) = 1/1.03</strong>.</p>
+<p><strong>DF(2) = 1/(1.035)^2</strong>.</p>
+<p>The one-year forward beginning in one year is:</p>
+<p><strong>1+f(1,2) = DF(1)/DF(2) = (1.035)^2/1.03</strong>.</p>
+<p><strong>f(1,2) ≈ 4.0024%.</strong></p>
+<p>The forward rate exceeds both spot rates because the two-year discount factor incorporates a higher rate over the second year than over the first.</p>
+<h2 id="5-forward-rates-over-intervals-longer-than-one-year">5. Forward rates over intervals longer than one year</h2>
+<p>Suppose a 1-year spot rate is 3% and a 3-year spot rate is 4%. The <strong>two-year forward beginning in year 1</strong> is:</p>
+<p><strong>f(1,3) = [(1.04)^3/1.03]^(1/2) − 1.</strong></p>
+<p>The exponent is <strong>1/2</strong> because the forward interval lasts two years, not three.</p>
+<p>Common mistakes include using the final maturity rather than the interval length as the exponent and confusing a one-year forward with a forward spanning multiple years.</p>
+<h2 id="6-continuously-compounded-forwards">6. Continuously compounded forwards</h2>
+<p>For continuously compounded spot rates z(t):</p>
+<p><strong>DF(t) = exp[−z(t)t].</strong></p>
+<p>Let f_c(t1,t2) be the continuously compounded forward rate over the interval. Then:</p>
+<p><strong>DF(t2)/DF(t1) = exp[−f_c(t1,t2)(t2−t1)].</strong></p>
+<p>Therefore:</p>
+<p><strong>f_c(t1,t2) = [z(t2)t2 − z(t1)t1]/(t2−t1)</strong>.</p>
+<p>Equivalently:</p>
+<p><strong>f_c(t1,t2) = ln[DF(t1)/DF(t2)]/(t2−t1)</strong>.</p>
+<p>For continuously compounded 1-year spot rate 3% and 2-year spot rate 4%:</p>
+<p><strong>f_c(1,2) = 2×4% − 1×3% = 5%.</strong></p>
+<h2 id="7-periodic-nominal-forward-rates">7. Periodic nominal forward rates</h2>
+<p>For nominal annual compounding frequency m, define the forward rate j such that:</p>
+<p><strong>[1+j/m]^[m(t2−t1)] = DF(t1)/DF(t2).</strong></p>
+<p>Therefore:</p>
+<p><strong>j = m{[DF(t1)/DF(t2)]^[1/(m(t2−t1))] − 1}.</strong></p>
+<p>Rates quoted under different conventions may be economically equivalent but numerically different. Convert through discount factors to avoid mixing conventions.</p>
+<h2 id="8-implied-forwards-from-a-spot-rate-curve">8. Implied forwards from a spot-rate curve</h2>
+<p>Consider this illustrative <strong>annual-effective spot curve</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Tenor</th>
+<th style="text-align: right;">Spot rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1 year</td>
+<td style="text-align: right;">3.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2 years</td>
+<td style="text-align: right;">3.50%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3 years</td>
+<td style="text-align: right;">4.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5 years</td>
+<td style="text-align: right;">4.50%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Construct the discount factors for each maturity. Then compute interval forwards for:</p>
+<ul>
+<li>0–1 years</li>
+<li>1–2 years</li>
+<li>2–3 years</li>
+<li>3–5 years</li>
+</ul>
+<p>The last interval is <strong>two years long</strong>, so its implied forward is an annual-effective rate for the full 3-to-5-year interval. It is not a separately observed 4-to-5-year forward.</p>
+<h2 id="9-reconstructing-discount-factors">9. Reconstructing discount factors</h2>
+<p>An essential validation check is that a forward rate reconstructs the later discount factor from the earlier one.</p>
+<p>For annual-effective compounding:</p>
+<p><strong>DF(t2) = DF(t1)/[1+f(t1,t2)]^(t2−t1).</strong></p>
+<p>For continuous compounding:</p>
+<p><strong>DF(t2) = DF(t1)×exp[−f_c(t1,t2)(t2−t1)].</strong></p>
+<p>If the reconstructed value differs materially from the curve's DF(t2), the calculation may contain a convention, date, or rounding error.</p>
+<h2 id="10-forward-rates-and-expectations">10. Forward rates and expectations</h2>
+<p>The <strong>expectations hypothesis</strong> links long rates to expected future short rates under restrictive assumptions. Real-world forward rates can also contain term premiums and other effects.</p>
+<p>A forward rate is therefore an observable or model-implied pricing quantity, not an unbiased forecast by definition. For example, the Federal Reserve’s three-factor nominal term-structure model decomposes a forward rate into an expected future short rate and a model-dependent forward term premium; those estimates are distinct from the forward pricing identity used in this lab.</p>
+<p>In production reporting, distinguish <strong>implied forward</strong>, <strong>forecast short rate</strong>, and <strong>contracted forward rate</strong>. Their meanings and sources differ.</p>
+<h2 id="11-applications-in-fixed-income-analytics">11. Applications in fixed-income analytics</h2>
+<p>Forward rates are used in:</p>
+<ul>
+<li>Forward-starting loans and deposits.</li>
+<li>Forward-rate agreements and interest-rate derivatives.</li>
+<li>Floating-rate cash-flow projection under a specified index curve.</li>
+<li>Interest-rate scenario construction.</li>
+<li>Curve calibration and consistency checks.</li>
+<li>Relative-value comparisons across future intervals.</li>
+</ul>
+<p>In multi-curve derivative pricing, the <strong>projection curve</strong> for an index may differ from the <strong>discount curve</strong> used for collateralized valuation. This chapter's single-curve examples are educational simplifications.</p>
+<h2 id="12-negative-forward-rates-and-curve-behavior">12. Negative forward rates and curve behavior</h2>
+<p>A forward rate can be negative when discount factors imply a growth factor below one for the specified interval.</p>
+<p>For example, if <strong>DF(t2)&gt;DF(t1)</strong>, the annual-effective implied forward rate is negative, provided the discount factors remain positive.</p>
+<p>This is mathematically possible in negative-rate environments. A negative forward is not automatically an implementation error. However, surprising values should trigger checks of market inputs, curve conventions, and interpolation.</p>
+<h2 id="13-operational-and-numerical-safeguards">13. Operational and numerical safeguards</h2>
+<ul>
+<li>Validate <strong>0 ≤ t1 &lt; t2</strong>.</li>
+<li>Require finite, positive discount factors.</li>
+<li>Use year fractions consistently with day-count rules.</li>
+<li>Specify whether rates are annual-effective, periodic nominal, or continuous.</li>
+<li>Use stable <code>log</code> and <code>expm1</code> calculations for small rates.</li>
+<li>Do not interpolate spot or forward rates without documenting the interpolation method.</li>
+<li>Reconstruct discount factors to verify consistency.</li>
+<li>Do not label forward rates as certain future outcomes.</li>
+</ul>
+<h2 id="14-python-hands-on-lab">14. Python hands-on lab</h2>
+<p>Save the following as <strong>forward_rates.py</strong> and run <code>python forward_rates.py</code> and <code>python -m compileall -q forward_rates.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library; no external data or earlier listing is needed. Time zero is anchored at a discount factor of one. Inputs use their decimal text, and a local high-precision Decimal context handles log-growth calculations before checked float reporting. The lab calculates discount factors, implied forward rates under three compounding conventions, forward tables, and reconstruction checks. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from typing import Callable, Optional
+from decimal import Context, Decimal, DecimalException, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _evaluate(operation: Callable[[], Decimal], label: str, positive: bool = False) -&gt; float:
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+            exact=operation()
+            result=float(exact)
+    except (DecimalException,OverflowError) as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result) or (result==0 and (positive or exact!=0)):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _basis(compounding: str, frequency: int) -&gt; Optional[int]:
+    if compounding=="annual":
+        return 1
+    if compounding=="continuous":
+        return None
+    if compounding=="periodic" and type(frequency) is int and frequency&gt;0:
+        return frequency
+    raise ValueError("invalid compounding or periodic frequency")
+
+def _decimal(value: Fraction) -&gt; Decimal:
+    return Decimal(value.numerator)/Decimal(value.denominator)
+
+def _rate(rate: float, basis: Optional[int]) -&gt; Fraction:
+    r=_number(rate,"spot rate",signed=True)
+    if basis is not None and r&lt;=-basis:
+        raise ValueError("periodic rate must exceed -100%")
+    return r
+
+def _log_discount(rate: Fraction, t: Fraction, basis: Optional[int]) -&gt; Decimal:
+    if basis is None:
+        return -_decimal(rate*t)
+    return -_decimal(t*basis)*_decimal(1+rate/basis).ln()
+
+def require_number(value: float, label: str) -&gt; None:
+    _number(value,label,signed=True)
+
+def _interval(start: float, end: float) -&gt; tuple[Fraction, Fraction]:
+    a=_number(start,"start")
+    b=_number(end,"end")
+    if a&gt;=b:
+        raise ValueError("invalid forward interval")
+    return a,b
+
+def _anchor(df: float, start: Fraction) -&gt; Fraction:
+    factor=_number(df,"discount factor",positive=True)
+    if start==0 and factor!=1:
+        raise ValueError("time-zero discount factor must be one")
+    return factor
+
+def _from_log(log_growth: Callable[[], Decimal], tau: Fraction, basis: Optional[int]) -&gt; float:
+    def calculate() -&gt; Decimal:
+        z=log_growth()/_decimal(tau)
+        return z if basis is None else basis*((z/basis).exp()-1)
+    result=_evaluate(calculate,"forward rate")
+    if basis is not None and result&lt;=-basis:
+        raise ValueError("forward rounds outside the model domain")
+    return result
+
+def discount_factor(spot: float, tenor: float, convention: str = "annual", frequency: int = 2) -&gt; float:
+    basis=_basis(convention,frequency)
+    r=_rate(spot,basis)
+    t=_number(tenor,"tenor")
+    return _evaluate(lambda:_log_discount(r,t,basis).exp(),"discount factor",positive=True)
+
+def forward_from_dfs(df_start: float, df_end: float, start: float, end: float, convention: str = "annual", frequency: int = 2) -&gt; float:
+    basis=_basis(convention,frequency)
+    a,b=_interval(start,end)
+    first=_anchor(df_start,a)
+    second=_number(df_end,"end discount factor",positive=True)
+    return _from_log(lambda:_decimal(first/second).ln(),b-a,basis)
+
+def forward_from_spots(r_start: float, r_end: float, start: float, end: float, convention: str = "annual", frequency: int = 2) -&gt; float:
+    basis=_basis(convention,frequency)
+    a,b=_interval(start,end)
+    first,second=_rate(r_start,basis),_rate(r_end,basis)
+    return _from_log(lambda:_log_discount(first,a,basis)-_log_discount(second,b,basis),
+                     b-a,basis)
+
+def forward_df(df_start: float, forward_rate: float, start: float, end: float, convention: str = "annual", frequency: int = 2) -&gt; float:
+    basis=_basis(convention,frequency)
+    a,b=_interval(start,end)
+    first=_anchor(df_start,a)
+    rate=_rate(forward_rate,basis)
+    return _evaluate(lambda:(_decimal(first).ln()+_log_discount(rate,b-a,basis)).exp(),
+                     "reconstructed discount factor",positive=True)
+
+def forward_table(nodes: list[tuple[float, float]], convention: str = "annual", frequency: int = 2) -&gt; list[tuple[float, float, float, float, float]]:
+    basis=_basis(convention,frequency)
+    previous_t=previous_r=Fraction(0)
+    result=[]
+    for tenor,spot in nodes:
+        t=_number(tenor,"tenor",positive=True)
+        r=_rate(spot,basis)
+        if t&lt;=previous_t:
+            raise ValueError("tenors must strictly increase")
+        df=_evaluate(lambda:_log_discount(r,t,basis).exp(),"discount factor",positive=True)
+        fwd=_from_log(lambda:_log_discount(previous_r,previous_t,basis)-_log_discount(r,t,basis),
+                      t-previous_t,basis)
+        result.append((float(previous_t),float(t),float(r),df,fwd))
+        previous_t,previous_r=t,r
+    if not result:
+        raise ValueError("spot nodes required")
+    return result
+
+class ForwardRateTests(unittest.TestCase):
+    def test_01_annual_spot_identity(self) -&gt; None:
+        self.assertAlmostEqual(forward_from_spots(.03, .035, 1, 2), 1.035**2/1.03-1)
+    def test_02_continuous_identity(self) -&gt; None:
+        self.assertAlmostEqual(forward_from_spots(.03, .04, 1, 2, 'continuous'), .05)
+    def test_03_flat_annual(self) -&gt; None:
+        self.assertAlmostEqual(forward_from_spots(.04, .04, 1, 3), .04)
+    def test_04_flat_continuous(self) -&gt; None:
+        self.assertAlmostEqual(forward_from_spots(.04, .04, 1, 3, 'continuous'), .04)
+    def test_05_periodic_identity(self) -&gt; None:
+        f = forward_from_spots(.03, .04, 1, 2, 'periodic', 2)
+        self.assertAlmostEqual((1+f/2)**2, (1+.04/2)**4/(1+.03/2)**2)
+    def test_06_reconstruct_df(self) -&gt; None:
+        a = discount_factor(.03, 1); b = discount_factor(.035, 2)
+        f = forward_from_dfs(a, b, 1, 2)
+        self.assertAlmostEqual(forward_df(a, f, 1, 2), b)
+    def test_07_start_zero(self) -&gt; None:
+        self.assertAlmostEqual(forward_from_spots(0, .035, 0, 2), .035)
+    def test_08_negative_forward(self) -&gt; None:
+        self.assertLess(forward_from_spots(.05, .02, 1, 2), 0)
+    def test_09_table(self) -&gt; None:
+        rows = forward_table([(1, .03), (2, .035), (3, .04)])
+        self.assertEqual(len(rows), 3)
+        self.assertAlmostEqual(rows[0][4], .03)
+    def test_10_df_zero(self) -&gt; None:self.assertEqual(discount_factor(.04, 0), 1)
+    def test_11_conversion_consistency(self) -&gt; None:
+        a = discount_factor(.03, 1); b = discount_factor(.035, 2)
+        continuous = forward_from_dfs(a, b, 1, 2, 'continuous')
+        annual = forward_from_dfs(a, b, 1, 2, 'annual')
+        self.assertAlmostEqual(math.log1p(annual), continuous)
+    def test_12_invalid(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:forward_from_dfs(0, .9, 1, 2),
+                   lambda:forward_from_dfs(.9, .8, 2, 1),
+                   lambda:discount_factor(-1, 2),
+                   lambda:forward_table([(2, .03), (1, .04)]),
+                   lambda:forward_from_dfs(.9, .8, 1, 2, 'periodic', 0))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(ValueError): forward_from_dfs(.9,.8,0,1)
+        self.assertEqual(forward_from_spots(2,2,1000,1001),2)
+
+if __name__ == '__main__':
+    for start, end, spot, df, fwd in forward_table([(1, .03), (2, .035), (3, .04), (5, .045)]):
+        print(f'{start:g}-{end:g}y spot={spot:.3%} DF={df:.8f} implied_forward={fwd:.4%}')
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="15-exercises-with-worked-answers">15. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is a forward rate? <strong>Answer:</strong> A rate implied today for a specified future interval.</li>
+<li><strong>Spot versus forward:</strong> What differs? <strong>Answer:</strong> Spot discounting starts today; forward discounting spans two future dates.</li>
+<li><strong>Forward DF:</strong> Formula? <strong>Answer:</strong> DF(t2)/DF(t1).</li>
+<li><strong>Growth factor:</strong> Formula? <strong>Answer:</strong> DF(t1)/DF(t2).</li>
+<li><strong>Interval:</strong> What is τ? <strong>Answer:</strong> t2−t1.</li>
+<li><strong>Annual formula:</strong> State f(t1,t2). <strong>Answer:</strong> [DF(t1)/DF(t2)]^(1/τ)−1.</li>
+<li><strong>One-year DF:</strong> Spot 3% at 1y? <strong>Answer:</strong> 1/1.03.</li>
+<li><strong>Two-year DF:</strong> Spot 3.5% at 2y? <strong>Answer:</strong> 1/(1.035)^2.</li>
+<li><strong>Forward example:</strong> Implied f(1,2) from Exercises 7–8? <strong>Answer:</strong> Approximately 4.0024%.</li>
+<li><strong>Long interval:</strong> Which exponent for f(1,3)? <strong>Answer:</strong> 1/2.</li>
+<li><strong>Continuous formula:</strong> State f_c(t1,t2). <strong>Answer:</strong> ln[DF(t1)/DF(t2)]/(t2−t1).</li>
+<li><strong>Continuous example:</strong> z(1)=3%, z(2)=4%? <strong>Answer:</strong> f_c(1,2)=5%.</li>
+<li><strong>Periodic formula:</strong> How is j obtained? <strong>Answer:</strong> m{[DF(t1)/DF(t2)]^[1/(mτ)]−1}.</li>
+<li><strong>Reconstruction:</strong> State the annual-effective identity. <strong>Answer:</strong> DF(t2)=DF(t1)/(1+f)^τ.</li>
+<li><strong>Forward table:</strong> Is the 3-to-5-year forward a one-year rate? <strong>Answer:</strong> No, it spans two years.</li>
+<li><strong>Negative forward:</strong> Can it occur? <strong>Answer:</strong> Yes, if the implied growth factor is below one.</li>
+<li><strong>Expectations:</strong> Is an implied forward a guaranteed realized rate? <strong>Answer:</strong> No.</li>
+<li><strong>Multi-curve:</strong> Why might projection and discount curves differ? <strong>Answer:</strong> Index projection and collateralized discounting can use different market curves.</li>
+</ol>
+<h2 id="16-applied-mini-project--forward-curve-construction-and-audit">16. Applied mini-project — Forward-curve construction and audit</h2>
+<p>Using the four annual-effective spot nodes <strong>1y 3%, 2y 3.5%, 3y 4%, 5y 4.5%</strong>, construct a table containing:</p>
+<ol type="1">
+<li>Maturity and spot rate.</li>
+<li>Discount factor.</li>
+<li>Previous curve-node maturity.</li>
+<li>Interval length.</li>
+<li>Annual-effective implied forward rate.</li>
+<li>Reconstructed discount factor and absolute reconstruction error.</li>
+</ol>
+<p>Convert the annual-effective forwards to continuously compounded equivalents using the same discount-factor ratios.</p>
+<p>Then apply a <strong>+50-bp parallel spot-rate shift</strong>, rebuild all discount factors and forwards, and compare the change in each forward interval. Explain why forward changes are not necessarily identical to the applied spot-rate change under nonlinear compounding.</p>
+<p><strong>Acceptance criteria:</strong> Exact recovery of input discount factors within tolerance; 1-to-2-year forward approximately 4.0024%; valid handling of the 3-to-5-year interval; consistent compounding; and 12 passing reference tests.</p>
+<h2 id="17-completion-and-next-section">17. Completion and next section</h2>
+<p>Forward rates complete the chapter's progression from bond cash flows through duration, convexity, yield curves, and spot discounting. The next section integrates these ideas into a bond analytics engine.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.16 — Chapter Project — Bond Analytics Engine.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.bankofengland.co.uk/statistics/yield-curves/terminology-and-concepts">Bank of England — Yield curve terminology and concepts (spot and forward rates)</a></li>
+<li><a href="https://www.federalreserve.gov/data/three-factor-nominal-term-structure-model.htm">Federal Reserve — Three-Factor Nominal Term Structure Model (expectations and term premiums)</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">U.S. Treasury — Interest Rate Statistics</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology">U.S. Treasury — Yield Curve Methodology</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/interest-rates-frequently-asked-questions">U.S. Treasury — Interest Rates FAQ (par-yield quotation and curve conventions)</a></li>
+<li><a href="https://www.federalreserve.gov/releases/h15/">Federal Reserve — H.15 Selected Interest Rates</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.14-discount-factors-and-spot-rates.html">Previous · 12.14 — Discount Factors and Spot Rates</a><a href="12.16-chapter-project-bond-analytics-engine.html">Next · 12.16 — Chapter Project — Bond Analytics Engine</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

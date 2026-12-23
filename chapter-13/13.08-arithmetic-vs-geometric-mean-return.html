@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.8 — Arithmetic vs. Geometric Mean Return</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="138--arithmetic-vs-geometric-mean-return">13.8 — Arithmetic vs. Geometric Mean Return</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish the arithmetic and geometric mean of period returns; derive their formulas and economic interpretations; explain compounding drag and the arithmetic–geometric mean inequality; understand volatility-related approximations and their limitations; implement and validate calculations in Python.</p>
+<h2 id="1-two-averages-answer-different-questions">1. Two averages answer different questions</h2>
+<p>Investment returns fluctuate over time. Two commonly reported averages are:</p>
+<ul>
+<li><strong>Arithmetic mean return:</strong> the ordinary average of observed simple period returns.</li>
+<li><strong>Geometric mean return:</strong> the constant compound rate that reproduces the observed terminal wealth over the same number of periods.</li>
+</ul>
+<p>Neither statistic is universally better. The correct choice depends on whether the goal is describing the <strong>average one-period outcome</strong> or the <strong>historical compound growth rate</strong>.</p>
+<p>For n period simple returns R1,...,Rn, define the arithmetic mean:</p>
+<p><strong>A = (R1 + R2 + ... + Rn) / n</strong>.</p>
+<p>For gross factors Gt=1+Rt, define the geometric mean:</p>
+<p><strong>G = [(1+R1)(1+R2)...(1+Rn)]^(1/n) − 1</strong>.</p>
+<p>The two means have the same units, provided the underlying returns have the same period length and methodology.</p>
+<h2 id="2-worked-example--50-then-50">2. Worked example — +50%, then −50%</h2>
+<p>An investment begins with $1,000.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Simple return</th>
+<th style="text-align: right;">Wealth</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Start</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">+50%</td>
+<td style="text-align: right;">$1,500</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">−50%</td>
+<td style="text-align: right;">$750</td>
+</tr>
+</tbody>
+</table>
+</div><p>The arithmetic mean is:</p>
+<p><strong>A = (0.50−0.50)/2 = 0%.</strong></p>
+<p>The cumulative gross factor is:</p>
+<p><strong>1.50 × 0.50 = 0.75</strong>.</p>
+<p>The cumulative simple return is <strong>−25%</strong>.</p>
+<p>The geometric mean is:</p>
+<p><strong>G = sqrt(0.75)−1 ≈ −13.39746% per period</strong>.</p>
+<p>Check:</p>
+<p><strong>$1,000 × (1+G)² = $750.</strong></p>
+<p>An arithmetic mean of zero does <strong>not</strong> imply unchanged wealth. The arithmetic mean describes the average of the two <em>reported period returns</em>, whereas the geometric mean describes the <em>compound rate</em> realized across them.</p>
+<h2 id="3-deriving-the-geometric-mean-from-wealth">3. Deriving the geometric mean from wealth</h2>
+<p>For a self-financing investment with no unadjusted external cash flows:</p>
+<p><strong>Wn = W0 ∏(1+Rt)</strong>.</p>
+<p>Suppose a constant period return g produced the same final wealth:</p>
+<p><strong>Wn = W0(1+g)^n</strong>.</p>
+<p>Equating the two:</p>
+<p><strong>(1+g)^n = ∏(1+Rt)</strong>.</p>
+<p>Thus:</p>
+<p><strong>g = [∏(1+Rt)]^(1/n)−1</strong>.</p>
+<p>For strictly positive gross factors, logarithms give an equivalent expression:</p>
+<p><strong>g = exp[(1/n)Σln(1+Rt)]−1</strong>.</p>
+<p>The logarithmic expression is useful for numerical stability. If any period has a −100% return, the terminal long-only wealth is zero and the geometric mean is −100%; the log-based calculation must treat this boundary separately.</p>
+<h2 id="4-why-the-arithmetic-mean-is-usually-higher">4. Why the arithmetic mean is usually higher</h2>
+<p>For nonnegative gross factors, the arithmetic–geometric mean inequality states:</p>
+<p><strong>(G1+...+Gn)/n ≥ (G1×...×Gn)^(1/n)</strong>.</p>
+<p>Subtracting one gives:</p>
+<p><strong>Arithmetic mean simple return ≥ Geometric mean simple return</strong>.</p>
+<p>Equality occurs when all gross factors are equal, meaning every period's return is identical.</p>
+<h3 id="worked-example--constant-returns">Worked example — Constant returns</h3>
+<p>For +10%, +10%, and +10%:</p>
+<p><strong>A=10%</strong>.</p>
+<p><strong>G=(1.1³)^(1/3)−1=10%</strong>.</p>
+<p>There is no arithmetic–geometric gap because there is no variability in the observed returns.</p>
+<h3 id="worked-example--unequal-returns">Worked example — Unequal returns</h3>
+<p>For +20% and −10%:</p>
+<p><strong>A=(20%−10%)/2=5%.</strong></p>
+<p><strong>G=sqrt(1.20×0.90)−1=sqrt(1.08)−1≈3.92305%.</strong></p>
+<p>The difference is approximately <strong>1.07695 percentage points per period</strong>.</p>
+<h2 id="5-volatility-drag-the-mechanism">5. Volatility drag: the mechanism</h2>
+<p>A percentage loss applies to wealth <strong>after</strong> earlier gains. For example:</p>
+<ul>
+<li>A +25% return turns $100 into $125.</li>
+<li>A subsequent −20% return turns $125 into $100.</li>
+</ul>
+<p>The cumulative return is zero, even though the arithmetic mean is <strong>+2.5%</strong>.</p>
+<p>The geometric mean is zero because <strong>1.25×0.80=1</strong>.</p>
+<p>This gap is often called <strong>volatility drag</strong> or <strong>variance drag</strong>. It is a mathematical consequence of compounding. It does not mean that volatility alone uniquely determines compound performance; the complete return distribution and sequence matter for many real-world questions.</p>
+<p>For a fixed set of returns and no external cash flows, reordering periods does not change the terminal product, although it can change interim wealth paths and drawdowns.</p>
+<h2 id="6-approximation-using-return-variance">6. Approximation using return variance</h2>
+<p>For small simple returns, use the Taylor expansion:</p>
+<p><strong>ln(1+R) ≈ R − R²/2</strong>.</p>
+<p>Taking the average and relating the second moment to variance suggests the familiar approximation:</p>
+<p><strong>Geometric mean ≈ Arithmetic mean − variance/2</strong>,</p>
+<p>where variance is measured in <strong>decimal return units squared</strong> and the approximation is most accurate for small returns and moderate variability. More precisely, higher-order terms and the mean-return magnitude affect the difference.</p>
+<h3 id="worked-example--10-and-10">Worked example — +10% and −10%</h3>
+<p>Arithmetic mean:</p>
+<p><strong>A = 0</strong>.</p>
+<p>Population variance:</p>
+<p><strong>σ² = [(.10−0)²+(−.10−0)²]/2 = .01</strong>.</p>
+<p>Approximation:</p>
+<p><strong>G ≈ 0−.01/2 = −0.005 = −0.5%</strong>.</p>
+<p>Exact geometric mean:</p>
+<p><strong>sqrt(.99)−1 ≈ −0.501256%</strong>.</p>
+<p>The approximation is close here but should not be used as an exact identity, especially for large returns or heavy-tailed outcomes.</p>
+<h2 id="7-sample-variance-versus-population-variance">7. Sample variance versus population variance</h2>
+<p>When describing the observed n returns as the entire historical set under study, the population variance uses denominator n:</p>
+<p><strong>σ²_pop = Σ(Rt−A)²/n</strong>.</p>
+<p>When estimating a population variance from a sample, the sample variance commonly uses n−1. These are different statistical estimators and must be labeled.</p>
+<p>The illustrative variance-drag approximation in this section uses <strong>population variance</strong> over the observed return series. It is not a guarantee about expected future compound growth.</p>
+<h2 id="8-annualization-of-average-returns">8. Annualization of average returns</h2>
+<p>For k equal-length periods per year, a historical geometric mean period return g has annual-effective equivalent:</p>
+<p><strong>R_annual = (1+g)^k−1</strong>.</p>
+<p>For a historical geometric mean monthly return of 1%:</p>
+<p><strong>R_annual = 1.01^12−1 ≈ 12.6825%.</strong></p>
+<p>Multiplying an arithmetic mean monthly return by 12 may be used for some expected-return or approximation contexts, but it is <strong>not</strong> the same as realized annual compound growth.</p>
+<p>For irregular intervals, use actual elapsed time rather than assuming every observation has equal duration.</p>
+<h2 id="9-expected-returns-versus-realized-compound-returns">9. Expected returns versus realized compound returns</h2>
+<p>An arithmetic mean is often useful as a sample estimate of a <strong>one-period expected simple return</strong>, under suitable assumptions. A geometric mean describes <strong>realized compound growth</strong> over a historical sequence.</p>
+<p>Neither alone forecasts future performance. In particular:</p>
+<ul>
+<li>The sample arithmetic mean can be sensitive to outliers.</li>
+<li>The geometric mean can be dominated by severe losses, including total loss.</li>
+<li>Historical volatility and serial dependence can undermine simple forecasting assumptions.</li>
+<li>Contributions and withdrawals must be handled before interpreting a portfolio's growth rate.</li>
+</ul>
+<p>The distinction between time-weighted and money-weighted performance is developed in Sections 13.9 and 13.10.</p>
+<h2 id="10-portfolio-interpretation">10. Portfolio interpretation</h2>
+<p>A one-period portfolio simple return is generally a weighted sum of constituent <strong>simple</strong> returns:</p>
+<p><strong>Rp = Σwi Ri</strong>, with beginning-value weights summing to one.</p>
+<p>A portfolio's multi-period geometric return is computed by first determining the portfolio's actual return <strong>each period</strong>, reflecting weight drift or rebalancing, then linking those period returns.</p>
+<p>Do not take a weighted average of individual assets' geometric returns and assume it equals the portfolio geometric return.</p>
+<h2 id="11-numerical-implementation">11. Numerical implementation</h2>
+<p>Python's <code>math.fsum</code> helps reduce floating-point summation error when averaging returns. For strictly positive gross factors, <code>math.log1p</code> and <code>math.expm1</code> provide a stable geometric-mean calculation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>math.expm1(math.fsum(math.log1p(r) for r in returns) / len(returns))</code></pre>
+<p>This expression requires each r&gt;−1. An observed −100% return should be handled explicitly as a zero-wealth boundary, rather than passed to <code>log1p</code>.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>arithmetic_geometric_means.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python arithmetic_geometric_means.py
+python -m compileall -q arithmetic_geometric_means.py</code></pre>
+<p>Use Python 3.9 or later with the standard library; no previous file or data is required. The standalone lab uses rational arithmetic on decimal-text inputs and a local Decimal context for the geometric root before checked float reporting. The lab computes arithmetic and geometric means, cumulative return, equivalent wealth, population variance, and a variance-drag approximation. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, Decimal, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, Decimal, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def _linked(returns: Sequence[float]) -&gt; tuple[Fraction, int]:
+    factors=[1+_return(r) for r in returns]
+    if not factors:
+        raise ValueError("returns required")
+    return math.prod(factors, start=Fraction(1)),len(factors)
+
+def _equivalent(factor: Fraction, years: Fraction) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            g=Decimal(factor.numerator)/Decimal(factor.denominator)
+            t=Decimal(years.numerator)/Decimal(years.denominator)
+            result=(g.ln()/t).exp()-1
+    except DecimalException as exc:
+        raise ValueError("equivalent return outside supported range") from exc
+    if result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return _reported_return(result)
+
+def _checked(returns: Sequence[float]) -&gt; list[Fraction]:
+    values=[_return(r) for r in returns]
+    if not values:
+        raise ValueError("nonempty return sequence required")
+    return values
+
+def checked_returns(returns: Sequence[float]) -&gt; list[float]:
+    return [float(r) for r in _checked(returns)]
+
+def _mean(values: Sequence[Fraction]) -&gt; Fraction:
+    return sum(values, Fraction(0))/len(values)
+
+def arithmetic_mean(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_mean(_checked(returns)))
+
+def geometric_mean(returns: Sequence[float]) -&gt; float:
+    factor,count=_linked(returns)
+    return -1.0 if factor==0 else _equivalent(factor,Fraction(count))
+
+def cumulative_return(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_linked(returns)[0]-1)
+
+def terminal_wealth(initial: float, returns: Sequence[float]) -&gt; float:
+    start=_number(initial,"initial wealth",positive=True)
+    return _report(start*_linked(returns)[0],"terminal wealth")
+
+def equivalent_wealth(initial: float, mean_return: float, periods: int) -&gt; float:
+    start=_number(initial,"initial wealth",positive=True)
+    r=_return(mean_return)
+    if type(periods) is not int or periods&lt;=0:
+        raise ValueError("positive integer periods required")
+    return _report(start*(1+r)**periods,"equivalent wealth")
+
+def _variance(values: Sequence[Fraction], mean: Fraction) -&gt; Fraction:
+    return sum(((r-mean)**2 for r in values), Fraction(0))/len(values)
+
+def population_variance(returns: Sequence[float]) -&gt; float:
+    values=_checked(returns)
+    return _report(_variance(values,_mean(values)),"population variance")
+
+def approximate_geometric_mean(returns: Sequence[float]) -&gt; float:
+    values=_checked(returns)
+    mean=_mean(values)
+    return _report(mean-_variance(values,mean)/2,"approximate geometric mean")
+
+class MeanReturnTests(unittest.TestCase):
+    def test_01_arithmetic(self) -&gt; None: self.assertAlmostEqual(arithmetic_mean([.5, -.5]), 0)
+    def test_02_geometric(self) -&gt; None: self.assertAlmostEqual(geometric_mean([.5, -.5]), math.sqrt(.75)-1)
+    def test_03_cumulative(self) -&gt; None: self.assertAlmostEqual(cumulative_return([.5, -.5]), -.25)
+    def test_04_wealth(self) -&gt; None: self.assertAlmostEqual(terminal_wealth(1000, [.5, -.5]), 750)
+    def test_05_equivalent(self) -&gt; None: self.assertAlmostEqual(equivalent_wealth(1000, geometric_mean([.5,-.5]), 2), 750)
+    def test_06_constant(self) -&gt; None: self.assertAlmostEqual(geometric_mean([.1,.1,.1]), .1)
+    def test_07_inequality(self) -&gt; None: self.assertLessEqual(geometric_mean([.2,-.1,.05]), arithmetic_mean([.2,-.1,.05]))
+    def test_08_zero_loss(self) -&gt; None: self.assertEqual(geometric_mean([.1,-1,.2]), -1)
+    def test_09_variance(self) -&gt; None: self.assertAlmostEqual(population_variance([.1,-.1]), .01)
+    def test_10_approximation(self) -&gt; None: self.assertAlmostEqual(approximate_geometric_mean([.1,-.1]), -.005)
+    def test_11_roundtrip(self) -&gt; None:
+        rs=[.1,-.05,.02]
+        self.assertAlmostEqual(equivalent_wealth(100,geometric_mean(rs),len(rs)),terminal_wealth(100,rs))
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:arithmetic_mean([]),lambda:geometric_mean([-1.01]),
+               lambda:terminal_wealth(0,[.1]),lambda:equivalent_wealth(100,.1,0),
+               lambda:population_variance([float("nan")])]
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+        self.assertEqual(terminal_wealth(1e308,[-.99]*10),1e288)
+        with self.assertRaises(ValueError): cumulative_return([-.99]*10)
+
+if __name__ == "__main__":
+    returns=[.50,-.50]
+    print("Arithmetic mean:", f"{arithmetic_mean(returns):.4%}")
+    print("Geometric mean:", f"{geometric_mean(returns):.4%}")
+    print("Cumulative return:", f"{cumulative_return(returns):.4%}")
+    print("Terminal wealth:", f"${terminal_wealth(1000,returns):,.2f}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-solutions">13. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>Arithmetic mean:</strong> +10%, +20%. <strong>Answer:</strong> 15%.</li>
+<li><strong>Geometric mean:</strong> +10%, +20%. <strong>Answer:</strong> sqrt(1.32)−1≈14.8913%.</li>
+<li><strong>Arithmetic mean:</strong> +50%, −50%. <strong>Answer:</strong> 0%.</li>
+<li><strong>Cumulative return:</strong> +50%, −50%. <strong>Answer:</strong> 1.5×0.5−1=−25%.</li>
+<li><strong>Geometric mean:</strong> +50%, −50%. <strong>Answer:</strong> sqrt(.75)−1≈−13.39746%.</li>
+<li><strong>Terminal wealth:</strong> $1,000, then +50%, −50%. <strong>Answer:</strong> $750.</li>
+<li><strong>Constant returns:</strong> +10% three times. <strong>Answer:</strong> Arithmetic=geometric=10%.</li>
+<li><strong>Unequal returns:</strong> +20%, −10%. <strong>Answer:</strong> Arithmetic=5%.</li>
+<li><strong>Geometric comparison:</strong> Same series. <strong>Answer:</strong> sqrt(1.08)−1≈3.92305%.</li>
+<li><strong>Recovery example:</strong> +25%, −20%. <strong>Answer:</strong> Total return=0%.</li>
+<li><strong>Arithmetic recovery example:</strong> Same series. <strong>Answer:</strong> Arithmetic mean=2.5%; geometric=0%.</li>
+<li><strong>Population variance:</strong> +10%, −10%. <strong>Answer:</strong> .01 in decimal squared units.</li>
+<li><strong>Variance-drag approximation:</strong> Same series. <strong>Answer:</strong> 0−.01/2=−0.5%.</li>
+<li><strong>Exact geometric mean:</strong> Same series. <strong>Answer:</strong> sqrt(.99)−1≈−0.501256%.</li>
+<li><strong>Annualized monthly growth:</strong> Geometric mean=1% per month. <strong>Answer:</strong> 1.01^12−1≈12.6825%.</li>
+<li><strong>Total-loss boundary:</strong> Returns +10%, −100%, +20%. <strong>Answer:</strong> Geometric mean=−100%.</li>
+<li><strong>AM–GM equality:</strong> When do arithmetic and geometric means match? <strong>Answer:</strong> When all observed period returns are identical.</li>
+<li><strong>Portfolio calculation:</strong> Can weighted asset geometric means be substituted for portfolio geometric growth? <strong>Answer:</strong> No; calculate portfolio returns period by period and compound them.</li>
+</ol>
+<h2 id="14-applied-mini-project--average-return-diagnostic-report">14. Applied mini-project — Average-return diagnostic report</h2>
+<p>Use the following six monthly simple returns:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Month</th>
+<th style="text-align: right;">Return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+8%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−6%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+5%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−4%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+7%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td style="text-align: right;">−3%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Start with <strong>$20,000</strong> and assume no external cash flows.</p>
+<p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Calculate the arithmetic mean monthly return.</li>
+<li>Calculate the cumulative gross factor and cumulative return.</li>
+<li>Calculate the geometric mean monthly return.</li>
+<li>Reconstruct terminal wealth using the geometric mean.</li>
+<li>Calculate the population variance and the variance-drag approximation.</li>
+<li>Compare exact and approximate geometric means.</li>
+<li>Annualize the geometric mean using a 12-month-per-year convention.</li>
+<li>Add a −100% stress event and explain how the implementation should behave.</li>
+</ol>
+<p><strong>Worked checkpoints:</strong> The arithmetic mean is <strong>(8−6+5−4+7−3)%/6 = 7%/6 ≈ 1.1667% per month</strong>. The cumulative factor is <strong>1.08×0.94×1.05×0.96×1.07×0.97</strong>. Terminal wealth is <strong>$21,242.11</strong>, and the geometric mean is approximately <strong>1.00928002%</strong> per month. Compounding its gross factor for six months reproduces terminal wealth. Population variance is about <strong>0.00318056</strong>, giving a variance-drag estimate of about <strong>1.00763889%</strong> per month. The annual-equivalent return is <strong>12.806807%</strong> to six decimals in percent. An actual −100% period leaves zero ending wealth under the stated no-contribution model.</p>
+<p><strong>Acceptance criteria:</strong> Arithmetic mean matches the simple average; the geometric-mean reconstruction matches terminal wealth within numerical tolerance; the AM–GM inequality holds; zero-wealth handling is explicit; and all 12 reference tests pass.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Do not mix daily, monthly, and annual returns in the same mean without a defined transformation.</li>
+<li>Preserve the original observation frequency and valuation convention.</li>
+<li>Distinguish gross-of-fees and net-of-fees returns.</li>
+<li>Handle corporate actions and distributions consistently before aggregation.</li>
+<li>Validate that geometric growth reconstructs cumulative return.</li>
+<li>Record whether variance uses n or n−1.</li>
+<li>Avoid interpreting a historical arithmetic mean as a guaranteed forecast.</li>
+<li>Flag −100% return events and reject non-finite or below-−100% long-only inputs.</li>
+<li>Report both arithmetic and geometric averages when their differing interpretations are material.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Arithmetic mean returns summarize average single-period outcomes; geometric mean returns summarize historical compounded growth. The difference matters most when returns vary substantially.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.9 — Time-Weighted Return.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2.2.7 (arithmetic and geometric averages)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.07-dividends-and-total-return.html">Previous · 13.7 — Dividends and Total Return</a><a href="13.09-time-weighted-return.html">Next · 13.9 — Time-Weighted Return</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

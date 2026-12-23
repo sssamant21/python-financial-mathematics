@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.11 — Matrices and Financial Models</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="611--matrices-and-financial-models">6.11 — Matrices and Financial Models</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="6111-purpose">6.11.1 Purpose</h2>
+<p>A matrix organizes related numerical observations along named axes. Matrix multiplication combines entries along a shared axis, making it useful for applying many allocations to many scenarios at once.</p>
+<p>This section extends Section 6.10's one-portfolio weighted return to a scenario-by-portfolio result table. It emphasizes the model behind the multiplication: compatible returns, opening allocations, and identical instrument order. It performs no optimization or calibration.</p>
+<h2 id="6112-learning-objectives">6.11.2 Learning Objectives</h2>
+<ol type="1">
+<li>State the meaning and labels of each matrix axis.</li>
+<li>Derive dimensions for a matrix product.</li>
+<li>Distinguish elementwise multiplication from contraction over instruments.</li>
+<li>Use a transpose deliberately without assuming independent storage.</li>
+<li>Validate weights and identity order before multiplication.</li>
+<li>Check results with known answers, scalar arithmetic, and consistent permutations.</li>
+</ol>
+<h2 id="6113-two-input-tables">6.11.3 Two Input Tables</h2>
+<p>The return matrix R has one row per alternative scenario and one column per instrument. Each scenario describes the same one-interval price-return convention.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>A</th>
+<th>B</th>
+<th>CASH</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>UP</td>
+<td>0.10</td>
+<td>-0.05</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<td>DOWN</td>
+<td>-0.20</td>
+<td>0.10</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<td>CASH-YIELD</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.002</td>
+</tr>
+</tbody>
+</table>
+</div><p>The allocation matrix W has one row per portfolio and the same instrument columns.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Portfolio</th>
+<th>A</th>
+<th>B</th>
+<th>CASH</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>0.60</td>
+<td>0.30</td>
+<td>0.10</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>0.20</td>
+<td>0.30</td>
+<td>0.50</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are synthetic long-only opening allocations. Each row includes cash and sums to one within the declared tolerance. Different scenario rows are alternatives, not successive time observations. Both portfolios retain their stated opening allocation for every scenario comparison.</p>
+<p>The example cash component has a supplied mark-growth convention, including 0.002 in the third scenario. Its label does not create an unstated interest-accrual engine. Every return component must be defined consistently by the caller; no additional cash distribution is added by the kernel.</p>
+<h2 id="6114-derive-the-product">6.11.4 Derive the Product</h2>
+<p>For scenario s and portfolio p, define:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mrow><mi>s</mi><mo>,</mo><mi>p</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>R</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><msub><mi>W</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_{s,p}=\sum_{i=1}^{N}R_{s,i}W_{p,i}.</annotation></semantics></math></span></p>
+<p>This carries forward the weighted one-interval arithmetic contract from Section 6.10. In matrix notation:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>R</mi><msup><mi>W</mi><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">Y=RW^\mathsf{T}.</annotation></semantics></math></span></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Shape</th>
+<th>Axis meanings</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>(S, N)</td>
+<td>Scenario, instrument</td>
+</tr>
+<tr class="even">
+<td>W</td>
+<td>(P, N)</td>
+<td>Portfolio, instrument</td>
+</tr>
+<tr class="odd">
+<td>W.T</td>
+<td>(N, P)</td>
+<td>Instrument, portfolio</td>
+</tr>
+<tr class="even">
+<td>Y</td>
+<td>(S, P)</td>
+<td>Scenario, portfolio</td>
+</tr>
+</tbody>
+</table>
+</div><p>The instrument dimension is summed over. The scenario and portfolio dimensions remain. For this fixture, (3,3) multiplied by (3,2) produces (3,2).</p>
+<p>The kernel uses ordinary two-dimensional ndarrays and the @ operator. It does not require the separate np.matrix class. Restricting rank to two avoids silently introducing higher-dimensional batch semantics into this introductory model.</p>
+<h2 id="6115-work-a-cell-by-hand">6.11.5 Work a Cell by Hand</h2>
+<p>For UP and P1, 0.10<em>0.60 + (-0.05)<em>0.30 + 0</em>0.10 = 0.045. For DOWN and P2, (-0.20)<em>0.20 + 0.10</em>0.30 + 0</em>0.50 = -0.01.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>P1 result</th>
+<th>P2 result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>UP</td>
+<td>4.50%</td>
+<td>0.50%</td>
+</tr>
+<tr class="even">
+<td>DOWN</td>
+<td>-9.00%</td>
+<td>-1.00%</td>
+</tr>
+<tr class="odd">
+<td>CASH-YIELD</td>
+<td>0.02%</td>
+<td>0.10%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The third row makes cash inclusion visible: 0.002<em>0.10=0.0002 and 0.002</em>0.50=0.001. These are illustrative allocation comparisons, not forecasts or recommended portfolios. No scenario probabilities are supplied.</p>
+<h2 id="6116-multiplication-is-not-always-the-same-operation">6.11.6 Multiplication Is Not Always the Same Operation</h2>
+<p><code>R * W</code> attempts elementwise multiplication with broadcasting. It does not sum across instruments to produce every scenario/portfolio comparison. The nonsquare portfolio count in the fixture causes that expression to fail rather than accidentally appear correct.</p>
+<p><code>R @ W.T</code> implements the stated sum of products. Reversing operands, omitting the transpose, or transposing the result can change the output meaning even when dimensions happen to permit an operation.</p>
+<p>A transpose swaps axis roles. It does not sort labels, repair identity mismatches, or necessarily allocate new storage. The test confirms that W.T shares storage with W for the supplied array. The kernel only reads that view and allocates the product separately.</p>
+<h2 id="6117-identity-is-part-of-matrix-compatibility">6.11.7 Identity Is Part of Matrix Compatibility</h2>
+<p>Numerical dimensions only establish how many components are paired. The instrument tuples must match in both identity and order. The function rejects differing return/weight instrument labels even when the numerical dimensions match.</p>
+<p>A consistent permutation of both input column sets should preserve Y within numerical tolerance. The test reorders instruments to CASH, A, B in both matrices and verifies this property. Reordering only one labeled input fails validation.</p>
+<p>Labels can still be wrong at the source. Matching tuples cannot prove that a return was attached to the correct real instrument. Preserve ingestion and valuation evidence upstream. Scenario and portfolio labels are also required to be unique nonempty unpadded strings with lengths matching their axes.</p>
+<h2 id="6118-financial-scope-and-assumptions">6.11.8 Financial Scope and Assumptions</h2>
+<p>Each row of W represents beginning values normalized under a long-only positive-denominator convention. Supplied weight rows are checked without automatic renormalization. The absolute sum tolerance is 1e-12 with relative tolerance zero.</p>
+<p>Each R entry is a finite simple price return of at least -1, sharing the stated interval and currency convention. The model excludes trades, external flows, distributions, fees, financing, FX, and leverage. It does not use closing weights or model their drift.</p>
+<p>Using the same opening W for alternative scenarios is intentional. Using it for successive historical periods could imply repeated rebalancing instead of fixed holdings. A time-path model needs rebalancing, costs, cash, and timing rules before the same matrix expression can be interpreted economically.</p>
+<p>The output is a table of portfolio return comparisons. It is not a contribution cube, covariance matrix, optimized allocation, stress probability distribution, or risk forecast. Later chapters develop those models separately.</p>
+<h2 id="6119-domain-memory-and-numerical-policy">6.11.9 Domain, Memory, and Numerical Policy</h2>
+<p>The API requires exact float64 ndarrays with two nonempty axes. All entries must be finite. Weights lie in [0,1]; returns are at least -1. Full-input validation applies even to instruments with zero allocation in a particular portfolio.</p>
+<p>The teaching max_cells policy limits each individual input matrix and the output matrix to at most 1,000,000 cells by default. The budget is a positive exact Python int. It does not limit total process memory, internal workspace, or all temporary validation arrays. Input validation occurs before the budget check, so it is not a guard against reading already allocated large inputs.</p>
+<p>A full output has S*P float64 entries. Computing the product directly avoids explicitly materializing an S-by-P-by-N contribution cube. This is a representation choice, not a measured performance claim or a guarantee about internal library workspace.</p>
+<p>Local numerical handling raises on signaled errors and the product is checked for finite values. Exact floating-point signal behavior can depend on the underlying operation and numerical backend, so final result validation remains necessary. These checks do not detect every rounding or cancellation issue.</p>
+<p>All numerical comparisons in the fixtures use rtol=1e-12 and atol=1e-12 with NaNs disallowed. These small-example tolerances are not general financial materiality thresholds or a promise of bitwise equality across platforms.</p>
+<h2 id="61110-setup">6.11.10 Setup</h2>
+<p>Create matrix_models.py and test_matrix_models.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, and NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe matrix_models.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python matrix_models.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the tested release, not the latest available version. Chapter 5 covers artifact retention and offline recreation.</p>
+<h2 id="61111-file--matrix_modelspy">6.11.11 File — matrix_models.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Compare fixed opening allocations across common one-interval scenarios."""
+from typing import TypedDict
+import numpy as np
+
+
+class ScenarioTable(TypedDict):
+    returns: np.ndarray
+    weight_sums: np.ndarray
+    scenarios: tuple[str, ...]
+    portfolios: tuple[str, ...]
+
+
+
+def label_axis(labels: object, size: int) -&gt; tuple[str, ...]:
+    if type(labels) is not tuple or len(labels) != size:
+        raise ValueError('axis labels must be a matching tuple')
+    if any(type(x) is not str or not x or x.strip() != x for x in labels):
+        raise ValueError('axis labels must be nonempty unpadded text')
+    if len(set(labels)) != size:
+        raise ValueError('axis labels must be unique')
+    return labels
+
+
+def matrix(value: np.ndarray) -&gt; None:
+    if type(value) is not np.ndarray or value.dtype != np.dtype('float64'):
+        raise TypeError('expected an exact float64 ndarray')
+    if value.ndim != 2 or 0 in value.shape:
+        raise ValueError('expected a nonempty two-dimensional matrix')
+    if not np.isfinite(value).all():
+        raise ValueError('matrix must be finite')
+
+
+def allocation_scenarios(returns: np.ndarray, return_ids: tuple[str, ...],
+                         scenarios: object, weights: np.ndarray,
+                         weight_ids: tuple[str, ...], portfolios: tuple[str, ...],
+                         *, max_cells: int = 1000000) -&gt; ScenarioTable:
+    """Compute (scenario, instrument) @ (instrument, portfolio).
+
+    Long-only weight rows sum to one within abs tolerance 1e-12; no correction.
+    Returns are compatible one-interval simple price returns &gt;= -1.
+    Same currency convention, no trades/flows/distributions/fees/FX/financing.
+    Each scenario uses the same opening weights; scenarios are alternatives.
+    """
+    matrix(returns)
+    matrix(weights)
+    label_axis(return_ids,returns.shape[1])
+    label_axis(weight_ids,weights.shape[1])
+    scenarios = label_axis(scenarios,returns.shape[0])
+    label_axis(portfolios,weights.shape[0])
+    if return_ids != weight_ids:
+        raise ValueError('instrument identity and order must match')
+    if (returns &lt; -1).any() or (weights &lt; 0).any() or (weights &gt; 1).any():
+        raise ValueError('unsupported return or weight domain')
+    if type(max_cells) is not int or max_cells &lt; 1:
+        raise ValueError('max_cells must be a positive exact int')
+    if any(int(rows)*int(cols) &gt; max_cells for rows,cols in
+           (returns.shape,weights.shape,(returns.shape[0],weights.shape[0]))):
+        raise ValueError('input or output matrix exceeds cell budget')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        sums = np.sum(weights,axis=1,dtype=np.float64)
+        if not np.isclose(sums,1.,rtol=0.,atol=1e-12).all():
+            raise ValueError('each portfolio weight row must sum to one')
+        result = returns @ weights.T
+    if not np.isfinite(result).all():
+        raise ValueError('nonfinite matrix result')
+    return {'scenarios':scenarios,'portfolios':portfolios,'returns':result,
+            'weight_sums':np.asarray(sums)}
+
+
+def inputs() -&gt; tuple[np.ndarray, tuple[str, ...], tuple[str, ...], np.ndarray, tuple[str, ...], tuple[str, ...]]:
+    returns = np.array([[.1,-.05,0.],[-.2,.1,0.],[0.,0.,.002]],dtype=np.float64)
+    weights = np.array([[.6,.3,.1],[.2,.3,.5]],dtype=np.float64)
+    return returns,('A','B','CASH'),('UP','DOWN','CASH-YIELD'),weights,('A','B','CASH'),('P1','P2')
+
+
+def main() -&gt; None:
+    result = allocation_scenarios(*inputs())
+    print('Axes: scenario, portfolio')
+    print('Output shape:',result['returns'].shape)
+    print('Portfolios:',result['portfolios'])
+    for name,row in zip(result['scenarios'],result['returns']):
+        print(name+': '+', '.join(f'{value:.2%}' for value in row))
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The result includes both output label axes and the observed portfolio weight sums. The function does not mutate input matrices. Returned numerical result storage is independent of the source matrices.</p>
+<h2 id="61112-file--test_matrix_modelspy">6.11.12 File — test_matrix_models.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import unittest
+import numpy as np
+from matrix_models import allocation_scenarios,inputs
+
+class MatrixTests(unittest.TestCase):
+    def test_known_model(self) -&gt; None:
+        result = allocation_scenarios(*inputs())
+        self.assertEqual(result['returns'].shape,(3,2))
+        np.testing.assert_allclose(result['returns'],[[.045,.005],[-.09,-.01],[.0002,.001]],
+                                   rtol=1e-12,atol=1e-12,equal_nan=False)
+        self.assertEqual(result['portfolios'],('P1','P2'))
+
+    def test_nested_reference(self) -&gt; None:
+        r,rids,scenarios,w,wids,portfolios = inputs()
+        expected = [[sum(a*b for a,b in zip(scenario,portfolio)) for portfolio in w.tolist()]
+                    for scenario in r.tolist()]
+        np.testing.assert_allclose(allocation_scenarios(r,rids,scenarios,w,wids,portfolios)['returns'],
+                                   expected,rtol=1e-12,atol=1e-12,equal_nan=False)
+
+    def test_consistent_column_permutation(self) -&gt; None:
+        r,ids,s,w,_,p = inputs()
+        order = [2,0,1]
+        permuted = tuple(ids[i] for i in order)
+        actual = allocation_scenarios(r[:,order],permuted,s,w[:,order],permuted,p)
+        np.testing.assert_allclose(actual['returns'],allocation_scenarios(*inputs())['returns'],
+                                   rtol=1e-12,atol=1e-12,equal_nan=False)
+        with self.assertRaises(ValueError):
+            allocation_scenarios(r,ids,s,w[:,order],permuted,p)
+
+    def test_axes_and_product_not_elementwise(self) -&gt; None:
+        r,ids,s,w,_,p = inputs()
+        self.assertEqual(w.T.shape,(3,2))
+        with self.assertRaises(ValueError):
+            _ = r*w
+        result = allocation_scenarios(r[:1],ids,s[:1],w[:1],ids,p[:1])
+        self.assertEqual(result['returns'].shape,(1,1))
+
+    def test_invalid_labels_and_shapes(self) -&gt; None:
+        r,ids,s,w,_,p = inputs()
+        for bad_s in (('X','X','Y'),('UP',),['UP','DOWN','CASH-YIELD']):
+            with self.assertRaises(ValueError):
+                allocation_scenarios(r,ids,bad_s,w,ids,p)
+        with self.assertRaises(ValueError):
+            allocation_scenarios(r[0],ids,s,w,ids,p)
+        with self.assertRaises(TypeError):
+            allocation_scenarios(r.astype(np.float32),ids,s,w,ids,p)
+
+    def test_domain_and_weight_rows(self) -&gt; None:
+        r,ids,s,w,_,p = inputs()
+        for value in (-1.01,np.nan,np.inf):
+            bad = r.copy(); bad[0,0] = value
+            with self.assertRaises(ValueError):
+                allocation_scenarios(bad,ids,s,w,ids,p)
+        bad_w = w.copy(); bad_w[1] = [0.,0.,0.]
+        with self.assertRaises(ValueError):
+            allocation_scenarios(r,ids,s,bad_w,ids,p)
+
+    def test_budget(self) -&gt; None:
+        self.assertEqual(allocation_scenarios(*inputs(),max_cells=9)['returns'].shape,(3,2))
+        for budget in (8,0,True):
+            with self.assertRaises(ValueError):
+                allocation_scenarios(*inputs(),max_cells=budget)
+
+    def test_source_and_transpose_storage(self) -&gt; None:
+        r,ids,s,w,_,p = inputs()
+        before_r,before_w = r.copy(),w.copy()
+        result = allocation_scenarios(r,ids,s,w,ids,p)['returns']
+        np.testing.assert_array_equal(r,before_r)
+        np.testing.assert_array_equal(w,before_w)
+        self.assertFalse(np.shares_memory(result,r))
+        self.assertFalse(np.shares_memory(result,w))
+        self.assertTrue(np.shares_memory(w.T,w))
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="61113-execute-and-inspect">6.11.13 Execute and Inspect</h2>
+<p>Expected application output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Axes: scenario, portfolio
+Output shape: (3, 2)
+Portfolios: ('P1', 'P2')
+UP: 4.50%, 0.50%
+DOWN: -9.00%, -1.00%
+CASH-YIELD: 0.02%, 0.10%</code></pre>
+<p>Eight discovered tests should pass. They check known results, nested-loop agreement, consistent column permutation, shape/operator distinctions, labels and rank/dtype, return/weight domain, allocation budget, and source/storage behavior.</p>
+<p>The single-scenario/single-portfolio test preserves shape (1,1), rather than silently squeezing to a scalar. Downstream reporting can therefore rely on the two named output axes.</p>
+<p>The budget fixture has nine input return cells and six output cells; max_cells=8 fails on the input limit. This illustrates that the policy applies to each matrix, not just the final output. The test suite does not benchmark peak memory or backend performance.</p>
+<h2 id="61114-review-before-extending-the-model">6.11.14 Review Before Extending the Model</h2>
+<p>Write the sum-of-products equation and name the axis being contracted before selecting an operator. Check dimensions, identity order, units, timing, and the interpretation of every surviving output axis.</p>
+<p>For factor exposures, a superficially similar product needs factor units and sensitivity conventions. For cash-flow valuation, another product needs timing-aligned discount factors. Shared matrix syntax does not make those financial contracts interchangeable.</p>
+<p>Section 6.12 introduces linear algebra operations. Solving an equation, estimating a model, and applying a known allocation are different tasks even when each uses matrices.</p>
+<h2 id="61115-troubleshooting">6.11.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Product dimension error</td>
+<td>Inner instrument dimension and transpose</td>
+<td>Derive the shapes from the equation</td>
+</tr>
+<tr class="even">
+<td>Elementwise array returned</td>
+<td>* used instead of @</td>
+<td>Use the intended sum-of-products operation</td>
+</tr>
+<tr class="odd">
+<td>Plausible but wrong numbers</td>
+<td>Column identity/order</td>
+<td>Align labels and values together</td>
+</tr>
+<tr class="even">
+<td>Output axes reversed</td>
+<td>Operand order/result transpose</td>
+<td>Preserve scenario-by-portfolio contract</td>
+</tr>
+<tr class="odd">
+<td>Edits to transpose change weights</td>
+<td>Shared view</td>
+<td>Copy deliberately if an independent edit is needed</td>
+</tr>
+<tr class="even">
+<td>One row fails weight check</td>
+<td>Per-portfolio normalization</td>
+<td>Repair that allocation explicitly</td>
+</tr>
+<tr class="odd">
+<td>Oversized product rejected</td>
+<td>Matrix cell policy</td>
+<td>Plan bounded chunks or reduce retained output</td>
+</tr>
+<tr class="even">
+<td>Historical result assumes constant weights</td>
+<td>Time versus alternative scenarios</td>
+<td>Define rebalancing and drift separately</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="61116-exercises">6.11.16 Exercises</h2>
+<ol type="1">
+<li>Add a third portfolio with weights [0,0,1] and derive its three scenario results.</li>
+<li>Add a fourth scenario [0.05,0.05,0] and compute every portfolio result by hand.</li>
+<li>Reorder scenario rows and labels consistently; verify the corresponding output row permutation.</li>
+<li>Add a test that a duplicate portfolio label fails even when weight rows are numerically valid.</li>
+<li>Derive the shape and element payload of a 1000-scenario, 200-portfolio result table.</li>
+<li>Compare one portfolio's result column with the elementwise weighted sum from Section 6.10.</li>
+<li>Specify the additional conventions needed to interpret rows as successive periods instead of alternatives.</li>
+<li>Describe why a matrix of numerical results is not automatically a calibrated risk model.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="61117-key-takeaways">6.11.17 Key Takeaways</h2>
+<p>Matrices make repeated sum-of-products models compact, but the axes and contracted identities determine their meaning. Derive dimensions from the model before relying on compatible shapes.</p>
+<p>Validate labels, units, timing, domains, and ownership. Known cells, nested references, and consistent-permutation checks provide complementary evidence for a matrix implementation.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.matmul.html">numpy.matmul, version 2.3</a>. Matrix products and dimension behavior.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.transpose.html">numpy.transpose, version 2.3</a>. Axis permutation.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.multiply.html">numpy.multiply, version 2.3</a>. Elementwise multiplication distinction.</li>
+<li><a href="6.10-portfolio-weight-vectors.html">Section 6.10 — Portfolio Weight Vectors</a>. The one-interval weighted-return contract carried forward here.</li>
+</ol>
+<p>The scenario experiment, axis contracts, synthetic allocations, code, tests, explanations, and exercises are independently developed. No external market data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed axis-labeled allocation matrices, product derivation, scalar/permutation checks, executable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed operator semantics, label alignment, long-only assumptions, cell-budget scope, and output ownership.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original content, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance/peak-memory measurement, portfolio optimization, and calibrated risk validation were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.10-portfolio-weight-vectors.html">6.10 — Portfolio Weight Vectors</a><br>
+<strong>Next:</strong> 6.12 — Linear Algebra with NumPy</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.10-portfolio-weight-vectors.html">Previous · 6.10 — Portfolio Weight Vectors</a><a href="6.12-linear-algebra-with-numpy.html">Next · 6.12 — Linear Algebra with NumPy</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

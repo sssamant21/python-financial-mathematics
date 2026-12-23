@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.8 — Operators and Financial Calculations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="18--operators-and-financial-calculations">1.8 — Operators and Financial Calculations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> <em>Python Foundations for Financial Mathematics</em><br>
+<strong>Chapter 1:</strong> Introduction to Python for Financial Mathematics<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition. <strong>Technical + Source Review:</strong> PASS<br>
+<strong>Production + Copyright Review:</strong> PASS</p></details>
+<h2 id="181-from-financial-values-to-financial-calculations">1.8.1 From Financial Values to Financial Calculations</h2>
+<p>Section 1.7 introduced variables, numeric types, units, dates, and financial data representation. The next step is to perform calculations with those values.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>principal = 10_000
+annual_rate = 0.05
+years = 3
+
+interest = principal * annual_rate
+future_value = principal * (1 + annual_rate) ** years</code></pre>
+<p>The computational progression is:</p>
+<p><strong>Financial Values + Operators → Expressions → Financial Results</strong></p>
+<p>Operators provide the basic bridge between mathematical formulas and executable financial calculations.</p>
+<h2 id="182-arithmetic-operators">1.8.2 Arithmetic Operators</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>Addition</td>
+<td><code>a + b</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td>Subtraction</td>
+<td><code>a - b</code></td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td>Multiplication</td>
+<td><code>a * b</code></td>
+</tr>
+<tr class="even">
+<td><code>/</code></td>
+<td>True division</td>
+<td><code>a / b</code></td>
+</tr>
+<tr class="odd">
+<td><code>//</code></td>
+<td>Floor division for the built-in numeric examples considered here</td>
+<td><code>a // b</code></td>
+</tr>
+<tr class="even">
+<td><code>%</code></td>
+<td>Remainder/modulo</td>
+<td><code>a % b</code></td>
+</tr>
+<tr class="odd">
+<td><code>**</code></td>
+<td>Exponentiation</td>
+<td><code>a ** b</code></td>
+</tr>
+<tr class="even">
+<td><code>+x</code></td>
+<td>Unary positive</td>
+<td><code>+x</code></td>
+</tr>
+<tr class="odd">
+<td><code>-x</code></td>
+<td>Unary negative</td>
+<td><code>-x</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>For introductory financial mathematics, the most frequently used arithmetic operators are <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, and <code>**</code>.</p>
+<h2 id="183-addition-and-financial-compatibility">1.8.3 Addition and Financial Compatibility</h2>
+<p>Suppose two compatible cash flows are <code>500</code> and <code>750</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>cash_flow_1 = 500
+cash_flow_2 = 750
+total_cash_flow = cash_flow_1 + cash_flow_2</code></pre>
+<p>The result is <code>1250</code>. But financial arithmetic requires more than compatible Python types. Adding a USD amount directly to a EUR amount can be computationally valid while lacking a meaningful monetary interpretation unless an explicit currency-conversion rule is applied.</p>
+<p><strong>Computationally Valid ≠ Financially Valid.</strong> Financial meaning and units remain part of the calculation.</p>
+<h2 id="184-subtraction">1.8.4 Subtraction</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>revenue = 125_000
+expenses = 90_000
+net_amount = revenue - expenses</code></pre>
+<p>The result is <code>35000</code>.</p>
+<p>Subtraction also measures absolute changes:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>initial_price = 100.0
+final_price = 108.0
+price_change = final_price - initial_price</code></pre>
+<p>The result is <code>8.0</code>. This is an absolute price change, not yet a relative return.</p>
+<h2 id="185-multiplication">1.8.5 Multiplication</h2>
+<p>For a simple one-period interest example, if <code>P = 10,000</code> and <code>r = 0.05</code>, then <code>I = Pr</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>principal = 10_000
+annual_rate = 0.05
+interest = principal * annual_rate</code></pre>
+<p>The result is <code>500.0</code>. If a model expects a decimal rate, 5% must be represented as <code>0.05</code>; the numeric value <code>5</code> is not automatically interpreted by Python as 5%.</p>
+<h2 id="186-true-division--">1.8.6 True Division — <code>/</code></h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>portfolio_value = 100_000
+position_value = 25_000
+weight = position_value / portfolio_value</code></pre>
+<p>The result is <code>0.25</code>, representing a portfolio weight of 25%. Calculation representation and display representation are distinct; <code>weight * 100</code> gives <code>25.0</code> for percentage display.</p>
+<h2 id="187-division-by-zero">1.8.7 Division by Zero</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>position_value = 25_000
+portfolio_value = 0
+weight = position_value / portfolio_value</code></pre>
+<p>For these built-in numeric operands, Python raises <code>ZeroDivisionError</code>. The corresponding mathematical quantity is undefined. Financial programs must consider the valid mathematical domain before performing an operation.</p>
+<p><strong>Valid Python Syntax ≠ Valid Mathematical Domain.</strong></p>
+<h2 id="188-floor-division--">1.8.8 Floor Division — <code>//</code></h2>
+<p>For Python's built-in integer and floating-point numeric operands, <code>//</code> performs floor division.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>17 // 5  # 3
+17 / 5   # 3.4</code></pre>
+<p>The distinction matters. <code>/</code> is commonly intended for financial ratios, rates, averages, and discount factors. Other numeric types can define related operations according to their documented semantics; do not assume every detail is identical across numeric types.</p>
+<h2 id="189-the-remainder-operator--">1.8.9 The Remainder Operator — <code>%</code></h2>
+<p>For a positive-integer example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>17 % 5  # 2</code></pre>
+<p>One programming use is decomposing integer periods:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>months = 29
+full_years = months // 12
+remaining_months = months % 12</code></pre>
+<p>This yields two full years and five remaining months. Real financial date calculations can involve calendars, contractual rules, and day-count conventions, so simple integer decomposition must not replace those conventions unless the model explicitly permits it.</p>
+<h2 id="1810-exponentiation--">1.8.10 Exponentiation — <code>**</code></h2>
+<p>Python uses <code>**</code> for exponentiation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>2 ** 3  # 8</code></pre>
+<p>Python does not use <code>^</code> for exponentiation; <code>^</code> is a bitwise XOR operator.</p>
+<p><strong>Python exponentiation = <code>**</code>.</strong></p>
+<h2 id="1811-compound-growth">1.8.11 Compound Growth</h2>
+<p>Under a simplified annual-compounding model:</p>
+<p><code>FV = P(1 + r)^n</code></p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>principal = 10_000
+annual_rate = 0.05
+years = 3
+future_value = principal * (1 + annual_rate) ** years</code></pre>
+<p>The mathematical result is <code>11,576.25</code>; the binary floating-point result can differ slightly. This demonstrates direct translation from mathematical notation into Python.</p>
+<h2 id="1812-present-value">1.8.12 Present Value</h2>
+<p>Under the same simplified assumptions, with a positive growth factor:</p>
+<p><code>PV = FV / (1 + r)^n</code></p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>future_value = 10_000
+annual_rate = 0.05
+years = 3
+present_value = future_value / (1 + annual_rate) ** years</code></pre>
+<p>The expression combines addition, exponentiation, and division.</p>
+<h2 id="1813-absolute-and-relative-change">1.8.13 Absolute and Relative Change</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>initial_price = 100.0
+final_price = 108.0
+absolute_change = final_price - initial_price
+relative_change = (final_price - initial_price) / initial_price</code></pre>
+<p>The absolute change is <code>8</code>; the relative change is <code>0.08</code>, or 8%. The denominator in a relative measure is part of the financial definition and should not be chosen casually.</p>
+<h2 id="1814-gain-and-loss">1.8.14 Gain and Loss</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>purchase_value = 50_000
+current_value = 53_500
+gain = current_value - purchase_value
+gain_rate = gain / purchase_value</code></pre>
+<p>The gain is <code>3,500</code>; the simple relative gain measured against purchase value is <code>0.07</code>, or 7%.</p>
+<p><strong>Difference → Normalize by Defined Base → Relative Measure.</strong></p>
+<h2 id="1815-unary-positive-and-negative-operators">1.8.15 Unary Positive and Negative Operators</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>cash_inflow = 1_000
+cash_outflow = -250
+net_cash_flow = cash_inflow + cash_outflow</code></pre>
+<p>The result is <code>750</code>. Sign conventions are modeling conventions and must be documented.</p>
+<h2 id="1816-augmented-assignment">1.8.16 Augmented Assignment</h2>
+<p>Python provides augmented assignment such as <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, and <code>**=</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>balance = 1_000
+balance += 250</code></pre>
+<p>For this simple immutable numeric example, the numeric result is the same as <code>balance = balance + 250</code>. In general, augmented assignment is not identical to textual rewriting: its target is evaluated once and some objects can support in-place behavior.</p>
+<h2 id="1817-a-simple-balance-update">1.8.17 A Simple Balance Update</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>balance = 10_000
+deposit = 1_000
+withdrawal = 500
+balance += deposit
+balance -= withdrawal</code></pre>
+<p>The result is <code>10,500</code>. A production financial ledger may additionally depend on transaction ordering, settlement state, currency, fees, timestamps, reversals, and accounting rules. This example is a mathematical model, not a complete ledger implementation.</p>
+<h2 id="1818-operator-precedence">1.8.18 Operator Precedence</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>result = 100 + 20 * 3</code></pre>
+<p>Multiplication binds more tightly than addition, so the result is <code>160</code>. Python defines a broader operator-precedence hierarchy. Section 1.9 develops expressions and precedence in greater depth.</p>
+<h2 id="1819-parentheses-and-mathematical-intent">1.8.19 Parentheses and Mathematical Intent</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>future_value = principal * (1 + rate) ** periods
+present_value = future_value / ((1 + rate) ** periods)</code></pre>
+<p>Even when Python's precedence already gives the intended result, parentheses can improve human readability.</p>
+<p><strong>Use parentheses to communicate mathematical intent.</strong></p>
+<h2 id="1820-translating-a-formula-step-by-step">1.8.20 Translating a Formula Step by Step</h2>
+<p>For <code>FV = P(1 + r)^n</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>growth_factor = 1 + annual_rate
+accumulation_factor = growth_factor ** years
+future_value = principal * accumulation_factor</code></pre>
+<p>This decomposition exposes intermediate quantities and can make validation easier.</p>
+<h2 id="1821-intermediate-values-and-validation">1.8.21 Intermediate Values and Validation</h2>
+<p>Readable intermediate variables such as <code>growth_factor</code>, <code>accumulation_factor</code>, and <code>future_value</code> map directly to the mathematical structure and can be inspected independently.</p>
+<p><strong>Readable Financial Code Is Easier to Validate.</strong></p>
+<h2 id="1822-operators-and-operand-types">1.8.22 Operators and Operand Types</h2>
+<p>Operators are not restricted to financial numbers:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>"USD " + "100"
+[1, 2] + [3, 4]</code></pre>
+<p>Operator behavior depends on operand types and the operations those types support.</p>
+<p><strong>Operator + Operand Types → Operation Behavior.</strong></p>
+<h2 id="1823-decimal-and-financial-operators">1.8.23 <code>Decimal</code> and Financial Operators</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>from decimal import Decimal
+
+principal = Decimal("10000.00")
+rate = Decimal("0.05")
+interest = principal * rate
+future_value = principal * (Decimal("1") + rate) ** 3</code></pre>
+<p>The financial formula is unchanged while the numerical representation differs. <code>Decimal("0.05")</code> exactly represents that decimal input, but subsequent arithmetic remains governed by decimal arithmetic rules, including context precision and rounding where applicable.</p>
+<p><strong>Decimal Representation ≠ Unlimited Arithmetic Precision.</strong></p>
+<p>Detailed numerical precision and rounding policy is reserved for Section 1.11.</p>
+<h2 id="1824-units-remain-part-of-every-operation">1.8.24 Units Remain Part of Every Operation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>principal_usd = 10_000
+rate_decimal = 0.05
+interest_usd = principal_usd * rate_decimal</code></pre>
+<p>Conceptually, <code>USD × dimensionless rate = USD</code>. By contrast, an expression resembling <code>USD + years</code> has no ordinary financial interpretation merely because both values are represented by numbers.</p>
+<p><strong>Type Compatibility Alone ≠ Dimensional Correctness.</strong></p>
+<h2 id="1825-basis-point-calculations">1.8.25 Basis-Point Calculations</h2>
+<p>One basis point is one hundredth of one percentage point:</p>
+<p><code>1 bp = 0.0001</code>, so <code>100 bp = 0.01 = 1%</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>spread_bps = 125
+spread_decimal = spread_bps / 10_000
+base_rate = 0.04
+total_rate = base_rate + spread_decimal</code></pre>
+<p>A basis point is one hundredth of a percentage point. The spread adds 1.25 percentage points to 4%. Multiplying the starting rate by 1.0125 would produce 4.05%, a different operation. Thus <code>125 bp = 0.0125 = 1.25%</code>, and the total rate is <code>0.0525 = 5.25% = 525 bp</code>.</p>
+<p><strong>Normalize Units → Perform Arithmetic.</strong></p>
+<h2 id="1826-percentage-increase">1.8.26 Percentage Increase</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>old_value = 100
+new_value = 115
+increase = new_value - old_value
+increase_rate = increase / old_value</code></pre>
+<p>The absolute increase is <code>15</code>; the relative increase is <code>0.15</code>, or 15%. Amount and rate answer different questions.</p>
+<h2 id="1827-applying-a-percentage-change">1.8.27 Applying a Percentage Change</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="python"><code>value = 100
+increase_rate = 0.15
+new_value = value * (1 + increase_rate)</code></pre>
+<p>The result is <code>115</code>. For a 15% decrease, <code>value * (1 - 0.15)</code> gives <code>85</code>.</p>
+<h2 id="1828-successive-percentage-changes">1.8.28 Successive Percentage Changes</h2>
+<p>A 10% increase followed by a 10% decrease does not return a value to its starting point:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>value = 100.0
+value = value * (1 + 0.10)
+value = value * (1 - 0.10)</code></pre>
+<p>Mathematically the result is 99 because <code>1.10 × 0.90 = 0.99</code>. The binary floating-point result on the tested Python implementation is <code>99.00000000000001</code>.</p>
+<p><strong>Successive Relative Changes Compound Multiplicatively.</strong></p>
+<h2 id="1829-a-first-portfolio-calculation">1.8.29 A First Portfolio Calculation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>stock_value = 60_000
+bond_value = 30_000
+cash_value = 10_000
+portfolio_value = stock_value + bond_value + cash_value
+
+stock_weight = stock_value / portfolio_value
+bond_weight = bond_value / portfolio_value
+cash_weight = cash_value / portfolio_value</code></pre>
+<p>The weights are <code>0.60</code>, <code>0.30</code>, and <code>0.10</code>, which mathematically sum to <code>1</code> for this fully allocated example. Their binary floating-point sum can differ slightly from 1. Full portfolio mathematics is developed later in the book.</p>
+<h2 id="1830-a-first-weighted-return-calculation">1.8.30 A First Weighted Return Calculation</h2>
+<p>For a simplified two-asset, single-period example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>stock_weight = 0.60
+stock_return = 0.08
+bond_weight = 0.40
+bond_return = 0.03
+
+portfolio_return = (
+    stock_weight * stock_return
+    + bond_weight * bond_return
+)</code></pre>
+<p>The result is <code>0.06</code>, or 6%. This example intentionally omits external cash flows, rebalancing, transaction costs, and multi-period performance measurement.</p>
+<h2 id="1831-a-financial-calculation-pipeline">1.8.31 A Financial Calculation Pipeline</h2>
+<p><strong>Inputs → Validate → Normalize Units → Calculate → Validate Result → Interpret</strong></p>
+<p>For example, 125 basis points can be validated, normalized to <code>0.0125</code>, added to a <code>0.04</code> base rate, and interpreted as <code>0.0525 = 5.25%</code>.</p>
+<p>Arithmetic is only one stage in a financially correct computation.</p>
+<h2 id="1832-common-operator-mistakes">1.8.32 Common Operator Mistakes</h2>
+<ol type="1">
+<li><strong>Using <code>^</code> for exponentiation.</strong> Use <code>**</code>.</li>
+<li><strong>Using <code>//</code> accidentally.</strong> Ratios normally require <code>/</code> unless flooring is intended.</li>
+<li><strong>Mixing percentage and decimal-rate representations.</strong> If 5% is intended as a decimal rate, use <code>0.05</code>, not <code>5</code>.</li>
+<li><strong>Ignoring units.</strong> Numerically adding incompatible currencies or dimensions does not create a meaningful result.</li>
+<li><strong>Ignoring denominator validity.</strong> Relative measures require a valid denominator.</li>
+<li><strong>Confusing absolute and relative change.</strong> <code>new - old</code> differs from <code>(new - old) / old</code>.</li>
+<li><strong>Assuming executable code means correct finance.</strong> A valid Python expression can implement the wrong financial model.</li>
+</ol>
+<p><strong>Syntactic Correctness &lt; Numerical Correctness &lt; Financial Correctness.</strong></p>
+<h2 id="1833-worked-example--investment-growth">1.8.33 Worked Example — Investment Growth</h2>
+<p>Suppose <code>P = 25,000</code>, <code>r = 0.06</code>, and <code>n = 5</code>. Under a simplified annual-compounding model:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="python"><code>principal = 25_000
+annual_rate = 0.06
+years = 5
+
+growth_factor = 1 + annual_rate
+accumulation_factor = growth_factor ** years
+future_value = principal * accumulation_factor
+growth_amount = future_value - principal
+total_relative_growth = growth_amount / principal
+
+print(future_value)
+print(growth_amount)
+print(total_relative_growth)</code></pre>
+<p>This example combines <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, and <code>**</code> and maps directly to the mathematical sequence <code>1+r</code>, <code>(1+r)^n</code>, <code>P(1+r)^n</code>, <code>FV-P</code>, and <code>(FV-P)/P</code>.</p>
+<h2 id="1834-exercises">1.8.34 Exercises</h2>
+<ol type="1">
+<li>Given <code>revenue = 150_000</code> and <code>expenses = 112_500</code>, calculate net amount, expenses as a fraction of revenue, and net amount as a fraction of revenue. Identify each result's units or interpretation.</li>
+<li>Given stock, bond, and cash values of <code>75_000</code>, <code>20_000</code>, and <code>5_000</code>, calculate total value and each portfolio weight; verify the weights sum approximately to <code>1</code>.</li>
+<li>Given <code>base_rate = 0.0375</code> and <code>spread_bps = 150</code>, convert the spread to decimal-rate representation and calculate the combined rate. Verify <code>150 bp = 0.015 = 1.5%</code>.</li>
+<li>Given <code>principal = 50_000</code>, <code>annual_rate = 0.07</code>, and <code>years = 10</code>, calculate future value, absolute growth, and total relative growth.</li>
+<li>Evaluate <code>100 / 12</code> and <code>100 // 12</code>; explain why accidental floor division can materially change a financial calculation.</li>
+<li>Correct <code>future_value = principal * (1 + rate) ^ years</code>.</li>
+<li>Starting with <code>value = 1_000</code>, apply a 20% increase followed by a 20% decrease and explain why the final value is not <code>1_000</code>.</li>
+<li>Explain why <code>result = 100 + 5</code> can be valid Python while financially meaningless if <code>100</code> represents USD and <code>5</code> represents years.</li>
+</ol>
+<h2 id="1835-key-takeaways">1.8.35 Key Takeaways</h2>
+<ol type="1">
+<li>Operators transform financial values into executable expressions.</li>
+<li>The principal arithmetic operators include <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, and <code>**</code>.</li>
+<li><code>/</code> and <code>//</code> perform fundamentally different operations.</li>
+<li>Python uses <code>**</code>, not <code>^</code>, for exponentiation.</li>
+<li>Financial addition and subtraction require compatible meaning and units.</li>
+<li>Multiplication commonly combines monetary values with rates or factors.</li>
+<li>Division is central to ratios, weights, rates, and relative changes.</li>
+<li>A denominator must lie within the valid mathematical and financial domain of the formula.</li>
+<li>Parentheses help communicate mathematical intent.</li>
+<li>Intermediate values can improve readability, debugging, and validation.</li>
+<li>Operator behavior depends on operand types.</li>
+<li>Augmented assignment is convenient but has semantics beyond simple textual substitution.</li>
+<li><code>Decimal</code> provides decimal arithmetic but does not imply unlimited precision.</li>
+<li>Percentage, decimal-rate, and basis-point representations must be distinguished.</li>
+<li>Absolute and relative changes represent different quantities.</li>
+<li>Successive percentage changes compound multiplicatively.</li>
+<li>Correct Python syntax does not guarantee correct financial mathematics.</li>
+<li>Units, conventions, numerical representation, and financial meaning remain part of every operation.</li>
+</ol>
+<p><strong>Financial Formula → Meaningful Inputs → Normalized Units → Python Expression → Validated Result → Financial Interpretation</strong></p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Python Software Foundation. <em>The Python Language Reference — Expressions</em>. <a href="https://docs.python.org/3/reference/expressions.html">Python 3 — 6. Expressions</a></li>
+<li>Python Software Foundation. <em>The Python Language Reference — Simple Statements: Augmented Assignment Statements</em>. <a href="https://docs.python.org/3/reference/simple_stmts.html#augmented-assignment-statements">Python 3 — augmented assignment statements</a></li>
+<li>Python Software Foundation. <em>operator — Standard Operators as Functions</em>. <a href="https://docs.python.org/3/library/operator.html">Python 3 — operator — Standard operators as functions</a></li>
+<li>Python Software Foundation. <em>Built-in Types — Numeric Types</em>. <a href="https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex">Python 3 — numeric types (int, float, complex)</a></li>
+<li>Python Software Foundation. <em>decimal — Decimal Fixed-Point and Floating-Point Arithmetic</em>. <a href="https://docs.python.org/3/library/decimal.html">Python 3 — decimal — Decimal fixed-point and floating-point arithmetic</a></li>
+</ol>
+<h2 id="historical-canonical-review-record">Historical canonical review record</h2>
+<p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Review Item</th>
+<th>Final Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Arithmetic operator semantics</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td><code>/</code> and <code>//</code> distinction</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Floor-division qualification</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td><code>%</code> treatment</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Exponentiation and <code>^</code> warning</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Operator precedence</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Division-by-zero terminology</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Augmented-assignment semantics</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td><code>Decimal</code> precision qualification</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Financial formulas</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Rate and unit representation</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Portfolio examples and scope</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Mathematical calculations</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Source authority and provenance</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Original explanatory prose/examples/exercises</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>External figures/datasets/reproduced tables/long quotations/substantial third-party code</td>
+<td>None</td>
+</tr>
+<tr class="odd">
+<td>Technical + Source Review</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Production + Copyright Review</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Canonical status: COMPLETE.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="1.07-python-variables-data-types-and-financial-data-representation.html">Previous · 1.7 — Python Variables, Data Types, and Financial Data Representation</a><a href="1.09-expressions-precedence-and-mathematical-translation.html">Next · 1.9 — Expressions, Precedence, and Mathematical Translation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

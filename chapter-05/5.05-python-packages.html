@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.5 — Python Packages</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="55--python-packages">5.5 — Python Packages</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<p><strong>Input contract.</strong> As in Chapter 4, use built-in lists and dictionaries with exact string keys. A subclass can override iteration and hide a row from validation. The public validator raises <code>TypeError</code> for these subclasses. Keep inputs stable during the call.</p>
+<h2 id="551-purpose">5.5.1 Purpose</h2>
+<p>A package organizes related modules under one import namespace. It gives a growing application room for separate validation, transformations, and an entry point without placing every function in one file.</p>
+<p>This section builds a regular local import package named finance_lab. It captures validated holdings and reports active identifiers. The financial contract remains small so the lab can focus on package layout, absolute and relative imports, the public facade, and package execution.</p>
+<h2 id="552-learning-objectives">5.5.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Distinguish a module, an import package, and an installable distribution.</li>
+<li>Build a regular package using <strong>init</strong>.py.</li>
+<li>Use explicit relative imports inside a package.</li>
+<li>Expose a small public API without wildcard imports.</li>
+<li>Launch a package with -m and <strong>main</strong>.py.</li>
+<li>Diagnose launch-directory and missing-parent-package errors.</li>
+<li>Test package behavior and the resolved package location.</li>
+</ol>
+<h2 id="553-import-package-versus-distribution">5.5.3 Import Package Versus Distribution</h2>
+<p>An import package is a namespace containing modules and possibly subpackages. For this regular source package, the finance_lab directory contains <strong>init</strong>.py and sibling modules. Python also supports namespace packages without that file; this lab deliberately uses the regular form.</p>
+<p>A distribution is software prepared for installation. Its installation name need not match its import-package name, and one distribution can provide several import packages. Creating this directory does not build a wheel, register a distribution, or install anything into an environment.</p>
+<p>The lab runs directly from its parent directory. Dependency installation follows in Section 5.6, environments in 5.7, and a reusable package project in 5.12.</p>
+<h2 id="554-package-layout">5.5.4 Package Layout</h2>
+<p>Create these five files under a new working directory. The table gives paths relative to that directory; use the exact names and underscores.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Relative path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>finance_lab/<strong>init</strong>.py</td>
+<td>Small public facade</td>
+</tr>
+<tr class="even">
+<td>finance_lab/holdings.py</td>
+<td>Validation and immutable capture</td>
+</tr>
+<tr class="odd">
+<td>finance_lab/views.py</td>
+<td>Active-ID transformation</td>
+</tr>
+<tr class="even">
+<td>finance_lab/<strong>main</strong>.py</td>
+<td>Guarded executable demonstration</td>
+</tr>
+<tr class="odd">
+<td>test_finance_lab.py</td>
+<td>Public API and process tests</td>
+</tr>
+</tbody>
+</table>
+</div><p>The test file sits beside the finance_lab directory, not inside it. Open the terminal in that parent working directory. Do not create a finance_lab.py file alongside the directory; competing names can resolve to unexpected code.</p>
+<h2 id="555-absolute-and-relative-imports">5.5.5 Absolute and Relative Imports</h2>
+<p>Outside the package, <code>from finance_lab import active_ids</code> uses the documented facade. <code>from finance_lab.holdings import capture_holdings</code> names the implementation module explicitly.</p>
+<p>Inside views.py, <code>from .holdings import capture_holdings</code> means the sibling holdings module in the current package. The dot describes package context, not a relative filesystem path from the current working directory. Package imports are not paths containing slashes or .py suffixes.</p>
+<p>Run the application with <code>python -m finance_lab</code> from the package's parent directory. Running finance_lab/<strong>main</strong>.py directly as a file does not supply the same package context for its explicit relative import. Do not repair that difference by inserting arbitrary paths into sys.path; use the documented package launch.</p>
+<h2 id="556-initialization-and-public-api">5.5.6 Initialization and Public API</h2>
+<p>Importing a regular package initializes its <strong>init</strong>.py. Keep that file small: the lab imports two functions for convenient public access and declares their names in <strong>all</strong>. That declaration documents wildcard export selection; it does not block access to other modules or make functions private.</p>
+<p>Submodules are not all automatically loaded simply because their files exist. This facade imports the modules needed for its public functions. Importing the facade also initializes those modules, so they must avoid application work at top level.</p>
+<p>Dependencies flow from facade to implementation, and from views to holdings. The holdings module does not import the facade back. This keeps the dependency relationship straightforward and avoids relying on partially initialized facade names.</p>
+<h2 id="557-financial-contract">5.5.7 Financial Contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>List of dictionaries with exactly security_id and quantity</td>
+</tr>
+<tr class="even">
+<td>security_id</td>
+<td>Exact nonempty unpadded str; unique in input</td>
+</tr>
+<tr class="odd">
+<td>quantity</td>
+<td>Exact finite nonnegative Decimal instrument units</td>
+</tr>
+<tr class="even">
+<td>capture_holdings</td>
+<td>Tuple of scalar pairs in source order, including zero</td>
+</tr>
+<tr class="odd">
+<td>active_ids</td>
+<td>Tuple of IDs with quantity &gt; 0, in source order</td>
+</tr>
+<tr class="even">
+<td>Empty input</td>
+<td>Empty tuple</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>TypeError for wrong types; ValueError for schema/domain/duplicate violations</td>
+</tr>
+<tr class="even">
+<td>Ownership</td>
+<td>Source records unchanged and not retained</td>
+</tr>
+<tr class="odd">
+<td>Import</td>
+<td>No application output</td>
+</tr>
+</tbody>
+</table>
+</div><p>This remains a single aggregate-holdings component, without prices, currency conversion, lot identity, or valuation. All rows are validated before active selection. The package name does not strengthen the financial model or provide a security boundary.</p>
+<h2 id="558-file-1--finance_labholdingspy">5.5.8 File 1 — finance_lab/holdings.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Validate and capture aggregate instrument quantities."""
+
+from decimal import Decimal
+
+Holding = tuple[str, Decimal]
+Snapshot = tuple[Holding, ...]
+
+
+def capture_holdings(value: object) -&gt; Snapshot:
+    """Return ordered immutable scalar pairs under a nonnegative-units policy.
+
+    Validate every row, reject duplicate IDs, preserve valid zero holdings.
+    No source mutation, arithmetic, price lookup, or valuation is performed.
+    """
+    if type(value) is not list:
+        raise TypeError("holdings must be a list")
+    rows: list[Holding] = []
+    seen: set[str] = set()
+    for index, row in enumerate(value):
+        if type(row) is not dict:
+            raise TypeError(f"holding {index} must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"security_id", "quantity"}:
+            raise ValueError(f"holding {index} has incorrect fields")
+        sid = row["security_id"]
+        quantity = row["quantity"]
+        if type(sid) is not str:
+            raise TypeError("security_id must be an exact str")
+        if not sid or sid.strip() != sid:
+            raise ValueError("security_id must be nonempty and unpadded")
+        if type(quantity) is not Decimal:
+            raise TypeError("quantity must be an exact Decimal")
+        if not quantity.is_finite() or quantity &lt; 0:
+            raise ValueError("quantity must be finite and nonnegative")
+        if sid in seen:
+            raise ValueError(f"duplicate security_id: {sid}")
+        seen.add(sid)
+        rows.append((sid, quantity))
+    return tuple(rows)</code></pre>
+<h2 id="559-file-2--finance_labviewspy">5.5.9 File 2 — finance_lab/views.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Derive holdings views using the sibling validation module."""
+
+from .holdings import capture_holdings
+
+
+def active_ids(value: object) -&gt; tuple[str, ...]:
+    """Return strictly positive holding IDs after full validation."""
+    snapshot = capture_holdings(value)
+    return tuple(sid for sid, quantity in snapshot if quantity &gt; 0)</code></pre>
+<p>The sibling import creates a dependency on the implementation's contract. The module does not duplicate its validation or import a runner to obtain sample data.</p>
+<h2 id="5510-file-3--finance_labinitpy">5.5.10 File 3 — finance_lab/<strong>init</strong>.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Public API for the local finance_lab teaching package."""
+
+from .holdings import capture_holdings as capture_holdings
+from .views import active_ids as active_ids
+
+__all__ = ["capture_holdings", "active_ids"]</code></pre>
+<p>The explicit re-exports also communicate intent to static type checkers. Consumers can use the facade while implementation helpers and module boundaries evolve, provided the public behavior remains compatible.</p>
+<h2 id="5511-file-4--finance_labmainpy">5.5.11 File 4 — finance_lab/<strong>main</strong>.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Entry point for python -m finance_lab."""
+
+from decimal import Decimal
+from .views import active_ids
+
+
+def main() -&gt; int:
+    source = [
+        {"security_id": "SEC-B", "quantity": Decimal("0")},
+        {"security_id": "SEC-A", "quantity": Decimal("12.5")},
+        {"security_id": "SEC-C", "quantity": Decimal("3")},
+    ]
+    print("Package active IDs: " + ", ".join(active_ids(source)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>This <strong>main</strong>.py supplies package execution behavior. It is separate from <strong>init</strong>.py, which initializes the import namespace. The guard also prevents explicit normal import of finance_lab.<strong>main</strong> from running the demonstration.</p>
+<h2 id="5512-file-5--test_finance_labpy">5.5.12 File 5 — test_finance_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>"""Test public financial contracts and regular-package launch behavior."""
+
+from decimal import Decimal
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+from finance_lab import active_ids, capture_holdings
+
+LAB_DIR = Path(__file__).resolve().parent
+
+
+def fixture() -&gt; list[dict[str, object]]:
+    return [
+        {"security_id": "SEC-B", "quantity": Decimal("0")},
+        {"security_id": "SEC-A", "quantity": Decimal("12.5")},
+        {"security_id": "SEC-C", "quantity": Decimal("3")},
+    ]
+
+
+def launch(*arguments: str) -&gt; subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, *arguments], cwd=LAB_DIR, text=True,
+        capture_output=True, check=False, timeout=10,
+    )
+
+
+class PackageTests(unittest.TestCase):
+    def test_public_values_and_empty(self) -&gt; None:
+        self.assertEqual(capture_holdings(fixture()), (
+            ("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5")), ("SEC-C", Decimal("3"))
+        ))
+        self.assertEqual(active_ids(fixture()), ("SEC-A", "SEC-C"))
+        self.assertEqual(capture_holdings([]), ())
+        self.assertEqual(active_ids([]), ())
+
+    def test_source_ownership(self) -&gt; None:
+        source = fixture()
+        snapshot = capture_holdings(source)
+        self.assertEqual(source, fixture())
+        source[0]["quantity"] = Decimal("99")
+        source.append({"security_id": "NEW", "quantity": Decimal("1")})
+        self.assertEqual(snapshot[0], ("SEC-B", Decimal("0")))
+        self.assertEqual(len(snapshot), 3)
+
+    def test_schema_and_amounts(self) -&gt; None:
+        class Rows(list[object]):
+            pass
+
+        with self.assertRaises(TypeError):
+            capture_holdings(Rows())
+        with self.assertRaises(TypeError):
+            capture_holdings(())
+        with self.assertRaises(ValueError):
+            capture_holdings([{}])
+        with self.assertRaises(TypeError):
+            capture_holdings([None])
+        for quantity in (None, True, 1, 1.5, "1"):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(TypeError):
+                    active_ids([{"security_id": "A", "quantity": quantity}])
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity", "-1"):
+            with self.assertRaises(ValueError):
+                capture_holdings([{"security_id": "A", "quantity": Decimal(value)}])
+        for sid in ("", " A", "A "):
+            with self.assertRaises(ValueError):
+                capture_holdings([{"security_id": sid, "quantity": Decimal("0")}])
+
+    def test_duplicate_and_excluded_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            active_ids([
+                {"security_id": "A", "quantity": Decimal("0")},
+                {"security_id": "A", "quantity": Decimal("1")},
+            ])
+        source = fixture() + [{"security_id": "BAD", "quantity": "invalid"}]
+        before = [dict(row) for row in source]
+        with self.assertRaises(TypeError):
+            active_ids(source)
+        self.assertEqual(source, before)
+
+    def test_facade_and_relative_import_identity(self) -&gt; None:
+        result = launch("-c", (
+            "import finance_lab\n"
+            "from finance_lab import holdings, views\n"
+            "assert finance_lab.capture_holdings is holdings.capture_holdings\n"
+            "assert finance_lab.active_ids is views.active_ids\n"
+            "assert views.capture_holdings is holdings.capture_holdings\n"
+            "assert finance_lab.__all__ == ['capture_holdings', 'active_ids']\n"
+        ))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+    def test_quiet_import_and_origin(self) -&gt; None:
+        result = launch("-c", (
+            "import finance_lab, finance_lab.__main__\n"
+            "from pathlib import Path\n"
+            "assert Path(finance_lab.__file__).resolve() == Path('finance_lab/__init__.py').resolve()\n"
+            "assert finance_lab.__package__ == 'finance_lab'\n"
+        ))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+    def test_package_launch(self) -&gt; None:
+        result = launch("-m", "finance_lab")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "Package active IDs: SEC-A, SEC-C\n")
+        self.assertEqual(result.stderr, "")
+
+    def test_direct_file_has_no_package_context(self) -&gt; None:
+        result = launch("finance_lab/__main__.py")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("ImportError", result.stderr)
+        self.assertIn("relative import", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The final test is an intentional failing child launch, not a failure of the suite. It checks the relative-import error so an unrelated crash cannot satisfy the test merely by returning a nonzero exit code.</p>
+<p>Child-process strings execute namespace inspections at runtime. Static checking of this file does not type-check those strings; the suite verifies their execution and output. Financial validation tests call the public facade normally.</p>
+<h2 id="5513-run-the-lab">5.5.13 Run the Lab</h2>
+<p>From the working directory containing finance_lab and test_finance_lab.py:</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code>py -3 -m finance_lab
+py -3 test_finance_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="bash"><code>python3 -m finance_lab
+python3 test_finance_lab.py</code></pre>
+<p>Expected result: <code>Package active IDs: SEC-A, SEC-C</code>, followed by eight passing test methods and <code>OK</code>. No installation step is required for this parent-directory workflow.</p>
+<p>Changing into the finance_lab directory before launching does not make the package discoverable by its own name under the same local layout. Its parent must be discoverable. Installed distributions solve a different deployment problem, covered later.</p>
+<h2 id="5514-review-the-boundaries">5.5.14 Review the Boundaries</h2>
+<p>The public facade is an API choice, not a guarantee that implementation paths never change or cannot be imported. Keep facade exports few and avoid making package import initialize applications, load portfolios, or perform expensive work unexpectedly.</p>
+<p>Adding a folder alone does not create versioning, dependency isolation, test discovery, or distribution metadata. Those require deliberate project decisions. The current package is a self-contained teaching layout, not a published distribution.</p>
+<p>The quantity functions repeat an established contract to keep this section runnable independently. A maintained application should choose one authoritative implementation and refactor its callers rather than retain several drifting copies.</p>
+<h2 id="5515-troubleshooting">5.5.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No module named finance_lab</td>
+<td>Parent directory and interpreter</td>
+<td>Run the stated commands from the package parent</td>
+</tr>
+<tr class="even">
+<td>Relative import has no known parent</td>
+<td>Submodule launched as a plain file</td>
+<td>Use python -m finance_lab</td>
+</tr>
+<tr class="odd">
+<td>Facade function missing</td>
+<td><strong>init</strong>.py exports and actual package origin</td>
+<td>Add explicit re-export or correct resolved source</td>
+</tr>
+<tr class="even">
+<td>Unexpected initialization output</td>
+<td><strong>init</strong>.py or dependency top-level calls</td>
+<td>Keep import initialization small and quiet</td>
+</tr>
+<tr class="odd">
+<td>Partially initialized module</td>
+<td>Circular dependency through facade</td>
+<td>Import implementation dependencies directly within package</td>
+</tr>
+<tr class="even">
+<td>Wrong package loaded</td>
+<td>Name collision or stale interpreter</td>
+<td>Inspect <strong>file</strong>, correct layout, restart</td>
+</tr>
+<tr class="odd">
+<td>pip cannot install this directory</td>
+<td>No distribution configuration</td>
+<td>Follow later packaging workflow; local import is separate</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="5516-exercises">5.5.16 Exercises</h2>
+<ol type="1">
+<li>Add a second public view function and test both its implementation path and facade behavior.</li>
+<li>Move a display-only helper into a new module and keep it out of <strong>init</strong>.py until explicitly needed.</li>
+<li>Add a test rejecting numeric security IDs and extra holding fields.</li>
+<li>Compare an internal absolute import with the current explicit relative import. Explain what package context each requires.</li>
+<li>Explain why <strong>all</strong> does not prevent importing finance_lab.holdings.</li>
+<li>Describe the difference between the directory name used by import and a future distribution name used for installation.</li>
+<li>Add a nested regular subpackage with its own <strong>init</strong>.py and test its fully qualified name.</li>
+<li>Explain what additional work is needed to distribute this package to another environment reliably.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5517-key-takeaways">5.5.17 Key Takeaways</h2>
+<p>Packages organize modules under an import namespace. Use explicit dependency direction, a small facade, and package-aware launches so callers do not depend on accidental working-directory behavior.</p>
+<p>A runnable local package is a foundation for distribution and environment management. It does not by itself install, version, or validate a financial application.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/modules.html#packages">Modules — Packages</a>. Verifies regular packages, initialization, submodules, and explicit relative imports.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/__main__.html"><strong>main</strong></a>. Verifies package entry-point behavior.</li>
+<li>Python Packaging Authority. <a href="https://packaging.python.org/en/latest/discussions/distribution-package-vs-import-package/">Distribution package vs. import package</a>. Verifies the distinction and name relationship.</li>
+</ol>
+<p>All holdings, package code, tests, explanations, and exercises are independently developed. No external financial data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed regular-package layout, implementation modules, facade, entry point, complete tests, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed relative import context, facade exports, import/distribution distinction, exact scalar validation, and source ownership.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, filenames, platform commands, and references.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all eight test methods and the package demonstration from its parent directory. Mypy 2.4.0 passed all five extracted lab files with <code>--strict</code>; child-process namespace checks were executed by the tests.</li>
+<li><strong>Validation scope:</strong> Local regular-package imports and selected holdings contracts; no wheel build, installation, distribution, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.04-creating-financial-utility-modules.html">5.4 — Creating Financial Utility Modules</a><br>
+<strong>Next:</strong> 5.6 — <code>pip</code> and Dependency Management</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.04-creating-financial-utility-modules.html">Previous · 5.4 — Creating Financial Utility Modules</a><a href="5.06-pip-and-dependency-management.html">Next · 5.6 — pip and Dependency Management</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

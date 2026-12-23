@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.1 — Simulation Fundamentals</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="181--simulation-fundamentals">18.1 — Simulation Fundamentals</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain simulation and Monte Carlo estimation; distinguish a model, a scenario and a random sample; simulate a simple financial outcome; estimate a mean and its sampling uncertainty; use a seed responsibly; and identify limitations and validation checks.</p>
+<h2 id="1-what-is-simulation">1. What is simulation?</h2>
+<p>Simulation uses a model to generate possible outcomes under stated assumptions. A deterministic simulation produces the same output from the same inputs; a stochastic simulation includes random draws. Monte Carlo simulation uses repeated random samples to estimate quantities such as an expected payoff or a loss probability.</p>
+<p>The output describes the chosen model. It does not establish that the assumed distribution, dependence, market regime or future behavior is correct.</p>
+<h2 id="2-why-use-simulation-in-finance">2. Why use simulation in finance?</h2>
+<p>Some payoffs depend on several uncertain variables or an entire path, making a closed-form solution difficult or unavailable. Simulation can explore portfolio scenarios, estimate an expected payoff, study loss distributions, and examine the consequences of changes in assumptions.</p>
+<p>It is not always necessary: when a reliable exact solution exists, use it as a benchmark. A simulation also introduces sampling uncertainty and may introduce discretization bias.</p>
+<h2 id="3-basic-vocabulary">3. Basic vocabulary</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model</td>
+<td>Mathematical description of inputs and their relationships</td>
+</tr>
+<tr class="even">
+<td>Scenario</td>
+<td>One specified combination or path of inputs</td>
+</tr>
+<tr class="odd">
+<td>Random variable</td>
+<td>A quantity whose outcome is uncertain under the model</td>
+</tr>
+<tr class="even">
+<td>Distribution</td>
+<td>The model's probabilities for possible outcomes</td>
+</tr>
+<tr class="odd">
+<td>Sample</td>
+<td>Generated outcomes used for estimation</td>
+</tr>
+<tr class="even">
+<td>Path</td>
+<td>A sequence of states through time</td>
+</tr>
+<tr class="odd">
+<td>Payoff</td>
+<td>The value calculated from an outcome or path</td>
+</tr>
+<tr class="even">
+<td>Estimator</td>
+<td>A rule for estimating a model quantity from samples</td>
+</tr>
+<tr class="odd">
+<td>Seed</td>
+<td>An initialization used to reproduce a pseudorandom stream</td>
+</tr>
+</tbody>
+</table>
+</div><p>A generated path is one possible model outcome, not a forecast that must occur.</p>
+<h2 id="4-a-two-outcome-example">4. A two-outcome example</h2>
+<p>Suppose an asset worth 100 ends one year at 110 with probability 0.5 and 90 with probability 0.5. Its expected terminal value under this model is:</p>
+<p><strong>E[V] = 0.5 × 110 + 0.5 × 90 = 100.</strong></p>
+<p>A simulated sample of four outcomes, [110, 90, 110, 110], has sample mean 105. It need not equal the exact expectation because a sample fluctuates. Its 3/4 proportion of upward outcomes also differs from the model probability 1/2.</p>
+<p>The model is illustrative; it does not assert that real returns have only two outcomes or equal probabilities.</p>
+<h2 id="5-simulation-workflow">5. Simulation workflow</h2>
+<ol type="1">
+<li>Define the question, horizon, units and target quantity.</li>
+<li>Choose a model and probability distribution consistent with the intended use.</li>
+<li>Validate parameters and dependency assumptions.</li>
+<li>Select a generator, seed and sample count.</li>
+<li>Generate outcomes or paths and compute payoffs.</li>
+<li>Summarize results and quantify sampling uncertainty where justified.</li>
+<li>Compare with an analytical benchmark or independent calculation.</li>
+<li>Run sensitivity and robustness studies; record limitations and evidence.</li>
+</ol>
+<p>The target must be explicit: expected terminal value, probability of loss, discounted expected payoff, or a risk measure are different quantities.</p>
+<h2 id="6-scenarios-samples-and-probabilities">6. Scenarios, samples and probabilities</h2>
+<p>A scenario can be selected deliberately, such as a 20% market decline. Monte Carlo samples are generated according to an assumed distribution. A deterministic stress scenario need not have an assigned probability, while a simulated loss frequency estimates a probability under the model.</p>
+<p>Changing an input distribution changes the model and can change results more than increasing the number of samples.</p>
+<h2 id="7-from-returns-to-values">7. From returns to values</h2>
+<p>For initial value V₀ and one-period simple return R:</p>
+<p><strong>V₁ = V₀(1+R).</strong></p>
+<p>For returns R₁,…,Rₜ, compounded value is <strong>Vₜ=V₀∏ᵢ(1+Rᵢ)</strong>. Returns may be negative; for a nonnegative asset price this simple one-period model requires R≥−1. A normal distribution for simple returns has unbounded support and can generate returns below −100%; the model must address such outcomes rather than silently treating them as valid prices.</p>
+<h2 id="8-sample-mean-and-expectation">8. Sample mean and expectation</h2>
+<p>For generated payoffs X₁,…,Xₙ, the Monte Carlo estimate of the expected payoff is:</p>
+<p><strong>X̄ = (1/N)Σᵢ Xᵢ.</strong></p>
+<p>For independent identically distributed draws with a finite mean, the law of large numbers supports convergence of the sample mean to the model expectation as N increases. It does not say that every larger sample must be closer than the previous one, or that the model expectation matches reality.</p>
+<h2 id="9-standard-error">9. Standard error</h2>
+<p>For independent, identically distributed observations with finite variance, estimate the standard error of X̄ by <strong>s/√N</strong>, where s is the sample standard deviation. Increasing independent samples by a factor of four roughly halves standard error. Correlated observations, weighted samples and variance-reduced estimators need appropriate uncertainty calculations.</p>
+<p>For the two-outcome example, the model standard deviation is 10. With 10,000 independent samples, the theoretical standard error is <strong>10/100 = 0.1</strong> currency units.</p>
+<p>A nominal 95% interval X̄ ± 1.96 s/√N is a normal approximation under suitable conditions. It is not a guarantee for every sample and does not account for model misspecification, discretization bias or implementation errors.</p>
+<h2 id="10-seeds-and-reproducibility">10. Seeds and reproducibility</h2>
+<p>A pseudorandom generator deterministically produces a sequence from its internal state. A seed supports reproducible experiments, provided the generator, implementation, versions and draw order are also controlled. Different seeds can help study sampling variability. A fixed seed does not make a model correct or prove its samples are independent.</p>
+<p>Simulation generators in this chapter are for educational modeling, not cryptographic uses.</p>
+<h2 id="11-discounting-a-payoff">11. Discounting a payoff</h2>
+<p>If a payoff X at one year is discounted at a specified annual effective rate r &gt; −1, its simulated present value is X/(1+r). For constant r, the mean discounted payoff equals the mean payoff divided by 1+r.</p>
+<p>The choice of probability measure and discounting assumptions matters. A real-world expected outcome and a risk-neutral valuation are not generally interchangeable. This simple example does not calibrate or justify either measure.</p>
+<h2 id="12-probability-of-loss">12. Probability of loss</h2>
+<p>Define loss before calculating it. If loss means terminal value below initial value, estimate its probability by:</p>
+<p><strong>number of simulated V₁&lt;V₀ outcomes / N.</strong></p>
+<p>In the two-outcome model, the exact probability is 0.5. The result depends on the threshold and model; a different definition, such as discounted value below initial cost, can give a different answer.</p>
+<h2 id="13-reference-implementation">13. Reference implementation</h2>
+<p>Save as <code>simulation_fundamentals.py</code>. It uses the standard library and a local <code>random.Random</code> stream under the model's IID sampling assumption; a seed/stream is not a proof of independence. It is educational, uses a two-point distribution, and is not a production pricing or risk system.</p>
+<p><strong>Rounding at the loss threshold.</strong> Starting at 100, a return of −10⁻¹⁸ produces a loss even though the terminal value rounds to 100. A strict comparison of that rounded value with 100 would miss the loss. The terminal-value helper rejects a change of direction, including a move rounded to zero. For finer moves, retain the original returns when counting gains and losses.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean: float
+    sample_sd: float
+    standard_error: float
+    loss_frequency: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def _terminal(initial: Fraction, move: Fraction) -&gt; float:
+    result = _report(initial * (1 + move))
+    change = _number(result) - initial
+    if (move &lt; 0) != (change &lt; 0) or (move &gt; 0) != (change &gt; 0):
+        raise ValueError("terminal rounding changes the direction of the return")
+    return result
+
+
+def simulate_values(
+    initial: float,
+    up_return: float,
+    down_return: float,
+    up_probability: float,
+    count: int,
+    seed: int,
+) -&gt; list[float]:
+    exact_initial, exact_up_return, exact_down_return, probability = map(
+        _number, (initial, up_return, down_return, up_probability)
+    )
+    if exact_initial &lt;= 0 or exact_up_return &lt; -1 or exact_down_return &lt; -1:
+        raise ValueError("positive initial and simple returns &gt;= -1 required")
+    if not 0 &lt;= probability &lt;= 1:
+        raise ValueError("probability outside [0,1]")
+    if type(count) is not int or count &lt; 2:
+        raise ValueError("at least two samples required")
+    if type(seed) is not int:
+        raise ValueError("integer seed required")
+    # An impossible branch need not have a reportable terminal value.
+    up_value = _terminal(exact_initial, exact_up_return) if probability &gt; 0 else 0
+    down_value = _terminal(exact_initial, exact_down_return) if probability &lt; 1 else 0
+    rng = random.Random(seed)
+    return [
+        up_value if Fraction.from_float(rng.random()) &lt; probability else down_value
+        for _ in range(count)
+    ]
+
+
+def summarize(values: Iterable[float], initial: float) -&gt; Summary:
+    threshold = _number(initial)
+    try:
+        values = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable sample required") from exc
+    if len(values) &lt; 2:
+        raise ValueError("at least two observations required")
+    exact_values = list(map(_number, values))
+    n = len(exact_values)
+    mean = sum(exact_values, Fraction(0)) / n
+    sample_variance = sum(((value - mean) ** 2 for value in exact_values), Fraction(0)) / (
+        n - 1
+    )
+    return {
+        "count": n,
+        "mean": _report(mean),
+        "sample_sd": _sqrt(sample_variance),
+        "standard_error": _sqrt(sample_variance / n),
+        "loss_frequency": _float(
+            Fraction(sum(value &lt; threshold for value in exact_values), n)
+        ),
+    }
+
+
+def discounted(value: float, rate: float) -&gt; float:
+    exact_value = _number(value)
+    exact_rate = _number(rate)
+    if exact_rate &lt;= -1:
+        raise ValueError("annual effective rate &gt; -1 required")
+    return _report(exact_value / (1 + exact_rate))
+
+
+class SimulationTests(unittest.TestCase):
+    def test_seed_reproducibility(self) -&gt; None:
+        args = (100, 0.1, -0.1, 0.5, 20, 42)
+        self.assertEqual(simulate_values(*args), simulate_values(*args))
+
+    def test_all_up(self) -&gt; None:
+        for value in simulate_values(100, 0.1, -0.1, 1, 5, 1):
+            self.assertAlmostEqual(value, 110.0)
+
+    def test_all_down(self) -&gt; None:
+        for move in (-1e-18, 1e-18):
+            with self.assertRaises(ValueError):
+                simulate_values(100, 0, move, 0, 2, 42)
+        for value in simulate_values(100, 0.1, -0.1, 0, 5, 1):
+            self.assertAlmostEqual(value, 90.0)
+
+    def test_known_sample(self) -&gt; None:
+        result = summarize([110, 90, 110, 110], 100)
+        self.assertEqual(result["mean"], 105)
+        self.assertEqual(result["loss_frequency"], 0.25)
+
+    def test_constant_standard_error(self) -&gt; None:
+        self.assertEqual(summarize([100, 100], 100)["standard_error"], 0)
+
+    def test_discount(self) -&gt; None:
+        self.assertAlmostEqual(discounted(110, 0.1), 100)
+
+    def test_bad_probability(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_values(100, 0.1, -0.1, 1.1, 10, 1)
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_values(100, 0.1, -0.1, 0.5, 1, 1)
+
+    def test_bad_return(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_values(100, 0.1, -1.1, 0.5, 10, 1)
+
+    def test_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            discounted(100, -1)
+
+
+if __name__ == "__main__":
+    sample = simulate_values(100, 0.1, -0.1, 0.5, 10000, 42)
+    print(summarize(sample, 100))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands for the later QA phase:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python simulation_fundamentals.py
+python -m compileall -q simulation_fundamentals.py</code></pre>
+<p>Scoped execution of the ten existing tests, seeded lab runs and independent moment expectations is retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-simulation-review/README.md">Section 18.1 QA evidence</a>. Passing them does not establish the validity of the financial model or certify the full book.</p>
+<p><strong>Numeric/statistical contract:</strong> Finite Python int/float inputs only, booleans excluded. Integer/displayed-decimal inputs are preserved rationally through terminal growth, sample moments, loss comparisons and discounting. Exactly whole-number outcomes/means retain integer identity within the finite input/report range; other reports are floats. Required nonzero computed reports cannot silently underflow, and all reports must stay finite or raise ValueError. Sample SD and SE use square roots of exact sample variance and variance/N with Decimal guard precision, avoiding repeated rounding; this is not an arbitrary correctly rounded statistics guarantee.</p>
+<p>Only positive-probability outcome branches are evaluated for terminal-value reporting; model return/domain checks still apply to all parameters. A true return−1 produces a valid zero outcome. <code>summarize</code> accepts finite signed observations and a finite threshold, not only this two-point asset model; it consumes an iterable once. Its s/sqrtN standard error remains conditional on IID finite-variance observations. The helper does not detect dependence, validate a distribution or justify a probability measure.</p>
+<p><code>random.Random().random()</code> has finite 53-bit draw resolution. Comparing its exact binary draw to the displayed-decimal probability preserves the stated input threshold but does not sample arbitrary rare-event probabilities exactly; quantization/independence/tail properties are not certified here. Fixed seeded replay verifies mapping and arithmetic under the same generator, not independent randomness quality. No rule requires every larger sample to be closer to the analytical expectation.</p>
+<h2 id="14-twelve-step-lab">14. Twelve-step lab</h2>
+<ol type="1">
+<li>Record the Python version and save the reference implementation.</li>
+<li>Write the assumptions and exact expected terminal value for the two-outcome model.</li>
+<li>Calculate the exact loss probability and theoretical standard error for N=10,000.</li>
+<li>Start with 100 and draw 1,000 returns using seed 42. Give +10% and −10% equal probability. Record the outcomes, mean terminal value and loss frequency.</li>
+<li>Repeat with the same seed and parameters; compare the sequences.</li>
+<li>Repeat with seed 43 and compare the recorded streams; do not infer independence from different sequences.</li>
+<li>Use seed 42 for 10,000 draws. Compare the estimated standard error with the theoretical 0.10 currency units. Explain any difference.</li>
+<li>Explain why a larger run is not guaranteed to be closer in every realization.</li>
+<li>Raise the up probability to 0.60. Verify the model mean of 102 and report the sample mean separately for 1,000 draws with seed 42.</li>
+<li>Discount the exact expectation at 10%, stating the model and measure assumption.</li>
+<li>Test invalid probability, rate and return inputs.</li>
+<li>Run the reference tests and retain actual outputs as scoped QA evidence.</li>
+</ol>
+<h2 id="15-forty-worked-exercises">15. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Simulation:</strong> What is a model? <strong>Answer:</strong> A specified representation of the system and its assumptions.</li>
+<li><strong>Monte Carlo:</strong> What is repeated? <strong>Answer:</strong> Random sampling under the model.</li>
+<li><strong>Scenario:</strong> Does a stress scenario need a probability? <strong>Answer:</strong> No; a deterministic stress can be specified directly.</li>
+<li><strong>Path:</strong> What does it contain? <strong>Answer:</strong> A sequence of modeled states over time.</li>
+<li><strong>Payoff:</strong> What is it? <strong>Answer:</strong> A value calculated from an outcome or path.</li>
+<li><strong>Terminal value:</strong> 100 with +10% return. <strong>Answer:</strong> 110.</li>
+<li><strong>Down outcome:</strong> 100 with −10% return. <strong>Answer:</strong> 90.</li>
+<li><strong>Expectation:</strong> Equal probabilities of 110 and 90. <strong>Answer:</strong> 100.</li>
+<li><strong>Sample mean:</strong> [110,90,110,110]. <strong>Answer:</strong> 105.</li>
+<li><strong>Loss frequency:</strong> Same sample, loss below 100. <strong>Answer:</strong> 1/4.</li>
+<li><strong>Model loss probability:</strong> Equal-probability model. <strong>Answer:</strong> 1/2.</li>
+<li><strong>Unequal probability:</strong> Up probability .6. <strong>Answer:</strong> Expected value .6(110)+.4(90)=102.</li>
+<li><strong>Discount:</strong> 110 discounted one year at 10%. <strong>Answer:</strong> 100.</li>
+<li><strong>Discounted expectation:</strong> E[V]=100 and rate 10%. <strong>Answer:</strong> 100/1.1≈90.9091 under the stated assumptions.</li>
+<li><strong>Measure:</strong> Is real-world expectation automatically a risk-neutral price? <strong>Answer:</strong> No.</li>
+<li><strong>Standard deviation:</strong> Equal values 90 and 110 about mean 100. <strong>Answer:</strong> Model standard deviation 10.</li>
+<li><strong>Standard error:</strong> SD 10, N=10,000 independent draws. <strong>Answer:</strong> 0.1.</li>
+<li><strong>More draws:</strong> Increase N fourfold. <strong>Answer:</strong> Standard error approximately halves under the stated assumptions.</li>
+<li><strong>Convergence:</strong> Must every larger run be closer? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> What does it support? <strong>Answer:</strong> Reproducibility under controlled generator and environment.</li>
+<li><strong>Seed validity:</strong> Does a seed prove model correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Version:</strong> Why record it? <strong>Answer:</strong> Generator behavior or implementation may change.</li>
+<li><strong>Probability:</strong> Is 1.1 valid? <strong>Answer:</strong> No.</li>
+<li><strong>Simple return:</strong> Can a nonnegative price have a return below −100%? <strong>Answer:</strong> No.</li>
+<li><strong>Normal simple return:</strong> Why examine its tails? <strong>Answer:</strong> It can generate returns below −100%.</li>
+<li><strong>Bias:</strong> Can more samples remove wrong model assumptions? <strong>Answer:</strong> No.</li>
+<li><strong>Discretization:</strong> Can more paths remove time-step bias? <strong>Answer:</strong> Not by itself.</li>
+<li><strong>Confidence interval:</strong> Does it include model risk automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Dependence:</strong> Can correlated paths use the independent-sample standard error blindly? <strong>Answer:</strong> No.</li>
+<li><strong>Exact benchmark:</strong> Why use one? <strong>Answer:</strong> It checks the estimator and implementation against a known result.</li>
+<li><strong>Initial 200:</strong> Equal ±10% outcomes. <strong>Answer:</strong> 220 and 180, expectation 200.</li>
+<li><strong>Probability one:</strong> Up outcome only. <strong>Answer:</strong> All generated values are 110 under the example.</li>
+<li><strong>Probability zero:</strong> Down outcome only. <strong>Answer:</strong> All generated values are 90.</li>
+<li><strong>Zero variance sample:</strong> What is its sample standard error? <strong>Answer:</strong> Zero, though that alone does not validate the model.</li>
+<li><strong>Threshold:</strong> Is V₁=100 a loss under V₁&lt;100? <strong>Answer:</strong> No.</li>
+<li><strong>Compounding:</strong> 100 grows 10% then falls 10%. <strong>Answer:</strong> 100×1.1×.9=99.</li>
+<li><strong>Average return:</strong> Are +10% and −10% compounded back to the initial value? <strong>Answer:</strong> No; the gross returns multiply to 1.10 × 0.90 = 0.99.</li>
+<li><strong>N=1:</strong> Can ordinary sample standard deviation be estimated? <strong>Answer:</strong> Not with the usual N−1 formula.</li>
+<li><strong>Output:</strong> Is a simulated path a guaranteed forecast? <strong>Answer:</strong> No.</li>
+<li><strong>Audit:</strong> What should be retained? <strong>Answer:</strong> Inputs, assumptions, generator, seed, version, sample count, outputs, benchmarks and limitations.</li>
+</ol>
+<h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Different results with the same seed</td>
+<td>Different generator, version or draw order</td>
+<td>Record environment and isolate generator state</td>
+</tr>
+<tr class="even">
+<td>Estimate differs from exact value</td>
+<td>Sampling variation or defect</td>
+<td>Compare standard error and inspect implementation</td>
+</tr>
+<tr class="odd">
+<td>Negative asset value</td>
+<td>Simple-return model allows below −100%</td>
+<td>Reconsider distribution or model</td>
+</tr>
+<tr class="even">
+<td>Very narrow interval but implausible result</td>
+<td>Model bias or wrong inputs</td>
+<td>Review assumptions and benchmarks</td>
+</tr>
+<tr class="odd">
+<td>Larger sample does not improve one run</td>
+<td>Sampling fluctuation</td>
+<td>Compare repeated runs and uncertainty</td>
+</tr>
+<tr class="even">
+<td>Reported uncertainty too small</td>
+<td>Dependent samples</td>
+<td>Use a dependence-aware method</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-publication-status">17. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.2 — Random Number Generators.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+</ul>
+<p>The Decimal report calculations use explicit local arithmetic settings preserving the original input-dependent precision. Caller rounding, exponent and trap settings do not determine these reports. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-estimation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-17/17.15-exercises-and-applied-problems.html">Previous · 17.15 — Exercises and Applied Problems</a><a href="18.02-random-number-generators.html">Next · 18.2 — Random Number Generators</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

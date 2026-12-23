@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.9 — Nested Control Flow</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="29--nested-control-flow">2.9 — Nested Control Flow</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<hr>
+<h2 id="291-from-simple-decisions-to-multi-level-financial-logic">2.9.1 From Simple Decisions to Multi-Level Financial Logic</h2>
+<p>Financial models rarely contain only one decision or one loop. A model may need to process multiple years, months or quarters within each year, classify cash flows, apply different assumptions under different conditions, evaluate multiple scenarios, calculate values for multiple instruments, or aggregate results across several levels.</p>
+<p>The teaching models use finite, compatible, already validated inputs and bounded dimensions; monetary calculations assume sufficient Decimal context precision. These requirements often lead to <strong>nested control flow</strong>: one control-flow structure appearing inside another.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>for year in range(1, 4):
+    for quarter in range(1, 5):
+        print(year, quarter)</code></pre>
+<p>The outer loop processes years and the inner loop processes four quarters for each year.</p>
+<blockquote>
+<p><strong>Nested control flow should mirror the hierarchy of the financial model.</strong></p>
+</blockquote>
+<h2 id="292-what-does-nested-mean">2.9.2 What Does Nested Mean?</h2>
+<p>A conditional may contain another conditional:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>if condition_a:
+    if condition_b:
+        ...</code></pre>
+<p>A loop may contain another loop:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>for item_a in sequence_a:
+    for item_b in sequence_b:
+        ...</code></pre>
+<p>Different structures may also be combined. The important question is not merely whether Python permits nesting; the structure should communicate a meaningful relationship in the financial model.</p>
+<h2 id="293-nested-conditional-statements">2.9.3 Nested Conditional Statements</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>expected_return = 0.10
+risk_score = 3
+
+if expected_return &gt;= 0.08:
+    if risk_score &lt;= 4:
+        print("Investment passes initial screening.")</code></pre>
+<p>The second condition is reached only after the first succeeds. Nested conditions can therefore represent dependent or sequential financial decision rules.</p>
+<h2 id="294-nested-conditions-versus-combined-conditions">2.9.4 Nested Conditions Versus Combined Conditions</h2>
+<p>A combined condition is often appropriate when several conditions collectively form one rule:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>if (
+    expected_return &gt;= required_return
+    and risk_score &lt;= maximum_risk
+):
+    print("Approved")</code></pre>
+<p>Nesting may be more expressive when the second decision conceptually depends on the first. The code should reflect the financial reasoning as clearly as possible.</p>
+<h2 id="295-nested-if--else-logic">2.9.5 Nested <code>if</code> / <code>else</code> Logic</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>expected_return = 0.09
+required_return = 0.08
+risk_score = 6
+maximum_risk = 4
+
+if expected_return &gt;= required_return:
+    if risk_score &lt;= maximum_risk:
+        print("Approve")
+    else:
+        print("Reject: risk too high")
+else:
+    print("Reject: return too low")</code></pre>
+<p>The nested structure makes the reason for each outcome visible, which can be valuable where decisions must later be explained, tested, or audited.</p>
+<h2 id="296-nested-loops">2.9.6 Nested Loops</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>for year in range(1, 4):
+    for quarter in range(1, 5):
+        print(f"Year {year}, Quarter {quarter}")</code></pre>
+<p>If the outer loop completes <code>m</code> iterations and the inner loop completes all <code>n</code> iterations for each outer iteration, the innermost body executes <code>m × n</code> times. This assumes every inner loop runs completely; later loop-control mechanisms, exceptions, conditional paths, or variable-length sequences can change the actual count.</p>
+<h2 id="297-annual-and-monthly-financial-models">2.9.7 Annual and Monthly Financial Models</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>forecast_years = 3
+months_per_year = 12
+
+for year in range(1, forecast_years + 1):
+    for month in range(1, months_per_year + 1):
+        print(f"Year {year}, Month {month}")</code></pre>
+<p>Assuming full execution, this produces <code>3 × 12 = 36</code> monthly observations. This hierarchy is useful when annual assumptions coexist with monthly calculations.</p>
+<h2 id="298-applying-annual-assumptions-to-monthly-calculations">2.9.8 Applying Annual Assumptions to Monthly Calculations</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>from decimal import Decimal
+
+annual_revenue = Decimal("1200000.00")
+annual_growth_rate = Decimal("0.05")
+forecast_years = 3
+months_per_year = 12
+
+for year in range(1, forecast_years + 1):
+    if year &gt; 1:
+        annual_revenue *= Decimal("1") + annual_growth_rate
+
+    monthly_revenue = annual_revenue / Decimal(months_per_year)
+
+    for month in range(1, months_per_year + 1):
+        print(f"Year {year}, Month {month}: ${monthly_revenue:,.2f}")</code></pre>
+<p>This illustration treats the initial annual revenue as year 1 revenue and spreads each year's revenue equally over its twelve months. It does not model seasonality or independent monthly compounding. The placement of the annual calculation is deliberate. Moving it unnecessarily inside the monthly loop could repeat it twelve times and change the financial meaning.</p>
+<h2 id="299-converting-nested-periods-to-a-sequential-period">2.9.9 Converting Nested Periods to a Sequential Period</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>months_per_year = 12
+
+for year in range(1, 4):
+    for month in range(1, months_per_year + 1):
+        period = (year - 1) * months_per_year + month
+        print(year, month, period)</code></pre>
+<p>In general, <code>t = (y - 1)m + p</code>, where <code>t</code> is the sequential period, <code>y</code> the year, <code>m</code> subperiods per year, and <code>p</code> the current subperiod.</p>
+<h2 id="2910-scenario-analysis-with-nested-loops">2.9.10 Scenario Analysis with Nested Loops</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>from decimal import Decimal
+
+growth_rates = [Decimal("0.03"), Decimal("0.05"), Decimal("0.07")]
+discount_rates = [Decimal("0.06"), Decimal("0.08"), Decimal("0.10")]
+
+for growth_rate in growth_rates:
+    for discount_rate in discount_rates:
+        print(f"Growth: {growth_rate:.1%}, Discount: {discount_rate:.1%}")</code></pre>
+<p>If every combination is processed, the model evaluates nine scenario combinations. This is the basic control-flow structure behind a two-dimensional sensitivity grid.</p>
+<h2 id="2911-financial-validation-inside-a-scenario-grid">2.9.11 Financial Validation Inside a Scenario Grid</h2>
+<p>For a constant-growth perpetuity:</p>
+<p><code>TV_n = CF_(n+1) / (r - g)</code></p>
+<p>where <code>CF_(n+1)</code> is expected cash flow in the following period, <code>r</code> is the required return or discount rate, and <code>g</code> is perpetual growth.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>from decimal import Decimal
+
+terminal_year_cash_flow = Decimal("100000.00")
+growth_rates = [Decimal("0.02"), Decimal("0.03"), Decimal("0.04")]
+discount_rates = [Decimal("0.07"), Decimal("0.08"), Decimal("0.09")]
+
+for growth_rate in growth_rates:
+    for discount_rate in discount_rates:
+        if discount_rate &gt; growth_rate:
+            next_period_cash_flow = (
+                terminal_year_cash_flow
+                * (Decimal("1") + growth_rate)
+            )
+            terminal_value = (
+                next_period_cash_flow
+                / (discount_rate - growth_rate)
+            )
+            print(
+                f"g={growth_rate:.1%}, r={discount_rate:.1%}, "
+                f"TV=${terminal_value:,.2f}"
+            )</code></pre>
+<p>The condition <code>discount_rate &gt; growth_rate</code> prevents a zero or negative denominator under this simplified stable-growth formulation. The rates must be finite effective rates with the same period basis, the cash flows must match the discount-rate definition, and the stable-growth series must converge (in the ordinary positive-growth-factor model, r &gt; g and both rates greater than -100%). The terminal value is at time n, not today's present value. It is only one requirement: mathematically executable assumptions are not automatically economically credible.</p>
+<h2 id="2912-conditional-logic-inside-a-loop">2.9.12 Conditional Logic Inside a Loop</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
+
+cash_flows = [
+    Decimal("-1000.00"),
+    Decimal("300.00"),
+    Decimal("-200.00"),
+    Decimal("700.00"),
+]
+
+for cash_flow in cash_flows:
+    if cash_flow &gt; 0:
+        print("Inflow:", cash_flow)
+    elif cash_flow &lt; 0:
+        print("Outflow:", cash_flow)
+    else:
+        print("Zero cash flow:", cash_flow)</code></pre>
+<p>The loop processes observations and the conditional classifies each observation.</p>
+<h2 id="2913-loop-inside-a-conditional">2.9.13 Loop Inside a Conditional</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>investment_active = True
+cash_flows = [1000, 1200, 1400]
+
+if investment_active:
+    for cash_flow in cash_flows:
+        print(cash_flow)</code></pre>
+<p>This pattern can prevent calculations from running when a model is in an inapplicable state.</p>
+<h2 id="2914-multi-level-financial-classification">2.9.14 Multi-Level Financial Classification</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
+
+transactions = [
+    Decimal("500.00"),
+    Decimal("-2000.00"),
+    Decimal("15000.00"),
+    Decimal("-400.00"),
+]
+
+large_inflow_threshold = Decimal("10000.00")
+large_outflow_threshold = Decimal("1000.00")
+
+for amount in transactions:
+    if amount == 0:
+        print("Zero cash flow")
+    elif amount &gt; 0:
+        if amount &gt;= large_inflow_threshold:
+            print("Large inflow")
+        else:
+            print("Standard inflow")
+    else:
+        if abs(amount) &gt;= large_outflow_threshold:
+            print("Large outflow")
+        else:
+            print("Standard outflow")</code></pre>
+<p>Nested conditions are appropriate because magnitude classification occurs within direction classification.</p>
+<h2 id="2915-state-has-a-logical-level">2.9.15 State Has a Logical Level</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>portfolio_total = 0
+
+for portfolio in portfolios:
+    security_total = 0
+
+    for security in portfolio:
+        security_total += security.value
+
+    portfolio_total += security_total</code></pre>
+<p><code>security_total</code> belongs inside the portfolio loop because each portfolio requires a fresh subtotal. <code>portfolio_total</code> belongs outside because it accumulates across portfolios.</p>
+<blockquote>
+<p><strong>Initialize accumulated state at the level where that state logically belongs.</strong></p>
+</blockquote>
+<h2 id="2916-annual-totals-and-grand-totals">2.9.16 Annual Totals and Grand Totals</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>revenues = [
+    [100, 110, 120],
+    [130, 140, 150],
+]
+
+grand_total = 0
+
+for year_revenues in revenues:
+    annual_total = 0
+
+    for revenue in year_revenues:
+        annual_total += revenue
+
+    grand_total += annual_total
+    print("Annual total:", annual_total)
+
+print("Grand total:", grand_total)</code></pre>
+<p>Correct initialization mirrors the hierarchy of the accumulated state.</p>
+<h2 id="2917-scenario-state-must-be-reset">2.9.17 Scenario State Must Be Reset</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("50000.00")
+return_scenarios = [Decimal("0.04"), Decimal("0.07"), Decimal("0.10")]
+investment_years = 5
+
+for annual_return in return_scenarios:
+    balance = initial_investment
+
+    for year in range(1, investment_years + 1):
+        balance *= Decimal("1") + annual_return
+        print(f"Year {year}: ${balance:,.2f}")</code></pre>
+<p><code>balance = initial_investment</code> must execute once for each scenario. Otherwise one scenario could begin with the ending state of the previous scenario, producing state contamination.</p>
+<h2 id="2918-nested-financial-data">2.9.18 Nested Financial Data</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>cash_flows = [
+    [1000, 1200, 1300],
+    [1500, 1600, 1700],
+]
+
+for scenario_cash_flows in cash_flows:
+    for cash_flow in scenario_cash_flows:
+        print(cash_flow)</code></pre>
+<p>When data hierarchy, control-flow hierarchy, and financial interpretation align, the program becomes easier to reason about.</p>
+<h2 id="2919-avoid-repeating-work-at-the-wrong-level">2.9.19 Avoid Repeating Work at the Wrong Level</h2>
+<p>If an annual rate needs to be determined once per year, calculate it outside the monthly loop rather than twelve times inside it. Calculation placement can affect performance, numerical consistency, external data access, logging volume, reproducibility, and financial interpretation.</p>
+<p>A calculation should normally be placed at the narrowest logical level at which it needs to change.</p>
+<h2 id="2920-computational-scale">2.9.20 Computational Scale</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>for scenario in range(10):
+    for year in range(20):
+        for month in range(12):
+            ...</code></pre>
+<p>With full execution, the innermost body runs <code>10 × 20 × 12 = 2,400</code> times. A workload of 10,000 instruments × 100 scenarios × 360 periods contains 360,000,000 innermost iterations.</p>
+<p>The lesson is not that nested loops are inherently inefficient, but that modest dimensions can create very large workloads when multiplied together.</p>
+<h2 id="2921-order-of-nesting-matters">2.9.21 Order of Nesting Matters</h2>
+<p>A model may iterate securities then scenarios, or scenarios then securities. If all combinations are processed, both can represent the same Cartesian set, but ordering can affect result organization, aggregation, shared calculations, state initialization, caching, logging, data access, and readability.</p>
+<p>The outer loop should generally represent the higher-level unit of work for the model.</p>
+<h2 id="2922-avoid-excessive-nesting">2.9.22 Avoid Excessive Nesting</h2>
+<p>Deep nesting creates substantial cognitive overhead. When nesting becomes difficult to follow, consider combining conditions that genuinely form one rule, separating validation from calculation, reorganizing data, extracting meaningful operations into functions, or redesigning the workflow.</p>
+<p>Later sections introduce additional loop-control and function techniques that can simplify some nested structures.</p>
+<h2 id="2923-flatten-conditions-when-they-represent-one-rule">2.9.23 Flatten Conditions When They Represent One Rule</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>if (
+    expected_return &gt;= required_return
+    and risk_score &lt;= maximum_risk
+):
+    print("Approved")</code></pre>
+<p>If conditions form one approval rule, a combined Boolean expression may be clearer. If each stage has separate outcomes or downstream processing, nesting may better express the decision tree.</p>
+<h2 id="2924-practical-example--multi-year-monthly-cash-forecast">2.9.24 Practical Example — Multi-Year Monthly Cash Forecast</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>from decimal import Decimal
+
+starting_cash = Decimal("100000.00")
+monthly_revenue = Decimal("30000.00")
+monthly_expenses = Decimal("24000.00")
+forecast_years = 3
+months_per_year = 12
+cash_balance = starting_cash
+
+for year in range(1, forecast_years + 1):
+    for month in range(1, months_per_year + 1):
+        net_cash_flow = monthly_revenue - monthly_expenses
+        cash_balance += net_cash_flow
+        print(
+            f"Year {year}, Month {month}, "
+            f"Cash = ${cash_balance:,.2f}"
+        )</code></pre>
+<p><code>cash_balance</code> is intentionally initialized outside both loops because the balance carries forward across the entire forecast horizon.</p>
+<h2 id="2925-practical-example--multi-scenario-investment-projection">2.9.25 Practical Example — Multi-Scenario Investment Projection</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("50000.00")
+return_scenarios = [Decimal("0.04"), Decimal("0.07"), Decimal("0.10")]
+investment_years = 5
+
+for annual_return in return_scenarios:
+    balance = initial_investment
+
+    for year in range(1, investment_years + 1):
+        balance *= Decimal("1") + annual_return
+        print(
+            f"Return {annual_return:.1%}, Year {year}, "
+            f"Balance ${balance:,.2f}"
+        )</code></pre>
+<p>The outer loop changes the scenario, the inner loop advances time, and scenario state resets before each new scenario.</p>
+<h2 id="2926-practical-example--educational-eligibility-decision-tree">2.9.26 Practical Example — Educational Eligibility Decision Tree</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>credit_score = 740
+debt_to_income = 0.32
+minimum_credit_score = 680
+maximum_debt_to_income = 0.40
+
+if credit_score &gt;= minimum_credit_score:
+    if debt_to_income &lt;= maximum_debt_to_income:
+        if credit_score &gt;= 760:
+            rate_tier = "Tier 1"
+        elif credit_score &gt;= 720:
+            rate_tier = "Tier 2"
+        else:
+            rate_tier = "Tier 3"
+        print(f"Eligible — {rate_tier}")
+    else:
+        print("Not eligible — DTI above example threshold")
+else:
+    print("Not eligible — credit score below example threshold")</code></pre>
+<p>This is an instructional programming example only. Real lending eligibility, underwriting, pricing, and credit decisions involve substantially more complex legal, regulatory, contractual, governance, data-quality, model-risk, and fair-lending requirements. The thresholds shown should not be interpreted as real lending recommendations.</p>
+<h2 id="2927-testing-nested-financial-logic">2.9.27 Testing Nested Financial Logic</h2>
+<p>Test important boundaries across decision hierarchies, nested loops, and stateful models: values just below and exactly at thresholds, first and final periods, zero and one period, one and multiple scenarios, empty data, each rejection path, scenario-start state, final state, and state reset before the next scenario.</p>
+<p>A defect hidden inside one branch or one nested combination may remain invisible under ordinary happy-path testing.</p>
+<h2 id="2928-auditability-and-explainability">2.9.28 Auditability and Explainability</h2>
+<p>Meaningful names expose the reasoning represented by control flow:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>decision = "Reject"
+if meets_return_requirement:
+    if meets_risk_requirement:
+        if has_sufficient_liquidity:
+            decision = "Approve"</code></pre>
+<p>The initial rejection state is reset on every evaluation so a failed condition cannot retain a previous approval. A reviewer should be able to determine what condition was evaluated, why it was evaluated, which branch executed, which assumption controlled it, what calculation followed, which state changed, and what result was produced.</p>
+<h2 id="2929-common-failure-patterns">2.9.29 Common Failure Patterns</h2>
+<ol type="1">
+<li>Incorrect indentation.</li>
+<li>Excessive nesting.</li>
+<li>Failing to reset scenario state.</li>
+<li>Initializing state at the wrong level.</li>
+<li>Repeating work at the wrong level.</li>
+<li>Incorrect period boundaries.</li>
+<li>Assuming every scenario combination is valid.</li>
+<li>Ignoring computational scale.</li>
+<li>Mixing unrelated business rules.</li>
+<li>Ambiguous state ownership.</li>
+</ol>
+<h2 id="2930-production-modeling-checklist">2.9.30 Production Modeling Checklist</h2>
+<p>Before implementing nested control flow, verify the financial hierarchy represented by each nesting level, outer and inner dimensions, calculation frequency, state ownership and reset behavior, parameter validity, period boundaries, computational scale, test coverage, and whether the resulting decision or calculation can be explained to a reviewer.</p>
+<h2 id="2931-key-takeaways">2.9.31 Key Takeaways</h2>
+<ul>
+<li>Nested conditionals can represent dependent financial decisions.</li>
+<li>Combined Boolean conditions are often clearer when tests form one rule.</li>
+<li>Nested loops naturally represent dimensions such as years and months.</li>
+<li>Nested loops can generate scenario and sensitivity combinations.</li>
+<li>Full nested-loop execution counts multiply across dimensions, but actual counts may differ when loops do not complete normally.</li>
+<li>Initialize financial state at the level where it logically belongs.</li>
+<li>Reset scenario-specific state before each scenario.</li>
+<li>Validate parameter combinations before financial calculations.</li>
+<li>Make timing assumptions explicit in valuation formulas.</li>
+<li>Avoid repeating calculations at unnecessarily deep levels.</li>
+<li>Estimate computational scale before implementing large scenario models.</li>
+<li>Test branch boundaries, period boundaries, and state-reset behavior.</li>
+<li>Use descriptive names so nested logic remains auditable.</li>
+</ul>
+<blockquote>
+<p><strong>Nested control flow should mirror the hierarchy of the financial model.</strong></p>
+</blockquote>
+<p>When program structure matches financial structure—scenario, year, month, instrument, transaction, eligibility rule, or classification level—the code becomes easier to understand, validate, test, audit, and extend.</p>
+<h2 id="worked-check">Worked check</h2>
+<p>For the 3% growth and 8% discount pair, the first payment after the terminal date is 103,000. The terminal value is 103,000 / 0.05 = 2,060,000. Each successive discounted payment is 1.03/1.08 times the previous one. This ratio below one explains convergence. To value that terminal amount today, discount it back over the remaining periods.</p>
+<h2 id="references">References</h2>
+<p>The historical internal workflow label below does not establish external review, copyright/redistribution clearance, supported-platform validation or final publication approval.</p>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<ul>
+<li>Python Software Foundation. <em>Python Language Reference — Compound Statements</em>. Current Python documentation.</li>
+<li>Python Software Foundation. <em>Python Tutorial — More Control Flow Tools</em>. Current Python documentation.</li>
+<li>Python Software Foundation. <em>Built-in Types — Ranges</em>. Current Python documentation.</li>
+<li>Python Software Foundation. <em><code>decimal</code> — Decimal Fixed-Point and Floating-Point Arithmetic</em>. Current Python documentation.</li>
+<li>Aswath Damodaran, <a href="https://pages.stern.nyu.edu/adamodar/pdfiles/eqnotes/dcfval.pdf#page=128">DCF Valuation — Stable Growth and Terminal Value</a>, Stern School of Business, New York University.</li>
+</ul>
+<hr>
+<p><strong>2.9 — Revised Final / Canonical Edition → COMPLETE.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="2.08-range-and-financial-time-periods.html">Previous · 2.8 — range() and Financial Time Periods</a><a href="2.10-break-continue-and-loop-control.html">Next · 2.10 — break, continue, and Loop Control</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

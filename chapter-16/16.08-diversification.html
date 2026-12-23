@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.8 — Diversification</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="168--diversification">16.8 — Diversification</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain diversification through covariance; quantify the effect of correlation and asset count on portfolio volatility; calculate diversification benefit, diversification ratio, and concentration-based effective holdings; distinguish idiosyncratic from systematic risk; and identify failure modes in historical diversification estimates.</p>
+<h2 id="1-what-diversification-means">1. What diversification means</h2>
+<p><strong>Diversification</strong> distributes a portfolio across exposures that do not move perfectly together. The mathematical goal is often to reduce total return variance for a given set of expected returns, constraints, and economic exposures.</p>
+<p>Adding more securities is not sufficient by itself. Ten highly correlated holdings may offer less effective diversification than a smaller set of genuinely different risk exposures.</p>
+<p>For fixed portfolio weights <strong>w</strong> and return covariance matrix <strong>Σ</strong>:</p>
+<p><strong>σₚ²=wᵀΣw.</strong></p>
+<p>Diversification is driven by the full covariance structure, not only by individual asset volatilities.</p>
+<h2 id="2-the-two-asset-diversification-equation">2. The two-asset diversification equation</h2>
+<p>For two assets:</p>
+<p><strong>σₚ²=w₁²σ₁²+w₂²σ₂²+2w₁w₂σ₁σ₂ρ₁₂.</strong></p>
+<p>For positive weights, reducing correlation while keeping weights and standalone volatilities fixed reduces portfolio variance. If the portfolio has short exposures, the effect can reverse.</p>
+<p>Consider equal 50/50 weights and two assets each with 20% volatility:</p>
+<p><strong>σₚ²=.02+.02ρ.</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Correlation</th>
+<th style="text-align: right;">Variance</th>
+<th style="text-align: right;">Volatility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+1</td>
+<td style="text-align: right;">.04</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="even">
+<td>+0.5</td>
+<td style="text-align: right;">.03</td>
+<td style="text-align: right;">17.32%</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">.02</td>
+<td style="text-align: right;">14.14%</td>
+</tr>
+<tr class="even">
+<td>−1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Perfect negative correlation is an idealized mathematical case; it should not be treated as a practical promise of risk-free returns.</p>
+<h2 id="3-why-perfect-correlation-eliminates-diversification-benefit">3. Why perfect correlation eliminates diversification benefit</h2>
+<p>When ρ=+1 and weights are nonnegative:</p>
+<p><strong>σₚ=w₁σ₁+w₂σ₂.</strong></p>
+<p>The portfolio's volatility equals the weighted average standalone volatility, so there is no covariance-based volatility reduction.</p>
+<p>For correlations below +1, diversification can reduce volatility, provided the covariance matrix is valid and the portfolio composition supports it.</p>
+<h2 id="4-diversification-benefit">4. Diversification benefit</h2>
+<p>A simple absolute measure is:</p>
+<p><strong>Diversification benefit = Σᵢwᵢσᵢ−σₚ</strong>, for a long-only fully invested portfolio.</p>
+<p>For two equal-weight assets with σ=.2 and zero correlation:</p>
+<p><strong>Σᵢwᵢσᵢ=.2.</strong></p>
+<p><strong>σₚ=√.02≈.141421.</strong></p>
+<p>Therefore the benefit is <strong>.2−.141421≈.058579</strong>, or approximately <strong>5.86 percentage points</strong> of volatility.</p>
+<p>This is a comparison of risk measures, not a return premium.</p>
+<h2 id="5-diversification-ratio">5. Diversification ratio</h2>
+<p>For nonnegative weights and positive portfolio volatility, define:</p>
+<p><strong>DR=(Σᵢwᵢσᵢ)/σₚ.</strong></p>
+<p>In the preceding example:</p>
+<p><strong>DR=.2/√.02≈1.4142.</strong></p>
+<p>A ratio of one means no volatility reduction relative to weighted standalone volatility. A larger value indicates more reduction under this specific metric.</p>
+<p>If σₚ=0, the ratio is undefined (or may be treated as unbounded in a limiting analysis). The reference implementation raises an error instead of dividing by zero.</p>
+<h2 id="6-equal-weight-equal-volatility-equal-correlation-model">6. Equal-weight, equal-volatility, equal-correlation model</h2>
+<p>Suppose N assets have identical volatility σ, identical pairwise correlation ρ, and equal weights 1/N. Then:</p>
+<p><strong>σₚ²=σ²[ρ+(1−ρ)/N].</strong></p>
+<p>This formula follows by adding N diagonal variance terms and N(N−1) ordered off-diagonal covariance terms.</p>
+<p>For N=5, σ=.2, and ρ=.25:</p>
+<p><strong>σₚ²=.04[.25+.75/5]=.04(.40)=.016.</strong></p>
+<p><strong>σₚ≈12.65%.</strong></p>
+<p>As N becomes large, for fixed ρ≥0:</p>
+<p><strong>σₚ²→σ²ρ.</strong></p>
+<p>If σ=.2 and ρ=.25, the limiting volatility is 10%. Adding more names cannot eliminate that common correlation component.</p>
+<h2 id="7-valid-equicorrelation-constraints">7. Valid equicorrelation constraints</h2>
+<p>For an N×N equicorrelation matrix to be positive semidefinite:</p>
+<p><strong>−1/(N−1)≤ρ≤1</strong> for N≥2.</p>
+<p>For N=3, ρ must be at least −.5. A proposed three-asset matrix with all off-diagonal correlations −.75 is mathematically invalid.</p>
+<p>The lower bound changes with N. For N=1, pairwise correlation is not applicable.</p>
+<h2 id="8-idiosyncratic-versus-systematic-risk">8. Idiosyncratic versus systematic risk</h2>
+<p>A simplified single-factor return model is:</p>
+<p><strong>Rᵢ=αᵢ+βᵢF+εᵢ.</strong></p>
+<p>Here F is a shared factor and εᵢ represents asset-specific variation.</p>
+<p>When residual risks are sufficiently independent, holding more diversified assets can reduce the residual component of portfolio variance. The common factor exposure generally remains unless deliberately hedged or offset.</p>
+<p>This explains why portfolios with many securities can still experience substantial losses during broad market declines.</p>
+<h2 id="9-concentration-and-effective-number-of-holdings">9. Concentration and effective number of holdings</h2>
+<p>A simple concentration statistic for nonnegative weights summing to one is the <strong>Herfindahl–Hirschman Index (HHI)</strong>:</p>
+<p><strong>HHI=Σᵢwᵢ².</strong></p>
+<p>The corresponding concentration-based effective number is:</p>
+<p><strong>N_eff=1/HHI.</strong></p>
+<p>For weights [.5,.25,.25]:</p>
+<p><strong>HHI=.25+.0625+.0625=.375.</strong></p>
+<p><strong>N_eff=1/.375≈2.667.</strong></p>
+<p>Although the portfolio holds three assets, its capital allocation is as concentrated as approximately 2.667 equally weighted positions under this measure.</p>
+<p>This statistic measures <strong>weight concentration</strong>, not independence of returns. Correlated holdings can have a high effective name count but little risk diversification.</p>
+<h2 id="10-number-of-assets-versus-number-of-independent-risks">10. Number of assets versus number of independent risks</h2>
+<p>The equal-correlation model illustrates why name count alone can mislead:</p>
+<ul>
+<li>With zero correlation, equal-weight variance falls proportionally to 1/N.</li>
+<li>With positive common correlation, the variance approaches a positive floor.</li>
+<li>With concentrated weights, the effective number of holdings can be far below the actual number of names.</li>
+<li>With overlapping sector, geography, currency, or factor exposures, the true risk drivers may be fewer than the number of securities.</li>
+</ul>
+<p>An effective diversification review should inspect capital concentration, factor exposure, covariance, liquidity, and scenario risk together.</p>
+<h2 id="11-correlation-regimes-and-stress-diversification">11. Correlation regimes and stress diversification</h2>
+<p>Correlations are not fixed physical constants. During market stress, assets that seemed distinct may respond to the same funding, liquidity, macroeconomic, or risk-aversion shock.</p>
+<p>Historical covariance matrices can understate co-movement in rare events. Stress tests should consider:</p>
+<ul>
+<li>Correlations increasing toward one.</li>
+<li>Credit spreads widening simultaneously.</li>
+<li>Equity and commodity exposures reacting to shared macro factors.</li>
+<li>FX movements amplifying foreign-asset losses.</li>
+<li>Liquidity disappearing across holdings.</li>
+<li>Rebalancing becoming expensive or operationally constrained.</li>
+</ul>
+<p>Diversification reduces some risks; it does not eliminate tail risk.</p>
+<h2 id="12-diversification-across-currencies-and-horizons">12. Diversification across currencies and horizons</h2>
+<p>Returns must be measured in a consistent currency and horizon. A foreign asset's base-currency return includes both local asset return and FX effects:</p>
+<p><strong>1+R_base=(1+R_local)(1+R_FX).</strong></p>
+<p>FX exposure can increase or decrease correlation with domestic assets. Mixing local-currency and base-currency return series can produce misleading covariance and diversification measures.</p>
+<p>Daily and monthly covariance estimates are also not directly interchangeable without stated aggregation assumptions.</p>
+<h2 id="13-rebalancing-and-diversification-drift">13. Rebalancing and diversification drift</h2>
+<p>Portfolio weights change as asset prices move. A portfolio that starts diversified may become concentrated after one position strongly outperforms.</p>
+<p>Rebalancing can restore target exposures, but introduces transaction costs, taxes, execution risk, and timing choices.</p>
+<p>For risk management, recompute diversification metrics using <strong>current weights</strong> and a defensible covariance estimate, not only original target weights.</p>
+<h2 id="14-limits-of-common-diversification-metrics">14. Limits of common diversification metrics</h2>
+<p>The diversification ratio, HHI, and covariance-based volatility describe different aspects of portfolio construction:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Primary question</th>
+<th>Important limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Portfolio volatility</td>
+<td>How variable are portfolio returns?</td>
+<td>Can miss tails and nonlinear losses</td>
+</tr>
+<tr class="even">
+<td>Diversification ratio</td>
+<td>How much lower is combined volatility than weighted standalone volatility?</td>
+<td>Sensitive to covariance estimate; long-only convention</td>
+</tr>
+<tr class="odd">
+<td>HHI</td>
+<td>How concentrated is invested capital?</td>
+<td>Ignores correlation and economic exposures</td>
+</tr>
+<tr class="even">
+<td>Effective holdings</td>
+<td>How many equal-weight positions match concentration?</td>
+<td>Not the number of independent risk factors</td>
+</tr>
+<tr class="odd">
+<td>Stress loss</td>
+<td>What happens under specified adverse scenarios?</td>
+<td>Depends on scenario design</td>
+</tr>
+</tbody>
+</table>
+</div><p>Use several complementary metrics rather than claiming any one measure proves a portfolio is safe.</p>
+<h2 id="15-python-reference-implementation">15. Python reference implementation</h2>
+<p>Save as <code>diversification.py</code>. This standard-library implementation calculates covariance-based portfolio volatility, diversification benefit, diversification ratio, HHI-based effective number of holdings, and valid equicorrelation covariance matrices. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+from typing import Sequence, Union
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator)/Decimal(x.denominator)).sqrt()
+
+def psd(a: list[list[Fraction]]) -&gt; bool:
+    # Exact Schur complements; a zero pivot must have an all-zero row.
+    exact_a=[row[:] for row in a]
+    for k in range(len(exact_a)):
+        pivot=exact_a[k][k]
+        if pivot&lt;0:
+            return False
+        if pivot==0:
+            if any(exact_a[k][j]!=0 for j in range(k+1,len(exact_a))):
+                return False
+            continue
+        for i in range(k+1,len(exact_a)):
+            for j in range(i,len(exact_a)):
+                exact_a[i][j]-=exact_a[i][k]*exact_a[k][j]/pivot
+                exact_a[j][i]=exact_a[i][j]
+    return True
+
+def _covariance(cov: Sequence[Sequence[float]], tolerance: float = 1e-10) -&gt; tuple[list[list[Fraction]], Fraction]:
+    relative=exact(tolerance)
+    if relative&lt;0 or relative&gt;Fraction(1,10**6):
+        raise ValueError("relative tolerance must be in [0,1e-6]")
+    n=None
+    if not isinstance(cov,(list,tuple)) or not cov:
+        raise ValueError("nonempty square covariance required")
+    if n is None:
+        n=len(cov)
+    if len(cov)!=n or any(not isinstance(row,(list,tuple)) or len(row)!=n for row in cov):
+        raise ValueError("square aligned covariance required")
+    a=[[exact(x) for x in row] for row in cov]
+    if any(a[i][i]&lt;0 for i in range(n)):
+        raise ValueError("negative asset variance")
+    scale=max(a[i][i] for i in range(n))
+    delta=scale*relative
+    for i in range(n):
+        for j in range(i+1,n):
+            if abs(a[i][j]-a[j][i])&gt;max(abs(a[i][j]),abs(a[j][i]))*relative+delta:
+                raise ValueError("covariance must be symmetric within stated tolerance")
+            a[i][j]=a[j][i]=(a[i][j]+a[j][i])/2
+    if any(a[i][i]==0 and any(a[i][j]!=0 for j in range(n)) for i in range(n)):
+        raise ValueError("zero variance requires zero covariance row")
+    shifted=[[a[i][j]+(delta if i==j else 0) for j in range(n)] for i in range(n)]
+    if not psd(shifted):
+        raise ValueError("covariance is not PSD within scale-relative tolerance")
+    return a,delta
+
+def _weights(weights: Sequence[float]) -&gt; list[Fraction]:
+    if not isinstance(weights,(list,tuple)) or not weights:
+        raise ValueError("nonempty long-only weights required")
+    w=[exact(x) for x in weights]
+    if any(x&lt;0 for x in w):
+        raise ValueError("long-only weights required")
+    budget=sum(w, Fraction(0))
+    if abs(budget-1)&gt;Fraction(1,10**10):
+        raise ValueError("weights must sum to one")
+    return [x/budget for x in w]
+
+def _inputs(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; tuple[list[list[Fraction]], list[Fraction], Fraction]:
+    w=_weights(weights)
+    a,_=_covariance(covariance)
+    if len(w)!=len(a):
+        raise ValueError("aligned weights and covariance required")
+    if any(a[i][j]**2&gt;a[i][i]*a[j][j] for i in range(len(w)) for j in range(i+1,len(w))):
+        raise ValueError("pairwise covariance exceeds variance bound")
+    q=sum((w[i]*a[i][j]*w[j] for i in range(len(w)) for j in range(len(w))), Fraction(0))
+    if q&lt;0:
+        raise ValueError("negative exact requested quadratic form")
+    return a,w,q
+
+def validate(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; int:
+    return len(_inputs(weights,covariance)[1])
+
+def portfolio_variance(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; float:
+    return report(_inputs(weights,covariance)[2])
+
+def portfolio_volatility(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; float:
+    return report(root(_inputs(weights,covariance)[2]))
+
+def dec(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator)/Decimal(x.denominator)
+
+def standalone(a: list[list[Fraction]], w: list[Fraction]) -&gt; Decimal:
+    return sum((dec(w[i])*root(a[i][i]) for i in range(len(w))), Decimal(0))
+
+def weighted_standalone_volatility(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; float:
+    a,w,_=_inputs(weights,covariance)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report(standalone(a,w))
+
+def diversification_benefit(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; float:
+    a,w,q=_inputs(weights,covariance)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        numerator=Decimal(0)
+        for i in range(len(w)):
+            for j in range(i+1,len(w)):
+                product=a[i][i]*a[j][j];c=a[i][j]
+                # Rationalize small sqrt(product)-c rather than subtract roots.
+                if c&gt;=0:
+                    denominator=root(product)+dec(c)
+                    gap=dec(product-c*c)/denominator if denominator else Decimal(0)
+                else:
+                    gap=root(product)-dec(c)
+                numerator+=2*dec(w[i]*w[j])*gap
+        denominator=standalone(a,w)+root(q)
+        return report(numerator/denominator if denominator else Decimal(0))
+
+def diversification_ratio(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; float:
+    a,w,q=_inputs(weights,covariance)
+    if q==0:
+        raise ValueError("diversification ratio undefined at zero portfolio volatility")
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report(standalone(a,w)/root(q))
+
+def effective_number(weights: Sequence[float]) -&gt; float:
+    w=_weights(weights)
+    return report(1/sum((x*x for x in w), Fraction(0)))
+
+def equal_asset_covariance(n: int, volatility: float, correlation: float) -&gt; list[list[float]]:
+    if type(n) is not int or n&lt;1:
+        raise ValueError("positive integer asset count required")
+    s=exact(volatility);rho=exact(correlation)
+    if s&lt;0:
+        raise ValueError("nonnegative volatility required")
+    lower=Fraction(-1,n-1) if n&gt;1 else Fraction(-1)
+    epsilon=Fraction(1,10**12)
+    if rho&lt;lower-epsilon or rho&gt;1+epsilon:
+        raise ValueError("equicorrelation must satisfy PSD bound")
+    if abs(rho-lower)&lt;=epsilon:
+        rho=lower
+    elif abs(rho-1)&lt;=epsilon:
+        rho=Fraction(1)
+    variance=report(s*s)
+    off=report(exact(variance)*rho) if n&gt;1 else 0.0
+    # Round negative endpoint entries inward so the reported matrix stays feasible.
+    while n&gt;1 and exact(off)&lt;lower*exact(variance):
+        off=math.nextafter(off,0.0)
+    if n&gt;1 and rho!=0 and s!=0 and off==0:
+        raise ValueError("nonzero generated covariance cannot be reported feasibly")
+    return [[variance if i==j else off for j in range(n)] for i in range(n)]
+
+class DiversificationTests(unittest.TestCase):
+    def test_01_uncorrelated(self) -&gt; None:
+        c=equal_asset_covariance(2,.2,0)
+        self.assertAlmostEqual(portfolio_volatility([.5,.5],c),math.sqrt(.02))
+    def test_02_perfect_positive(self) -&gt; None:
+        c=equal_asset_covariance(2,.2,1)
+        self.assertAlmostEqual(portfolio_volatility([.5,.5],c),.2)
+    def test_03_negative(self) -&gt; None:
+        c=equal_asset_covariance(2,.2,-1)
+        self.assertAlmostEqual(portfolio_volatility([.5,.5],c),0)
+    def test_04_ratio(self) -&gt; None:
+        c=equal_asset_covariance(2,.2,0)
+        self.assertAlmostEqual(diversification_ratio([.5,.5],c),math.sqrt(2))
+    def test_05_benefit(self) -&gt; None:
+        c=equal_asset_covariance(2,.2,0)
+        self.assertAlmostEqual(diversification_benefit([.5,.5],c),.2-math.sqrt(.02))
+    def test_06_equal_number(self) -&gt; None:self.assertAlmostEqual(effective_number([.25]*4),4)
+    def test_07_concentrated(self) -&gt; None:self.assertAlmostEqual(effective_number([1,0,0]),1)
+    def test_08_mixed(self) -&gt; None:self.assertAlmostEqual(effective_number([.5,.25,.25]),1/.375)
+    def test_09_three_assets(self) -&gt; None:
+        c=equal_asset_covariance(3,.3,0)
+        self.assertAlmostEqual(portfolio_variance([1/3]*3,c),.03)
+    def test_10_zero_volatility(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            diversification_ratio([.5,.5],equal_asset_covariance(2,.2,-1))
+    def test_11_invalid_equicorrelation(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            equal_asset_covariance(3,.2,-.75)
+    def test_12_invalid_weights(self) -&gt; None:
+        for w in ([.6,.3],[-.1,1.1],[float("nan"),1]):
+            with self.assertRaises(ValueError):effective_number(w)
+
+if __name__=="__main__":
+    weights=[.5,.5]
+    covariance=equal_asset_covariance(2,.2,0)
+    print("Portfolio volatility:",portfolio_volatility(weights,covariance))
+    print("Diversification ratio:",diversification_ratio(weights,covariance))
+    print("Effective number of holdings:",effective_number(weights))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python diversification.py
+python -m compileall -q diversification.py</code></pre>
+<p><strong>Validation boundary:</strong> Long-only fully invested weights accepted within <code>1e-10</code> of unit budget are explicitly normalized before every metric. Integer/displayed-decimal rational intermediates retain cancellation and small values; Decimal roots use 80 digits. Required float fields must be finite and preserve nonzero exact values or raise <code>ValueError</code>. SD and ratios are calculated before prematurely converting variance to float, so a valid SD may be reportable when variance is not. Benefit uses the rationalized difference <code>(standalone²−portfolio_variance)/(standalone+portfolio_SD)</code>, with pairwise gaps also rationalized, to retain tiny positive benefits lost by subtracting rounded SDs.</p>
+<p>Arbitrary matrices receive the full scale-relative PSD screen described in Section 16.7: symmetry within pair-relative plus diagonal-scale tolerance is averaged, negative diagonals and nonzero zero-variance rows reject, and rational Schur complements test <code>matrix + delta*I</code>, <code>delta=1e-10*max(diagonal)</code>. Pairwise Cauchy bounds are additionally enforced exactly on the accepted symmetric input; requested negative exact variance is rejected, not clipped. Numerical screening is not exact PSD certification or empirical calibration.</p>
+<p>Generated equicorrelation models snap rho to the exact theoretical lower or upper endpoint when within <code>1e-12</code>, including tiny excursions outside the bound; farther excursions reject. This is an explicit model-boundary convention, not acceptance of invalid rho. For N=1, rho is unused but must be finite and within the declared [-1,1] bounds/tolerance. Generated entries use the reported diagonal variance; negative endpoint entries are rounded inward when necessary to keep the reported matrix within its lower bound. Thus an ideal zero boundary variance can become a tiny positive variance after reporting. Nonzero generated covariance entries that cannot be reported feasibly raise <code>ValueError</code>.</p>
+<p>Scoped source execution and baseline failures: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-diversification-review/README.md">Section 16.8 review</a>. Inputs must share asset order, base currency and return horizon; actual data timing, production performance/conditioning and independent acceptance remain outside scope.</p>
+<h2 id="16-hands-on-lab--measure-diversification-quality">16. Hands-on lab — Measure diversification quality</h2>
+<p><strong>Scenario:</strong> Fictional asset order [A,B], each with 20% volatility, equal 50/50 weights, one common synthetic return period and fictional common USD. Covariance is in squared decimal-return units; no real dates, estimator window or calibration are supplied.</p>
+<ol type="1">
+<li>Create a covariance matrix with correlation +1.</li>
+<li>Calculate portfolio volatility and diversification ratio.</li>
+<li>Repeat with correlation +.5.</li>
+<li>Repeat with correlation 0.</li>
+<li>Repeat with correlation −1 and handle zero portfolio volatility.</li>
+<li>Compare the diversification benefit across scenarios.</li>
+<li>Use three fictional assets, SD .2 each, weights [1/3]*3 and rho −.5. The ideal model is PSD and gives zero equal-weight variance; rho −.75 must reject. Generated bound snapping is a declared numerical convention.</li>
+<li>Separately use capital weights [.5,.25,.25]; calculate HHI .375 as a learner formula and call source <code>effective_number</code> for 8/3. The source exports no standalone HHI function.</li>
+<li>Compare effective holdings against actual holdings.</li>
+<li>Stress the original two-asset model from rho 0 through .5 to 1 with weights/standalone SDs fixed: portfolio SD rises from sqrt(.02) to sqrt(.03) to .2. These are feasible synthetic states, not empirical crisis forecasts.</li>
+<li>Explain why correlated sector exposures reduce effective diversification.</li>
+<li>Preserve separately labelled fixtures, conventions, input/listing hashes, code revision, actual results and scoped limits. FX conversion, factor calibration, rebalancing/costs and independent acceptance remain unexecuted.</li>
+</ol>
+<p><strong>Acceptance references:</strong> At ρ=0, volatility≈14.14% and diversification ratio≈1.4142. For weights [.5,.25,.25], HHI=.375 and effective holdings≈2.667.</p>
+<h2 id="17-thirty-worked-exercises">17. Thirty worked exercises</h2>
+<h3 id="exercise-01--equal-independent-assets">Exercise 01 — Equal independent assets</h3>
+<p><strong>Question:</strong> Two assets, σ=.2, weights 50/50, ρ=0.</p>
+<p><strong>Worked solution:</strong> Portfolio variance=.02, volatility≈14.14%.</p>
+<h3 id="exercise-02--perfect-correlation">Exercise 02 — Perfect correlation</h3>
+<p><strong>Question:</strong> Same portfolio, ρ=1.</p>
+<p><strong>Worked solution:</strong> Volatility=20%; no covariance-based benefit.</p>
+<h3 id="exercise-03--negative-correlation">Exercise 03 — Negative correlation</h3>
+<p><strong>Question:</strong> Same portfolio, ρ=−1.</p>
+<p><strong>Worked solution:</strong> Volatility=0 under the idealized model.</p>
+<h3 id="exercise-04--half-correlation">Exercise 04 — Half correlation</h3>
+<p><strong>Question:</strong> Same portfolio, ρ=.5.</p>
+<p><strong>Worked solution:</strong> Variance=.03; volatility≈17.32%.</p>
+<h3 id="exercise-05--weighted-standalone-risk">Exercise 05 — Weighted standalone risk</h3>
+<p><strong>Question:</strong> Two assets, σ=.2, weights 50/50.</p>
+<p><strong>Worked solution:</strong> Weighted standalone volatility=.2.</p>
+<h3 id="exercise-06--diversification-benefit">Exercise 06 — Diversification benefit</h3>
+<p><strong>Question:</strong> ρ=0 case.</p>
+<p><strong>Worked solution:</strong> Benefit=.2−√.02≈.05858 (5.86 percentage points).</p>
+<h3 id="exercise-07--diversification-ratio">Exercise 07 — Diversification ratio</h3>
+<p><strong>Question:</strong> ρ=0 case.</p>
+<p><strong>Worked solution:</strong> DR=.2/√.02=√2≈1.4142.</p>
+<h3 id="exercise-08--diversification-ratio-at-perfect-correlation">Exercise 08 — Diversification ratio at perfect correlation</h3>
+<p><strong>Question:</strong> ρ=1 case.</p>
+<p><strong>Worked solution:</strong> DR=1.</p>
+<h3 id="exercise-09--ratio-undefined">Exercise 09 — Ratio undefined</h3>
+<p><strong>Question:</strong> ρ=−1 and equal volatilities.</p>
+<p><strong>Worked solution:</strong> Portfolio volatility zero, so DR undefined.</p>
+<h3 id="exercise-10--three-uncorrelated-assets">Exercise 10 — Three uncorrelated assets</h3>
+<p><strong>Question:</strong> Three equal-weight assets, σ=.3.</p>
+<p><strong>Worked solution:</strong> Variance=.09/3=.03; SD≈17.32%.</p>
+<h3 id="exercise-11--ten-uncorrelated-assets">Exercise 11 — Ten uncorrelated assets</h3>
+<p><strong>Question:</strong> Ten equal-weight assets, σ=.2.</p>
+<p><strong>Worked solution:</strong> Variance=.04/10=.004; SD≈6.32%.</p>
+<h3 id="exercise-12--twenty-five-uncorrelated-assets">Exercise 12 — Twenty-five uncorrelated assets</h3>
+<p><strong>Question:</strong> Same σ=.2.</p>
+<p><strong>Worked solution:</strong> Variance=.0016; SD=4%.</p>
+<h3 id="exercise-13--equicorrelation-formula">Exercise 13 — Equicorrelation formula</h3>
+<p><strong>Question:</strong> N=5, σ=.2, ρ=.25.</p>
+<p><strong>Worked solution:</strong> Variance=.04(.25+.75/5)=.016; SD≈12.65%.</p>
+<h3 id="exercise-14--large-n-limit">Exercise 14 — Large N limit</h3>
+<p><strong>Question:</strong> σ=.2, common ρ=.25.</p>
+<p><strong>Worked solution:</strong> Limiting variance=.04(.25)=.01; SD=10%.</p>
+<h3 id="exercise-15--concentration-index">Exercise 15 — Concentration index</h3>
+<p><strong>Question:</strong> Weights [.5,.25,.25].</p>
+<p><strong>Worked solution:</strong> HHI=.375.</p>
+<h3 id="exercise-16--effective-number">Exercise 16 — Effective number</h3>
+<p><strong>Question:</strong> Same weights.</p>
+<p><strong>Worked solution:</strong> N_eff=1/.375≈2.667.</p>
+<h3 id="exercise-17--equal-weights">Exercise 17 — Equal weights</h3>
+<p><strong>Question:</strong> Four assets, 25% each.</p>
+<p><strong>Worked solution:</strong> N_eff=4.</p>
+<h3 id="exercise-18--single-holding">Exercise 18 — Single holding</h3>
+<p><strong>Question:</strong> Weights [1,0,0].</p>
+<p><strong>Worked solution:</strong> N_eff=1.</p>
+<h3 id="exercise-19--positive-common-factor">Exercise 19 — Positive common factor</h3>
+<p><strong>Question:</strong> All assets exposed to same macro shock.</p>
+<p><strong>Worked solution:</strong> Adding names may not remove common-factor risk.</p>
+<h3 id="exercise-20--correlation-stress">Exercise 20 — Correlation stress</h3>
+<p><strong>Question:</strong> ρ increases during crisis.</p>
+<p><strong>Worked solution:</strong> Portfolio volatility can increase.</p>
+<h3 id="exercise-21--two-currencies">Exercise 21 — Two currencies</h3>
+<p><strong>Question:</strong> Assets have different local returns.</p>
+<p><strong>Worked solution:</strong> Use consistent base-currency returns.</p>
+<h3 id="exercise-22--short-positions">Exercise 22 — Short positions</h3>
+<p><strong>Question:</strong> Signed weights.</p>
+<p><strong>Worked solution:</strong> Simple long-only diversification ratio convention requires modification.</p>
+<h3 id="exercise-23--non-psd">Exercise 23 — Non-PSD</h3>
+<p><strong>Question:</strong> Three assets, equicorrelation ρ=−.75.</p>
+<p><strong>Worked solution:</strong> Invalid because lower bound is −.5.</p>
+<h3 id="exercise-24--covariance-symmetry">Exercise 24 — Covariance symmetry</h3>
+<p><strong>Question:</strong> Σ12=.01.</p>
+<p><strong>Worked solution:</strong> Σ21 must equal .01.</p>
+<h3 id="exercise-25--missing-data">Exercise 25 — Missing data</h3>
+<p><strong>Question:</strong> Pairwise observations differ.</p>
+<p><strong>Worked solution:</strong> Estimated matrix can lose PSD.</p>
+<h3 id="exercise-26--return-horizon">Exercise 26 — Return horizon</h3>
+<p><strong>Question:</strong> Daily covariance, annual weights.</p>
+<p><strong>Worked solution:</strong> Weights are dimensionless; risk horizon must be explicit.</p>
+<h3 id="exercise-27--diversification-versus-hedge">Exercise 27 — Diversification versus hedge</h3>
+<p><strong>Question:</strong> Negative risk contribution.</p>
+<p><strong>Worked solution:</strong> A hedge may reduce portfolio variance despite its own volatility.</p>
+<h3 id="exercise-28--risk-concentration">Exercise 28 — Risk concentration</h3>
+<p><strong>Question:</strong> Ten holdings share one industry factor.</p>
+<p><strong>Worked solution:</strong> Name count overstates independent diversification.</p>
+<h3 id="exercise-29--rebalancing">Exercise 29 — Rebalancing</h3>
+<p><strong>Question:</strong> Weights drift over time.</p>
+<p><strong>Worked solution:</strong> Diversification metrics must be recomputed using current weights.</p>
+<h3 id="exercise-30--tail-risk">Exercise 30 — Tail risk</h3>
+<p><strong>Question:</strong> Low historical covariance.</p>
+<p><strong>Worked solution:</strong> Does not ensure protection against rare joint losses.</p>
+<h2 id="18-troubleshooting">18. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>More holdings do not reduce volatility</td>
+<td>Strong common correlation</td>
+<td>Inspect factor exposure</td>
+</tr>
+<tr class="even">
+<td>Diversification ratio below expectation</td>
+<td>Covariance rose or weights concentrated</td>
+<td>Recompute with current data</td>
+</tr>
+<tr class="odd">
+<td>Effective holdings seems high</td>
+<td>Metric ignores correlation</td>
+<td>Add factor and covariance review</td>
+</tr>
+<tr class="even">
+<td>Zero-volatility ratio crashes</td>
+<td>Division by zero</td>
+<td>Report ratio undefined</td>
+</tr>
+<tr class="odd">
+<td>Equicorrelation matrix invalid</td>
+<td>Correlation below PSD bound</td>
+<td>Validate lower bound</td>
+</tr>
+<tr class="even">
+<td>Backtest diversification disappears in stress</td>
+<td>Regime shift</td>
+<td>Run correlation stress scenarios</td>
+</tr>
+<tr class="odd">
+<td>Portfolio risk differs by currency</td>
+<td>FX exposure ignored</td>
+<td>Use consistent base-currency returns</td>
+</tr>
+<tr class="even">
+<td>Results vary with dates</td>
+<td>Missingness or stale observations</td>
+<td>Align returns and document sample</td>
+</tr>
+<tr class="odd">
+<td>Rebalancing benefit overstated</td>
+<td>Costs omitted</td>
+<td>Include trading and tax assumptions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="19-publication-status">19. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.9 — Two-Asset Portfolios.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance documentation</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal report calculations use explicit local arithmetic contexts rather than inheriting caller rounding, exponent range or traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-portfolio-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="16.07-portfolio-volatility.html">Previous · 16.7 — Portfolio Volatility</a><a href="16.09-two-asset-portfolios.html">Next · 16.9 — Two-Asset Portfolios</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

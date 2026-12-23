@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.17 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="917--exercises-and-applied-problems">9.17 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="purpose-and-instructions">Purpose and instructions</h2>
+<p>This final Chapter 9 section integrates all topics from Sections 9.1–9.16. Work each problem independently, identify the rate convention and cash-flow dates, show the formula before calculating, and retain unrounded intermediate results. Use decimal rates in Python (for example, 8% is <code>0.08</code>). Answers follow each problem for self-study; cover them during an independent attempt.</p>
+<p>All amounts are illustrative USD, with a valuation date of year zero. Unless otherwise specified, rates are effective annual rates, cash flows occur at the indicated year-end, and models assume constant rates with no taxes, fees, or unlisted flows.</p>
+<h2 id="twenty-chapter-wide-problems-and-answers">Twenty chapter-wide problems and answers</h2>
+<h3 id="problem-01--time-value-comparison">Problem 01 — Time-value comparison</h3>
+<p><strong>Task:</strong> You may receive 5,000 USD today or 5,500 USD one year later. At 8% effective annual, which has the larger present value?</p>
+<p><strong>Answer and method:</strong> PV of later receipt = 5500/1.08 = 5092.5926 USD, so the later receipt has 92.5926 USD greater present value.</p>
+<h3 id="problem-02--timeline">Problem 02 — Timeline</h3>
+<p><strong>Task:</strong> Represent -2,000 USD at year 0, +900 at year 1, and +1,400 at year 3. State the valuation date.</p>
+<p><strong>Answer and method:</strong> Events: (0,-2000), (1,900), (3,1400). Valuation date is year 0.</p>
+<h3 id="problem-03--simple-interest">Problem 03 — Simple interest</h3>
+<p><strong>Task:</strong> Find the future value of 2,500 USD at 6% simple annual interest for 3 years.</p>
+<p><strong>Answer and method:</strong> 2500(1+.06*3) = 2,950 USD.</p>
+<h3 id="problem-04--compound-interest">Problem 04 — Compound interest</h3>
+<p><strong>Task:</strong> Find the future value of 2,500 USD at 6% effective annual for 3 years.</p>
+<p><strong>Answer and method:</strong> 2500(1.06)^3 = 2,977.54 USD (rounded).</p>
+<h3 id="problem-05--present-value">Problem 05 — Present value</h3>
+<p><strong>Task:</strong> Discount 8,000 USD due in four years at 5% effective annual.</p>
+<p><strong>Answer and method:</strong> 8000/(1.05)^4 ≈ 6,581.62 USD.</p>
+<h3 id="problem-06--future-value">Problem 06 — Future value</h3>
+<p><strong>Task:</strong> Accumulate 3,000 USD for five years at 4% effective annual.</p>
+<p><strong>Answer and method:</strong> 3000(1.04)^5 ≈ 3,649.96 USD.</p>
+<h3 id="problem-07--discount-factor">Problem 07 — Discount factor</h3>
+<p><strong>Task:</strong> Find the three-year discount factor at 7% effective annual.</p>
+<p><strong>Answer and method:</strong> (1.07)^(-3) ≈ 0.81629788.</p>
+<h3 id="problem-08--multiple-cash-flows">Problem 08 — Multiple cash flows</h3>
+<p><strong>Task:</strong> Value 100 USD at year 1 and 200 USD at year 2 using 10% effective annual.</p>
+<p><strong>Answer and method:</strong> 100/1.1 + 200/1.1² ≈ 256.1983 USD.</p>
+<h3 id="problem-09--npv-decision">Problem 09 — NPV decision</h3>
+<p><strong>Task:</strong> A project costs 1,000 USD now and pays 600 USD after one year and 600 USD after two years. Use 10% effective annual.</p>
+<p><strong>Answer and method:</strong> NPV = -1000 + 600/1.1 + 600/1.1² ≈ 41.3223 USD. Positive under the stated deterministic model.</p>
+<h3 id="problem-10--effective-vs-nominal">Problem 10 — Effective vs nominal</h3>
+<p><strong>Task:</strong> Find the effective annual rate of 12% nominal annually convertible monthly.</p>
+<p><strong>Answer and method:</strong> (1+.12/12)^12-1 ≈ 12.682503%.</p>
+<h3 id="problem-11--frequency-comparison">Problem 11 — Frequency comparison</h3>
+<p><strong>Task:</strong> Compare 6% nominal annually compounded once versus monthly over one year on 1,000 USD.</p>
+<p><strong>Answer and method:</strong> Annual: 1,060 USD. Monthly: 1000(1+.06/12)^12 ≈ 1,061.6778 USD.</p>
+<h3 id="problem-12--continuous-compounding">Problem 12 — Continuous compounding</h3>
+<p><strong>Task:</strong> Find FV of 1,500 USD at 5% continuous for two years.</p>
+<p><strong>Answer and method:</strong> 1500 exp(.05*2) ≈ 1,657.7564 USD.</p>
+<h3 id="problem-13--solve-for-rate">Problem 13 — Solve for rate</h3>
+<p><strong>Task:</strong> An investment grows from 4,000 to 4,840 USD in two years. Find the effective annual rate.</p>
+<p><strong>Answer and method:</strong> (4840/4000)^(1/2)-1 = 10%.</p>
+<h3 id="problem-14--solve-for-time">Problem 14 — Solve for time</h3>
+<p><strong>Task:</strong> How many modeled years to double at 8% effective annual?</p>
+<p><strong>Answer and method:</strong> ln(2)/ln(1.08) ≈ 9.00647 years; if only complete annual credits count, the first meeting date is year 10.</p>
+<h3 id="problem-15--rate-convention-audit">Problem 15 — Rate convention audit</h3>
+<p><strong>Task:</strong> Convert 10% effective annual to continuous annual and 12-times nominal annual.</p>
+<p><strong>Answer and method:</strong> Continuous: ln(1.10) ≈ 9.531018%; nominal monthly: 12[(1.10)^(1/12)-1] ≈ 9.5690%.</p>
+<h3 id="problem-16--zero-rate-edge">Problem 16 — Zero-rate edge</h3>
+<p><strong>Task:</strong> At zero interest, what is the PV of 2,000 USD due in five years, and can time be inferred from equal balances?</p>
+<p><strong>Answer and method:</strong> PV = 2,000 USD. Equal balances and zero rate do not identify a unique time.</p>
+<h3 id="problem-17--negative-rate-edge">Problem 17 — Negative-rate edge</h3>
+<p><strong>Task:</strong> What is the FV of 1,000 USD after two years at -5% effective annual?</p>
+<p><strong>Answer and method:</strong> 1000(0.95)^2 = 902.50 USD.</p>
+<h3 id="problem-18--signed-flow-reconciliation">Problem 18 — Signed-flow reconciliation</h3>
+<p><strong>Task:</strong> Three year-zero cash flows are -100, +40, +60 USD. Find NPV at any valid discount rate.</p>
+<p><strong>Answer and method:</strong> NPV = 0; discount factor at year zero is one.</p>
+<h3 id="problem-19--csv-audit">Problem 19 — CSV audit</h3>
+<p><strong>Task:</strong> Specify a CSV header and three rows for -1,000 at year 0, +400 at year 1, +800 at year 2.</p>
+<p><strong>Answer and method:</strong> Header year,amount; rows 0,-1000; 1,400; 2,800. Treat every row as a dated signed event.</p>
+<h3 id="problem-20--integrated-valuation">Problem 20 — Integrated valuation</h3>
+<p><strong>Task:</strong> Compute NPV for -1,000 now, +400 at year 1, +500 at year 2, +300 at year 3, with 8% nominal monthly compounding.</p>
+<p><strong>Answer and method:</strong> NPV = -1000 + 400/(1+.08/12)^12 + 500/(1+.08/12)^24 + 300/(1+.08/12)^36; evaluate without early rounding. NPV ≈ 31.8192 USD under this nominal monthly convention.</p>
+<h2 id="practical-verification-lab">Practical verification lab</h2>
+<p>Save the following as <code>chapter09_reference_checks.py</code>. It contains one independently named reference test for each of the twenty problems. The lab is deliberately standalone and uses only the Python standard library.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python chapter09_reference_checks.py
+python -m compileall -q chapter09_reference_checks.py</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Chapter 9: 20 independent reference checks (standard library only)."""
+import math
+import unittest
+from collections.abc import Iterable
+
+def fv(p: float, rate: float, years: float, m: int = 1) -&gt; float:
+    if m &lt;= 0 or rate/m &lt;= -1 or years &lt; 0:
+        raise ValueError("invalid growth convention")
+    return p * math.exp(years*m*math.log1p(rate/m))
+
+def pv(f: float, rate: float, years: float, m: int = 1) -&gt; float:
+    if m &lt;= 0 or rate/m &lt;= -1 or years &lt; 0:
+        raise ValueError("invalid discount convention")
+    return f * math.exp(-years*m*math.log1p(rate/m))
+
+def npv(flows: Iterable[tuple[float, float]], rate: float, m: int = 1) -&gt; float:
+    return math.fsum(pv(amount, rate, year, m) for year, amount in flows)
+
+class ChapterNineChecks(unittest.TestCase):
+    def test_01(self) -&gt; None: self.assertGreater(pv(5500,.08,1),5000)
+    def test_02(self) -&gt; None: self.assertEqual([(0,-2000),(1,900),(3,1400)][0][0],0)
+    def test_03(self) -&gt; None: self.assertAlmostEqual(2500*(1+.06*3),2950)
+    def test_04(self) -&gt; None: self.assertAlmostEqual(fv(2500,.06,3),2977.54,places=2)
+    def test_05(self) -&gt; None: self.assertAlmostEqual(pv(8000,.05,4),8000/1.05**4)
+    def test_06(self) -&gt; None: self.assertAlmostEqual(fv(3000,.04,5),3000*1.04**5)
+    def test_07(self) -&gt; None: self.assertAlmostEqual(pv(1,.07,3),1/1.07**3)
+    def test_08(self) -&gt; None: self.assertAlmostEqual(npv([(1,100),(2,200)],.1),100/1.1+200/1.1**2)
+    def test_09(self) -&gt; None: self.assertGreater(npv([(0,-1000),(1,600),(2,600)],.1),0)
+    def test_10(self) -&gt; None: self.assertAlmostEqual((1+.12/12)**12-1,.12682503013196977)
+    def test_11(self) -&gt; None: self.assertGreater(fv(1000,.06,1,12),fv(1000,.06,1,1))
+    def test_12(self) -&gt; None: self.assertAlmostEqual(1500*math.exp(.05*2),1657.7563771134718)
+    def test_13(self) -&gt; None: self.assertAlmostEqual(math.sqrt(4840/4000)-1,.1)
+    def test_14(self) -&gt; None: self.assertAlmostEqual(math.log(2)/math.log1p(.08),9.006468342000588)
+    def test_15(self) -&gt; None: self.assertAlmostEqual(math.expm1(math.log1p(.1)/12)*12,
+                                               12*((1.1)**(1/12)-1))
+    def test_16(self) -&gt; None: self.assertAlmostEqual(pv(2000,0,5),2000)
+    def test_17(self) -&gt; None: self.assertAlmostEqual(fv(1000,-.05,2),902.5)
+    def test_18(self) -&gt; None: self.assertAlmostEqual(npv([(0,-100),(0,40),(0,60)],.07),0)
+    def test_19(self) -&gt; None:
+        import csv, io
+        rows=list(csv.DictReader(io.StringIO("year,amount\n0,-1000\n1,400\n2,800\n")))
+        self.assertEqual(len(rows),3)
+        self.assertEqual(float(rows[0]["amount"]),-1000)
+    def test_20(self) -&gt; None:
+        flows=[(0,-1000),(1,400),(2,500),(3,300)]
+        self.assertAlmostEqual(npv(flows,.08,12),
+            -1000+400/(1+.08/12)**12+500/(1+.08/12)**24+
+            300/(1+.08/12)**36)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="applied-assessment-rubric">Applied assessment rubric</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct financial timelines and sign conventions</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Correct formulas and rate conventions</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td>Correct numerical calculations without premature rounding</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Python implementation and tests</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>Interpretation, limitations, and auditability</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>A passing educational target is 80/100 with no critical errors in sign convention, rate conversion, or initial-cost handling. For an operational validation gate, require all twenty reference checks to pass on the target Python runtime, preserve the exact output and source revision, and separately review assumptions and rounding policy.</p>
+<h2 id="common-failure-modes">Common failure modes</h2>
+<ul>
+<li>Treating 6% as <code>6</code> instead of <code>0.06</code>.</li>
+<li>Applying a nominal annual rate as though it were an effective annual rate.</li>
+<li>Discounting all cash flows as if they occurred at the same date.</li>
+<li>Subtracting the initial investment twice in NPV.</li>
+<li>Rounding rates before accumulation or inverse checks.</li>
+<li>Interpreting fractional modeled periods as actual contractual posting dates.</li>
+<li>Claiming an investment forecast from a deterministic historical equivalent rate.</li>
+<li>Assuming a zero-rate inverse-time calculation always has a unique answer.</li>
+</ul>
+<h2 id="chapter-9-completion-checklist">Chapter 9 completion checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>Sections 9.1–9.17 manuscript topics covered.</label></li>
+<li><label><input type="checkbox" checked>Chapter project manuscript included in Section 9.16.</label></li>
+<li><label><input type="checkbox" checked>Twenty applied problems and answer keys supplied here.</label></li>
+<li><label><input type="checkbox" checked>Twenty reference tests supplied here.</label></li>
+<li><label><input type="checkbox" checked>Execute and record scoped runtime evidence for the latest labs and capstone; see <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-09-project-review/RUNTIME-REVIEW.md">project runtime</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-09-answer-review/README.md">chapter-wide answer review</a>. Broader platform/input coverage remains pending.</label></li>
+<li><label><input type="checkbox">Independently review numerical answers and editorial consistency.</label></li>
+<li><label><input type="checkbox">Confirm production suitability only after a separate financial-model and engineering review.</label></li>
+</ul>
+<p><strong>Next locked manuscript section:</strong> 10.1 — Cash-Flow Mathematics, Chapter 10 — Cash Flows, Annuities, and Perpetuities.</p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax — Principles of Finance 2e, 7.3: Methods for Solving Time Value of Money Problems</a> — time-value-of-money methods and inverse calculations.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 — math</a> — logarithms, exponentials, and accurate summation.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 — unittest</a> — reference checks.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates">OpenStax — Principles of Finance 2e, 8.4: Stated versus Effective Rates</a> — nominal/effective conventions.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/16-2-net-present-value-npv-method">OpenStax — Principles of Finance 2e, 16.2: Net Present Value (NPV) Method</a> — NPV calculations.</p></li>
+<li><p><a href="https://openstax.org/books/intermediate-algebra-2e/pages/10-5-solve-exponential-and-logarithmic-equations">OpenStax — Intermediate Algebra 2e, 10.5: Solve Exponential and Logarithmic Equations</a> — discrete and continuous compounding.</p></li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. The problems, solutions, and reference implementations are original educational content. Scoped runtime execution is recorded in the linked chapter-wide answer review and current <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/ch09-claim-review-2026-12-21/README.md">Chapter 9 review</a>. Independent certification remains pending.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.16-chapter-project-time-value-of-money-engine.html">Previous · 9.16 — Chapter Project — Time Value of Money Engine</a><a href="../chapter-10/10.01-cash-flow-mathematics.html">Next · 10.1 — Cash-Flow Mathematics</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

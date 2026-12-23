@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.5 — Default and Keyword Arguments</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="35--default-and-keyword-arguments">3.5 — Default and Keyword Arguments</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Scoped author-side validation recorded; independent acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<hr>
+<h2 id="351-purpose">3.5.1 Purpose</h2>
+<p>Sections 3.3 and 3.4 connected function inputs to returned outputs. This section develops interfaces that make repeated calls convenient while keeping financial assumptions visible.</p>
+<p>A default specifies what happens when an eligible argument is omitted. A keyword identifies an argument by parameter name. These are separate features: a required parameter can accept a keyword, and a defaulted parameter can sometimes accept a positional argument.</p>
+<p>Defaults are part of the model contract. Omitting an argument should select a documented assumption rather than silently introduce an unknown rate, currency, or timing convention.</p>
+<h2 id="352-learning-objectives">3.5.2 Learning Objectives</h2>
+<p>By the end of this section, you should be able to:</p>
+<ol type="1">
+<li>Define and override default argument values.</li>
+<li>Use positional and keyword arguments without ambiguous binding.</li>
+<li>Require important conventions through keyword-only parameters.</li>
+<li>Explain when default expressions are evaluated.</li>
+<li>Avoid shared mutable default state.</li>
+<li>Distinguish omission, explicit None, and valid zero.</li>
+<li>Verify a financial interface using known values and rejected calls.</li>
+</ol>
+<h2 id="353-required-parameters-can-accept-keywords">3.5.3 Required Parameters Can Accept Keywords</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def future_value(
+    present_value: Decimal, periodic_rate: Decimal, periods: int
+) -&gt; Decimal:
+    return present_value * (Decimal("1") + periodic_rate) ** periods
+
+
+amount = future_value(
+    present_value=Decimal("1000"),
+    periodic_rate=Decimal("0.05"),
+    periods=2,
+)
+assert amount == Decimal("1102.50")</code></pre>
+<p>All three inputs are required, even though the caller supplies them by keyword. Ordinary parameters in this signature accept either positional or keyword arguments.</p>
+<p>The model applies one constant effective rate per period to a principal at period 0, with no intermediate cash flows. Rate units and period counts must match. These introductory examples assume finite, already validated Decimal monetary and rate inputs (rate greater than -1), a nonnegative integer period count excluding bool, compatible currency and a suitable active Decimal context; the lab supplies explicit checks for its one-period contribution model.</p>
+<h2 id="354-adding-a-default">3.5.4 Adding a Default</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal
+
+
+def future_value_one_period(
+    present_value: Decimal,
+    periodic_rate: Decimal,
+    periods: int = 1,
+) -&gt; Decimal:
+    return present_value * (Decimal("1") + periodic_rate) ** periods
+
+
+assert future_value_one_period(Decimal("1000"), Decimal("0.05")) == Decimal("1050")
+
+assert future_value_one_period(Decimal("1000"), Decimal("0.05"), periods=2) == Decimal(
+    "1102.50"
+)</code></pre>
+<p>The omitted period count selects one modeled period. It does not mean one year unless the rate is an effective annual rate and that interpretation is documented.</p>
+<p>A supplied argument replaces the default for that invocation. It does not modify the signature's default.</p>
+<h2 id="355-omission-is-different-from-explicit-none">3.5.5 Omission Is Different from Explicit None</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>def selected_periods(periods: int | None = 1) -&gt; int | None:
+    return periods
+
+
+assert selected_periods() == 1
+assert selected_periods(0) == 0
+assert selected_periods(None) is None</code></pre>
+<p>Python applies the default when the argument is omitted. Passing None supplies an object; it does not instruct Python to substitute the default.</p>
+<p>Whether None is accepted is the function author's contract decision. The guarded financial function later in this section rejects it.</p>
+<h2 id="356-defaults-do-not-validate-inputs">3.5.6 Defaults Do Not Validate Inputs</h2>
+<p>A default of 1 does not require later arguments to be integers. Parameter defaults alone impose neither types nor financial domains.</p>
+<p>For example, a caller can supply a Boolean or a negative count unless the implementation rejects it. A keyword makes the mapping explicit but does not prove that a 5% annual rate belongs with 24 monthly periods.</p>
+<p>Validation remains necessary at the appropriate boundary.</p>
+<h2 id="357-keyword-calls-make-mapping-visible">3.5.7 Keyword Calls Make Mapping Visible</h2>
+<p>These calls bind the same inputs:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>positional = future_value(Decimal("1000"), Decimal("0.05"), 2)
+
+named = future_value(
+    periods=2,
+    periodic_rate=Decimal("0.05"),
+    present_value=Decimal("1000"),
+)
+
+mixed = future_value(
+    Decimal("1000"),
+    periodic_rate=Decimal("0.05"),
+    periods=2,
+)
+
+assert positional == named == mixed</code></pre>
+<p>Keyword order need not match parameter order. For ordinary calls without argument unpacking, place positional arguments before keyword arguments.</p>
+<p>Use named arguments where adjacent numeric inputs are easy to transpose or where a convention needs emphasis.</p>
+<h2 id="358-invalid-calls-fail-during-binding">3.5.8 Invalid Calls Fail During Binding</h2>
+<p>The following examples are intentionally invalid. Wrap each call in a zero-argument function so the demonstration can verify the failure without evaluating source text.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from collections.abc import Callable
+
+invalid_calls: list[Callable[[], Decimal]] = [
+    lambda: future_value(
+        Decimal("1000"),
+        present_value=Decimal("2000"),
+        periodic_rate=Decimal("0.05"),
+        periods=2,
+    ),
+    lambda: future_value(
+        present_value=Decimal("1000"), periodic_rate=Decimal("0.05"), years=2
+    ),
+    lambda: future_value(Decimal("1000"), Decimal("0.05")),
+]
+
+for invalid_call in invalid_calls:
+    try:
+        invalid_call()
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("Expected argument-binding failure")</code></pre>
+<p>The cases respectively bind one parameter twice, supply an unsupported keyword, and omit a required parameter. Each raises TypeError before this function body runs.</p>
+<p>Putting an ordinary positional argument after a keyword is a syntax error:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>try:
+    compile(
+        'future_value(present_value=Decimal("1000"), Decimal("0.05"), 2)',
+        "&lt;invalid-call&gt;",
+        "exec",
+    )
+except SyntaxError:
+    pass
+else:
+    raise AssertionError("Expected SyntaxError")</code></pre>
+<p>The string and compile call let the lesson demonstrate invalid syntax without making the entire lab file unparseable.</p>
+<h2 id="359-parameter-ordering-in-definitions">3.5.9 Parameter Ordering in Definitions</h2>
+<p>For positional-or-keyword parameters, required parameters precede defaulted parameters. A definition equivalent to <code>def model(periods=1, rate): ...</code> is invalid.</p>
+<p>Keyword-only parameters may be required even after another keyword-only parameter has a default. The rule therefore depends on parameter kind; it is not a blanket restriction on every parameter after a default.</p>
+<h2 id="3510-keyword-only-parameters">3.5.10 Keyword-Only Parameters</h2>
+<p>A bare star in a signature makes following parameters keyword-only:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from decimal import Decimal
+
+
+def next_balance(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    contribution: Decimal = Decimal("0"),
+    *,
+    contribution_timing: str,
+) -&gt; Decimal:
+    if contribution_timing == "end":
+        return balance * (Decimal("1") + periodic_rate) + contribution
+    if contribution_timing == "beginning":
+        return (balance + contribution) * (Decimal("1") + periodic_rate)
+    raise ValueError("Unsupported contribution timing")
+
+
+end_balance = next_balance(
+    Decimal("1000"),
+    Decimal("0.05"),
+    Decimal("100"),
+    contribution_timing="end",
+)
+beginning_balance = next_balance(
+    Decimal("1000"),
+    Decimal("0.05"),
+    Decimal("100"),
+    contribution_timing="beginning",
+)
+
+assert end_balance == Decimal("1150")
+assert beginning_balance == Decimal("1155")</code></pre>
+<p>Here contribution has a default, but contribution_timing is required by keyword. The timing decision remains visible even when the caller chooses a zero contribution.</p>
+<p>The formulas differ by contribution × periodic rate in exact arithmetic: a beginning-of-period contribution participates in one period’s gain or loss; an end-of-period contribution does not. With a negative rate the beginning amount can be smaller, and with a zero rate both timings agree.</p>
+<h2 id="3511-defaulting-a-financial-convention">3.5.11 Defaulting a Financial Convention</h2>
+<p>An interface may instead document an end-of-period convention as its default:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>from decimal import Decimal
+
+
+def balance_with_default_timing(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    contribution: Decimal = Decimal("0"),
+    *,
+    contribution_timing: str = "end",
+) -&gt; Decimal:
+    return next_balance(
+        balance,
+        periodic_rate,
+        contribution,
+        contribution_timing=contribution_timing,
+    )
+
+
+assert balance_with_default_timing(
+    Decimal("1000"), Decimal("0.05"), Decimal("100")
+) == Decimal("1150")</code></pre>
+<p>This is an interface choice, not a universal financial rule. Changing the default from end to beginning would change callers' results even if their source code remained unchanged.</p>
+<p>For important calculations, recording the effective conventions alongside results improves reproducibility. Document defaults and treat changes deliberately.</p>
+<h2 id="3512-a-brief-note-on-positional-only-parameters">3.5.12 A Brief Note on Positional-Only Parameters</h2>
+<p>A slash marks parameters before it as positional-only:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>from decimal import Decimal
+
+
+def signed_difference(ending_amount: Decimal, starting_amount: Decimal, /) -&gt; Decimal:
+    return ending_amount - starting_amount
+
+
+assert signed_difference(Decimal("110"), Decimal("100")) == Decimal("10")</code></pre>
+<p>The slash and star serve different purposes.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Signature marker</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parameters before slash</td>
+<td>Positional-only</td>
+</tr>
+<tr class="even">
+<td>Ordinary parameters between markers</td>
+<td>Positional-or-keyword</td>
+</tr>
+<tr class="odd">
+<td>Parameters after bare star</td>
+<td>Keyword-only</td>
+</tr>
+</tbody>
+</table>
+</div><p>Financial interfaces often benefit from keyword readability. Positional-only parameters are included here for recognition, rather than as a requirement for financial functions. Variadic argument collection and unpacking are outside this section's scope.</p>
+<h2 id="3513-defaults-are-evaluated-when-the-definition-executes">3.5.13 Defaults Are Evaluated When the Definition Executes</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>configured_periods = 2
+
+
+def saved_default(periods: int = configured_periods) -&gt; int:
+    return periods
+
+
+configured_periods = 5
+
+assert saved_default() == 2
+assert saved_default(configured_periods) == 5</code></pre>
+<p>The default expression is evaluated when the def statement executes, not again for every call. Rebinding configured_periods afterward does not replace the saved default object.</p>
+<p>The same issue affects default expressions that read today's date, a configuration value, or a market rate. A default computed at definition time may become stale. Fetch changing information deliberately at a documented boundary.</p>
+<p>Section 3.6 develops scope and name lookup in more detail.</p>
+<h2 id="3514-mutable-defaults-can-share-state-across-calls">3.5.14 Mutable Defaults Can Share State Across Calls</h2>
+<p>This is a deliberate defect demonstration:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>from decimal import Decimal
+
+
+def shared_cash_flows(
+    cash_flow: Decimal, cash_flows: list[Decimal] = []
+) -&gt; list[Decimal]:
+    cash_flows.append(cash_flow)
+    return cash_flows
+
+
+first = shared_cash_flows(Decimal("100"))
+second = shared_cash_flows(Decimal("200"))
+
+assert first is second
+assert first == [Decimal("100"), Decimal("200")]</code></pre>
+<p>The omitted list is created once when the definition executes. Both calls mutate that same list, so first also changes after the second call.</p>
+<p>This can mix observations from separate instruments, scenarios, or users.</p>
+<h2 id="3515-use-none-to-request-a-fresh-container">3.5.15 Use None to Request a Fresh Container</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>from decimal import Decimal
+
+
+def append_cash_flow(
+    cash_flow: Decimal, cash_flows: list[Decimal] | None = None
+) -&gt; list[Decimal]:
+    if cash_flows is None:
+        cash_flows = []
+    cash_flows.append(cash_flow)
+    return cash_flows
+
+
+first = append_cash_flow(Decimal("100"))
+second = append_cash_flow(Decimal("200"))
+
+assert first == [Decimal("100")]
+assert second == [Decimal("200")]
+assert first is not second</code></pre>
+<p>For this contract, omitted input and explicit None both request a fresh list. An explicitly supplied list is still mutated:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
+
+provided: list[Decimal] = []
+returned = append_cash_flow(Decimal("300"), provided)
+
+assert returned is provided
+assert provided == [Decimal("300")]</code></pre>
+<p>Using None prevents an accidentally shared default. It does not make the function pure or remove mutation of caller-owned objects.</p>
+<h2 id="3516-preserve-valid-empty-and-zero-inputs">3.5.16 Preserve Valid Empty and Zero Inputs</h2>
+<p>Avoid <code>cash_flows = cash_flows or []</code> when an explicitly supplied empty list must retain its identity. That expression replaces any false-valued input, including an empty list.</p>
+<p>Likewise, <code>rate = rate or fallback_rate</code> overwrites a valid zero rate. Use an explicit None check only if None has a documented fallback meaning.</p>
+<p>An immutable Decimal zero is a suitable default representation for the contribution examples. Its immutability does not remove the need to validate supplied contributions.</p>
+<h2 id="3517-hands-on-lab--a-documented-balance-interface">3.5.17 Hands-On Lab — A Documented Balance Interface</h2>
+<p>Save the complete program below as <code>default_keyword_arguments_lab.py</code>.</p>
+<p>The model advances one period using a constant effective periodic rate. It supports finite nonnegative Decimal balances and contributions, finite Decimal rates greater than -1, and two contribution timings. Withdrawals, taxes, fees, and currency conversion are excluded.</p>
+<p>The end timing default is explicitly part of this educational interface. Arithmetic follows the active Decimal context, with no explicit quantization; returned amounts use the same currency as the inputs. A non-finite or nonpositive growth factor, non-finite balance, or zero result from a positive balance or contribution is rejected. Trapped arithmetic exceptions propagate; flags, finite rounding and subnormal results are context-dependent. These guards do not establish accuracy for arbitrary contexts.</p>
+<p>The guarded balance transition requires exact <code>Decimal</code> values and exact <code>str</code> timing arguments. The separate mutable-default demonstration remains illustrative.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>from collections.abc import Callable
+from decimal import Decimal
+
+
+def advance_balance(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    *,
+    contribution: Decimal = Decimal("0"),
+    contribution_timing: str = "end",
+) -&gt; Decimal:
+    values = [
+        ("balance", balance),
+        ("periodic_rate", periodic_rate),
+        ("contribution", contribution),
+    ]
+    for name, value in values:
+        if type(value) is not Decimal:
+            raise TypeError(f"{name} must be Decimal")
+        if not value.is_finite():
+            raise ValueError(f"{name} must be finite")
+
+    if balance &lt; 0 or contribution &lt; 0:
+        raise ValueError("balance and contribution must be nonnegative")
+    if periodic_rate &lt;= Decimal("-1"):
+        raise ValueError("periodic_rate must be greater than -1")
+    if type(contribution_timing) is not str:
+        raise TypeError("contribution_timing must be a string")
+    if contribution_timing not in ("end", "beginning"):
+        raise ValueError("Unsupported contribution timing")
+
+    factor = Decimal("1") + periodic_rate
+    if not factor.is_finite() or factor &lt;= 0:
+        raise ValueError("growth factor must be finite and positive")
+    if contribution_timing == "beginning":
+        ending_balance = (balance + contribution) * factor
+    else:
+        ending_balance = balance * factor + contribution
+    if not ending_balance.is_finite() or (
+        (balance &gt; 0 or contribution &gt; 0) and ending_balance == 0
+    ):
+        raise ValueError("unusable ending balance")
+    return ending_balance
+
+
+def append_cash_flow(
+    cash_flow: Decimal, cash_flows: list[Decimal] | None = None
+) -&gt; list[Decimal]:
+    if cash_flows is None:
+        cash_flows = []
+    cash_flows.append(cash_flow)
+    return cash_flows
+
+
+principal = Decimal("1000")
+rate = Decimal("0.05")
+
+default_result = advance_balance(principal, rate)
+assert default_result == Decimal("1050")
+
+explicit_result = advance_balance(
+    balance=principal,
+    periodic_rate=rate,
+    contribution=Decimal("0"),
+    contribution_timing="end",
+)
+assert default_result == explicit_result
+
+end_result = advance_balance(principal, rate, contribution=Decimal("100"))
+beginning_result = advance_balance(
+    principal,
+    rate,
+    contribution=Decimal("100"),
+    contribution_timing="beginning",
+)
+
+assert end_result == Decimal("1150")
+assert beginning_result == Decimal("1155")
+assert beginning_result - end_result == Decimal("5")
+assert advance_balance(principal, Decimal("0"), contribution=Decimal("100")) == Decimal(
+    "1100"
+)
+assert advance_balance(principal, Decimal("-0.10")) == Decimal("900")
+assert advance_balance(Decimal("0"), rate) == Decimal("0")
+
+first = append_cash_flow(Decimal("100"))
+second = append_cash_flow(Decimal("200"))
+assert first == [Decimal("100")]
+assert second == [Decimal("200")]
+assert first is not second
+
+supplied: list[Decimal] = []
+assert append_cash_flow(Decimal("300"), supplied) is supplied
+assert supplied == [Decimal("300")]
+
+
+# Exercise Python argument binding with intentionally invalid calls.
+def check_rejections(candidate: Callable[..., Decimal]) -&gt; None:
+    binding_failures: list[Callable[[], Decimal]] = [
+        lambda: candidate(principal, rate, Decimal("100")),
+        lambda: candidate(principal, rate, annual_rate=rate),
+        lambda: candidate(principal, rate, balance=principal),
+        lambda: candidate(principal),
+    ]
+    for call in binding_failures:
+        try:
+            call()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("Expected binding failure")
+
+    invalid_values: list[tuple[dict[str, object], type[Exception]]] = [
+        ({"contribution": None}, TypeError),
+        ({"contribution": 100}, TypeError),
+        ({"contribution": Decimal("-1")}, ValueError),
+        ({"contribution": Decimal("NaN")}, ValueError),
+        ({"contribution_timing": None}, TypeError),
+        ({"contribution_timing": "monthly"}, ValueError),
+    ]
+    for options, expected_error in invalid_values:
+        try:
+            candidate(principal, rate, **options)
+        except expected_error:
+            pass
+        else:
+            raise AssertionError("Expected invalid-value rejection")
+
+
+check_rejections(advance_balance)
+
+print(f"No contribution: {default_result:.2f}")
+print(f"End contribution: {end_result:.2f}")
+print(f"Beginning contribution: {beginning_result:.2f}")
+print("PASS: default and keyword argument checks")</code></pre>
+<p>The small lambda expressions defer calls until the verification loop executes. The <code>**options</code> expression expands a dictionary into keyword arguments for testing; neither technique is needed to use advance_balance in ordinary application code.</p>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="powershell"><code>py default_keyword_arguments_lab.py</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="bash"><code>python3 default_keyword_arguments_lab.py</code></pre>
+<p>Expected output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>No contribution: 1050.00
+End contribution: 1150.00
+Beginning contribution: 1155.00
+PASS: default and keyword argument checks</code></pre>
+<p>Run without <code>-O</code>, because these instructional assertions are removed by optimization. Input validation uses exceptions and remains active. The examples verify interface behavior and selected financial values, not production readiness.</p>
+<h2 id="3518-exercises-and-applied-problems">3.5.18 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Call future_value_one_period with omitted periods, explicit 1, and explicit 0. Explain all three outcomes.</li>
+<li>Rewrite a three-positional-argument future-value call using keywords in a different order.</li>
+<li>Explain why a keyword-only parameter may still be required.</li>
+<li>Modify advance_balance to require contribution_timing explicitly. Update every successful lab call to state its timing.</li>
+<li>Test that end and beginning timing produce the same result when the rate is zero.</li>
+<li>Extend the lab to reject a non-finite balance and a rate at or below -1.</li>
+<li>Demonstrate why replacing an explicit empty list with a new list changes an ownership contract.</li>
+<li>Explain the compatibility risk of changing a public parameter name used by keyword callers.</li>
+<li>Describe a default you would allow and a financial assumption you would require explicitly. Justify each choice.</li>
+</ol>
+<p>See <a href="3.15-exercises-and-applied-problems.html">Chapter-wide exercises</a> and <a href="solutions/3.15-solutions-and-reference-implementations.html">companion solutions</a>. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-04-06/README.md">scoped section exercise review</a> distinguishes source execution, supplemental demonstrations and conceptual responses.</p>
+<h2 id="3519-common-failure-patterns">3.5.19 Common Failure Patterns</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Explanation</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>None unexpectedly reaches arithmetic</td>
+<td>Explicit None bypasses an ordinary default</td>
+<td>Validate or define an explicit None policy</td>
+</tr>
+<tr class="even">
+<td>Scenarios accumulate each other's data</td>
+<td>Mutable default reused</td>
+<td>Allocate a fresh container inside the call</td>
+</tr>
+<tr class="odd">
+<td>Zero rate is replaced</td>
+<td>Truthiness used as absence</td>
+<td>Test for None when appropriate</td>
+</tr>
+<tr class="even">
+<td>Timing changes silently</td>
+<td>Convention hidden in a changed default</td>
+<td>Document and manage contract changes</td>
+</tr>
+<tr class="odd">
+<td>Duplicate-value TypeError</td>
+<td>Parameter supplied positionally and by keyword</td>
+<td>Supply one binding</td>
+</tr>
+<tr class="even">
+<td>Keyword call breaks after rename</td>
+<td>Public parameter name changed</td>
+<td>Treat names as interface commitments</td>
+</tr>
+<tr class="odd">
+<td>Default configuration is stale</td>
+<td>Expression evaluated at definition</td>
+<td>Resolve changing inputs deliberately</td>
+</tr>
+<tr class="even">
+<td>Readable call still gives wrong valuation</td>
+<td>Units or conventions incompatible</td>
+<td>Validate the financial contract</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="3520-key-takeaways">3.5.20 Key Takeaways</h2>
+<p>Defaults select documented behavior for omitted inputs. Keywords show argument mapping, and keyword-only parameters can require important conventions to be named.</p>
+<p>Review defaults as model assumptions. Keep zero distinct from absence, avoid shared mutable state, and verify both successful calculations and rejected calls. Clear binding supports correct use but cannot replace financial-domain validation.</p>
+<h2 id="references">References</h2>
+<p>Sources checked for relevance in the detailed review on 2026-12-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/controlflow.html#default-argument-values">Default Argument Values</a>. Supports omitted arguments, definition-time evaluation, and shared mutable defaults.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/controlflow.html#keyword-arguments">Keyword Arguments</a>. Supports named calls and invalid argument combinations.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/controlflow.html#special-parameters">Special Parameters</a>. Supports positional-only and keyword-only interfaces.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions">Function definitions</a>. Provides the formal parameter and default rules.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports the numerical qualifications established in Section 3.4.</li>
+</ol>
+<p>The balance transitions follow from applying one period’s growth before or after the stated contribution. <a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">OpenStax Principles of Finance, 8.2</a> illustrates the timing distinction for recurring payments at a positive rate; the one-period signed-rate difference here follows from the two explicit formulas. The examples are presented as instructional synthesis; no external dataset or figure is used here. Author provenance, originality and distribution rights remain subject to review.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed explanations, financial contracts, examples, exercises, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Checked binding, default evaluation, shared state, None handling, keyword-only requirements, contribution timing, and numerical limits. Executed all Python blocks in manuscript order and the standalone lab separately.</li>
+<li><strong>Production + Copyright Review:</strong> Checked the locked section title, continuity, code layout, expected output, links, prose and a scoped expression comparison; this does not determine originality or distribution rights.</li>
+<li><strong>Validation scope:</strong> Local Python execution of instructional examples; comprehensive model and library validation remain outside this section.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="3.04-return-values.html">3.4 — Return Values</a><br>
+<strong>Next:</strong> 3.6 — Variable Scope</p>
+<p><strong>3.5 — Default and Keyword Arguments — revised manuscript; see scoped QA evidence.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="3.04-return-values.html">Previous · 3.4 — Return Values</a><a href="3.06-variable-scope.html">Next · 3.6 — Variable Scope</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.12 — NPV</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1012--npv">10.12 — NPV</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define net present value, distinguish an initial investment from future net cash flows, derive the periodic NPV expression, compare mutually exclusive investments, interpret positive and negative NPV, run discount-rate sensitivity analysis, and implement a testable Python NPV function.</p>
+<h2 id="1-what-npv-measures">1. What NPV measures</h2>
+<p><strong>Net present value (NPV)</strong> is the sum of all signed project cash flows expressed at a common valuation date. Under a constant periodic discount rate r and end-of-period future cash flows:</p>
+<p><strong>NPV(r) = C0 + C1/(1+r) + C2/(1+r)^2 + ... + Cn/(1+r)^n.</strong></p>
+<p>Here C0 is the cash flow at time zero, typically a negative initial investment. The future Ck values are net cash flows after relevant operating costs and other project cash movements. NPV is a currency amount, not a percentage.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Period         0            1            2
+               |------------|------------|
+Cash flow     -100         +60          +60</code></pre>
+<p>A positive NPV means discounted inflows exceed discounted outflows at the selected required return, while a negative NPV means the reverse. For a conventional investment with an initial outflow followed by positive receipts, this also identifies whether its unique IRR exceeds the required return; a nonconventional stream may have multiple IRRs or no IRR. This decision interpretation depends on accurate cash-flow estimates, appropriate discounting, and consideration of constraints and risks not captured in the model.</p>
+<h2 id="2-derivation-from-present-value-mathematics">2. Derivation from present-value mathematics</h2>
+<p>Each payment at period t is discounted by (1+r)^t. Adding the discounted payments produces NPV. If the project has an initial investment I &gt; 0 and future inflows F1 through Fn, then:</p>
+<p><strong>NPV = -I + sum from t=1 to n of Ft/(1+r)^t.</strong></p>
+<p>This is a special case of the payment-stream valuation model developed in Section 10.10. For irregular calendar dates, use a dated convention such as the Actual/365 Fixed model in Section 10.11 rather than pretending every interval is identical.</p>
+<h2 id="3-worked-investment-example">3. Worked investment example</h2>
+<p>An investment costs $100 today and returns $60 at the ends of years 1 and 2. At a 10% effective annual discount rate:</p>
+<p>NPV = -100 + 60/1.10 + 60/1.10².</p>
+<p>The discounted receipts are approximately $54.55 and $49.59, producing <strong>NPV ≈ +$4.13</strong> when summed before rounding the displayed amounts. Under the modeled assumptions, the project earns more than the 10% required return.</p>
+<p>If the receipts were $40 and $40 instead, the NPV would be negative. An initial outflow is not discounted because it already occurs at the valuation date.</p>
+<h2 id="4-npv-decision-rules">4. NPV decision rules</h2>
+<p>For an independent investment with no binding constraints, the conventional financial rule is to <strong>accept if NPV &gt; 0</strong>, reject if NPV &lt; 0, and recognize indifference at NPV = 0, subject to strategic, regulatory, liquidity, and risk considerations.</p>
+<p>For <strong>mutually exclusive</strong> alternatives that provide comparable services and have consistent cash-flow and risk assumptions, compare their NPVs and generally prefer the higher positive value. Projects with unequal lives, differing risk, constrained capital, or different timing may need additional analysis. A high NPV does not guarantee project success.</p>
+<h2 id="5-discount-rate-sensitivity">5. Discount-rate sensitivity</h2>
+<p>The chosen rate reflects the opportunity cost of capital and the risk appropriate to the cash flows. For a conventional project with an initial outflow and positive future receipts, increasing the discount rate reduces NPV. With later negative cash flows, this monotonic behavior need not hold.</p>
+<p>A useful sensitivity study evaluates the same cash-flow forecast at multiple plausible discount rates and documents how the accept/reject conclusion changes. NPV at one rate must not be confused with an internal rate of return.</p>
+<h2 id="6-profitability-index-and-its-limitations">6. Profitability index and its limitations</h2>
+<p>For a conventional project with one initial outflow and only nonnegative subsequent receipts, a simple profitability index is:</p>
+<p><strong>PI = PV(future inflows)/initial investment.</strong></p>
+<p>Then PI &gt; 1 corresponds to positive NPV. This ratio can assist capital-rationing discussions but may rank projects differently from NPV because it measures value per unit of initial investment rather than total value created. The reference implementation rejects later outflows in this simplified PI function.</p>
+<h2 id="7-practical-modeling-controls">7. Practical modeling controls</h2>
+<p>Use consistent cash-flow units and discount periods. Model incremental after-tax cash flows where appropriate, include terminal or disposal cash flows when justified, and avoid double-counting financing costs when the discount rate already reflects capital costs. Keep signed cash flows explicit. Validate input completeness and reject nonfinite amounts. A constant-rate model does not replace a term structure, scenario forecasts, or an audit trail of assumptions.</p>
+<h2 id="8-hands-on-python-lab">8. Hands-on Python lab</h2>
+<p>Save as <code>net_present_value.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python net_present_value.py
+python -m compileall -q net_present_value.py</code></pre>
+<p>The first input element is at time zero; each following element advances one period. Include explicit zeros for periods with no payment. NPV and component reporting share the same discount calculation. Zero amounts retain their dates without requiring a factor, and nonzero terms or profitability-index results lost to zero are rejected. The PI validates the initial cost before excluding it from the receipt calculation. This bounded float evaluation may reject values that another scaling method could represent.</p>
+<p>The standard-library lab includes <strong>12 unit tests</strong> for positive, negative, and zero NPV; initial investments; zero and negative rates; component reconciliation; discount-rate sensitivity; profitability index; nonconventional cash flows; and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""NPV of periodic cash flows, with scenario analysis."""
+import math
+from collections.abc import Iterable, Iterator
+from collections.abc import Callable
+import unittest
+
+def _validate(rate: float, cash_flows: Iterable[float]) -&gt; list[float]:
+    if isinstance(rate, bool) or not isinstance(rate,(int,float)) or not math.isfinite(rate) or rate &lt;= -1:
+        raise ValueError("rate must be finite and greater than -1")
+    flows=list(cash_flows)
+    if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in flows):
+        raise ValueError("cash flows must be finite numbers")
+    return flows
+
+def _components(rate: float, flows: Iterable[float]) -&gt; Iterator[tuple[int, float]]:
+    log_rate = math.log1p(rate)
+    try:
+        for t, amount in enumerate(flows):
+            if amount == 0:
+                yield t, 0.0
+                continue
+            value = float(amount)*math.exp(-t*log_rate)
+            if not math.isfinite(value) or value == 0:
+                raise ValueError("nonzero discounted flow outside supported range")
+            yield t, value
+    except OverflowError as exc:
+        raise ValueError("valuation overflow") from exc
+
+def _total(rate: float, flows: Iterable[float]) -&gt; float:
+    try:
+        result = math.fsum(value for _, value in _components(rate, flows))
+    except OverflowError as exc:
+        raise ValueError("valuation overflow") from exc
+    if not math.isfinite(result):
+        raise ValueError("valuation overflow")
+    return result
+
+def npv(rate: float, cash_flows: Iterable[float]) -&gt; float:
+    return _total(rate, _validate(rate, cash_flows))
+
+def discounted_components(rate: float, cash_flows: Iterable[float]) -&gt; list[tuple[int, float]]:
+    return list(_components(rate, _validate(rate, cash_flows)))
+
+def profitability_index(rate: float, cash_flows: Iterable[float]) -&gt; float:
+    flows = _validate(rate, cash_flows)
+    if not flows or flows[0]&gt;=0:
+        raise ValueError("initial investment must be negative")
+    if any(x&lt;0 for x in flows[1:]):
+        raise ValueError("simple PI requires no subsequent outflows")
+    receipts = _total(rate, [0]+flows[1:])
+    result = receipts/-flows[0]
+    if not math.isfinite(result) or (receipts != 0 and result == 0):
+        raise ValueError("profitability index outside supported range")
+    return result
+
+class Tests(unittest.TestCase):
+    def test_01_positive(self) -&gt; None:
+        self.assertAlmostEqual(npv(.1,[-100,60,60]),-100+60/1.1+60/1.1**2)
+    def test_02_negative(self) -&gt; None:
+        self.assertLess(npv(.1,[-100,40,40]),0)
+    def test_03_zero(self) -&gt; None:
+        self.assertAlmostEqual(npv(.1,[-100,110]),0)
+    def test_04_initial_not_discounted(self) -&gt; None:
+        self.assertEqual(npv(.2,[-500]),-500)
+    def test_05_zero_rate(self) -&gt; None:
+        self.assertEqual(npv(0,[-100,50,75]),25)
+    def test_06_negative_rate(self) -&gt; None:
+        self.assertAlmostEqual(npv(-.1,[-100,90]),0)
+    def test_07_empty(self) -&gt; None:
+        self.assertEqual(npv(.1,[]),0)
+    def test_08_components(self) -&gt; None:
+        flows=[-100,60,60]
+        self.assertAlmostEqual(sum(v for _,v in discounted_components(.1,flows)),npv(.1,flows))
+    def test_09_rate_sensitivity(self) -&gt; None:
+        flows=[-100,60,60]
+        self.assertGreater(npv(.05,flows),npv(.15,flows))
+    def test_10_profitability_index(self) -&gt; None:
+        self.assertAlmostEqual(profitability_index(.1,[-100,60,60]),
+                               (60/1.1+60/1.1**2)/100)
+    def test_11_nonconventional(self) -&gt; None:
+        self.assertAlmostEqual(npv(.1,[-100,230,-132]),
+                               -100+230/1.1-132/1.1**2)
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): npv(-1,[-100,110])
+        with self.assertRaises(ValueError): npv(.1,[-100,float("nan")])
+        with self.assertRaises(ValueError): profitability_index(.1,[-100,50,-20])
+        with self.assertRaises(ValueError): profitability_index(.1,[100,20])
+        self.assertEqual(discounted_components(1e308,[0,0,0]),[(0,0),(1,0),(2,0)])
+        self.assertEqual(npv(-.9,[0]*400),0)
+        cases: tuple[Callable[[], object], ...] = (lambda: npv(1e308,[0,0,100]),
+                     lambda: npv(1,[0,5e-324]),
+                     lambda: profitability_index(0,[-5e-324,1]),
+                     lambda: profitability_index(0,[-1e308,5e-324]),
+                     lambda: profitability_index(.1,[-float("inf"),100]),
+                     lambda: profitability_index(.1,[float("nan"),100]))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__=="__main__":
+    print("Example NPV:",round(npv(.1,[-100,60,60]),2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="9-exercises-and-worked-answers">9. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What does NPV measure? <strong>Answer:</strong> The total value at one date of all signed project cash flows.</li>
+<li><strong>Initial cost:</strong> How is a $100 investment today recorded? <strong>Answer:</strong> C0 = -100.</li>
+<li><strong>PV:</strong> What is the present value of $110 received after one year at 10%? <strong>Answer:</strong> $100.</li>
+<li><strong>Break-even NPV:</strong> What is NPV of -$100 today and +$110 after one year at 10%? <strong>Answer:</strong> $0.</li>
+<li><strong>Two receipts:</strong> Find NPV of -$100, +$60, +$60 at 10%. <strong>Answer:</strong> -100 + 60/1.1 + 60/1.1², approximately +$4.13.</li>
+<li><strong>Negative NPV:</strong> Find NPV of -$100, +$40, +$40 at 10%. <strong>Answer:</strong> Approximately -$30.58.</li>
+<li><strong>Zero discount:</strong> Find NPV of -$100, +$50, +$75 at 0%. <strong>Answer:</strong> +$25.</li>
+<li><strong>Independent project:</strong> What does a positive NPV generally indicate? <strong>Answer:</strong> Discounted inflows exceed discounted outflows at the selected rate, subject to other constraints.</li>
+<li><strong>Mutually exclusive projects:</strong> Which is preferred under comparable assumptions? <strong>Answer:</strong> The one with the higher NPV, if positive.</li>
+<li><strong>Rate sensitivity:</strong> For an initial outflow followed only by inflows, what usually happens when r increases? <strong>Answer:</strong> NPV decreases.</li>
+<li><strong>Profitability index:</strong> What does PI &gt; 1 imply under the simplified conventional definition? <strong>Answer:</strong> Positive NPV.</li>
+<li><strong>Irregular dates:</strong> Should a fixed-period NPV function be used directly for arbitrary calendar dates? <strong>Answer:</strong> No; use a documented dated discounting convention.</li>
+</ol>
+<h2 id="10-editorial-status-and-next-section">10. Editorial status and next section</h2>
+<p>This section includes NPV derivation, project decision rules, sensitivity analysis, a restricted profitability-index model, twelve exercises, and a twelve-test Python lab. Independent runtime execution and editorial review remain pending.</p>
+<p><strong>Next:</strong> 10.13 — IRR and Numerical Root Finding.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/16-2-net-present-value-npv-method">OpenStax — Principles of Finance 2e, §16.2 Net Present Value Method</a> — capital budgeting and NPV.</li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a> — stable discounting and summation.</li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> — reference tests.</li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.11-irregular-cash-flows.html">Previous · 10.11 — Irregular Cash Flows</a><a href="10.13-irr-and-numerical-root-finding.html">Next · 10.13 — IRR and Numerical Root Finding</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

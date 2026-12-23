@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.14 — Sampling with Python</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1414--sampling-with-python">14.14 — Sampling with Python</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish populations and samples; sample financial scenarios with and without replacement; calculate sample statistics, standard errors, empirical quantiles, bootstrap estimates, and approximate confidence intervals; and implement reproducible Python sampling experiments.</p>
+<h2 id="1-financial-motivation">1. Financial motivation</h2>
+<p>Analysts often observe only a finite sample of returns, defaults, claims, or settlement times. Sampling connects probability models to observed or simulated outcomes, but estimates contain sampling error and can be distorted by bias, dependence, stale data, and regime shifts.</p>
+<p>A large sample reduces Monte Carlo noise under appropriate conditions; it does not correct an incorrect model.</p>
+<h2 id="2-populations-samples-and-estimators">2. Populations, samples, and estimators</h2>
+<p>The sample mean of n observations is <strong>x̄=(1/n)Σxᵢ</strong>.</p>
+<p>The conventional unbiased sample variance estimator under iid sampling with finite variance is <strong>s²=[1/(n−1)]Σ(xᵢ−x̄)²</strong>, n≥2.</p>
+<p>For [1,2,3], the sample mean is 2, sample variance is 1, and sample standard deviation is 1. Treating the three values as an entire population gives population variance 2/3.</p>
+<h2 id="3-sampling-with-and-without-replacement">3. Sampling with and without replacement</h2>
+<p>With replacement, an observation can be drawn repeatedly. Python's <strong>random.choices</strong> samples with replacement and supports relative weights.</p>
+<p>Without replacement, each selected record is removed from the pool for that draw. Python's <strong>random.sample</strong> provides this behavior.</p>
+<p>A reproducible illustration:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import random
+rng = random.Random(42)
+states = ["bear", "base", "bull"]
+with_replacement = rng.choices(states, weights=[1, 2, 1], k=10)
+without_replacement = rng.sample(states, k=2)</code></pre>
+<p>Relative weights [1,2,1] imply probabilities [.25,.5,.25]. The independence of repeated draws depends on the specified sampling mechanism.</p>
+<h2 id="4-scenario-weighted-sampling">4. Scenario-weighted sampling</h2>
+<p>Consider three investment payoffs: −$20, +$5, +$30 with probabilities .25, .50, .25.</p>
+<p>The theoretical mean is <strong>E[X]=.25(−20)+.50(5)+.25(30)=$5</strong>.</p>
+<p>Repeated independent draws approximate this distribution. A simulated sample mean need not equal $5 exactly, even with many observations.</p>
+<h2 id="5-law-of-large-numbers">5. Law of large numbers</h2>
+<p>Under suitable assumptions, sample averages converge toward the expected value as sample size increases. This convergence is not necessarily monotonic and does not remove data bias, model misspecification, or financial regime risk.</p>
+<h2 id="6-standard-errors">6. Standard errors</h2>
+<p>For iid observations with finite variance σ², the standard deviation of the sample mean is <strong>σ/√n</strong>. Estimate it with <strong>SE(x̄)=s/√n</strong>.</p>
+<p>For s=.2 and n=400, <strong>SE=.2/20=.01</strong>.</p>
+<p>Quadrupling sample size approximately halves the standard error under the same iid variance assumptions. Autocorrelation and clustered observations require dependence-aware methods.</p>
+<h2 id="7-approximate-confidence-intervals">7. Approximate confidence intervals</h2>
+<p>An approximate large-sample 95% normal confidence interval is:</p>
+<p><strong>x̄±1.96×SE(x̄)</strong>.</p>
+<p>For mean=.05, s=.2, n=400:</p>
+<p><strong>.05±1.96(.01)=[.0304,.0696]</strong>.</p>
+<p>A frequentist 95% interval procedure has approximately 95% coverage over repeated valid samples. It is not a 95% posterior probability statement about the fixed parameter. Small normal samples with unknown variance commonly use Student t intervals instead.</p>
+<h2 id="8-empirical-quantiles">8. Empirical quantiles</h2>
+<p>Empirical quantiles summarize the observed distribution. Different packages use different interpolation conventions. This lab uses linear interpolation at sorted index <strong>(n−1)p</strong>.</p>
+<p>For [1,2,3,4], the interpolated median is 2.5. The examples use the decimal text of both observations and probabilities for interpolation. For [−0.10, 0.30], the 25th percentile is 0.75 × (−0.10) + 0.25 × 0.30 = 0. Tail quantiles generally require larger samples and explicit uncertainty estimates.</p>
+<h2 id="9-bootstrap-resampling">9. Bootstrap resampling</h2>
+<p>The nonparametric bootstrap draws n observations with replacement from an original sample of size n, repeatedly recalculating a statistic.</p>
+<p>For data [2,4,6], one possible resample [2,2,6] has mean 10/3.</p>
+<p>A single resample is not a confidence interval. Hundreds or thousands of resamples can characterize estimator variability under appropriate assumptions.</p>
+<p>Ordinary iid bootstrap methods may be invalid for autocorrelated financial returns. Consider block bootstrap or other dependence-aware techniques when needed.</p>
+<h2 id="10-stratified-and-systematic-sampling">10. Stratified and systematic sampling</h2>
+<p>Stratified sampling partitions a population into meaningful groups, such as borrower grades, and samples within groups. Aggregate with appropriate population weights.</p>
+<p>Systematic sampling selects observations at regular intervals after a random start; periodicity in the data may bias results.</p>
+<p>When evaluating predictive models, avoid random splits that leak future financial observations into training data. Preserve chronological evaluation where required.</p>
+<h2 id="11-historical-versus-monte-carlo-sampling">11. Historical versus Monte Carlo sampling</h2>
+<p>Historical sampling draws from observed data; Monte Carlo sampling draws from an assumed distribution. A precise Monte Carlo estimate is precise <em>for the assumed model</em>, not necessarily accurate for future real-world outcomes.</p>
+<p>Document simulation error and model uncertainty separately.</p>
+<h2 id="12-reproducibility-and-controls">12. Reproducibility and controls</h2>
+<p>Use a local seeded <strong>random.Random</strong> instance for reproducible educational simulations. It is not cryptographically secure and must not be used for passwords, tokens, or other secrets.</p>
+<p>Record the seed, code version, sample size, runtime, assumptions, and data lineage.</p>
+<h2 id="13-python-hands-on-lab">13. Python hands-on lab</h2>
+<p>Save as <strong>sampling_with_python.py</strong> and execute:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python sampling_with_python.py
+python -m compileall -q sampling_with_python.py</code></pre>
+<p>The standard-library implementation provides weighted draws, sample means and SDs, standard errors, bootstrap resampling, empirical quantiles, and approximate mean intervals. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong> and the second compiles without running. Supply finite numeric observations and nonnegative relative weights with at least one positive weight. The lab scales weights before float sampling; extremely small relative weights can still be lost. Quantile interpolation avoids subtracting widely separated endpoints, and unreportable interval endpoints raise an error.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+import math
+import random
+import statistics
+import unittest
+
+def _finite(x: float) -&gt; float:
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(x, float) and not math.isfinite(x):
+        raise ValueError("finite numeric input required")
+    return x
+
+def _report(x: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(x)
+    except OverflowError as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(result):
+        raise ValueError("result outside float range")
+    return result
+
+def _sample(values: Sequence[float]) -&gt; list[float]:
+    xs = [_finite(x) for x in values]
+    if not xs:
+        raise ValueError("empty sample")
+    return xs
+
+def weights_ok(weights: Sequence[float]) -&gt; list[float]:
+    w = [_finite(p) for p in weights]
+    if not w or min(w) &lt; 0 or max(w) &lt;= 0:
+        raise ValueError("invalid weights")
+    # Relative weights can be scaled without changing the sampling model.
+    scale = Fraction(max(w))
+    return [float(Fraction(p)/scale) for p in w]
+
+def draw(outcomes: Sequence[float], weights: Sequence[float], n: int, seed: int = 42) -&gt; list[float]:
+    xs, w = _sample(outcomes), weights_ok(weights)
+    if len(xs) != len(w):
+        raise ValueError("outcomes and weights differ in length")
+    if type(n) is not int or n &lt; 1 or type(seed) is not int:
+        raise ValueError("invalid n or seed")
+    return random.Random(seed).choices(xs,weights=w,k=n)
+
+def avg(values: Sequence[float]) -&gt; float:
+    return _report(statistics.mean(_sample(values)))
+
+def sd(values: Sequence[float]) -&gt; float:
+    xs = _sample(values)
+    if len(xs) &lt; 2:
+        raise ValueError("n must be at least 2")
+    try:
+        return _report(statistics.stdev(xs))
+    except OverflowError as exc:
+        raise ValueError("SD outside float range") from exc
+
+def se(values: Sequence[float]) -&gt; float:
+    xs = list(values)
+    return sd(xs)/math.sqrt(len(xs))
+
+def quantile(values: Sequence[float], p: float) -&gt; float:
+    xs = sorted(_sample(values))
+    p = _finite(p)
+    if not 0 &lt;= p &lt;= 1:
+        raise ValueError("invalid quantile")
+    pos = (len(xs)-1)*Fraction(str(p))
+    i = math.floor(pos)
+    if pos == i:
+        return _report(xs[i])
+    alpha = pos-i
+    return _report((1-alpha)*Fraction(str(xs[i]))+alpha*Fraction(str(xs[i+1])))
+
+def bootstrap(values: Sequence[float], reps: int, seed: int = 42) -&gt; list[float]:
+    xs = _sample(values)
+    if type(reps) is not int or reps &lt; 1 or type(seed) is not int:
+        raise ValueError("invalid bootstrap arguments")
+    rng = random.Random(seed)
+    return [avg(rng.choices(xs,k=len(xs))) for _ in range(reps)]
+
+def mean_interval(values: Sequence[float], z: float = 1.96) -&gt; tuple[float, float]:
+    xs = list(values)
+    z = _finite(z)
+    if len(xs) &lt; 2 or z &lt;= 0:
+        raise ValueError("invalid interval arguments")
+    margin = _report(z)*se(xs)
+    center = avg(xs)
+    return _report(center-margin), _report(center+margin)
+
+class Tests(unittest.TestCase):
+    def test_01_mean(self) -&gt; None: self.assertEqual(avg([1,2,3]),2)
+    def test_02_sd(self) -&gt; None: self.assertEqual(sd([1,2,3]),1)
+    def test_03_se(self) -&gt; None: self.assertAlmostEqual(se([1,2,3]),1/math.sqrt(3))
+    def test_04_median(self) -&gt; None:
+        self.assertEqual(quantile([1,2,3,4],.5),2.5)
+        self.assertEqual(quantile([-.1,.3],.25),0)
+    def test_05_min(self) -&gt; None: self.assertEqual(quantile([1,2,3],0),1)
+    def test_06_max(self) -&gt; None: self.assertEqual(quantile([1,2,3],1),3)
+    def test_07_seed(self) -&gt; None: self.assertEqual(draw([-1,1],[1,3],100,7),draw([-1,1],[1,3],100,7))
+    def test_08_length(self) -&gt; None: self.assertEqual(len(draw([0,1],[1,1],50)),50)
+    def test_09_bootstrap_seed(self) -&gt; None: self.assertEqual(bootstrap([1,2,3],20,7),bootstrap([1,2,3],20,7))
+    def test_10_constant(self) -&gt; None: self.assertEqual(bootstrap([4,4,4],10),[4]*10)
+    def test_11_interval(self) -&gt; None:
+        a,b=mean_interval([1,2,3])
+        self.assertAlmostEqual((a+b)/2,2)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:draw([1,2],[0,0],10),lambda:draw([1],[1],0),
+                   lambda:sd([1]),lambda:bootstrap([1,2],0),
+                   lambda:quantile([1,2],1.2))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__=="__main__":
+    result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Tests))
+    if not result.wasSuccessful(): raise SystemExit(1)</code></pre>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Sample mean:</strong> [1,2,3]. <strong>Solution:</strong> 2.</p></li>
+<li><p><strong>Sample variance:</strong> [1,2,3]. <strong>Solution:</strong> 1.</p></li>
+<li><p><strong>Sample SD:</strong> [1,2,3]. <strong>Solution:</strong> 1.</p></li>
+<li><p><strong>Population variance:</strong> [1,2,3] as full population. <strong>Solution:</strong> 2/3.</p></li>
+<li><p><strong>Standard error:</strong> s=1,n=3. <strong>Solution:</strong> 1/√3≈.57735.</p></li>
+<li><p><strong>Return average:</strong> [.01,.02,.03,.04]. <strong>Solution:</strong> 2.5%.</p></li>
+<li><p><strong>Default rate:</strong> 2 defaults among 100. <strong>Solution:</strong> 2%.</p></li>
+<li><p><strong>Expected defaults:</strong> 100 independent loans, PD 2%. <strong>Solution:</strong> 2.</p></li>
+<li><p><strong>Normalize weights:</strong> [1,2,1]. <strong>Solution:</strong> [.25,.5,.25].</p></li>
+<li><p><strong>Scenario mean:</strong> −20,5,30 weighted .25,.5,.25. <strong>Solution:</strong> $5.</p></li>
+<li><p><strong>Sample size effect:</strong> n rises from 100 to 400. <strong>Solution:</strong> SE halves under iid assumptions.</p></li>
+<li><p><strong>Sample size:</strong> s=.2,n=400. <strong>Solution:</strong> SE=.01.</p></li>
+<li><p><strong>Median:</strong> [1,2,3,4]. <strong>Solution:</strong> 2.5.</p></li>
+<li><p><strong>Minimum quantile:</strong> [1,2,3],p=0. <strong>Solution:</strong> 1.</p></li>
+<li><p><strong>Maximum quantile:</strong> [1,2,3],p=1. <strong>Solution:</strong> 3.</p></li>
+<li><p><strong>Normal CI:</strong> mean=.05,s=.2,n=400. <strong>Solution:</strong> [.0304,.0696] approximately.</p></li>
+<li><p><strong>Bootstrap example:</strong> Resample [2,2,6]. <strong>Solution:</strong> Mean=10/3.</p></li>
+<li><p><strong>Bootstrap size:</strong> Original sample n=80. <strong>Solution:</strong> Each ordinary resample has 80 draws.</p></li>
+<li><p><strong>Replacement:</strong> Two draws from three states. <strong>Solution:</strong> Repeated state allowed.</p></li>
+<li><p><strong>No replacement:</strong> Two draws from three unique records. <strong>Solution:</strong> No duplicate within draw.</p></li>
+<li><p><strong>Seed:</strong> Same PRNG seed and runtime. <strong>Solution:</strong> Repeatable draw sequence.</p></li>
+<li><p><strong>Monte Carlo SE:</strong> s=.1,n=10000. <strong>Solution:</strong> .001.</p></li>
+<li><p><strong>Selection bias:</strong> Only surviving funds sampled. <strong>Solution:</strong> Estimated performance may be inflated.</p></li>
+<li><p><strong>Dependence:</strong> Daily returns autocorrelated. <strong>Solution:</strong> iid standard errors may be unreliable.</p></li>
+</ol>
+<h2 id="15-applied-mini-project--financial-scenario-sampling-and-uncertainty">15. Applied mini-project — Financial scenario sampling and uncertainty</h2>
+<p>Build an auditable simulation using payoffs −$20, +$5, +$30 with probabilities .25, .50, .25.</p>
+<h3 id="tasks">Tasks</h3>
+<ol type="1">
+<li>Validate outcome values and scenario weights.</li>
+<li>Compute the exact expected payoff and variance.</li>
+<li>Draw 1,000 and 20,000 weighted scenarios with a fixed seed.</li>
+<li>Compare sample means against the theoretical $5.</li>
+<li>Calculate sample SD and standard error.</li>
+<li>Compute empirical 5th and 95th percentiles.</li>
+<li>Bootstrap the mean of the 1,000-draw sample with 2,000 resamples, each of size 1,000. Use seed 42 for both draws and the bootstrap, with a fresh generator for each operation.</li>
+<li>Compare bootstrap dispersion with estimated SE.</li>
+<li>Document iid assumptions and potential financial-data violations.</li>
+<li>Run all 12 reference tests and record evidence.</li>
+</ol>
+<h3 id="acceptance-checkpoints">Acceptance checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Expected value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Theoretical mean</td>
+<td style="text-align: right;">$5</td>
+</tr>
+<tr class="even">
+<td>Theoretical variance</td>
+<td style="text-align: right;">312.5 dollars²</td>
+</tr>
+<tr class="odd">
+<td>Theoretical SD</td>
+<td style="text-align: right;">≈$17.6777</td>
+</tr>
+<tr class="even">
+<td>Sample mean [1,2,3]</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>Sample SD [1,2,3]</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>Sample SE [1,2,3]</td>
+<td style="text-align: right;">≈.57735</td>
+</tr>
+<tr class="odd">
+<td>Median [1,2,3,4]</td>
+<td style="text-align: right;">2.5</td>
+</tr>
+</tbody>
+</table>
+</div><p>In the reference runtime, the 1,000 and 20,000 draws have means <strong>$5.475</strong> and <strong>$5.07625</strong>, and estimated standard errors <strong>$0.55629</strong> and <strong>$0.12522</strong>. Both samples have 5th and 95th percentiles of −$20 and $30. The bootstrap means have sample SD about <strong>$0.55370</strong>, close to the 1,000-draw estimated SE.</p>
+<p>Simulated sample statistics are random and should be evaluated using documented tolerances, not exact equality with theoretical values.</p>
+<h3 id="acceptance-gate">Acceptance gate</h3>
+<p>All 12 reference tests must pass when independently executed; invalid inputs must raise clear errors; fixed-seed simulations must reproduce; and the report must distinguish sampling uncertainty from model uncertainty.</p>
+<h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sample mean differs from expected value</td>
+<td>Finite-sample noise</td>
+<td>Report SE and sample size</td>
+</tr>
+<tr class="even">
+<td>Duplicate observations appear</td>
+<td>Sampling with replacement</td>
+<td>Use random.sample when uniqueness is required</td>
+</tr>
+<tr class="odd">
+<td>Interval is too narrow</td>
+<td>Dependence or underestimated variance</td>
+<td>Review assumptions</td>
+</tr>
+<tr class="even">
+<td>Bootstrap results unstable</td>
+<td>Few repetitions or rare tail events</td>
+<td>Increase repetitions and inspect tail coverage</td>
+</tr>
+<tr class="odd">
+<td>Backtest too accurate</td>
+<td>Data leakage or selection bias</td>
+<td>Enforce chronological splits</td>
+</tr>
+<tr class="even">
+<td>Simulation differs between runs</td>
+<td>Uncontrolled random state</td>
+<td>Use local seeded generator</td>
+</tr>
+<tr class="odd">
+<td>Bias persists at large n</td>
+<td>Incorrect model or biased source</td>
+<td>Revisit assumptions and data</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-completion-and-next-section">17. Completion and next section</h2>
+<p>Sampling bridges probability theory with observed and simulated financial data. The next section covers pseudo-random number generation, seeds, reproducibility, and validation.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.15 — Random Number Generation and Reproducibility.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling">OpenStax Introductory Statistics 2e §1.2, sampling and bias</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.13-normal-distribution.html">Previous · 14.13 — Normal Distribution</a><a href="14.15-random-number-generation-and-reproducibility.html">Next · 14.15 — Random Number Generation and Reproducibility</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

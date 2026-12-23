@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.14 — Model Validation vs. Software Validation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2014--model-validation-vs-software-validation">20.14 — Model Validation vs. Software Validation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish software verification from financial model validation; specify intended use and limitations; design independent benchmarks, sensitivities and outcome analysis; record findings and review evidence; and identify why passing tests cannot establish model suitability.</p>
+<h2 id="1-two-related-questions">1. Two related questions</h2>
+<p>Software validation asks whether a particular implementation satisfies its specified behavior: for example, whether it handles a zero rate, rejects invalid values and returns the expected discounted cash flow. Model validation asks whether the conceptual framework, assumptions, implementation and outputs are appropriate for the intended use. Terminology and governance requirements vary by organization; model validation commonly includes implementation review as well as conceptual and outcome analysis.</p>
+<p>These activities overlap but are not interchangeable. Correctly implementing a simplified model does not establish that its assumptions fit a real instrument. Likewise, a sound formula implemented incorrectly can produce misleading outputs.</p>
+<h2 id="2-a-simple-present-value-model">2. A simple present-value model</h2>
+<p>For a certain payment <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> one period from now and an effective rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>, define:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mfrac><mi>C</mi><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">PV=\frac{C}{1+r}.</annotation></semantics></math></span></p>
+<p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">C=100</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span>, the exact expression is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><mn>1.1</mn></mrow><annotation encoding="application/x-tex">100/1.1</annotation></semantics></math></span>, approximately 90.9091. At zero rate the value is 100; at −5%, a payment of 95 has present value 100 in exact arithmetic.</p>
+<p>Software checks can verify those examples, the rate boundary and the behavior of invalid inputs. Model review asks whether the payment is truly certain, whether the selected rate is appropriate, whether the period matches the payment date and whether omitted credit, liquidity, tax or currency effects matter. If the payment can default, this simple formula alone does not model that risk.</p>
+<h2 id="3-a-practical-validation-framework">3. A practical validation framework</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Questions and evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intended use</td>
+<td>What decision will the model support, for which instruments and users?</td>
+</tr>
+<tr class="even">
+<td>Conceptual soundness</td>
+<td>Are the formula, assumptions, simplifications and limitations justified for that use?</td>
+</tr>
+<tr class="odd">
+<td>Data</td>
+<td>Are sources, units, quality, timing, revisions and missing-data rules appropriate?</td>
+</tr>
+<tr class="even">
+<td>Implementation</td>
+<td>Does the code implement the specification, handle errors and meet numerical requirements?</td>
+</tr>
+<tr class="odd">
+<td>Outcomes</td>
+<td>How do results compare with independent benchmarks, alternative methods and observed outcomes where meaningful?</td>
+</tr>
+<tr class="even">
+<td>Governance</td>
+<td>Who owns the model and review, what findings remain open, and when will it be reassessed?</td>
+</tr>
+</tbody>
+</table>
+</div><p>For a real organization, apply the applicable internal policies and external requirements. A validator should have sufficient expertise and independence for the model's risk and context.</p>
+<p><strong>Source currency (2026-11-15 recheck of the cited letter):</strong> The Federal Reserve issued SR 26-2 on April 17, 2026, superseding and replacing SR 11-7 and SR 21-8. The banking guidance is background for this discussion; its institution and model scope must be evaluated separately from this educational present-value example. The historical SR 11-7 attachment is retained as historical background, not presented as current guidance or evidence of regulatory compliance.</p>
+<h2 id="4-evidence-from-software-checks">4. Evidence from software checks</h2>
+<p>Use independently derived known values, boundary cases, invalid-input tests, regression tests and financial invariants. Specify tolerances in output units and distinguish numerical error from a material pricing difference. For a zero benchmark, use a suitable absolute tolerance.</p>
+<p>Tests sample specified behavior; they do not cover every input or prove that a specification is financially appropriate. Coverage measures execution of code paths, not the quality of the financial model. Preserve the actual commands, versions and results separately from test definitions.</p>
+<h2 id="5-evidence-from-model-review">5. Evidence from model review</h2>
+<p>Review assumptions and intended use before inspecting results. For the example, compare the periodic result with an independently calculated benchmark. Examine sensitivities to rates, timing and payment amounts; stress plausible extremes and document numerical limitations. Compare with a richer model when relevant, explaining why differences arise.</p>
+<p>Outcome analysis may compare forecasts with subsequently observed results, subject to adequate data, appropriate performance metrics and data availability. A close fit on historical observations is not a guarantee of future performance. Investigate discrepancies, uncertainty, regime changes and selection bias.</p>
+<p>A useful counterexample: the software may return 90.9091 for a promised payment of 100 at 10%, yet be inappropriate for a risky bond if default and recovery materially affect the decision. That is a model-scope finding even when the arithmetic is correct.</p>
+<h2 id="6-findings-and-lifecycle">6. Findings and lifecycle</h2>
+<p>Document the model identifier, owner, purpose, assumptions, input sources, implementation version, review methods, actual evidence, limitations, findings and decisions. Assign each finding an owner, impact, severity, due date and disposition under applicable policy. Do not describe a model as approved merely because tests exist.</p>
+<p>Reassess after material changes to code, data, assumptions or use, and monitor performance and conditions over time. Record outstanding limitations and avoid use outside the reviewed scope without appropriate review.</p>
+<h2 id="7-reference-implementation">7. Reference implementation</h2>
+<p>Save as <code>validation_example.py</code>. This synthetic example provides software checks and a simple sensitivity demonstration; it does not automate independent model validation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+
+
+def present_value(payment: float, rate: float) -&gt; float:
+    """Discount one finite float payment by one effective period.
+
+    The rate must be a finite built-in float greater than -1. The returned
+    amount has the payment's units. Dates, default, fees, taxes, and currency
+    conversion are outside this example. Overflow raises ValueError;
+    underflow and floating-point rounding can occur.
+    """
+    if type(payment) is not float or not math.isfinite(payment):
+        raise ValueError("payment must be a finite float")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1:
+        raise ValueError("rate must be a finite float greater than -1")
+    value = payment / (1.0 + rate)
+    if not math.isfinite(value):
+        raise ValueError("nonfinite present value")
+    return value
+
+
+class PresentValueTests(unittest.TestCase):
+    def test_known_value(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(present_value(100.0, 0.1), 100 / 1.1, rel_tol=1e-12, abs_tol=1e-10)
+        )
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(present_value(100.0, 0.0), 100.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(present_value(95.0, -0.05), 100.0, rel_tol=0, abs_tol=1e-10)
+        )
+
+    def test_zero_payment(self) -&gt; None:
+        self.assertEqual(present_value(0.0, 0.1), 0.0)
+
+    def test_negative_payment(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(present_value(-110.0, 0.1), -100.0, rel_tol=0, abs_tol=1e-10)
+        )
+
+    def test_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                present_value(200.0, 0.1),
+                2 * present_value(100.0, 0.1),
+                rel_tol=1e-12,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_rate_monotonicity(self) -&gt; None:
+        self.assertGreater(present_value(100.0, 0.05), present_value(100.0, 0.10))
+
+    def test_rate_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100.0, -1.0)
+
+    def test_nonfinite_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100.0, float("nan"))
+
+    def test_nonfinite_payment(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(float("inf"), 0.1)
+
+    def test_integer_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100, 0.1)
+
+    def test_boolean_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100.0, True)
+
+
+if __name__ == "__main__":
+    for rate in (0.0, 0.05, 0.10):
+        print(f"rate={rate:.2%}; PV={present_value(100.0, rate):.6f}")
+    unittest.main(verbosity=2)</code></pre>
+<p>The test benchmark reflects the same formula and is useful for checking implementation behavior, but the expression alone does not independently validate model suitability. The implementation deliberately accepts only built-in floats, even though some static type checkers accept integers for float annotations. Extreme finite inputs can overflow or underflow; the model does not address actual dates or risk.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python validation_example.py
+python -m compileall -q validation_example.py</code></pre>
+<p>The 12 existing reference methods passed direct, module and optimized execution in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-model-review/README.md">scoped review</a>, alongside 28 source predicates and five commands. Two supplemental hypothetical/unit scenarios are separate conceptual illustrations, not an implemented credit model or independent model validation. Baseline and replay already passed; the executable fence is unchanged. These results do not certify the model or code.</p>
+<h2 id="8-twelve-step-hands-on-lab">8. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define an intended valuation use and identify the owner.</li>
+<li>State the cash-flow amount, currency, timing and effective rate convention.</li>
+<li>Derive the 100/1.1 benchmark independently.</li>
+<li>Save the reference code and record the revision and Python environment.</li>
+<li>List the software requirements and input boundaries.</li>
+<li>Identify assumptions about certainty, timing, liquidity and credit.</li>
+<li>Describe a use case for which these assumptions may be unsuitable.</li>
+<li>Calculate values at several rates and explain the direction of change.</li>
+<li>Propose an independent benchmark or richer comparison appropriate to the use.</li>
+<li>Design an outcome comparison with time-appropriate data and meaningful error units.</li>
+<li>Run the tests during deferred QA and retain actual command and output.</li>
+<li>Record findings, limitations, ownership and a review decision under applicable policy.</li>
+</ol>
+<h2 id="9-forty-worked-exercises">9. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Software:</strong> Does a correct implementation guarantee a suitable model? <strong>Answer:</strong> No; assumptions and intended use also require assessment.</li>
+<li><strong>Model:</strong> What is model validation? <strong>Answer:</strong> Assessment of conceptual soundness, implementation and outcomes for intended use.</li>
+<li><strong>Testing:</strong> Does a passing unit test prove a financial assumption? <strong>Answer:</strong> No.</li>
+<li><strong>Discounting:</strong> What is 100 due in one period at 10%? <strong>Answer:</strong> 100/1.1, approximately 90.9091.</li>
+<li><strong>Zero rate:</strong> Present value of 100 at zero rate? <strong>Answer:</strong> 100.</li>
+<li><strong>Negative rate:</strong> Present value of 95 at −5% for one period? <strong>Answer:</strong> 100.</li>
+<li><strong>Rate boundary:</strong> Is −1 valid for the periodic formula? <strong>Answer:</strong> No; its denominator is zero.</li>
+<li><strong>Rate unit:</strong> Is 5 equal to 5% in decimal units? <strong>Answer:</strong> No; 5% is 0.05.</li>
+<li><strong>Tenor:</strong> What happens to present value when a positive rate rises for a positive future cash flow? <strong>Answer:</strong> It decreases, holding other inputs fixed.</li>
+<li><strong>Scale:</strong> Double a fixed cash flow: what happens to present value? <strong>Answer:</strong> It doubles in exact arithmetic.</li>
+<li><strong>Timing:</strong> Can a correct formula misprice a dated payment? <strong>Answer:</strong> Yes, if its periods do not match the payment date convention.</li>
+<li><strong>Liquidity:</strong> Does a risk-free discount example model liquidity risk? <strong>Answer:</strong> No.</li>
+<li><strong>Credit:</strong> Does the example model default? <strong>Answer:</strong> No; promised payment is assumed certain.</li>
+<li><strong>Currency:</strong> Does the implementation convert currency? <strong>Answer:</strong> No.</li>
+<li><strong>Data:</strong> Why examine source and timestamp? <strong>Answer:</strong> Inputs must be relevant and available at the valuation time.</li>
+<li><strong>Historical data:</strong> Can revised data cause look-ahead? <strong>Answer:</strong> Yes, if unavailable revisions are used historically.</li>
+<li><strong>Benchmark:</strong> Why independently derive a benchmark? <strong>Answer:</strong> It reduces the risk of repeating the same implementation error.</li>
+<li><strong>Alternative model:</strong> Why compare against one? <strong>Answer:</strong> It can reveal sensitivity to assumptions or implementation choices.</li>
+<li><strong>Backtesting:</strong> Do good past results ensure future accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Outcomes:</strong> What should a validator investigate when realized outcomes differ? <strong>Answer:</strong> Data, assumptions, implementation and changing conditions.</li>
+<li><strong>Stress:</strong> What is a stress scenario? <strong>Answer:</strong> A specified severe or unusual input scenario used to explore behavior.</li>
+<li><strong>Sensitivity:</strong> What does sensitivity analysis vary? <strong>Answer:</strong> One or more assumptions or inputs to examine their effect.</li>
+<li><strong>Range:</strong> Does an input accepted by code necessarily fit model scope? <strong>Answer:</strong> No.</li>
+<li><strong>Independence:</strong> Why have an independent reviewer? <strong>Answer:</strong> To challenge assumptions and reduce conflicts of interest.</li>
+<li><strong>Documentation:</strong> What should a model inventory record? <strong>Answer:</strong> Purpose, owner, version, use, limitations and validation status.</li>
+<li><strong>Governance:</strong> What should a validation finding contain? <strong>Answer:</strong> Evidence, impact, severity, owner and remediation or acceptance.</li>
+<li><strong>Change:</strong> Can a data-source change require renewed review? <strong>Answer:</strong> Yes; its materiality determines review scope.</li>
+<li><strong>Monitoring:</strong> Why monitor after approval? <strong>Answer:</strong> Inputs, usage and market conditions can change.</li>
+<li><strong>Tolerance:</strong> Why specify units? <strong>Answer:</strong> A price tolerance differs from a rate tolerance.</li>
+<li><strong>Zero benchmark:</strong> Why use an absolute tolerance? <strong>Answer:</strong> Relative tolerance alone cannot accommodate nonzero error against zero.</li>
+<li><strong>Overflow:</strong> Can finite inputs still overflow? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Can a discount factor underflow? <strong>Answer:</strong> Yes, at extreme values.</li>
+<li><strong>Precision:</strong> Does rounding a display prove computational accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Regression:</strong> What does a regression test compare? <strong>Answer:</strong> Current behavior against an established expected behavior.</li>
+<li><strong>Reproducibility:</strong> Can a repeatable result still be wrong? <strong>Answer:</strong> Yes.</li>
+<li><strong>Boundary:</strong> What does rejecting NaN address? <strong>Answer:</strong> Input integrity, not financial suitability.</li>
+<li><strong>Code coverage:</strong> Does complete coverage validate all possible inputs? <strong>Answer:</strong> No.</li>
+<li><strong>Exceptions:</strong> Should a failed calculation silently return zero? <strong>Answer:</strong> No; it should communicate failure.</li>
+<li><strong>Approval:</strong> Do these reference tests confer approval? <strong>Answer:</strong> No.</li>
+<li><strong>Next step:</strong> When is comprehensive Book 1 QA scheduled? <strong>Answer:</strong> After manuscript completion.</li>
+</ol>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tests pass but valuation is unsuitable</td>
+<td>Assumptions do not match intended use</td>
+<td>Review model scope, data and limitations</td>
+</tr>
+<tr class="even">
+<td>Benchmark differs</td>
+<td>Convention, units or formula differ</td>
+<td>Reconcile timing and rate definitions</td>
+</tr>
+<tr class="odd">
+<td>Historical performance appears unusually strong</td>
+<td>Data leakage or selection bias</td>
+<td>Check availability times and sample construction</td>
+</tr>
+<tr class="even">
+<td>Results change after deployment</td>
+<td>Inputs, environment or implementation changed</td>
+<td>Compare versions, data and configuration</td>
+</tr>
+<tr class="odd">
+<td>Model behaves poorly under stress</td>
+<td>Extrapolation or numerical limits</td>
+<td>Investigate limitations and define controls</td>
+</tr>
+<tr class="even">
+<td>Review status is unclear</td>
+<td>Evidence and ownership are missing</td>
+<td>Record findings, decisions and responsible owners</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-publication-status">11. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.15 — Chapter Project — Production-Quality Financial Library.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (April 17, 2026)</a></li>
+<li><a href="https://www.federalreserve.gov/boarddocs/srletters/2011/sr1107a1.pdf">Federal Reserve SR 11-7 attachment — historical guidance, superseded by SR 26-2</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python math.isclose</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point arithmetic</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.13-reproducibility.html">Previous · 20.13 — Reproducibility</a><a href="20.15-chapter-project-production-quality-financial-library.html">Next · 20.15 — Chapter Project — Production-Quality Financial Library</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

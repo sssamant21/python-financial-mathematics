@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.11 — Irregular Cash Flows</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1011--irregular-cash-flows">10.11 — Irregular Cash Flows</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Represent nonuniform cash-flow amounts and dates, choose an explicit day-count convention, discount each payment to a valuation date, distinguish dated valuation from equal-period annuity calculations, and validate a Python XNPV-style engine.</p>
+<h2 id="1-why-irregular-cash-flows-matter">1. Why irregular cash flows matter</h2>
+<p>Most real projects do not produce perfectly level payments at identical intervals. Construction draws, milestone invoices, healthcare claims reimbursements, and equipment maintenance expenses can have irregular dates and amounts. An ordinary annuity factor cannot accurately represent arbitrary schedules.</p>
+<p>Consider these example transactions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th style="text-align: right;">Cash flow</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-01-01</td>
+<td style="text-align: right;">-$1,000</td>
+<td>Initial investment</td>
+</tr>
+<tr class="even">
+<td>2026-04-15</td>
+<td style="text-align: right;">+$250</td>
+<td>Interim receipt</td>
+</tr>
+<tr class="odd">
+<td>2026-11-30</td>
+<td style="text-align: right;">+$500</td>
+<td>Milestone receipt</td>
+</tr>
+<tr class="even">
+<td>2027-03-01</td>
+<td style="text-align: right;">+$400</td>
+<td>Final receipt</td>
+</tr>
+</tbody>
+</table>
+</div><p>Positive amounts are inflows, and negative amounts are outflows from the chosen perspective.</p>
+<h2 id="2-dates-day-counts-and-discounting">2. Dates, day counts, and discounting</h2>
+<p>Let the valuation date be D0 and the payment date be Dk. Define the year fraction under an <strong>Actual/365 Fixed</strong> convention:</p>
+<p><strong>tau(k) = (Dk - D0 in calendar days)/365.</strong></p>
+<p>For a constant <strong>effective annual discount rate r &gt; -1</strong>, the present value is:</p>
+<p><strong>PV(D0) = sum over k of Ck / (1+r)^tau(k).</strong></p>
+<p>The number 365 is fixed even in leap years. This is a modeling choice, not a universal market convention. Actual/Actual, 30/360, business-day calendars, and continuously compounded rates can give different values.</p>
+<h2 id="3-worked-example-dated-investment">3. Worked example: dated investment</h2>
+<p>For the example above, discount each receipt from its actual payment date to 2026-01-01:</p>
+<p>PV = -1000 + 250/(1+r)^(104/365) + 500/(1+r)^(333/365) + 400/(1+r)^(424/365).</p>
+<p>The date differences should be checked against a calendar or a date library. At r = 10%, the Python reference function calculates approximately $59.74 without rounding intermediate terms.</p>
+<h2 id="4-selecting-a-valuation-date">4. Selecting a valuation date</h2>
+<p>A cash-flow engine should not assume the earliest payment is always the desired reporting date. The anchor may be the investment date, reporting date, or settlement date. If a cash flow occurs before the chosen anchor, its year fraction is negative and the amount is accumulated forward to the anchor.</p>
+<p>The reference implementation defaults to the earliest date for convenience but accepts an explicit <code>anchor</code>. This default is a software interface choice, not a financial requirement. Excel's XNPV instead uses the first supplied date as its anchor and imposes its own input constraints; this Python lab is XNPV-style, not a drop-in reproduction of Excel.</p>
+<h2 id="5-repeated-dates-ordering-and-signs">5. Repeated dates, ordering, and signs</h2>
+<p>Two cash flows can occur on the same date and can be combined algebraically. Sorting is useful for reporting, but the valuation should not change when transaction order changes. Both inflows and outflows must be retained, and the rate must match the stated compounding convention.</p>
+<p>An empty cash-flow schedule has zero value after validating the rate and any supplied anchor. Use calendar dates, not timestamps, for both payments and explicit anchors. Missing transactions must not silently be treated as empty schedules in production systems.</p>
+<h2 id="6-risk-and-numerical-limitations">6. Risk and numerical limitations</h2>
+<p>The model assumes a single constant effective annual rate and deterministic cash flows. Real valuation may require a discount curve, credit adjustments, currency conversion, taxes, inflation scenarios, and settlement calendars. For large time spans and negative rates close to -100%, numerical overflow is possible. The implementation validates finite inputs and reports unsupported results, including nonzero discounted terms rounded to zero. A zero payment does not require a discount factor. The bounded evaluation order may reject cases another scaling method could represent.</p>
+<h2 id="7-python-lab-dated-cash-flow-valuation">7. Python lab: dated cash-flow valuation</h2>
+<p>Save as <code>irregular_cash_flows.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python irregular_cash_flows.py
+python -m compileall -q irregular_cash_flows.py</code></pre>
+<p>The lab includes twelve tests for the valuation anchor, one-year discounting, zero and negative rates, transaction order, repeated dates, leap-year behavior, signed flows, and invalid input.</p>
+<p>For valuation, combine amounts with identical timing before applying their common factor. This reduces rounding error when large receipts and payments nearly cancel. The calculation assumes one currency and a representable total at each date.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Irregular dated cash-flow valuation using actual/365 fixed."""
+from datetime import date, datetime
+from math import exp, fsum, isfinite, log1p
+from collections.abc import Iterable
+import json
+import unittest
+
+def xnpv(rate: float, flows: Iterable[tuple[date, float]], anchor: date | None = None) -&gt; float:
+    if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not isfinite(rate) or rate &lt;= -1:
+        raise ValueError("rate must be finite and greater than -1")
+    if anchor is not None and (not isinstance(anchor, date) or isinstance(anchor, datetime)):
+        raise TypeError("anchor must be datetime.date")
+    data = list(flows)
+    if not data:
+        return 0.0
+    for day, amount in data:
+        if not isinstance(day, date) or isinstance(day, datetime):
+            raise TypeError("dates must be datetime.date")
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not isfinite(amount):
+            raise ValueError("amounts must be finite numbers")
+    if anchor is None:
+        anchor = min(day for day, _ in data)
+    log_factor = log1p(rate)
+    try:
+        terms = []
+        groups: dict[date, list[float]] = {}
+        for day, amount in data:
+            groups.setdefault(day, []).append(amount)
+        for day, amounts in groups.items():
+            amount = fsum(amounts)
+            if amount == 0:
+                continue
+            term = amount * exp(-((day-anchor).days/365)*log_factor)
+            if not isfinite(term) or term == 0:
+                raise ValueError("nonzero cash-flow value outside supported range")
+            terms.append(term)
+        value = fsum(terms)
+    except OverflowError as exc:
+        raise ValueError("discount overflow") from exc
+    if not isfinite(value):
+        raise ValueError("result not finite")
+    return value
+
+class Tests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.a = date(2026,1,1)
+    def test_01_anchor(self) -&gt; None:
+        self.assertEqual(xnpv(.1,[(self.a,100)]),100)
+    def test_02_one_year(self) -&gt; None:
+        self.assertAlmostEqual(xnpv(.1,[(self.a,0),(date(2027,1,1),110)]),100)
+    def test_03_zero_rate(self) -&gt; None:
+        self.assertEqual(xnpv(0,[(self.a,-100),(date(2027,1,1),150)]),50)
+    def test_04_mixed(self) -&gt; None:
+        self.assertAlmostEqual(xnpv(.1,[(self.a,-100),(date(2027,1,1),110)]),0)
+    def test_05_order(self) -&gt; None:
+        a=[(date(2027,1,1),110),(self.a,-100)]
+        self.assertAlmostEqual(xnpv(.1,a),xnpv(.1,list(reversed(a))))
+    def test_06_repeated_date(self) -&gt; None:
+        self.assertEqual(xnpv(.1,[(self.a,10),(self.a,20)]),30)
+    def test_07_leap_year(self) -&gt; None:
+        self.assertAlmostEqual(xnpv(.1,[(date(2024,1,1),0),(date(2025,1,1),100)]),
+                               100/(1.1**(366/365)))
+    def test_08_negative_rate(self) -&gt; None:
+        self.assertAlmostEqual(xnpv(-.1,[(self.a,0),(date(2027,1,1),90)]),100)
+    def test_09_future_anchor(self) -&gt; None:
+        self.assertAlmostEqual(xnpv(.1,[(self.a,100)],date(2027,1,1)),110)
+    def test_10_empty(self) -&gt; None:
+        self.assertEqual(xnpv(.1,[]),0)
+    def test_11_negative_amount(self) -&gt; None:
+        self.assertEqual(xnpv(.1,[(self.a,-100)]),-100)
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): xnpv(-1,[(self.a,100)])
+        with self.assertRaises(TypeError): xnpv(.1,[(json.loads('"2026-01-01"'),100)])
+        with self.assertRaises(ValueError): xnpv(.1,[(self.a,float("nan"))])
+        self.assertEqual(xnpv(.1,[(date.min,0)],date.max),0)
+        with self.assertRaises(TypeError): xnpv(.1,[],json.loads('"2026-01-01"'))
+        with self.assertRaises(TypeError): xnpv(.1,[],datetime(2026,1,1))
+        with self.assertRaises(ValueError): xnpv(.1,[(date.max,100)],date.min)
+        with self.assertRaises(ValueError): xnpv(1,[(date(2027,1,1),5e-324)],self.a)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="8-exercises-and-worked-answers">8. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Why not use a level annuity factor?</strong> <strong>Answer:</strong> The payment amounts and dates need not be uniform.</li>
+<li><strong>What does a negative cash flow mean?</strong> <strong>Answer:</strong> An outflow from the chosen perspective.</li>
+<li><strong>Define Actual/365 Fixed.</strong> <strong>Answer:</strong> Divide actual calendar-day differences by 365.</li>
+<li><strong>What is the year fraction for 365 days?</strong> <strong>Answer:</strong> 1.</li>
+<li><strong>What is the year fraction for 366 days?</strong> <strong>Answer:</strong> 366/365, not 1.</li>
+<li><strong>Value $110 exactly 365 days after the anchor at 10%.</strong> <strong>Answer:</strong> $100.</li>
+<li><strong>Value $100 on the valuation date.</strong> <strong>Answer:</strong> $100.</li>
+<li><strong>Value a -$100 outflow on the valuation date.</strong> <strong>Answer:</strong> -$100.</li>
+<li><strong>Does reordering transactions affect PV?</strong> <strong>Answer:</strong> The mathematical sum is unchanged. Floating-point rounding and supported-range limits can affect the implementation.</li>
+<li><strong>How do two payments of $10 and $20 on one date combine?</strong> <strong>Answer:</strong> Into one $30 payment on that date.</li>
+<li><strong>What happens at zero discount rate?</strong> <strong>Answer:</strong> PV is the sum of signed payments.</li>
+<li><strong>What should a reviewer verify before using the result?</strong> <strong>Answer:</strong> Dates, currency, signs, rate convention, day-count convention, and completeness of transactions.</li>
+</ol>
+<h2 id="9-editorial-status-and-next">9. Editorial status and next</h2>
+<p>This manuscript introduces irregular dated cash-flow valuation with explicit Actual/365 Fixed assumptions, worked examples, twelve exercises, and a twelve-test Python reference lab. Independent runtime and editorial verification remain pending.</p>
+<p><strong>Next:</strong> 10.12 — Net Present Value (NPV).</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://support.microsoft.com/en-us/excel/functions/xnpv-function">Microsoft Excel — XNPV function (365-day basis and first-date convention)</a></li>
+<li><a href="https://strata.opengamma.io/day_counts/">OpenGamma Strata — Day-count conventions</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a> — calendar date arithmetic.</li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a> — exponential discounting and compensated summation.</li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> — reference tests.</li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/7-2-time-value-of-money-tvm-basics">OpenStax — Principles of Finance 2e, §7.2 Time Value of Money Basics</a> — discounted cash-flow concepts.</li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.10-present-and-future-values-of-payment-streams.html">Previous · 10.10 — Present and Future Values of Payment Streams</a><a href="10.12-net-present-value.html">Next · 10.12 — NPV</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

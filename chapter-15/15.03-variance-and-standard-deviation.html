@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.3 — Variance and Standard Deviation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="153--variance-and-standard-deviation">15.3 — Variance and Standard Deviation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate population and sample variance and standard deviation; explain their denominators, units, and sensitivity to outliers; interpret financial volatility and downside deviation; understand conditional annualization; and implement defensive Python calculations with 12 reference tests.</p>
+<h2 id="1-why-dispersion-matters-in-finance">1. Why dispersion matters in finance</h2>
+<p>Two investments can have the same arithmetic mean return but radically different outcomes. Variance and standard deviation quantify dispersion around the mean, not whether the outcomes are desirable. Standard deviation is commonly used as a measure of historical return volatility, but it does not independently characterize skewness, heavy tails, drawdowns, or liquidity risk.</p>
+<p>Use a clearly defined observation frequency, adjustment policy, return convention, and sample window. Financial time series can be autocorrelated, heteroskedastic, and nonstationary.</p>
+<h2 id="2-population-versus-sample">2. Population versus sample</h2>
+<p>For observations x₁,…,xₙ, let <strong>μ=(1/n)Σxᵢ</strong> for a fully observed finite population, or <strong>x̄</strong> for the sample mean.</p>
+<p>Population variance:</p>
+<p><strong>σ²=(1/n)Σ(xᵢ−μ)².</strong></p>
+<p>Sample variance:</p>
+<p><strong>s²=[1/(n−1)]Σ(xᵢ−x̄)²</strong>, for n≥2.</p>
+<p>Standard deviations are <strong>σ=√σ²</strong> and <strong>s=√s²</strong>.</p>
+<p>The n−1 denominator corrects the bias of the usual sample variance estimator when observations are independent and identically distributed with finite variance. It does not make sample SD itself unbiased, and it does not automatically correct time-series dependence.</p>
+<h2 id="3-fully-worked-return-example">3. Fully worked return example</h2>
+<p>Consider four hypothetical decimal simple returns: <strong>[.02,−.01,.03,0]</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th style="text-align: right;">Return</th>
+<th style="text-align: right;">Deviation from 1% mean</th>
+<th style="text-align: right;">Squared deviation (decimal units²)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">+1 percentage point</td>
+<td style="text-align: right;">.0001</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">−2 percentage points</td>
+<td style="text-align: right;">.0004</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">+2 percentage points</td>
+<td style="text-align: right;">.0004</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">−1 percentage point</td>
+<td style="text-align: right;">.0001</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>4%</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>.0010</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>The mean is <strong>.01</strong>, and the sum of squared deviations is <strong>.001</strong>.</p>
+<p>Population variance: <strong>.001/4=.00025</strong>.</p>
+<p>Population SD: <strong>√.00025≈.01581139</strong>, or <strong>1.58114 percentage points</strong>.</p>
+<p>Sample variance: <strong>.001/3≈.0003333333</strong>.</p>
+<p>Sample SD: <strong>√(.001/3)≈.01825742</strong>, or <strong>1.82574 percentage points</strong>.</p>
+<p><strong>Unit rule:</strong> Variance of decimal returns is in decimal-return-squared units; SD is in decimal returns. Multiply decimal SD by 100 to express it in percentage points. Do not multiply variance by 100 when converting to squared percentage points; the conversion factor is 100².</p>
+<h2 id="4-why-the-denominator-matters">4. Why the denominator matters</h2>
+<p>With a sample mean estimated from the same observations, only n−1 deviations are free once their sum is constrained to zero. This motivates Bessel's correction under the standard iid assumptions.</p>
+<p>For a single observation, population variance is zero for that one-value empirical population; sample variance is <strong>undefined</strong>, not zero.</p>
+<p>For constant observations, sample variance is zero in exact arithmetic provided n≥2. The reference routine preserves exact zero for constant inputs by using rational intermediate arithmetic. Its original test retains a tolerance, with strict-zero checks recorded separately in QA evidence.</p>
+<h2 id="5-transformation-rules">5. Transformation rules</h2>
+<p>For constant a and b:</p>
+<p><strong>Var(aX+b)=a²Var(X)</strong>.</p>
+<p><strong>SD(aX+b)=|a|SD(X)</strong>.</p>
+<p>Adding 3 percentage points to every return shifts the mean by 3 percentage points but leaves variance and SD unchanged. Multiplying every return by 2 multiplies variance by 4 and SD by 2.</p>
+<p>These rules help catch implementation errors and unit inconsistencies.</p>
+<h2 id="6-downside-deviation-versus-total-volatility">6. Downside deviation versus total volatility</h2>
+<p>A downside-deviation measure with threshold τ and all-n denominator is:</p>
+<p><strong>DD(τ)=√{(1/n)Σ[min(0,xᵢ−τ)]²}</strong>.</p>
+<p>For returns [.02,−.01,.03,0] and threshold τ=0, the only shortfall is −.01, giving</p>
+<p><strong>DD(0)=√(.0001/4)=.005=0.5%</strong>.</p>
+<p>Other downside-deviation conventions use a different denominator. Always disclose the threshold and denominator. Downside deviation is not interchangeable with ordinary SD.</p>
+<h2 id="7-annualizing-volatility">7. Annualizing volatility</h2>
+<p>Under a simplified model of uncorrelated equal-variance daily returns, variance over T trading days is approximately <strong>Tσ_daily²</strong> and volatility is <strong>σ_daily√T</strong>.</p>
+<p>For daily SD=1% and 252 trading days:</p>
+<p><strong>Annualized SD≈1%×√252≈15.8745%</strong>.</p>
+<p>This is a modeling approximation, not a universal identity. With serial correlation, multi-period variance contains covariance terms:</p>
+<p><strong>Var(ΣₜRₜ)=ΣₜVar(Rₜ)+2Σₛ&lt;ₜCov(Rₛ,Rₜ)</strong>.</p>
+<p>Return compounding and changing volatility can also invalidate a naive scaling interpretation. Never use annualized historical SD as a guaranteed forecast.</p>
+<h2 id="8-portfolio-connection">8. Portfolio connection</h2>
+<p>For two assets with weights w₁,w₂:</p>
+<p><strong>Var(Rₚ)=w₁²σ₁²+w₂²σ₂²+2w₁w₂Cov(R₁,R₂)</strong>.</p>
+<p>For w₁=w₂=.5, σ₁²=.04, σ₂²=.09, and covariance zero:</p>
+<p><strong>Var(Rₚ)=.25(.04)+.25(.09)=.0325</strong>.</p>
+<p><strong>SD(Rₚ)=√.0325≈.180278</strong>, or about 18.03%.</p>
+<p>Covariance must be compatible with the asset variances: <strong>|Cov(R₁,R₂)|≤σ₁σ₂</strong>. Correlation, covariance estimation, and portfolio matrices are developed in later sections and Chapter 16.</p>
+<h2 id="9-outliers-and-volatility-clustering">9. Outliers and volatility clustering</h2>
+<p>For [1%,1%,1%,9%], the mean is 3% and population variance is 12 squared percentage points, showing how a single extreme observation increases squared dispersion.</p>
+<p>Do not automatically remove large financial moves. Investigate data errors, splits, market closures, and legitimate stress events. Also distinguish a stable variance model from volatility clustering, where quiet and turbulent periods appear in groups.</p>
+<h2 id="10-python-reference-lab">10. Python reference lab</h2>
+<p>Save as <code>variance_standard_deviation.py</code>. The standard-library implementation validates finite numeric observations, exposes the degrees-of-freedom convention, calculates downside deviation, checks annualization inputs, and includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import unittest
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def root(x: Fraction) -&gt; float:
+    # Take the root before float conversion, preserving small/large squares.
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def observations(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values, (list, tuple)) or not values:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(x) for x in values):
+        raise ValueError("finite numeric observations required")
+    return list(values)
+
+def moments(values: Sequence[float], ddof: int = 1) -&gt; dict[str, float]:
+    xs = list(map(exact,observations(values)))
+    if type(ddof) is not int or ddof not in (0, 1):
+        raise ValueError("ddof must be 0 or 1")
+    n = len(xs)
+    if n &lt;= ddof:
+        raise ValueError("insufficient observations")
+    mu = sum(xs, Fraction(0)) / n
+    ss = sum(((x - mu)**2 for x in xs), Fraction(0))
+    var = ss / (n - ddof)
+    return {"count": n, "mean": report(mu), "sum_squared_deviations": report(ss),
+            "variance": report(var), "standard_deviation": root(var),
+            "ddof": ddof}
+
+def downside_deviation(values: Sequence[float], threshold: float = 0.0) -&gt; float:
+    xs = list(map(exact,observations(values)))
+    if not finite_number(threshold):
+        raise ValueError("finite threshold required")
+    tau=exact(threshold)
+    return root(sum((min(Fraction(0),x-tau)**2 for x in xs), Fraction(0))/len(xs))
+
+def scaled_volatility(period_sd: float, periods_per_year: float) -&gt; float:
+    if not finite_number(period_sd) or period_sd &lt; 0:
+        raise ValueError("nonnegative finite SD required")
+    if not finite_number(periods_per_year) or periods_per_year &lt;= 0:
+        raise ValueError("positive annualization factor required")
+    return root(exact(period_sd)**2*exact(periods_per_year))
+
+def portfolio_variance(weight_a: float, var_a: float, weight_b: float, var_b: float, covariance: float) -&gt; float:
+    vals = [weight_a, var_a, weight_b, var_b, covariance]
+    if any(not finite_number(v) for v in vals):
+        raise ValueError("finite numeric inputs required")
+    wa,va,wb,vb,cov=map(exact,vals)
+    if va &lt; 0 or vb &lt; 0 or cov**2 &gt; va*vb:
+        raise ValueError("invalid variance/covariance parameters")
+    return report(wa**2*va + wb**2*vb + 2*wa*wb*cov)
+
+class VarianceSDTests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.r = [.02,-.01,.03,0]
+    def test_01_count(self) -&gt; None: self.assertEqual(moments(self.r)["count"],4)
+    def test_02_mean(self) -&gt; None: self.assertAlmostEqual(moments(self.r)["mean"],.01)
+    def test_03_ss(self) -&gt; None: self.assertAlmostEqual(moments(self.r)["sum_squared_deviations"],.001)
+    def test_04_sample_variance(self) -&gt; None: self.assertAlmostEqual(moments(self.r)["variance"],.001/3)
+    def test_05_population_variance(self) -&gt; None: self.assertAlmostEqual(moments(self.r,0)["variance"],.00025)
+    def test_06_sample_sd(self) -&gt; None: self.assertAlmostEqual(moments(self.r)["standard_deviation"],math.sqrt(.001/3))
+    def test_07_constant(self) -&gt; None:
+        self.assertTrue(math.isclose(moments([.05,.05,.05])["variance"], 0.0,
+                                     rel_tol=0.0, abs_tol=1e-30))
+    def test_08_single_population(self) -&gt; None: self.assertEqual(moments([.05],0)["variance"],0)
+    def test_09_downside(self) -&gt; None: self.assertAlmostEqual(downside_deviation(self.r),.005)
+    def test_10_annualization(self) -&gt; None: self.assertAlmostEqual(scaled_volatility(.01,252),.01*math.sqrt(252))
+    def test_11_portfolio(self) -&gt; None: self.assertAlmostEqual(portfolio_variance(.5,.04,.5,.09,0),.0325)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:moments([]),lambda:moments([.1]),lambda:moments([float("nan")]),
+                   lambda:moments([1,2],2),lambda:scaled_volatility(-1,252),
+                   lambda:portfolio_variance(.5,.01,.5,.01,.02))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    print("Sample:", moments([.02,-.01,.03,0]))
+    print("Population:", moments([.02,-.01,.03,0],ddof=0))
+    unittest.main(verbosity=2)</code></pre>
+<p>Intermediate arithmetic preserves integers and interprets floats by their displayed decimal values. Square roots use an 80-digit decimal context before float reporting. Nonzero results that cannot be represented as finite nonzero floats raise <code>ValueError</code>; this includes every field in the moments report. Covariance feasibility is checked exactly under this input policy, with no absolute tolerance that could permit negative portfolio variance at small scales. This educational policy is not a binary-float compatibility or high-throughput performance claim.</p>
+<p>Suggested local commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python variance_standard_deviation.py
+python -m compileall -q variance_standard_deviation.py</code></pre>
+<p>Scoped exact-source execution, numerical benchmarks and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-variance-review/README.md">QA evidence</a>. Independent acceptance and broader book-wide validation remain open.</p>
+<h2 id="11-hands-on-mini-project--financial-volatility-profile">11. Hands-on mini-project — Financial volatility profile</h2>
+<p><strong>Scenario:</strong> An SRE/DBRE analyst is preparing an auditable risk summary for a fictional trading strategy.</p>
+<p><strong>Input:</strong> Four daily simple returns [.02,−.01,.03,0].</p>
+<p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Document decimal simple-return units, hypothetical daily frequency and the synthetic manuscript source. Dates are unspecified and no prices are supplied: record these limits without inventing observations or corporate actions.</li>
+<li>Compute the arithmetic mean, population variance, and sample variance.</li>
+<li>Calculate population and sample SD and report both in percentage points.</li>
+<li>Compute downside deviation against a zero-return threshold.</li>
+<li>Annualize sample SD with 252 trading days under the explicit uncorrelated, equal-variance-return assumption, then explain its limitations.</li>
+<li>Replace .03 with .13 as a disclosed stress; compare sample variance before and after.</li>
+<li>Use weights .5,.5, variances .04,.09, and covariance zero for the two-asset example; verify the covariance bound.</li>
+<li>Record the exact formulas, Python version, dataset hash, and code revision.</li>
+<li>Explain why n=4 is not enough for robust forward-looking volatility or tail-risk estimates.</li>
+<li>Retain the output for book-wide acceptance testing.</li>
+</ol>
+<p><strong>Reference acceptance values:</strong> mean=.01, population variance=.00025, sample variance=.001/3, population SD≈.01581139, sample SD≈.01825742, downside deviation=.005; stress sample variance=1/240≈.004166667; two-asset portfolio variance=.0325.</p>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Mean:</strong> Returns 2%,−1%,3%,0%. <strong>Worked solution:</strong> Sum=4 percentage points; mean=1%.</p></li>
+<li><p><strong>Deviations:</strong> Same sample. <strong>Worked solution:</strong> 1,−2,2,−1 percentage points.</p></li>
+<li><p><strong>Squared deviations:</strong> Same sample. <strong>Worked solution:</strong> 1,4,4,1 squared percentage points.</p></li>
+<li><p><strong>Squared-deviation sum:</strong> Same sample. <strong>Worked solution:</strong> 10 squared percentage points = .001 in decimal-return-squared units.</p></li>
+<li><p><strong>Population variance:</strong> Same sample. <strong>Worked solution:</strong> 10/4=2.5 squared percentage points = .00025 decimal units².</p></li>
+<li><p><strong>Sample variance:</strong> Same sample. <strong>Worked solution:</strong> 10/3≈3.333333 squared percentage points = .001/3 decimal units².</p></li>
+<li><p><strong>Population SD:</strong> Same sample. <strong>Worked solution:</strong> √2.5≈1.581139 percentage points.</p></li>
+<li><p><strong>Sample SD:</strong> Same sample. <strong>Worked solution:</strong> √(10/3)≈1.825742 percentage points.</p></li>
+<li><p><strong>Zero variance:</strong> Returns 5%,5%,5%. <strong>Worked solution:</strong> All deviations zero; variance and SD zero.</p></li>
+<li><p><strong>Single observation:</strong> One observed return 5%. <strong>Worked solution:</strong> Population SD=0; sample SD undefined because n−1=0.</p></li>
+<li><p><strong>Two-point sample:</strong> Returns 0%,2%. <strong>Worked solution:</strong> Mean=1%; sample variance=(1+1)/(2−1)=2 squared percentage points.</p></li>
+<li><p><strong>Shift invariance:</strong> Add 3 percentage points to each return. <strong>Worked solution:</strong> Variance and SD remain unchanged.</p></li>
+<li><p><strong>Scaling variance:</strong> Multiply returns by 2. <strong>Worked solution:</strong> Variance multiplies by 4; SD multiplies by 2.</p></li>
+<li><p><strong>Percent conversion:</strong> Sample SD=.0182574 in decimal units. <strong>Worked solution:</strong> 1.82574 percentage points.</p></li>
+<li><p><strong>Downside deviation:</strong> Returns 2%,−1%,3%,0%, threshold 0. <strong>Worked solution:</strong> √[(0²+.01²+0²+0²)/4]=.005=0.5%.</p></li>
+<li><p><strong>Variance versus downside:</strong> Same returns. <strong>Worked solution:</strong> Variance counts positive and negative deviations; downside deviation counts only shortfalls.</p></li>
+<li><p><strong>Annualized SD:</strong> Daily SD=1%, 252 trading days. <strong>Worked solution:</strong> 1%×√252≈15.8745%, conditional on iid/zero serial covariance assumptions.</p></li>
+<li><p><strong>Annualization counterexample:</strong> Strong serial correlation. <strong>Worked solution:</strong> √252 rule is not generally valid; incorporate autocovariances.</p></li>
+<li><p><strong>Portfolio variance:</strong> Weights .5,.5; variances .04,.09; covariance 0. <strong>Worked solution:</strong> .25(.04)+.25(.09)=.0325.</p></li>
+<li><p><strong>Portfolio SD:</strong> Portfolio variance .0325. <strong>Worked solution:</strong> √.0325≈.180278.</p></li>
+<li><p><strong>Perfect positive correlation:</strong> Equal 50% weights; SD 20%,30%. <strong>Worked solution:</strong> Portfolio SD=.5(.2)+.5(.3)=25%.</p></li>
+<li><p><strong>Perfect negative correlation:</strong> Equal 50% weights; SD 20%,30%. <strong>Worked solution:</strong> Portfolio SD=|.5(.2)−.5(.3)|=5%.</p></li>
+<li><p><strong>Extreme outlier:</strong> Returns 1%,1%,1%,9%. <strong>Worked solution:</strong> Mean=3%; population variance=[3×(−2)²+6²]/4=12 squared percentage points.</p></li>
+<li><p><strong>Uncertainty:</strong> Four historical returns. <strong>Worked solution:</strong> Sample SD describes dispersion, not a confidence interval or reliable forward-looking risk forecast.</p></li>
+</ol>
+<h2 id="13-common-mistakes-and-troubleshooting">13. Common mistakes and troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Two tools report different variances</td>
+<td>ddof=0 versus ddof=1</td>
+<td>State population/sample convention</td>
+</tr>
+<tr class="even">
+<td>SD appears 100× different</td>
+<td>Percent versus decimal</td>
+<td>Normalize return units</td>
+</tr>
+<tr class="odd">
+<td>Variance appears 10,000× different</td>
+<td>Squared-unit conversion</td>
+<td>Convert with 100²</td>
+</tr>
+<tr class="even">
+<td>One-observation sample SD equals zero</td>
+<td>Incorrect fallback</td>
+<td>Report undefined</td>
+</tr>
+<tr class="odd">
+<td>Annualized SD understates risk</td>
+<td>Autocorrelation or regime change</td>
+<td>Inspect time dependence and stress scenarios</td>
+</tr>
+<tr class="even">
+<td>Variance is negative</td>
+<td>Numerical or formula error</td>
+<td>Investigate; variance must be nonnegative</td>
+</tr>
+<tr class="odd">
+<td>Extreme losses disappear</td>
+<td>Improper outlier filtering</td>
+<td>Preserve raw series and audit exclusions</td>
+</tr>
+<tr class="even">
+<td>Covariance exceeds feasible bounds</td>
+<td>Invalid covariance assumptions</td>
+<td>Check Cauchy–Schwarz bound</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p><strong>Draft under review.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.4 — Skewness and Kurtosis.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.var.html">NumPy variance</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST Engineering Statistics Handbook §1.3.5.6, sample variance and scale</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal root reporting uses an explicit local arithmetic context, independent of caller rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-remaining-statistics-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.02-mean-median-and-quantiles.html">Previous · 15.2 — Mean, Median, and Quantiles</a><a href="15.04-skewness-and-kurtosis.html">Next · 15.4 — Skewness and Kurtosis</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

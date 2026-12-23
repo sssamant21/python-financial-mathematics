@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.4 — Financial Time-Series Charts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="84--financial-time-series-charts">8.4 — Financial Time-Series Charts</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-purpose">1. Purpose</h2>
+<p>A financial time-series chart needs more than a line and some date labels. Each value must belong to a defined instant or reporting period, the horizontal spacing must reflect the intended time convention, and missing expected observations must remain visible.</p>
+<p>This section combines Chapter 7's time-index and missing-data policies with Chapter 8's plotting objects. The complete lab uses an explicitly supplied hourly grid, aligns two synthetic USD price series, and displays them in New York local time across a repeated clock hour. It pairs the price chart with a coverage diagnostic so that missing values cannot disappear behind a polished date axis.</p>
+<p>The example is synthetic and deliberately runs on a Sunday. It is not an equity exchange session, a real quote feed, or an exchange-calendar demonstration.</p>
+<h2 id="2-learning-objectives">2. Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Distinguish an instant from its displayed local clock label.</li>
+<li>Normalize timezone-aware indexes to UTC without changing the represented instants.</li>
+<li>Align source observations to a declared expected grid.</li>
+<li>Distinguish an absent source row from a missing price within a supplied row.</li>
+<li>Configure a Matplotlib date formatter with an explicit display timezone.</li>
+<li>Preserve line-breaking NaNs and verify elapsed-time spacing.</li>
+<li>Explain why market sessions, aggregation, adjustment policies, and data coverage remain separate analytical responsibilities.</li>
+</ol>
+<p>Prerequisites: Section 7.9, missing-data and multi-asset policies from Chapter 7, and Sections 8.1–8.3.</p>
+<h2 id="3-define-the-time-meaning-first">3. Define the Time Meaning First</h2>
+<p>A timestamp can describe an observation time, a transaction time, a publication time, or the end of an aggregation interval. Those meanings are not interchangeable. A daily price labeled with a date also needs a definition: which market, session, closing event, currency, and adjustment policy does it represent?</p>
+<p>For this lab, every timestamp means a supplied point observation. The caller separately provides six expected hourly instants. The program does not infer expectations from the rows that happened to arrive.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Lab policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Timestamp meaning</td>
+<td>Point observation at the supplied instant</td>
+</tr>
+<tr class="even">
+<td>Internal alignment</td>
+<td>Timezone-aware UTC instants</td>
+</tr>
+<tr class="odd">
+<td>Display timezone</td>
+<td><code>America/New_York</code></td>
+</tr>
+<tr class="even">
+<td>Expected observations</td>
+<td>Six caller-supplied hourly grid points</td>
+</tr>
+<tr class="odd">
+<td>Missing data</td>
+<td>Preserve NaN; no filling or interpolation</td>
+</tr>
+<tr class="even">
+<td>Price basis</td>
+<td>Synthetic USD quotes, without adjustment or distributions</td>
+</tr>
+<tr class="odd">
+<td>Vertical comparison</td>
+<td>Each price series indexed to 100 at the first expected instant</td>
+</tr>
+<tr class="even">
+<td>Horizontal spacing</td>
+<td>Actual elapsed instants, not equal-spaced text categories</td>
+</tr>
+</tbody>
+</table>
+</div><p>A real application should write down equivalent decisions before producing a chart. Valid datetime objects alone do not establish correct observation semantics.</p>
+<h2 id="4-utc-instants-and-local-clock-labels">4. UTC Instants and Local Clock Labels</h2>
+<p>Timezone-aware timestamps identify instants. Converting an aware index with <code>tz_convert</code> changes its timezone representation while preserving those instants [2]. Assigning a timezone to a naive clock value is a different operation: localization requires knowing where that clock value belongs.</p>
+<p>The lab rejects naive indexes rather than guessing their timezone. In particular, interpreting a naive local value as UTC merely to make it timezone-aware can shift the intended observation by several hours. Resolve that issue in ingestion using the source's documented time convention.</p>
+<p>New York's autumn clock change provides a useful synthetic fixture. Under the timezone rules used for validation, two different UTC instants display as 01:30 on November 1, 2026:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>UTC instant</th>
+<th>New York display label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-11-01 05:30 UTC</td>
+<td>2026-11-01 01:30 EDT -0400</td>
+</tr>
+<tr class="even">
+<td>2026-11-01 06:30 UTC</td>
+<td>2026-11-01 01:30 EST -0500</td>
+</tr>
+</tbody>
+</table>
+</div><p>The instants are one hour apart. The local clock text repeats, but the numeric offsets distinguish them. Removing timezone information would destroy that distinction. For the opposite seasonal transition, some local clock times do not occur. Neither case should be resolved by silently inventing an observation.</p>
+<p>Python's <code>zoneinfo</code> supplies IANA timezone behavior using available system data or the <code>tzdata</code> package [4]. Timezone rules are external data and can change. The example checks the displayed offsets under the runtime used for publication; it is not a claim that every jurisdiction's future rules are immutable.</p>
+<h2 id="5-the-worked-fixture">5. The Worked Fixture</h2>
+<p>The expected grid begins at 04:30 UTC and ends at 09:30 UTC on November 1, 2026, at one-hour intervals. The source omits the entire 06:30 UTC row and contains a missing BETA price at 07:30 UTC.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>UTC time</th>
+<th>New York clock label</th>
+<th style="text-align: right;">ALPHA, USD</th>
+<th style="text-align: right;">BETA, USD</th>
+<th>Source row present?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>04:30</td>
+<td>00:30 EDT -0400</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">200</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>05:30</td>
+<td>01:30 EDT -0400</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">202</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>06:30</td>
+<td>01:30 EST -0500</td>
+<td style="text-align: right;">Missing</td>
+<td style="text-align: right;">Missing</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>07:30</td>
+<td>02:30 EST -0500</td>
+<td style="text-align: right;">103</td>
+<td style="text-align: right;">Missing</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>08:30</td>
+<td>03:30 EST -0500</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">204</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>09:30</td>
+<td>04:30 EST -0500</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">206</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+</div><p>There are five supplied source rows, six expected instants, and nine observed price cells out of twelve expected cells. The absent source row accounts for two unknown prices. The explicit BETA NaN accounts for the third unknown price.</p>
+<p>“Observed” here means a nonmissing supplied numeric cell that passes the lab's range checks. It does not establish feed authenticity, quote freshness, or economic accuracy.</p>
+<h2 id="6-align-to-expectations-without-filling">6. Align to Expectations Without Filling</h2>
+<p>The helper copies the source, converts its index to UTC, checks that every source instant belongs to the expected grid, then applies:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>aligned = frame.reindex(grid)</code></pre>
+<p>Reindexing to new labels introduces missing values where source observations are absent [3]. The lab does not pass a fill method. It also preserves existing NaNs in supplied rows. Out-of-grid observations are rejected before reindexing so that they cannot be silently discarded.</p>
+<p>Maintain row provenance separately:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>present: 'pd.Series[bool]' = pd.Series(grid.isin(index), index=grid, name="source_row_present")</code></pre>
+<p>A row can be present while one or both of its prices are missing. Conversely, a row introduced by reindexing can contain NaN in both columns because no source row existed. The coverage panel reports nonmissing price cells per expected instant and adds a black cross for an absent source row.</p>
+<p>The source index and expected index must each be unique and chronologically ordered. Duplicate observations require a documented upstream resolution rule; plotting is not an appropriate place to choose the last row silently. An expected grid cannot be recovered reliably from a source that may already be incomplete.</p>
+<h2 id="7-compare-indexed-prices-with-a-common-base-instant">7. Compare Indexed Prices with a Common Base Instant</h2>
+<p>The price panel uses:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi>t</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mn>100</mn><mfrac><msub><mi>P</mi><mrow><mi>t</mi><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>P</mi><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><mi>j</mi></mrow></msub></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">I_{t,j}=100\frac{P_{t,j}}{P_{t_0,j}},</annotation></semantics></math></span></p>
+<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math></span> is the first expected instant and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span> identifies a column. Both starting prices must be observed; the program does not choose a later start independently for each series.</p>
+<p>ALPHA's final index is 104 and BETA's final index is 103. Their raw prices, USD 104 and USD 206, differ in scale, but the index makes their price changes from the common baseline directly visible. The axis states that the plotted unit is an index, not USD and not return in percent.</p>
+<p>The code does not calculate a complete interval-return path. Endpoint price ratios can remain observable despite intermediate gaps. Such ratios do not recover missing adjacent-period returns or establish total investment returns. Dividends, coupons, corporate actions, costs, taxes, and FX would need separate policies and inputs.</p>
+<p>NaNs remain in the indexed data. ALPHA's line breaks at 06:30 UTC. BETA has breaks at both 06:30 and 07:30 UTC. Later supplied values remain visible. No prior value is carried forward to manufacture a flat path.</p>
+<h2 id="8-date-coordinates-locators-and-formatters">8. Date Coordinates, Locators, and Formatters</h2>
+<p>Matplotlib represents dates numerically for plotting and provides date-aware locators and formatters [1]. The lab makes the conversion explicit:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>x = mdates.date2num(aligned.index.to_pydatetime())</code></pre>
+<p>The aware instants produce ordered date coordinates. Consecutive grid points remain one hour apart in elapsed time, including the two repeated local 01:30 labels. Do not pass formatted clock strings as x-values: categorical string positions can conceal the distinction between repeated labels and separate instants.</p>
+<p>A locator determines where ticks appear; a formatter determines their displayed text. For this six-point bounded illustration, the code selects grid tick positions explicitly and applies:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>mdates.DateFormatter("%H:%M\n%Z %z", tz=ZoneInfo("America/New_York"))</code></pre>
+<p>The first line shows the clock time, and the second includes the timezone abbreviation and numeric offset. The title states the complete UTC reporting window. For a reused multi-date figure, add the local date to tick labels or provide unambiguous date context for every panel. The helper permits up to 48 hours but this clock-only label design is intended for the demonstrated window.</p>
+<p>For a longer or interactively zoomed series, automatic ticks are often preferable. This illustrative configuration uses Matplotlib's date locator and concise formatter [1]:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>zone = ZoneInfo("America/New_York")
+locator = mdates.AutoDateLocator(tz=zone)
+formatter = mdates.ConciseDateFormatter(locator, tz=zone)
+ax.xaxis.set_major_locator(locator)
+ax.xaxis.set_major_formatter(formatter)</code></pre>
+<p>Here <code>ax</code> is an existing Axes. This alternative is not the lab's tick configuration. Inspect automatic labels around repeated hours; use explicit offsets when needed to distinguish otherwise identical labels. Formatting choices must not hide the identity of the underlying instants.</p>
+<h2 id="9-financial-calendars-and-aggregation-boundaries">9. Financial Calendars and Aggregation Boundaries</h2>
+<p>An elapsed-time axis leaves time between observations proportional to its duration. An alternative session axis compresses market closures and spaces selected sessions equally. Both can be useful, but they answer different questions. A compressed axis should be labeled as session order, rather than presented as continuous elapsed time.</p>
+<p>A generic weekday sequence is not an exchange calendar. Holidays, shortened sessions, overnight sessions, venue timezone rules, and instrument-specific conventions require an authoritative schedule. The synthetic Sunday window here avoids making any claim about such a schedule.</p>
+<p>Aggregation also changes time meaning. A resampled price might mean the final observation in a bin; volume might mean a sum over that bin. A bin label can denote its start or end. Review closure and labeling conventions from Section 7.13 before plotting those outputs. Merely formatting a daily tick does not aggregate intraday observations.</p>
+<p>When aligning different instruments, confirm common observation semantics before comparing their paths. A calendar date in two venues does not imply simultaneous closing events. The lab accepts two columns on a common explicitly supplied instant grid and does not solve asynchronous-market alignment.</p>
+<h2 id="10-lab-contract-and-implementation">10. Lab Contract and Implementation</h2>
+<p>Create <code>visualization_lab_84</code> and save the following two files. The lab is standalone and requires NumPy, pandas, Matplotlib, and timezone data.</p>
+<p>The expected index must be timezone-aware, sorted, unique, free of NaT, and contain 2–48 consecutive hourly instants. The source must be a DataFrame with exactly <code>ALPHA</code>, then <code>BETA</code>, using ordinary NumPy <code>float64</code> columns. Its aware index must also be sorted, unique, and free of NaT, and every source instant must belong to the expected grid. The supported UTC year range is 2000–2100.</p>
+<p>Observed prices must be in <code>[1e-12, 1e12]</code>; NaN is allowed, infinity is rejected, and both prices at the first expected instant must be supplied. The source must contain at least one row. The display zone must be a valid IANA zone available in the environment; an unknown zone raises a timezone lookup error before the figure is created.</p>
+<p>These restrictions keep the teaching example small and numerically bounded. They are not general pandas/Matplotlib limitations or a production ingestion schema. String parsing, exchange schedules, freshness rules, adjustment factors, and missingness causes remain upstream responsibilities.</p>
+<h3 id="time_series_chartspy"><code>time_series_charts.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""A UTC-aligned hourly grid displayed across a repeated local clock hour."""
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+import matplotlib.dates as mdates
+from typing import Callable
+from datetime import tzinfo
+# Local signatures for the Matplotlib date functions used in this lab.
+date_numbers: Callable[[object], "np.ndarray"] = mdates.date2num
+date_formatter: Callable[[str, tzinfo], mdates.DateFormatter] = mdates.DateFormatter
+import numpy as np
+import pandas as pd
+
+COLUMNS = ('ALPHA', 'BETA')
+
+
+def fixture() -&gt; tuple[pd.DataFrame, pd.DatetimeIndex]:
+    expected = pd.date_range('2026-11-01T04:30:00Z', periods=6, freq='h')
+    source = pd.DataFrame({'ALPHA': [100., 101., 103., 102., 104.],
+                           'BETA': [200., 202., np.nan, 204., 206.]},
+                          index=expected.delete(2))
+    return source, expected
+
+
+def utc_index(index: object, name: str) -&gt; pd.DatetimeIndex:
+    if (not isinstance(index, pd.DatetimeIndex) or index.tz is None
+            or index.hasnans or not index.is_unique
+            or not index.is_monotonic_increasing):
+        raise ValueError(f'{name} must be a sorted, unique, aware DatetimeIndex')
+    result = index.tz_convert('UTC').copy()
+    if len(result) and (result[0].year &lt; 2000 or result[-1].year &gt; 2100):
+        raise ValueError('supported years are 2000..2100')
+    return result
+
+
+def prepare(source: object, expected: object) -&gt; 'tuple[pd.DataFrame, pd.DataFrame, pd.Series[bool]]':
+    grid = utc_index(expected, 'expected')
+    if not 2 &lt;= len(grid) &lt;= 48 or not (grid[1:] - grid[:-1] == pd.Timedelta(hours=1)).all():
+        raise ValueError('expected must contain 2..48 consecutive hourly instants')
+    if (not isinstance(source, pd.DataFrame) or tuple(source.columns) != COLUMNS
+            or not 1 &lt;= len(source) &lt;= len(grid)
+            or any(dtype != np.dtype('float64') for dtype in source.dtypes)):
+        raise ValueError('source needs ALPHA/BETA float64 columns and 1..grid rows')
+    index = utc_index(source.index, 'source')
+    if not index.isin(grid).all():
+        raise ValueError('source includes instants outside the expected grid')
+    frame = source.copy(deep=True)
+    frame.index = index
+    values = frame.to_numpy()
+    observed = values[np.isfinite(values)]
+    if (np.isinf(values).any() or (observed &lt; 1e-12).any()
+            or (observed &gt; 1e12).any()):
+        raise ValueError('observed prices must be in [1e-12, 1e12]')
+    aligned = frame.reindex(grid)
+    if aligned.iloc[0].isna().any():
+        raise ValueError('both starting prices must be observed')
+    indexed = 100.0 * aligned.div(aligned.iloc[0])
+    present: 'pd.Series[bool]' = pd.Series(grid.isin(index), index=grid, name='source_row_present')
+    return aligned, indexed, present
+
+
+def build_figure(source: object, expected: object, display_zone: str = 'America/New_York') -&gt; tuple[Figure, np.ndarray]:
+    aligned, indexed, present = prepare(source, expected)
+    zone = ZoneInfo(display_zone)
+    # Explicit date numbers preserve elapsed UTC spacing; timezone controls labels.
+    x = date_numbers(pd.DatetimeIndex(aligned.index).to_pydatetime())
+    fig, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True,
+                             layout='constrained', height_ratios=[2, 1])
+    for column, color, marker, style in [
+            ('ALPHA', '#0072B2', 'o', '-'), ('BETA', '#D55E00', 's', '--')]:
+        axes[0].plot(x, indexed[column].to_numpy(), label=column,
+                     color=color, marker=marker, linestyle=style)
+    axes[0].set(title='Hourly supplied grid | no filling or interpolation',
+                ylabel='Price index (first expected instant = 100)')
+    axes[0].legend(loc='upper left')
+    counts = aligned.notna().sum(axis=1).to_numpy()
+    axes[1].plot(x, counts, linestyle='none', marker='o', color='#0072B2',
+                 label='Observed price cells (out of two)')
+    missing_x = x[~present.to_numpy()]
+    axes[1].plot(missing_x, np.zeros(len(missing_x)), linestyle='none',
+                 marker='x', markersize=11, color='black', label='Absent source row')
+    axes[1].set(ylabel='Observed cells', ylim=(-0.3, 2.5), yticks=[0, 1, 2],
+                title='Coverage diagnostic on the expected grid')
+    axes[1].legend(loc='lower right', fontsize=8)
+    # Fixed grid ticks are appropriate for this bounded six-point demonstration.
+    tick_ids = np.unique(np.linspace(0, len(x)-1, min(6, len(x)), dtype=int))
+    axes[1].set_xticks(x[tick_ids])
+    axes[1].xaxis.set_major_formatter(date_formatter('%H:%M\n%Z %z', zone))
+    axes[1].set_xlabel(f'Local clock labels: {display_zone} | elapsed spacing in UTC')
+    for ax in axes:
+        ax.grid(alpha=0.2)
+    start = aligned.index[0].strftime('%Y-%m-%d %H:%M UTC')
+    end = aligned.index[-1].strftime('%Y-%m-%d %H:%M UTC')
+    fig.suptitle(f'Synthetic USD price quotes | {start} to {end}', fontsize=12)
+    fig.supxlabel('Expected grid is supplied by the caller; it is not an exchange calendar.',
+                  fontsize=9)
+    return fig, axes
+
+
+def main() -&gt; None:
+    source, expected = fixture()
+    aligned, indexed, present = prepare(source, expected)
+    print(f'Expected instants: {len(expected)}; source rows: {len(source)}')
+    print(f'Absent rows: {(~present).sum()}; observed price cells: {aligned.notna().sum().sum()}/12')
+    for stamp in expected[1:3]:
+        print(stamp.tz_convert('America/New_York').strftime('%Y-%m-%d %H:%M %Z %z'))
+    fig, _ = build_figure(source, expected)
+    try:
+        Path('output').mkdir(exist_ok=True)
+        fig.savefig('output/financial_time_series.png', dpi=150)
+    finally:
+        plt.close(fig)
+    print('Saved output/financial_time_series.png')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The aligned prices, indexed prices, and source-row-presence vector remain separate outputs. The source is copied before index normalization and transformation. Plotting uses the declared grid rather than filtering the data down to complete rows. The caller saves and closes its specific Figure in a <code>finally</code> block. Re-running the demonstration replaces the PNG.</p>
+<h2 id="11-reference-tests">11. Reference Tests</h2>
+<h3 id="test_time_series_chartspy"><code>test_time_series_charts.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>import tempfile
+import unittest
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import matplotlib.dates as mdates
+from typing import Callable
+from datetime import tzinfo
+# Local signatures for the Matplotlib date functions used in this lab.
+date_numbers: Callable[[object], "np.ndarray"] = mdates.date2num
+date_formatter: Callable[[str, tzinfo], mdates.DateFormatter] = mdates.DateFormatter
+import numpy as np
+import pandas as pd
+from numpy.testing import assert_allclose, assert_array_equal
+from pandas.testing import assert_frame_equal
+from time_series_charts import fixture, prepare, build_figure
+import matplotlib.pyplot as plt
+
+
+class TimeSeriesTests(unittest.TestCase):
+    def test_alignment_coverage_and_index_values(self) -&gt; None:
+        source, grid = fixture(); aligned, indexed, present = prepare(source, grid)
+        self.assertTrue(aligned.iloc[2].isna().all())
+        self.assertTrue(pd.isna(aligned.iloc[3, 1]))
+        assert_array_equal(present.to_numpy(), [True, True, False, True, True, True])
+        assert_array_equal(aligned.notna().sum(axis=1), [2, 2, 0, 1, 2, 2])
+        assert_allclose(indexed.iloc[-1], [104, 103])
+
+    def test_zone_conversion_preserves_instants(self) -&gt; None:
+        source, grid = fixture(); local = source.copy()
+        local.index = pd.DatetimeIndex(local.index).tz_convert('America/New_York')
+        assert_frame_equal(prepare(source, grid)[0],
+                           prepare(local, grid.tz_convert('Asia/Kolkata'))[0])
+
+    def test_repeated_clock_hour_and_elapsed_spacing(self) -&gt; None:
+        _, grid = fixture(); x = date_numbers(grid.to_pydatetime())
+        assert_allclose(np.diff(x) * 24, np.ones(5), atol=1e-9)
+        fmt = date_formatter('%H:%M %Z %z', ZoneInfo('America/New_York'))
+        self.assertEqual(fmt(x[1]), '01:30 EDT -0400')
+        self.assertEqual(fmt(x[2]), '01:30 EST -0500')
+
+    def test_invalid_time_indexes(self) -&gt; None:
+        source, grid = fixture()
+        for invalid_grid in [grid.tz_localize(None), grid[::-1], grid.insert(1, grid[1]),
+                    pd.DatetimeIndex([grid[0], pd.NaT]), grid.delete(2)]:
+            with self.subTest(grid=str(invalid_grid)), self.assertRaises(ValueError):
+                prepare(source, invalid_grid)
+        bad = source.copy(); bad.index = pd.DatetimeIndex(bad.index).tz_localize(None)
+        with self.assertRaises(ValueError): prepare(bad, grid)
+        bad = source.copy(); bad.index = pd.DatetimeIndex(bad.index) + pd.Timedelta(minutes=1)
+        with self.assertRaises(ValueError): prepare(bad, grid)
+
+    def test_invalid_prices_schema_and_baseline(self) -&gt; None:
+        source, grid = fixture()
+        for value in [0, -1, np.inf, 1e13]:
+            bad = source.copy(); bad.iloc[1, 0] = value
+            with self.assertRaises(ValueError): prepare(bad, grid)
+        bad = source.copy(); bad.iloc[0, 0] = np.nan
+        with self.assertRaises(ValueError): prepare(bad, grid)
+        with self.assertRaises(ValueError): prepare(source[['BETA', 'ALPHA']], grid)
+        with self.assertRaises(ValueError): prepare(source.astype(str), grid)
+
+    def test_source_preserved(self) -&gt; None:
+        source, grid = fixture(); before = source.copy(deep=True)
+        aligned, indexed, present = prepare(source, grid)
+        aligned.iloc[0, 0] = 99; indexed.iloc[0, 0] = 99; present.iloc[0] = False
+        assert_frame_equal(source, before)
+
+    def test_artist_gaps_and_formatter(self) -&gt; None:
+        source, grid = fixture(); fig, axes = build_figure(source, grid)
+        try:
+            a, b = axes[0].lines
+            self.assertTrue(np.isnan(a.get_ydata()[2]))
+            self.assertTrue(np.isnan(b.get_ydata()[2:4]).all())
+            x = a.get_xdata()
+            assert_allclose(np.diff(x) * 24, np.ones(5), atol=1e-9)
+            fmt = axes[1].xaxis.get_major_formatter()
+            self.assertIn('EST -0500', fmt(x[2]))
+            assert_array_equal(axes[1].lines[1].get_xdata(), [x[2]])
+        finally:
+            plt.close(fig)
+
+    def test_png_and_cleanup(self) -&gt; None:
+        source, grid = fixture(); before = set(plt.get_fignums())
+        fig, _ = build_figure(source, grid)
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'chart.png'; fig.savefig(path)
+                self.assertEqual(path.read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        finally:
+            plt.close(fig)
+        self.assertEqual(set(plt.get_fignums()), before)
+
+
+if __name__ == '__main__':
+    unittest.main()</code></pre>
+<p>The eight methods verify coverage and endpoint index values, equivalence under aware timezone conversion, repeated local-hour labels and actual elapsed spacing, invalid indexes, invalid prices/schema/baseline, source preservation, line Artist gaps/formatter configuration, and PNG export with figure cleanup.</p>
+<p>The one-hour spacing check allows floating-point tolerance because date coordinates are represented numerically. It does not claim nanosecond plotting precision. The known-label assertions check the timezone data behavior relevant to this fixture. PNG-signature and Artist tests complement, rather than replace, visual inspection.</p>
+<h2 id="12-environment-and-execution">12. Environment and Execution</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, pandas 2.2.3, Matplotlib 3.10.8, with <code>tzdata</code> 2026.5 installed on Linux. These are tested versions, not a claim about the latest releases. <code>zoneinfo</code> may prefer the operating system's IANA timezone database where available; installing <code>tzdata</code> provides the package fallback and does not force identical system timezone data across machines [4].</p>
+<p>Windows PowerShell, from the parent of the lab directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="powershell"><code>py -3.12 -m venv .venv-84
+.\.venv-84\Scripts\python.exe -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8 tzdata==2026.5
+Set-Location visualization_lab_84
+..\.venv-84\Scripts\python.exe -m unittest -v
+..\.venv-84\Scripts\python.exe time_series_charts.py
+..\.venv-84\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="bash"><code>python3.12 -m venv .venv-84
+.venv-84/bin/python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8 tzdata==2026.5
+cd visualization_lab_84
+../.venv-84/bin/python -m unittest -v
+../.venv-84/bin/python time_series_charts.py
+../.venv-84/bin/python -m compileall -q .</code></pre>
+<p>Windows and macOS command paths are provided for readers; publication execution was on Linux. The example uses Agg and writes a file without opening a desktop window. Expected output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="text"><code>Expected instants: 6; source rows: 5
+Absent rows: 1; observed price cells: 9/12
+2026-11-01 01:30 EDT -0400
+2026-11-01 01:30 EST -0500
+Saved output/financial_time_series.png</code></pre>
+<p>The suite reports eight passing test methods; compilation succeeds quietly.</p>
+<h2 id="13-inspect-the-exported-figure">13. Inspect the Exported Figure</h2>
+<p>Open <code>output/financial_time_series.png</code> and reconcile its panels with the fixture:</p>
+<ol type="1">
+<li>The horizontal labels contain two different 01:30 ticks, one marked EDT -0400 and the other EST -0500.</li>
+<li>Those ticks are one hour apart in elapsed coordinates, as are the other neighboring grid points.</li>
+<li>Both paths begin at index 100. ALPHA ends at 104 and BETA at 103.</li>
+<li>Both price lines break at the absent 06:30 UTC row. BETA remains missing at 07:30 UTC, while ALPHA resumes with a supplied value there.</li>
+<li>The lower diagnostic reports counts <code>[2, 2, 0, 1, 2, 2]</code>. The black cross marks the absent source row, not a price of zero.</li>
+<li>Titles, units, timezone offsets, legend, and the caller-supplied-grid note are legible at the intended reading size.</li>
+</ol>
+<p>Several early price markers overlap because the two indexed series have equal values there. The source table remains the exact-value reference. A connected segment between valid neighboring points is a visual guide; no intrahour path has been observed or calculated.</p>
+<h2 id="14-common-errors-and-corrections">14. Common Errors and Corrections</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Result</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Labeling naive local times as UTC</td>
+<td>Observations can be shifted to incorrect instants</td>
+<td>Resolve source timezone semantics before conversion</td>
+</tr>
+<tr class="even">
+<td>Removing offsets before deduplication</td>
+<td>Distinct repeated-hour observations may collapse</td>
+<td>Compare aware instants</td>
+</tr>
+<tr class="odd">
+<td>Plotting clock strings as categories</td>
+<td>Clock labels replace elapsed-time geometry</td>
+<td>Use datetime/date coordinates</td>
+</tr>
+<tr class="even">
+<td>Deriving expectations from received rows</td>
+<td>A completely absent row may remain invisible</td>
+<td>Supply the expected schedule independently</td>
+</tr>
+<tr class="odd">
+<td>Reindexing without checking extra source times</td>
+<td>Off-grid data may be silently excluded</td>
+<td>Reject or explicitly reconcile extra instants first</td>
+</tr>
+<tr class="even">
+<td>Dropping incomplete rows before plotting</td>
+<td>Missing observations disappear and lines bridge gaps</td>
+<td>Preserve the declared grid and NaNs</td>
+</tr>
+<tr class="odd">
+<td>Forward-filling to make the path continuous</td>
+<td>Invented flat prices look observed</td>
+<td>Require a documented imputation policy, then disclose it</td>
+</tr>
+<tr class="even">
+<td>Treating weekdays as the full trading calendar</td>
+<td>Holiday and session semantics may be wrong</td>
+<td>Obtain the instrument/venue schedule</td>
+</tr>
+<tr class="odd">
+<td>Changing tick frequency to daily</td>
+<td>Gives an appearance of daily data without aggregation</td>
+<td>Apply and validate a separate aggregation policy</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-exercises-and-answer-guidance">15. Exercises and Answer Guidance</h2>
+<ol type="1">
+<li><strong>Repeated hour:</strong> Why are the two 01:30 observations not duplicates?<br>
+<strong>Guidance:</strong> Their offsets differ; they identify 05:30 and 06:30 UTC, one hour apart.</li>
+<li><strong>Timezone conversion:</strong> Convert the source index to another aware timezone before calling <code>prepare</code>. Should the aligned prices change?<br>
+<strong>Guidance:</strong> No. The instants and associated prices remain the same; the tests verify this.</li>
+<li><strong>Coverage arithmetic:</strong> Explain the nine observed cells out of twelve.<br>
+<strong>Guidance:</strong> The absent expected row removes two cells and the supplied BETA NaN removes one more.</li>
+<li><strong>Baseline:</strong> Why reject a missing first expected price instead of selecting each asset's first available quote?<br>
+<strong>Guidance:</strong> Independent choices would change the common-base comparison. A different baseline needs an explicit policy.</li>
+<li><strong>Index units:</strong> What does BETA's final index of 103 mean?<br>
+<strong>Guidance:</strong> Its supplied final price is 3% above its supplied price at the common base instant. The index itself is not a USD amount or a total-return measure.</li>
+<li><strong>Calendar:</strong> Does the hourly expected grid establish that a real exchange should have produced quotes on this Sunday?<br>
+<strong>Guidance:</strong> No. It is a synthetic caller-defined schedule, not an exchange calendar.</li>
+<li><strong>Missing rows versus cells:</strong> Could a source row be present with zero observed prices?<br>
+<strong>Guidance:</strong> Yes, outside the required complete baseline. The row-presence flag distinguishes it from an absent source row, while both have zero observed price cells.</li>
+<li><strong>Extend the window:</strong> What label change is appropriate when a report spans several local dates?<br>
+<strong>Guidance:</strong> Add local-date context or use a suitable date locator/formatter; preserve offsets when repeated clock times need disambiguation.</li>
+</ol>
+<h2 id="16-verified-primary-references">16. Verified Primary References</h2>
+<ol type="1">
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/dates_api.html"><code>matplotlib.dates</code></a>: datetime conversion, date coordinates, timezone-aware formatters, and date locator/formatter classes.</li>
+<li>pandas 2.2.3, <a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DatetimeIndex.tz_convert.html"><code>DatetimeIndex.tz_convert</code></a>: converting timezone-aware indexes and rejecting timezone-naive conversion.</li>
+<li>pandas 2.2.3, <a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.reindex.html"><code>DataFrame.reindex</code></a>: aligning to an expected index and introducing missing values at absent labels.</li>
+<li>Python 3.12, <a href="https://docs.python.org/3.12/library/zoneinfo.html"><code>zoneinfo</code> — IANA time zone support</a>: timezone conversion behavior, repeated-hour handling, and system/<code>tzdata</code> data sources. The version-family documentation may display a newer patch number than the tested interpreter.</li>
+</ol>
+<p>The synthetic fixture, coverage diagnostic, normalization example, implementation, tests, tables, exercises, and explanatory prose were independently developed. No third-party market feed, price history, chart, or example implementation was copied.</p>
+<h2 id="17-editorial-and-validation-record">17. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original financial time-axis explanation, UTC/local-time fixture, expected-grid coverage policy, complete lab, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Official version-specific documentation checked; eight tests, demonstration, and compilation passed in the stated Linux runtime. Repeated-hour labels, UTC spacing, source preservation, and coverage counts were reconciled.</li>
+<li><strong>Production + Copyright Review:</strong> PNG rendered and visually inspected for line gaps, overlapping observations, repeated-hour offset labels, legend placement, title, units, and coverage diagnostic. Full code and primary references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this section's teaching scope. Review was author-performed, not independent financial-model validation, external editorial certification, or Windows runtime evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.5 — Return Charts.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.03-line-charts.html">Previous · 8.3 — Line Charts</a><a href="8.05-return-charts.html">Next · 8.5 — Return Charts</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

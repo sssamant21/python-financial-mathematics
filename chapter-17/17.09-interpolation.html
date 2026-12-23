@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.9 — Interpolation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="179--interpolation">17.9 — Interpolation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain interpolation and distinguish it from extrapolation; derive linear and piecewise-linear interpolation; recognize polynomial and cubic spline methods; understand shape-preserving interpolation; interpolate zero rates and log discount factors; calculate implied forward rates; use SciPy interpolation functions; and validate curve behavior and pricing consistency.</p>
+<h2 id="1-why-interpolation-matters-in-financial-mathematics">1. Why interpolation matters in financial mathematics</h2>
+<p>Market observations are available only at selected dates, strikes, maturities, or instrument tenors. Financial calculations often require values between those observations.</p>
+<p>Examples include:</p>
+<ul>
+<li>Estimating a discount factor at a coupon date between quoted tenors.</li>
+<li>Constructing an interest-rate curve from a sparse set of instruments.</li>
+<li>Interpolating implied volatility across strikes or maturities.</li>
+<li>Estimating intermediate credit spread points.</li>
+<li>Evaluating a numerical solution on a different grid.</li>
+</ul>
+<p>Interpolation fills gaps <strong>using an explicit mathematical assumption</strong>. It does not reveal the unknown true market value.</p>
+<h2 id="2-interpolation-versus-extrapolation">2. Interpolation versus extrapolation</h2>
+<p>Given observed pairs (x₀,y₀),...,(xₙ,yₙ), interpolation estimates y at x <strong>inside</strong> the observed range.</p>
+<p>Extrapolation estimates values <strong>outside</strong> the observed range and is generally more model-sensitive.</p>
+<p>A production curve library should enforce an explicit extrapolation policy. Silent extrapolation can introduce large valuation and risk errors.</p>
+<h2 id="3-linear-interpolation-derivation">3. Linear interpolation derivation</h2>
+<p>Between adjacent nodes (x₀,y₀) and (x₁,y₁), with x₀&lt;x₁, define:</p>
+<p><strong>λ=(x−x₀)/(x₁−x₀)</strong>.</p>
+<p>Then:</p>
+<p><strong>y(x)=(1−λ)y₀+λy₁</strong>.</p>
+<p>For x between the nodes, λ∈[0,1].</p>
+<p>Example: y₀=2 at x₀=1, and y₁=6 at x₁=3. At x=2, λ=.5, so y=4.</p>
+<h2 id="4-piecewise-linear-interpolation">4. Piecewise-linear interpolation</h2>
+<p>For multiple ordered nodes, locate the interval containing the query x and apply the linear formula to that pair.</p>
+<p>The interpolated function is continuous across knots, but its slope may change abruptly at knot locations.</p>
+<p>Advantages: simple, transparent, no overshoot between adjacent values, and easy to audit.</p>
+<p>Limitations: nondifferentiable knots, discontinuous instantaneous forward rates when used for certain curve quantities, and sensitivity to knot spacing.</p>
+<h2 id="5-validation-of-interpolation-nodes">5. Validation of interpolation nodes</h2>
+<p>Before interpolating, verify:</p>
+<ol type="1">
+<li>Node arrays have equal lengths.</li>
+<li>There are at least two observations.</li>
+<li>Every input is finite.</li>
+<li>Tenors are strictly increasing.</li>
+<li>Duplicate nodes are reconciled.</li>
+<li>Units and compounding conventions match.</li>
+<li>Missing observations are handled explicitly.</li>
+<li>Query values lie inside the supported range unless extrapolation is authorized.</li>
+</ol>
+<p>Sorting x values without applying the same permutation to y values corrupts the data.</p>
+<h2 id="6-polynomial-interpolation">6. Polynomial interpolation</h2>
+<p>With n+1 distinct nodes, a polynomial of degree at most n passes through every node.</p>
+<p>A common representation is the Lagrange form:</p>
+<p><strong>P(x)=Σᵢ yᵢ Lᵢ(x)</strong>,</p>
+<p>where</p>
+<p><strong>Lᵢ(x)=Πⱼ≠ᵢ (x−xⱼ)/(xᵢ−xⱼ)</strong>.</p>
+<p>Polynomial interpolation can be exact at nodes but unstable between nodes when the degree is high or the node arrangement is unfavorable.</p>
+<p>For financial curves, high-degree global polynomial interpolation is rarely a safe default.</p>
+<h2 id="7-cubic-splines">7. Cubic splines</h2>
+<p>A cubic spline fits a cubic polynomial on each interval while enforcing continuity conditions across knots.</p>
+<p>Common cubic splines maintain continuity of the function, first derivative, and second derivative.</p>
+<p>Boundary conditions matter. A natural cubic spline, for example, typically sets second derivatives to zero at the endpoints.</p>
+<p>Smoothness can be attractive for Greeks and curve sensitivity, but an unconstrained cubic spline may overshoot between observations.</p>
+<h2 id="8-shape-preserving-cubic-interpolation">8. Shape-preserving cubic interpolation</h2>
+<p>Piecewise cubic Hermite interpolating polynomial (PCHIP) methods are designed to preserve local shape and reduce overshoot.</p>
+<p>For monotone data, a shape-preserving interpolator can be preferable to an unconstrained cubic spline.</p>
+<p>However, shape preservation of quoted rates does not automatically guarantee economically valid discount factors or forward rates.</p>
+<h2 id="9-financial-curve-quantities">9. Financial curve quantities</h2>
+<p>An interest-rate term structure may be represented by:</p>
+<ul>
+<li>Zero rates z(t).</li>
+<li>Discount factors D(t).</li>
+<li>Log discount factors ln D(t).</li>
+<li>Instantaneous forward rates f(t).</li>
+<li>Par rates for specific instruments.</li>
+</ul>
+<p>These quantities are related, but <strong>linear interpolation in one representation is not equivalent to linear interpolation in another</strong>.</p>
+<p>Choosing the interpolated quantity is a modeling decision.</p>
+<h2 id="10-zero-rates-and-discount-factors">10. Zero rates and discount factors</h2>
+<p>For continuously compounded zero rate z(t):</p>
+<p><strong>D(t)=exp(−z(t)t)</strong>.</p>
+<p>Conversely, for t&gt;0 and D(t)&gt;0:</p>
+<p><strong>z(t)=−ln D(t)/t</strong>.</p>
+<p>For a 5% continuously compounded two-year zero rate:</p>
+<p><strong>D(2)=exp(−.05×2)=exp(−.1)≈.904837</strong>.</p>
+<p>The reference implementation explicitly uses continuous compounding for zero-rate conversions.</p>
+<h2 id="11-linear-interpolation-of-zero-rates">11. Linear interpolation of zero rates</h2>
+<p>Suppose observed continuously compounded zero rates are:</p>
+<ul>
+<li>1-year zero rate: 4%.</li>
+<li>3-year zero rate: 6%.</li>
+</ul>
+<p>Linear interpolation at 2 years yields 5%.</p>
+<p>The corresponding discount factor is:</p>
+<p><strong>D(2)=exp(−.05×2)=exp(−.1)</strong>.</p>
+<p>This differs from linearly interpolating the endpoint discount factors.</p>
+<h2 id="12-log-discount-interpolation">12. Log-discount interpolation</h2>
+<p>Suppose discount factors D₁ and D₂ are observed at tenors t₁ and t₂.</p>
+<p>Interpolate <strong>ln D(t)</strong> linearly:</p>
+<p><strong>ln D(t)=(1−λ)ln D₁+λ ln D₂</strong>,</p>
+<p>with <strong>λ=(t−t₁)/(t₂−t₁)</strong>.</p>
+<p>Exponentiating gives:</p>
+<p><strong>D(t)=D₁^(1−λ) D₂^λ</strong>.</p>
+<p>At the midpoint, the interpolated discount factor is the geometric mean of endpoint discount factors.</p>
+<p>For D₁=.9 and D₂=.81:</p>
+<p><strong>D_mid=√(.9×.81)≈.853815</strong>.</p>
+<h2 id="13-forward-rates-implied-by-discount-factors">13. Forward rates implied by discount factors</h2>
+<p>For two maturities t₁&lt;t₂ and positive discount factors:</p>
+<p><strong>f(t₁,t₂)=ln[D(t₁)/D(t₂)]/(t₂−t₁)</strong>.</p>
+<p>This is the continuously compounded average forward rate over the interval.</p>
+<p>If ln D is linear between knots, the instantaneous forward rate is constant within each interval. It can jump at knots.</p>
+<p>That is an intentional property of the chosen interpolation method, not a numerical error.</p>
+<h2 id="14-negative-rates-and-monotonicity">14. Negative rates and monotonicity</h2>
+<p>Positive discount factors are required for log interpolation.</p>
+<p>Discount factors <strong>do not always have to decline with maturity</strong>: in negative-rate environments, they may increase over some intervals.</p>
+<p>Similarly, a negative implied forward rate is not automatically an error.</p>
+<p>Validation should distinguish mathematical consistency, economic assumptions, and market-specific no-arbitrage requirements.</p>
+<h2 id="15-pricing-cash-flows-from-an-interpolated-curve">15. Pricing cash flows from an interpolated curve</h2>
+<p>For deterministic cash flows CFᵢ at maturities tᵢ, price under the discount-curve model is:</p>
+<p><strong>PV=Σᵢ CFᵢ D(tᵢ)</strong>.</p>
+<p>If D(tᵢ) is not directly observed, interpolation supplies an estimated discount factor.</p>
+<p>The price depends on both the market quotes used to construct the curve and the interpolation convention.</p>
+<p>A curve should be tested by repricing the market instruments used for calibration, subject to the intended tolerances.</p>
+<h2 id="16-scipy-interpolation-examples">16. SciPy interpolation examples</h2>
+<p>SciPy supports multiple interpolation families:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import numpy as np
+from scipy.interpolate import PchipInterpolator, CubicSpline
+
+tenors = np.array([1.0, 2.0, 3.0, 5.0])
+zero_rates = np.array([0.04, 0.045, 0.05, 0.055])
+
+pchip = PchipInterpolator(tenors, zero_rates, extrapolate=False)
+spline = CubicSpline(tenors, zero_rates, extrapolate=False)
+
+print("PCHIP zero rate at 2.5y:", float(pchip(2.5)))
+print("Cubic spline zero rate at 2.5y:", float(spline(2.5)))
+
+discounts = np.exp(-tenors * zero_rates)
+log_discounts = np.log(discounts)
+log_df_at_2_5 = np.interp(2.5, tenors, log_discounts)
+print("Log-discount interpolated DF:", float(np.exp(log_df_at_2_5)))</code></pre>
+<p>This example requires NumPy and SciPy. <code>np.interp</code> has its own out-of-range behavior; production code should validate bounds before calling it.</p>
+<h2 id="17-complete-standard-library-reference-implementation">17. Complete standard-library reference implementation</h2>
+<p>Save as <code>interpolation.py</code>. The reference implements linear interpolation, log-discount interpolation, continuously compounded zero rates, and interval forward rates, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.9: interpolation with exact node arithmetic and explicit reporting."""
+
+import math
+import bisect
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Sequence, Union
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _nodes(xs: Sequence[float], ys: Sequence[float]) -&gt; tuple[list[Fraction], list[Fraction]]:
+    if (
+        not isinstance(xs, (list, tuple))
+        or not isinstance(ys, (list, tuple))
+        or len(xs) != len(ys)
+        or len(xs) &lt; 2
+    ):
+        raise ValueError("at least two paired list/tuple nodes required")
+    xvalues = list(map(_number, xs))
+    yvalues = list(map(_number, ys))
+    if any(xvalues[i] &gt;= xvalues[i + 1] for i in range(len(xvalues) - 1)):
+        raise ValueError("strictly increasing node coordinates required")
+    return xvalues, yvalues
+
+
+def validate_nodes(xs: Sequence[float], ys: Sequence[float]) -&gt; None:
+    _nodes(xs, ys)
+
+
+def _segment(xs: Sequence[Fraction], x: Fraction) -&gt; int:
+    return max(0, min(len(xs) - 2, bisect.bisect_right(xs, x) - 1))
+
+
+def linear_interpolate(
+    xs: Sequence[float], ys: Sequence[float], x: float, extrapolate: bool = False
+) -&gt; float:
+    nodes, values = _nodes(xs, ys)
+    query = _number(x)
+    if type(extrapolate) is not bool:
+        raise ValueError("boolean extrapolation policy required")
+    if not extrapolate and not nodes[0] &lt;= query &lt;= nodes[-1]:
+        raise ValueError("query outside curve")
+    i = _segment(nodes, query)
+    if query == nodes[i]:
+        return ys[i]
+    if query == nodes[i + 1]:
+        return ys[i + 1]
+    weight = (query - nodes[i]) / (nodes[i + 1] - nodes[i])
+    return _float((1 - weight) * values[i] + weight * values[i + 1])
+
+
+def _curve(
+    tenors: Sequence[float], discounts: Sequence[float]
+) -&gt; tuple[list[Fraction], list[Fraction]]:
+    nodes, values = _nodes(tenors, discounts)
+    if nodes[0] &lt; 0 or any(d &lt;= 0 for d in values):
+        raise ValueError("nonnegative tenors and positive discounts required")
+    return nodes, values
+
+
+def _precision(values: Sequence[Fraction]) -&gt; int:
+    return 100 + sum(len(str(abs(q.numerator))) + len(str(q.denominator)) for q in values)
+
+
+def _decimal(q: Fraction) -&gt; Decimal:
+    return Decimal(q.numerator) / Decimal(q.denominator)
+
+
+def _log_df(nodes: Sequence[Fraction], values: Sequence[Fraction], t: Fraction) -&gt; Decimal:
+    if not nodes[0] &lt;= t &lt;= nodes[-1]:
+        raise ValueError("query outside curve")
+    i = _segment(nodes, t)
+    weight = (t - nodes[i]) / (nodes[i + 1] - nodes[i])
+    return (1 - _decimal(weight)) * _decimal(values[i]).ln() + _decimal(weight) * _decimal(
+        values[i + 1]
+    ).ln()
+
+
+def log_discount_interpolate(
+    tenors: Sequence[float], discounts: Sequence[float], t: float
+) -&gt; float:
+    nodes, values = _curve(tenors, discounts)
+    query = _number(t)
+    if not nodes[0] &lt;= query &lt;= nodes[-1]:
+        raise ValueError("query outside curve")
+    i = _segment(nodes, query)
+    if query == nodes[i]:
+        return discounts[i]
+    if query == nodes[i + 1]:
+        return discounts[i + 1]
+    with localcontext(
+        Context(
+            prec=_precision(nodes + values + [query]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(_log_df(nodes, values, query).exp())
+
+
+def continuous_zero_rate(discount: float, t: float) -&gt; float:
+    exact_discount = _number(discount)
+    exact_t = _number(t)
+    if exact_discount &lt;= 0 or exact_t &lt;= 0:
+        raise ValueError("positive discount and maturity required")
+    with localcontext(
+        Context(
+            prec=_precision([exact_discount, exact_t]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(-_decimal(exact_discount).ln() / _decimal(exact_t))
+
+
+def forward_rate(d1: float, d2: float, t1: float, t2: float) -&gt; float:
+    exact_d1, exact_d2, exact_t1, exact_t2 = map(_number, (d1, d2, t1, t2))
+    if exact_d1 &lt;= 0 or exact_d2 &lt;= 0 or exact_t1 &lt; 0 or exact_t2 &lt;= exact_t1:
+        raise ValueError("invalid discount or tenor")
+    ratio = exact_d1 / exact_d2
+    with localcontext(
+        Context(
+            prec=_precision([ratio, exact_t1, exact_t2]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(_decimal(ratio).ln() / _decimal(exact_t2 - exact_t1))
+
+
+def piecewise_forward(
+    tenors: Sequence[float], discounts: Sequence[float], t1: float, t2: float
+) -&gt; float:
+    nodes, values = _curve(tenors, discounts)
+    exact_t1 = _number(t1)
+    exact_t2 = _number(t2)
+    if exact_t1 &lt; nodes[0] or exact_t2 &gt; nodes[-1] or exact_t2 &lt;= exact_t1:
+        raise ValueError("forward interval outside curve")
+    # Work with interpolated logs, before independently rounded DF reports.
+    with localcontext(
+        Context(
+            prec=_precision(nodes + values + [exact_t1, exact_t2]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(
+            (_log_df(nodes, values, exact_t1) - _log_df(nodes, values, exact_t2))
+            / _decimal(exact_t2 - exact_t1)
+        )
+
+
+class InterpolationTests(unittest.TestCase):
+    def test_01_linear_mid(self) -&gt; None:
+        self.assertAlmostEqual(linear_interpolate([1, 3], [2, 6], 2), 4)
+
+    def test_02_endpoint(self) -&gt; None:
+        self.assertEqual(linear_interpolate([1, 3], [2, 6], 3), 6)
+
+    def test_03_exact_node(self) -&gt; None:
+        self.assertEqual(linear_interpolate([1, 2, 3], [2, 4, 6], 2), 4)
+
+    def test_04_outside(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            linear_interpolate([1, 3], [2, 6], 4)
+
+    def test_05_extrapolation(self) -&gt; None:
+        self.assertAlmostEqual(linear_interpolate([1, 3], [2, 6], 4, True), 8)
+
+    def test_06_unsorted(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            linear_interpolate([2, 1], [4, 2], 1.5)
+
+    def test_07_duplicate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            linear_interpolate([1, 1], [2, 3], 1)
+
+    def test_08_logdf_mid(self) -&gt; None:
+        self.assertAlmostEqual(
+            log_discount_interpolate([1, 3], [0.9, 0.81], 2), math.sqrt(0.9 * 0.81)
+        )
+
+    def test_09_zero(self) -&gt; None:
+        self.assertAlmostEqual(continuous_zero_rate(math.exp(-0.05 * 2), 2), 0.05)
+
+    def test_10_forward(self) -&gt; None:
+        self.assertAlmostEqual(forward_rate(math.exp(-0.05), math.exp(-0.1), 1, 2), 0.05)
+
+    def test_11_invalid_df(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            log_discount_interpolate([1, 2], [0.9, 0], 1.5)
+
+    def test_12_piecewise(self) -&gt; None:
+        self.assertAlmostEqual(
+            piecewise_forward(
+                [1, 2, 3], [math.exp(-0.05), math.exp(-0.1), math.exp(-0.15)], 1.2, 2.8
+            ),
+            0.05,
+        )
+
+
+if __name__ == "__main__":
+    t = [1, 2, 3]
+    d = [math.exp(-0.05 * x) for x in t]
+    print("2.5y discount:", log_discount_interpolate(t, d, 2.5))
+    print("2.5y zero:", continuous_zero_rate(log_discount_interpolate(t, d, 2.5), 2.5))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python interpolation.py
+python -m compileall -q interpolation.py</code></pre>
+<p><strong>Scope limits:</strong> The reference assumes strictly increasing tenors and positive discount factors for log interpolation. It does not bootstrap a market curve, handle holiday calendars, reconcile mixed day-count conventions, or certify arbitrage-free prices. Scoped exact-source runs, independent rational/Decimal expectations and limits are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-interpolation-review/README.md">Section 17.9 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<p><strong>Numeric/input contract:</strong> Finite Python int/float quantities only, booleans excluded; nodes must be reusable paired lists/tuples in strictly increasing order. Integers and displayed-decimal floats are preserved as rational quantities for ordering, coordinate differences, affine weights and interpolation. Exact query knots return the original supplied ordinate/discount, including integer identity; interior/extrapolated outputs report floats. Required nonzero reports must remain finite and nonzero or raise ValueError. <code>extrapolate</code> must be a boolean; only the linear API permits explicit extrapolation.</p>
+<p>Discount/log/forward paths use Decimal log/exp with100 guard digits plus a scale-dependent allowance for input fraction lengths. Interval forward forms the exact discount ratio before logarithm; piecewise forward subtracts interpolated log discounts before either discount is rounded for reporting. These guard against the recorded scale/cancellation cases, not arbitrary-conditioning or correctly rounded transcendental proof. Positive discount factors and nonnegative curve tenors are required; negative zero/forward rates remain allowed. All compounding is continuous with compatible year fractions. No calendar/day-count conversion, market bootstrap or repricing acceptance is implemented.</p>
+<h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the reference implementation.</li>
+<li>Interpolate linearly between two simple points.</li>
+<li>Verify both endpoint values are preserved.</li>
+<li>Trigger duplicate-node and unsorted-node errors.</li>
+<li>Compare interpolation with explicit extrapolation.</li>
+<li>Build the fictional three-node continuous-zero table tenors[1,2,3] years, rates[.04,.05,.06].</li>
+<li>Convert zero rates to discount factors.</li>
+<li>Interpolate t=2.5 within the three-node table using log discount factors; separately compare the outer-node[1,3] midpoint t=2 for the representation experiment.</li>
+<li>Recover the continuously compounded zero rate.</li>
+<li>Calculate an interval forward rate from two discount factors.</li>
+<li>At t=2, use only outer nodes1y/.04 and3y/.06: linear-zero gives.05 and DF exp(−.1), while log-DF interpolation gives exp(−.11). The three-node curve retains the actual2y quote; do not silently remove it outside this controlled comparison.</li>
+<li>Run the 12 reference tests locally and retain outputs for deferred Book 1 QA.</li>
+</ol>
+<h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
+<h3 id="exercise-01--linear-midpoint">Exercise 01 — Linear midpoint</h3>
+<p><strong>Problem:</strong> Nodes (1,2) and (3,6); query 2.</p>
+<p><strong>Worked solution:</strong> Value 4.</p>
+<h3 id="exercise-02--linear-weight">Exercise 02 — Linear weight</h3>
+<p><strong>Problem:</strong> x=2 between 1 and 3.</p>
+<p><strong>Worked solution:</strong> Weight (2−1)/(3−1)=.5.</p>
+<h3 id="exercise-03--left-endpoint">Exercise 03 — Left endpoint</h3>
+<p><strong>Problem:</strong> Nodes (1,2),(3,6); query 1.</p>
+<p><strong>Worked solution:</strong> Value 2.</p>
+<h3 id="exercise-04--right-endpoint">Exercise 04 — Right endpoint</h3>
+<p><strong>Problem:</strong> Nodes (1,2),(3,6); query 3.</p>
+<p><strong>Worked solution:</strong> Value 6.</p>
+<h3 id="exercise-05--linear-extrapolation">Exercise 05 — Linear extrapolation</h3>
+<p><strong>Problem:</strong> Same nodes, query 4.</p>
+<p><strong>Worked solution:</strong> Value 8; extrapolation is not interpolation.</p>
+<h3 id="exercise-06--duplicate-nodes">Exercise 06 — Duplicate nodes</h3>
+<p><strong>Problem:</strong> x=[1,1].</p>
+<p><strong>Worked solution:</strong> Invalid because denominator vanishes.</p>
+<h3 id="exercise-07--unsorted-nodes">Exercise 07 — Unsorted nodes</h3>
+<p><strong>Problem:</strong> x=[3,1].</p>
+<p><strong>Worked solution:</strong> Sort paired observations together before interpolating.</p>
+<h3 id="exercise-08--missing-quote">Exercise 08 — Missing quote</h3>
+<p><strong>Problem:</strong> No valid value at tenor 2.</p>
+<p><strong>Worked solution:</strong> Interpolation cannot recover the true market price without assumptions.</p>
+<h3 id="exercise-09--piecewise-slope">Exercise 09 — Piecewise slope</h3>
+<p><strong>Problem:</strong> Nodes (1,2),(3,6).</p>
+<p><strong>Worked solution:</strong> Slope=2.</p>
+<h3 id="exercise-10--piecewise-continuity">Exercise 10 — Piecewise continuity</h3>
+<p><strong>Problem:</strong> Linear segments share knot values.</p>
+<p><strong>Worked solution:</strong> Interpolated function is continuous at knots.</p>
+<h3 id="exercise-11--slope-discontinuity">Exercise 11 — Slope discontinuity</h3>
+<p><strong>Problem:</strong> Different neighboring segment slopes.</p>
+<p><strong>Worked solution:</strong> Piecewise linear derivative may jump at knots.</p>
+<h3 id="exercise-12--quadratic-interpolation">Exercise 12 — Quadratic interpolation</h3>
+<p><strong>Problem:</strong> Three distinct nodes.</p>
+<p><strong>Worked solution:</strong> Unique polynomial degree ≤2 through the nodes.</p>
+<h3 id="exercise-13--cubic-spline">Exercise 13 — Cubic spline</h3>
+<p><strong>Problem:</strong> Smooth cubic pieces.</p>
+<p><strong>Worked solution:</strong> Typically imposes continuity of value and derivatives, with boundary conditions.</p>
+<h3 id="exercise-14--overshoot">Exercise 14 — Overshoot</h3>
+<p><strong>Problem:</strong> Cubic interpolant exceeds nearby quotes.</p>
+<p><strong>Worked solution:</strong> Check monotonicity and shape constraints.</p>
+<h3 id="exercise-15--pchip">Exercise 15 — PCHIP</h3>
+<p><strong>Problem:</strong> Monotone observations.</p>
+<p><strong>Worked solution:</strong> Shape-preserving cubic interpolation often avoids overshoot.</p>
+<h3 id="exercise-16--zero-rate-interpolation">Exercise 16 — Zero rate interpolation</h3>
+<p><strong>Problem:</strong> 1y 4%, 3y 6%; 2y.</p>
+<p><strong>Worked solution:</strong> Linear zero rate=5%.</p>
+<h3 id="exercise-17--continuous-discount">Exercise 17 — Continuous discount</h3>
+<p><strong>Problem:</strong> z=.05, t=2.</p>
+<p><strong>Worked solution:</strong> D=e^(−.1)≈.904837.</p>
+<h3 id="exercise-18--zero-rate-recovery">Exercise 18 — Zero rate recovery</h3>
+<p><strong>Problem:</strong> D=e^(−.1), t=2.</p>
+<p><strong>Worked solution:</strong> z=−ln(D)/t=.05.</p>
+<h3 id="exercise-19--log-df-midpoint">Exercise 19 — Log DF midpoint</h3>
+<p><strong>Problem:</strong> D1=.9, D3=.81, t=2.</p>
+<p><strong>Worked solution:</strong> D2=√(.9×.81)≈.853815.</p>
+<h3 id="exercise-20--log-df-interpolation">Exercise 20 — Log DF interpolation</h3>
+<p><strong>Problem:</strong> ln D linear in tenor.</p>
+<p><strong>Worked solution:</strong> Piecewise constant continuously compounded instantaneous forward on each interval.</p>
+<h3 id="exercise-21--forward-rate">Exercise 21 — Forward rate</h3>
+<p><strong>Problem:</strong> D1=e^(−.05), D2=e^(−.1), t1=1,t2=2.</p>
+<p><strong>Worked solution:</strong> f=ln(D1/D2)/(2−1)=.05.</p>
+<h3 id="exercise-22--negative-rates">Exercise 22 — Negative rates</h3>
+<p><strong>Problem:</strong> D(t)&gt;1 at positive tenor.</p>
+<p><strong>Worked solution:</strong> Possible with negative rates; not automatically invalid.</p>
+<h3 id="exercise-23--positive-discount-factor">Exercise 23 — Positive discount factor</h3>
+<p><strong>Problem:</strong> D(t)=0.</p>
+<p><strong>Worked solution:</strong> Invalid for log-discount interpolation.</p>
+<h3 id="exercise-24--discount-monotonicity">Exercise 24 — Discount monotonicity</h3>
+<p><strong>Problem:</strong> Positive forward rates.</p>
+<p><strong>Worked solution:</strong> Discount factors decrease with tenor under that condition.</p>
+<h3 id="exercise-25--negative-forward">Exercise 25 — Negative forward</h3>
+<p><strong>Problem:</strong> D(t) increases.</p>
+<p><strong>Worked solution:</strong> Can occur with negative forwards; check model and market conventions.</p>
+<h3 id="exercise-26--no-arbitrage-caveat">Exercise 26 — No-arbitrage caveat</h3>
+<p><strong>Problem:</strong> Interpolated curve.</p>
+<p><strong>Worked solution:</strong> Smoothness alone does not establish arbitrage-free pricing.</p>
+<h3 id="exercise-27--tenor-units">Exercise 27 — Tenor units</h3>
+<p><strong>Problem:</strong> 1 year and 6 months.</p>
+<p><strong>Worked solution:</strong> Convert both to common year fraction convention.</p>
+<h3 id="exercise-28--day-count">Exercise 28 — Day count</h3>
+<p><strong>Problem:</strong> ACT/365 vs ACT/360.</p>
+<p><strong>Worked solution:</strong> Tenor differences affect rates and discounting.</p>
+<h3 id="exercise-29--coupon-pricing">Exercise 29 — Coupon pricing</h3>
+<p><strong>Problem:</strong> Bond with payments at 1y and 2y.</p>
+<p><strong>Worked solution:</strong> PV=CF1 D(1)+CF2 D(2).</p>
+<h3 id="exercise-30--interpolation-risk">Exercise 30 — Interpolation risk</h3>
+<p><strong>Problem:</strong> Sparse long-dated quotes.</p>
+<p><strong>Worked solution:</strong> Intermediate and tail values depend strongly on method.</p>
+<h3 id="exercise-31--extrapolation-policy">Exercise 31 — Extrapolation policy</h3>
+<p><strong>Problem:</strong> Query outside last knot.</p>
+<p><strong>Worked solution:</strong> Reject or apply documented extrapolation method.</p>
+<h3 id="exercise-32--flat-forward-extrapolation">Exercise 32 — Flat forward extrapolation</h3>
+<p><strong>Problem:</strong> Beyond last knot.</p>
+<p><strong>Worked solution:</strong> Extend last instantaneous forward, not necessarily last zero rate.</p>
+<h3 id="exercise-33--sensitivity">Exercise 33 — Sensitivity</h3>
+<p><strong>Problem:</strong> Move one market quote by 1 bp.</p>
+<p><strong>Worked solution:</strong> Rebuild curve and measure PV change.</p>
+<h3 id="exercise-34--calibration">Exercise 34 — Calibration</h3>
+<p><strong>Problem:</strong> Instrument prices differ after interpolation.</p>
+<p><strong>Worked solution:</strong> Rebootstrap or solve model consistent with market quotes.</p>
+<h3 id="exercise-35--interpolation-error">Exercise 35 — Interpolation error</h3>
+<p><strong>Problem:</strong> True function known.</p>
+<p><strong>Worked solution:</strong> Compute |interpolated−true| at held-out points.</p>
+<h3 id="exercise-36--leave-one-out">Exercise 36 — Leave-one-out</h3>
+<p><strong>Problem:</strong> Remove interior quote.</p>
+<p><strong>Worked solution:</strong> Interpolate it and compare to original as diagnostic.</p>
+<h3 id="exercise-37--oscillation">Exercise 37 — Oscillation</h3>
+<p><strong>Problem:</strong> High-degree polynomial on many nodes.</p>
+<p><strong>Worked solution:</strong> Runge-type instability can occur.</p>
+<h3 id="exercise-38--boundary-spline">Exercise 38 — Boundary spline</h3>
+<p><strong>Problem:</strong> Natural cubic spline.</p>
+<p><strong>Worked solution:</strong> Typically sets second derivatives to zero at endpoints.</p>
+<h3 id="exercise-39--audit">Exercise 39 — Audit</h3>
+<p><strong>Problem:</strong> Curve interpolation result.</p>
+<p><strong>Worked solution:</strong> Record knots, day count, quote units, method, extrapolation, and validation.</p>
+<h3 id="exercise-40--production-guardrail">Exercise 40 — Production guardrail</h3>
+<p><strong>Problem:</strong> Curve used for risk or valuation.</p>
+<p><strong>Worked solution:</strong> Check monotonicity/forward assumptions and repricing tolerances.</p>
+<h2 id="20-troubleshooting">20. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Division by zero</td>
+<td>Duplicate x nodes</td>
+<td>Deduplicate or reconcile quotes</td>
+</tr>
+<tr class="even">
+<td>Incorrect intermediate values</td>
+<td>Unsorted or mispaired observations</td>
+<td>Sort x and y together</td>
+</tr>
+<tr class="odd">
+<td>Unrealistic curve oscillations</td>
+<td>High-degree polynomial or cubic overshoot</td>
+<td>Consider PCHIP or different representation</td>
+</tr>
+<tr class="even">
+<td>Forward rates jump at knots</td>
+<td>Piecewise log-discount interpolation</td>
+<td>Decide whether discontinuity is acceptable</td>
+</tr>
+<tr class="odd">
+<td>Discount factors become nonpositive</td>
+<td>Invalid interpolation or data</td>
+<td>Validate positivity before log</td>
+</tr>
+<tr class="even">
+<td>Results differ across libraries</td>
+<td>Different boundary or extrapolation conventions</td>
+<td>Align methods and parameters</td>
+</tr>
+<tr class="odd">
+<td>Bond does not reprice</td>
+<td>Curve calibration or instrument convention mismatch</td>
+<td>Reconcile cash flows and bootstrap</td>
+</tr>
+<tr class="even">
+<td>Curve changes sharply after one quote</td>
+<td>Sparse data or sensitivity</td>
+<td>Stress quote inputs and report impact</td>
+</tr>
+<tr class="odd">
+<td>Tests not run</td>
+<td>QA deferred</td>
+<td>Execute and retain evidence during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="21-publication-status">21. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.10 — Curve Construction Concepts.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html">SciPy PchipInterpolator</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html">SciPy CubicSpline</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.interp.html">NumPy interp</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://fncbook.com/pwlin/">Driscoll and Braun, Fundamentals of Numerical Computation, piecewise linear interpolation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings preserving their original precision policy independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-integration-interpolation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.08-numerical-integration.html">Previous · 17.8 — Numerical Integration</a><a href="17.10-curve-construction-concepts.html">Next · 17.10 — Curve Construction Concepts</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

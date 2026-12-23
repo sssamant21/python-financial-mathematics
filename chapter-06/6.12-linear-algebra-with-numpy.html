@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.12 — Linear Algebra with NumPy</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="612--linear-algebra-with-numpy">6.12 — Linear Algebra with NumPy</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="6121-purpose">6.12.1 Purpose</h2>
+<p>Applying a known matrix and solving for unknown quantities are different tasks. Section 6.11 calculated outcomes from supplied allocations. Here the unknown is the instrument-unit vector needed to match a synthetic payoff target.</p>
+<p>The lab solves a small square linear system, reconstructs its right-hand side, and reports numerical diagnostics. It deliberately distinguishes successful arithmetic from economic feasibility or reliable inference.</p>
+<h2 id="6122-learning-objectives">6.12.2 Learning Objectives</h2>
+<ol type="1">
+<li>Express a payoff-matching question as A x = b.</li>
+<li>Identify equation and unknown axes and their units.</li>
+<li>Use np.linalg.solve for the supported square problem.</li>
+<li>Check reconstruction residuals and conditioning separately.</li>
+<li>Reject singular or poorly conditioned cases under an explicit teaching policy.</li>
+<li>Distinguish solving from least squares, optimization, pricing, and trade execution.</li>
+</ol>
+<h2 id="6123-define-the-synthetic-system">6.12.3 Define the Synthetic System</h2>
+<p>Rows represent two common hypothetical payoff states. Columns represent two instruments. Each entry is the payoff per instrument unit in one stated currency at one common horizon.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th>Instrument A per unit</th>
+<th>Instrument B per unit</th>
+<th>Target payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>STATE-1</td>
+<td>1</td>
+<td>1</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>STATE-2</td>
+<td>1</td>
+<td>2</td>
+<td>150</td>
+</tr>
+</tbody>
+</table>
+</div><p>Let x_A and x_B be instrument units. The equations are x_A+x_B=100 and x_A+2*x_B=150. Subtracting them gives x_B=50, then x_A=50.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>A</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>B</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>100</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>150</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A=\begin{bmatrix}1&amp;1\\1&amp;2\end{bmatrix},\qquad
+x=\begin{bmatrix}x_A\\x_B\end{bmatrix},\qquad
+b=\begin{bmatrix}100\\150\end{bmatrix},\qquad Ax=b.</annotation></semantics></math></span></p>
+<p>This is an exact-match definition for the supplied finite state table, not a claim that two actual instruments span all possible market outcomes. No instrument prices, probabilities, financing rules, or transaction constraints are supplied.</p>
+<h2 id="6124-axes-shapes-and-units">6.12.4 Axes, Shapes, and Units</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Object</th>
+<th>Shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>(N, N)</td>
+<td>State equations by instrument unknowns</td>
+</tr>
+<tr class="even">
+<td>b</td>
+<td>(N,)</td>
+<td>Target payoff in each state</td>
+</tr>
+<tr class="odd">
+<td>x</td>
+<td>(N,)</td>
+<td>Instrument units</td>
+</tr>
+<tr class="even">
+<td>A @ x</td>
+<td>(N,)</td>
+<td>Reconstructed state payoffs</td>
+</tr>
+<tr class="odd">
+<td>A @ x - b</td>
+<td>(N,)</td>
+<td>State residuals</td>
+</tr>
+</tbody>
+</table>
+</div><p>The kernel supports exactly one-dimensional b. A column-shaped (N,1) target is rejected to avoid silently changing the output convention. A one-equation case still returns a length-one vector.</p>
+<p>State and instrument labels remain caller-owned. The caller must align b with A's rows and interpret x using A's columns. Matching dimensions do not verify those identities or units. Preserve the labeled source table alongside the numerical arrays.</p>
+<h2 id="6125-solve-directly">6.12.5 Solve Directly</h2>
+<p>Use np.linalg.solve(A,b) for this square full-rank system. It targets the equation directly; there is no need to form an explicit inverse and multiply it by b just to obtain x.</p>
+<p>A singular system lacks a unique square-system solution. Depending on the right-hand side, it may have multiple solutions or no exact solution. The lab rejects such cases rather than selecting one silently. Linear-algebra exceptions remain visible if a numerical operation fails.</p>
+<p>The solution may contain negative units. For the same A with target [100,50], the equations give [150,-50]. These are signed instrument units, not normalized portfolio weights. The solver imposes no long-only, budget, or trading constraints.</p>
+<h2 id="6126-residual-did-the-computed-units-reconstruct-the-target">6.12.6 Residual: Did the Computed Units Reconstruct the Target?</h2>
+<p>Define r = A*x-b and report the normalized infinity-norm residual:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">∥</mo><mi>A</mi><mi>x</mi><mo>−</mo><mi>b</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub></mrow><mrow><mo stretchy="false" form="prefix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo stretchy="false" form="prefix">∥</mo><mi>x</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">∥</mo><mi>b</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\eta_\infty=
+\frac{\lVert Ax-b\rVert_\infty}
+{\lVert A\rVert_\infty\lVert x\rVert_\infty+\lVert b\rVert_\infty}.</annotation></semantics></math></span></p>
+<p>For the supported zero-target/zero-solution case, the denominator and residual are zero; the implementation returns zero rather than dividing by zero. If diagnostic arithmetic becomes nonfinite, the run fails.</p>
+<p>The lab requires this normalized residual to be at most 1e-12. This is a teaching numerical gate, not a general financial acceptance threshold. Inspect absolute state residuals as well, since a small normalized error can still have a material currency magnitude in a differently scaled application.</p>
+<p>A small residual means the computed x fits the supplied equations numerically. It does not prove the coefficients are accurate, the financial assumptions are complete, or x is insensitive to uncertain input data.</p>
+<h2 id="6127-conditioning-is-the-question-sensitive">6.12.7 Conditioning: Is the Question Sensitive?</h2>
+<p>The kernel also computes the matrix condition number using the 2-norm convention, np.linalg.cond(A,p=2). It rejects nonfinite values or values above 1e8 before solving. That threshold is deliberately explicit and is not a universal rule for every model.</p>
+<p>The sensitivity test uses two nearly identical equations. A tiny change in the target changes computed units by more than ten units while reconstruction residual remains tiny. This is direct evidence that residual quality alone cannot establish solution stability.</p>
+<p>Conditioning depends on representation and scaling. Rows or columns expressed in very different units can distort a naive threshold interpretation. Choose and document meaningful scaling, keep track of the transformation back to original units, and reassess tolerances. Do not automatically rescale data merely to make a gate pass.</p>
+<p>A condition number is a diagnostic, not a calibrated forecast of actual input error or a guarantee about an economically acceptable solution. Retain assumptions about coefficient uncertainty and unit constraints separately.</p>
+<h2 id="6128-choosing-a-different-problem-deliberately">6.12.8 Choosing a Different Problem Deliberately</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Starting operation</th>
+<th>Further decisions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Square supported exact-match equation</td>
+<td>solve</td>
+<td>Uniqueness, conditioning, residuals</td>
+</tr>
+<tr class="even">
+<td>Rectangular or approximate fit</td>
+<td>lstsq</td>
+<td>Residual objective, rank policy, weights, interpretation</td>
+</tr>
+<tr class="odd">
+<td>Constrained holdings or budgets</td>
+<td>Constrained model</td>
+<td>Feasibility and objective, beyond this lab</td>
+</tr>
+<tr class="even">
+<td>Apply known units to states</td>
+<td>A @ x</td>
+<td>Axis alignment and units</td>
+</tr>
+</tbody>
+</table>
+</div><p>np.linalg.lstsq solves a least-squares question. It is not an automatic fallback that preserves the original exact-match claim after solve fails. Introducing a pseudoinverse, dropping equations, or regularizing also changes the problem and requires an explicit reviewed policy.</p>
+<p>No least-squares or constrained solver is executed here. Broader numerical methods are developed later in the book. This section establishes the habit of identifying the question before choosing a linear-algebra routine.</p>
+<h2 id="6129-boundary-and-numerical-policy">6.12.9 Boundary and Numerical Policy</h2>
+<p>A must be an exact float64 ndarray, square with dimension 1–50. The target is an exact float64 ndarray with matching length. Every entry must be finite and have absolute value at most 1e6. The dimension and magnitude bounds are teaching constraints, not evidence of general numerical accuracy.</p>
+<p>Local signal handling surrounds the numerical operations, and output units, residuals, normalization scale, and normalized error are checked for finiteness. A backend operation may also raise LinAlgError. Failures are propagated; no zero solution or approximate fallback is fabricated.</p>
+<p>float64 remains approximate. Backend/library differences can affect final digits, especially near policy thresholds. The small known examples are checked with explicit tolerances rather than a cross-platform bitwise-equality promise.</p>
+<p>The function reads input arrays and returns independent computed arrays. It assumes source data is not concurrently modified during execution. It does not create a complete audit record or save instrument labels automatically.</p>
+<h2 id="61210-setup">6.12.10 Setup</h2>
+<p>Create linear_algebra_lab.py and test_linear_algebra_lab.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, and NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe linear_algebra_lab.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python linear_algebra_lab.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the tested release, not the latest version. Chapter 5 covers artifact retention and offline recreation.</p>
+<h2 id="61211-file--linear_algebra_labpy">6.12.11 File — linear_algebra_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Solve a small synthetic state-payoff matching system with diagnostics."""
+from typing import TypedDict
+import numpy as np
+
+
+class Solution(TypedDict):
+    units: np.ndarray
+    residual: np.ndarray
+    condition_2: float
+    normalized_residual_inf: float
+
+
+
+def solve_payoffs(a: np.ndarray, target: np.ndarray) -&gt; Solution:
+    """Solve A x = target for 1–50 states and equally many instruments.
+
+    Exact float64 arrays; finite entries bounded in magnitude by 1e6.
+    Columns are instrument payoff per unit, rows are common states.
+    Caller aligns labels, currency, units, and horizon. Signed units allowed.
+    Reject cond_2 &gt; 1e8; require normalized infinity-norm residual &lt;= 1e-12.
+    These are teaching gates, not a general financial acceptance standard.
+    """
+    for value in (a,target):
+        if type(value) is not np.ndarray or value.dtype != np.dtype('float64'):
+            raise TypeError('expected exact float64 ndarrays')
+        if not np.isfinite(value).all() or (np.abs(value) &gt; 1e6).any():
+            raise ValueError('entries must be finite and within lab bounds')
+    if a.ndim != 2 or a.shape[0] != a.shape[1] or not 1 &lt;= a.shape[0] &lt;= 50:
+        raise ValueError('A must be square with dimension 1 to 50')
+    if target.ndim != 1 or target.shape[0] != a.shape[0]:
+        raise ValueError('target must be a matching one-dimensional vector')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        condition = float(np.linalg.cond(a,p=2))
+        if not np.isfinite(condition) or condition &gt; 1e8:
+            raise ValueError('singular or ill-conditioned system under lab policy')
+        units = np.linalg.solve(a,target)
+        residual = a @ units - target
+        numerator = float(np.linalg.norm(residual,ord=np.inf))
+        scale = float(np.linalg.norm(a,ord=np.inf)*np.linalg.norm(units,ord=np.inf)
+                      + np.linalg.norm(target,ord=np.inf))
+        error = numerator/scale if scale else numerator
+    if not (np.isfinite(units).all() and np.isfinite(residual).all()
+            and np.isfinite(scale) and np.isfinite(error)):
+        raise ValueError('nonfinite solver diagnostics')
+    if error &gt; 1e-12:
+        raise ValueError('normalized residual exceeds lab tolerance')
+    return {'units':units,'residual':residual,'condition_2':condition,
+            'normalized_residual_inf':error}
+
+
+def main() -&gt; None:
+    a = np.array([[1.,1.],[1.,2.]])
+    target = np.array([100.,150.])
+    result = solve_payoffs(a,target)
+    print('Axes: payoff state, instrument')
+    print('Instrument units:',[f'{x:.6f}' for x in result['units']])
+    print('Reconstructed payoff:',(a @ result['units']).tolist())
+    print(f'Condition number (2-norm): {result["condition_2"]:.6f}')
+    print(f'Normalized residual: {result["normalized_residual_inf"]:.3e}')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The condition-number gate runs before solve. For singular or near-singular inputs it can reject the system without relying solely on the solver's exception behavior. A library factorization or diagnostic can still fail, and that remains a failed invocation.</p>
+<h2 id="61212-file--test_linear_algebra_labpy">6.12.12 File — test_linear_algebra_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import unittest
+import numpy as np
+from linear_algebra_lab import solve_payoffs
+
+class LinearAlgebraTests(unittest.TestCase):
+    def test_known_payoff_match(self) -&gt; None:
+        a,target = np.array([[1.,1.],[1.,2.]]),np.array([100.,150.])
+        result = solve_payoffs(a,target)
+        np.testing.assert_allclose(result['units'],[50.,50.],rtol=1e-12,atol=1e-12,equal_nan=False)
+        np.testing.assert_allclose(a @ result['units'],target,rtol=1e-12,atol=1e-12,equal_nan=False)
+        self.assertLessEqual(result['normalized_residual_inf'],1e-12)
+
+    def test_signed_units_are_not_weights(self) -&gt; None:
+        result = solve_payoffs(np.array([[1.,1.],[1.,2.]]),np.array([100.,50.]))
+        np.testing.assert_allclose(result['units'],[150.,-50.],rtol=0,atol=1e-12,equal_nan=False)
+
+    def test_singular_and_ill_conditioned(self) -&gt; None:
+        for a in (np.array([[1.,1.],[2.,2.]]),np.diag([1.,1e-10])):
+            with self.assertRaises(ValueError):
+                solve_payoffs(a,np.array([1.,1.]))
+        with self.assertRaises(np.linalg.LinAlgError):
+            np.linalg.solve(np.array([[1.,1.],[2.,2.]]),np.array([1.,2.]))
+
+    def test_small_residual_can_hide_sensitivity(self) -&gt; None:
+        a = np.array([[1.,1.],[1.,1.+1e-10]])
+        b = np.array([2.,2.+1e-10])
+        first = np.linalg.solve(a,b)
+        changed = b.copy(); changed[1] += 1e-8
+        second = np.linalg.solve(a,changed)
+        self.assertGreater(float(np.max(np.abs(second-first))),10.)
+        self.assertLess(float(np.max(np.abs(a @ second-changed))),1e-10)
+
+    def test_shapes_and_types(self) -&gt; None:
+        for a,b in ((np.ones((2,3)),np.ones(2)),(np.eye(2),np.ones((2,1))),
+                    (np.zeros((0,0)),np.zeros(0)),(np.eye(51),np.ones(51))):
+            with self.assertRaises(ValueError):
+                solve_payoffs(a,b)
+        with self.assertRaises(TypeError):
+            solve_payoffs(np.eye(2,dtype=np.float32),np.ones(2))
+
+    def test_nonfinite_and_bounds(self) -&gt; None:
+        for value in (np.nan,np.inf,1e6+1):
+            b = np.array([value,1.])
+            with self.assertRaises(ValueError):
+                solve_payoffs(np.eye(2),b)
+
+    def test_zero_target_and_one_dimension(self) -&gt; None:
+        result = solve_payoffs(np.eye(2),np.zeros(2))
+        np.testing.assert_array_equal(result['units'],[0.,0.])
+        self.assertEqual(result['normalized_residual_inf'],0.)
+        self.assertEqual(solve_payoffs(np.array([[2.]]),np.array([6.]))['units'].shape,(1,))
+
+    def test_source_and_output_storage(self) -&gt; None:
+        a,b = np.array([[1.,1.],[1.,2.]]),np.array([100.,150.])
+        before = a.copy(),b.copy()
+        result = solve_payoffs(a,b)
+        np.testing.assert_array_equal(a,before[0]); np.testing.assert_array_equal(b,before[1])
+        for key in ('units','residual'):
+            self.assertFalse(np.shares_memory(result[key],a))
+            self.assertFalse(np.shares_memory(result[key],b))
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<p>The sensitivity test intentionally calls the raw solver to demonstrate a case the guarded API rejects. This is an isolated numerical experiment, not a recommendation to bypass the API in an application.</p>
+<h2 id="61213-execute-and-inspect">6.12.13 Execute and Inspect</h2>
+<p>Expected application output on the tested runtime:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Axes: payoff state, instrument
+Instrument units: ['50.000000', '50.000000']
+Reconstructed payoff: [100.0, 150.0]
+Condition number (2-norm): 6.854102
+Normalized residual: 0.000e+00</code></pre>
+<p>Eight discovered tests should pass. They cover a hand-solvable system, signed units, singular/ill-conditioned rejection, a small-residual sensitivity example, shape/type/domain bounds, zero-target/one-equation behavior, and input/output storage.</p>
+<p>The sample residual is exactly zero at displayed precision on the tested runtime. Do not require every valid system to reproduce that literal string. The API's acceptance criterion is the stated normalized tolerance plus finite diagnostics and the conditioning gate.</p>
+<h2 id="61214-economic-review-remains-separate">6.12.14 Economic Review Remains Separate</h2>
+<p>After a numerical solve, inspect whether instruments exist, units are tradeable, shorting is permitted, and state payoffs are credible. If a cost or funding constraint matters, it must be supplied and modeled. This system contains no purchase prices and cannot determine a cheapest replication or an arbitrage opportunity.</p>
+<p>An exact match on listed hypothetical states does not establish matching outcomes outside them. Sensitivity, input provenance, horizon, currency, and transaction assumptions remain part of a model review even when all numerical tests pass.</p>
+<h2 id="61215-troubleshooting">6.12.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Square-system shape rejected</td>
+<td>A dimensions and target rank</td>
+<td>Supply the documented equation or choose a different task explicitly</td>
+</tr>
+<tr class="even">
+<td>Singular/ill-conditioned rejection</td>
+<td>Redundant equations and scaling</td>
+<td>Review model identification and uncertainty</td>
+</tr>
+<tr class="odd">
+<td>Tiny residual, unstable units</td>
+<td>Conditioning and input perturbations</td>
+<td>Evaluate sensitivity separately</td>
+</tr>
+<tr class="even">
+<td>Negative solved units</td>
+<td>Unconstrained linear equation</td>
+<td>Add a deliberate feasibility model if required</td>
+</tr>
+<tr class="odd">
+<td>Correct numbers assigned to wrong instruments</td>
+<td>Column labels</td>
+<td>Preserve label mapping outside the kernel</td>
+</tr>
+<tr class="even">
+<td>Numeric result called optimal</td>
+<td>Missing objective/constraints</td>
+<td>State what was solved and what was not</td>
+</tr>
+<tr class="odd">
+<td>Diagnostics overflow</td>
+<td>Magnitude and scale arithmetic</td>
+<td>Review representation and supported bounds</td>
+</tr>
+<tr class="even">
+<td>Approximate fallback hides failure</td>
+<td>Exception handling</td>
+<td>Preserve failure or explicitly redefine the model</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="61216-exercises">6.12.16 Exercises</h2>
+<ol type="1">
+<li>Solve the supplied equations manually for target [80,120] and verify the result.</li>
+<li>Add a third independent equation/instrument with an obvious known solution.</li>
+<li>Permute rows and target entries consistently; verify that instrument units remain the same within tolerance.</li>
+<li>Permute columns and instrument labels consistently; verify that units follow the column order.</li>
+<li>Add a test for a nonfinite coefficient in A rather than only in the target.</li>
+<li>Record absolute and normalized residuals for a deliberately rescaled system and explain the difference.</li>
+<li>Specify when a least-squares question would be appropriate instead of silently relaxing exact matching.</li>
+<li>List the prices, constraints, and financial assumptions required before treating solved units as trade instructions.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="61217-key-takeaways">6.12.17 Key Takeaways</h2>
+<p>Linear algebra solves precisely stated numerical questions. Define axes, units, and financial meaning before selecting an operation.</p>
+<p>Check residuals and conditioning separately, preserve visible failure, and keep economic feasibility distinct from a successful solve. Small known systems and perturbation experiments provide complementary evidence.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.linalg.solve.html">numpy.linalg.solve, version 2.3</a>. Square linear-system solving and failures.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.linalg.cond.html">numpy.linalg.cond, version 2.3</a>. Condition-number computation.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.linalg.lstsq.html">numpy.linalg.lstsq, version 2.3</a>. Distinct least-squares task.</li>
+</ol>
+<p>The synthetic payoff system, manual derivations, numerical gates, code, tests, explanations, and exercises are independently developed. The residual expression defines this lab's diagnostic. No external market data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed the payoff equation, direct solve, residual/conditioning diagnostics, sensitivity experiment, executable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed shape/range policy, singular rejection, normalized residual, perturbation behavior, and economic limitations.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original material, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance measurement, least-squares execution, and financial feasibility/optimality were not tested.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.11-matrices-and-financial-models.html">6.11 — Matrices and Financial Models</a><br>
+<strong>Next:</strong> 6.13 — Random Number Generation</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.11-matrices-and-financial-models.html">Previous · 6.11 — Matrices and Financial Models</a><a href="6.13-random-number-generation.html">Next · 6.13 — Random Number Generation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

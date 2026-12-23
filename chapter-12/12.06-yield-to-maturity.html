@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.6 — Yield to Maturity</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="126--yield-to-maturity">12.6 — Yield to Maturity</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define yield to maturity (YTM), distinguish it from coupon rate and current yield, formulate the bond-price equation as a root-finding problem, solve for YTM with a robust bisection method, and interpret the limitations of a quoted yield.</p>
+<h2 id="1-what-is-yield-to-maturity">1. What is yield to maturity?</h2>
+<p><strong>Yield to maturity</strong> is the discount rate that equates the present value of a bond's remaining <strong>promised</strong> payments to its observed price under a stated compounding and cash-flow convention.</p>
+<p>For a conventional fixed-rate bond with positive remaining payments, the relationship between price and yield is decreasing. Thus, a valid positive market price identifies a unique periodic yield greater than -100% in the simple mathematical model.</p>
+<p>YTM is an <strong>internal rate of return on promised cash flows</strong>. It is not a guarantee of the investor's realized return: default, early sale, calls, taxes, transaction costs, and coupon reinvestment conditions can change the outcome.</p>
+<h2 id="2-bond-price-equation">2. Bond-price equation</h2>
+<p>Let F be face value, c the annual coupon rate, m coupon periods per year, n remaining periods, C=Fc/m the coupon, and P the observed bond price.</p>
+<p>Under a nominal annual yield y compounded m times per year, set i=y/m. Then:</p>
+<p><strong>P = C/(1+i) + C/(1+i)^2 + ... + (C+F)/(1+i)^n.</strong></p>
+<p>Equivalently, for i≠0:</p>
+<p><strong>P = C[1-(1+i)^(-n)]/i + F/(1+i)^n.</strong></p>
+<p>When i=0, P=nC+F.</p>
+<p>Unlike pricing, where y is an input, <strong>YTM estimation makes y the unknown</strong>.</p>
+<h2 id="3-deriving-the-root-finding-problem">3. Deriving the root-finding problem</h2>
+<p>For the Chapter 10 periodic IRR solver, enter the purchase price as a negative amount at time zero and promised receipts as positive amounts. The result is a rate per coupon period. Multiply it by the number of periods per year to quote nominal YTM. For example, a semiannual IRR of 3% gives a nominal YTM of 6% and an effective annual yield of 6.09%.</p>
+<p>Define:</p>
+<p><strong>f(y)=sum from k=1 to n of CF(k)/(1+y/m)^k-P_market.</strong></p>
+<p>The objective is to find y such that:</p>
+<p><strong>f(y)=0.</strong></p>
+<p>For positive future cash flows and y/m&gt;-1, the derivative is:</p>
+<p><strong>f'(y)=-(1/m) sum from k=1 to n of k×CF(k)/(1+y/m)^(k+1)&lt;0.</strong></p>
+<p>Therefore f is strictly decreasing. This supports <strong>bisection</strong>, which is straightforward to implement and does not require a derivative.</p>
+<p>The yield convention must match the payment frequency and pricing convention. For a bond quoted between coupon dates, clean versus dirty price and accrued interest require additional care.</p>
+<h2 id="4-worked-example--par-bond">4. Worked example — Par bond</h2>
+<p>Consider F=$1,000, annual coupon rate c=6%, semiannual payments m=2, and three years remaining, so n=6 and C=$30.</p>
+<p>At market price <strong>P=$1,000</strong>, the periodic yield is <strong>3%</strong> and the nominal annual YTM is <strong>6%</strong>, because:</p>
+<p><strong>1000 = 30/(1.03) + 30/(1.03)^2 + ... + 1030/(1.03)^6.</strong></p>
+<p>This equality holds for the plain bond under identical coupon and yield compounding conventions.</p>
+<h2 id="5-premium-and-discount-cases">5. Premium and discount cases</h2>
+<p>Using the same promised cash flows:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Observed market price</th>
+<th>Yield relation</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">$950</td>
+<td>YTM above 6%</td>
+<td>Discount price requires a higher discount rate</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">$1,000</td>
+<td>YTM equals 6%</td>
+<td>Par price</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">$1,050</td>
+<td>YTM below 6%</td>
+<td>Premium price requires a lower discount rate</td>
+</tr>
+</tbody>
+</table>
+</div><p>Do not use the coupon rate as a substitute for YTM when price differs from par.</p>
+<h2 id="6-coupon-rate-current-yield-and-ytm">6. Coupon rate, current yield, and YTM</h2>
+<p><strong>Coupon rate</strong> is contractual:</p>
+<p><strong>Coupon rate = Annual contractual coupon / Face value.</strong></p>
+<p><strong>Current yield</strong> is an income-to-price ratio:</p>
+<p><strong>Current yield = Annual contractual coupon / Current market price.</strong></p>
+<p>For the $1,000 bond with $60 annual coupons and a $1,050 price:</p>
+<p><strong>Current yield = 60/1050 ≈ 5.7143%.</strong></p>
+<p><strong>YTM</strong> additionally incorporates the timing of all coupons and the difference between market price and face value at maturity. Current yield does not account for that capital gain or loss.</p>
+<h2 id="7-why-bisection-works">7. Why bisection works</h2>
+<p>Bisection begins with a lower and upper yield bound for which the price residual changes sign. Each iteration halves the interval and retains the half containing the root.</p>
+<p>For positive-cash-flow bonds:</p>
+<ul>
+<li>If the trial price is <strong>above</strong> the observed market price, the trial yield is <strong>too low</strong>.</li>
+<li>If the trial price is <strong>below</strong> the observed market price, the trial yield is <strong>too high</strong>.</li>
+</ul>
+<p>A simple nonnegative-yield bracket starts at y=0 when the observed price does not exceed the zero-yield price. The upper bound can be expanded until it produces a price below the market price.</p>
+<p>If the observed price is above the zero-yield price, the implied yield may be negative. The mathematical domain is <strong>y&gt;-m</strong>. A production solver should enforce the domain and report any failed bracket or convergence.</p>
+<h2 id="8-numerical-tolerance-and-convergence">8. Numerical tolerance and convergence</h2>
+<p>Financial solvers should check both:</p>
+<ol type="1">
+<li><strong>Yield convergence:</strong> The bracket width is sufficiently small.</li>
+<li><strong>Price residual:</strong> The price calculated at the returned yield matches the market price within tolerance.</li>
+</ol>
+<p>Using only an iteration count is insufficient as a general correctness guarantee. Bisection has predictable interval convergence, but pricing conventions and input accuracy remain essential.</p>
+<p>For near-zero periodic yields, evaluate discount factors with <code>log1p</code> and <code>exp</code> to reduce numerical error. Use <code>expm1</code> when converting between logarithmic and periodic rates.</p>
+<h2 id="9-zero-coupon-ytm">9. Zero-coupon YTM</h2>
+<p>For a zero-coupon bond with face value F, market price P, m periods per year, and T years to maturity:</p>
+<p><strong>P=F/(1+y/m)^(mT).</strong></p>
+<p>Solving explicitly:</p>
+<p><strong>y=m[(F/P)^(1/(mT))-1].</strong></p>
+<p>Thus a zero-coupon bond has a closed-form YTM under this convention, while a coupon bond generally requires numerical root finding.</p>
+<h2 id="10-interpreting-ytm-carefully">10. Interpreting YTM carefully</h2>
+<p>YTM is often presented as a single summary of bond pricing. But its interpretation depends on assumptions:</p>
+<ul>
+<li>The investor receives the modeled payments as promised.</li>
+<li>The cash-flow schedule is not changed by calls, defaults, or other events.</li>
+<li>The bond is held to maturity for the usual hold-to-maturity return interpretation.</li>
+<li>A single quoted YTM does not specify the rates at which interim coupons can be reinvested.</li>
+<li>Taxes, fees, bid-ask spreads, and market settlement conventions may affect actual returns.</li>
+</ul>
+<p>A bond's <strong>realized compounded return</strong> need not equal its initial YTM, even if it pays every coupon on time. For example, a $1,000 par bond paying a 10% annual coupon for two years has 10% annual YTM. Reinvesting the first $100 coupon for one year at 10% gives terminal wealth of $1,210; holding that coupon as cash at zero interest gives $1,200. The latter annual-effective terminal-wealth growth rate is sqrt(1.20)−1 ≈ 9.5445%, even though the promised-cash-flow IRR is still 10%.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save as <code>yield_to_maturity.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python yield_to_maturity.py
+python -m compileall -q yield_to_maturity.py</code></pre>
+<p>Use Python 3.9 or later and its standard library; no prior file is required. The reference program prices decimal-text inputs with rational arithmetic, solves for YTM by bisecting the positive discount factor, and includes <strong>12 unit tests</strong>. It checks repricing at the reported float yield against a positive relative tolerance (default 10⁻¹¹ of market price). An unsatisfied tolerance or a result outside the supported float range is an error. This code is intended for teaching-sized terms. It supports negative yields above the mathematical lower bound but does not implement market-specific settlement or day-count conventions.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Yield to maturity for conventional fixed-coupon bullet bonds."""
+import math
+import unittest
+from typing import Callable
+from decimal import Context, Decimal, DecimalException, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def validate(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; None:
+    _number(face,"face",positive=True)
+    _number(coupon_rate,"coupon rate")
+    _positive_int(periods,"periods")
+    _positive_int(frequency,"frequency")
+
+def _price(face: Fraction, coupon: Fraction, n: int, y: Fraction, m: int) -&gt; Fraction:
+    i=y/m
+    if i&lt;=-1:
+        raise ValueError("periodic yield must exceed -100%")
+    if i==0:
+        return face+n*coupon
+    d=(1+i)**-n
+    return coupon*(1-d)/i+face*d
+
+def price(face: float, coupon_rate: float, periods: int, annual_yield: float, frequency: int = 2) -&gt; float:
+    validate(face,coupon_rate,periods,frequency)
+    F=Fraction(str(face))
+    C=F*Fraction(str(coupon_rate))/frequency
+    y=_number(annual_yield,"yield",signed=True)
+    return _report(_price(F,C,periods,y,frequency),"price")
+
+def _decimal(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator)/Decimal(x.denominator)
+
+def _solve_factor(F: Fraction, C: Fraction, n: int, P: Fraction) -&gt; Decimal:
+    # x=1/(1+y/m). PV is increasing in x and exceeds P once
+    # the maturity flow alone exceeds P.
+    with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        face,coupon,target=map(_decimal,(F,C,P))
+        lo=Decimal(0)
+        hi=2*((target/(face+coupon)).ln()/n).exp()
+        for _ in range(4096):
+            x=lo+(hi-lo)/2
+            # Resolve the yield near zero as well as the factor near zero.
+            width=max(min(x,abs(1-x))*Decimal("1e-20"),Decimal("1e-345"))
+            if hi-lo&lt;=width:
+                return 1/x-1
+            power=x**n
+            value=(n*coupon+face if x==1 else
+                   coupon*x*(1-power)/(1-x)+face*power)
+            if value&lt;target:
+                lo=x
+            else:
+                hi=x
+    raise ValueError("yield bracket did not converge")
+
+def ytm(face: float, coupon_rate: float, periods: int, market_price: float, frequency: int = 2, tolerance: float = 1e-11) -&gt; float:
+    validate(face,coupon_rate,periods,frequency)
+    F=Fraction(str(face))
+    rate=Fraction(str(coupon_rate))
+    C=F*rate/frequency
+    P=_number(market_price,"market price",positive=True)
+    tol=_number(tolerance,"relative repricing tolerance",positive=True)
+    if P==F:
+        y=rate
+    elif P==F+periods*C:
+        y=Fraction(0)
+    elif periods==1:
+        y=frequency*((F+C)/P-1)
+    else:
+        try:
+            y=frequency*Fraction(_solve_factor(F,C,periods,P))
+        except DecimalException as exc:
+            raise ValueError("yield outside supported range") from exc
+    result=_report(y,"yield")
+    reported=Fraction(str(result))
+    if reported&lt;=-frequency:
+        raise ValueError("reported yield is outside the model domain")
+    if abs(_price(F,C,periods,reported,frequency)-P)&gt;tol*P:
+        raise ValueError("reported yield does not meet relative repricing tolerance")
+    return result
+
+def current_yield(face: float, coupon_rate: float, market_price: float) -&gt; float:
+    principal=_number(face,"face",positive=True)
+    coupon=_number(coupon_rate,"coupon rate")
+    market=_number(market_price,"market price",positive=True)
+    return _report(principal*coupon/market,"current yield")
+
+class Tests(unittest.TestCase):
+    def test_01_par(self) -&gt; None:self.assertAlmostEqual(ytm(1000,.06,6,1000),.06,places=9)
+    def test_02_premium(self) -&gt; None:self.assertLess(ytm(1000,.06,6,1050),.06)
+    def test_03_discount(self) -&gt; None:self.assertGreater(ytm(1000,.06,6,950),.06)
+    def test_04_roundtrip(self) -&gt; None:
+        p=price(1000,.06,6,.0475)
+        self.assertAlmostEqual(ytm(1000,.06,6,p),.0475,places=9)
+    def test_05_zero_coupon(self) -&gt; None:
+        p=price(1000,0,6,.05)
+        self.assertAlmostEqual(ytm(1000,0,6,p),.05,places=9)
+    def test_06_zero_yield(self) -&gt; None:self.assertAlmostEqual(ytm(1000,.06,6,1180),0,places=9)
+    def test_07_negative_yield(self) -&gt; None:
+        p=price(1000,.06,6,-.01)
+        self.assertAlmostEqual(ytm(1000,.06,6,p),-.01,places=9)
+    def test_08_annual(self) -&gt; None:
+        p=price(1000,.04,5,.05,1)
+        self.assertAlmostEqual(ytm(1000,.04,5,p,1),.05,places=9)
+    def test_09_current_yield(self) -&gt; None:self.assertAlmostEqual(current_yield(1000,.06,1050),60/1050)
+    def test_10_price_monotonic(self) -&gt; None:self.assertGreater(price(1000,.06,6,.04),price(1000,.06,6,.08))
+    def test_11_small_positive(self) -&gt; None:
+        p=price(1000,.06,6,.0001)
+        self.assertAlmostEqual(ytm(1000,.06,6,p),.0001,places=8)
+    def test_12_validation(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:ytm(1000,.06,6,0),lambda:ytm(0,.06,6,1000),
+                   lambda:ytm(1000,-.01,6,1000),lambda:price(1000,.06,6,-2,2),
+                   lambda:ytm(1000,.06,0,1000))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        self.assertEqual(ytm(1e-30,0,1,8e-31,1),.25)
+        with self.assertRaises(ValueError): ytm(1000,.06,6,950,tolerance=True)
+
+if __name__=="__main__":
+    for p in (950,1000,1050):
+        y=ytm(1000,.06,6,p)
+        print(f"Market price: {p:.2f}; YTM: {y:.6%}; repriced: {price(1000,.06,6,y):.6f}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="12-exercises-and-worked-answers">12. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is YTM? <strong>Answer:</strong> The discount rate that equates promised remaining cash-flow PV to market price under a specified convention.</li>
+<li><strong>Unknown:</strong> Which variable is solved for in a YTM calculation? <strong>Answer:</strong> The yield, not the market price.</li>
+<li><strong>Coupon:</strong> Find the semiannual coupon on $1,000 at 6%. <strong>Answer:</strong> $30.</li>
+<li><strong>Periods:</strong> Three years with semiannual coupons means how many periods? <strong>Answer:</strong> Six.</li>
+<li><strong>Par:</strong> What is YTM when this bond trades at $1,000? <strong>Answer:</strong> 6% nominal annual with semiannual compounding.</li>
+<li><strong>Discount:</strong> Is YTM higher or lower than 6% at a $950 price? <strong>Answer:</strong> Higher.</li>
+<li><strong>Premium:</strong> Is YTM higher or lower than 6% at a $1,050 price? <strong>Answer:</strong> Lower.</li>
+<li><strong>Current yield:</strong> Find current yield for $60 annual coupons and $1,050 price. <strong>Answer:</strong> 60/1050≈5.7143%.</li>
+<li><strong>Root function:</strong> Write f(y). <strong>Answer:</strong> PV of promised payments at y minus market price.</li>
+<li><strong>Derivative sign:</strong> What is the sign of f'(y) for positive cash flows? <strong>Answer:</strong> Negative.</li>
+<li><strong>Bisection step:</strong> If trial price exceeds market price, which direction should yield move? <strong>Answer:</strong> Upward.</li>
+<li><strong>Zero-coupon formula:</strong> State the closed-form nominal YTM. <strong>Answer:</strong> m[(F/P)^(1/(mT))-1].</li>
+<li><strong>Zero yield:</strong> What is a coupon bond's price at y=0? <strong>Answer:</strong> nC+F.</li>
+<li><strong>Negative yields:</strong> Can a positive-cash-flow bond have negative YTM? <strong>Answer:</strong> Yes, if price exceeds its zero-yield undiscounted promised total in this model.</li>
+<li><strong>Repricing check:</strong> How do you validate a numerical YTM? <strong>Answer:</strong> Reprice at the solved yield and compare with the observed price.</li>
+<li><strong>Conventions:</strong> Why does compounding frequency matter? <strong>Answer:</strong> It changes the periodic yield and the quoted annualization.</li>
+<li><strong>Reinvestment:</strong> Does YTM guarantee coupon reinvestment at the same rate? <strong>Answer:</strong> No.</li>
+<li><strong>Credit risk:</strong> Does a computed YTM guarantee payment? <strong>Answer:</strong> No; it discounts promised cash flows.</li>
+</ol>
+<h2 id="13-applied-mini-project--ytm-solver-validation">13. Applied mini-project — YTM solver validation</h2>
+<p>For the $1,000, 6%-coupon, three-year semiannual bond, solve YTM at market prices <strong>$900, $950, $1,000, $1,050, and $1,100</strong>.</p>
+<p>For each price, report nominal annual YTM, current yield, classification as premium/par/discount, and the absolute repricing residual. Verify that YTM decreases monotonically as price increases.</p>
+<p>Then generate a price from a known 4.75% YTM and confirm that the solver recovers the input yield.</p>
+<p><strong>Acceptance criteria:</strong> Correct par yield, monotonic price/yield relationship, repricing residual within declared tolerance, valid handling of zero and negative yields, input validation, and 12 passing reference tests.</p>
+<h2 id="14-completion-and-next-section">14. Completion and next section</h2>
+<p>This section completes the inverse pricing problem: solving for a bond's yield from its price. The next section examines the price/yield relationship more systematically.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.7 — Yield and Price Relationships.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties">CFA Institute — Yield-Based Bond Duration Measures and Properties (2026 public overview)</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/">U.S. Treasury — Marketable Securities</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.05-bond-pricing.html">Previous · 12.5 — Bond Pricing</a><a href="12.07-yield-and-price-relationships.html">Next · 12.7 — Yield and Price Relationships</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

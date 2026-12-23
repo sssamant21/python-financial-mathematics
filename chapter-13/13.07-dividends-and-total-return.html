@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.7 — Dividends and Total Return</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="137--dividends-and-total-return">13.7 — Dividends and Total Return</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish price return from total return, calculate cash-dividend yield, reconcile cash and reinvested dividends, account for transaction costs and stock splits, construct linked total-return series, and validate Python implementations.</p>
+<h2 id="1-price-return-is-not-total-return">1. Price return is not total return</h2>
+<p>An equity investor can earn wealth through <strong>price appreciation</strong> and <strong>distributions</strong>. Price-only performance ignores cash dividends and can understate investment performance.</p>
+<p>For beginning share price P0 &gt; 0 and ending share price P1 ≥ 0:</p>
+<p><strong>Price return = (P1 − P0)/P0.</strong></p>
+<p>For a single holding period with a dividend D received as cash, and no external capital flows or dividend reinvestment:</p>
+<p><strong>Gross-of-cost total return = (P1 − P0 + D)/P0.</strong></p>
+<p>If investor-borne costs C are not already included in the values:</p>
+<p><strong>Net total return = (P1 − P0 + D − C)/P0.</strong></p>
+<p>The phrase <strong>gross-of-cost</strong> describes the fee basis; it must not be confused with the <strong>gross return factor</strong> 1+R.</p>
+<h3 id="worked-example-a--price-and-total-return">Worked example A — Price and total return</h3>
+<p>A share costs $100, finishes at $105, and pays a $3 dividend.</p>
+<ul>
+<li>Dollar price gain: $5.</li>
+<li>Price return: 5/100 = <strong>5%</strong>.</li>
+<li>Dividend contribution: 3/100 = <strong>3%</strong>.</li>
+<li>Total return: (5+3)/100 = <strong>8%</strong>.</li>
+</ul>
+<p>If a $1 fee is separately paid and not already reflected in the reported ending value, net return is <strong>7%</strong>.</p>
+<h2 id="2-dividend-yield-conventions">2. Dividend yield conventions</h2>
+<p>For a dividend D received during the period, the <strong>realized dividend contribution relative to beginning price</strong> is:</p>
+<p><strong>y_D = D/P0</strong>.</p>
+<p>For a $3 dividend on a $100 beginning price, y_D=3%.</p>
+<p>This is distinct from a <em>forward indicated annual dividend yield</em>, which estimates future annual dividends relative to a current market price, or a <em>trailing dividend yield</em>, which uses historical distributions over a defined lookback. The numerator's timing and the denominator's price date must be disclosed.</p>
+<p>For a period with no reinvestment or external cash flows:</p>
+<p><strong>Total simple return = Price simple return + Dividend contribution − Cost contribution.</strong></p>
+<h2 id="3-ex-dividend-price-behavior">3. Ex-dividend price behavior</h2>
+<p>On an ex-dividend date, a share begins trading without entitlement to the announced dividend. Other things equal, its price may decline by roughly the dividend amount. A raw price series can therefore show an apparent loss even though the investor has received a corresponding cash distribution.</p>
+<h3 id="worked-example-b--dividend-adjusted-wealth">Worked example B — Dividend-adjusted wealth</h3>
+<p>A share is worth $100 before a $2 ex-dividend adjustment and $98 afterward, ignoring other market effects.</p>
+<p><strong>Raw price return = −2%.</strong></p>
+<p><strong>Total return = (98−100+2)/100 = 0%.</strong></p>
+<p>The dividend is not free additional wealth; part of the shareholder's investment value has shifted from the share price to cash.</p>
+<p>Actual ex-dividend market prices also reflect other trading forces, taxes, and market conditions; an exact $2 adjustment is an illustration, not a prediction.</p>
+<h2 id="4-cash-dividends-versus-reinvestment">4. Cash dividends versus reinvestment</h2>
+<p>If dividends remain as <strong>cash</strong>, end-of-period wealth is the ending share value plus cash received, subject to any cash interest, taxes, or costs.</p>
+<p>If dividends are <strong>reinvested</strong>, the investor acquires additional shares at the reinvestment price. Later price changes affect those additional shares.</p>
+<p>Suppose an investor owns 10 shares, each initially costing $50. A $2 dividend per share is reinvested when the share price is $50.</p>
+<p><strong>Dividend cash = 10 × $2 = $20.</strong></p>
+<p><strong>New shares = $20/$50 = 0.4 shares.</strong></p>
+<p><strong>Total shares = 10.4.</strong></p>
+<p>If the final price becomes $55:</p>
+<p><strong>Final wealth = 10.4 × $55 = $572.</strong></p>
+<p><strong>Initial wealth = 10 × $50 = $500.</strong></p>
+<p><strong>Reinvested total return = 572/500−1 = 14.4%.</strong></p>
+<p>By contrast, if the investor retained the $20 as idle cash:</p>
+<p><strong>Final wealth = 10×$55+$20 = $570</strong>, or <strong>14%</strong>.</p>
+<p>The 0.4 percentage-point difference comes from the later price appreciation on the newly purchased shares. No dividend should be added again after it has already been reinvested into share count.</p>
+<h2 id="5-multiple-dividends-and-total-return-indices">5. Multiple dividends and total-return indices</h2>
+<p>When distributions occur during a multi-period horizon, a robust approach is to compute each subperiod's total return with an explicit distribution/reinvestment convention and then link gross factors:</p>
+<p><strong>G_total = ∏(1+R_t)</strong>.</p>
+<p><strong>R_total = G_total−1.</strong></p>
+<p>A <strong>total-return index</strong> is often initialized at 100:</p>
+<p><strong>TRI_0=100</strong>, and <strong>TRI_t=TRI_(t−1)(1+R_total,t)</strong>.</p>
+<p>For total returns +8% and −2%:</p>
+<p><strong>TRI: 100 → 108 → 105.84</strong>.</p>
+<p><strong>Cumulative total return = 5.84%.</strong></p>
+<p>The return index assumes the same economic exposure is carried forward under the defined reinvestment convention. For multiple distributions and dates, construct subperiods carefully rather than adding all dividends to a single price ratio without addressing timing.</p>
+<h2 id="6-corporate-actions-stock-splits">6. Corporate actions: stock splits</h2>
+<p>A stock split changes share count and quoted price without necessarily changing shareholder wealth.</p>
+<p>In a <strong>2-for-1 split</strong>, one share becomes two shares. If the pre-split price is $100 and the post-split price is $50, the investor's economic position remains $100.</p>
+<p><strong>Naive raw price return = 50/100−1 = −50%.</strong></p>
+<p><strong>Split-adjusted wealth return = (2×50)/100−1 = 0%.</strong></p>
+<p>If the post-split price rises to $55, the adjusted return is:</p>
+<p><strong>(2×55)/100−1 = 10%.</strong></p>
+<p>Corporate-action adjustment must also consider rights, spin-offs, special dividends, and other events. Price adjustments and dividend adjustments must not be applied twice.</p>
+<h2 id="7-bond-coupons-fund-distributions-and-total-return">7. Bond coupons, fund distributions, and total return</h2>
+<p>The same principle applies beyond common shares:</p>
+<ul>
+<li><strong>Bonds:</strong> coupon income and price movement both affect total return; accrued interest and clean/dirty pricing require consistent treatment.</li>
+<li><strong>Mutual funds and ETFs:</strong> NAV or market price may drop when distributions are paid; a distribution-adjusted series can capture total wealth changes.</li>
+<li><strong>REITs:</strong> cash distributions may include economically different components; reporting conventions should be explicit.</li>
+<li><strong>Foreign assets:</strong> convert both market value and distributions into the investor's reporting currency using the relevant FX conventions.</li>
+</ul>
+<p>The precise calculation depends on cash-flow timing, valuation, withholding taxes, and the definition of net versus gross performance.</p>
+<h2 id="8-taxes-fees-and-withholding">8. Taxes, fees, and withholding</h2>
+<p>A performance report must identify whether returns are:</p>
+<ul>
+<li>Before or after investment management fees.</li>
+<li>Before or after transaction costs.</li>
+<li>Before or after dividend withholding taxes.</li>
+<li>Before or after investor-specific income or capital-gains taxes.</li>
+</ul>
+<p>A cash dividend of $3 with $0.45 withholding delivers $2.55 of net cash to the investor. If the price rises from $100 to $105, and there are no other costs:</p>
+<p><strong>After-withholding total return = (105−100+2.55)/100 = 7.55%.</strong></p>
+<p>Never subtract a withholding tax again if the dividend input is already net of withholding.</p>
+<h2 id="9-external-contributions-and-withdrawals">9. External contributions and withdrawals</h2>
+<p>Investor contributions are <strong>not dividends</strong>. A $5,000 new deposit increases portfolio assets but does not constitute an earned investment return.</p>
+<p>For portfolios with external cash flows, use properly segmented <strong>time-weighted return</strong> calculations or an appropriate <strong>money-weighted return</strong> measure. These are developed in Sections 13.9 and 13.10.</p>
+<p>A simple beginning-to-ending value formula that ignores contributions and withdrawals can produce severely misleading performance figures.</p>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save as <strong>dividends_total_return.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python dividends_total_return.py
+python -m compileall -q dividends_total_return.py</code></pre>
+<p>Use Python 3.9 or later and its standard library; no previous listing or external data is required. Inputs use their decimal text. Calculations use rational amounts before reporting checked floats. A positive terminal value that rounds to −100% return is reported as an unsupported result rather than as total loss. The lab calculates price and total returns, cash-dividend yield, share reinvestment, split-adjusted returns, and multi-period linking. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def _linked(returns: Sequence[float]) -&gt; tuple[Fraction, int]:
+    factors=[1+_return(r) for r in returns]
+    if not factors:
+        raise ValueError("returns required")
+    return math.prod(factors, start=Fraction(1)),len(factors)
+
+def finite(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def holding_period_total_return(start: float, end: float, dividends: float = 0.0, costs: float = 0.0) -&gt; float:
+    initial=_number(start,"start",positive=True)
+    terminal=_number(end,"end")+_number(dividends,"dividends")-_number(costs,"costs")
+    if terminal&lt;0:
+        raise ValueError("negative terminal wealth")
+    return _reported_return((terminal-initial)/initial)
+
+def price_return(start: float, end: float) -&gt; float:
+    return holding_period_total_return(start,end)
+
+def cash_dividend_yield(start: float, dividends: float) -&gt; float:
+    initial=_number(start,"start",positive=True)
+    return _report(_number(dividends,"dividends")/initial,"cash dividend yield")
+
+def reinvested_shares(shares: float, dividend_per_share: float, reinvestment_price: float) -&gt; float:
+    count=_number(shares,"shares")
+    dividend=_number(dividend_per_share,"dividend per share")
+    price=_number(reinvestment_price,"reinvestment price",positive=True)
+    return _report(count*(1+dividend/price),"share count")
+
+def reinvested_total_return(initial_shares: float, initial_price: float, final_shares: float, final_price: float) -&gt; float:
+    beginning=(_number(initial_shares,"initial shares",positive=True)*
+               _number(initial_price,"initial price",positive=True))
+    ending=_number(final_shares,"final shares")*_number(final_price,"final price")
+    return _reported_return((ending-beginning)/beginning)
+
+def split_adjusted_price_return(start_price: float, end_price: float, new_shares_per_old_share: float) -&gt; float:
+    initial=_number(start_price,"start price",positive=True)
+    terminal=_number(end_price,"end price")*_number(new_shares_per_old_share,"split ratio",positive=True)
+    return _reported_return((terminal-initial)/initial)
+
+def link_total_returns(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_linked(returns)[0]-1)
+
+class DividendReturnTests(unittest.TestCase):
+    def test_01_price_only(self) -&gt; None: self.assertAlmostEqual(price_return(100, 105), .05)
+    def test_02_dividend(self) -&gt; None: self.assertAlmostEqual(holding_period_total_return(100, 105, 3), .08)
+    def test_03_cost(self) -&gt; None: self.assertAlmostEqual(holding_period_total_return(100, 105, 3, 1), .07)
+    def test_04_yield(self) -&gt; None: self.assertAlmostEqual(cash_dividend_yield(100, 3), .03)
+    def test_05_flat_price(self) -&gt; None: self.assertAlmostEqual(holding_period_total_return(100, 100, 4), .04)
+    def test_06_reinvest_shares(self) -&gt; None: self.assertAlmostEqual(reinvested_shares(10, 2, 50), 10.4)
+    def test_07_reinvest_return(self) -&gt; None: self.assertAlmostEqual(reinvested_total_return(10, 50, 10.4, 55), .144)
+    def test_08_split(self) -&gt; None: self.assertAlmostEqual(split_adjusted_price_return(100, 50, 2), 0)
+    def test_09_split_gain(self) -&gt; None: self.assertAlmostEqual(split_adjusted_price_return(100, 55, 2), .10)
+    def test_10_link(self) -&gt; None: self.assertAlmostEqual(link_total_returns([.08, -.02]), .0584)
+    def test_11_total_loss(self) -&gt; None: self.assertEqual(holding_period_total_return(100, 0), -1)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda: holding_period_total_return(0, 100),
+                 lambda: holding_period_total_return(100, 0, 0, 101),
+                 lambda: cash_dividend_yield(0, 3),
+                 lambda: reinvested_shares(10, 2, 0),
+                 lambda: split_adjusted_price_return(100, 50, 0),
+                 lambda: link_total_returns([]),
+                 lambda: link_total_returns([-1.01])]
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+        self.assertEqual(holding_period_total_return(1,1,1e-30),1e-30)
+        with self.assertRaises(ValueError): price_return(1e308,1e-308)
+
+if __name__ == "__main__":
+    print("Price return:", f"{price_return(100,105):.2%}")
+    print("Total return:", f"{holding_period_total_return(100,105,3):.2%}")
+    print("Net return:", f"{holding_period_total_return(100,105,3,1):.2%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-with-worked-solutions">11. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>Price gain:</strong> $100 to $105. <strong>Answer:</strong> +5%.</li>
+<li><strong>Cash dividend:</strong> Same share pays $3. <strong>Answer:</strong> 3% beginning-price dividend contribution.</li>
+<li><strong>Total return:</strong> Same values. <strong>Answer:</strong> (105−100+3)/100=8%.</li>
+<li><strong>Costs:</strong> Add a separately paid $1 fee. <strong>Answer:</strong> 7% net return.</li>
+<li><strong>Ex-dividend price:</strong> $100 to $98 with $2 dividend. <strong>Answer:</strong> 0% total return.</li>
+<li><strong>Cash dividend yield:</strong> $4 on a $200 beginning price. <strong>Answer:</strong> 2%.</li>
+<li><strong>Price decline and dividend:</strong> $100 to $95, $7 dividend. <strong>Answer:</strong> +2% total return.</li>
+<li><strong>Dividend withholding:</strong> $3 dividend, 15% withheld. <strong>Answer:</strong> Net cash dividend $2.55.</li>
+<li><strong>After-withholding return:</strong> $100 to $105 plus $2.55 net dividend. <strong>Answer:</strong> 7.55%.</li>
+<li><strong>Reinvestment cash:</strong> 10 shares paying $2 each. <strong>Answer:</strong> $20 available to reinvest.</li>
+<li><strong>Reinvestment shares:</strong> Reinvest $20 at $50. <strong>Answer:</strong> 0.4 new shares.</li>
+<li><strong>Final reinvested wealth:</strong> 10.4 shares at $55. <strong>Answer:</strong> $572.</li>
+<li><strong>Reinvested return:</strong> Initial wealth $500, final $572. <strong>Answer:</strong> 14.4%.</li>
+<li><strong>Unreinvested return:</strong> 10 shares at $55 plus $20 cash. <strong>Answer:</strong> 14%.</li>
+<li><strong>2-for-1 split:</strong> $100 before, $50 after. <strong>Answer:</strong> 0% split-adjusted return.</li>
+<li><strong>Split appreciation:</strong> $100 before, $55 after 2-for-1. <strong>Answer:</strong> +10% adjusted return.</li>
+<li><strong>Linked total returns:</strong> +8%, then −2%. <strong>Answer:</strong> 1.08×0.98−1=5.84%.</li>
+<li><strong>Cash-flow classification:</strong> A new investor deposit of $1,000 arrives. <strong>Answer:</strong> It is external capital, not investment income or return.</li>
+</ol>
+<h2 id="12-applied-mini-project--dividend-aware-total-return-ledger">12. Applied mini-project — Dividend-aware total-return ledger</h2>
+<p>An investor starts with <strong>20 shares at $50 each</strong>. Over two reporting intervals:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Event</th>
+<th style="text-align: right;">Price</th>
+<th style="text-align: right;">Cash distribution per share</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial purchase</td>
+<td style="text-align: right;">$50</td>
+<td style="text-align: right;">—</td>
+<td>Buy 20 shares</td>
+</tr>
+<tr class="even">
+<td>Dividend date</td>
+<td style="text-align: right;">$48</td>
+<td style="text-align: right;">$2</td>
+<td>Reinvest at $48</td>
+</tr>
+<tr class="odd">
+<td>Final valuation</td>
+<td style="text-align: right;">$54</td>
+<td style="text-align: right;">—</td>
+<td>Mark all shares to market</td>
+</tr>
+</tbody>
+</table>
+</div><p>Assume no commissions, taxes, external contributions, or fractional-share restrictions.</p>
+<p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Calculate initial invested wealth.</li>
+<li>Calculate dividend cash earned on the initial 20 shares.</li>
+<li>Determine the additional fractional shares acquired.</li>
+<li>Calculate ending share count and market value.</li>
+<li>Compute the reinvested total return.</li>
+<li>Compute the alternative return if the $40 dividend had been held as idle cash.</li>
+<li>Explain why adding the $40 dividend to the final value of the reinvested shares would double-count it.</li>
+<li>Provide an audit ledger with date/event, share count, cash movement, reinvestment price, and market value.</li>
+</ol>
+<p><strong>Worked checks:</strong> Initial wealth=$1,000. Dividend cash=20×$2=$40. New shares=40/48=0.833333… . Final shares=20.833333… . Ending reinvested wealth=20.833333…×54=<strong>$1,125</strong>. Reinvested total return=<strong>12.5%</strong>. Cash-held ending wealth=20×54+40=<strong>$1,120</strong>, or <strong>12%</strong>.</p>
+<p><strong>Acceptance criteria:</strong> Share counts and cash flows reconcile; the dividend is counted exactly once; fractional shares are supported; and all 12 reference unit tests pass.</p>
+<h2 id="13-production-data-and-sre-considerations">13. Production data and SRE considerations</h2>
+<ul>
+<li>Ingest corporate-action and dividend event data with authoritative effective dates.</li>
+<li>Distinguish declaration, record, ex-dividend, and payment dates.</li>
+<li>Track whether distributions are gross or net of withholding.</li>
+<li>Record whether prices are raw, split-adjusted, or total-return-adjusted.</li>
+<li>Prevent double-adjustment of corporate actions or double-counting reinvested dividends.</li>
+<li>Reconcile total-return indices against share-and-cash ledgers.</li>
+<li>Validate missing and duplicate distribution events.</li>
+<li>Preserve source timestamps, currency, and FX conversion rules.</li>
+<li>Maintain a documented methodology for total-return index construction.</li>
+</ul>
+<h2 id="14-completion-and-next-section">14. Completion and next section</h2>
+<p>Dividend-aware total return measures changes in the investor's economic wealth rather than price movement alone. The next section compares arithmetic and geometric mean returns and their roles in performance reporting.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.8 — Arithmetic vs. Geometric Mean Return.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2.2 (dividend-inclusive simple return)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/stocks">FINRA — Stocks: dividends discussion</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.06-annualization.html">Previous · 13.6 — Annualization</a><a href="13.08-arithmetic-vs-geometric-mean-return.html">Next · 13.8 — Arithmetic vs. Geometric Mean Return</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

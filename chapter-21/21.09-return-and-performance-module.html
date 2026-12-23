@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.9 — Return and Performance Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="219--return-and-performance-module">21.9 — Return and Performance Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate simple price returns and linked multi-period returns, specify price and return domains and cash-flow assumptions, connect performance measures to consistent data, and use independent examples and boundary tests to assess implementation behavior.</p>
+<h2 id="1-scope-and-conventions">1. Scope and conventions</h2>
+<p>This educational module calculates a single-period <strong>price return</strong> from two prices and links a sequence of simple returns. It assumes prices are in the same currency and units and refer to the same instrument on consistently defined dates. The linked calculation assumes each return applies successively to the remaining value, without external contributions or withdrawals. Returns are decimal values: 5% is <code>0.05</code>.</p>
+<p>The price-return function excludes dividends, distributions, fees, taxes and external cash flows. Adjusted price data can embody particular corporate-action conventions, but the caller must verify those conventions and avoid double counting. Linked return is not automatically an account-level time-weighted return when external flows or valuation boundaries are missing. This module does not calculate money-weighted return, annualized return, volatility, drawdown, benchmarks, risk-adjusted performance or FX conversion. It is an educational draft, not a production-certified performance system.</p>
+<h2 id="2-financial-relationships">2. Financial relationships</h2>
+<p>For beginning price <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_0&gt;0</annotation></semantics></math></span> and ending price <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_1\ge0</annotation></semantics></math></span>, the simple price return is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><msub><mi>P</mi><mn>1</mn></msub><msub><mi>P</mi><mn>0</mn></msub></mfrac><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">R=\frac{P_1}{P_0}-1.</annotation></semantics></math></span></p>
+<p>A price increase from 100 to 110 yields 10%; a decrease from 100 to 90 yields −10%. An ending price of zero gives −100%, representing a total loss under this simplified price model. The function does not define a return from a zero beginning price.</p>
+<p>For successive simple returns <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>R</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">R_1,\ldots,R_n</annotation></semantics></math></span>, their linked return is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>R</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">R_{\mathrm{linked}}=\prod_{t=1}^{n}(1+R_t)-1.</annotation></semantics></math></span></p>
+<p>A 10% gain followed by a 10% loss gives <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.1</mn><mo>×</mo><mn>0.9</mn><mo>−</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>0.01</mn></mrow><annotation encoding="application/x-tex">1.1\times0.9-1=-0.01</annotation></semantics></math></span>, or −1%, not zero. A −100% period reduces the modeled value to zero; absent an external contribution, later percentage returns cannot restore it. This reference function accepts later returns but the linked gross value remains zero in exact arithmetic. It does not model a recapitalization or restart after total loss.</p>
+<p>If a one-unit cash distribution is paid at the end of a period and not reinvested, an appropriately defined simple total return could be <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(P_1+D)/P_0-1</annotation></semantics></math></span>; the reference price-return function does <strong>not</strong> include <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span>. Real distribution timing and reinvestment need a separate documented methodology.</p>
+<h2 id="3-interface-and-numerical-contract">3. Interface and numerical contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Teaching policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prices</td>
+<td>Finite built-in <code>float</code>: beginning price strictly positive and ending price nonnegative.</td>
+</tr>
+<tr class="even">
+<td>Return sequence</td>
+<td>Nonempty built-in <code>list</code> or <code>tuple</code> of at most 10,000 finite built-in floats, each at least −1.</td>
+</tr>
+<tr class="odd">
+<td>Output</td>
+<td>Unrounded finite <code>float</code> in decimal return units; no percent conversion or display rounding.</td>
+</tr>
+<tr class="even">
+<td>Failure</td>
+<td>Invalid input, nonfinite intermediate or nonfinite result raises <code>ValueError</code>.</td>
+</tr>
+<tr class="odd">
+<td>Numerical behavior</td>
+<td>Linking accumulates exact rational represented-input gross returns before final rounding. Nonzero-to-zero or positive-wealth-to-minus-one reporting rejects.</td>
+</tr>
+</tbody>
+</table>
+</div><p>Integers, Boolean values, Decimal and other numeric types are rejected. The 10,000-element limit is a teaching resource bound, not an accuracy guarantee. Returns below −100% are outside this simple nonnegative-wealth convention; leveraged instruments and liabilities may require a different definition and model. The sequence is not modified by the function.</p>
+<p>Exact represented-input arithmetic preserves small gains and losses before rounding. A final nonfinite or nonzero-to-zero return rejects; a positive terminal wealth ratio that would round to −1 also rejects, distinguishing it from true total loss. Rational operand size can grow with the number of periods; the teaching length limit does not bound wall time or memory.</p>
+<h2 id="4-reference-implementation">4. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, first apply the capstone package updates through Section 21.8. Create <code>src/financial_toolkit/returns.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational price-return and linked-return functions."""
+
+import math
+from fractions import Fraction
+
+MAX_RETURN_PERIODS = 10_000
+
+
+def _report_return(exact: Fraction) -&gt; float:
+    try:
+        value = float(exact)
+    except OverflowError as exc:
+        raise ValueError("return outside float range") from exc
+    if not math.isfinite(value) or (exact and value == 0) or (exact &gt; -1 and value == -1):
+        raise ValueError("return outside reportable float range")
+    return value
+
+
+def simple_price_return(start: float, end: float) -&gt; float:
+    """Return end/start - 1, excluding distributions, fees and taxes.
+
+    Prices must be finite built-in floats, with start &gt; 0 and end &gt;= 0.
+    Invalid input or an unreportable final return raises ValueError.
+    Represented-input arithmetic precedes final rounding.
+    """
+    if type(start) is not float or not math.isfinite(start) or start &lt;= 0.0:
+        raise ValueError("start must be a positive finite float")
+    if type(end) is not float or not math.isfinite(end) or end &lt; 0.0:
+        raise ValueError("end must be a nonnegative finite float")
+    return _report_return((Fraction(end) - Fraction(start)) / Fraction(start))
+
+
+def linked_return(returns: list[float] | tuple[float, ...]) -&gt; float:
+    """Link sequential simple returns without external cash flows.
+
+    Accept a nonempty list or tuple of finite built-in floats &gt;= -1, up to
+    10000 periods. Invalid inputs or unreportable final return raise
+    ValueError. Exact represented-input gross products precede final rounding.
+    """
+    if type(returns) not in (list, tuple) or not returns:
+        raise ValueError("returns must be a nonempty list or tuple")
+    if len(returns) &gt; MAX_RETURN_PERIODS:
+        raise ValueError("returns exceed the 10000-period limit")
+    if any(type(r) is not float or not math.isfinite(r) or r &lt; -1.0 for r in returns):
+        raise ValueError("returns must contain finite floats &gt;= -1")
+
+    if -1.0 in returns:
+        return -1.0
+    gross = Fraction(1)
+    for r in returns:
+        gross *= 1 + Fraction(r)
+    return _report_return(gross - 1)</code></pre>
+<p>The exact multiplication method handles true total loss after validating every return and otherwise rounds only the final return. The code shown is manuscript reference material; it does not itself add a separately installed package to the repository.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> while retaining previous exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+from .bonds import fixed_coupon_bond_price
+from .returns import simple_price_return, linked_return
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+    "fixed_coupon_bond_price",
+    "simple_price_return",
+    "linked_return",
+]</code></pre>
+<h2 id="5-worked-examples-and-interpretation">5. Worked examples and interpretation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import simple_price_return, linked_return
+
+first = simple_price_return(100.0, 110.0)
+second = simple_price_return(110.0, 99.0)
+total = linked_return([first, second])
+print(f"First: {first:.2%}; second: {second:.2%}; linked: {total:.2%}")</code></pre>
+<p>The mathematical returns are 10%, −10% and −1%. Formatting is presentation, not a change to stored values or an accuracy guarantee. Independently, the price moved from 100 to 99, so its two-period price return is −1%; comparing this endpoint result with the linked result is useful, though both implementations may share assumptions and float error.</p>
+<p>For nonzero beginning and ending prices, a return defined from prices is invariant to multiplying both prices by the same positive factor in exact arithmetic. Linking zero returns preserves the result, and a one-element linked return equals that element in exact arithmetic. These properties do not validate data quality, corporate-action adjustments, timing or economic suitability.</p>
+<h2 id="6-python-reference-tests">6. Python reference tests</h2>
+<p>Save as <code>tests/test_returns.py</code> in the teaching project after applying earlier capstone package updates. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open. Tolerances are illustrative in decimal return units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from financial_toolkit import linked_return, simple_price_return
+
+
+class ReturnTests(unittest.TestCase):
+    def test_exact_reportability(self) -&gt; None:
+        self.assertEqual(linked_return([2**-53]), 2**-53)
+        self.assertEqual(linked_return([1e308, 1e10, -1.0]), -1.0)
+        with self.assertRaises(ValueError):
+            simple_price_return(1e308, 1e-308)
+        with self.assertRaises(ValueError):
+            linked_return([5e-324, -5e-324])
+
+    def test_positive_price_return(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(simple_price_return(100.0, 110.0), 0.1, rel_tol=0.0, abs_tol=1e-12)
+        )
+
+    def test_negative_price_return(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(simple_price_return(100.0, 90.0), -0.1, rel_tol=0.0, abs_tol=1e-12)
+        )
+
+    def test_total_price_loss(self) -&gt; None:
+        self.assertEqual(simple_price_return(100.0, 0.0), -1.0)
+
+    def test_price_scale_invariance(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                simple_price_return(200.0, 220.0),
+                simple_price_return(100.0, 110.0),
+                rel_tol=0.0,
+                abs_tol=1e-12,
+            )
+        )
+
+    def test_linked_benchmark(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(linked_return([0.1, -0.1]), -0.01, rel_tol=0.0, abs_tol=1e-12)
+        )
+
+    def test_linked_zero_and_single_period(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(linked_return((0.05, 0.0)), 0.05, rel_tol=0.0, abs_tol=1e-12)
+        )
+
+    def test_total_loss_absorbing(self) -&gt; None:
+        self.assertEqual(linked_return([-1.0, 0.5]), -1.0)
+
+    def test_input_not_mutated(self) -&gt; None:
+        values = [0.1, -0.1]
+        linked_return(values)
+        self.assertEqual(values, [0.1, -0.1])
+
+    def test_invalid_prices(self) -&gt; None:
+        for start, end in (
+            (0.0, 1.0),
+            (1.0, -1.0),
+            (1, 1.0),
+            (1.0, True),
+            (float("nan"), 1.0),
+        ):
+            with self.subTest(start=start, end=end):
+                with self.assertRaises(ValueError):
+                    simple_price_return(start, end)
+
+    def test_invalid_return_sequences(self) -&gt; None:
+        for values in ([], [0.0] * 10001, [1], [True], [-1.01], [float("inf")]):
+            with self.subTest(length=len(values)):
+                with self.assertRaises(ValueError):
+                    linked_return(cast(list[float], values))
+
+    def test_price_ratio_overflow(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_price_return(1e-308, 1e308)
+
+    def test_link_overflow(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            linked_return([1e308, 1e308])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, from the teaching project root using the environment with the updated package:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery runs other tests present in <code>tests/</code>. Capture actual commands, output, revision, Python version, platform and whether the package is editable or artifact-installed. Review total-loss, underflow, extreme magnitudes, data alignment and independent benchmarks for the intended use. For release acceptance, test a freshly built wheel in a separate clean environment outside the source checkout as described in Section 21.3.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 teaching project and apply the package updates through Section 21.8.</li>
+<li>Add <code>returns.py</code> and update the public exports.</li>
+<li>Save the reference tests in <code>tests/</code>.</li>
+<li>Identify the instrument, currency, price definition and observation dates.</li>
+<li>Derive the 100-to-110 and 110-to-99 price returns independently.</li>
+<li>Link the two returns and compare with the 100-to-99 endpoint return.</li>
+<li>Explain why a gain of 10% followed by a loss of 10% does not cancel.</li>
+<li>State how the example treats dividends, fees and external flows.</li>
+<li>Trace the −100% case and explain why a later return cannot restore wealth without new capital.</li>
+<li>Design an independent test for underflow or extreme price ratios and state its expected behavior.</li>
+<li>During deferred QA, run the commands and retain actual output, revision and environment information.</li>
+<li>Document limitations, data-quality findings and the review required for a proposed use.</li>
+</ol>
+<h3 id="connect-the-chapter-19-pipeline-to-the-return-calculation">Connect the Chapter 19 pipeline to the return calculation</h3>
+<p>For this standalone exercise, use an empty directory. Copy the complete Python listing from <a href="../chapter-19/19.14-chapter-project-financial-data-pipeline.html">§19.14</a> into <code>pipeline.py</code> and the return-function listing above into <code>returns.py</code>. Save the following as <code>exercise.py</code> beside them and run <code>python exercise.py</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>import json
+from fractions import Fraction
+from pipeline import example, run_pipeline
+from returns import linked_return
+
+output, manifest = run_pipeline(example(), "2026-01-06T22:00:00Z")
+text = json.loads(output)["simple_return"]
+assert Fraction(text) == Fraction(3, 200)
+
+
+def positive_price_rate(text: str) -&gt; float:
+    # Both closes in this pipeline are strictly positive.
+    exact = Fraction(text)
+    rate = float(exact)
+    if rate &lt;= -1 or (exact and rate == 0):
+        raise ValueError("positive-price return lost in conversion")
+    return rate
+
+
+rate = positive_price_rate(text)
+assert linked_return([rate]) == float(Fraction(3, 200))
+print("100 to 101.50: producer JSON and linked consumer both report 1.5%.")</code></pre>
+<p>The price change is 1.50 on 100, or 3/200. The producer preserves the decimal rate as JSON text. Convert it once at the consumer boundary: binary64 approximates 3/200, so matching the displayed 1.5% does not establish exact decimal equality. For other inputs, check for underflow or rounding to a total loss before linking periods.</p>
+<p>For a chain of adjacent intervals, choose one decision cutoff and run every pair through the producer at that cutoff. A holding period may span several calendar days. Linking requires a shared observation at each join, not an observation on every intervening day. The linked result is a holding-period return; it is not a daily rate. A <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f32-provenance-chain-2026-12-21/README.md">supplemental provenance and recovery exercise</a> checks a common source/release, an identical shared observation and atomic local artifact retention before replay. Supply each pair in strictly increasing observation-date order; the producer rejects a reversed pair instead of sorting it. Supply the intervals themselves in chronological order as well: a matching compounded return cannot establish their sequence. For separately supplied pairs, compare the closing observation of each pair with the opening observation of the next. Reuse the same source record: matching dates alone can hide a revised close or a different price definition. Even if the close is unchanged, a revised availability timestamp changes the source record; agreement with the endpoint return cannot detect that mismatch. The exercise compares decoded source fields. For example, <code>22:00:00Z</code> and <code>17:00:00-05:00</code> on the same date denote the same instant, but they are different field strings. This strict handoff rejects that substitution; it does not imply a different eligibility decision. JSON whitespace or key order alone does not change decoded field equality. Two releases for the same observation date do not define a return period either. A later availability timestamp can identify a revision; the example does not select a revision or treat the revised close as a later observation. A single observation defines no return period. Do not turn a missing interval into a 0% return: two distinct dated observations with equal closes are needed to demonstrate a flat period. Count intervals before linking: 10,001 contiguous observations give 10,000 returns, the maximum for one call. Collect and validate all converted rates before calling <code>linked_return</code> once. If any observation is unavailable, reject the whole chain: a return computed from the eligible prefix would describe a different period. For example, prices 100, 101.50 and 104 give a 4% endpoint return only when the last price is eligible too.</p>
+<p><strong>What does 28-digit precision mean near 0.1?</strong> It counts significant digits, not decimal places. The nearest report below 0.1 is only 10⁻²⁹ away, while the nearest above is 10⁻²⁸ away. An exact return of 0.1 + 5 × 10⁻²⁹ is halfway to that upper neighbor. The pipeline reports 0.1 because its last retained digit is even. Increase the exact return by another 10⁻³⁰ and the report moves up to 0.1 + 10⁻²⁸. These are decimal reporting decisions made before conversion to a float.</p>
+<p><strong>When to keep the original prices.</strong> The pipeline rounds the return to 28 significant decimal digits before writing JSON. Near the halfway point between zero and the smallest positive binary64 number, two distinct price changes can therefore produce the same JSON text. One exact return would round to zero; the other would round to the smallest positive number. Parsing the text with higher precision cannot recover which price change occurred. If the question concerns the prices themselves, retain both validated close strings and compute <code>(Fraction(end) - Fraction(start)) / Fraction(start)</code> before converting once. If only the published report is available, keep its conversion guard and report its limitation.</p>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Price gain:</strong> Return from 100 to 110? <strong>Answer:</strong> 10%.</li>
+<li><strong>Price loss:</strong> Return from 100 to 90? <strong>Answer:</strong> −10%.</li>
+<li><strong>Unchanged:</strong> Return from 100 to 100? <strong>Answer:</strong> Zero.</li>
+<li><strong>Total loss:</strong> Return from 100 to zero? <strong>Answer:</strong> −100%.</li>
+<li><strong>Zero beginning:</strong> Is a return defined from beginning price zero? <strong>Answer:</strong> No; the denominator would be zero.</li>
+<li><strong>Negative ending:</strong> Is it accepted by this price contract? <strong>Answer:</strong> No.</li>
+<li><strong>Units:</strong> Must both prices use the same currency and units? <strong>Answer:</strong> Yes.</li>
+<li><strong>Rate notation:</strong> How is 5% represented? <strong>Answer:</strong> As <code>0.05</code>.</li>
+<li><strong>Link:</strong> Link 10% and −10%. <strong>Answer:</strong> −1% in exact arithmetic.</li>
+<li><strong>Endpoint:</strong> Return from 100 to 99? <strong>Answer:</strong> −1%.</li>
+<li><strong>Gain and loss:</strong> Why do equal percentage gains and losses not cancel? <strong>Answer:</strong> They apply to different bases.</li>
+<li><strong>Gross return:</strong> What is the gross return for 5%? <strong>Answer:</strong> 1.05.</li>
+<li><strong>Zero return:</strong> What factor does it contribute? <strong>Answer:</strong> 1.</li>
+<li><strong>Total loss:</strong> What factor does −100% contribute? <strong>Answer:</strong> Zero.</li>
+<li><strong>After loss:</strong> Does a later 50% return restore zero wealth without new capital? <strong>Answer:</strong> No.</li>
+<li><strong>Below −100%:</strong> Is −101% accepted? <strong>Answer:</strong> No, under this nonnegative-wealth contract.</li>
+<li><strong>Leverage:</strong> Can another financial definition admit losses below −100%? <strong>Answer:</strong> Yes; leveraged positions can require a different model.</li>
+<li><strong>Distribution:</strong> Does price return include a dividend? <strong>Answer:</strong> No.</li>
+<li><strong>Total return:</strong> With start 100, end 105 and a one-unit end-of-period distribution, what is a simple total return under the stated no-reinvestment convention? <strong>Answer:</strong> 6%.</li>
+<li><strong>Fees:</strong> Are fees included by the reference functions? <strong>Answer:</strong> No.</li>
+<li><strong>External flows:</strong> Does linked return automatically measure an account with deposits? <strong>Answer:</strong> No; flow timing and valuation boundaries require a defined methodology.</li>
+<li><strong>TWR:</strong> Is linking arbitrary returns automatically a valid time-weighted return? <strong>Answer:</strong> No.</li>
+<li><strong>Money-weighted:</strong> Does the module calculate IRR? <strong>Answer:</strong> No.</li>
+<li><strong>Annualization:</strong> Does it annualize returns? <strong>Answer:</strong> No.</li>
+<li><strong>Volatility:</strong> Does it calculate volatility? <strong>Answer:</strong> No.</li>
+<li><strong>Data:</strong> Why inspect corporate-action adjustments? <strong>Answer:</strong> To maintain consistent price definitions and avoid double counting.</li>
+<li><strong>Scale:</strong> What happens if both prices double? <strong>Answer:</strong> The exact simple return is unchanged.</li>
+<li><strong>Single period:</strong> What is the linked return of <code>[0.05]</code> in exact arithmetic? <strong>Answer:</strong> 5%.</li>
+<li><strong>Empty sequence:</strong> Is it accepted? <strong>Answer:</strong> No; it raises <code>ValueError</code>.</li>
+<li><strong>Container:</strong> Is a generator accepted? <strong>Answer:</strong> No; the contract accepts built-in lists or tuples.</li>
+<li><strong>Integer:</strong> Is price <code>100</code> accepted? <strong>Answer:</strong> No; use a built-in float such as <code>100.0</code>.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> accepted as a return? <strong>Answer:</strong> No.</li>
+<li><strong>Nonfinite:</strong> Is NaN accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Limit:</strong> What is the maximum return count? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Overflow:</strong> What happens on an unreportable final return? <strong>Answer:</strong> The function raises <code>ValueError</code>.</li>
+<li><strong>Underflow:</strong> Can a positive gross value be reported as −100%? <strong>Answer:</strong> No; that rounded result is rejected to distinguish true total loss.</li>
+<li><strong>Tolerance:</strong> Why use an absolute tolerance near zero? <strong>Answer:</strong> Relative tolerance alone cannot allow a nonzero error against zero.</li>
+<li><strong>Rounding:</strong> Does percent formatting alter the stored float? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> Have these reference tests been run? <strong>Answer:</strong> Yes, in the later scoped source, editable and wheel runs linked below; broader independent, model, platform and release acceptance remains pending.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.10 — Portfolio Module.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Export or installed artifact is stale</td>
+<td>Check package version, interpreter and exports</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid price, return, type, length or nonfinite intermediate</td>
+<td>Inspect the documented contract and sanitized inputs</td>
+</tr>
+<tr class="odd">
+<td>Linked result differs from endpoint return</td>
+<td>Distributions, external flows, timing or adjustment conventions differ</td>
+<td>Reconcile inputs and methodology before comparing</td>
+</tr>
+<tr class="even">
+<td>Linked result appears as −100%</td>
+<td>A true total-loss input occurred</td>
+<td>Review inputs, intermediate magnitudes and numerical method</td>
+</tr>
+<tr class="odd">
+<td>Reported performance differs from account return</td>
+<td>Fees, deposits, withdrawals or valuation boundaries are missing</td>
+<td>Apply an appropriate separately specified performance method</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python documentation: <code>math.isclose</code></a></li>
+<li><a href="21.04-numerical-and-decimal-policies.html">Section 21.4 — Numerical and Decimal Policies</a></li>
+<li><a href="21.03-project-structure.html">Section 21.3 — Project Structure</a></li>
+</ul>
+<p><strong>Next:</strong> 21.10 — Portfolio Module.</p>
+<h2 id="later-scoped-validation-evidence">Later scoped validation evidence</h2>
+<p>Original-publication deferred-QA statements above remain historical. The later <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-return-review/README.md">return workflow review</a> records 40 answer reviews, 12 lab-step reviews and an updated clean-consumer wheel with 204 passing predicates. 72 existing methods are recorded separately across source/editable/wheel. Executable fences unchanged; documented numerical/model/data limits and independent/platform/release acceptance remain open.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.08-bond-module.html">Previous · 21.8 — Bond Module</a><a href="21.10-portfolio-module.html">Next · 21.10 — Portfolio Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

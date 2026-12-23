@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.4 — Conditional Probability</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="144--conditional-probability">14.4 — Conditional Probability</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate conditional and joint probabilities; distinguish P(A|B) from P(B|A); use Bayes' theorem and the law of total probability; evaluate financial default and risk-signal models; and implement a validated Python probability engine.</p>
+<h2 id="1-why-conditional-probability-matters">1. Why conditional probability matters</h2>
+<p>Financial risks are rarely identical across economic conditions. A borrower may be more likely to default during a recession; a liquidity shortage may become more likely after a funding shock; and a risk alert can be more informative when the base rate of the event is understood.</p>
+<p>Conditional probability measures how the probability of an event changes when another event is known to have occurred. It is a mathematical relationship, not proof of causation.</p>
+<p>For events A and B with <strong>P(B)&gt;0</strong>:</p>
+<p><strong>P(A|B)=P(A∩B)/P(B).</strong></p>
+<p>Read this as “probability of A given B.”</p>
+<h2 id="2-the-conditioning-population">2. The conditioning population</h2>
+<p>Consider 1,000 hypothetical borrower-period observations:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Market regime</th>
+<th style="text-align: right;">Survives</th>
+<th style="text-align: right;">Defaults</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normal</td>
+<td style="text-align: right;">720</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">800</td>
+</tr>
+<tr class="even">
+<td>Stress</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">870</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">1,000</td>
+</tr>
+</tbody>
+</table>
+</div><p>The table is an illustrative joint distribution, not observed empirical data.</p>
+<p>The unconditional probability of default is <strong>130/1000=13%</strong>.</p>
+<p>Conditioning on stress changes the denominator to the 200 stressed observations:</p>
+<p><strong>P(default|stress)=50/200=25%.</strong></p>
+<p>Conditioning on normal conditions gives:</p>
+<p><strong>P(default|normal)=80/800=10%.</strong></p>
+<p>The conditioning event determines the reference population.</p>
+<h2 id="3-reversing-the-condition-is-not-valid">3. Reversing the condition is not valid</h2>
+<p>From the same table:</p>
+<p><strong>P(stress|default)=50/130≈38.46%.</strong></p>
+<p>This differs from P(default|stress)=25%.</p>
+<p>A common analytical mistake is to read “25% of stressed borrowers default” as “25% of defaulters were stressed.” The two questions use different denominators.</p>
+<h2 id="4-joint-probability-and-the-multiplication-rule">4. Joint probability and the multiplication rule</h2>
+<p>Rearrange the conditional probability formula:</p>
+<p><strong>P(A∩B)=P(A|B)P(B).</strong></p>
+<p>For default and stress:</p>
+<p><strong>P(default∩stress)=0.25×0.20=0.05=5%.</strong></p>
+<p>The same intersection can be computed in reverse:</p>
+<p><strong>P(stress∩default)=P(stress|default)P(default).</strong></p>
+<p><strong>≈(5/13)×0.13=0.05.</strong></p>
+<p>This identity does not require independence.</p>
+<h2 id="5-conditional-complements">5. Conditional complements</h2>
+<p>Within the same conditioning event B:</p>
+<p><strong>P(Aᶜ|B)=1−P(A|B)</strong>, provided P(B)&gt;0.</p>
+<p>If P(default|stress)=25%, then:</p>
+<p><strong>P(survival|stress)=75%.</strong></p>
+<p>This complement assumes that default and survival are exhaustive, mutually exclusive states for the stated time horizon.</p>
+<h2 id="6-the-law-of-total-probability">6. The law of total probability</h2>
+<p>Suppose B₁,...,Bₙ partition the sample space. Then:</p>
+<p><strong>P(A)=Σ P(A|Bᵢ)P(Bᵢ).</strong></p>
+<p>For the two market regimes:</p>
+<p><strong>P(default)=P(default|stress)P(stress)+P(default|normal)P(normal).</strong></p>
+<p><strong>=0.25(0.20)+0.10(0.80)=0.05+0.08=13%.</strong></p>
+<p>This is an important reconciliation check for scenario-weighted credit risk models.</p>
+<h2 id="7-bayes-theorem">7. Bayes' theorem</h2>
+<p>For P(A)&gt;0:</p>
+<p><strong>P(B|A)=P(A|B)P(B)/P(A).</strong></p>
+<p>In the credit example:</p>
+<p><strong>P(stress|default)=0.25(0.20)/0.13≈38.46%.</strong></p>
+<p>Bayes' theorem is particularly valuable when analysts have a prior probability, a signal or observation, and the probability of that signal under competing outcomes.</p>
+<h2 id="8-financial-risk-signals-and-the-base-rate-problem">8. Financial risk signals and the base-rate problem</h2>
+<p>Suppose only <strong>1%</strong> of borrowers default in the modeled period. A hypothetical alert has:</p>
+<ul>
+<li><strong>90% sensitivity:</strong> P(flag|default)=0.90.</li>
+<li><strong>10% false positive rate:</strong> P(flag|survival)=0.10.</li>
+</ul>
+<p>The probability that a flagged borrower actually defaults is:</p>
+<p><strong>P(default|flag)=[0.90×0.01]/[0.90×0.01+0.10×0.99].</strong></p>
+<p><strong>=0.009/0.108≈8.33%.</strong></p>
+<p>Even a reasonably sensitive alert may have a low positive predictive value when the underlying event is rare. A model must not confuse sensitivity with posterior default probability.</p>
+<h2 id="9-independence-under-conditioning">9. Independence under conditioning</h2>
+<p>A and B are independent if:</p>
+<p><strong>P(A∩B)=P(A)P(B).</strong></p>
+<p>When P(B)&gt;0, this is equivalent to <strong>P(A|B)=P(A)</strong>.</p>
+<p>In our credit example:</p>
+<p><strong>P(default|stress)=25%</strong>, whereas <strong>P(default)=13%</strong>.</p>
+<p>Therefore stress and default are not independent under the hypothetical distribution.</p>
+<p>Conditional independence is a different property: two events may be independent after conditioning on a third event even when they are not independent unconditionally.</p>
+<h2 id="10-edge-cases-and-modeling-boundaries">10. Edge cases and modeling boundaries</h2>
+<p><strong>Zero-probability evidence:</strong> The elementary ratio P(A∩B)/P(B) is undefined if P(B)=0. More advanced continuous probability theory uses conditional distributions and regular conditional probabilities, but those concepts should not be approximated by dividing by zero.</p>
+<p><strong>Model calibration:</strong> A mathematically consistent posterior can still be inaccurate if the prior or likelihood estimates are poorly calibrated.</p>
+<p><strong>Temporal alignment:</strong> Default within 30 days given market stress this week is not the same event as default within one year given an annual stress regime.</p>
+<p><strong>Dependence:</strong> Shared exposures, macroeconomic conditions, and selection bias can change observed conditional relationships.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save the following as <strong>conditional_probability.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python conditional_probability.py
+python -m compileall -q conditional_probability.py</code></pre>
+<p>The reference implementation uses the Python standard library to calculate conditional probabilities, Bayes posteriors, and total-probability reconciliations. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Distribution keys declare the finite sample space, and both events must use those keys. Supply a partition of regimes for total probability. Weights within 1e−12 of unit mass are normalized. Exact fractions preserve positive evidence until after division, and reported probabilities are converted to floats.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Iterable, Mapping, Sequence, Hashable, TypeVar
+K = TypeVar("K", bound=Hashable)
+from fractions import Fraction
+import unittest
+
+def _unit(value: float) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 &lt;= value &lt;= 1:
+        raise ValueError("invalid probability")
+    return Fraction(str(value))
+
+def _mass_total(weights: Iterable[Fraction]) -&gt; Fraction:
+    mass = sum(weights, Fraction(0))
+    if abs(mass - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("probabilities must sum to one within 1e-12")
+    return mass
+
+def validated(weights: Mapping[K, float]) -&gt; dict[K, Fraction]:
+    exact = {key: _unit(value) for key, value in weights.items()}
+    mass = _mass_total(exact.values())
+    return {key: value / mass for key, value in exact.items()}
+
+def _event(weights: Mapping[K, Fraction], outcomes: Iterable[K]) -&gt; set[K]:
+    selected = set(outcomes)
+    if not selected.issubset(weights):
+        raise ValueError("event outside sample space")
+    return selected
+
+def _sum(weights: Mapping[K, Fraction], selected: Iterable[K]) -&gt; Fraction:
+    return sum((weights[key] for key in selected), Fraction(0))
+
+def prob(weights: Mapping[K, float], outcomes: Iterable[K]) -&gt; float:
+    w = validated(weights)
+    return float(_sum(w, _event(w, outcomes)))
+
+def conditional(weights: Mapping[K, float], event: Iterable[K], given: Iterable[K]) -&gt; float:
+    w = validated(weights)
+    a, b = _event(w, event), _event(w, given)
+    denominator = _sum(w, b)
+    if denominator == 0:
+        raise ValueError("conditioning event has probability zero")
+    return float(_sum(w, a &amp; b) / denominator)
+
+def bayes(prior: float, sensitivity: float, false_positive: float) -&gt; float:
+    exact_prior, exact_sensitivity, exact_false_positive = map(_unit, (prior, sensitivity, false_positive))
+    joint = exact_sensitivity * exact_prior
+    evidence = joint + exact_false_positive * (1 - exact_prior)
+    if evidence == 0:
+        raise ValueError("zero-probability evidence")
+    return float(joint / evidence)
+
+def total_probability(regimes: Sequence[tuple[float, float]]) -&gt; float:
+    rows = [(_unit(weight), _unit(rate)) for weight, rate in regimes]
+    mass = _mass_total(weight for weight, _ in rows)
+    return float(sum((weight * rate for weight, rate in rows), Fraction(0)) / mass)
+
+class ConditionalProbabilityTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.w = {"normal_survive": .72, "normal_default": .08,
+                  "stress_survive": .15, "stress_default": .05}
+        self.stress = {"stress_survive", "stress_default"}
+        self.normal = {"normal_survive", "normal_default"}
+        self.default = {"normal_default", "stress_default"}
+    def test_01_stress(self) -&gt; None:
+        self.assertAlmostEqual(prob(self.w, self.stress), .2)
+    def test_02_default(self) -&gt; None:
+        self.assertAlmostEqual(prob(self.w, self.default), .13)
+    def test_03_default_given_stress(self) -&gt; None:
+        self.assertAlmostEqual(conditional(self.w,self.default,self.stress), .25)
+    def test_04_default_given_normal(self) -&gt; None:
+        self.assertAlmostEqual(conditional(self.w,self.default,self.normal), .1)
+    def test_05_stress_given_default(self) -&gt; None:
+        self.assertAlmostEqual(conditional(self.w,self.stress,self.default), .05/.13)
+    def test_06_total_probability(self) -&gt; None:
+        self.assertAlmostEqual(total_probability([(.2,.25),(.8,.1)]),.13)
+    def test_07_bayes(self) -&gt; None:
+        self.assertAlmostEqual(bayes(.13,.25,.15/.87),(.13*.25)/(.13*.25+.87*(.15/.87)))
+    def test_08_certain_given_self(self) -&gt; None:
+        self.assertAlmostEqual(conditional(self.w,self.stress,self.stress),1)
+    def test_09_disjoint(self) -&gt; None:
+        self.assertAlmostEqual(conditional(self.w,self.normal,self.stress),0)
+    def test_10_zero_condition(self) -&gt; None:
+        with self.assertRaises(ValueError): conditional(self.w,self.default,set())
+    def test_11_invalid_prior(self) -&gt; None:
+        with self.assertRaises(ValueError): bayes(1.1,.8,.1)
+    def test_12_invalid_weights(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:prob({"a":.6,"b":.6},{"a"}),
+                   lambda:total_probability([(.5,.2),(.4,.3)]),
+                   lambda:bayes(0,0,0))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(ConditionalProbabilityTests)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful():
+        raise SystemExit(1)</code></pre>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Definition:</strong> P(A∩B)=.06; P(B)=.20. <strong>Solution:</strong> P(A|B)=.30.</p></li>
+<li><p><strong>Reverse conditioning:</strong> P(A∩B)=.06; P(A)=.15. <strong>Solution:</strong> P(B|A)=.40.</p></li>
+<li><p><strong>Credit stress:</strong> P(default∩stress)=.05; P(stress)=.20. <strong>Solution:</strong> P(default|stress)=25%.</p></li>
+<li><p><strong>Normal regime:</strong> P(default∩normal)=.08; P(normal)=.80. <strong>Solution:</strong> P(default|normal)=10%.</p></li>
+<li><p><strong>Marginal default:</strong> P(default∩stress)=.05 and P(default∩normal)=.08. <strong>Solution:</strong> P(default)=13%.</p></li>
+<li><p><strong>Bayes reversal:</strong> P(stress∩default)=.05; P(default)=.13. <strong>Solution:</strong> P(stress|default)=5/13≈38.46%.</p></li>
+<li><p><strong>Complement conditional:</strong> P(default|stress)=.25. <strong>Solution:</strong> P(survival|stress)=.75.</p></li>
+<li><p><strong>Joint probability:</strong> P(stress)=.2; P(default|stress)=.25. <strong>Solution:</strong> P(both)=.05.</p></li>
+<li><p><strong>Total probability:</strong> P(stress)=.2; conditional default rates .25 in stress, .10 in normal. <strong>Solution:</strong> P(default)=.2(.25)+.8(.10)=.13.</p></li>
+<li><p><strong>Base-rate screening:</strong> P(default)=.01; true positive rate .9; false positive rate .1. <strong>Solution:</strong> P(default|flag)=.009/(.009+.099)=1/12≈8.33%.</p></li>
+<li><p><strong>No false positives:</strong> P(default)=.01; sensitivity=.9; false positive=0. <strong>Solution:</strong> P(default|flag)=1 if the flag can occur.</p></li>
+<li><p><strong>Zero evidence:</strong> P(flag)=0. <strong>Solution:</strong> P(default|flag) is undefined via the elementary ratio.</p></li>
+<li><p><strong>Independent events:</strong> P(A)=.3; P(B)=.4; A and B independent. <strong>Solution:</strong> P(A|B)=.3.</p></li>
+<li><p><strong>Dependent events:</strong> P(A)=.3; P(B)=.4; P(A∩B)=.2. <strong>Solution:</strong> P(A|B)=.5; not independent.</p></li>
+<li><p><strong>Mutually exclusive events:</strong> A and B disjoint with P(B)&gt;0. <strong>Solution:</strong> P(A|B)=0.</p></li>
+<li><p><strong>Conditional sure event:</strong> P(B)&gt;0. <strong>Solution:</strong> P(B|B)=1.</p></li>
+<li><p><strong>Two regimes:</strong> Stress probability=.1; default rates .4 and .02. <strong>Solution:</strong> P(default)=.1(.4)+.9(.02)=.058.</p></li>
+<li><p><strong>Bayes for stress:</strong> Using preceding regime model. <strong>Solution:</strong> P(stress|default)=.04/.058≈68.97%.</p></li>
+<li><p><strong>Diagnostic likelihood:</strong> P(flag|default)=.8. <strong>Solution:</strong> This is sensitivity, not P(default|flag).</p></li>
+<li><p><strong>False positive rate:</strong> P(flag|survival)=.05. <strong>Solution:</strong> Specificity=95%.</p></li>
+<li><p><strong>Credit score:</strong> A high-risk score is more common among defaulters. <strong>Solution:</strong> Do not infer positive predictive value without the default base rate.</p></li>
+<li><p><strong>Time horizon:</strong> Default probabilities for 30 days and 365 days. <strong>Solution:</strong> They are not directly interchangeable.</p></li>
+<li><p><strong>Regime weighting:</strong> Scenario probabilities .6 and .4; conditional loss .1 and .3. <strong>Solution:</strong> P(loss)=.6(.1)+.4(.3)=.18.</p></li>
+<li><p><strong>Evidence audit:</strong> Risk model changes the prior default rate. <strong>Solution:</strong> Recompute posterior probabilities even if sensitivity and false positive rates are unchanged.</p></li>
+</ol>
+<h2 id="13-applied-mini-project--conditional-credit-risk-dashboard">13. Applied mini-project — Conditional credit-risk dashboard</h2>
+<p>A credit analytics team wants a reproducible report showing how default risk changes with the market regime.</p>
+<h3 id="input">Input</h3>
+<p>Use the four-outcome joint distribution:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th style="text-align: right;">Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normal, survives</td>
+<td style="text-align: right;">72%</td>
+</tr>
+<tr class="even">
+<td>Normal, defaults</td>
+<td style="text-align: right;">8%</td>
+</tr>
+<tr class="odd">
+<td>Stress, survives</td>
+<td style="text-align: right;">15%</td>
+</tr>
+<tr class="even">
+<td>Stress, defaults</td>
+<td style="text-align: right;">5%</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="requirements">Requirements</h3>
+<ol type="1">
+<li>Validate all four probabilities and their total.</li>
+<li>Compute unconditional default and stress probabilities.</li>
+<li>Compute default probability conditional on stress and normal conditions.</li>
+<li>Compute stress probability conditional on default.</li>
+<li>Reconstruct unconditional default probability using total probability.</li>
+<li>Calculate the joint stress-and-default probability using both multiplication-rule directions.</li>
+<li>Test whether stress and default are independent.</li>
+<li>Add a zero-probability conditioning-event test.</li>
+<li>Compare a 1% default base-rate alert example with 90% sensitivity and 10% false-positive rate.</li>
+<li>Produce an audit report documenting all denominators, assumptions, and numerical tolerances.</li>
+</ol>
+<h3 id="expected-checkpoints">Expected checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Expected value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P(default)</td>
+<td style="text-align: right;">13%</td>
+</tr>
+<tr class="even">
+<td>P(stress)</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="odd">
+<td>P(default|stress)</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr class="even">
+<td>P(default|normal)</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="odd">
+<td>P(stress|default)</td>
+<td style="text-align: right;">≈38.46%</td>
+</tr>
+<tr class="even">
+<td>P(stress∩default)</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td>P(default|flag), alert example</td>
+<td style="text-align: right;">≈8.33%</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="acceptance-gate">Acceptance gate</h3>
+<p>All probability identities must reconcile within a declared tolerance; zero denominators must raise an explicit error; and test results, source assumptions, methodology version, and review status must be captured.</p>
+<h2 id="14-troubleshooting-and-operational-runbook">14. Troubleshooting and operational runbook</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely issue</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conditional rate exceeds 100%</td>
+<td>Incorrect numerator/denominator</td>
+<td>Validate event intersection and conditioning set</td>
+</tr>
+<tr class="even">
+<td>P(A|B) confused with P(B|A)</td>
+<td>Reversed condition</td>
+<td>Recompute with Bayes' theorem</td>
+</tr>
+<tr class="odd">
+<td>Posterior differs from expected</td>
+<td>Base rate omitted</td>
+<td>Include prior and false-positive rate</td>
+</tr>
+<tr class="even">
+<td>Division by zero</td>
+<td>Conditioning event impossible in model</td>
+<td>Report undefined</td>
+</tr>
+<tr class="odd">
+<td>Total-probability mismatch</td>
+<td>Missing or overlapping regimes</td>
+<td>Verify partition and weights</td>
+</tr>
+<tr class="even">
+<td>Risk rate shifts after data refresh</td>
+<td>Prior, likelihood, or population changed</td>
+<td>Version data and reconcile</td>
+</tr>
+<tr class="odd">
+<td>False confidence in alert</td>
+<td>Poor calibration or selection bias</td>
+<td>Evaluate out-of-sample calibration</td>
+</tr>
+</tbody>
+</table>
+</div><p>For production analytics, store the source table, observation window, event definitions, sample sizes, model version, and test evidence. Escalate unexplained changes in conditional risk estimates before downstream reporting.</p>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Conditional probability provides a framework for updating financial risk estimates when new information becomes available. The next section develops independence in greater depth, including joint events and portfolio or credit dependence.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.5 — Independence.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability">OpenStax Introductory Statistics 2e §3.3, probability rules</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter1/1_4_3_bayes_rule.php">Pishro-Nik, Introduction to Probability, §1.4.3, Bayes’ rule</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.03-probability-rules.html">Previous · 14.3 — Probability Rules</a><a href="14.05-independence.html">Next · 14.5 — Independence</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

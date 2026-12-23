@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.3 — Simple Interest</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="93--simple-interest">9.3 — Simple Interest</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate simple interest and a maturity amount, match the rate unit to elapsed time, state an explicit year-fraction assumption, distinguish accrued interest from cash payments, and implement checked Python calculations. Explain why reinvesting interest changes the model.</p>
+<h2 id="interest-on-unchanged-principal">Interest on unchanged principal</h2>
+<p>Simple interest uses the original principal as its calculation base. The base does not grow when interest accrues. This defining feature is described in the California State Board of Equalization's public training material [1].</p>
+<p>For principal P, simple rate r per unit of time, and elapsed time t in the same unit, define</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mi>r</mi><mi>t</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><mi>P</mi><mo>+</mo><mi>I</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">I=Prt,\qquad A=P+I=P(1+rt).</annotation></semantics></math></span></p>
+<p>I is interest; A is principal plus accrued interest. If P is measured in USD, both I and A are in USD. The product rt is dimensionless. This section assumes constant nonnegative principal, rate, and time, one currency, no fees or taxes, no interim payments, and no capitalization of accrued interest. Negative rates can be considered algebraically, but the teaching implementation intentionally excludes them.</p>
+<p>A rate of 6% is entered as .06, not 6. The rate is a <strong>simple annual rate</strong> when time is measured in years. Calling it an effective annual compound rate would imply a different accumulation rule across multiple years.</p>
+<h2 id="an-original-worked-example">An original worked example</h2>
+<p>Suppose 2,400 USD earns simple interest at 6% annually for 18 months. For this synthetic example, 18 months is explicitly defined as 1.5 years; no particular calendar dates are supplied.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>2400</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.06</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>216</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">I=2400(0.06)(1.5)=216,</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>2400</mn><mo>+</mo><mn>216</mn><mo>=</mo><mn>2616</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">A=2400+216=2616.</annotation></semantics></math></span></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Elapsed years</th>
+<th style="text-align: right;">Original principal, USD</th>
+<th style="text-align: right;">Accrued interest, USD</th>
+<th style="text-align: right;">Principal plus interest, USD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,400.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">2,400.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">2,400.00</td>
+<td style="text-align: right;">72.00</td>
+<td style="text-align: right;">2,472.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">2,400.00</td>
+<td style="text-align: right;">144.00</td>
+<td style="text-align: right;">2,544.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">2,400.00</td>
+<td style="text-align: right;">216.00</td>
+<td style="text-align: right;">2,616.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>The equal half-year increments are 72 USD because the base remains 2,400. The table is an accrual illustration, not a schedule of cash receipts. Under the stated no-interim-payment assumption, the lender timeline has −2,400 at time 0 and +2,616 at time 1.5 if the obligation is paid in full. The borrower has the opposite signs. The accrued amounts at intermediate times are not extra payments to add to that final receipt.</p>
+<h2 id="match-the-rate-and-time-units">Match the rate and time units</h2>
+<p>The same simple-interest example can be written with r = .06/12 = .005 per month and t = 18 months:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2400</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>18</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>216</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2400(0.005)(18)=216.</annotation></semantics></math></span></p>
+<p>Dividing by 12 here is a unit change for a proportional simple-interest rule. It is not the conversion from an effective annual compound rate to an equivalent effective monthly compound rate. That separate conversion uses a different formula and is developed later.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Input combination</th>
+<th style="text-align: right;">Product rt</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>.06 per year × 1.5 years</td>
+<td style="text-align: right;">.09</td>
+<td>Consistent</td>
+</tr>
+<tr class="even">
+<td>.005 per month × 18 months</td>
+<td style="text-align: right;">.09</td>
+<td>Consistent</td>
+</tr>
+<tr class="odd">
+<td>.06 per year × 18 months</td>
+<td style="text-align: right;">1.08 numerically</td>
+<td>Units do not match</td>
+</tr>
+</tbody>
+</table>
+</div><p>A numeric validator cannot infer that the author mistakenly entered months where years were required. Names, documentation, and the exercise's explicit assumptions supply this meaning.</p>
+<h2 id="day-based-examples-need-a-declared-denominator">Day-based examples need a declared denominator</h2>
+<p>For an illustrative fixed-denominator rule, let t = d/B, where d is a supplied elapsed-day count and B is the declared annual denominator. Consider 10,000 USD at 6% simple annually for 90 supplied days:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Explicit basis</th>
+<th>Year fraction</th>
+<th style="text-align: right;">Interest before display rounding, USD</th>
+<th style="text-align: right;">Displayed interest, USD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixed 360-day denominator</td>
+<td>90/360</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">150.00</td>
+</tr>
+<tr class="even">
+<td>Fixed 365-day denominator</td>
+<td>90/365</td>
+<td style="text-align: right;">approximately 147.945205479452</td>
+<td style="text-align: right;">147.95</td>
+</tr>
+</tbody>
+</table>
+</div><p>The difference comes from the declared year fraction. Neither denominator is universally correct. These are model inputs, not claims about the contractual basis of a loan or security. The lab does not implement 30/360, Actual/Actual, holiday adjustments, settlement rules, leap-year allocation, or rules for including endpoint dates. In particular, supplying the number 90 does not establish how it was counted. Resolve those terms before using a real agreement.</p>
+<p>Keep intermediate precision; round only when displaying this example. Actual payment calculations need an explicit contractual rounding policy.</p>
+<h2 id="additive-accrual-and-the-rollover-trap">Additive accrual and the rollover trap</h2>
+<p>With unchanged principal and rate, interest over two consecutive durations is additive:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mi>r</mi><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><mi>P</mi><mi>r</mi><msub><mi>t</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">Pr(t_1+t_2)=Prt_1+Prt_2.</annotation></semantics></math></span></p>
+<p>However, applying a fresh simple-interest contract to the <strong>maturity amount</strong> of the first contract changes the principal for the second. For 1,000 at 5%:</p>
+<ul>
+<li>One two-year simple-interest calculation gives 1,000(1 + .05 × 2) = 1,100.</li>
+<li>One year gives 1,050. Reinvesting the entire 1,050 for another year at 5% gives 1,102.50.</li>
+</ul>
+<p>The extra 2.50 is interest on the first year's interest. Algebraically,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">(1+rt_1)(1+rt_2)=1+r(t_1+t_2)+r^2t_1t_2.</annotation></semantics></math></span></p>
+<p>Thus the simple accumulation factor does not generally have the composition property of the compound factor in Section 9.1. Do not move between arbitrary valuation dates by repeatedly restarting a simple-interest factor and assume that it preserves the original unchanged-principal contract. Use the contract's origin and accrual terms consistently.</p>
+<p>If the principal changes because of a repayment or a new advance, this section's single P no longer describes the entire arrangement. A richer schedule must specify the outstanding principal and interest-payment treatment over each interval.</p>
+<h2 id="standalone-python-lab">Standalone Python lab</h2>
+<p>Save the complete listing as <code>simple_interest.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python simple_interest.py
+python -m compileall -q simple_interest.py</code></pre>
+<p>On Windows, <code>py -3.12</code> may replace <code>python</code>. No third-party dependencies are needed. Publication checks used Python 3.12.14 on Linux; Windows execution was not performed.</p>
+<p>The helper accepts finite nonnegative real numeric inputs and rejects booleans. <code>time</code> is allowed to be fractional. The separate <code>year_fraction</code> helper accepts nonnegative integer day counts and an explicitly supported fixed denominator. Input checks do not establish a payment's contractual terms or the correctness of a supplied day count.</p>
+<p>A nonzero scalar that becomes zero during conversion to float is rejected. This is a binary floating-point teaching implementation. It rejects nonfinite results and total underflow of nonzero interest; it does not promise arbitrary-range arithmetic or exact monetary settlement. Evaluation order and finite precision can affect extreme inputs, and interest smaller than the principal's representable spacing can be lost in the addition to principal. Use suitable numerical tools and a documented rounding policy when exact decimal settlement is required; Python's Decimal documentation explains the separate decimal arithmetic model [2].</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Simple interest on unchanged principal, using matched rate/time units."""
+import math
+from numbers import Real
+from fractions import Fraction
+import unittest
+
+
+def nonnegative(value: object, name: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f'{name} must be a real number, not bool')
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f'{name} outside float range') from exc
+    if result == 0 and value != 0:
+        raise ValueError('nonzero input underflowed during float conversion')
+    if not math.isfinite(result) or result &lt; 0:
+        raise ValueError(f'{name} must be finite and nonnegative')
+    return result
+
+
+def simple_interest(principal: object, rate: object, time: object) -&gt; tuple[float, float]:
+    """Return (interest, maturity amount); no interim payments or rounding."""
+    p = nonnegative(principal, 'principal')
+    r = nonnegative(rate, 'rate')
+    t = nonnegative(time, 'time')
+    if p == 0 or r == 0 or t == 0:
+        return 0.0, p
+    interest = p*r*t
+    amount = p+interest
+    if not math.isfinite(interest) or not math.isfinite(amount):
+        raise ValueError('result outside supported float range')
+    if interest == 0:
+        raise ValueError('nonzero interest underflowed to zero')
+    return interest, amount
+
+
+def year_fraction(days: object, basis: object) -&gt; float:
+    """Caller supplies elapsed days; fixed illustrative denominator only."""
+    if isinstance(days, bool) or not isinstance(days, int):
+        raise TypeError('days must be an integer, not bool')
+    if days &lt; 0:
+        raise ValueError('days must be nonnegative')
+    if isinstance(basis, bool) or not isinstance(basis, int):
+        raise TypeError('basis must be an integer')
+    if basis not in (360, 365):
+        raise ValueError('supported fixed bases are 360 and 365')
+    return days/basis
+
+
+class SimpleInterestTests(unittest.TestCase):
+    def test_01_reference_case(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_interest(Fraction(1, 1&lt;&lt;2000), .05, 1)
+        self.assertEqual(simple_interest(2400,.06,1.5),(216,2616))
+
+    def test_02_matching_monthly_units(self) -&gt; None:
+        annual = simple_interest(2400,.06,1.5)
+        monthly = simple_interest(2400,.005,18)
+        self.assertAlmostEqual(annual[0],monthly[0])
+        self.assertAlmostEqual(annual[1],monthly[1])
+
+    def test_03_fixed_day_bases(self) -&gt; None:
+        self.assertAlmostEqual(simple_interest(10000,.06,year_fraction(90,360))[0],150)
+        self.assertAlmostEqual(simple_interest(10000,.06,year_fraction(90,365))[0],147.94520547945206)
+
+    def test_04_zero_boundaries(self) -&gt; None:
+        self.assertEqual(simple_interest(2400,0,1.5),(0,2400))
+        self.assertEqual(simple_interest(2400,.06,0),(0,2400))
+        self.assertEqual(simple_interest(0,.06,1.5),(0,0))
+
+    def test_05_additive_interest_not_rollover(self) -&gt; None:
+        first = simple_interest(1000,.05,1)[0]
+        second = simple_interest(1000,.05,1)[0]
+        total = simple_interest(1000,.05,2)
+        self.assertEqual(first+second,total[0])
+        rolled = simple_interest(simple_interest(1000,.05,1)[1],.05,1)[1]
+        self.assertEqual(total[1],1100)
+        self.assertEqual(rolled,1102.5)
+        self.assertNotEqual(rolled,total[1])
+
+    def test_06_scalar_input_rejection(self) -&gt; None:
+        for field in range(3):
+            for bad in [True,'1',None]:
+                args: list[object]=[2400,.06,1.5];args[field]=bad
+                with self.assertRaises(TypeError): simple_interest(*args)
+            for bad in [-1,float('nan'),float('inf')]:
+                args=[2400,.06,1.5];args[field]=bad
+                with self.assertRaises(ValueError): simple_interest(*args)
+
+    def test_07_day_input_rejection(self) -&gt; None:
+        for bad in [True,90.5,'90']:
+            with self.assertRaises(TypeError): year_fraction(bad,360)
+        with self.assertRaises(ValueError): year_fraction(-1,360)
+        with self.assertRaises(ValueError): year_fraction(90,366)
+        with self.assertRaises(TypeError): year_fraction(90,True)
+
+    def test_08_numerical_range_and_maturity_identity(self) -&gt; None:
+        with self.assertRaises(ValueError): simple_interest(1e308,10,2)
+        with self.assertRaises(ValueError): simple_interest(5e-324,.1,.1)
+        with self.assertRaises(ValueError): simple_interest(10**1000,.05,1)
+        interest,amount=simple_interest(3500,.042,2.25)
+        self.assertAlmostEqual(amount-3500,interest)
+        self.assertAlmostEqual(interest,330.75)
+
+
+if __name__ == '__main__':
+    interest,amount=simple_interest(2400,.06,1.5)
+    print(f'Interest: {interest:.2f}; maturity amount: {amount:.2f}')
+    unittest.main(verbosity=2)</code></pre>
+<p>Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>Interest: 216.00; maturity amount: 2616.00</code></pre>
+<p>Eight reference tests pass, and compilation succeeds. The checks cover the main example, annual/monthly unit consistency, fixed day bases, zero boundaries, additive interest versus rollover, rejected scalar and day inputs, numerical range failures, and the maturity identity on a stated fixture. These tests validate the implementation under its documented scope; they do not certify a financial product's conventions.</p>
+<h2 id="practice-with-answers">Practice with answers</h2>
+<ol type="1">
+<li>Calculate simple interest on 3,500 at 4.2% annually for 2.25 years. <strong>Answer:</strong> interest 330.75; principal plus interest 3,830.75.</li>
+<li>Calculate interest on 8,000 at 3% annually for six months, explicitly treating six months as half a year. <strong>Answer:</strong> 120; maturity amount 8,120.</li>
+<li>Use 12,000 at 4.5% annually for 60 supplied days on a fixed 360-day denominator. <strong>Answer:</strong> 90 interest; 12,090 maturity amount. A different basis must be calculated separately.</li>
+<li>With 1,000 at 5% simple annually, how much interest accrues during year 2 if the original principal is unchanged? <strong>Answer:</strong> 50. A result of 52.50 implies that the first year's interest became part of the interest-bearing base.</li>
+<li>Does 216 of interest over 18 months mean a 9% annual rate? <strong>Answer:</strong> no. It is 216/2,400 = 9% over the full 1.5-year term; dividing by 1.5 recovers the stated 6% annual simple rate.</li>
+</ol>
+<p>The next section develops the changing interest-bearing base explicitly: <strong>9.4 — Compound Interest</strong>.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><a href="https://boe.ca.gov/info/tvm/lesson1.html">California State Board of Equalization — Time Value of Money, Lesson 1: Simple versus Compound Interest</a>. Primary public educational reference for the original-principal definition of simple interest. Derivations, numerical examples, code, and exercises in this section are independently developed.</li>
+<li><a href="https://docs.python.org/3.12/library/decimal.html">Python 3.12 decimal documentation</a>. Reference for decimal arithmetic and explicit precision/rounding contexts, distinguished here from the float lab.</li>
+<li><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 math documentation</a> and <a href="https://docs.python.org/3.12/library/unittest.html">unittest documentation</a>. Standard-library interfaces used in the standalone lab.</li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition completed by the author. Review checked units, unchanged-principal assumptions, interest versus maturity amount, accrual versus payment timing, explicit day denominators, rollover algebra, input scope, numerical limitations, original examples, references, and listing consistency. Eight tests and compilation passed on the recorded Linux runtime. This author review is not independent certification. No external charts, data, or source prose are reproduced.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.02-financial-timelines.html">Previous · 9.2 — Financial Timelines</a><a href="9.04-compound-interest.html">Next · 9.4 — Compound Interest</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

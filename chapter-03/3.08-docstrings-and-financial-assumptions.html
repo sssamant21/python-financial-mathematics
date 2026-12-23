@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.8 — Docstrings and Financial Assumptions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="38--docstrings-and-financial-assumptions">3.8 — Docstrings and Financial Assumptions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Scoped author-side validation recorded; independent acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<hr>
+<h2 id="381-purpose">3.8.1 Purpose</h2>
+<p>A type hint can say that a rate is Decimal. It cannot explain whether that rate is annual, monthly, effective, or nominal. A function name can suggest valuation, but it cannot fully establish the valuation date or cash-flow timing.</p>
+<p>Docstrings put that meaning next to the implementation. This section develops a practical documentation contract for financial functions, then verifies selected examples with doctest and explicit checks.</p>
+<p>Detailed present- and future-value function design follows in Section 3.9. Here the emphasis is documenting assumptions accurately and making documentation agree with observable behavior.</p>
+<h2 id="382-learning-objectives">3.8.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Write and inspect a function docstring.</li>
+<li>Distinguish documentation from annotations and runtime validation.</li>
+<li>State financial units, timing, rate conventions, and supported domains.</li>
+<li>Describe numerical policy and failure behavior accurately.</li>
+<li>Create executable documentation examples.</li>
+<li>Detect documentation drift through review and tests.</li>
+</ol>
+<h2 id="383-what-makes-a-function-docstring">3.8.3 What Makes a Function Docstring?</h2>
+<p>An ordinary string literal placed as the first statement in the function body becomes its docstring in normal execution; bytes literals and formatted string expressions are not docstrings.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def signed_difference(
+    ending_amount: Decimal,
+    starting_amount: Decimal,
+) -&gt; Decimal:
+    """Return ending amount minus starting amount in the same currency."""
+    return ending_amount - starting_amount
+
+
+assert signed_difference.__doc__ is not None
+assert "same currency" in signed_difference.__doc__</code></pre>
+<p>Triple double quotes are the convention used in this book. A longer docstring begins with a concise summary, followed by a blank line and supporting detail.</p>
+<p>PEP 257 provides conventions rather than a requirement to use a particular Parameters or Returns markup. The headings used below are this book's readable house style.</p>
+<h2 id="384-comments-annotations-and-docstrings">3.8.4 Comments, Annotations, and Docstrings</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>Main purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Annotation</td>
+<td>Expected representation</td>
+<td>periodic_rate: Decimal</td>
+</tr>
+<tr class="even">
+<td>Docstring</td>
+<td>Public computational and financial contract</td>
+<td>Effective rate per modeled period</td>
+</tr>
+<tr class="odd">
+<td>Comment</td>
+<td>Explain implementation reasoning</td>
+<td>Validate before comparing</td>
+</tr>
+<tr class="even">
+<td>Runtime check</td>
+<td>Enforce supported actual inputs</td>
+<td>Reject non-finite rates</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td>Verify selected observable behavior</td>
+<td>Zero periods preserves principal</td>
+</tr>
+</tbody>
+</table>
+</div><p>A comment saying “multiply principal by factor” adds little if the expression already shows that. A comment explaining why rounding is deferred can preserve a consequential design decision.</p>
+<p>Documentation describes the contract. It does not make unsupported inputs valid or enforce the statements it contains.</p>
+<h2 id="385-inspecting-documentation">3.8.5 Inspecting Documentation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import inspect
+
+documentation = inspect.getdoc(signed_difference)
+assert documentation is not None
+assert documentation.startswith("Return ending amount")</code></pre>
+<p>inspect.getdoc retrieves documentation with indentation cleaned for presentation. help(signed_difference) is also useful interactively.</p>
+<p>Ordinary Python execution retains docstrings. Python's -OO optimization can remove them, so documentation-inspection checks in this section should run without optimization.</p>
+<h2 id="386-a-financial-contract-checklist">3.8.6 A Financial Contract Checklist</h2>
+<p>Before implementing a reusable financial function, answer these questions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Contract element</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Purpose</td>
+<td>What quantity is computed?</td>
+</tr>
+<tr class="even">
+<td>Inputs</td>
+<td>What does each parameter mean?</td>
+</tr>
+<tr class="odd">
+<td>Units</td>
+<td>Currency, amount scale, rate units, and period units?</td>
+</tr>
+<tr class="even">
+<td>Timing</td>
+<td>When are principal, contributions, and valuation observed?</td>
+</tr>
+<tr class="odd">
+<td>Rate convention</td>
+<td>Effective periodic, nominal annual, or another convention?</td>
+</tr>
+<tr class="even">
+<td>Domain</td>
+<td>Which representations and values are supported?</td>
+</tr>
+<tr class="odd">
+<td>Output</td>
+<td>What does the returned quantity represent and when?</td>
+</tr>
+<tr class="even">
+<td>Numerical policy</td>
+<td>Precision context, quantization boundaries, and display rules?</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>Which inputs are rejected and how?</td>
+</tr>
+<tr class="even">
+<td>State</td>
+<td>Are inputs mutated or external state consulted?</td>
+</tr>
+<tr class="odd">
+<td>Limits</td>
+<td>Which real-world features are excluded?</td>
+</tr>
+</tbody>
+</table>
+</div><p>A function's supported domain may be narrower than the mathematical expression's possible domain. State the implemented policy rather than implying universal financial restrictions.</p>
+<h2 id="387-rate-units-and-period-counts">3.8.7 Rate Units and Period Counts</h2>
+<p>For accumulation:</p>
+<p>FV = principal × (1 + periodic_rate) ** periods.</p>
+<p>A periodic_rate of Decimal("0.05") means 5% per modeled period. It does not mean 5 percentage points added to another rate, or necessarily 5% annually.</p>
+<p>If the modeled period is a month, the rate must match that monthly period. A nominal annual rate compounded monthly and an effective annual rate require different conversions before being used as effective monthly inputs.</p>
+<p>A docstring should say whether conversion occurs inside the function. The lab performs no rate conversion.</p>
+<h2 id="388-timing-changes-the-model">3.8.8 Timing Changes the Model</h2>
+<p>For one period:</p>
+<ul>
+<li>End contribution: ending_balance = balance × (1 + rate) + contribution.</li>
+<li>Beginning contribution: ending_balance = (balance + contribution) × (1 + rate).</li>
+</ul>
+<p>For a balance of 1000, a rate of 5%, and a contribution of 100, the results are 1150 and 1155 respectively, measured at the end of the period in the same currency and scale. In exact arithmetic beginning minus end equals contribution × rate. A negative rate can reverse the ordering.</p>
+<p>Both formulas can be correct under their stated assumptions. A docstring that says only “calculate balance with contribution” leaves an important modeling choice unresolved.</p>
+<p>When a parameter controls timing, document every accepted option and the default. When timing is fixed, state it directly.</p>
+<h2 id="389-currency-and-valuation-time">3.8.9 Currency and Valuation Time</h2>
+<p>Returning Decimal("1102.50") does not specify its currency or date. State that the output uses the same currency as the principal and represents the end of the requested number of periods.</p>
+<p>This chapter's amount functions do not convert currency. The caller must supply compatible quantities. A Decimal type check cannot distinguish dollars from cents or USD from EUR.</p>
+<p>Document the valuation timeline even when actual dates are not modeled. Date conventions, calendars, and irregular cash flows require additional models later.</p>
+<h2 id="3810-numerical-policy">3.8.10 Numerical Policy</h2>
+<p>Avoid claiming that Decimal results are always exact. Arithmetic depends on the active Decimal context, and some operations round.</p>
+<p>A useful policy distinguishes:</p>
+<ol type="1">
+<li>Input construction: controlled Decimal values constructed from strings.</li>
+<li>Arithmetic precision: active Decimal context.</li>
+<li>Business quantization: any explicit rounding to currency increments.</li>
+<li>Presentation: caller-selected display formatting.</li>
+</ol>
+<p>If no explicit cent rounding occurs, say so. Formatting a result to two decimal places does not mean the returned object was quantized to cents.</p>
+<p>If arithmetic can signal exceptional conditions for extreme inputs, document how trapped exceptions propagate and which unusable results are rejected when traps are disabled. Finite outputs still may be inaccurate under unsuitable precision, exponent bounds or rounding.</p>
+<h2 id="3811-failure-and-boundary-behavior">3.8.11 Failure and Boundary Behavior</h2>
+<p>Document representation errors separately from unsupported values.</p>
+<p>A function can use TypeError for a string where Decimal is required, and ValueError for a Decimal principal that is negative or non-finite.</p>
+<p>The period-count policy used here rejects bool, allows zero, and caps the count at 1000. That cap is an implementation limit for the teaching model, not a mathematical law.</p>
+<p>At zero periods the function returns the principal under its supported domain. It still validates all arguments, including the rate, before computing. A zero-period call therefore does not bypass an invalid rate.</p>
+<h2 id="3812-executable-examples">3.8.12 Executable Examples</h2>
+<p>doctest finds interactive examples in documentation and compares their executed output with the stated output.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>def net_cash_flow(inflow: Decimal, outflow: Decimal) -&gt; Decimal:
+    """Return inflow minus outflow for one currency and period.
+
+    Inputs are assumed to be validated finite Decimal amounts.
+    Outflow is a nonnegative magnitude, subtracted once.
+    Negative net cash flow is a supported result.
+
+    &gt;&gt;&gt; net_cash_flow(Decimal("100"), Decimal("120"))
+    Decimal('-20')
+    """
+    return inflow - outflow</code></pre>
+<p>Examples should demonstrate the intended interface and consequential boundaries. doctest checks the examples supplied; it does not prove the formula, validate every possible input, or detect every undocumented assumption.</p>
+<p>Decimal representations can preserve trailing zeros. Formatting in an example can make a display result easier to read, but separate checks should still verify the numeric value.</p>
+<h2 id="3813-hands-on-lab--document-inspect-and-verify">3.8.13 Hands-On Lab — Document, Inspect, and Verify</h2>
+<p>Save the following complete module as docstrings_lab.py. It requires Python 3.10 or later and only standard-library modules.</p>
+<p>The docstring is deliberately detailed because it is the central learning artifact. Smaller internal functions may need less detail when their contract is already clear.</p>
+<p>The guarded valuation requires exact <code>Decimal</code> principal/rate and exact <code>int</code> periods. At zero horizon it returns the principal without arithmetic after validation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Demonstrate a documented compound-accumulation contract."""
+
+from decimal import Decimal
+import doctest
+import inspect
+
+
+def future_value(
+    principal: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -&gt; Decimal:
+    """Return a principal's accumulated amount after matching periods.
+
+    Parameters
+    ----------
+    principal:
+        Finite, nonnegative exact Decimal amount at period 0.
+    periodic_rate:
+        Finite exact Decimal effective rate per modeled period, greater than -1.
+        Supply 5% as Decimal("0.05"), not Decimal("5").
+    periods:
+        Exact int number of matching periods from 0 through 1000.
+        Boolean values and other int subclasses are not supported.
+
+    Returns
+    -------
+    Decimal
+        Amount at the end of the specified periods, in the principal's
+        currency. Zero periods returns the principal after validation.
+
+    Assumptions
+    -----------
+    One constant effective rate applies to every modeled period.
+    No intermediate contributions, withdrawals, fees, taxes, inflation
+    adjustment, currency conversion, or rate conversion is performed.
+    The caller is responsible for currency and period compatibility.
+
+    Numerical policy
+    ----------------
+    Arithmetic follows the active Decimal context. No explicit currency
+    quantization is applied. The caller controls display formatting.
+    Trapped Decimal exceptions propagate; arithmetic may set context flags.
+    The guards reject non-finite or nonpositive growth factors, non-finite
+    output, and positive principal rounded to zero. Finite rounding and
+    subnormal results can still occur.
+
+    Raises
+    ------
+    TypeError
+        An amount or rate is not an exact Decimal, or periods is not
+        an exact int (excluding bool and other subclasses).
+    ValueError
+        A Decimal input is non-finite, principal is negative, rate is
+        at or below -1, periods is outside the supported range,
+        or arithmetic produces an unusable growth factor or amount.
+
+    State
+    -----
+    Does not mutate inputs or read a market rate, clock, or file.
+    The active Decimal arithmetic context remains a numerical dependency;
+    its status flags are not isolated.
+
+    Examples
+    --------
+    &gt;&gt;&gt; future_value(Decimal("1000"), Decimal("0.05"), 2) == Decimal("1102.50")
+    True
+    &gt;&gt;&gt; future_value(Decimal("1000"), Decimal("0.05"), 0) == Decimal("1000")
+    True
+    &gt;&gt;&gt; future_value(Decimal("1000"), Decimal("0"), 10) == Decimal("1000")
+    True
+    &gt;&gt;&gt; format(future_value(Decimal("1000"), Decimal("-0.10"), 1), ".2f")
+    '900.00'
+    &gt;&gt;&gt; future_value(Decimal("1000"), Decimal("-1"), 2)
+    Traceback (most recent call last):
+        ...
+    ValueError: periodic_rate must be finite and greater than -1
+    """
+    if type(principal) is not Decimal:
+        raise TypeError("principal must be Decimal")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError("periodic_rate must be Decimal")
+    if type(periods) is not int:
+        raise TypeError("periods must be an integer excluding bool")
+    if not principal.is_finite() or principal &lt; 0:
+        raise ValueError("principal must be finite and nonnegative")
+    if not periodic_rate.is_finite() or periodic_rate &lt;= Decimal("-1"):
+        raise ValueError("periodic_rate must be finite and greater than -1")
+    if not 0 &lt;= periods &lt;= 1000:
+        raise ValueError("periods must be between 0 and 1000")
+
+    if periods == 0:
+        return principal
+    factor = Decimal("1") + periodic_rate
+    if not factor.is_finite() or factor &lt;= 0:
+        raise ValueError("growth factor must be finite and positive")
+    growth = factor ** periods
+    if not growth.is_finite() or growth &lt;= 0:
+        raise ValueError("accumulated growth factor must be finite and positive")
+    amount = principal * growth
+    if not amount.is_finite() or (principal &gt; 0 and amount == 0):
+        raise ValueError("unusable accumulated amount")
+    return amount
+
+
+def run_contract_checks() -&gt; None:
+    """Verify selected documented boundary and failure behavior."""
+    documentation = inspect.getdoc(future_value)
+    assert documentation is not None
+    assert "effective rate per modeled period" in documentation
+    assert "No explicit currency" in documentation
+    assert "Does not mutate inputs" in documentation
+
+    principal = Decimal("1000")
+    rate = Decimal("0.05")
+    amount = future_value(principal, rate, 2)
+    assert amount == Decimal("1102.50")
+    assert isinstance(amount, Decimal)
+    assert principal == Decimal("1000")
+    assert rate == Decimal("0.05")
+    assert future_value(Decimal("0"), rate, 2) == Decimal("0")
+
+    # A negative period is an integer but violates the documented domain.
+    try:
+        future_value(principal, rate, -1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Expected negative-period rejection")
+
+    # bool requires a runtime exclusion beyond an int annotation.
+    try:
+        future_value(principal, rate, True)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("Expected bool rejection")
+
+    # Even a zero-period call validates the non-finite rate first.
+    try:
+        future_value(principal, Decimal("NaN"), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Expected non-finite-rate rejection")
+
+
+if __name__ == "__main__":
+    results = doctest.testmod()
+    if results.failed:
+        raise SystemExit(1)
+    run_contract_checks()
+    print(f"PASS: {results.attempted} docstring examples")
+    print("PASS: financial contract boundary checks")</code></pre>
+<p>The <strong>main</strong> guard runs verification when the file is executed directly. Importing this module defines its functions without running those checks or printing the success messages.</p>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py docstrings_lab.py
+py -m doctest -v docstrings_lab.py</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 docstrings_lab.py
+python3 -m doctest -v docstrings_lab.py</code></pre>
+<p>Expected output from the direct script command:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>PASS: 5 docstring examples
+PASS: financial contract boundary checks</code></pre>
+<p>The verbose doctest command separately reports each of the five examples. It does not call run_contract_checks, because importing the module does not enter the <strong>main</strong> block.</p>
+<p>Run normally without -O or -OO. Assertions support this instructional verification; production input rejection is implemented using exceptions.</p>
+<h2 id="3814-documentation-drift-exercise">3.8.14 Documentation Drift Exercise</h2>
+<p>Make a temporary copy of the lab and change the first example's expected Boolean from True to False. The doctest command should report a failure.</p>
+<p>Then restore that expectation. Change only the prose to claim beginning-of-period contributions are supported. The examples may still pass because they contain no contribution input or check.</p>
+<p>The exercise shows two different review needs: executable examples catch selected behavioral mismatches, while a human contract review must also compare claims with the actual interface and implementation.</p>
+<p>Do not publish an intentionally broken copy as canonical material.</p>
+<h2 id="3815-reviewing-a-contract-against-code">3.8.15 Reviewing a Contract Against Code</h2>
+<p>For the lab, trace each promise to evidence:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Implementation or check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Decimal principal and rate</td>
+<td>Explicit exact-type guards</td>
+</tr>
+<tr class="even">
+<td>Finite inputs</td>
+<td>is_finite checks before comparisons</td>
+</tr>
+<tr class="odd">
+<td>Nonnegative principal</td>
+<td>Domain check</td>
+</tr>
+<tr class="even">
+<td>Rate greater than -1</td>
+<td>Domain check</td>
+</tr>
+<tr class="odd">
+<td>Integer periods excluding bool</td>
+<td>Separate representation guard</td>
+</tr>
+<tr class="even">
+<td>Zero through 1000 periods</td>
+<td>Range check</td>
+</tr>
+<tr class="odd">
+<td>Zero-period behavior</td>
+<td>Docstring example and numeric check</td>
+</tr>
+<tr class="even">
+<td>No rate conversion</td>
+<td>Formula uses supplied periodic_rate directly</td>
+</tr>
+<tr class="odd">
+<td>No explicit currency quantization</td>
+<td>No quantize operation</td>
+</tr>
+<tr class="even">
+<td>No input mutation</td>
+<td>Immutable numeric inputs and result calculation; active context flags may change</td>
+</tr>
+<tr class="odd">
+<td>Unusable result rejection</td>
+<td>Factor/result guards, including zeroed positive principal</td>
+</tr>
+<tr class="even">
+<td>Active numerical context</td>
+<td>Decimal arithmetic follows its context</td>
+</tr>
+</tbody>
+</table>
+</div><p>A keyword search for “quantize” or “currency” alone cannot prove the contract. Review data flow, arithmetic, and boundaries together.</p>
+<p>A source reference supports technical behavior, but it does not verify that the financial assumptions chosen for a specific use case are appropriate.</p>
+<h2 id="3816-a-reusable-docstring-outline">3.8.16 A Reusable Docstring Outline</h2>
+<p>For substantial financial functions, use this outline as a starting point:</p>
+<ol type="1">
+<li>Concise summary of the quantity computed.</li>
+<li>Parameters, including units and supported values.</li>
+<li>Returns, including currency, valuation time, and absence semantics.</li>
+<li>Assumptions and excluded features.</li>
+<li>Numerical policy and external dependencies.</li>
+<li>Raises, including known domain failures and propagated arithmetic signals.</li>
+<li>State and mutation behavior when consequential.</li>
+<li>Executable examples covering normal use and an important boundary.</li>
+</ol>
+<p>Adapt the detail to the function. Avoid copying a large template with claims that have not been implemented.</p>
+<p>Module documentation can hold shared conventions, while each function should make deviations and consequential local assumptions discoverable.</p>
+<h2 id="3817-exercises-and-applied-problems">3.8.17 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Write a docstring for signed_difference that states the no-intermediate-cash-flow assumption when it is used as investment gain.</li>
+<li>Document both contribution timings for the balance function in Section 3.5.</li>
+<li>Add a doctest showing that a zero principal remains zero under the supported model.</li>
+<li>Add a runtime test for an infinite principal and compare the observed failure with the Raises section.</li>
+<li>Explain why a 5% rate without a period convention is insufficient documentation.</li>
+<li>Describe how an explicit cent-quantization policy would change the documented contract.</li>
+<li>Explain why a passing doctest does not verify all prose claims.</li>
+<li>Change the maximum horizon deliberately and list the implementation, documentation, and tests that need reconciliation.</li>
+<li>Compare an annotation's role with a docstring's role for a Decimal rate.</li>
+</ol>
+<p>See <a href="3.15-exercises-and-applied-problems.html">chapter-wide exercises</a>, <a href="solutions/3.15-solutions-and-reference-implementations.html">companion solutions</a>, and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-07-08/README.md">scoped exercise evidence</a>.</p>
+<h2 id="3818-troubleshooting-guide">3.8.18 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely issue</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Function has no <strong>doc</strong> text</td>
+<td>String is not its first statement, or docstrings removed</td>
+<td>Fix placement and run without -OO</td>
+</tr>
+<tr class="even">
+<td>Example fails on displayed output</td>
+<td>Expected representation differs</td>
+<td>Check numeric correctness and intended display policy</td>
+</tr>
+<tr class="odd">
+<td>Documentation says annual but code uses monthly inputs</td>
+<td>Unit contract mismatch</td>
+<td>Reconcile names, conversions, and examples</td>
+</tr>
+<tr class="even">
+<td>Raises section misses a failure</td>
+<td>Domain or arithmetic path omitted</td>
+<td>Review all guards and numerical operations</td>
+</tr>
+<tr class="odd">
+<td>Examples pass but real use is wrong</td>
+<td>Important assumption undocumented or untested</td>
+<td>Review the financial contract</td>
+</tr>
+<tr class="even">
+<td>help text is hard to read</td>
+<td>Weak summary or inconsistent indentation</td>
+<td>Use a concise summary and clean sections</td>
+</tr>
+<tr class="odd">
+<td>Import prints verification output</td>
+<td>Top-level test execution</td>
+<td>Use an entry-point guard</td>
+</tr>
+<tr class="even">
+<td>Rounding promise does not match returned object</td>
+<td>Formatting confused with quantization</td>
+<td>Document and implement boundaries separately</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="3819-key-takeaways">3.8.19 Key Takeaways</h2>
+<p>A financial docstring explains meaning that types and names cannot fully express. Document rate conventions, units, timing, supported values, output semantics, numerical policy, and failures.</p>
+<p>Keep that contract aligned with the implementation. Executable examples strengthen documentation, while boundary tests and direct review cover what examples leave unstated.</p>
+<h2 id="references">References</h2>
+<p>Sources checked for relevance in the detailed review on 2026-12-22:</p>
+<ol type="1">
+<li>Goodger, D., and van Rossum, G. <a href="https://peps.python.org/pep-0257/">PEP 257 — Docstring Conventions</a>. Supports placement, summary structure, and documentation conventions.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/doctest.html">doctest — Test interactive Python examples</a>. Supports executable examples, output comparison, and command-line verification.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/inspect.html#inspect.getdoc">inspect.getdoc</a>. Supports retrieving and cleaning documentation.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports the numerical policies established in previous sections.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/using/cmdline.html#cmdoption-OO">Command-line optimization options</a>. Supports the qualification concerning removal of docstrings.</li>
+</ol>
+<p>The accumulation model applies the stated periodic factor repeatedly. See <a href="https://openstax.org/books/principles-finance/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax Principles of Finance, 7.3</a> and <a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">OpenStax — 8.2 Annuities</a> for the time-value and timing background. The examples are presented as instructional synthesis; no external dataset or figure is used here. Author provenance, originality and distribution rights remain subject to review.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed documentation guidance, financial assumptions, examples, exercises, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed docstring placement, inspection, doctest execution, entry-point behavior, model assumptions, numerical policy, and boundary rules.</li>
+<li><strong>Production + Copyright Review:</strong> Checked the locked title, continuity, code presentation, source links, expected output, and prose and implementations with a sampled expression comparison; originality and distribution rights are not established.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all four Python code blocks, five lab doctests, the standalone contract checks, and silent-import verification. The historical record reports Mypy 2.4.0 passing the lab with --strict. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/foundation.log">chapter harness</a> reran strict checks with mypy 2.5.0.</li>
+<li><strong>Validation scope:</strong> Instructional examples and selected contract behavior; no production model certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="3.07-type-hints-for-financial-functions.html">3.7 — Type Hints for Financial Functions</a><br>
+<strong>Next:</strong> 3.9 — Designing Present- and Future-Value Functions</p>
+<p><strong>3.8 — Docstrings and Financial Assumptions — revised manuscript; see scoped QA evidence.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="3.07-type-hints-for-financial-functions.html">Previous · 3.7 — Type Hints for Financial Functions</a><a href="3.09-designing-present-and-future-value-functions.html">Next · 3.9 — Designing Present- and Future-Value Functions</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

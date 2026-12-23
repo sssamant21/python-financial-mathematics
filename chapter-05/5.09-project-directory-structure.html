@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.9 — Project Directory Structure</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="59--project-directory-structure">5.9 — Project Directory Structure</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<p><strong>Input contract.</strong> As in Chapter 4, use built-in lists and dictionaries with exact string keys. A subclass can override iteration and hide a row from validation. The public validator raises <code>TypeError</code> for these subclasses. Keep inputs stable during the call.</p>
+<h2 id="591-purpose">5.9.1 Purpose</h2>
+<p>A clear directory layout tells a reviewer where reusable logic, application startup, tests, and input examples belong. It also makes the intended launch directory explicit so imports and file paths do not work only by accident.</p>
+<p>This section builds a small flat-layout project with a package, a command-line entry point, tests, and a synthetic input fixture. The lab runs from the project root without installation. Installed-package validation and distribution configuration remain separate concerns.</p>
+<h2 id="592-learning-objectives">5.9.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Separate source, tests, documentation, fixtures, and generated state.</li>
+<li>Compare flat and src layouts without treating either as universally best.</li>
+<li>Specify the working directory for launch and test discovery.</li>
+<li>Distinguish import resolution from data-path resolution.</li>
+<li>Keep environments and generated artifacts outside tracked source.</li>
+<li>Verify a layout through an executable application and discovered tests.</li>
+</ol>
+<h2 id="593-assign-responsibilities-before-creating-folders">5.9.3 Assign Responsibilities Before Creating Folders</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Responsibility</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Package source</td>
+<td>Reusable domain logic</td>
+<td>financial_layout/quantities.py</td>
+</tr>
+<tr class="even">
+<td>Entry point</td>
+<td>Arguments, input access, display</td>
+<td>financial_layout/<strong>main</strong>.py</td>
+</tr>
+<tr class="odd">
+<td>Tests</td>
+<td>Public contracts and application integration</td>
+<td>tests/test_layout.py</td>
+</tr>
+<tr class="even">
+<td>Synthetic fixtures</td>
+<td>Small reproducible teaching inputs</td>
+<td>fixtures/holdings.json</td>
+</tr>
+<tr class="odd">
+<td>Documentation</td>
+<td>Setup and exact commands</td>
+<td>README.md</td>
+</tr>
+<tr class="even">
+<td>Generated state</td>
+<td>Environments, bytecode, temporary results</td>
+<td>Excluded using .gitignore</td>
+</tr>
+</tbody>
+</table>
+</div><p>Avoid creating empty folders for every possible future feature. Start with responsibilities the current project actually has. This application prints a report and therefore needs no persistent reports directory yet.</p>
+<p>The fixture contains only synthetic identifiers and quantities. Real financial or personal data needs an explicit storage and access policy; a directory named fixtures is not evidence that arbitrary data is suitable for a repository.</p>
+<h2 id="594-flat-layout-and-src-layout">5.9.4 Flat Layout and src Layout</h2>
+<p>In a flat layout, the import-package directory is directly under the project root. This makes the current lab easy to launch locally, but can let tests import working-tree code even when a distribution is incomplete.</p>
+<p>In a src layout, importable source sits below src/. That generally requires installing the project into an environment or another deliberate import setup. It helps distinguish installed code from incidental project-root files. An editable installation and a regular wheel installation still exercise different deployment paths.</p>
+<p>This lab uses flat layout deliberately and makes no installed-distribution claim. A maintained package project can use src layout with a documented build/install process, as developed in Section 5.12. Do not add sys.path edits merely to make an unexplained layout pass its tests.</p>
+<h2 id="595-exact-lab-layout">5.9.5 Exact Lab Layout</h2>
+<p>Create a new working directory and the following files. Paths are relative to that directory, called the project root throughout this section.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Relative path</th>
+<th>Contents supplied below</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>README.md</td>
+<td>Local run/test instructions</td>
+</tr>
+<tr class="even">
+<td>.gitignore</td>
+<td>Generated-state exclusions</td>
+</tr>
+<tr class="odd">
+<td>fixtures/holdings.json</td>
+<td>Synthetic wire input</td>
+</tr>
+<tr class="even">
+<td>financial_layout/<strong>init</strong>.py</td>
+<td>Package marker</td>
+</tr>
+<tr class="odd">
+<td>financial_layout/quantities.py</td>
+<td>Validated active-ID transformation</td>
+</tr>
+<tr class="even">
+<td>financial_layout/<strong>main</strong>.py</td>
+<td>File-reading command-line entry point</td>
+</tr>
+<tr class="odd">
+<td>tests/test_layout.py</td>
+<td>Discovered tests</td>
+</tr>
+</tbody>
+</table>
+</div><p>Use the exact file names. Do not create financial_layout.py beside the package, or json.py beside the application. Conflicting names can shadow the intended imports.</p>
+<p>The stated test command runs from the project root and starts discovery at tests. For this specific discovery command, the start directory need not be a regular package; tests/test_layout.py is discovered as a test module. Avoid relying on implicit discovery rules that differ by Python version or nested namespace-package layout.</p>
+<h2 id="596-input-and-path-contracts">5.9.6 Input and Path Contracts</h2>
+<p>The JSON fixture is a list of records with exactly security_id and quantity. IDs must be exact nonempty unpadded strings unique within the input. Quantity must be a nonempty unpadded string accepted by Decimal, finite and nonnegative. Zero and fractional instrument units are valid; positive IDs are returned in source order.</p>
+<p>Numeric JSON quantities are rejected, so the wire format does not pass amounts through binary floats. Decimal text syntax is intentionally broader than fixed-scale currency text. This is a quantity view, not an economic-exposure ranking or valuation.</p>
+<p>An --input argument names a file. Relative input paths resolve against the caller's current working directory; absolute paths name the file directly. The program does not search upward for a repository root or silently substitute the fixture if a path is wrong.</p>
+<p>For this flat local project, launch from the project root so Python can discover financial_layout. An absolute input path solves data location, not package discovery. Installation would be needed for a separate installed-use workflow.</p>
+<h2 id="597-file-1--readmemd">5.9.7 File 1 — README.md</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="markdown"><code># Financial Layout Lab
+
+Requires Python 3.10 or later. No third-party runtime dependency.
+Run all commands from this directory, the project root.
+
+Windows PowerShell:
+
+    py -3 -m financial_layout --input fixtures/holdings.json
+    py -3 -m unittest discover -s tests -v
+
+Linux or macOS:
+
+    python3 -m financial_layout --input fixtures/holdings.json
+    python3 -m unittest discover -s tests -v
+
+Expected application result: Active IDs: SEC-A, SEC-C
+Input is synthetic aggregate instrument units, with no valuation.
+This is local flat-layout testing, not installed-distribution verification.</code></pre>
+<h2 id="598-file-2--gitignore">5.9.8 File 2 — .gitignore</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="gitignore"><code>.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/</code></pre>
+<p>Ignore rules do not remove files already tracked in Git and do not prevent a program from reading or writing those files. Keep source and fixtures outside .venv. Future generated reports should have an explicit output policy before adding ignore patterns that might hide useful evidence.</p>
+<h2 id="599-file-3--fixturesholdingsjson">5.9.9 File 3 — fixtures/holdings.json</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="json"><code>[
+  {"security_id": "SEC-B", "quantity": "0"},
+  {"security_id": "SEC-A", "quantity": "12.5"},
+  {"security_id": "SEC-C", "quantity": "3"}
+]</code></pre>
+<h2 id="5910-file-4--financial_layoutinitpy">5.9.10 File 4 — financial_layout/<strong>init</strong>.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Local teaching package for explicit source, input, and test responsibilities."""</code></pre>
+<p>The package marker contains no application work. The caller imports the domain module explicitly rather than relying on a broad facade for this small example.</p>
+<h2 id="5911-file-5--financial_layoutquantitiespy">5.9.11 File 5 — financial_layout/quantities.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>"""Select active IDs from validated wire records without file I/O."""
+
+from decimal import Decimal, InvalidOperation
+
+
+def active_ids(value: object) -&gt; tuple[str, ...]:
+    """Validate every row; return positive-quantity IDs in source order.
+
+    Wire quantities are strings representing finite nonnegative Decimal units.
+    Raises TypeError for wrong types, ValueError for other contract failures.
+    """
+    if type(value) is not list:
+        raise TypeError("holdings must be a list")
+    checked: list[tuple[str, Decimal]] = []
+    seen: set[str] = set()
+    for index, row in enumerate(value):
+        if type(row) is not dict:
+            raise TypeError(f"holding {index} must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"security_id", "quantity"}:
+            raise ValueError(f"holding {index} has incorrect fields")
+        sid = row["security_id"]
+        if type(sid) is not str:
+            raise TypeError("security_id must be an exact str")
+        if not sid or sid.strip() != sid:
+            raise ValueError("security_id must be nonempty and unpadded")
+        quantity_text = row["quantity"]
+        if type(quantity_text) is not str:
+            raise TypeError("quantity must be decimal text")
+        if not quantity_text or quantity_text.strip() != quantity_text:
+            raise ValueError("quantity text must be nonempty and unpadded")
+        try:
+            quantity = Decimal(quantity_text)
+        except InvalidOperation as exc:
+            raise ValueError("quantity text is invalid") from exc
+        if not quantity.is_finite() or quantity &lt; 0:
+            raise ValueError("quantity must be finite and nonnegative")
+        if sid in seen:
+            raise ValueError(f"duplicate security_id: {sid}")
+        seen.add(sid)
+        checked.append((sid, quantity))
+    return tuple(sid for sid, quantity in checked if quantity &gt; 0)</code></pre>
+<h2 id="5912-file-6--financial_layoutmainpy">5.9.12 File 6 — financial_layout/<strong>main</strong>.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""Read one explicit UTF-8 input path and display validated active IDs."""
+
+import argparse
+import json
+from pathlib import Path
+
+from .quantities import active_ids
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON member: {key}")
+        result[key] = value
+    return result
+
+
+def main(argv: list[str] | None = None) -&gt; int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    args = parser.parse_args(argv)
+    payload: object = json.loads(
+        args.input.read_text(encoding="utf-8"), object_pairs_hook=_unique_object,
+    )
+    ids = active_ids(payload)
+    print("Active IDs: " + ", ".join(ids))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>Duplicate JSON members are rejected before dictionary construction can hide them. Malformed JSON, file errors, and invalid financial inputs remain visible as failed invocations; the application never replaces them with an empty success report.</p>
+<p>The parser accepts no output path because the application prints to stdout. Full configuration precedence and environment separation follow in Section 5.10.</p>
+<h2 id="5913-file-7--teststest_layoutpy">5.9.13 File 7 — tests/test_layout.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>"""Verify local layout, explicit data paths, and public financial contracts."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from financial_layout.quantities import active_ids
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = PROJECT_ROOT / "fixtures" / "holdings.json"
+
+
+def fixture() -&gt; list[dict[str, object]]:
+    return [
+        {"security_id": "SEC-B", "quantity": "0"},
+        {"security_id": "SEC-A", "quantity": "12.5"},
+        {"security_id": "SEC-C", "quantity": "3"},
+    ]
+
+
+def application(*arguments: str) -&gt; subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "financial_layout", *arguments],
+        cwd=PROJECT_ROOT, capture_output=True, text=True, check=False, timeout=10,
+    )
+
+
+class LayoutTests(unittest.TestCase):
+    def test_expected_fixture_and_selection(self) -&gt; None:
+        self.assertEqual(json.loads(FIXTURE.read_text(encoding="utf-8")), fixture())
+        self.assertEqual(active_ids(fixture()), ("SEC-A", "SEC-C"))
+        self.assertEqual(active_ids([]), ())
+
+    def test_source_and_order(self) -&gt; None:
+        source = fixture()
+        self.assertEqual(active_ids(source), ("SEC-A", "SEC-C"))
+        self.assertEqual(source, fixture())
+        self.assertEqual(active_ids(list(reversed(source))), ("SEC-C", "SEC-A"))
+
+    def test_domain_and_identity(self) -&gt; None:
+        class Rows(list[object]):
+            pass
+
+        with self.assertRaises(TypeError):
+            active_ids(Rows())
+        for quantity in ("NaN", "sNaN", "Infinity", "-Infinity", "-1", "bad", "", " 1"):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(ValueError):
+                    active_ids([{"security_id": "A", "quantity": quantity}])
+        for invalid_type in (None, True, 1, 1.5):
+            with self.assertRaises(TypeError):
+                active_ids([{"security_id": "A", "quantity": invalid_type}])
+        with self.assertRaises(ValueError):
+            active_ids([{"security_id": "A", "quantity": "0"},
+                        {"security_id": "A", "quantity": "1"}])
+        with self.assertRaises(ValueError):
+            active_ids([{}])
+
+    def test_invalid_later_record(self) -&gt; None:
+        source = fixture() + [{"security_id": "BAD", "quantity": None}]
+        before = [dict(row) for row in source]
+        with self.assertRaises(TypeError):
+            active_ids(source)
+        self.assertEqual(source, before)
+
+    def test_relative_and_absolute_fixture_paths(self) -&gt; None:
+        for path in ("fixtures/holdings.json", str(FIXTURE)):
+            with self.subTest(path=path):
+                result = application("--input", path)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, "Active IDs: SEC-A, SEC-C\n")
+                self.assertEqual(result.stderr, "")
+
+    def test_input_outside_project(self) -&gt; None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "external.json"
+            path.write_text('[{"security_id":"OTHER","quantity":"2"}]', encoding="utf-8")
+            result = application("--input", str(path))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "Active IDs: OTHER\n")
+
+    def test_missing_and_invalid_file_fail_without_report(self) -&gt; None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.json"
+            missing = application("--input", str(path))
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertEqual(missing.stdout, "")
+            self.assertIn("FileNotFoundError", missing.stderr)
+            path.write_text('[{"security_id":"A","quantity":"1","quantity":"2"}]', encoding="utf-8")
+            invalid = application("--input", str(path))
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertEqual(invalid.stdout, "")
+            self.assertIn("duplicate JSON member", invalid.stderr)
+
+    def test_import_origin_and_quiet_initialization(self) -&gt; None:
+        code = (
+            "import financial_layout, financial_layout.__main__\n"
+            "from pathlib import Path\n"
+            "assert Path(financial_layout.__file__).resolve() == Path('financial_layout/__init__.py').resolve()\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code], cwd=PROJECT_ROOT,
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Tests locate their fixture from their own file location. That is appropriate for this fixed source-test layout; it is not a deployment rule for installed package data. The application instead receives its input path explicitly.</p>
+<h2 id="5914-run-the-project">5.9.14 Run the Project</h2>
+<p>Open a terminal at the project root, where README.md, financial_layout, fixtures, and tests are siblings.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="powershell"><code>py -3 -m financial_layout --input fixtures/holdings.json
+py -3 -m unittest discover -s tests -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="bash"><code>python3 -m financial_layout --input fixtures/holdings.json
+python3 -m unittest discover -s tests -v</code></pre>
+<p>Expected result: <code>Active IDs: SEC-A, SEC-C</code>, then eight discovered tests pass and report <code>OK</code>. Treat an unexpectedly empty discovery result as a setup defect even when the runner exits successfully.</p>
+<p>The application is tested with a project-relative fixture path, an absolute fixture path, and an absolute input path outside the project. Those invocations all keep package discovery rooted in the local project. They do not demonstrate an installed package launched from an arbitrary directory.</p>
+<h2 id="5915-maintain-the-layout-as-it-grows">5.9.15 Maintain the Layout as It Grows</h2>
+<p>Introduce build configuration when the project needs installation, not by confusing the local import directory with a distribution. Separate runtime and development dependency specifications when their roles differ. Keep environment recreation and command instructions close to the source.</p>
+<p>For later reports, decide whether output is disposable, a reproducibility artifact, or authoritative input to another process. Retain identifiers and provenance as required; do not rely on folder names to communicate financial meaning.</p>
+<p>A structural refactor should preserve public behavior. Moving validation code into a subpackage should not silently change duplicate policy, amount parsing, active selection, or error semantics. Run the public tests after moving files.</p>
+<h2 id="5916-troubleshooting">5.9.16 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No module named financial_layout</td>
+<td>Launch directory/interpreter</td>
+<td>Run documented local command from project root</td>
+</tr>
+<tr class="even">
+<td>Fixture not found</td>
+<td>Caller-relative path</td>
+<td>Use stated relative path or explicit absolute input</td>
+</tr>
+<tr class="odd">
+<td>Zero tests run</td>
+<td>Discovery start directory and test names</td>
+<td>Use -s tests and test_*.py naming</td>
+</tr>
+<tr class="even">
+<td>Tests pass locally but installed package fails</td>
+<td>Working-tree imports hide packaging gaps</td>
+<td>Add regular installed-artifact tests in packaging workflow</td>
+</tr>
+<tr class="odd">
+<td>Source disappears with environment cleanup</td>
+<td>Code placed under .venv</td>
+<td>Keep source outside generated state</td>
+</tr>
+<tr class="even">
+<td>Import triggers report</td>
+<td>Entry-point work at import time</td>
+<td>Keep main guarded</td>
+</tr>
+<tr class="odd">
+<td>Fixture silently substituted</td>
+<td>Hidden root search/default fallback</td>
+<td>Require explicit input and propagate errors</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="5917-exercises">5.9.17 Exercises</h2>
+<ol type="1">
+<li>Add a second synthetic fixture with no active holdings and test its exact stdout.</li>
+<li>Add tests rejecting padded/numeric security IDs and non-list top-level JSON.</li>
+<li>Add a documented output-file option with an explicit overwrite policy and verify input files remain unchanged.</li>
+<li>Compare the current flat layout with a proposed src layout; identify the installation step and tests that must change.</li>
+<li>Add a nested test directory and define discovery behavior for the supported Python version rather than relying on accidental imports.</li>
+<li>Explain why an absolute input path does not make an uninstalled import package available everywhere.</li>
+<li>Define which future generated reports should be retained for reproducibility and which should be excluded from Git.</li>
+<li>Review a refactor that moves quantities.py into a subpackage. Specify the public compatibility checks.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5918-key-takeaways">5.9.18 Key Takeaways</h2>
+<p>Give each directory a clear responsibility and document the root-relative launch/test workflow. Treat source imports and data paths as separate mechanisms.</p>
+<p>Verify structure through discovered tests and real application launches. Keep environments disposable and add installed-package evidence when the project becomes a distribution.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Packaging Authority. <a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/">src layout vs flat layout</a>. Verifies layout distinctions and local-source import implications.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/unittest.html#test-discovery">unittest — Test discovery</a>. Verifies discovery invocation and import requirements.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/pathlib.html">pathlib</a>. Verifies explicit filesystem paths and file access.</li>
+</ol>
+<p>All layout choices, fixtures, code, tests, explanations, and exercises are independently developed. No external financial records or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed responsibility mapping, flat/src comparison, seven-file source layout, executable path handling, discovery tests, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed local versus installed evidence, duplicate JSON rejection, explicit path semantics, full-input validation, and test discovery.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, exact file names, platform commands, and references.</li>
+<li><strong>Execution evidence:</strong> On Linux with Python 3.12.14, the documented application printed <code>Active IDs: SEC-A, SEC-C</code>; <code>python3 -m unittest discover -s tests -v</code> discovered and passed eight test methods; <code>python3 -m compileall -q financial_layout tests</code> completed successfully. Static type checking, Windows/macOS execution, and installed-distribution testing were not performed.</li>
+<li><strong>Validation scope:</strong> Local flat-layout source execution and synthetic inputs; no installed wheel, deployment, cross-platform matrix, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.08-dependency-pinning-and-reproducibility.html">5.8 — Dependency Pinning and Reproducibility</a><br>
+<strong>Next:</strong> 5.10 — Configuration and Environment Separation</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.08-dependency-pinning-and-reproducibility.html">Previous · 5.8 — Dependency Pinning and Reproducibility</a><a href="5.10-configuration-and-environment-separation.html">Next · 5.10 — Configuration and Environment Separation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

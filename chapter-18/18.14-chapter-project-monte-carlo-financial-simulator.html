@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.14 — Chapter Project — Monte Carlo Financial Simulator</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1814--chapter-project--monte-carlo-financial-simulator">18.14 — Chapter Project — Monte Carlo Financial Simulator</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="project-objectives">Project objectives</h2>
+<p>Build a reproducible one-period simulator that generates financial outcomes, estimates expected terminal value and sampling error, reports loss frequency and empirical tail measures, and compares results with an analytical benchmark. Explain conventions, assumptions and model limitations before interpreting results.</p>
+<p>This project integrates simulation fundamentals, random generators, scenario modeling, Monte Carlo estimation, convergence, confidence, risk and computational tradeoffs from Sections 18.1–18.13.</p>
+<h2 id="1-project-scenario">1. Project scenario</h2>
+<p>An investment costs 100 at time zero. Its modeled one-year terminal value is:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Terminal value</th>
+<th style="text-align: right;">Loss (100 − value)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Down</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Flat</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Up</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">−20</td>
+</tr>
+</tbody>
+</table>
+</div><p>The exact expected terminal value is <strong>100</strong>, variance is <strong>200</strong>, and probability of a strictly positive loss is <strong>.25</strong>. The theoretical standard error of the mean for 10,000 independent draws is √200/100≈<strong>.14142</strong>.</p>
+<p>The model is a teaching example, not a forecast or a market-calibrated distribution. It has one position, one period, fixed probabilities and no fees, taxes, intermediate cash flows, rebalancing or transaction costs.</p>
+<h2 id="2-project-requirements">2. Project requirements</h2>
+<p>The simulator must:</p>
+<ol type="1">
+<li>Generate independent modeled state draws using a local seeded generator.</li>
+<li>Calculate terminal value, mean, sample standard deviation and estimated standard error.</li>
+<li>Report loss frequency under the definition loss&gt;0.</li>
+<li>Calculate empirical Value at Risk and Expected Shortfall using stated conventions.</li>
+<li>Record sample count, seed, generator, confidence level and model assumptions.</li>
+<li>Support analytical and deterministic test cases.</li>
+<li>Surface invalid input rather than silently correcting it.</li>
+</ol>
+<p>The exact benchmark describes the model. Simulation results fluctuate; a mismatch must be interpreted against sampling uncertainty and investigated when warranted.</p>
+<h2 id="3-risk-conventions">3. Risk conventions</h2>
+<p>Define loss <strong>L=initial value−terminal value</strong>. A positive loss is adverse; a negative loss is a gain.</p>
+<p>For sorted equally weighted losses and α in (0,1), use nearest-rank empirical VaR with k=ceil(αN), one-based. Empirical ES is the average of the upper N(1−α) observation-equivalents, using a fractional boundary weight where necessary.</p>
+<p>For [−10,0,20,40] and α=.75, VaR=20 and ES=40. With discrete masses, the probability strictly above VaR can be less than 1−α. Other packages may use different interpolation or tail conventions.</p>
+<p>In the three-state project model, at α=.75 the <strong>population</strong> VaR is 0 and ES is 20. A finite empirical sample can yield a different VaR because counts fluctuate around the distribution boundary. Here the worst loss of 20 has probability 0.25, so it fills the entire upper quarter and ES equals the maximum loss. At α = 0.50 the upper half includes equal masses at 0 and 20, giving ES = 10. At α = 0.90 even VaR equals 20. Neither measure generally gives a worst-case bound.</p>
+<h2 id="4-sampling-uncertainty">4. Sampling uncertainty</h2>
+<p>For independent, finite-variance paths, estimated standard error of the mean is sample standard deviation divided by √N. For a loss-frequency estimate p̂, the usual plug-in Bernoulli SE is √[p̂(1−p̂)/N], but it is misleading at zero or one; use an appropriate binomial interval when needed.</p>
+<p>Quantile and ES uncertainty cannot generally be inferred from the standard error of the mean. Investigate tail stability using suitable independent replications or another method appropriate to the estimator and sampling design.</p>
+<h2 id="5-discounting-and-measure">5. Discounting and measure</h2>
+<p>At an annual effective rate r&gt;−1, a one-year terminal payoff has present value V₁/(1+r). For the project distribution at r=.05, the arithmetic discounted expected payoff is <strong>100/1.05≈95.2381</strong>.</p>
+<p>This is a calculation under the specified probabilities and rate. It is not automatically a market-consistent price; a pricing use requires appropriate risk-neutral dynamics, discounting and instrument conventions. The code reports undiscounted terminal values and losses.</p>
+<h2 id="6-architecture">6. Architecture</h2>
+<p>The implementation separates model sampling, summary calculation, risk measures and reporting. It retains outcomes to calculate exact empirical order statistics, so memory grows with the number of paths. For large workloads, consider batching or a validated selection/sketch approach; approximate quantiles need their own error assessment.</p>
+<p>A run record should include seed, generator, path count, model, confidence level, software version and code revision. The example prints configuration; retain the rest as external run evidence.</p>
+<h2 id="7-reference-implementation">7. Reference implementation</h2>
+<p>Save as <code>monte_carlo_financial_simulator.py</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+import unittest
+from fractions import Fraction
+from collections.abc import Mapping, Set
+from itertools import islice
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean_terminal: float
+    sample_sd: float
+    standard_error_mean: float
+    loss_frequency: float
+    alpha: float
+    var_nearest_rank: float
+    es_fractional_tail: float
+
+
+def sample_values(count: int, seed: int) -&gt; list[float]:
+    if type(count) is not int or not 2 &lt;= count &lt;= 100000 or type(seed) is not int:
+        raise ValueError("count in 2..100000 and integer seed required")
+    rng = random.Random(seed)
+    values = []
+    for _ in range(count):
+        u = rng.random()
+        values.append(80.0 if u &lt; 0.25 else (100.0 if u &lt; 0.75 else 120.0))
+    return values
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def finite(x: object) -&gt; bool:
+    try:
+        _number(x)
+    except ValueError:
+        return False
+    return True
+
+
+def _observations(values: Iterable[float]) -&gt; list[float]:
+    if isinstance(values, (Mapping, Set, str, bytes, bytearray, memoryview)):
+        raise ValueError("ordered observation iterable required")
+    try:
+        iterator = iter(values)
+    except TypeError as exc:
+        raise ValueError("iterable observations required") from exc
+    records = list(islice(iterator, 100001))
+    if not records or len(records) &gt; 100000:
+        raise ValueError("observation count must be in 1..100000")
+    return records
+
+
+def validate_losses(losses: Iterable[float], alpha: float) -&gt; list[float]:
+    values = _observations(losses)
+    for value in values:
+        _number(value)
+    exact_alpha = _number(alpha)
+    if not 0 &lt; exact_alpha &lt; 1:
+        raise ValueError("alpha must lie in (0,1)")
+    return sorted(values, key=_number)
+
+
+def nearest_rank_var(losses: Iterable[float], alpha: float) -&gt; float:
+    values = validate_losses(losses, alpha)
+    rank = math.ceil(_number(alpha) * len(values))
+    return values[rank - 1]
+
+
+def empirical_es(losses: Iterable[float], alpha: float) -&gt; float:
+    values = list(map(_number, validate_losses(losses, alpha)))
+    exact_alpha = _number(alpha)
+    tail_count = (1 - exact_alpha) * len(values)
+    full = math.floor(tail_count)
+    fraction = tail_count - full
+    tail_sum = sum(values[-full:], Fraction(0)) if full else Fraction(0)
+    if fraction:
+        tail_sum += fraction * values[-full - 1]
+    return _report(tail_sum / tail_count)
+
+
+def loss_frequency(losses: Iterable[float]) -&gt; float:
+    values = list(map(_number, _observations(losses)))
+    return _float(Fraction(sum(x &gt; 0 for x in values), len(values)))
+
+
+def losses_from_values(initial: float, terminal_values: Iterable[float]) -&gt; list[float]:
+    exact_initial = _number(initial)
+    if exact_initial &lt;= 0:
+        raise ValueError("positive initial value required")
+    values = list(map(_number, _observations(terminal_values)))
+    if any(v &lt; 0 for v in values):
+        raise ValueError("nonnegative terminal values required")
+    return [_report(exact_initial - v) for v in values]
+
+
+def empirical_risk(losses: Iterable[float], alpha: float) -&gt; tuple[float, float]:
+    values = validate_losses(losses, alpha)
+    return nearest_rank_var(values, alpha), empirical_es(values, alpha)
+
+
+def _root_report(squared: Fraction) -&gt; float:
+    """Evaluate a nonnegative exact squared moment without rounding it to float first."""
+    if squared == 0:
+        return 0.0
+    numerator = math.isqrt(squared.numerator)
+    denominator = math.isqrt(squared.denominator)
+    if (
+        numerator * numerator == squared.numerator
+        and denominator * denominator == squared.denominator
+    ):
+        return _float(Fraction(numerator, denominator))
+    with localcontext(
+        Context(
+            prec=100,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        root = (Decimal(squared.numerator) / Decimal(squared.denominator)).sqrt()
+        value = float(root)
+    if not math.isfinite(value) or value == 0:
+        raise ValueError("unreportable moment")
+    return value
+
+
+def report(values: Iterable[float], initial: float, alpha: float) -&gt; Summary:
+    vals = _observations(values)
+    if len(vals) &lt; 2:
+        raise ValueError("at least two values required")
+    losses = losses_from_values(initial, vals)
+    var, es = empirical_risk(losses, alpha)
+    exact = tuple(map(Fraction, vals))
+    mean = sum(exact, Fraction(0)) / len(exact)
+    variance = sum(((x - mean) ** 2 for x in exact), Fraction(0)) / (len(exact) - 1)
+    mean_report = _report(mean) if all(type(x) is int for x in vals) else _float(mean)
+    return {
+        "count": len(vals),
+        "mean_terminal": mean_report,
+        "sample_sd": _root_report(variance),
+        "standard_error_mean": _root_report(variance / len(exact)),
+        "loss_frequency": sum(x &gt; 0 for x in losses) / len(losses),
+        "alpha": alpha,
+        "var_nearest_rank": var,
+        "es_fractional_tail": es,
+    }
+
+
+class SimulatorTests(unittest.TestCase):
+    def test_population_mass_boundary(self) -&gt; None:
+        # Four equally weighted outcomes encode the model exactly.
+        for level, expected in [(0.50, (0, 10)), (0.75, (0, 20)), (0.90, (20, 20))]:
+            with self.subTest(alpha=level):
+                result = report([80, 100, 100, 120], 100, level)
+                self.assertEqual(
+                    (result["var_nearest_rank"], result["es_fractional_tail"]), expected
+                )
+
+    def test_moment_reportability(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            report([0.0, 5e-324], 100, 0.75)
+        with self.assertRaises(ValueError):
+            report([5e-324, 1e-323], 100, 0.75)
+        self.assertEqual(report([5e-324, 5e-324], 100, 0.75)["sample_sd"], 0.0)
+
+    def test_collection_contract(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            report({80: 1, 120: 2}, 100, 0.95)
+        with self.assertRaises(ValueError):
+            sample_values(100001, 42)
+        self.assertEqual(report([80, 80, 120], 100, 0.95)["count"], 3)
+
+    def test_replay(self) -&gt; None:
+        self.assertEqual(sample_values(20, 42), sample_values(20, 42))
+
+    def test_support(self) -&gt; None:
+        self.assertTrue(all(x in (80, 100, 120) for x in sample_values(100, 1)))
+
+    def test_loss_sign(self) -&gt; None:
+        self.assertEqual(losses_from_values(100, [110, 100, 80]), [-10, 0, 20])
+
+    def test_known_mean(self) -&gt; None:
+        self.assertEqual(report([80, 100, 120], 100, 0.75)["mean_terminal"], 100)
+
+    def test_known_sd(self) -&gt; None:
+        self.assertAlmostEqual(report([80, 100, 120], 100, 0.75)["sample_sd"], 20)
+
+    def test_loss_frequency(self) -&gt; None:
+        self.assertEqual(report([80, 100, 120, 80], 100, 0.75)["loss_frequency"], 0.5)
+
+    def test_var(self) -&gt; None:
+        self.assertEqual(empirical_risk([-10, 0, 20, 40], 0.75)[0], 20)
+
+    def test_es(self) -&gt; None:
+        self.assertEqual(empirical_risk([-10, 0, 20, 40], 0.75)[1], 40)
+
+    def test_fractional_tail(self) -&gt; None:
+        self.assertAlmostEqual(empirical_risk([-10, 0, 20, 40], 0.625)[1], 100 / 3)
+
+    def test_bad_alpha(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            empirical_risk([1, 2], 1)
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            sample_values(1, 42)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            losses_from_values(100, [float("nan")])
+
+
+if __name__ == "__main__":
+    count, seed, alpha = 10000, 42, 0.75
+    print("model: three-state one-period; generator: random.Random")
+    print("seed:", seed, "paths:", count, "alpha:", alpha)
+    print(report(sample_values(count, seed), 100, alpha))
+    unittest.main(verbosity=2)</code></pre>
+<p>The normal mean SE assumes independent paths and finite variance. The empirical risk routine assumes equally weighted paths. To align with Section 18.12, integers are exact and finite floats are interpreted by their displayed decimal spelling for loss/rank/tail arithmetic. Losses are sorted by exact displayed-decimal value. VaR uses the exact displayed-decimal alpha rank; ES combines exact rational observation-equivalents before reporting. Whole-number losses/ES retain integer identity; nonzero risk results outside finite float reporting range raise ValueError, including underflow. Bool, malformed iterables and numbers outside finite float range are rejected. Terminal values must remain nonnegative: this project does not resolve the signed normal-model integration boundary in F185. Mean and centered sample variance use exact represented-input rational moments (distinct from displayed-decimal loss arithmetic); SD and SE are evaluated separately from exact squared moments, with exact rational perfect-square roots and 100-digit local Decimal approximation otherwise. Required nonzero mean/SD/SE rounded to zero or nonfinite values reject. Correct rounding of every irrational square root is not certified. It is not a complete risk engine or a measure of model uncertainty.</p>
+<h2 id="8-acceptance-criteria">8. Acceptance criteria</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exact model mean</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>Exact model variance</td>
+<td>200</td>
+</tr>
+<tr class="odd">
+<td>Exact loss probability</td>
+<td>.25 using loss&gt;0</td>
+</tr>
+<tr class="even">
+<td>Deterministic sample [−10,0,20,40], α=.75</td>
+<td>VaR 20, ES 40</td>
+</tr>
+<tr class="odd">
+<td>Same sample, α=.625</td>
+<td>ES 100/3</td>
+</tr>
+<tr class="even">
+<td>Invalid count, alpha or nonfinite value</td>
+<td>Clear exception</td>
+</tr>
+<tr class="odd">
+<td>Same seed and compatible environment</td>
+<td>Same generated sequence for the same draw order</td>
+</tr>
+</tbody>
+</table>
+</div><p>A simulated mean is not required to equal 100 exactly. Compare it with the analytical benchmark using sampling uncertainty, independent replications and a predeclared assessment method. No fixed-seed result is evidence until it is actually run.</p>
+<h2 id="9-hands-on-lab">9. Hands-on lab</h2>
+<ol type="1">
+<li>Document the position, horizon, probability measure and state probabilities.</li>
+<li>Calculate exact expected value, variance and loss probability.</li>
+<li>Compute theoretical mean SE for 10,000 independent paths.</li>
+<li>Save the simulator and record Python version and seed.</li>
+<li>Run it with 10,000 paths; retain the actual output.</li>
+<li>Compare simulated mean with 100 and its estimated SE.</li>
+<li>Compare loss frequency with .25 and note sampling uncertainty.</li>
+<li>Independently calculate the deterministic VaR and ES examples.</li>
+<li>Repeat with a different seed and compare empirical tail results.</li>
+<li>Change α and explain its effect on tail mass and estimates.</li>
+<li>Run invalid-input and reference tests and retain actual results.</li>
+<li>Write an evidence record with assumptions, conventions and limitations for deferred Book 1 QA.</li>
+</ol>
+<p>During QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python monte_carlo_financial_simulator.py
+python -m compileall -q monte_carlo_financial_simulator.py</code></pre>
+<p>The 15 tests check selected software behavior. The boundary test uses four equally weighted outcomes to reproduce the exact model probabilities. Passing these tests leaves model suitability and production readiness open.</p>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>State probabilities:</strong> .25+.50+.25. <strong>Answer:</strong> 1.</li>
+<li><strong>Down loss:</strong> 100−80. <strong>Answer:</strong> 20.</li>
+<li><strong>Flat loss:</strong> 100−100. <strong>Answer:</strong> 0.</li>
+<li><strong>Up loss:</strong> 100−120. <strong>Answer:</strong> −20.</li>
+<li><strong>Expected terminal:</strong> .25×80+.5×100+.25×120. <strong>Answer:</strong> 100.</li>
+<li><strong>Expected loss:</strong> 100−100. <strong>Answer:</strong> 0.</li>
+<li><strong>Variance:</strong> Three-state terminal value. <strong>Answer:</strong> 200.</li>
+<li><strong>Model SD:</strong> √200. <strong>Answer:</strong> Approximately 14.1421.</li>
+<li><strong>Theoretical mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>Loss probability:</strong> Strict loss&gt;0. <strong>Answer:</strong> .25.</li>
+<li><strong>Zero loss:</strong> Included as loss? <strong>Answer:</strong> No, under the stated definition.</li>
+<li><strong>Discounted expected value:</strong> 100/1.05. <strong>Answer:</strong> Approximately 95.2381.</li>
+<li><strong>Measure:</strong> Does this automatically establish a market price? <strong>Answer:</strong> No.</li>
+<li><strong>Nearest rank:</strong> N=4, α=.75. <strong>Answer:</strong> k=3.</li>
+<li><strong>VaR:</strong> [−10,0,20,40], α=.75. <strong>Answer:</strong> 20.</li>
+<li><strong>ES:</strong> Same sample and α. <strong>Answer:</strong> 40.</li>
+<li><strong>Tail mass:</strong> N=4, α=.625. <strong>Answer:</strong> 1.5 observations.</li>
+<li><strong>Fractional ES:</strong> Same sample. <strong>Answer:</strong> 100/3≈33.3333.</li>
+<li><strong>Population VaR:</strong> Three-state model at .75. <strong>Answer:</strong> 0.</li>
+<li><strong>Population ES:</strong> Same model and level. <strong>Answer:</strong> 20.</li>
+<li><strong>Discrete VaR:</strong> Is P(L&gt;VaR) always 1−α? <strong>Answer:</strong> No.</li>
+<li><strong>ES:</strong> Must it equal the maximum loss? <strong>Answer:</strong> No. It does at α = 0.75 in this model, but at α = 0.50 it is 10.</li>
+<li><strong>SE:</strong> Does s/√N quantify VaR uncertainty? <strong>Answer:</strong> Not generally.</li>
+<li><strong>Zero observed loss:</strong> Does it prove loss probability is zero? <strong>Answer:</strong> No.</li>
+<li><strong>Fourfold paths:</strong> Effect on independent mean SE? <strong>Answer:</strong> Approximately halves it.</li>
+<li><strong>Model bias:</strong> Does more sampling remove it? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> What does it support? <strong>Answer:</strong> Replay in a compatible environment.</li>
+<li><strong>Duplicate streams:</strong> What is the risk? <strong>Answer:</strong> Understated sampling uncertainty.</li>
+<li><strong>Memory:</strong> Why retain values in this example? <strong>Answer:</strong> To sort and calculate empirical risk measures.</li>
+<li><strong>Batches:</strong> Can batching affect exact replay? <strong>Answer:</strong> Yes, if draw or reduction order changes.</li>
+<li><strong>Quantile:</strong> Do all libraries use the same convention? <strong>Answer:</strong> No.</li>
+<li><strong>Invalid alpha:</strong> Is α=1 accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Negative terminal:</strong> Accepted by this position model? <strong>Answer:</strong> No.</li>
+<li><strong>Profit:</strong> How relates to loss here? <strong>Answer:</strong> Profit=−loss.</li>
+<li><strong>Scenario:</strong> Does a deterministic stress have an automatic probability? <strong>Answer:</strong> No.</li>
+<li><strong>Costs:</strong> Does the reference model include fees? <strong>Answer:</strong> No.</li>
+<li><strong>Backtest:</strong> Do these unit tests constitute one? <strong>Answer:</strong> No.</li>
+<li><strong>Interval:</strong> Does a sampling interval cover model risk automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> Why use the exact discrete values? <strong>Answer:</strong> They provide independent targets.</li>
+<li><strong>Evidence:</strong> What must be retained? <strong>Answer:</strong> Inputs, model, seed, versions, conventions, output and limitations.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean differs from 100</td>
+<td>Sampling variation or mapping error</td>
+<td>Compare SE and inspect state mapping</td>
+</tr>
+<tr class="even">
+<td>VaR differs between runs</td>
+<td>Quantile near a discrete mass boundary</td>
+<td>Review counts and convention</td>
+</tr>
+<tr class="odd">
+<td>ES differs from another tool</td>
+<td>Different tail weighting or interpolation</td>
+<td>Align definitions</td>
+</tr>
+<tr class="even">
+<td>Loss sign appears reversed</td>
+<td>Profit used as loss</td>
+<td>Check initial minus terminal</td>
+</tr>
+<tr class="odd">
+<td>Very small SE but unrealistic risk</td>
+<td>Model or input error</td>
+<td>Review assumptions and independent stress cases</td>
+</tr>
+<tr class="even">
+<td>Identical workers</td>
+<td>Duplicate streams</td>
+<td>Inspect generator setup and assignments</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="12-extensions">12. Extensions</h2>
+<p>Add configurable probabilities and costs; include independent replications and appropriate binomial intervals; support a validated weighted-scenario risk convention; model a joint portfolio; and compare alternative quantile definitions. Each extension needs its own specification, tests and model review.</p>
+<h2 id="13-publication-status">13. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.15 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html">NumPy quantile</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<h2 id="observation-collection-contract">Observation collection contract</h2>
+<p>This project uses the same teaching sample-count envelope as Section 18.12: at most 100,000 ordered observations (at least two for report and simulation), retaining multiplicity. Mappings, sets, text and buffers reject; oversize streams consume at most 100,001 items. Later iterator errors propagate. The bound does not constrain upstream blocking, memory spent constructing arbitrary caller values, or external model provenance.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.13-computational-performance.html">Previous · 18.13 — Computational Performance</a><a href="18.15-exercises-and-applied-problems.html">Next · 18.15 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

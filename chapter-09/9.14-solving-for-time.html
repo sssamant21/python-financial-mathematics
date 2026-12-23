@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.14 — Solving for Time</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="914--solving-for-time">9.14 — Solving for Time</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Solve for the number of periods or elapsed years needed to reach a target balance; use logarithms to invert periodic, effective annual, nominal, and continuous growth models; identify impossible and non-unique solutions; distinguish mathematical fractional periods from contractual schedules; and verify solutions with Python.</p>
+<h2 id="solving-the-compound-interest-equation">Solving the compound-interest equation</h2>
+<p>For a nonzero initial balance <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span>, final balance <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV</annotation></semantics></math></span>, constant periodic rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> periods,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=PV(1+i)^n.</annotation></semantics></math></span></p>
+<p>If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>i</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+i&gt;0</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">FV/PV&gt;0</annotation></semantics></math></span>, divide by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span> and take natural logarithms:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ln(FV/PV)=n\ln(1+i).</annotation></semantics></math></span></p>
+<p>Provided <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i\neq0</annotation></semantics></math></span>, the unique real solution is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 11"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>n</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{n=\frac{\ln(FV/PV)}{\ln(1+i)}}.</annotation></semantics></math></span></p>
+<p>This <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> is measured in <strong>compounding periods</strong>, not automatically years. If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i&gt;0</annotation></semantics></math></span>, a higher positive target requires positive time. If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>&lt;</mo><mi>i</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-1&lt;i&lt;0</annotation></semantics></math></span>, a lower positive target requires positive time. A rate and target moving in opposite directions imply negative mathematical time and are rejected when the task requires a future horizon.</p>
+<h2 id="worked-example-reaching-a-growth-target">Worked example: reaching a growth target</h2>
+<p>Suppose an illustrative 1,000 USD balance grows at 10% effective annually and the target is 1,210 USD:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 15"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1210</mn><mi>/</mi><mn>1000</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.21</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mn>2</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> years</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">t=\frac{\ln(1210/1000)}{\ln(1.10)}
+=\frac{\ln(1.21)}{\ln(1.10)}=2\text{ years}.</annotation></semantics></math></span></p>
+<p>The inverse check is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1210</mn></mrow><annotation encoding="application/x-tex">1000(1.10)^2=1210</annotation></semantics></math></span>. The result depends on the assumed fixed 10% annual effective rate and excludes fees, contributions, and withdrawals.</p>
+<h2 id="doubling-time">Doubling time</h2>
+<p>For a target <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>2</mn><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV=2PV</annotation></semantics></math></span> and a positive effective annual rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 18"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></span>,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 19"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>t</mi><mtext mathvariant="normal">double</mtext></msub><mo>=</mo><mfrac><mrow><mo>ln</mo><mn>2</mn></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{t_{\text{double}}=\frac{\ln 2}{\ln(1+e)}}.</annotation></semantics></math></span></p>
+<p>At 7% effective annually, doubling takes approximately 10.245 years under the constant-growth model. This is a mathematical interpolation. If interest is credited only at complete annual dates, the balance first meets or exceeds the target after <strong>11 complete credits</strong>, not at a fractional posting date. Always distinguish the continuous-time equivalent from the first contractual payment or posting date.</p>
+<p>The Rule of 72 (<span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 20"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>72</mn><annotation encoding="application/x-tex">72</annotation></semantics></math></span> divided by a percentage rate) is a rough mnemonic, not an identity and not a substitute for the logarithmic calculation.</p>
+<h2 id="time-under-different-rate-conventions">Time under different rate conventions</h2>
+<p><strong>Effective annual rate</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 21"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">e&gt;-1</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 22"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e\neq0</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 23"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{t=\frac{\ln(FV/PV)}{\ln(1+e)}}.</annotation></semantics></math></span></p>
+<p><strong>Nominal annual rate</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 24"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>, convertible <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 25"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> times a year:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 26"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>m</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{t=\frac{\ln(FV/PV)}{m\ln(1+j/m)}}.</annotation></semantics></math></span></p>
+<p>Here <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 27"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> is a positive integer and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 28"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+j/m&gt;0</annotation></semantics></math></span>. The answer is in years, but <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 29"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">mt</annotation></semantics></math></span> may be fractional. A schedule that credits only complete periods requires an explicit rounding or first-crossing policy.</p>
+<p><strong>Continuously compounded annual rate</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 30"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>c</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_c\neq0</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 31"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msub><mi>r</mi><mi>c</mi></msub></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{t=\frac{\ln(FV/PV)}{r_c}}.</annotation></semantics></math></span></p>
+<p>For example, 100 USD becoming <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 32"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mn>0.18</mn></msup></mrow><annotation encoding="application/x-tex">100e^{0.18}</annotation></semantics></math></span> USD at 6% continuously compounded annually takes <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 33"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.18</mn><mi>/</mi><mn>0.06</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0.18/0.06=3</annotation></semantics></math></span> years.</p>
+<h2 id="negative-rates-and-declining-balances">Negative rates and declining balances</h2>
+<p>A negative rate between <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 34"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">-100\%</annotation></semantics></math></span> and 0% per period can produce a declining positive balance. At <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 35"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">-10\%</annotation></semantics></math></span> effective annually, 100 becomes 81 in two years:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 36"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.81</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.90</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">t=\frac{\ln(0.81)}{\ln(0.90)}=2.</annotation></semantics></math></span></p>
+<p>The same formulas work for negative signed balances when the initial and final balances share a sign, although a negative balance may represent a liability rather than an investment.</p>
+<h2 id="no-solution-and-non-unique-cases">No-solution and non-unique cases</h2>
+<p>When the growth rate is <strong>zero</strong>, the accumulation factor is one at every time. If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 37"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV=PV</annotation></semantics></math></span>, every nonnegative time satisfies the equation, so elapsed time is <strong>not uniquely identifiable</strong>. If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 38"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>≠</mo><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV\neq PV</annotation></semantics></math></span>, the target is impossible under zero growth.</p>
+<p>For positive initial and target balances, if the rate is positive and the target is smaller, or the rate is negative and the target is larger, no nonnegative time solves the model. For same-sign negative balances, compare their absolute magnitudes instead. Opposite signs or a case where exactly one balance is zero cannot be joined by a strictly positive accumulation factor. If both balances are zero, every allowed time fits at any otherwise valid constant rate, so the inverse time is not identifiable. The lab rejects all zero-balance inputs and infeasible or ambiguous inverse problems rather than producing misleading output.</p>
+<h2 id="numerical-precision-and-model-assumptions">Numerical precision and model assumptions</h2>
+<p>For small periodic rates, compute <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 39"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ln(1+i)</annotation></semantics></math></span> with <code>math.log1p(i)</code> instead of <code>math.log(1+i)</code> to avoid losing significant digits. For absolute balances within a factor of two, use <code>log1p</code> of their relative change to retain small represented growth. For more separated balances, subtract their logarithms to avoid intermediate overflow in <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 40"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV/PV</annotation></semantics></math></span>. Reject nonfinite log growth factors and elapsed-time underflow to zero for nonzero growth. These float safeguards do not replace a defined high-precision numeric policy.</p>
+<p>Calendar dates, business days, leap years, actual/360 versus actual/365, compounding cutoffs, and posting dates require a separate scheduling layer. A fractional real-valued solution is not automatically an executable contract term.</p>
+<h2 id="standalone-python-lab">Standalone Python lab</h2>
+<p>Save the following as <code>solving_for_time.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python solving_for_time.py
+python -m compileall -q solving_for_time.py</code></pre>
+<p>The standard-library implementation uses eight unit tests covering rate conventions, declining balances, zero elapsed time, infeasible targets, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Solve time from constant-rate growth, with explicit feasibility checks."""
+import math
+from numbers import Real
+import unittest
+
+def finite(x: object, label: str) -&gt; float:
+    if isinstance(x, bool) or not isinstance(x, Real):
+        raise TypeError(f"{label} must be a real number")
+    try:
+        original = x
+        x = float(x)
+    except OverflowError as exc:
+        raise ValueError(f"{label} exceeds float range") from exc
+    if original != 0 and x == 0:
+        raise ValueError("nonzero input underflowed during float conversion")
+    if not math.isfinite(x):
+        raise ValueError(f"{label} must be finite")
+    return x
+
+def log_ratio(present: object, future: object) -&gt; float:
+    p = finite(present, "present")
+    f = finite(future, "future")
+    if p == 0 or f == 0 or (p &gt; 0) != (f &gt; 0):
+        raise ValueError("balances must be nonzero and have the same sign")
+    pa, fa = abs(p), abs(f)
+    if pa / 2 &lt;= fa and fa / 2 &lt;= pa:
+        return math.log1p((fa - pa) / pa)
+    # Separated balances: avoid overflow in f / p.
+    return math.log(fa) - math.log(pa)
+
+def time_from_log_growth(log_growth: float, log_factor: float) -&gt; float:
+    if not math.isfinite(log_growth) or not math.isfinite(log_factor):
+        raise ValueError("log growth outside supported range")
+    if log_factor == 0:
+        if log_growth == 0:
+            raise ValueError("any time fits; time is not uniquely identifiable")
+        raise ValueError("target cannot be reached at zero growth")
+    time = log_growth / log_factor
+    if not math.isfinite(time) or (log_growth != 0 and time == 0):
+        raise ValueError("time outside supported float range")
+    if time &lt; 0:
+        raise ValueError("target is unreachable at nonnegative time")
+    return time
+
+def continuous_years(present: object, future: object, continuous_rate: object) -&gt; float:
+    r = finite(continuous_rate, "continuous annual rate")
+    return time_from_log_growth(log_ratio(present, future), r)
+
+def effective_years(present: object, future: object, effective_annual_rate: object) -&gt; float:
+    e = finite(effective_annual_rate, "effective annual rate")
+    if e &lt;= -1:
+        raise ValueError("annual growth factor must be positive")
+    return time_from_log_growth(log_ratio(present, future), math.log1p(e))
+
+def periodic_periods(present: object, future: object, periodic_rate: object) -&gt; float:
+    i = finite(periodic_rate, "periodic rate")
+    if i &lt;= -1:
+        raise ValueError("periodic growth factor must be positive")
+    return time_from_log_growth(log_ratio(present, future), math.log1p(i))
+
+def nominal_years(present: object, future: object, nominal_rate: object, frequency: object) -&gt; float:
+    j = finite(nominal_rate, "nominal annual rate")
+    if isinstance(frequency, bool) or not isinstance(frequency, int):
+        raise TypeError("frequency must be an integer")
+    if frequency &lt;= 0:
+        raise ValueError("frequency must be positive")
+    p = j / frequency
+    if j != 0 and p == 0:
+        raise ValueError("periodic rate underflow")
+    if p &lt;= -1:
+        raise ValueError("periodic growth factor must be positive")
+    return time_from_log_growth(log_ratio(present, future),
+                                frequency * math.log1p(p))
+
+class TimeTests(unittest.TestCase):
+    def test_01_periodic_doubling(self) -&gt; None:
+        self.assertAlmostEqual(periodic_periods(100, 121, .1), 2)
+    def test_02_effective_years(self) -&gt; None:
+        self.assertAlmostEqual(effective_years(1000, 1210, .1), 2)
+    def test_03_continuous(self) -&gt; None:
+        self.assertAlmostEqual(continuous_years(100, 100*math.exp(.06*3), .06), 3)
+    def test_04_nominal_monthly(self) -&gt; None:
+        f = 1000*(1+.06/12)**24
+        self.assertAlmostEqual(nominal_years(1000, f, .06, 12), 2)
+    def test_05_decline(self) -&gt; None:
+        self.assertAlmostEqual(effective_years(100, 81, -.1), 2)
+    def test_06_same_balance(self) -&gt; None:
+        self.assertAlmostEqual(effective_years(100, 100, .04), 0)
+        self.assertAlmostEqual(continuous_years(-100, -100, -.04), 0)
+    def test_07_unreachable_or_indeterminate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            effective_years(100, 110, -.03)
+        with self.assertRaises(ValueError):
+            effective_years(100, 100, 0)
+        with self.assertRaises(ValueError):
+            effective_years(100, 110, 0)
+    def test_08_bad_inputs(self) -&gt; None:
+        for args in ((0, 110, .1), (100, -110, .1), (100, 110, -1),
+                     (100, float("nan"), .1), (True, 110, .1)):
+            with self.assertRaises((TypeError, ValueError)):
+                effective_years(*args)
+        for bad in (0, -2, 12.0, True):
+            with self.assertRaises((TypeError, ValueError)):
+                nominal_years(100, 110, .06, bad)
+        p = 1e300
+        up, down = math.nextafter(p, math.inf), math.nextafter(p, 0.)
+        self.assertGreater(effective_years(p, up, .05), 0)
+        self.assertGreater(effective_years(p, down, -.05), 0)
+        with self.assertRaises(ValueError):
+            effective_years(p, up, -.05)
+        with self.assertRaises(ValueError):
+            continuous_years(1, math.nextafter(1., 2.), 1e308)
+        with self.assertRaises(ValueError):
+            nominal_years(100, 50, -9e307, 10**308)
+
+if __name__ == "__main__":
+    print(f"Time to grow 1000 to 1210 at 10% EAR: "
+          f"{effective_years(1000, 1210, .10):.6f} years")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="exercises-with-answers">Exercises with answers</h2>
+<ol type="1">
+<li><strong>Two annual periods:</strong> 500 becomes 605 at 10% effective annually. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 41"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>605</mn><mi>/</mi><mn>500</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln(605/500)/\ln(1.10)=2</annotation></semantics></math></span> years.</li>
+<li><strong>Doubling:</strong> How long does a balance take to double at 8% effective annually? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 42"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn><mi>/</mi><mo>ln</mo><mn>1.08</mn><mo>≈</mo><mn>9.0065</mn></mrow><annotation encoding="application/x-tex">\ln 2/\ln 1.08\approx9.0065</annotation></semantics></math></span> years.</li>
+<li><strong>Continuous:</strong> A balance grows by a factor <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 43"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mn>0.15</mn></msup><annotation encoding="application/x-tex">e^{0.15}</annotation></semantics></math></span> at 5% continuously compounded. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 44"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.15</mn><mi>/</mi><mn>0.05</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0.15/0.05=3</annotation></semantics></math></span> years.</li>
+<li><strong>Monthly:</strong> At 1% per month, how many modeled periods to grow by 10%? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 45"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>9.579</mn></mrow><annotation encoding="application/x-tex">\ln(1.10)/\ln(1.01)\approx9.579</annotation></semantics></math></span> periods; first full monthly posting meeting the target is period 10.</li>
+<li><strong>Decline:</strong> How long does 100 take to become 81 at <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 46"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">-10\%</annotation></semantics></math></span> effective annually? <strong>Answer:</strong> 2 years.</li>
+<li><strong>Zero rate:</strong> At 0%, when does 100 become 120? <strong>Answer:</strong> Never under the model. When does 100 remain 100? <strong>Answer:</strong> Every nonnegative time; no unique solution.</li>
+</ol>
+<p><strong>Next:</strong> 9.15 — Python TVM Functions.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates">OpenStax — Principles of Finance 2e, 8.4: Stated versus Effective Rates</a> — interest-rate convention background.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 — math</a> — <code>log</code>, <code>log1p</code>, and finite-number checks.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 — unittest</a> — unit-test framework.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax — Principles of Finance 2e, 7.3: Methods for Solving Time Value of Money Problems</a> — inverse TVM time calculations.</p></li>
+<li><p><a href="https://openstax.org/books/intermediate-algebra-2e/pages/10-5-solve-exponential-and-logarithmic-equations">OpenStax — Intermediate Algebra 2e, 10.5: Solve Exponential and Logarithmic Equations</a> — logarithmic inversion of compound growth; the feasibility and signed-balance boundaries here are independently derived.</p></li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. Derivations, original examples, test coverage, model assumptions, and source references are recorded as author review, not independent certification.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.13-solving-for-rate.html">Previous · 9.13 — Solving for Rate</a><a href="9.15-python-tvm-functions.html">Next · 9.15 — Python TVM Functions</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

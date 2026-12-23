@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.6 — Data Types and Conversion</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="76--data-types-and-conversion">7.6 — Data Types and Conversion</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="761-purpose">7.6.1 Purpose</h2>
+<p>A numeric-looking string, an identifier, a whole count and an approximate price may look similar in a table but require different representations. Conversion should implement a field contract rather than merely remove an inconvenient object dtype.</p>
+<p>Section 7.5 preserved source text during ingestion. Here we convert a small table into explicitly chosen pandas dtypes, retaining the difference between an unknown count and a known zero. We also inspect cases where conversion succeeds while changing meaning or losing information.</p>
+<h2 id="762-learning-objectives">7.6.2 Learning Objectives</h2>
+<ol type="1">
+<li>Choose types according to financial meaning and missingness.</li>
+<li>Distinguish NumPy int64/float64 from pandas nullable Int64/Float64.</li>
+<li>Use <code>to_numeric</code> and <code>astype</code> with explicit failure policies.</li>
+<li>Audit invalid values introduced by coercion.</li>
+<li>Preserve identifiers without floating-point conversion.</li>
+<li>Parse Boolean tokens explicitly rather than using string truthiness.</li>
+<li>Validate exact integer ranges before converting to a nullable integer column.</li>
+<li>Reproduce a complete conversion component and its tests.</li>
+</ol>
+<h2 id="763-meaning-before-representation">7.6.3 Meaning Before Representation</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Example source</th>
+<th>Target in this lab</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>asset</td>
+<td>00123, NA, BETA</td>
+<td>string</td>
+<td>Identifier spelling matters</td>
+</tr>
+<tr class="even">
+<td>lot_count</td>
+<td>6, empty, 0</td>
+<td>Int64</td>
+<td>Whole counts, with an explicit unknown state</td>
+</tr>
+<tr class="odd">
+<td>price</td>
+<td>100.25, 80, 0</td>
+<td>float64</td>
+<td>Approximate nonnegative analysis price</td>
+</tr>
+<tr class="even">
+<td>reviewed</td>
+<td>true, false</td>
+<td>boolean</td>
+<td>Explicit logical state; no free-text truthiness</td>
+</tr>
+</tbody>
+</table>
+</div><p>A lot count is a whole count under this fixture's contract, not the fractional quantity held in a security. The empty lot count is allowed to remain unknown, and the component performs no portfolio valuation. It does not multiply unknown counts into prices and report a partial total.</p>
+<p>Prices are synthetic, share a supplied currency/per-unit convention, and are observations at one common valuation context. This converter does not authenticate those facts or load a data source. It handles representation and field-level domains.</p>
+<h2 id="764-common-pandas-types">7.6.4 Common pandas Types</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Representation</th>
+<th>Typical role</th>
+<th>Missingness and precision considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>int64</td>
+<td>Ordinary signed whole numbers</td>
+<td>Cannot directly store a missing integer marker</td>
+</tr>
+<tr class="even">
+<td>Int64</td>
+<td>pandas nullable signed whole numbers</td>
+<td>Stores integers and pd.NA; capital I is intentional</td>
+</tr>
+<tr class="odd">
+<td>float64</td>
+<td>Approximate numeric analysis</td>
+<td>Commonly uses NaN for missingness; not exact decimal arithmetic</td>
+</tr>
+<tr class="even">
+<td>Float64</td>
+<td>pandas nullable floating extension type</td>
+<td>Supports pd.NA, but remains floating-point arithmetic</td>
+</tr>
+<tr class="odd">
+<td>boolean</td>
+<td>pandas nullable Boolean extension type</td>
+<td>Can represent unknown as well as true/false</td>
+</tr>
+<tr class="even">
+<td>string</td>
+<td>Explicit pandas text representation</td>
+<td>Preserves identifier spelling and supports missing text</td>
+</tr>
+<tr class="odd">
+<td>object</td>
+<td>General Python objects</td>
+<td>Does not guarantee a numeric or uniform semantic field</td>
+</tr>
+</tbody>
+</table>
+</div><p>A DataFrame has a dtype per column, not necessarily one dtype for the entire table. Inspect <code>.dtypes</code> after conversion. A nullable type permits missing values; it does not imply that missing values are acceptable in every field. This lab requires reviewed to be present even though its chosen dtype supports pd.NA.</p>
+<p>The uppercase nullable floating type is not a decimal-money type. Changing float64 to Float64 does not solve binary rounding. Exact financial ledgers require a separately specified decimal or scaled-integer policy.</p>
+<h2 id="765-conversion-tools-and-their-roles">7.6.5 Conversion Tools and Their Roles</h2>
+<p><code>pd.to_numeric(series, errors='raise')</code> parses numeric data and fails when unsupported parsing is encountered. It does not establish the allowed financial domain, units, or completeness. A valid parsed negative number can still be invalid for a long-only count or nonnegative price.</p>
+<p><code>astype</code> requests a target representation. It is useful after validation, but conversion can be lossy. For the tested float fixture, <code>pd.Series([1.75]).astype('int64')</code> produces 1. An integer result alone therefore does not prove that the source was a whole count.</p>
+<p><code>convert_dtypes()</code> can help choose nullable representations for existing data, but inferred types are not a business schema. It cannot know that 00123 is an identifier, that a field is exact cents, or that the empty count is the only approved missing token. It is not a general numeric-string parser.</p>
+<p>Avoid <code>errors='ignore'</code> in this versioned workflow; it is deprecated for <code>to_numeric</code> in pandas 2.2. Catch and report conversion failures explicitly instead of leaving a column in an uncertain state.</p>
+<h2 id="766-coercion-needs-an-audit">7.6.6 Coercion Needs an Audit</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>raw = pd.Series(['100', 'BAD', None])
+parsed = pd.to_numeric(raw, errors='coerce')
+introduced = raw.notna() &amp; parsed.isna()
+# One newly unparseable nonmissing value; two missing results overall.</code></pre>
+<p>Coercion is useful for identifying rejected records, but not permission to proceed with an incomplete total. Preserve the original token and row identity when reporting conversion failures. The introduced mask distinguishes originally nonmissing values that became missing from values already missing in the source. A source's documented null tokens may need normalization before interpreting that distinction.</p>
+<p>The complete component uses strict rejection instead. Broader missing-value policy is the subject of Section 7.7.</p>
+<h2 id="767-identifier-integer-and-boolean-pitfalls">7.6.7 Identifier, Integer and Boolean Pitfalls</h2>
+<p>Never convert asset identifiers to floats merely because every observed identifier contains digits. Leading zeros disappear, and sufficiently large integers can collide after conversion. In float64, <code>float(2**53)</code> equals <code>float(2**53+1)</code> even though the source integers differ. A later conversion to string cannot recover the original identity.</p>
+<p>For exact whole counts, the lab first checks an unsigned integer grammar, parses each token with Python int, and rejects values beyond the signed Int64 maximum. This avoids routing the exact boundary check through floating-point values. It does not imply that all future arithmetic on that Int64 column is immune to overflow.</p>
+<p>Likewise, <code>bool('false')</code> is true because the string is nonempty. A cast to Boolean is not a parser for an agreed token vocabulary. The lab maps only the exact lowercase strings true and false; False, FALSE, 0, yes and an empty token are rejected. A different source can define another vocabulary, but that vocabulary must be explicit.</p>
+<h2 id="768-lab-contract-and-environment">7.6.8 Lab Contract and Environment</h2>
+<p>The source DataFrame has exactly the ordered columns asset, lot_count, price and reviewed, with 1–10,000 rows and a unique source row index. Every cell must already be a string of at most 64 characters. This rejects numeric and Boolean Python objects rather than silently stringifying them. It cannot recover information lost before the table reaches this boundary.</p>
+<p>Assets must be unique, trimmed, nonempty strings. Lot counts accept 0 or an unsigned integer without redundant leading zeros; the empty string alone means unknown. Prices accept unsigned ordinary decimals without grouping, exponent notation or surrounding whitespace. Missing prices are forbidden. Reviewed accepts exactly true or false.</p>
+<p>The output retains the source row index. Asset is a text column rather than automatically becoming the index; setting a financial key is a separate explicit step. No date parsing, FX conversion, aggregation, valuation or mutation of the source is performed.</p>
+<p>Continue in the Chapter 7 environment. Recorded execution used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_76</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_76</code></pre>
+<p>Python 3.12 must already be installed. Save the following complete listings inside <code>pandas_lab_76</code>. No earlier lab module is imported. Windows instructions were not executed locally.</p>
+<h2 id="769-complete-converter--conversionpy">7.6.9 Complete Converter — conversion.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Explicit text-to-type contract; no ingestion or valuation performed."""
+import re
+import numpy as np
+import pandas as pd
+
+
+def convert_records(raw: object) -&gt; pd.DataFrame:
+    """Convert asset, lot_count, price and reviewed text fields.
+
+    Empty lot_count alone means unknown; no other null tokens are accepted.
+    Whole lot counts are distinct from fractional security quantities.
+    """
+    columns=['asset','lot_count','price','reviewed']
+    if not isinstance(raw,pd.DataFrame) or not 1&lt;=len(raw)&lt;=10_000:
+        raise ValueError('DataFrame with 1..10000 rows required')
+    if not raw.columns.is_unique or raw.columns.tolist()!=columns:
+        raise ValueError('exact ordered schema required')
+    if not raw.index.is_unique:
+        raise ValueError('unique source row index required')
+    for name in columns:
+        if not raw[name].map(lambda x:isinstance(x,str) and len(x)&lt;=64).all():
+            raise ValueError('all source cells must be strings of at most 64 characters')
+    asset=raw['asset']
+    if asset.duplicated().any() or any(not x or x!=x.strip() for x in asset):
+        raise ValueError('unique trimmed nonempty asset identifiers required')
+    counts: list[object]=[]
+    for text in raw['lot_count']:
+        if text=='':
+            counts.append(pd.NA)
+        elif re.fullmatch(r'0|[1-9][0-9]*',text):
+            number=int(text)  # Check exact integer range before any floating conversion.
+            if number&gt;np.iinfo(np.int64).max:
+                raise ValueError('lot_count exceeds Int64 range')
+            counts.append(number)
+        else:
+            raise ValueError('lot_count must be unsigned integer text or empty')
+    if not raw['price'].map(lambda x:re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.[0-9]+)?',x) is not None).all():
+        raise ValueError('price must be unsigned decimal text')
+    price=raw['price'].map(float)
+    if not np.isfinite(price.to_numpy()).all():
+        raise ValueError('finite price required')
+    if not raw['reviewed'].isin(['true','false']).all():
+        raise ValueError('reviewed must be exactly true or false')
+    return pd.DataFrame({
+        'asset':pd.Series(asset.to_numpy(copy=True),index=raw.index,dtype='string'),
+        'lot_count':pd.Series(counts,index=raw.index,dtype='Int64'),
+        'price':price.copy(deep=True),
+        'reviewed':raw['reviewed'].map({'true':True,'false':False}).astype('boolean'),
+    },index=raw.index.copy())
+
+
+def fixture() -&gt; pd.DataFrame:
+    return pd.DataFrame({'asset':['00123','NA','BETA'], 'lot_count':['6','','0'],
+                         'price':['100.25','80','0'], 'reviewed':['true','false','true']})
+
+if __name__=='__main__':
+    typed=convert_records(fixture())
+    print(typed.to_string(index=False))
+    print('Dtypes: '+', '.join(f'{c}={typed[c].dtype}' for c in typed))
+    print(f'Unknown lot counts: {typed["lot_count"].isna().sum()}')</code></pre>
+<h2 id="7610-complete-tests--test_conversionpy">7.6.10 Complete Tests — test_conversion.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import unittest
+import numpy as np
+import pandas as pd
+from conversion import convert_records,fixture
+
+class ConversionTests(unittest.TestCase):
+    def test_schema_and_values(self) -&gt; None:
+        t=convert_records(fixture())
+        self.assertEqual([str(x) for x in t.dtypes],['string','Int64','float64','boolean'])
+        self.assertEqual(t['asset'].tolist(),['00123','NA','BETA'])
+        self.assertEqual(t.loc[0,'price'],100.25)
+        self.assertEqual(t['reviewed'].tolist(),[True,False,True])
+
+    def test_nullable_count_and_exact_range(self) -&gt; None:
+        t=convert_records(fixture()); self.assertTrue(pd.isna(t.loc[1,'lot_count']))
+        self.assertEqual(t.loc[2,'lot_count'],0)
+        r=fixture(); r.loc[0,'lot_count']=str(np.iinfo(np.int64).max)
+        self.assertEqual(convert_records(r).loc[0,'lot_count'],np.iinfo(np.int64).max)
+        r.loc[0,'lot_count']=str(int(np.iinfo(np.int64).max)+1)
+        with self.assertRaises(ValueError): convert_records(r)
+
+    def test_invalid_count_tokens(self) -&gt; None:
+        for token in ['1.5','1.0','-1',' 6','NaN','NA','1e2','01']:
+            r=fixture(); r.loc[0,'lot_count']=token
+            with self.subTest(token=token),self.assertRaises(ValueError): convert_records(r)
+
+    def test_invalid_price_tokens(self) -&gt; None:
+        tiny=fixture()
+        tiny.loc[0,'price']='0.0000000000000000001'
+        self.assertEqual(convert_records(tiny)['price'].iloc[0],1e-19)
+        for token in ['','NA','inf','-1','1,000','1e2',' 1','True']:
+            r=fixture(); r.loc[0,'price']=token
+            with self.subTest(token=token),self.assertRaises(ValueError): convert_records(r)
+
+    def test_boolean_mapping(self) -&gt; None:
+        self.assertTrue(bool('false'))  # Python nonempty-string truthiness is not parsing.
+        for token in ['False','FALSE','0','','yes']:
+            r=fixture(); r.loc[0,'reviewed']=token
+            with self.assertRaises(ValueError): convert_records(r)
+
+    def test_input_and_identity_rejections(self) -&gt; None:
+        for r in [fixture().drop(columns='price'),fixture().assign(extra='x'),fixture().iloc[:0]]:
+            with self.assertRaises(ValueError): convert_records(r)
+        for token in ['', ' BETA','00123']:
+            r=fixture(); r.loc[2,'asset']=token
+            with self.assertRaises(ValueError): convert_records(r)
+        r=fixture(); r['price']=[100.,80.,0.]
+        with self.assertRaises(ValueError): convert_records(r)
+
+    def test_source_ownership_and_row_index(self) -&gt; None:
+        r=fixture(); r.index=pd.Index([30,10,20]); before=r.copy(deep=True)
+        t=convert_records(r); self.assertEqual(t.index.tolist(),[30,10,20])
+        self.assertEqual(t.loc[30,'lot_count'],6)
+        t.loc[30,'price']=1
+        pd.testing.assert_frame_equal(r,before)
+
+    def test_coercion_audit_and_precision(self) -&gt; None:
+        raw=pd.Series(['100','BAD',None])
+        parsed=pd.to_numeric(raw,errors='coerce')
+        introduced=raw.notna() &amp; parsed.isna()
+        self.assertEqual(int(introduced.sum()),1)
+        self.assertEqual(int(parsed.isna().sum()),2)
+        self.assertEqual(float(2**53),float(2**53+1))
+        self.assertEqual(int(pd.Series([1.75]).astype('int64').iloc[0]),1)
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="7611-run-and-expected-results">7.6.11 Run and Expected Results</h2>
+<p>Run from the parent directory containing <code>pandas_lab_76</code>, in the activated environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python pandas_lab_76/conversion.py
+python -m unittest discover -s pandas_lab_76 -v
+python -m compileall -q pandas_lab_76</code></pre>
+<p>The same commands work in activated PowerShell. Expected demonstration output, apart from spacing:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>asset  lot_count  price  reviewed
+00123          6 100.25      True
+   NA       &lt;NA&gt;  80.00     False
+ BETA          0   0.00      True
+Dtypes: asset=string, lot_count=Int64, price=float64, reviewed=boolean
+Unknown lot counts: 1</code></pre>
+<p>Recorded evidence: eight test methods, the demonstration and compilation passed on the stated Linux runtime. The unknown count remains unknown; it is not replaced with zero. The zero count on BETA is a distinct known observation.</p>
+<h2 id="7612-validation-evidence-and-limits">7.6.12 Validation Evidence and Limits</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Output schema</td>
+<td>Explicit string, Int64, float64 and boolean dtypes; known values</td>
+</tr>
+<tr class="even">
+<td>Exact count boundary</td>
+<td>Int64 maximum retained exactly; maximum plus one rejected</td>
+</tr>
+<tr class="odd">
+<td>Count grammar</td>
+<td>Fractions, signs, whitespace, missing-looking tokens, exponents and redundant leading zeros rejected</td>
+</tr>
+<tr class="even">
+<td>Price grammar</td>
+<td>Empty, invalid, infinite, negative, grouped and exponent text rejected</td>
+</tr>
+<tr class="odd">
+<td>Boolean parsing</td>
+<td>Exact vocabulary enforced; nonempty-string truthiness illustrated</td>
+</tr>
+<tr class="even">
+<td>Input contract</td>
+<td>Wrong schema, empty table, duplicate/empty/whitespace identifiers and numeric source objects rejected</td>
+</tr>
+<tr class="odd">
+<td>Ownership and alignment</td>
+<td>Nondefault source row index retained; output mutation leaves source unchanged</td>
+</tr>
+<tr class="even">
+<td>Diagnostics</td>
+<td>Coercion audit distinguishes new failures; float collision and integer truncation reproduced</td>
+</tr>
+</tbody>
+</table>
+</div><p>The explicit row and cell-length limits are educational workload policies, not a process-memory guarantee. The source DataFrame already exists before validation. Floating prices remain approximate and can lose precision or underflow for very small decimal tokens. A finite-value check is necessary but does not establish economic accuracy, exact decimals or safe downstream aggregation.</p>
+<p>The nullable count maximum test establishes conversion of that exact fixture; it is not an overflow policy for later additions or multiplications. Define result-range checks before using such counts in computations.</p>
+<h2 id="7613-troubleshooting">7.6.13 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identifier changes spelling</td>
+<td>Converted to a numeric representation</td>
+<td>Preserve source text at first ingestion</td>
+</tr>
+<tr class="even">
+<td>Fraction silently becomes a whole number</td>
+<td>Cast used as validation</td>
+<td>Check whole-count grammar/domain before casting</td>
+</tr>
+<tr class="odd">
+<td>False text becomes true</td>
+<td>String truthiness mistaken for parsing</td>
+<td>Use a documented token mapping</td>
+</tr>
+<tr class="even">
+<td>Column remains object</td>
+<td>Inference or failed mixed input</td>
+<td>Inspect source tokens and apply an explicit schema</td>
+</tr>
+<tr class="odd">
+<td>Missing count becomes zero</td>
+<td>Default filling changed meaning</td>
+<td>Preserve unknown unless an approved policy establishes zero</td>
+</tr>
+<tr class="even">
+<td>Nullable numeric column rejected by an earlier lab</td>
+<td>That lab accepted a narrower contract</td>
+<td>Adapt types with explicit missingness checks; do not remove validation blindly</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="7614-exercises">7.6.14 Exercises</h2>
+<ol type="1">
+<li>Add another leading-zero identifier and confirm its spelling survives conversion.</li>
+<li>Explain why empty lot_count is accepted but empty price is rejected.</li>
+<li>Compare Int64 with int64 using one missing observation; inspect dtype and missingness.</li>
+<li>Add a documented Boolean token vocabulary such as Y/N in a separate adapter, with explicit rejection tests.</li>
+<li>Audit ['10','BAD',None,'20'] using errors='coerce'; report newly introduced failures separately from all missing results.</li>
+<li>Explain why casting a truncated integer back to float cannot restore its source fraction.</li>
+<li>Propose a scaled-integer cents field with an explicit maximum and rounding policy; distinguish it from this approximate price field.</li>
+<li>Explain the extra checks needed before aggregating or multiplying nullable lot counts near their maximum range.</li>
+</ol>
+<h2 id="7615-primary-references">7.6.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.to_numeric.html">pandas 2.2.3: to_numeric</a>, for conversion, failure policy and precision cautions.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/integer_na.html">pandas 2.2.3: Nullable integer data type</a>, for explicit Int64 construction and missing-value behavior.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.astype.html">pandas 2.2.3: DataFrame.astype</a>, for explicit column type conversion.</li>
+</ul>
+<p>Versioned official references were checked. Financial fixtures, prose, field contracts and executable examples are original instructional material.</p>
+<h2 id="7616-editorial-record">7.6.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> specified text-field contracts and explicit output representations.</li>
+<li><strong>Technical + Source Review:</strong> checked official conversion documentation, exact integer boundary handling, eight tests and demonstration output.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, commands, limits and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> eight tests, demonstration and compilation passed on the stated Linux runtime. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.7 — Missing Financial Data.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.05-reading-financial-data.html">Previous · 7.5 — Reading Financial Data</a><a href="7.07-missing-financial-data.html">Next · 7.7 — Missing Financial Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

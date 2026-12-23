@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.10 — Linear Regression</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1510--linear-regression">15.10 — Linear Regression</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain simple ordinary least squares (OLS), derive slope and intercept, calculate fitted values and residuals, interpret R² and standard errors, understand finance-specific alpha and beta, distinguish statistical association from causality, and build a defensive Python reference implementation.</p>
+<h2 id="1-why-regression-matters-in-finance">1. Why regression matters in finance</h2>
+<p>Linear regression summarizes how one observed variable changes with another. Common financial applications include estimating market beta, studying factor exposures, analyzing execution costs, and developing baseline forecasting models.</p>
+<p>Regression estimates associations conditional on the chosen model and sample. It does <strong>not</strong> prove a causal effect, establish investment skill, or guarantee out-of-sample predictive accuracy.</p>
+<h2 id="2-simple-linear-regression-model">2. Simple linear regression model</h2>
+<p>For aligned observations (xᵢ,yᵢ), the model is:</p>
+<p><strong>yᵢ = α + βxᵢ + εᵢ</strong>.</p>
+<ul>
+<li><strong>α</strong> is the intercept.</li>
+<li><strong>β</strong> is the slope.</li>
+<li><strong>εᵢ</strong> is the unobserved disturbance.</li>
+</ul>
+<p>The fitted value is <strong>ŷᵢ=α̂+β̂xᵢ</strong>, and the residual is <strong>eᵢ=yᵢ−ŷᵢ</strong>.</p>
+<p>OLS chooses coefficients to minimize <strong>SSE=Σeᵢ²</strong>.</p>
+<h2 id="3-deriving-the-ols-estimates">3. Deriving the OLS estimates</h2>
+<p>Define:</p>
+<p><strong>Sxx=Σ(xᵢ−x̄)²</strong>, and <strong>Sxy=Σ(xᵢ−x̄)(yᵢ−ȳ)</strong>.</p>
+<p>If Sxx&gt;0:</p>
+<p><strong>β̂=Sxy/Sxx</strong>.</p>
+<p><strong>α̂=ȳ−β̂x̄</strong>.</p>
+<p>This follows by setting the first derivatives of the sum of squared residuals with respect to α and β equal to zero. For simple OLS with an intercept, the residuals sum to zero (up to floating-point error).</p>
+<h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
+<p>Use the hypothetical observations:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th style="text-align: right;">x</th>
+<th style="text-align: right;">y</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table>
+</div><p>Here x̄=2.5, ȳ=6, Sxx=5, and Sxy=10.</p>
+<p>Therefore:</p>
+<p><strong>β̂=10/5=2</strong>, and <strong>α̂=6−2(2.5)=1</strong>.</p>
+<p>The fitted line is <strong>ŷ=1+2x</strong>.</p>
+<p>Every observation lies exactly on the line, so all residuals are zero and SSE=0. At x=5, the fitted prediction is 11. This is an intentionally simple arithmetic demonstration, not a realistic noisy financial model.</p>
+<h2 id="5-residuals-fit-and-error-measures">5. Residuals, fit, and error measures</h2>
+<p>The total sum of squares is <strong>SST=Σ(yᵢ−ȳ)²</strong>.</p>
+<p>For OLS with an intercept and SST&gt;0:</p>
+<p><strong>R²=1−SSE/SST</strong>.</p>
+<p>R² measures the fraction of in-sample response variation explained by the fitted linear model under this definition. A high R² does not prove causation, correct specification, or forecasting value.</p>
+<p>Root mean squared error is:</p>
+<p><strong>RMSE=√[(1/n)Σ(yᵢ−ŷᵢ)²]</strong>.</p>
+<p>RMSE uses the response's units. In contrast, the conventional unbiased residual variance estimator under homoskedastic iid errors is:</p>
+<p><strong>s²=SSE/(n−2)</strong>, for n≥3.</p>
+<p>The n−2 denominator reflects estimation of two coefficients.</p>
+<h2 id="6-standard-error-of-the-slope">6. Standard error of the slope</h2>
+<p>Under the classical homoskedastic, independent-error assumptions with fixed regressors or appropriate conditional assumptions:</p>
+<p><strong>SE(β̂)=√(s²/Sxx)</strong>.</p>
+<p>A conventional t statistic for testing H₀: β=β₀ is:</p>
+<p><strong>t=(β̂−β₀)/SE(β̂)</strong>.</p>
+<p>Its exact small-sample Student-t reference requires further distributional assumptions, commonly conditionally normal errors. A zero residual variance produces a zero estimated standard error, so conventional inference may be undefined despite a perfect fitted line.</p>
+<p>For financial time series, serial correlation and heteroskedasticity often require robust or HAC standard errors. The simple reference lab does <strong>not</strong> implement those adjustments.</p>
+<h2 id="7-finance-example-market-beta-and-alpha">7. Finance example: market beta and alpha</h2>
+<p>For asset returns Rᵢ,t and market returns Rₘ,t, a simple market-model regression is:</p>
+<p><strong>Rᵢ,t = α + βRₘ,t + εₜ</strong>.</p>
+<p>Here β estimates the sample sensitivity of asset returns to market returns under the fitted model. The intercept α is a conditional return intercept in the units and frequency of the data.</p>
+<p>Do not automatically equate α with risk-adjusted investment skill. Factor omissions, data selection, costs, regime changes, and inference errors can produce misleading estimates.</p>
+<p>For CAPM-style interpretation, the specification often uses <strong>excess returns</strong> over a risk-free benchmark. Clearly distinguish that model from a regression of raw returns.</p>
+<h2 id="8-core-regression-assumptions-and-diagnostics">8. Core regression assumptions and diagnostics</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Concern</th>
+<th>Why it matters</th>
+<th>Practical diagnostic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linearity</td>
+<td>Misspecified functional form</td>
+<td>Residual versus fitted plot</td>
+</tr>
+<tr class="even">
+<td>Exogeneity</td>
+<td>Endogeneity biases slope interpretation</td>
+<td>Review omitted variables and timing</td>
+</tr>
+<tr class="odd">
+<td>Constant error variance</td>
+<td>Classical SE may be wrong</td>
+<td>Residual scale by fitted value</td>
+</tr>
+<tr class="even">
+<td>Error independence</td>
+<td>Serial dependence affects inference</td>
+<td>Residual autocorrelation checks</td>
+</tr>
+<tr class="odd">
+<td>Outliers</td>
+<td>Squared loss amplifies extremes</td>
+<td>Influence and leverage diagnostics</td>
+</tr>
+<tr class="even">
+<td>Predictor variation</td>
+<td>Sxx=0 makes slope undefined</td>
+<td>Check data range</td>
+</tr>
+<tr class="odd">
+<td>Data leakage</td>
+<td>Future information creates false predictability</td>
+<td>Point-in-time feature audit</td>
+</tr>
+<tr class="even">
+<td>Structural breaks</td>
+<td>Relationships may change over time</td>
+<td>Rolling and regime analysis</td>
+</tr>
+</tbody>
+</table>
+</div><p>Normal residuals are <strong>not</strong> required for computing OLS coefficients; stronger distributional assumptions are relevant to exact finite-sample inference.</p>
+<h2 id="9-prediction-versus-explanation">9. Prediction versus explanation</h2>
+<p>A regression fitted on historical observations can be useful descriptively but perform poorly out of sample.</p>
+<p>Use chronological train/validation/test splits for financial forecasting, avoid random shuffling that leaks future information, and compare against simple baselines. Any standardization, feature selection, or hyperparameter tuning must be fitted on training data only.</p>
+<p>An in-sample R² is not an out-of-sample performance guarantee. Extrapolation far beyond the observed x range is especially fragile.</p>
+<h2 id="10-python-reference-implementation">10. Python reference implementation</h2>
+<p>Save as <code>linear_regression.py</code>. This standard-library example fits simple OLS with an intercept, reports residuals, SSE, SST, R², residual variance, slope standard error, and prediction. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union, TypedDict
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+class Regression(TypedDict):
+    n: int
+    intercept: float
+    slope: float
+    coefficient_ratios: dict[str, str]
+    fitted: list[float]
+    residuals: list[float]
+    sse: float
+    sst: float
+    r_squared: float
+    residual_variance: float
+    slope_standard_error: float
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def paired(x: Sequence[float], y: Sequence[float]) -&gt; tuple[list[float], list[float]]:
+    if not isinstance(x,(list,tuple)) or not isinstance(y,(list,tuple)) or not x or len(x)!=len(y):
+        raise ValueError("nonempty equal-length positional sequences required")
+    if any(not finite_number(v) for v in list(x)+list(y)):
+        raise ValueError("finite numeric observations required")
+    # Timestamp alignment is an upstream responsibility.
+    return list(x),list(y)
+
+def ols_simple(x: Sequence[float], y: Sequence[float]) -&gt; Regression:
+    raw_a,raw_b=paired(x,y);n=len(raw_a)
+    if n&lt;3:
+        raise ValueError("at least three observations required for residual variance")
+    a=list(map(exact,raw_a));b=list(map(exact,raw_b))
+    mx=sum(a, Fraction(0))/n;my=sum(b, Fraction(0))/n
+    dx=[v-mx for v in a];dy=[v-my for v in b]
+    sxx=sum((v*v for v in dx), Fraction(0))
+    if sxx==0:
+        raise ValueError("predictor has zero variance")
+    sxy=sum((u*v for u,v in zip(dx,dy)), Fraction(0))
+    beta=sxy/sxx;alpha=my-beta*mx
+    fitted=[alpha+beta*v for v in a]
+    residuals=[actual-pred for actual,pred in zip(b,fitted)]
+    sse=sum((e*e for e in residuals), Fraction(0));sst=sum((v*v for v in dy), Fraction(0))
+    # Reporting convention for an exactly fitted constant response.
+    r2=1-sse/sst if sst else Fraction(1)
+    sigma2=sse/(n-2)
+    return {"n":n,"intercept":report(alpha),"slope":report(beta),
+            "coefficient_ratios":{"intercept":str(alpha),"slope":str(beta)},
+            "fitted":[report(v) for v in fitted],"residuals":[report(v) for v in residuals],
+            "sse":report(sse),"sst":report(sst),"r_squared":report(r2),
+            "residual_variance":report(sigma2),"slope_standard_error":root(sigma2/sxx)}
+
+def predict(model: Union[Regression, dict[str, float]], x: float) -&gt; float:
+    if not finite_number(x):
+        raise ValueError("finite predictor required")
+    if not isinstance(model,dict) or any(not finite_number(model.get(k)) for k in ("intercept","slope")):
+        raise ValueError("finite model coefficients required")
+    if "coefficient_ratios" in model:
+        ratios=model["coefficient_ratios"]
+        if not isinstance(ratios,dict):
+            raise ValueError("invalid coefficient ratios")
+        try:
+            alpha=Fraction(ratios["intercept"])
+            beta=Fraction(ratios["slope"])
+        except (KeyError,TypeError,ValueError,ZeroDivisionError) as exc:
+            raise ValueError("invalid coefficient ratios") from exc
+        if report(alpha)!=model["intercept"] or report(beta)!=model["slope"]:
+            raise ValueError("model coefficients were modified without updating ratios")
+    else:
+        alpha=exact(model["intercept"]);beta=exact(model["slope"])
+    return report(alpha+beta*exact(x))
+
+def rmse(y_true: Sequence[float], y_pred: Sequence[float]) -&gt; float:
+    a,b=paired(y_true,y_pred)
+    return root(sum(((exact(u)-exact(v))**2 for u,v in zip(a,b)), Fraction(0))/len(a))
+
+class RegressionTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.x=[1,2,3,4]
+        self.y=[3,5,7,9]
+        self.m=ols_simple(self.x,self.y)
+    def test_01_slope(self) -&gt; None: self.assertAlmostEqual(self.m["slope"],2)
+    def test_02_intercept(self) -&gt; None: self.assertAlmostEqual(self.m["intercept"],1)
+    def test_03_r_squared(self) -&gt; None: self.assertAlmostEqual(self.m["r_squared"],1)
+    def test_04_sse(self) -&gt; None: self.assertAlmostEqual(self.m["sse"],0)
+    def test_05_predict(self) -&gt; None: self.assertAlmostEqual(predict(self.m,5),11)
+    def test_06_rmse(self) -&gt; None: self.assertAlmostEqual(rmse(self.y,self.m["fitted"]),0)
+    def test_07_residual_sum(self) -&gt; None: self.assertAlmostEqual(sum(self.m["residuals"]),0)
+    def test_08_noisy_data(self) -&gt; None:
+        m=ols_simple([1,2,3,4],[2,4,5,9])
+        self.assertGreater(m["sse"],0)
+        self.assertLess(m["r_squared"],1)
+    def test_09_constant_response(self) -&gt; None:
+        m=ols_simple([1,2,3],[5,5,5])
+        self.assertAlmostEqual(m["slope"],0)
+        self.assertAlmostEqual(m["r_squared"],1)
+    def test_10_shift_response(self) -&gt; None:
+        m=ols_simple(self.x,[v+10 for v in self.y])
+        self.assertAlmostEqual(m["slope"],self.m["slope"])
+        self.assertAlmostEqual(m["intercept"],11)
+    def test_11_scale_predictor(self) -&gt; None:
+        m=ols_simple([2*v for v in self.x],self.y)
+        self.assertAlmostEqual(m["slope"],1)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:ols_simple([1,2],[3,5]),
+                  lambda:ols_simple([1,1,1],[2,3,4]),
+                  lambda:ols_simple([1,2,3],[1,2]),
+                  lambda:ols_simple([1,2,float("nan")],[1,2,3]),
+                  lambda:predict(self.m,float("inf")))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    model=ols_simple([1,2,3,4],[3,5,7,9])
+    print({k:v for k,v in model.items() if k not in ("fitted","residuals")})
+    print("Prediction for x=5:",predict(model,5))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integer inputs retain their precision, and intermediate arithmetic uses exact fractions of integers or displayed decimal float values. Square roots use an 80-digit Decimal context before float reporting. Every reported numeric field must be finite and nonzero values may not silently underflow to zero; otherwise <code>ValueError</code> is raised. The model also retains canonical rational coefficient strings in <code>coefficient_ratios</code>; <code>predict</code> uses them to avoid losing a small intercept when large rounded coefficients cancel. Editing only the display coefficients is rejected. Manually supplied models without ratios use their declared numeric coefficients. Fitted values/residuals and fit diagnostics are computed before final rounding.</p>
+<p>For constant responses SST=0, the usual R² fraction is undefined; this implementation reports 1 by explicit perfect-fit convention. That convention is not explained response variance or evidence of predictive quality. These educational numerical conventions are not a binary-float compatibility or performance guarantee.</p>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python linear_regression.py
+python -m compileall -q linear_regression.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-regression-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="11-hands-on-mini-project--market-beta-diagnostics">11. Hands-on mini-project — Market beta diagnostics</h2>
+<p><strong>Scenario:</strong> An analyst must document a transparent simple market model for a fictional asset.</p>
+<ol type="1">
+<li>Use synthetic market returns [.01,.02,.03,.04,.01,.02,.03,.04,.05,.06] and asset returns [.02,.04,.05,.09,.03,.03,.07,.08,.11,.10], paired on synthetic daily labels 1–10. Real dates are unspecified; the numeric API checks lengths, not timestamps.</li>
+<li>Record raw decimal simple returns with no risk-free adjustment; this is not an excess-return CAPM specification.</li>
+<li>Fit only periods 1–8; compute x̄, ȳ, Sxx, Sxy, β̂, and α̂ for that training sample.</li>
+<li>Produce fitted values, residuals, SSE, SST, and R².</li>
+<li>Calculate RMSE and conventional slope standard error.</li>
+<li>Plot or tabulate residuals versus fitted values and time.</li>
+<li>Separately fit non-overlapping training windows 1–4 and 5–8; compare coefficients without using holdout outcomes.</li>
+<li>Explain why serial correlation or changing volatility may invalidate classical inference.</li>
+<li>Predict holdout periods 9–10 with the periods 1–8 model and compare RMSE to a constant forecast equal to the periods 1–8 asset mean. Do not refit using holdout outcomes.</li>
+<li>Preserve the dataset hash, formula conventions, code version, and limitations for later QA.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> For x=[1,2,3,4] and y=[3,5,7,9], slope=2, intercept=1, SSE=0, R²=1, and prediction at x=5 equals 11.</p>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Model:</strong> Predict y from x. <strong>Worked solution:</strong> yᵢ=α+βxᵢ+εᵢ.</p></li>
+<li><p><strong>Mean x:</strong> x=[1,2,3,4]. <strong>Worked solution:</strong> x̄=2.5.</p></li>
+<li><p><strong>Mean y:</strong> y=[3,5,7,9]. <strong>Worked solution:</strong> ȳ=6.</p></li>
+<li><p><strong>Sxx:</strong> x=[1,2,3,4]. <strong>Worked solution:</strong> Σ(x−2.5)²=5.</p></li>
+<li><p><strong>Sxy:</strong> x=[1,2,3,4], y=[3,5,7,9]. <strong>Worked solution:</strong> Σ(x−2.5)(y−6)=10.</p></li>
+<li><p><strong>Slope:</strong> Sxy=10, Sxx=5. <strong>Worked solution:</strong> β̂=2.</p></li>
+<li><p><strong>Intercept:</strong> ȳ=6, x̄=2.5, β̂=2. <strong>Worked solution:</strong> α̂=1.</p></li>
+<li><p><strong>Prediction:</strong> x=5, fitted y=1+2x. <strong>Worked solution:</strong> ŷ=11.</p></li>
+<li><p><strong>Residual:</strong> Observed y=9, fitted y=9. <strong>Worked solution:</strong> Residual=0.</p></li>
+<li><p><strong>SSE:</strong> Perfect fitted example. <strong>Worked solution:</strong> 0.</p></li>
+<li><p><strong>SST:</strong> y=[3,5,7,9]. <strong>Worked solution:</strong> Σ(y−6)²=20.</p></li>
+<li><p><strong>R²:</strong> SSE=0, SST=20. <strong>Worked solution:</strong> R²=1.</p></li>
+<li><p><strong>Residual df:</strong> n=4, two fitted coefficients. <strong>Worked solution:</strong> n−2=2.</p></li>
+<li><p><strong>Residual variance:</strong> SSE=2, n=4. <strong>Worked solution:</strong> s²=2/(4−2)=1.</p></li>
+<li><p><strong>Slope SE:</strong> Residual variance=1, Sxx=5. <strong>Worked solution:</strong> SE(β̂)=√(1/5).</p></li>
+<li><p><strong>RMSE:</strong> Residuals [1,−1,1,−1]. <strong>Worked solution:</strong> √[(1+1+1+1)/4]=1.</p></li>
+<li><p><strong>Zero predictor variance:</strong> x=[1,1,1]. <strong>Worked solution:</strong> Slope undefined; reject.</p></li>
+<li><p><strong>Shift response:</strong> Add 10 to y. <strong>Worked solution:</strong> Slope unchanged; intercept increases by 10.</p></li>
+<li><p><strong>Scale predictor:</strong> Multiply x by 2. <strong>Worked solution:</strong> Slope halves if response unchanged.</p></li>
+<li><p><strong>Beta in finance:</strong> Market return as x, asset return as y. <strong>Worked solution:</strong> Slope estimates sample market sensitivity under the model.</p></li>
+<li><p><strong>Alpha in finance:</strong> Intercept=.001 for daily simple returns. <strong>Worked solution:</strong> Estimated conditional intercept=.1 percentage points per day; not guaranteed skill.</p></li>
+<li><p><strong>Residual autocorrelation:</strong> Daily time-series errors dependent. <strong>Worked solution:</strong> Conventional iid standard errors may be invalid.</p></li>
+<li><p><strong>Look-ahead leakage:</strong> Future price in feature x. <strong>Worked solution:</strong> Invalid backtest; enforce point-in-time inputs.</p></li>
+<li><p><strong>Extrapolation:</strong> Fit x in [1,4], predict x=100. <strong>Worked solution:</strong> Prediction is outside observed range and potentially unreliable.</p></li>
+</ol>
+<h2 id="13-troubleshooting-and-operational-checks">13. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Slope undefined</td>
+<td>Constant predictor</td>
+<td>Reject or redesign feature</td>
+</tr>
+<tr class="even">
+<td>R² is perfect in backtest</td>
+<td>Leakage, duplicates, or synthetic relation</td>
+<td>Audit features and timestamps</td>
+</tr>
+<tr class="odd">
+<td>Standard errors implausibly small</td>
+<td>Serial dependence or heteroskedasticity</td>
+<td>Use justified robust inference</td>
+</tr>
+<tr class="even">
+<td>High in-sample fit, poor forecast</td>
+<td>Overfitting or regime change</td>
+<td>Chronological holdout</td>
+</tr>
+<tr class="odd">
+<td>Alpha interpreted as skill</td>
+<td>Omitted factors or costs</td>
+<td>Validate model and economic context</td>
+</tr>
+<tr class="even">
+<td>Regression output changes by unit</td>
+<td>Predictor or response rescaled</td>
+<td>Document coefficients' units</td>
+</tr>
+<tr class="odd">
+<td>Residual variance undefined</td>
+<td>Fewer than three observations</td>
+<td>Require n≥3</td>
+</tr>
+<tr class="even">
+<td>Extreme coefficients</td>
+<td>Outlier or leverage observation</td>
+<td>Inspect influence and data quality</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.11 — Financial Return Statistics.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLS.html">Statsmodels OLS</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html">NumPy least squares</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/12-3-the-regression-equation">OpenStax Introductory Statistics 2e §12.3, least-squares line</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal report calculations use an explicit local 80-digit context, including rounding, exponent bounds and traps, independent of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-regression-return-rolling-context-2026-11-29/README.md">scoped numerical context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.09-hypothesis-testing-foundations.html">Previous · 15.9 — Hypothesis Testing Foundations</a><a href="15.11-financial-return-statistics.html">Next · 15.11 — Financial Return Statistics</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

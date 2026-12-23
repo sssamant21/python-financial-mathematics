@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.10 — Curve Construction Concepts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1710--curve-construction-concepts">17.10 — Curve Construction Concepts</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Describe yield and discount curves; relate zero rates, discount factors, and forward rates; explain bootstrapping from market instruments; price fixed cash flows from a curve; distinguish discount and projection curves; understand interpolation and day-count conventions; and design validation, repricing, sensitivity, and audit controls for curve construction.</p>
+<h2 id="1-why-curve-construction-matters">1. Why curve construction matters</h2>
+<p>Interest rates are not one number. The market prices cash flows at different dates using a term structure. Curve construction transforms a set of observed market instrument prices and rates into a coherent representation that can be used to discount cash flows, project floating payments, and measure interest-rate risk.</p>
+<p>A curve is a <strong>model calibrated to observations</strong>. Its shape depends on market quotes, instrument definitions, compounding, calendars, interpolation, and calibration choices.</p>
+<h2 id="2-curve-types-and-purposes">2. Curve types and purposes</h2>
+<p>Common curve representations include:</p>
+<ul>
+<li><strong>Discount curve:</strong> maps payment dates to present-value discount factors.</li>
+<li><strong>Zero-coupon yield curve:</strong> maps maturities to zero rates.</li>
+<li><strong>Forward curve:</strong> maps future intervals to implied forward rates.</li>
+<li><strong>Par yield curve:</strong> maps tenors to coupon or swap rates that price instruments at par.</li>
+<li><strong>Projection curve:</strong> estimates future floating-rate fixings for a given index.</li>
+</ul>
+<p>These representations are related but not interchangeable without conventions and assumptions.</p>
+<h2 id="3-discount-factors">3. Discount factors</h2>
+<p>A discount factor D(t) expresses the time-zero value of one unit of currency payable at time t, under the chosen valuation framework.</p>
+<p>For a continuously compounded zero rate z(t):</p>
+<p><strong>D(t)=exp(−z(t)t)</strong>.</p>
+<p>For t&gt;0 and D(t)&gt;0:</p>
+<p><strong>z(t)=−ln D(t)/t</strong>.</p>
+<p>Example: z(2)=5% implies:</p>
+<p><strong>D(2)=exp(−.10)≈.904837</strong>.</p>
+<h2 id="4-compounding-conventions">4. Compounding conventions</h2>
+<p>Discount factors depend on the rate convention.</p>
+<p>For an annual effective rate y and integer years t:</p>
+<p><strong>D(t)=(1+y)^(−t)</strong>,</p>
+<p>assuming the convention applies.</p>
+<p>For nominal rate j compounded m times per year:</p>
+<p><strong>D(t)=(1+j/m)^(−mt)</strong>,</p>
+<p>when m and t are compatible with the compounding schedule.</p>
+<p>For continuously compounded z:</p>
+<p><strong>D(t)=exp(−zt)</strong>.</p>
+<p>Do not mix rate quotes from different conventions without conversion.</p>
+<h2 id="5-present-value-of-fixed-cash-flows">5. Present value of fixed cash flows</h2>
+<p>For cash flows CFᵢ payable at dates represented by year fractions tᵢ:</p>
+<p><strong>PV=Σᵢ CFᵢ D(tᵢ)</strong>.</p>
+<p>For a two-year bond paying coupon 5 at year 1 and principal plus coupon 105 at year 2:</p>
+<p><strong>PV=5D(1)+105D(2)</strong>.</p>
+<p>If D(1)=exp(−.04) and D(2)=exp(−.10), this formula produces the model price.</p>
+<p>The actual market convention may require accrued interest, settlement adjustments, and a specific coupon schedule.</p>
+<h2 id="6-market-instruments-and-input-quotes">6. Market instruments and input quotes</h2>
+<p>Curve calibration may use deposits, overnight indexed swaps, futures, interest-rate swaps, government bonds, and other liquid instruments.</p>
+<p>Each instrument has its own:</p>
+<ul>
+<li>Quote definition.</li>
+<li>Payment schedule.</li>
+<li>Day-count fraction.</li>
+<li>Business-day convention.</li>
+<li>Settlement date.</li>
+<li>Collateral and discounting assumptions.</li>
+<li>Floating-rate index.</li>
+<li>Market liquidity and timestamp.</li>
+</ul>
+<p>A market quote is not automatically a zero rate. Instrument-specific pricing equations are required.</p>
+<h2 id="7-bootstrapping-intuition">7. Bootstrapping intuition</h2>
+<p>Bootstrapping solves for unknown curve values sequentially using market prices.</p>
+<p>A simple one-year zero-coupon bond with face F and price P implies:</p>
+<p><strong>D(1)=P/F</strong>.</p>
+<p>Suppose a two-year coupon bond pays C at year 1 and F+C at year 2, with market price P₂.</p>
+<p>Then:</p>
+<p><strong>P₂=C D(1)+(F+C)D(2)</strong>.</p>
+<p>Rearranging:</p>
+<p><strong>D(2)=[P₂−C D(1)]/(F+C)</strong>.</p>
+<p>This example illustrates the mechanics. Real curves require accurate schedules and conventions and may involve nonlinear equations.</p>
+<h2 id="8-worked-bootstrap-example">8. Worked bootstrap example</h2>
+<p>A one-year zero-coupon bond with face 100 and price 95 gives:</p>
+<p><strong>D(1)=.95</strong>.</p>
+<p>A two-year bond with face 100, annual coupon 5, and price 100 satisfies:</p>
+<p><strong>100=5(.95)+105D(2)</strong>.</p>
+<p>Thus:</p>
+<p><strong>D(2)=(100−4.75)/105=95.25/105≈.907142857</strong>.</p>
+<p>The implied continuously compounded two-year zero rate is:</p>
+<p><strong>z(2)=−ln(.907142857)/2</strong>.</p>
+<p>Check by repricing:</p>
+<p><strong>5(.95)+105(.907142857)=100</strong>, up to rounding.</p>
+<h2 id="9-instrument-repricing-as-calibration-validation">9. Instrument repricing as calibration validation</h2>
+<p>A successfully calibrated curve should reproduce the observed market instruments within documented tolerances.</p>
+<p>For each calibration instrument:</p>
+<p><strong>residual=model_price−market_price</strong>.</p>
+<p>Residuals should be checked in appropriate units, such as price, basis points, or rate-equivalent error.</p>
+<p>A solver success flag without repricing evidence is insufficient for curve acceptance.</p>
+<h2 id="10-interpolation-between-curve-nodes">10. Interpolation between curve nodes</h2>
+<p>Curve nodes usually do not coincide with every cash-flow date. Interpolation supplies intermediate values.</p>
+<p>Common choices include:</p>
+<ul>
+<li>Linear zero-rate interpolation.</li>
+<li>Linear discount-factor interpolation.</li>
+<li>Linear log-discount interpolation.</li>
+<li>Cubic spline interpolation.</li>
+<li>Shape-preserving interpolation.</li>
+</ul>
+<p>Each method implies different forward-rate behavior and may affect valuations and sensitivities.</p>
+<h2 id="11-log-discount-interpolation">11. Log-discount interpolation</h2>
+<p>For t between t₁ and t₂, define:</p>
+<p><strong>λ=(t−t₁)/(t₂−t₁)</strong>.</p>
+<p>Then:</p>
+<p><strong>ln D(t)=(1−λ)ln D(t₁)+λ ln D(t₂)</strong>.</p>
+<p>Therefore:</p>
+<p><strong>D(t)=D(t₁)^(1−λ)D(t₂)^λ</strong>.</p>
+<p>Linear interpolation of log discount factors produces piecewise constant instantaneous forward rates between knots.</p>
+<p>It preserves positive discount factors when endpoint discount factors are positive.</p>
+<h2 id="12-forward-rates-from-discount-factors">12. Forward rates from discount factors</h2>
+<p>The continuously compounded average forward rate over [t₁,t₂] is:</p>
+<p><strong>f(t₁,t₂)=ln[D(t₁)/D(t₂)]/(t₂−t₁)</strong>.</p>
+<p>A discount curve increasing over an interval implies a negative forward rate there. This is not automatically invalid in negative-rate markets.</p>
+<p>Any arbitrage check must reflect the market, collateral, currency, and modeling assumptions.</p>
+<h2 id="13-day-count-and-calendar-conventions">13. Day-count and calendar conventions</h2>
+<p>A maturity date must be converted to a year fraction using an appropriate day-count rule, such as ACT/360, ACT/365, or 30/360.</p>
+<p>Payment schedules may require business-day adjustments, holiday calendars, stub periods, and settlement conventions.</p>
+<p>Using 0.5 for every six-month period without checking the contract can introduce systematic valuation errors.</p>
+<h2 id="14-single-curve-versus-multi-curve-frameworks">14. Single-curve versus multi-curve frameworks</h2>
+<p>In simple teaching examples, one curve may both discount cash flows and project floating rates.</p>
+<p>In many modern interest-rate markets, discounting and projection are separated:</p>
+<ul>
+<li>A collateral-consistent discount curve values cash flows.</li>
+<li>A tenor- or index-specific projection curve estimates floating-rate payments.</li>
+</ul>
+<p>For collateralized transactions, overnight indexed swap (OIS) curves often play a central discounting role, depending on the collateral agreement.</p>
+<p>The correct framework is determined by the instrument and its contractual and market conventions.</p>
+<h2 id="15-nonlinear-curve-calibration">15. Nonlinear curve calibration</h2>
+<p>Some instruments depend nonlinearly on unknown curve parameters.</p>
+<p>A numerical bootstrap can solve:</p>
+<p><strong>F(x)=model_price(x)−market_price=0</strong>.</p>
+<p>A bracketed root finder is often safer than an unconstrained Newton iteration when a valid bracket is available.</p>
+<p>For overdetermined quote sets, a fitting problem may minimize weighted squared residuals. In that case, exact repricing of every quote is not guaranteed.</p>
+<h2 id="16-curve-risk-and-sensitivities">16. Curve risk and sensitivities</h2>
+<p>A curve is used not only for valuation but also for risk.</p>
+<p>Common diagnostics include:</p>
+<ul>
+<li>Parallel rate shifts.</li>
+<li>Key-rate or tenor-specific bumps.</li>
+<li>Discount-factor sensitivity.</li>
+<li>PV01 or DV01 under an explicit sign convention.</li>
+<li>Forward-rate sensitivity.</li>
+<li>Stress scenarios for curve steepening, flattening, and inversion.</li>
+</ul>
+<p>Sensitivity results depend on the <strong>curve rebuild procedure</strong>, not merely the final interpolated curve.</p>
+<h2 id="17-scipy-curve-calibration-illustration">17. SciPy curve-calibration illustration</h2>
+<p>For a simple two-year bond, a root solver can recover the unknown discount factor:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from scipy.optimize import brentq
+
+price = 100.0
+coupon = 5.0
+face = 100.0
+df_one = 0.95
+
+
+def residual(df_two: float) -&gt; float:
+    return coupon * df_one + (face + coupon) * df_two - price
+
+
+df_two = brentq(residual, 0.01, 2.0)
+assert abs(residual(df_two)) &lt; 1e-10
+print("Bootstrapped D(2):", df_two)</code></pre>
+<p>This requires SciPy. The bracket must contain a sign change; production curve calibration should validate instrument assumptions and residuals.</p>
+<h2 id="18-complete-standard-library-reference-implementation">18. Complete standard-library reference implementation</h2>
+<p>Save as <code>curve_construction.py</code>. This reference includes discount and zero-rate conversion, log-discount interpolation, forward-rate calculations, fixed cash-flow valuation, elementary bootstrap equations, and <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.10: elementary curve equations with explicit finite-report contracts."""
+
+import math
+import bisect
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Sequence, Union
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _curve(
+    tenors: Sequence[float], zeros: Sequence[float]
+) -&gt; tuple[list[Fraction], list[Fraction]]:
+    if (
+        not isinstance(tenors, (list, tuple))
+        or not isinstance(zeros, (list, tuple))
+        or len(tenors) != len(zeros)
+        or len(tenors) &lt; 2
+    ):
+        raise ValueError("at least two paired list/tuple nodes required")
+    times = list(map(_number, tenors))
+    rates = list(map(_number, zeros))
+    if times[0] &lt;= 0 or any(times[i] &gt;= times[i + 1] for i in range(len(times) - 1)):
+        raise ValueError("positive strictly increasing tenors required")
+    return times, rates
+
+
+def validate(tenors: Sequence[float], zeros: Sequence[float]) -&gt; None:
+    _curve(tenors, zeros)
+
+
+def _precision(values: Sequence[Fraction]) -&gt; int:
+    return 100 + sum(len(str(abs(q.numerator))) + len(str(q.denominator)) for q in values)
+
+
+def _decimal(q: Fraction) -&gt; Decimal:
+    return Decimal(q.numerator) / Decimal(q.denominator)
+
+
+def _exp(log_value: Fraction) -&gt; Decimal:
+    try:
+        with localcontext(
+            Context(
+                prec=_precision([log_value]),
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            value = _decimal(log_value).exp()
+            if value == 0:
+                raise ValueError("nonzero discount below Decimal range")
+            return value
+    except DecimalException as exc:
+        raise ValueError("discount exponential outside Decimal range") from exc
+
+
+def discount_from_zero(t: float, z: float) -&gt; float:
+    exact_t = _number(t)
+    exact_z = _number(z)
+    if exact_t &lt; 0:
+        raise ValueError("nonnegative tenor required")
+    return _float(_exp(-exact_t * exact_z))
+
+
+def _log_at(times: Sequence[Fraction], rates: Sequence[Fraction], t: Fraction) -&gt; Fraction:
+    if not times[0] &lt;= t &lt;= times[-1]:
+        raise ValueError("tenor outside curve")
+    i = max(0, min(len(times) - 2, bisect.bisect_right(times, t) - 1))
+    weight = (t - times[i]) / (times[i + 1] - times[i])
+    return (1 - weight) * (-times[i] * rates[i]) + weight * (-times[i + 1] * rates[i + 1])
+
+
+def log_discount_curve(tenors: Sequence[float], zeros: Sequence[float], t: float) -&gt; float:
+    times, rates = _curve(tenors, zeros)
+    exact_t = _number(t)
+    return _float(_exp(_log_at(times, rates, exact_t)))
+
+
+def zero_from_discount(t: float, d: float) -&gt; float:
+    exact_t = _number(t)
+    exact_d = _number(d)
+    if exact_t &lt;= 0 or exact_d &lt;= 0:
+        raise ValueError("positive tenor and discount required")
+    with localcontext(
+        Context(
+            prec=_precision([exact_t, exact_d]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(-_decimal(exact_d).ln() / _decimal(exact_t))
+
+
+def forward_between(t1: float, t2: float, d1: float, d2: float) -&gt; float:
+    exact_t1, exact_t2, exact_d1, exact_d2 = map(_number, (t1, t2, d1, d2))
+    if exact_t1 &lt; 0 or exact_t2 &lt;= exact_t1 or exact_d1 &lt;= 0 or exact_d2 &lt;= 0:
+        raise ValueError("invalid forward interval or discounts")
+    ratio = exact_d1 / exact_d2
+    with localcontext(
+        Context(
+            prec=_precision([exact_t1, exact_t2, ratio]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(_decimal(ratio).ln() / _decimal(exact_t2 - exact_t1))
+
+
+def price_cashflows(
+    cashflows: Sequence[Sequence[float]], tenors: Sequence[float], zeros: Sequence[float]
+) -&gt; float:
+    times, rates = _curve(tenors, zeros)
+    if not isinstance(cashflows, (list, tuple)) or not cashflows:
+        raise ValueError("nonempty reusable cashflow list/tuple required")
+    total = Fraction(0)
+    for item in cashflows:
+        if not isinstance(item, (list, tuple)) or len(item) != 2:
+            raise ValueError("time/amount pair required")
+        t, amount = map(_number, item)
+        log_value = _log_at(times, rates, t)
+        # Keep discounts beyond float range until amount weighting and complete
+        # signed accumulation, rather than silently erasing or overflowing terms.
+        if amount:
+            total += amount * Fraction(_exp(log_value))
+    return _float(total)
+
+
+def bootstrap_one_year_df(price: float, face: float) -&gt; float:
+    exact_price = _number(price)
+    exact_face = _number(face)
+    if exact_price &lt;= 0 or exact_face &lt;= 0:
+        raise ValueError("positive price and face required")
+    return _float(exact_price / exact_face)
+
+
+def bootstrap_two_year_df(price: float, coupon: float, face: float, df_one: float) -&gt; float:
+    exact_price, exact_coupon, exact_face, exact_df_one = map(
+        _number, (price, coupon, face, df_one)
+    )
+    if exact_price &lt;= 0 or exact_face &lt;= 0 or exact_coupon &lt; 0 or exact_df_one &lt;= 0:
+        raise ValueError("invalid price/coupon/face/discount")
+    value = (exact_price - exact_coupon * exact_df_one) / (exact_face + exact_coupon)
+    if value &lt;= 0:
+        raise ValueError("nonpositive bootstrapped discount")
+    return _float(value)
+
+
+class CurveTests(unittest.TestCase):
+    def test_01_discount(self) -&gt; None:
+        self.assertAlmostEqual(discount_from_zero(2, 0.05), math.exp(-0.1))
+
+    def test_02_zero(self) -&gt; None:
+        self.assertAlmostEqual(zero_from_discount(2, math.exp(-0.1)), 0.05)
+
+    def test_03_node(self) -&gt; None:
+        self.assertAlmostEqual(log_discount_curve([1, 2], [0.04, 0.05], 1), math.exp(-0.04))
+
+    def test_04_midpoint(self) -&gt; None:
+        self.assertAlmostEqual(log_discount_curve([1, 3], [0.04, 0.06], 2), math.exp(-0.11))
+
+    def test_05_flat_forward(self) -&gt; None:
+        self.assertAlmostEqual(forward_between(1, 2, math.exp(-0.05), math.exp(-0.1)), 0.05)
+
+    def test_06_cashflow(self) -&gt; None:
+        self.assertAlmostEqual(
+            price_cashflows([(1, 5), (2, 105)], [1, 2], [0.04, 0.05]),
+            5 * math.exp(-0.04) + 105 * math.exp(-0.1),
+        )
+
+    def test_07_bootstrap_one(self) -&gt; None:
+        self.assertAlmostEqual(bootstrap_one_year_df(95, 100), 0.95)
+
+    def test_08_bootstrap_two(self) -&gt; None:
+        self.assertAlmostEqual(bootstrap_two_year_df(100, 5, 100, 0.95), (100 - 4.75) / 105)
+
+    def test_09_unsorted(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            log_discount_curve([2, 1], [0.05, 0.04], 1.5)
+
+    def test_10_outside(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            log_discount_curve([1, 2], [0.04, 0.05], 3)
+
+    def test_11_bad_bootstrap(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            bootstrap_two_year_df(1, 5, 100, 0.95)
+
+    def test_12_negative_rate(self) -&gt; None:
+        self.assertGreater(discount_from_zero(2, -0.01), 1)
+
+
+if __name__ == "__main__":
+    times = [1.0, 2.0, 3.0]
+    rates = [0.04, 0.05, 0.055]
+    print("DF 2.5y:", log_discount_curve(times, rates, 2.5))
+    print("Bond PV:", price_cashflows([(1, 5), (2, 105)], times, rates))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python curve_construction.py
+python -m compileall -q curve_construction.py</code></pre>
+<p><strong>Scope limits:</strong> The implementation uses simple time-in-years inputs and continuously compounded zero rates. It is not a full market bootstrapper; it does not implement instrument schedules, day-count calendars, multi-curve pricing, credit adjustments, or formal arbitrage certification. Scoped exact-source runs, independent equation/repricing expectations and acceptance boundaries are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-curve-construction-review/README.md">Section 17.10 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<p><strong>Numeric/input contract:</strong> Finite Python int/float inputs only, excluding booleans. Curve nodes and cashflows are nonempty reusable paired lists/tuples; malformed records/generators reject explicitly. Tenors for a zero-node curve are positive and strictly increasing; direct zero-to-discount conversion permits t=0. Out-of-domain cashflows reject, including zero amounts; no extrapolation policy is implemented.</p>
+<p>Integer/displayed-decimal arithmetic is rational through zero-node products, log-discount interpolation, bootstrap equations and signed cashflow weighting/accumulation. Discount exponentials and zero/forward logarithms use Decimal with100 guard digits plus input-fraction digit allowances before finite float reporting. Individual discount factors may be outside float range internally when amount-weighted PV is reportable; a public discount report still requires a positive finite/nonzero float. Required nonzero outputs must not silently underflow, and all reports must be finite or raise ValueError. These are scoped numeric safeguards, not arbitrary-conditioning/correct-rounding certification. Source fields are computed from supplied rounded observations when float inputs were already rounded.</p>
+<h2 id="19-curve-acceptance-checklist">19. Curve acceptance checklist</h2>
+<ol type="1">
+<li>Identify valuation date, currency, and market close.</li>
+<li>Record the exact quote snapshot and source.</li>
+<li>Confirm instrument identifiers and maturities.</li>
+<li>Apply the correct quote and compounding conventions.</li>
+<li>Validate calendars and day-count fractions.</li>
+<li>Check curve node ordering and duplicate maturities.</li>
+<li>Confirm discount-factor positivity.</li>
+<li>Reprice every calibration instrument.</li>
+<li>Review forward-rate behavior and interpolation.</li>
+<li>Define and test extrapolation rules.</li>
+<li>Stress quotes and calculate risk sensitivities.</li>
+<li>Retain solver settings, residuals, curve version, and approval evidence.</li>
+</ol>
+<h2 id="20-twelve-step-hands-on-lab">20. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the reference implementation.</li>
+<li>Convert a two-year 5% continuous zero rate to a discount factor.</li>
+<li>Recover the zero rate from that discount factor.</li>
+<li>Bootstrap a one-year discount factor from a zero-coupon bond.</li>
+<li>Bootstrap a two-year discount factor from a coupon bond.</li>
+<li>Reprice the fictional annual coupon bond directly from bootstrapped discount factors; separately convert them to zero nodes and use source pricing to check the local API chain, with an explicit1e−12 currency residual budget.</li>
+<li>Create the fictional three-node curve tenors[1,2,3] years and continuous annual zero rates[.04,.05,.055].</li>
+<li>Interpolate a 2.5-year discount factor.</li>
+<li>Calculate the continuously compounded average forward from1y to2y; with the stated table it is.06, up to input/report rounding.</li>
+<li>Price a multi-cash-flow instrument using the curve.</li>
+<li>Trigger invalid tenor, negative discount, and out-of-domain errors.</li>
+<li>Run reference tests locally and retain results for deferred Book 1 QA.</li>
+</ol>
+<h2 id="21-forty-worked-exercises">21. Forty worked exercises</h2>
+<h3 id="exercise-01--discount-factor">Exercise 01 — Discount factor</h3>
+<p><strong>Problem:</strong> z=.05, t=2.</p>
+<p><strong>Worked solution:</strong> D=e^(−.1)≈.904837.</p>
+<h3 id="exercise-02--zero-rate">Exercise 02 — Zero rate</h3>
+<p><strong>Problem:</strong> D=e^(−.1), t=2.</p>
+<p><strong>Worked solution:</strong> z=.05.</p>
+<h3 id="exercise-03--negative-zero-rate">Exercise 03 — Negative zero rate</h3>
+<p><strong>Problem:</strong> z=−.01, t=2.</p>
+<p><strong>Worked solution:</strong> D=e^.02&gt;1; not automatically invalid.</p>
+<h3 id="exercise-04--cashflow-pv">Exercise 04 — Cashflow PV</h3>
+<p><strong>Problem:</strong> CF=100 at 2y, D=.9.</p>
+<p><strong>Worked solution:</strong> PV=90.</p>
+<h3 id="exercise-05--coupon-pv">Exercise 05 — Coupon PV</h3>
+<p><strong>Problem:</strong> 5 at 1y, 105 at 2y.</p>
+<p><strong>Worked solution:</strong> PV=5D(1)+105D(2).</p>
+<h3 id="exercise-06--one-year-zero-bond">Exercise 06 — One-year zero bond</h3>
+<p><strong>Problem:</strong> Face 100, price 95.</p>
+<p><strong>Worked solution:</strong> D(1)=.95.</p>
+<h3 id="exercise-07--two-year-coupon-bond">Exercise 07 — Two-year coupon bond</h3>
+<p><strong>Problem:</strong> Price 100, annual coupon 5, face 100, D(1)=.95.</p>
+<p><strong>Worked solution:</strong> D(2)=(100−5×.95)/105=95.25/105.</p>
+<h3 id="exercise-08--bootstrap-validity">Exercise 08 — Bootstrap validity</h3>
+<p><strong>Problem:</strong> Computed D(2)≤0.</p>
+<p><strong>Worked solution:</strong> Invalid under positive discount-factor model.</p>
+<h3 id="exercise-09--instrument-calibration">Exercise 09 — Instrument calibration</h3>
+<p><strong>Problem:</strong> Market price P.</p>
+<p><strong>Worked solution:</strong> Repriced model instrument should match P within tolerance.</p>
+<h3 id="exercise-10--market-quote-types">Exercise 10 — Market quote types</h3>
+<p><strong>Problem:</strong> Deposit, OIS, swap, bond.</p>
+<p><strong>Worked solution:</strong> Different cash-flow and accrual conventions require instrument-specific pricing.</p>
+<h3 id="exercise-11--tenor-convention">Exercise 11 — Tenor convention</h3>
+<p><strong>Problem:</strong> Six months.</p>
+<p><strong>Worked solution:</strong> Use a consistent year fraction, not an unexamined .5.</p>
+<h3 id="exercise-12--day-count">Exercise 12 — Day count</h3>
+<p><strong>Problem:</strong> ACT/360 vs ACT/365.</p>
+<p><strong>Worked solution:</strong> Accrual fractions differ and affect pricing.</p>
+<h3 id="exercise-13--business-day-adjustment">Exercise 13 — Business-day adjustment</h3>
+<p><strong>Problem:</strong> Coupon date on weekend.</p>
+<p><strong>Worked solution:</strong> Apply documented market calendar convention.</p>
+<h3 id="exercise-14--settlement-date">Exercise 14 — Settlement date</h3>
+<p><strong>Problem:</strong> Price on trade vs settlement date.</p>
+<p><strong>Worked solution:</strong> Discount from the valuation/settlement convention used.</p>
+<h3 id="exercise-15--curve-knot">Exercise 15 — Curve knot</h3>
+<p><strong>Problem:</strong> Maturity of calibration instrument.</p>
+<p><strong>Worked solution:</strong> Often becomes a node in a bootstrapped curve.</p>
+<h3 id="exercise-16--log-df-interpolation">Exercise 16 — Log DF interpolation</h3>
+<p><strong>Problem:</strong> D1=.9, D3=.81, t=2.</p>
+<p><strong>Worked solution:</strong> D2=√(.9×.81).</p>
+<h3 id="exercise-17--forward-rate">Exercise 17 — Forward rate</h3>
+<p><strong>Problem:</strong> D1=e^(−.04), D2=e^(−.10), t1=1,t2=2.</p>
+<p><strong>Worked solution:</strong> f=.06.</p>
+<h3 id="exercise-18--forward-sign">Exercise 18 — Forward sign</h3>
+<p><strong>Problem:</strong> D2&gt;D1.</p>
+<p><strong>Worked solution:</strong> Continuously compounded forward is negative.</p>
+<h3 id="exercise-19--monotonicity">Exercise 19 — Monotonicity</h3>
+<p><strong>Problem:</strong> D increases in negative-rate regime.</p>
+<p><strong>Worked solution:</strong> Not necessarily an error.</p>
+<h3 id="exercise-20--discount-positivity">Exercise 20 — Discount positivity</h3>
+<p><strong>Problem:</strong> D(t)=0.</p>
+<p><strong>Worked solution:</strong> Invalid for log-discount curve.</p>
+<h3 id="exercise-21--curve-representation">Exercise 21 — Curve representation</h3>
+<p><strong>Problem:</strong> Linear zero versus linear log DF.</p>
+<p><strong>Worked solution:</strong> Generally yields different intermediate discount factors.</p>
+<h3 id="exercise-22--par-swap-intuition">Exercise 22 — Par swap intuition</h3>
+<p><strong>Problem:</strong> Fixed and floating legs.</p>
+<p><strong>Worked solution:</strong> Par rate makes present values of the two legs equal under model conventions.</p>
+<h3 id="exercise-23--single-curve-limitation">Exercise 23 — Single-curve limitation</h3>
+<p><strong>Problem:</strong> Collateralized multi-curve market.</p>
+<p><strong>Worked solution:</strong> Projection and discount curves may differ.</p>
+<h3 id="exercise-24--ois-discounting">Exercise 24 — OIS discounting</h3>
+<p><strong>Problem:</strong> Collateral remuneration linked to overnight rates.</p>
+<p><strong>Worked solution:</strong> OIS curves often serve as discount curves under relevant collateral agreements.</p>
+<h3 id="exercise-25--forward-projection">Exercise 25 — Forward projection</h3>
+<p><strong>Problem:</strong> Floating-rate coupons.</p>
+<p><strong>Worked solution:</strong> Use appropriate forward/projection curve.</p>
+<h3 id="exercise-26--curve-bootstrap-order">Exercise 26 — Curve bootstrap order</h3>
+<p><strong>Problem:</strong> Short to long maturities.</p>
+<p><strong>Worked solution:</strong> Earlier discount factors support later instrument equations.</p>
+<h3 id="exercise-27--root-finding">Exercise 27 — Root finding</h3>
+<p><strong>Problem:</strong> Instrument pricing equation nonlinear in new node.</p>
+<p><strong>Worked solution:</strong> Use a bracketed root solver with checks.</p>
+<h3 id="exercise-28--multiple-roots">Exercise 28 — Multiple roots</h3>
+<p><strong>Problem:</strong> Calibration equation.</p>
+<p><strong>Worked solution:</strong> Select economically valid root and verify instrument repricing.</p>
+<h3 id="exercise-29--overdetermined-data">Exercise 29 — Overdetermined data</h3>
+<p><strong>Problem:</strong> More quotes than free nodes.</p>
+<p><strong>Worked solution:</strong> Fit via least squares with documented weights and residuals.</p>
+<h3 id="exercise-30--sparse-long-end">Exercise 30 — Sparse long end</h3>
+<p><strong>Problem:</strong> Few 20–30y instruments.</p>
+<p><strong>Worked solution:</strong> Interpolation/extrapolation risk rises.</p>
+<h3 id="exercise-31--extrapolation">Exercise 31 — Extrapolation</h3>
+<p><strong>Problem:</strong> Payment after final node.</p>
+<p><strong>Worked solution:</strong> Reject or apply approved tail rule.</p>
+<h3 id="exercise-32--forward-smoothness">Exercise 32 — Forward smoothness</h3>
+<p><strong>Problem:</strong> Piecewise log DF.</p>
+<p><strong>Worked solution:</strong> Instantaneous forward may jump at knots.</p>
+<h3 id="exercise-33--curve-bump">Exercise 33 — Curve bump</h3>
+<p><strong>Problem:</strong> One quote +1 bp.</p>
+<p><strong>Worked solution:</strong> Rebuild curve and compute PV sensitivity.</p>
+<h3 id="exercise-34--dv01">Exercise 34 — DV01</h3>
+<p><strong>Problem:</strong> PV change for 1 bp shift.</p>
+<p><strong>Worked solution:</strong> Define bump direction and sign convention.</p>
+<h3 id="exercise-35--parallel-shift">Exercise 35 — Parallel shift</h3>
+<p><strong>Problem:</strong> All zero rates +.0001.</p>
+<p><strong>Worked solution:</strong> Discount factors generally fall for positive maturities.</p>
+<h3 id="exercise-36--key-rate-sensitivity">Exercise 36 — Key-rate sensitivity</h3>
+<p><strong>Problem:</strong> Bump selected tenor.</p>
+<p><strong>Worked solution:</strong> Measures local curve exposure, depends on rebuild method.</p>
+<h3 id="exercise-37--market-snapshot">Exercise 37 — Market snapshot</h3>
+<p><strong>Problem:</strong> Quotes observed at different times.</p>
+<p><strong>Worked solution:</strong> May create inconsistent curve; align timestamps.</p>
+<h3 id="exercise-38--arbitrage-check">Exercise 38 — Arbitrage check</h3>
+<p><strong>Problem:</strong> Discount factors and forward rates.</p>
+<p><strong>Worked solution:</strong> Apply market-appropriate economic constraints, not simplistic monotonicity alone.</p>
+<h3 id="exercise-39--curve-versioning">Exercise 39 — Curve versioning</h3>
+<p><strong>Problem:</strong> Pricing production.</p>
+<p><strong>Worked solution:</strong> Retain quote set, conventions, algorithm, timestamp, and residuals.</p>
+<h3 id="exercise-40--audit">Exercise 40 — Audit</h3>
+<p><strong>Problem:</strong> Curve construction acceptance.</p>
+<p><strong>Worked solution:</strong> Verify inputs, repricing, positivity, sensitivities, and extrapolation policy.</p>
+<h2 id="22-troubleshooting">22. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Curve fails to reprice bond</td>
+<td>Cash-flow schedule or quote convention mismatch</td>
+<td>Rebuild instrument cash flows</td>
+</tr>
+<tr class="even">
+<td>Negative bootstrapped discount</td>
+<td>Inconsistent inputs or equation</td>
+<td>Verify market data and pricing model</td>
+</tr>
+<tr class="odd">
+<td>Curve discontinuity</td>
+<td>Inconsistent nodes or interpolation</td>
+<td>Inspect knot ordering and method</td>
+</tr>
+<tr class="even">
+<td>Forward rates unexpectedly extreme</td>
+<td>Sparse quotes or curve fitting instability</td>
+<td>Stress and review market inputs</td>
+</tr>
+<tr class="odd">
+<td>Different PV across systems</td>
+<td>Day count, settlement, or compounding mismatch</td>
+<td>Reconcile conventions</td>
+</tr>
+<tr class="even">
+<td>Nonlinear bootstrap fails</td>
+<td>No valid root bracket</td>
+<td>Inspect residual and bounds</td>
+</tr>
+<tr class="odd">
+<td>Out-of-range cash flow</td>
+<td>Extrapolation not defined</td>
+<td>Apply approved policy or reject</td>
+</tr>
+<tr class="even">
+<td>Risk changes sharply after small bump</td>
+<td>Unstable calibration or interpolation</td>
+<td>Rebuild curve and review sensitivities</td>
+</tr>
+<tr class="odd">
+<td>Runtime tests not yet executed in a learner run</td>
+<td>Missing evidence for that run</td>
+<td>Run and retain evidence</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="23-publication-status">23. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.11 — Numerical Stability.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html">SciPy brentq</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/interpolate.html">SciPy interpolation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://fncbook.com/pwlin/">Driscoll and Braun, Fundamentals of Numerical Computation, piecewise linear interpolation</a></li>
+<li><a href="https://fncbook.com/rootproblem/">Driscoll and Braun, Fundamentals of Numerical Computation, scalar root problem</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings preserving their original precision policy independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-integration-interpolation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.09-interpolation.html">Previous · 17.9 — Interpolation</a><a href="17.11-numerical-stability.html">Next · 17.11 — Numerical Stability</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

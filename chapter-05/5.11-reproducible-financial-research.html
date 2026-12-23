@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.11 — Reproducible Financial Research</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="511--reproducible-financial-research">5.11 — Reproducible Financial Research</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<h2 id="5111-purpose">5.11.1 Purpose</h2>
+<p>A research result is useful when another person can identify its inputs, understand its assumptions, rerun its code, and assess whether the conclusion survives meaningful changes. Saving a notebook or pinning dependencies addresses only part of that task.</p>
+<p>This section builds a small evidence-producing experiment. It aggregates two synthetic USD cash inflows under an explicit rounding policy, records hashes of the exact bytes consumed, and checks repeated execution. It makes no investment recommendation and estimates no market parameter.</p>
+<h2 id="5112-learning-objectives">5.11.2 Learning Objectives</h2>
+<ol type="1">
+<li>Define the scope of a reproducibility claim.</li>
+<li>Preserve data, source, effective settings, and runtime evidence.</li>
+<li>Distinguish equal results from identical input bytes.</li>
+<li>Control numerical context and rounding stages.</li>
+<li>Test a known answer before interpreting a result.</li>
+<li>Recognize financial research risks that deterministic execution cannot resolve.</li>
+</ol>
+<h2 id="5113-state-the-claim-before-running">5.11.3 State the Claim Before Running</h2>
+<p>This book uses the following working distinctions. Terminology varies across disciplines; record your project's definitions explicitly.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Question</th>
+<th>Evidence in this lab</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Repeat execution</td>
+<td>Does the same local workflow produce the same artifact?</td>
+<td>Two subprocess runs compared byte for byte</td>
+</tr>
+<tr class="even">
+<td>Input identity</td>
+<td>Did runs consume identical input bytes?</td>
+<td>SHA-256 of the bytes passed to analysis</td>
+</tr>
+<tr class="odd">
+<td>Numerical agreement</td>
+<td>Do outputs satisfy an agreed comparison rule?</td>
+<td>Exact fixed-scale total against a known answer</td>
+</tr>
+<tr class="even">
+<td>Independent reproduction</td>
+<td>Can another environment recover the result?</td>
+<td>Not established by local tests alone</td>
+</tr>
+<tr class="odd">
+<td>Scientific robustness</td>
+<td>Does a conclusion survive alternative defensible assumptions?</td>
+<td>Not established by deterministic repetition</td>
+</tr>
+</tbody>
+</table>
+</div><p>A repeatable implementation can repeat a mistake. The expected answer and the policy behind it must be reviewed separately from execution mechanics.</p>
+<h2 id="5114-research-record">5.11.4 Research Record</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Preserve</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Question</td>
+<td>Same-currency total of supplied synthetic inflows</td>
+<td>Limits what the answer means</td>
+</tr>
+<tr class="even">
+<td>Input snapshot</td>
+<td>Exact local JSON bytes</td>
+<td>Remote data can change</td>
+</tr>
+<tr class="odd">
+<td>Schema and units</td>
+<td>USD nonnegative amount text; unique IDs</td>
+<td>Prevents ambiguous aggregation</td>
+</tr>
+<tr class="even">
+<td>Method</td>
+<td>Sum full supplied precision, then round once</td>
+<td>Defines the rounding stage</td>
+</tr>
+<tr class="odd">
+<td>Effective settings</td>
+<td>Currency, scale, rounding</td>
+<td>Makes assumptions inspectable</td>
+</tr>
+<tr class="even">
+<td>Code</td>
+<td>Source snapshot and reviewed revision</td>
+<td>Identifies implementation</td>
+</tr>
+<tr class="odd">
+<td>Runtime</td>
+<td>Python implementation/version and OS</td>
+<td>Supports environment comparison</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td>Known answer, invalid cases, repeat runs</td>
+<td>States what was checked</td>
+</tr>
+<tr class="odd">
+<td>Limitations</td>
+<td>No FX, discounting, stochastic simulation, or remote data</td>
+<td>Prevents overinterpretation</td>
+</tr>
+</tbody>
+</table>
+</div><p>Archive source and input files with the result. A hash identifies bytes for comparison; it does not recover missing files, prove economic correctness, or authenticate their author. A hash stored beside editable data is not an independent trust anchor.</p>
+<h2 id="5115-financial-and-numerical-contract">5.11.5 Financial and Numerical Contract</h2>
+<p>The fixture contains USD 10.005 and USD 20.005. Their sum is USD 30.010, reported as 30.01 after one rounding step to cents using ROUND_HALF_EVEN. Rounding each inflow to cents first would give 10.00 plus 20.00, or 30.00. Both procedures are deterministic, but they implement different policies.</p>
+<p>The lab chooses sum-then-round as a teaching contract, not as a universal accounting rule. It treats inputs as nonnegative same-currency inflows without timing. It does not compute present value, net cash flow including outflows, foreign-exchange value, return, or profitability.</p>
+<p>Input amounts use ordinary nonnegative decimal text with up to four fractional digits, at most seven integer digits, and a maximum of 1,000,000 each. There must be between one and 1,000 records. IDs must be unique nonempty unpadded strings. Additional fields, duplicate JSON members, mixed currencies, numeric amount values, scientific notation, nonfinite values, and negative amounts fail.</p>
+<p>These bounds keep the largest total at 1,000,000,000 with at most four fractional places. A fresh Decimal context with precision 28 is ample for this bounded aggregation. It also fixes rounding independently of the caller's settings. This argument does not extend automatically to arbitrary powers, divisions, or unbounded datasets.</p>
+<h2 id="5116-lab-layout-and-scope">5.11.6 Lab Layout and Scope</h2>
+<p>Create four sibling files in a new directory. Requires Python 3.10 or later; no third-party runtime dependencies. Run commands from that directory.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>research.py</td>
+<td>Validation, aggregation, provenance, CLI</td>
+</tr>
+<tr class="even">
+<td>inflows.json</td>
+<td>Synthetic input snapshot</td>
+</tr>
+<tr class="odd">
+<td>settings.json</td>
+<td>Complete effective policy</td>
+</tr>
+<tr class="even">
+<td>test_research.py</td>
+<td>Numerical and execution acceptance checks</td>
+</tr>
+</tbody>
+</table>
+</div><p>All configuration is explicit and fixed to this experiment's supported policy. There are no environment overrides, network reads, random draws, timestamps, or implicit data refreshes. This deliberately narrows the reproducibility problem while building on Section 5.10.</p>
+<p>Use ASCII digits and a period as the decimal separator. Write zero as <code>0</code> or <code>0.00</code>. Use a single zero for a zero integer part and omit leading zeros otherwise. For example, <code>01.25</code>, <code>.50</code> and <code>1.</code> fail validation. In units of 0.0001 USD, the maximum aggregate is 10,000,000,000,000. This requires at most 14 significant digits, so precision 28 preserves the exact sum before the final rounding step.</p>
+<h2 id="5117-file--researchpy">5.11.7 File — research.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Reproduce a synthetic same-currency cash-inflow aggregation."""
+import argparse
+from decimal import Context, Decimal, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow, localcontext
+import hashlib
+import json
+from pathlib import Path
+import platform
+import re
+from typing import TypedDict
+
+
+class Evidence(TypedDict):
+    input_sha256: str
+    config_sha256: str
+    source_sha256: str
+    python: str
+    implementation: str
+    system: str
+    third_party_runtime_dependencies: list[str]
+
+
+class Report(TypedDict):
+    schema_version: int
+    result: dict[str, str | int]
+    evidence: Evidence
+
+
+def digest(raw: bytes) -&gt; str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def unique_object(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('duplicate JSON member')
+        result[key] = value
+    return result
+
+
+def decode(raw: bytes) -&gt; object:
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+
+
+def analyze(data_raw: bytes, config_raw: bytes) -&gt; dict[str, str | int]:
+    config = decode(config_raw)
+    if config != {'currency': 'USD', 'rounding': 'ROUND_HALF_EVEN', 'scale': '0.01'}:
+        raise ValueError('unsupported configuration')
+    rows = decode(data_raw)
+    if type(rows) is not list or not 1 &lt;= len(rows) &lt;= 1000:
+        raise ValueError('expected 1 to 1000 inflows')
+    seen: set[str] = set()
+    amounts: list[Decimal] = []
+    for row in rows:
+        if type(row) is not dict or set(row) != {'id', 'currency', 'amount'}:
+            raise ValueError('incorrect inflow schema')
+        sid = row['id']
+        if type(sid) is not str or not sid or sid.strip() != sid or sid in seen:
+            raise ValueError('invalid or duplicate id')
+        if row['currency'] != 'USD':
+            raise ValueError('mixed or unsupported currency')
+        text = row['amount']
+        if type(text) is not str or re.fullmatch(r'(0|[1-9][0-9]{0,6})(\.[0-9]{1,4})?', text) is None:
+            raise ValueError('invalid amount text')
+        value = Decimal(text)
+        if value &gt; Decimal('1000000'):
+            raise ValueError('inflow exceeds lab bound')
+        seen.add(sid)
+        amounts.append(value)
+    # A fresh context prevents caller precision, rounding, or flags from leaking in.
+    with localcontext(Context(prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999, capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+        total = sum(amounts, Decimal('0'))
+        rounded = total.quantize(Decimal('0.01'))
+    return {'currency': 'USD', 'count': len(rows), 'total': format(rounded, '.2f'),
+            'method': 'sum_then_round', 'rounding': 'ROUND_HALF_EVEN'}
+
+
+def bundle(data_raw: bytes, config_raw: bytes, source_raw: bytes) -&gt; Report:
+    result = analyze(data_raw, config_raw)
+    return {'schema_version': 1, 'result': result,
+            'evidence': {'input_sha256': digest(data_raw),
+                         'config_sha256': digest(config_raw),
+                         'source_sha256': digest(source_raw),
+                         'python': platform.python_version(),
+                         'implementation': platform.python_implementation(),
+                         'system': platform.system(),
+                         'third_party_runtime_dependencies': []}}
+
+
+def main(argv: list[str] | None = None) -&gt; int:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--input', type=Path, required=True)
+    parser.add_argument('--config', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args(argv)
+    # Read each input once: hash and analyze the same bytes.
+    data_raw = args.input.read_bytes()
+    config_raw = args.config.read_bytes()
+    source_raw = Path(__file__).read_bytes()
+    report = bundle(data_raw, config_raw, source_raw)
+    encoded = json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + '\n'
+    # Exclusive create: never overwrite inputs or an earlier research result.
+    with args.output.open('x', encoding='utf-8', newline='\n') as stream:
+        stream.write(encoded)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())</code></pre>
+<h2 id="5118-file--inflowsjson">5.11.8 File — inflows.json</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="json"><code>[
+  {"id": "CF-1", "currency": "USD", "amount": "10.005"},
+  {"id": "CF-2", "currency": "USD", "amount": "20.005"}
+]</code></pre>
+<h2 id="5119-file--settingsjson">5.11.9 File — settings.json</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="json"><code>{"currency": "USD", "rounding": "ROUND_HALF_EVEN", "scale": "0.01"}</code></pre>
+<h2 id="51110-file--test_researchpy">5.11.10 File — test_research.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Inexact, ROUND_DOWN, localcontext
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from research import analyze, bundle, digest
+
+ROOT = Path(__file__).resolve().parent
+DATA = (ROOT / 'inflows.json').read_bytes()
+CONFIG = (ROOT / 'settings.json').read_bytes()
+SOURCE = (ROOT / 'research.py').read_bytes()
+
+class ResearchTests(unittest.TestCase):
+    def test_known_answer_and_policy(self) -&gt; None:
+        result = analyze(DATA, CONFIG)
+        self.assertEqual(result['total'], '30.01')
+        self.assertEqual(result['count'], 2)
+        self.assertEqual(result['method'], 'sum_then_round')
+        # Rounding each 10.005 and 20.005 first would instead yield 30.00.
+
+        # The fixture tests the rounding stage. These totals test both tie directions.
+        for amount, expected_total in [('1.005', '1.00'), ('1.015', '1.02')]:
+            raw = json.dumps([{'id': 'A', 'currency': 'USD', 'amount': amount}]).encode()
+            self.assertEqual(analyze(raw, CONFIG)['total'], expected_total)
+
+    def test_context_isolation(self) -&gt; None:
+        expected = analyze(DATA, CONFIG)
+        with localcontext() as context:
+            context.prec = 2
+            context.rounding = ROUND_DOWN
+            context.traps[Inexact] = True
+            self.assertEqual(analyze(DATA, CONFIG), expected)
+            self.assertEqual(context.prec, 2)
+            self.assertTrue(context.traps[Inexact])
+
+    def test_repeat_bundle(self) -&gt; None:
+        self.assertEqual(bundle(DATA, CONFIG, SOURCE), bundle(DATA, CONFIG, SOURCE))
+
+    def test_byte_identity_versus_result(self) -&gt; None:
+        changed = DATA + b'\n'
+        self.assertNotEqual(digest(DATA), digest(changed))
+        self.assertEqual(analyze(DATA, CONFIG), analyze(changed, CONFIG))
+
+    def test_changed_data_and_source(self) -&gt; None:
+        changed = DATA.replace(b'10.005', b'11.005')
+        self.assertEqual(analyze(changed, CONFIG)['total'], '31.01')
+        self.assertNotEqual(bundle(DATA, CONFIG, SOURCE)['evidence']['source_sha256'],
+                            bundle(DATA, CONFIG, SOURCE+b'\n')['evidence']['source_sha256'])
+
+    def test_invalid_records(self) -&gt; None:
+        baseline = json.loads(DATA)
+        for amount in ('NaN', '-1', '1e2', ' 1', '1000001', '1.00001', 1, None):
+            rows = [dict(baseline[0], amount=amount)]
+            with self.subTest(amount=amount), self.assertRaises(ValueError):
+                analyze(json.dumps(rows).encode(), CONFIG)
+        invalid_cases: tuple[object, ...] = ([], baseline*2, [dict(baseline[0], currency='EUR')], [{}])
+        for invalid_rows in invalid_cases:
+            with self.assertRaises(ValueError):
+                analyze(json.dumps(invalid_rows).encode(), CONFIG)
+
+    def test_config_and_duplicate_members(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            analyze(DATA, CONFIG.replace(b'ROUND_HALF_EVEN', b'ROUND_DOWN'))
+        with self.assertRaises(ValueError):
+            analyze(b'[{"id":"A","id":"B"}]', CONFIG)
+
+    def test_cli_rerun_and_no_overwrite(self) -&gt; None:
+        with TemporaryDirectory() as directory:
+            paths = [Path(directory)/name for name in ('a.json', 'b.json')]
+            for path in paths:
+                result = subprocess.run([sys.executable, str(ROOT/'research.py'),
+                    '--input', str(ROOT/'inflows.json'), '--config', str(ROOT/'settings.json'),
+                    '--output', str(path)], capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(paths[0].read_bytes(), paths[1].read_bytes())
+            before = paths[0].read_bytes()
+            failed = subprocess.run([sys.executable, str(ROOT/'research.py'),
+                '--input', str(ROOT/'inflows.json'), '--config', str(ROOT/'settings.json'),
+                '--output', str(paths[0])], capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(paths[0].read_bytes(), before)
+
+    def test_invalid_input_creates_no_report(self) -&gt; None:
+        with TemporaryDirectory() as directory:
+            bad, output = Path(directory)/'bad.json', Path(directory)/'out.json'
+            bad.write_text('[]', encoding='utf-8')
+            result = subprocess.run([sys.executable, str(ROOT/'research.py'),
+                '--input', str(bad), '--config', str(ROOT/'settings.json'), '--output', str(output)],
+                capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(output.exists())
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="51111-execute-the-experiment">5.11.11 Execute the Experiment</h2>
+<p>Use output names that do not already exist. The application opens output with exclusive creation and will fail rather than overwrite an input or a previous result.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -3 research.py --input inflows.json --config settings.json --output run-a.json
+py -3 research.py --input inflows.json --config settings.json --output run-b.json
+py -3 -c "from pathlib import Path; assert Path('run-a.json').read_bytes() == Path('run-b.json').read_bytes(); print('Identical run artifacts')"
+py -3 -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 research.py --input inflows.json --config settings.json --output run-a.json
+python3 research.py --input inflows.json --config settings.json --output run-b.json
+python3 -c "from pathlib import Path; assert Path('run-a.json').read_bytes() == Path('run-b.json').read_bytes(); print('Identical run artifacts')"
+python3 -m unittest discover -v</code></pre>
+<p>The CLI writes UTF-8 JSON and produces no success message itself. The comparison prints <code>Identical run artifacts</code>; nine discovered tests should pass. Inspect the result field in either artifact:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="json"><code>{
+  "count": 2,
+  "currency": "USD",
+  "method": "sum_then_round",
+  "rounding": "ROUND_HALF_EVEN",
+  "total": "30.01"
+}</code></pre>
+<p>The surrounding evidence includes input, configuration, and source SHA-256 digests, Python version and implementation, system name, and an empty third-party-runtime-dependency list. Digests depend on your exact files, including line endings. Runtime fields depend on your machine. Do not copy another machine's digests as if they described your files.</p>
+<p>To repeat manually, choose new output names or intentionally remove only the generated result files you no longer need. Tests use temporary directories and leave the supplied input snapshots unchanged.</p>
+<h2 id="51112-interpret-differences">5.11.12 Interpret Differences</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th>Interpretation</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Same result, different input hash</td>
+<td>Different bytes may encode equal data</td>
+<td>Compare snapshots; identify whitespace versus substantive edits</td>
+</tr>
+<tr class="even">
+<td>Different result, same input/config hashes</td>
+<td>Code or runtime may differ</td>
+<td>Compare source and runtime evidence; rerun known-answer tests</td>
+</tr>
+<tr class="odd">
+<td>Same result, different source hash</td>
+<td>Code bytes changed, perhaps only formatting</td>
+<td>Review the code change rather than accepting output alone</td>
+</tr>
+<tr class="even">
+<td>Same hashes, surprising economics</td>
+<td>Input identity does not establish assumptions</td>
+<td>Review units, scope, data selection, and model</td>
+</tr>
+<tr class="odd">
+<td>Different full artifact across OS</td>
+<td>Runtime evidence is deliberately machine-dependent</td>
+<td>Compare numerical result separately and document the supported claim</td>
+</tr>
+</tbody>
+</table>
+</div><p>The artifact is stable only for the stated files and recorded runtime fields. It is not a standardized cross-language canonical JSON format. The source digest covers research.py, not tests, this manuscript, a full repository, or an interpreter binary. Retain a reviewed repository revision and dependency/build evidence in a larger workflow.</p>
+<p>Reading data once ensures the hash and calculation use the same byte snapshot. The source file is read as evidence at runtime; its hash is not an attestation that no process modified code before or during execution. This lab assumes a controlled local working directory.</p>
+<h2 id="51113-preserve-a-research-bundle">5.11.13 Preserve a Research Bundle</h2>
+<p>Keep the four source/input files, generated result, test evidence, and a short research note together under a deliberate retention policy. Record the question, reviewed revision, exact command, comparison criteria, and deviations from the documented setup.</p>
+<p>Section 5.8 covers dependency artifacts and hashes. Include those when third-party code becomes part of the experiment. An installed-package list alone does not preserve the interpreter, platform libraries, external services, or source data. The empty dependency list here describes this lab's imports; it is not a scan or certification of your entire machine.</p>
+<p>Output creation is exclusive but not crash-atomic. Validation failures occur before output creation; an I/O failure during writing could leave an incomplete new file. A larger workflow can write to a temporary file and publish only after successful completion, with a clearly designed replacement policy. Never treat file existence alone as successful execution.</p>
+<h2 id="51114-financial-research-beyond-deterministic-code">5.11.14 Financial Research Beyond Deterministic Code</h2>
+<p>Before interpreting a market-data experiment, record which information was available at each decision time, how revisions and corporate actions were handled, and why instruments entered or left the sample. Reproducing today's corrected dataset does not establish that the same data was available historically.</p>
+<p>Document missing observations, identifiers, time zones, calendars, currency conventions, fees, and model assumptions. Distinguish an observed result from a hypothesis selected after examining many alternatives. Use an evaluation design appropriate to the question and report unsuccessful checks as well as successful ones. These are review questions for later empirical work; this synthetic aggregation does not test a trading strategy.</p>
+<p>If later experiments use randomness, record the generator, seed, software versions, draw order, and parallelization policy. A seed alone does not guarantee identical results across algorithms or execution plans. This experiment avoids randomness entirely.</p>
+<p>A notebook should rerun from a fresh kernel in documented order. Move shared logic into tested modules and preserve the data snapshot rather than relying on interactive state or a live endpoint. A successfully executed notebook remains subject to the same assumptions and evidence requirements as a script.</p>
+<h2 id="51115-troubleshooting">5.11.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FileExistsError</td>
+<td>Output already exists</td>
+<td>Choose a fresh result filename</td>
+</tr>
+<tr class="even">
+<td>Different hash after checkout</td>
+<td>Line endings or file edits</td>
+<td>Preserve and compare exact consumed bytes</td>
+</tr>
+<tr class="odd">
+<td>Total expected as 30.00</td>
+<td>Rounding stage</td>
+<td>Apply the documented sum-then-round policy</td>
+</tr>
+<tr class="even">
+<td>Unsupported configuration</td>
+<td>Currency, scale, rounding, extra keys</td>
+<td>Use the complete supplied policy</td>
+</tr>
+<tr class="odd">
+<td>Invalid amount</td>
+<td>Grammar, units, bound, JSON type</td>
+<td>Correct input explicitly; never silently coerce</td>
+</tr>
+<tr class="even">
+<td>Different runtime evidence</td>
+<td>Python implementation/version or OS</td>
+<td>Compare result separately and record environment difference</td>
+</tr>
+<tr class="odd">
+<td>Result file exists but is incomplete</td>
+<td>Write failure</td>
+<td>Check process exit and parse the artifact</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="51116-exercises">5.11.16 Exercises</h2>
+<ol type="1">
+<li>Add a third inflow and independently derive the expected rounded total.</li>
+<li>Add a boundary test at 1,000 rows and at the maximum permitted amount.</li>
+<li>Implement a separately named round-each-then-sum experiment and show its different answer on the supplied fixture.</li>
+<li>Change whitespace only in a copied input file; compare the result and digest.</li>
+<li>Propose a bundle manifest that also identifies tests, documentation, and dependency artifacts.</li>
+<li>Add schema validation for a loaded output artifact before accepting it as a completed run.</li>
+<li>Write a research note explaining what the local repeat test establishes and what remains untested.</li>
+<li>Design a fresh-kernel notebook acceptance procedure without using hidden interactive variables.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 5.13.</p>
+<h2 id="51117-key-takeaways">5.11.17 Key Takeaways</h2>
+<p>A reproducible workflow preserves a question, exact inputs, explicit assumptions, source, runtime evidence, and validation criteria. Check numerical meaning independently of artifact identity.</p>
+<p>Control hidden state, retain input snapshots, and compare outcomes at the level your claim requires. Repeated execution supports a bounded computational claim; broader financial conclusions require additional evidence and review.</p>
+<h3 id="why-the-test-needs-two-more-totals">Why the test needs two more totals</h3>
+<p>The sum 30.010 is already an exact number of cents. It distinguishes rounding the total from rounding each inflow first, but several rounding modes agree on that total. For 1.005 and 1.015, the adjacent cent choices are equally distant. Half-even selects 1.00 in the first case and 1.02 in the second because the retained cent digit must be even.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/decimal.html">decimal</a>. Context control, decimal arithmetic, and quantization.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/hashlib.html">hashlib</a>. SHA-256 byte digests.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/json.html">json</a>. Decoding hooks and JSON serialization.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/platform.html">platform</a>. Runtime identification fields.</li>
+</ol>
+<p>The working research terminology, experiment, policies, data, code, tests, and exercises are independently developed. No external financial observations or quoted passages are included.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed reproducibility scope, research record, bounded aggregation, evidence artifact, comparison workflow, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed fixed numerical context, rounding stage, input-byte identity, digest scope, output policy, and claim limitations.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original content, exact file names, platform instructions, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14: two documented CLI runs produced byte-identical artifacts and the known total USD 30.01; nine discovered test methods passed; <code>python3 -m compileall -q .</code> completed successfully in the lab directory.</li>
+<li><strong>Validation scope:</strong> Local synthetic data and subprocess execution. Static type checking, Windows/macOS execution, independent reproduction, live market data, and production deployment were not tested.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.10-configuration-and-environment-separation.html">5.10 — Configuration and Environment Separation</a><br>
+<strong>Next:</strong> 5.12 — Chapter Project — Reusable Financial Python Package</p>
+<p>The inflow aggregation uses explicit local Decimal arithmetic settings, independent of the caller and process DefaultContext template. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-inflow-default-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.10-configuration-and-environment-separation.html">Previous · 5.10 — Configuration and Environment Separation</a><a href="5.12-chapter-project-reusable-financial-python-package.html">Next · 5.12 — Chapter Project — Reusable Financial Python Package</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

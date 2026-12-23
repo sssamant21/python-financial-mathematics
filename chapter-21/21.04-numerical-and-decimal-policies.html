@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.4 — Numerical and Decimal Policies</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="214--numerical-and-decimal-policies">21.4 — Numerical and Decimal Policies</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Choose numerical representations for a stated financial use; distinguish precision, scale, rounding and tolerance; document conversion and error policies; design comparisons and independent benchmarks; and recognize when numerical behavior and model assumptions require separate review.</p>
+<h2 id="1-a-numerical-policy-is-part-of-the-contract">1. A numerical policy is part of the contract</h2>
+<p>A financial calculation needs more than a formula. Its specification should define input representation, units, allowed ranges, arithmetic precision, rounding mode and stage, output scale, error handling, comparison tolerances and evidence. The correct choices depend on the instrument, currency, jurisdiction, product terms and intended use. The policies below are educational examples, not universal accounting rules.</p>
+<p>Section 21.3's one-period calculation uses built-in <code>float</code> inputs and returns an unrounded float. This section proposes a separate Decimal example; it does not silently change that public API. Any future conversion between numeric types must be explicit and reviewed, since it can change values and behavior. The complete toolkit and its module-specific policies are not yet implemented.</p>
+<h2 id="2-float-and-decimal">2. Float and Decimal</h2>
+<p>A Python <code>float</code> normally uses binary floating-point arithmetic. Many decimal fractions, including 0.1, have no exact finite binary representation. A float can be suitable for numerical methods, statistics and simulation when its precision and error behavior are acceptable for the stated use. Formatting a float to two decimal places changes its display, not the stored value.</p>
+<p><code>decimal.Decimal</code> represents decimal coefficients and exponents. Constructing <code>Decimal("0.1")</code> represents the specified decimal value exactly, while <code>Decimal(0.1)</code> converts the already approximated binary float. Decimal arithmetic is still subject to context precision, rounding, exponent limits, flags and traps. Decimal representation does not automatically make a model accurate or determine the correct business rounding policy.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Specify explicitly</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>Representation, source, units, permitted scale and whether conversions are allowed</td>
+</tr>
+<tr class="even">
+<td>Arithmetic</td>
+<td>Numeric type, working precision, context, permitted range and exceptional conditions</td>
+</tr>
+<tr class="odd">
+<td>Rounding</td>
+<td>Mode, target quantum, stage and treatment of negative values</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Units, scale, display formatting and whether the returned value has already been rounded</td>
+</tr>
+<tr class="odd">
+<td>Comparisons</td>
+<td>Absolute and relative tolerance in relevant units; independent expected value</td>
+</tr>
+<tr class="even">
+<td>Review</td>
+<td>Benchmarks, error analysis, actual test evidence, model scope and limitations</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="3-precision-scale-and-rounding">3. Precision, scale and rounding</h2>
+<p>Decimal <strong>precision</strong> limits significant digits used by context-controlled arithmetic. <strong>Scale</strong> concerns the decimal places of a representation; quantizing to <code>Decimal("0.01")</code> specifies an exponent of −2. These are different controls. <code>quantize</code> rounds to the exponent of its second operand: <code>Decimal("0.05")</code> still has exponent −2 and does <strong>not</strong> by itself round to the nearest five cents. Cash increments require a separately specified algorithm, especially for negative ties.</p>
+<p>Rounding mode and stage matter. With <code>ROUND_HALF_UP</code>, <code>Decimal("0.005")</code> rounds to <code>0.01</code> at cents, and <code>Decimal("-0.005")</code> rounds to <code>-0.01</code>. Under <code>ROUND_HALF_EVEN</code>, <code>0.005</code> rounds to <code>0.00</code> and <code>0.015</code> to <code>0.02</code>. For two amounts of <code>0.005</code>, rounding each to cents using half-up and then adding yields <code>0.02</code>; adding first and rounding once yields <code>0.01</code>. Choose the mode and stage from the applicable contract, not convenience.</p>
+<p>Currencies do not all use two decimal places, and some settlement rules use increments different from the display scale. The example's cents policy is explicitly illustrative and does not validate currency or implement settlement rules.</p>
+<h2 id="4-context-and-exceptional-values">4. Context and exceptional values</h2>
+<p>A Decimal context controls arithmetic precision, rounding, exponent limits, flags and traps. A flag records a condition; a trap causes the corresponding signal to raise an exception. <code>localcontext</code> limits changes to a local block, but copying the ambient context can still inherit settings. The reference example constructs a fresh context with explicit precision, rounding, exponent bounds and trap settings to avoid depending on the caller's context. It does not change the caller's active context.</p>
+<p>The example rejects non-Decimal and nonfinite input with <code>ValueError</code>, and lets documented Decimal arithmetic exceptions propagate when its context traps them. It accepts finite Decimal amounts, including negative amounts, and uses <code>ROUND_HALF_EVEN</code> to quantize to cents with 28 significant digits. If a large coefficient cannot be quantized within that precision, <code>InvalidOperation</code> is raised. The function does not promise that all finite Decimal inputs can be quantized. These choices require review for a real application.</p>
+<h2 id="5-comparisons-and-financial-benchmarks">5. Comparisons and financial benchmarks</h2>
+<p>For finite floats, <code>math.isclose(a, b, rel_tol=..., abs_tol=...)</code> compares the difference with the larger of the relative and absolute thresholds. Tolerances are dimensioned: an amount tolerance is in amount units, while a rate tolerance is in rate units. Near zero, a meaningful absolute tolerance is usually needed. Never enlarge a tolerance merely to hide a discrepancy; first reconcile timing, units, model convention and calculation.</p>
+<p>For a certain payment of 110 one period ahead at a 10% effective rate, the exact expression <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mi>/</mi><mn>1.1</mn></mrow><annotation encoding="application/x-tex">110/1.1</annotation></semantics></math></span> equals 100. For <code>[-100, 110]</code> with time-zero treatment, NPV is zero in exact arithmetic. A benchmark must be independently derived and compared under consistent assumptions. A test can establish agreement for a case; it cannot establish that a certain-payment model fits a risky instrument.</p>
+<h2 id="6-numerical-risks-and-controls">6. Numerical risks and controls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Risk</th>
+<th>Example</th>
+<th>Possible control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Representation</td>
+<td>Decimal input first converted through a float</td>
+<td>Parse a decimal string directly when the source contract specifies a decimal</td>
+</tr>
+<tr class="even">
+<td>Cancellation</td>
+<td>Subtract nearly equal large numbers</td>
+<td>Reformulate or increase precision where appropriate; compare with an independent reference</td>
+</tr>
+<tr class="odd">
+<td>Overflow or underflow</td>
+<td>Extreme magnitudes or rates</td>
+<td>Define supported ranges, detect failures and test extremes</td>
+</tr>
+<tr class="even">
+<td>Intermediate rounding</td>
+<td>Rounding each component before summation</td>
+<td>State and test the contractually required stage</td>
+</tr>
+<tr class="odd">
+<td>Mixed units or types</td>
+<td>Combining USD and EUR or float and Decimal without a policy</td>
+<td>Validate units and make conversions explicit</td>
+</tr>
+<tr class="even">
+<td>Incorrect tolerance</td>
+<td>A threshold masks a material discrepancy</td>
+<td>Tie thresholds to units, numerical analysis and business acceptance</td>
+</tr>
+<tr class="odd">
+<td>Context leakage</td>
+<td>A function changes a caller's Decimal context</td>
+<td>Use a defined local context and test restoration</td>
+</tr>
+<tr class="even">
+<td>Invalid special values</td>
+<td>NaN or infinity propagates</td>
+<td>Validate finiteness and define failure behavior</td>
+</tr>
+</tbody>
+</table>
+</div><p><code>math.fsum</code> can improve accuracy for many float summations, but it does not make all computations exact or replace numerical analysis. Decimal also has finite context precision for operations such as division. Record assumptions, algorithm, input provenance, environment and observed results, and obtain independent review appropriate to the use.</p>
+<h2 id="7-reference-policy-implementation">7. Reference policy implementation</h2>
+<p>Save as <code>numerical_policy.py</code>. This standalone teaching example does not integrate with Section 21.3's package and does not implement a currency or accounting system. Python 3.10 or newer is assumed.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import (
+    Clamped,
+    Context,
+    Decimal,
+    DivisionByZero,
+    FloatOperation,
+    Inexact,
+    InvalidOperation,
+    Overflow,
+    ROUND_HALF_EVEN,
+    Rounded,
+    Subnormal,
+    Underflow,
+    localcontext,
+)
+
+CENT = Decimal("0.01")
+
+
+def example_context() -&gt; Context:
+    """Return the explicitly configured teaching context.
+
+    Inexact/Rounded and other nontrapped conditions are permitted here;
+    callers requiring their flags must inspect them inside their own context.
+    """
+    ctx = Context(
+        prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999, capitals=1, clamp=0
+    )
+    for signal in (
+        Clamped,
+        DivisionByZero,
+        FloatOperation,
+        Inexact,
+        InvalidOperation,
+        Overflow,
+        Rounded,
+        Subnormal,
+        Underflow,
+    ):
+        ctx.traps[signal] = signal in (DivisionByZero, InvalidOperation, Overflow)
+    ctx.clear_flags()
+    return ctx
+
+
+def round_to_example_cents(amount: Decimal) -&gt; Decimal:
+    """Quantize a finite Decimal to 0.01 using half-even, precision 28.
+
+    This is a teaching rule, not a currency-specific settlement policy.
+    Non-Decimal or nonfinite input raises ValueError. Decimal exceptions,
+    including InvalidOperation when quantization exceeds context precision,
+    propagate. The caller's active Decimal context is not modified.
+    """
+    if not isinstance(amount, Decimal) or not amount.is_finite():
+        raise ValueError("amount must be a finite Decimal")
+    with localcontext(example_context()):
+        return amount.quantize(CENT)</code></pre>
+<p>Construct monetary inputs from validated source strings when the source contract calls for decimal values. This function rejects <code>float</code> and <code>int</code> arguments rather than converting them. It neither records currency nor protects against incorrect source data. The local context prevents its flags and settings from becoming the caller's active context; it does not preserve an audit trail of inexact operations.</p>
+<h2 id="8-twelve-reference-tests">8. Twelve reference tests</h2>
+<p>Save as <code>test_numerical_policy.py</code> beside the implementation. Scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-policy-review/README.md">policy execution/review evidence</a> is recorded,including reused source-identical runtime;this is not production or independent acceptance.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from decimal import Decimal, InvalidOperation, ROUND_UP, getcontext, localcontext
+from numerical_policy import round_to_example_cents
+
+
+class NumericalPolicyTests(unittest.TestCase):
+    def test_half_even_low_tie(self) -&gt; None:
+        self.assertEqual(round_to_example_cents(Decimal("0.005")), Decimal("0.00"))
+
+    def test_half_even_high_tie(self) -&gt; None:
+        self.assertEqual(round_to_example_cents(Decimal("0.015")), Decimal("0.02"))
+
+    def test_negative_tie(self) -&gt; None:
+        self.assertEqual(round_to_example_cents(Decimal("-0.015")), Decimal("-0.02"))
+
+    def test_exact_cents(self) -&gt; None:
+        self.assertEqual(round_to_example_cents(Decimal("12.34")), Decimal("12.34"))
+
+    def test_output_exponent(self) -&gt; None:
+        self.assertEqual(round_to_example_cents(Decimal("1")).as_tuple().exponent, -2)
+
+    def test_float_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            round_to_example_cents(cast(Decimal, 1.25))
+
+    def test_integer_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            round_to_example_cents(cast(Decimal, 1))
+
+    def test_nan_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            round_to_example_cents(Decimal("NaN"))
+
+    def test_infinity_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            round_to_example_cents(Decimal("Infinity"))
+
+    def test_large_quantize_raises(self) -&gt; None:
+        with self.assertRaises(InvalidOperation):
+            round_to_example_cents(Decimal("1e30"))
+
+    def test_caller_context_unchanged(self) -&gt; None:
+        with localcontext() as ctx:
+            ctx.prec = 6
+            ctx.rounding = ROUND_UP
+            before = (getcontext().prec, getcontext().rounding)
+            value = round_to_example_cents(Decimal("0.005"))
+            self.assertEqual(value, Decimal("0.00"))
+            self.assertEqual((getcontext().prec, getcontext().rounding), before)
+
+    def test_float_zero_benchmark_with_absolute_tolerance(self) -&gt; None:
+        value = -100.0 + 110.0 / 1.1
+        self.assertTrue(math.isclose(value, 0.0, rel_tol=0.0, abs_tol=1e-10))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, from the directory containing both files:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python -m unittest -v test_numerical_policy
+python -m compileall -q numerical_policy.py test_numerical_policy.py</code></pre>
+<p>Record the actual commands, output, Python version, platform and source revision. Test the supported range, context behavior, error paths and real contractual rounding requirements separately before any release decision.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Identify an amount, its currency and the source representation.</li>
+<li>Compare the intended decimal <code>0.1</code> with the value obtained by constructing Decimal from a float.</li>
+<li>Define working precision and output scale as separate requirements.</li>
+<li>Specify rounding mode and stage for a synthetic two-payment example.</li>
+<li>Derive the half-even and half-up outcomes for positive and negative ties.</li>
+<li>Explain why a quantum of <code>0.05</code> does not alone implement five-cent increment rounding.</li>
+<li>Save the example implementation and reference tests in an isolated directory.</li>
+<li>Describe accepted types, nonfinite handling and <code>InvalidOperation</code> behavior.</li>
+<li>Choose a numerical tolerance with units and an independently derived benchmark.</li>
+<li>Identify one cancellation case and one overflow or underflow case to investigate.</li>
+<li>During deferred QA, run the commands and retain actual output and environment information.</li>
+<li>Document limitations, findings, ownership and required independent review; do not claim certification from the lab.</li>
+</ol>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Policy:</strong> Why define numeric representation? <strong>Answer:</strong> It affects precision, arithmetic and interpretation.</li>
+<li><strong>Float:</strong> Is decimal 0.1 exactly representable in ordinary binary float? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal:</strong> Is <code>Decimal("0.1")</code> exactly one tenth? <strong>Answer:</strong> Yes as a decimal value.</li>
+<li><strong>Conversion:</strong> Is <code>Decimal(0.1)</code> the same intended decimal input? <strong>Answer:</strong> It captures the float approximation rather than the exact string value.</li>
+<li><strong>Precision:</strong> What does context precision control? <strong>Answer:</strong> Significant digits in context-controlled arithmetic.</li>
+<li><strong>Scale:</strong> What exponent does quantizing to <code>0.01</code> specify? <strong>Answer:</strong> −2.</li>
+<li><strong>Quantum:</strong> Does <code>quantize(Decimal("0.05"))</code> round to five-cent increments? <strong>Answer:</strong> No; it sets the exponent to −2.</li>
+<li><strong>Half-even:</strong> Round 0.005 to cents. <strong>Answer:</strong> 0.00.</li>
+<li><strong>Half-even:</strong> Round 0.015 to cents. <strong>Answer:</strong> 0.02.</li>
+<li><strong>Half-up:</strong> Round 0.005 to cents. <strong>Answer:</strong> 0.01.</li>
+<li><strong>Negative half-up:</strong> Round −0.005 to cents. <strong>Answer:</strong> −0.01.</li>
+<li><strong>Stage:</strong> Round two 0.005 amounts individually using half-up, then add. <strong>Answer:</strong> 0.02.</li>
+<li><strong>Stage:</strong> Add those amounts then round using half-up. <strong>Answer:</strong> 0.01.</li>
+<li><strong>Currency:</strong> Do all currencies use two decimal places? <strong>Answer:</strong> No; currency and contract rules differ.</li>
+<li><strong>Display:</strong> Does <code>f"{x:.2f}"</code> change the stored float? <strong>Answer:</strong> No.</li>
+<li><strong>Context:</strong> What can a trap do? <strong>Answer:</strong> Cause an arithmetic signal to raise an exception.</li>
+<li><strong>Flag:</strong> What does a Decimal flag indicate? <strong>Answer:</strong> A corresponding condition occurred in that context.</li>
+<li><strong>Locality:</strong> Why use a local context? <strong>Answer:</strong> To contain context changes within a block.</li>
+<li><strong>Inheritance:</strong> Can a copied ambient context inherit traps? <strong>Answer:</strong> Yes; explicitly configure required settings.</li>
+<li><strong>Finiteness:</strong> Are Decimal NaN and infinity accepted by the sample? <strong>Answer:</strong> No; it raises <code>ValueError</code>.</li>
+<li><strong>Input:</strong> Is a float accepted by <code>round_to_example_cents</code>? <strong>Answer:</strong> No.</li>
+<li><strong>Large amount:</strong> Can a finite Decimal fail quantization? <strong>Answer:</strong> Yes, if the result cannot fit the specified context precision.</li>
+<li><strong>Exception:</strong> What happens on the sample's trapped <code>InvalidOperation</code>? <strong>Answer:</strong> It propagates to the caller.</li>
+<li><strong>Exactness:</strong> Is every Decimal division exact? <strong>Answer:</strong> No; context precision can require rounding.</li>
+<li><strong>Units:</strong> What units should an amount tolerance have? <strong>Answer:</strong> The same units as the amount being compared.</li>
+<li><strong>Zero:</strong> Why use absolute tolerance around zero? <strong>Answer:</strong> Relative tolerance alone does not allow nonzero error against zero.</li>
+<li><strong>Tolerance:</strong> Should it be increased just to make a test pass? <strong>Answer:</strong> No; first investigate conventions and numerical error.</li>
+<li><strong>Benchmark:</strong> PV of 110 at 10% for one period? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>NPV:</strong> NPV of <code>[-100, 110]</code> at 10% with time zero first? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Cancellation:</strong> What can subtracting close large values lose? <strong>Answer:</strong> Significant digits in the result.</li>
+<li><strong>Overflow:</strong> Can finite inputs create a nonfinite float? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Can a very small contribution be lost? <strong>Answer:</strong> Yes, through underflow or rounding.</li>
+<li><strong>Summation:</strong> Does <code>math.fsum</code> guarantee every calculation is exact? <strong>Answer:</strong> No; it improves many summations but has limits.</li>
+<li><strong>Units:</strong> Can USD and EUR be summed without conversion? <strong>Answer:</strong> No; define and apply an explicit FX policy.</li>
+<li><strong>Mixed types:</strong> Should a library silently convert float to Decimal? <strong>Answer:</strong> No; define and document the conversion policy.</li>
+<li><strong>Model:</strong> Does correct rounding validate a default-risk assumption? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> Does a test definition prove a passing run? <strong>Answer:</strong> No; actual output and environment must be recorded.</li>
+<li><strong>Range:</strong> Why specify supported magnitudes? <strong>Answer:</strong> Precision and exponent limits can affect behavior.</li>
+<li><strong>Review:</strong> Is a two-cent display rule automatically a settlement rule? <strong>Answer:</strong> No; contractual and currency requirements determine that rule.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.5 — Time-Value-of-Money Module.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ValueError</code></td>
+<td>Non-Decimal or nonfinite amount</td>
+<td>Inspect the source contract and validate the input</td>
+</tr>
+<tr class="even">
+<td><code>InvalidOperation</code></td>
+<td>Quantized result exceeds context precision or another invalid operation</td>
+<td>Review magnitude, required precision and documented limits</td>
+</tr>
+<tr class="odd">
+<td>Two results differ by a cent</td>
+<td>Different mode or rounding stage</td>
+<td>Reconcile the contract, inputs and intermediate operations</td>
+</tr>
+<tr class="even">
+<td>Float comparison fails</td>
+<td>Rounding, unsuitable tolerance or convention mismatch</td>
+<td>Investigate units and independently derive the benchmark</td>
+</tr>
+<tr class="odd">
+<td>Repeated results are consistent but unsuitable</td>
+<td>Model or data assumptions do not match intended use</td>
+<td>Seek independent model and data review</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python documentation: decimal</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python documentation: <code>math.isclose</code></a></li>
+<li><a href="21.03-project-structure.html">Section 21.3 — Project Structure</a></li>
+</ul>
+<p><strong>Next:</strong> 21.5 — Time-Value-of-Money Module.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.03-project-structure.html">Previous · 21.3 — Project Structure</a><a href="21.05-time-value-of-money-module.html">Next · 21.5 — Time-Value-of-Money Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

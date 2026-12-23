@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.17 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="617--exercises-and-applied-problems">6.17 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<h2 id="purpose-and-working-rules">Purpose and Working Rules</h2>
+<p>These twenty chapter-wide problems cover Sections 6.1–6.16. Attempt them before reading the <a href="6.17-solutions-and-reference-implementations.html">companion solutions</a>. Use Python 3.12 with NumPy 2.3.5, the environment exercised for this chapter. Retain labels, units, shapes, and assumptions beside each answer.</p>
+<p>All fixtures are synthetic. Unless a problem explicitly introduces signed quantities, portfolios are long-only. Prices, quantities, and currency values are distinct units. Returns are decimal fractions. No prices are investment recommendations or externally retrieved observations.</p>
+<p>For each programming answer, supply the expression or function, a known-answer check, and an explanation of the result. Use explicit tolerances suitable for the fixture; do not round intermediate results to make an assertion pass. Expected failures are part of the answer, not errors to suppress.</p>
+<h2 id="problems">Problems</h2>
+<h3 id="problem-01--array-contract">Problem 01 — Array contract</h3>
+<p>Create a float64 array from [100, 102, 99]. Report its shape, dimension, and dtype. Explain why the values alone do not specify financial units.</p>
+<h3 id="problem-02--integer-truncation">Problem 02 — Integer truncation</h3>
+<p>Assign 1.75 into the first element of an integer array [1,2]. Explain the result and supply a floating alternative.</p>
+<h3 id="problem-03--slice-ownership">Problem 03 — Slice ownership</h3>
+<p>Slice elements 1 onward from [100.,101.,102.], change the slice first element to zero, then repeat using copy. Identify the source changes.</p>
+<h3 id="problem-04--fixed-quantity-pl">Problem 04 — Fixed-quantity P&amp;L</h3>
+<p>For quantities [10,-5,0], opening prices [100,80,50], and closing prices [105,76,52], calculate price-only P&amp;L. State the assumptions.</p>
+<h3 id="problem-05--broadcasting-direction">Problem 05 — Broadcasting direction</h3>
+<p>For closing prices [[110,95],[80,105]] and opening prices [100,100], calculate asset returns. State the input and output shapes.</p>
+<h3 id="problem-06--aggregation-axes">Problem 06 — Aggregation axes</h3>
+<p>For return matrix [[.10,-.05],[-.20,.05]], find row means and column means. Explain why neither is automatically an expected portfolio return.</p>
+<h3 id="problem-07--cash-flow-vector">Problem 07 — Cash-flow vector</h3>
+<p>Discount cash flows [100,100,1100] at times [1,2,3] using annual effective rate .05. Compare a vector expression with scalar arithmetic.</p>
+<h3 id="problem-08--successive-returns">Problem 08 — Successive returns</h3>
+<p>Prices [100,110,99] are consecutive observations of one asset without distributions. Calculate simple interval returns and cumulative return.</p>
+<h3 id="problem-09--opening-weights">Problem 09 — Opening weights</h3>
+<p>Given common-currency opening values [600,300,100], derive weights and combine asset returns [.10,-.05,0]. Explain the weighting date.</p>
+<h3 id="problem-10--multiple-portfolios">Problem 10 — Multiple portfolios</h3>
+<p>Use R=[[.10,-.05,0],[-.20,.05,0]] and W=[[.6,.3,.1],[0,1,0]]. Calculate R @ W.T and label its axes.</p>
+<h3 id="problem-11--linear-system">Problem 11 — Linear system</h3>
+<p>Solve 2x+y=5 and x+3y=5 with np.linalg.solve. Verify the residual rather than forming an inverse.</p>
+<h3 id="problem-12--singular-model">Problem 12 — Singular model</h3>
+<p>Attempt to solve [[1,2],[2,4]] x = [3,6]. Explain why a unique answer is unavailable.</p>
+<h3 id="problem-13--random-protocol">Problem 13 — Random protocol</h3>
+<p>Create two fresh Generator(PCG64(42)) instances and draw five standard normals from each. Then draw another five from the first. State what the seed does and does not establish.</p>
+<h3 id="problem-14--tiny-linked-changes">Problem 14 — Tiny linked changes</h3>
+<p>Link three returns of 1e-17 using both prod(1+r)-1 and expm1(sum(log1p(r))). Compare with 3e-17 and explain the loss.</p>
+<h3 id="problem-15--tolerance-and-shape">Problem 15 — Tolerance and shape</h3>
+<p>Show that allclose may accept shapes (2,1) and (2,) through broadcasting. Explain a safer result-comparison contract.</p>
+<h3 id="problem-16--finite-input-gate">Problem 16 — Finite input gate</h3>
+<p>Build a finite-value check for [1,nan,inf]. Explain why replacing invalid observations with zero changes the financial model.</p>
+<h3 id="problem-17--payload-budget">Problem 17 — Payload budget</h3>
+<p>Calculate float64 payload bytes for a (1000,20) matrix. Does this establish peak process memory?</p>
+<h3 id="problem-18--benchmark-boundary">Problem 18 — Benchmark boundary</h3>
+<p>Write equivalent list-to-list Python and NumPy P&amp;L functions for the fixed-quantity fixture in Problem 4. Verify agreement before timing. Explain a fair measurement protocol.</p>
+<h3 id="problem-19--project-reconciliation">Problem 19 — Project reconciliation</h3>
+<p>Independently value holdings [6,3,1] opened at [100,100,100] under closing rows [[110,95,100],[80,105,100],[100,100,100]]. Reconcile direct P&amp;L with opening-weight returns.</p>
+<h3 id="problem-20--identity-and-permutation">Problem 20 — Identity and permutation</h3>
+<p>For returns [.10,-.05,0] and weights [.6,.3,.1], show that permuting both together preserves return, while permuting only weights gives a different result. State how production code prevents this mistake.</p>
+<h2 id="submission-and-assessment">Submission and Assessment</h2>
+<p>Submit one executable script or notebook plus short written explanations. Each problem is worth five points: two for a correct calculation or observed behavior, two for the reasoning and financial/array contract, and one for a reproducible check. Total: 100 points. A score is a learning aid, not professional certification.</p>
+<p>Problems 1–3 cover representation and ownership; 4–10 financial vectorization and axes; 11–12 linear algebra; 13–17 reproducibility, precision, validation, and memory; 18–20 performance and integrated portfolio checks. Do not claim that a passing numeric assertion establishes the correctness of labels, economic assumptions, data provenance, or a live integration.</p>
+<p>For additional practice, run the complete Section 6.16 project tests and explain every rejected input. The companion below includes independent exercise checks and does not replace that project's broader validation suite.</p>
+<h2 id="solutions-and-validation">Solutions and Validation</h2>
+<p>The <a href="6.17-solutions-and-reference-implementations.html">companion solutions and reference implementations</a> answer all twenty problems and provide one complete standalone unittest file with twenty test methods. The reference suite was executed locally; no network service, market-data feed, or Windows runtime was exercised.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>NumPy <a href="https://numpy.org/doc/2.3/user/basics.broadcasting.html">broadcasting</a> for aligning shocks with positions.</li>
+<li>NumPy <a href="https://numpy.org/doc/2.3/reference/generated/numpy.linalg.solve.html">linear systems</a> for the payoff exercises.</li>
+<li>NumPy <a href="https://numpy.org/doc/2.3/reference/generated/numpy.isclose.html">isclose</a> for reference-scaled tolerance checks.</li>
+</ul>
+<h2 id="editorial-record">Editorial Record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. The author checked all twenty answers against executable fixtures, reviewed axis and unit language, and verified the primary API references listed in the companion. These are author review stages, not independent review. Questions and fixtures are original instructional material.</p>
+<p>All 17 sections and the companion await independent acceptance.</p>
+<p><strong>Next:</strong> 7.1 — Why pandas?</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.16-chapter-project-vectorized-portfolio-calculator.html">Previous · 6.16 — Chapter Project — Vectorized Portfolio Calculator</a><a href="../chapter-07/7.01-why-pandas.html">Next · 7.1 — Why pandas?</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

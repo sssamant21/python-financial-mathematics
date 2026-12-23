@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.14 — Chapter Project — Investment Performance Analyzer</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1314--chapter-project--investment-performance-analyzer">13.14 — Chapter Project — Investment Performance Analyzer</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="project-brief">Project brief</h2>
+<p>Build a reproducible <strong>Investment Performance Analyzer</strong> that calculates, reconciles, and reports the investment return and risk measures introduced in Sections 13.1–13.13. The project is intended as a realistic, audit-friendly Python foundation for investment analytics, not a trading recommendation or a production-certified performance engine.</p>
+<p>The analyzer will support simple and compound returns, arithmetic and geometric averages, annualized volatility, maximum drawdown, Sharpe ratio, exact time-weighted return (TWR), and periodic money-weighted return (IRR). A later production extension can add dated XIRR, dividend-aware ledgers, fees, and multi-currency valuation.</p>
+<h2 id="1-architecture-and-requirements">1. Architecture and requirements</h2>
+<p>The project separates <strong>input data</strong>, <strong>calculation functions</strong>, <strong>validation</strong>, <strong>reconciliation</strong>, and <strong>reporting</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Key control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingestion</td>
+<td>Read periodic returns, valuations, and external flows</td>
+<td>Validate types, ordering, and units</td>
+</tr>
+<tr class="even">
+<td>Returns</td>
+<td>Calculate simple, cumulative, arithmetic, and geometric returns</td>
+<td>Reconstruct terminal wealth</td>
+</tr>
+<tr class="odd">
+<td>Risk</td>
+<td>Calculate sample volatility, drawdown, Sharpe</td>
+<td>Document frequency and convention</td>
+</tr>
+<tr class="even">
+<td>Flow analysis</td>
+<td>Calculate exact TWR and periodic IRR</td>
+<td>Distinguish manager from investor perspective</td>
+</tr>
+<tr class="odd">
+<td>Reporting</td>
+<td>Emit a reproducible scorecard</td>
+<td>Record assumptions and QA evidence</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="functional-acceptance-requirements">Functional acceptance requirements</h3>
+<ol type="1">
+<li>Reject empty and non-finite input series.</li>
+<li>Reject nonpositive starting valuations and long-only returns below −100%.</li>
+<li>Use decimal fractions internally; format percentages only for presentation.</li>
+<li>Compute arithmetic and geometric returns independently.</li>
+<li>Reconcile geometric growth with the cumulative return.</li>
+<li>Use sample standard deviation for volatility.</li>
+<li>Calculate drawdown from a compounded wealth index.</li>
+<li>Match risk-free rate frequency to return frequency.</li>
+<li>Distinguish external investor flows from investment income.</li>
+<li>Reject IRR brackets without a zero endpoint or a sign change.</li>
+<li>Report undefined risk ratios explicitly.</li>
+<li>Provide deterministic unit tests and auditable worked examples.</li>
+</ol>
+<h2 id="2-dataset-a--periodic-strategy-returns">2. Dataset A — Periodic strategy returns</h2>
+<p>Use these six <strong>monthly simple total returns</strong>, already adjusted for distributions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Month</th>
+<th style="text-align: right;">Strategy</th>
+<th style="text-align: right;">Benchmark</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+3%</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+4%</td>
+<td style="text-align: right;">+3%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">−2%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td style="text-align: right;">+1%</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Assume a monthly risk-free return of <strong>0.2%</strong> and 12 periods per year.</p>
+<p>The strategy's arithmetic mean monthly return is:</p>
+<p><strong>A=(3−2+4−1+2+1)%/6=7%/6≈1.1667%.</strong></p>
+<p>The cumulative gross factor is:</p>
+<p><strong>1.03×0.98×1.04×0.99×1.02×1.01</strong>.</p>
+<p>The cumulative return is that product minus one, and the geometric mean monthly return is the sixth root of the product minus one.</p>
+<h2 id="3-dataset-b--exact-time-weighted-return">3. Dataset B — Exact time-weighted return</h2>
+<p>A portfolio starts with $100:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Event</th>
+<th style="text-align: right;">Pre-flow valuation</th>
+<th style="text-align: right;">External flow afterward</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>First valuation</td>
+<td style="text-align: right;">$110</td>
+<td style="text-align: right;">+$50</td>
+</tr>
+<tr class="even">
+<td>Final valuation</td>
+<td style="text-align: right;">$144</td>
+<td style="text-align: right;">$0</td>
+</tr>
+</tbody>
+</table>
+</div><p>The first return is <strong>110/100−1=+10%</strong>.</p>
+<p>After the contribution, the second period opens at $160; its return is <strong>144/160−1=−10%</strong>.</p>
+<p><strong>Exact TWR = 1.10×0.90−1=−1%.</strong></p>
+<p>The ending balance is $144, but the naive balance change of +44% includes a $50 contribution and is not the investment return.</p>
+<h2 id="4-dataset-c--periodic-investor-cash-flows">4. Dataset C — Periodic investor cash flows</h2>
+<p>The investor-perspective cash flows associated with Dataset B are:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Cash flow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">−$100</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">−$50</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">+$144</td>
+</tr>
+</tbody>
+</table>
+</div><p>Periodic IRR solves:</p>
+<p><strong>−100−50/(1+r)+144/(1+r)²=0.</strong></p>
+<p>The root is approximately <strong>−2.42% per period</strong>. TWR and IRR differ because they measure distinct economic questions, and their reporting horizons must be aligned.</p>
+<h2 id="5-return-calculations">5. Return calculations</h2>
+<p>For simple period returns r_i:</p>
+<p><strong>Cumulative return = ∏(1+r_i)−1.</strong></p>
+<p><strong>Arithmetic mean = Σr_i/n.</strong></p>
+<p><strong>Geometric mean = [∏(1+r_i)]^(1/n)−1.</strong></p>
+<p>For all r_i greater than −100%, a stable log-domain implementation is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>math.expm1(math.fsum(math.log1p(r) for r in returns) / len(returns))</code></pre>
+<p>A −100% period is handled separately because its log return is undefined, although the compounded gross factor is zero.</p>
+<h2 id="6-risk-calculations">6. Risk calculations</h2>
+<p>The analyzer uses sample standard deviation:</p>
+<p><strong>s = sqrt[Σ(r_i−A)²/(n−1)].</strong></p>
+<p>Annualized volatility is approximated by <strong>s×sqrt(12)</strong> for monthly returns under the usual scaling assumptions.</p>
+<p>Drawdown uses a compounded wealth index:</p>
+<p><strong>W_t=W_(t−1)(1+r_t)</strong>.</p>
+<p><strong>DD_t=W_t/max(W_0,...,W_t)−1.</strong></p>
+<p><strong>Maximum drawdown=min_t DD_t.</strong></p>
+<p>Sharpe ratio uses periodic excess return and sample volatility:</p>
+<p><strong>Sharpe_annual≈[A−r_f,monthly]/s×sqrt(12)</strong>.</p>
+<p>This approximation assumes suitable return behavior; serial correlation and nonstationarity can invalidate the simple scaling.</p>
+<h2 id="7-audit-and-reconciliation-invariants">7. Audit and reconciliation invariants</h2>
+<p>A reliable implementation must check:</p>
+<ul>
+<li><strong>Compound identity:</strong> (1+geometric_mean)^n ≈ 1+cumulative_return.</li>
+<li><strong>Wealth identity:</strong> ending wealth ≈ opening wealth × (1+cumulative_return).</li>
+<li><strong>Drawdown bounds:</strong> −1 ≤ drawdown ≤ 0 for nonnegative long-only wealth.</li>
+<li><strong>AM–GM inequality:</strong> arithmetic mean ≥ geometric mean for valid long-only gross factors.</li>
+<li><strong>Flow neutrality:</strong> exact TWR excludes investor deposits and withdrawals from investment gains.</li>
+<li><strong>IRR residual:</strong> NPV at the solved IRR is approximately zero.</li>
+<li><strong>Undefined denominator:</strong> zero volatility, zero downside deviation, and zero drawdown must not be silently reported as meaningful ratios.</li>
+</ul>
+<p>For reconciliation, use an absolute or relative tolerance appropriate to the numerical scale. Avoid assuming exact binary floating-point equality for calculated returns.</p>
+<h2 id="8-python-reference-implementation">8. Python reference implementation</h2>
+<p>Save the following as <strong>investment_performance_analyzer.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python investment_performance_analyzer.py
+python -m compileall -q investment_performance_analyzer.py</code></pre>
+<p>The implementation uses only the Python standard library and includes <strong>12 reference unit tests</strong>. Use Python 3.8 or later. The first command prints Dataset A and runs all tests; the second compiles without executing. The listing uses exact fractions (floats interpreted via decimal text), a high-precision decimal geometric root, and explicit range checks before reporting floats. The report assumes monthly observations, and an undefined Sharpe is represented by <code>None</code>; the standalone Sharpe function raises a value error. The IRR solver accepts a zero endpoint or an opposite-sign bracket and checks rate width; verify the currency residual separately.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Optional, Sequence, Union
+from decimal import Decimal, DecimalException, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def finite(x: float) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(x, float) and not math.isfinite(x):
+        raise ValueError("finite numeric input required")
+    return Fraction(x) if isinstance(x, int) else Fraction(str(x))
+
+def _report(x: Union[Fraction, Decimal, float], *, long_only: bool = False) -&gt; float:
+    try:
+        result = float(x)
+    except OverflowError as exc:
+        raise ValueError("result exceeds float range") from exc
+    if not math.isfinite(result) or (result == 0 and x != 0):
+        raise ValueError("result outside reportable float range")
+    if long_only and result == -1 and x != -1:
+        raise ValueError("positive gross factor rounds to complete loss")
+    return result
+
+def _returns(returns: Sequence[float], minimum: int = 1) -&gt; list[Fraction]:
+    rs = [finite(x) for x in returns]
+    if len(rs) &lt; minimum or any(x &lt; -1 for x in rs):
+        raise ValueError("insufficient returns or a return below -100%")
+    return rs
+
+def _root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=50,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator) / Decimal(x.denominator)).sqrt()
+
+def returns_from_values(values: Sequence[float]) -&gt; list[float]:
+    vs = [finite(v) for v in values]
+    if len(vs) &lt; 2 or any(v &lt;= 0 for v in vs):
+        raise ValueError("at least two positive valuations required")
+    return [_report((b - a) / a, long_only=True) for a,b in zip(vs,vs[1:])]
+
+def link(returns: Sequence[float]) -&gt; float:
+    return _report(math.prod(1 + r for r in _returns(returns)) - 1, long_only=True)
+
+def _mean(rs: Sequence[Fraction]) -&gt; Fraction:
+    return sum(rs, Fraction(0)) / len(rs)
+
+def arithmetic(returns: Sequence[float]) -&gt; float:
+    return _report(_mean(_returns(returns)), long_only=True)
+
+def geometric(returns: Sequence[float]) -&gt; float:
+    rs = _returns(returns)
+    gross = math.prod(1 + r for r in rs)
+    if gross == 0:
+        return -1.0
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+            value = (Decimal(gross.numerator) / Decimal(gross.denominator))**(Decimal(1)/len(rs))-1
+    except DecimalException as exc:
+        raise ValueError("geometric return outside reportable range") from exc
+    if (value == -1) or (value == 0 and gross != 1):
+        raise ValueError("geometric return outside reportable range")
+    return _report(value, long_only=True)
+
+def _variance(rs: Sequence[Fraction]) -&gt; Fraction:
+    center = _mean(rs)
+    return sum(((r - center)**2 for r in rs), Fraction(0)) / (len(rs)-1)
+
+def sample_vol(returns: Sequence[float]) -&gt; float:
+    return _report(_root(_variance(_returns(returns, 2))))
+
+def drawdowns(returns: Sequence[float]) -&gt; list[float]:
+    relative = Fraction(1)
+    result = [0.0]
+    for r in _returns(returns):
+        relative = min(Fraction(1), relative * (1+r))
+        result.append(_report(relative - 1, long_only=True))
+    return result
+
+def _sharpe(excess: Fraction, variance: Fraction, k: Union[int, Fraction]) -&gt; float:
+    if variance == 0:
+        raise ValueError("undefined Sharpe: zero volatility")
+    magnitude = _root(excess**2 * k / variance)
+    return _report(magnitude.copy_negate() if excess &lt; 0 else magnitude)
+
+def sharpe(returns: Sequence[float], risk_free_period: float = 0.0, periods_per_year: float = 12) -&gt; float:
+    rs = _returns(returns, 2)
+    rf,k = finite(risk_free_period),finite(periods_per_year)
+    if k &lt;= 0:
+        raise ValueError("invalid frequency")
+    return _sharpe(_mean(rs)-rf, _variance(rs), k)
+
+def twr(initial: float, events: Sequence[tuple[float, float]]) -&gt; float:
+    opening = finite(initial)
+    if opening &lt;= 0 or not events:
+        raise ValueError("invalid opening or events")
+    factors=[]
+    for i,(raw_pre,raw_flow) in enumerate(events):
+        pre_flow,flow=finite(raw_pre),finite(raw_flow)
+        final = i == len(events)-1
+        if pre_flow &lt; 0 or (final and flow != 0):
+            raise ValueError("negative valuation or nonzero final flow")
+        factors.append(pre_flow/opening)
+        opening=pre_flow+flow
+        if not final and opening &lt;= 0:
+            raise ValueError("nonpositive post-flow value")
+    return _report(math.prod(factors, start=Fraction(1))-1, long_only=True)
+
+def _npv(rate: Fraction, fs: Sequence[Fraction]) -&gt; Fraction:
+    if rate &lt;= -1 or len(fs) &lt; 2:
+        raise ValueError("invalid IRR input")
+    discount = 1 / (1 + rate)
+    value = Fraction(0)
+    for f in reversed(fs):
+        value = f + discount * value
+    return value
+
+def npv(rate: float, flows: Sequence[float]) -&gt; float:
+    return _report(_npv(finite(rate), [finite(f) for f in flows]))
+
+def irr(flows: Sequence[float], low: float = -.9, high: float = 1.0) -&gt; float:
+    fs=[finite(f) for f in flows]
+    if not any(f&lt;0 for f in fs) or not any(f&gt;0 for f in fs):
+        raise ValueError("IRR requires positive and negative cash flows")
+    lo,hi=finite(low),finite(high)
+    if lo&lt;=-1 or hi&lt;=lo:
+        raise ValueError("invalid bracket")
+    a,b=_npv(lo,fs),_npv(hi,fs)
+    if a==0:
+        return _report(lo, long_only=True)
+    if b==0:
+        return _report(hi, long_only=True)
+    if (a&lt;0)==(b&lt;0):
+        raise ValueError("no bracketed root; check multiple roots")
+    for _ in range(300):
+        mid=(lo+hi)/2
+        fm=_npv(mid,fs)
+        if fm==0 or hi-lo&lt;=Fraction(1,10**12):
+            return _report(mid, long_only=True)
+        if (a&lt;0)==(fm&lt;0):
+            lo,a=mid,fm
+        else:
+            hi=mid
+    raise RuntimeError("IRR failed to converge")
+
+def report(returns: Sequence[float], risk_free_period: float = 0) -&gt; dict[str, Optional[float]]:
+    rs = list(returns)
+    checked = _returns(rs, 2)
+    excess = _mean(checked) - finite(risk_free_period)
+    variance = _variance(checked)
+    return {"arithmetic":arithmetic(rs),"geometric":geometric(rs),
+            "cumulative":link(rs),"sample_volatility":_report(_root(variance)),
+            "maximum_drawdown":min(drawdowns(rs)),
+            "annualized_sharpe":_sharpe(excess,variance,12) if variance else None,
+            "annualized_volatility":_report(_root(variance*12))}
+
+class AnalyzerTests(unittest.TestCase):
+    def test_01_simple_returns(self) -&gt; None:
+        actual = returns_from_values([100,110,99])
+        expected = [.1,-.1]
+        self.assertEqual(len(actual), len(expected))
+        for value, benchmark in zip(actual, expected):
+            self.assertTrue(math.isclose(value, benchmark, rel_tol=0.0, abs_tol=1e-12))
+    def test_02_arithmetic(self) -&gt; None: self.assertAlmostEqual(arithmetic([.2,-.1]),.05)
+    def test_03_geometric(self) -&gt; None: self.assertAlmostEqual(geometric([.2,-.1]),math.sqrt(1.08)-1)
+    def test_04_link(self) -&gt; None: self.assertAlmostEqual(link([.2,-.1]),.08)
+    def test_05_total_loss(self) -&gt; None: self.assertEqual(geometric([.1,-1]),-1)
+    def test_06_volatility(self) -&gt; None: self.assertAlmostEqual(sample_vol([.1,-.1]),math.sqrt(.02))
+    def test_07_drawdown(self) -&gt; None: self.assertAlmostEqual(min(drawdowns([.2,-.25])),-.25)
+    def test_08_sharpe(self) -&gt; None: self.assertAlmostEqual(sharpe([.1,-.1]),0)
+    def test_09_twr(self) -&gt; None: self.assertAlmostEqual(twr(100,[(110,50),(144,0)]),-.01)
+    def test_10_irr(self) -&gt; None: self.assertAlmostEqual(irr([-100,110]),.1)
+    def test_11_reconciliation(self) -&gt; None:
+        rs=[.04,-.02,.03]
+        self.assertAlmostEqual((1+geometric(rs))**len(rs),1+link(rs))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:returns_from_values([100,0]),
+                   lambda:report([.1]),lambda:irr([100,200]),
+                   lambda:twr(100,[(100,-100),(0,0)]))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    sample=[.03,-.02,.04,-.01,.02,.01]
+    for key,value in report(sample,.002).items():
+        display = "undefined" if value is None else f"{value:.6f}"
+        print(f"{key}: {display}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="9-sample-report-interpretation">9. Sample report interpretation</h2>
+<p>A report for Dataset A should include:</p>
+<ul>
+<li>Arithmetic and geometric mean monthly returns.</li>
+<li>Linked cumulative six-month return.</li>
+<li>Monthly sample volatility and annualized volatility.</li>
+<li>Maximum drawdown over the six-month observation path.</li>
+<li>Annualized Sharpe ratio with monthly risk-free rate 0.2%.</li>
+<li>Source return frequency, currency, and fee basis.</li>
+<li>Observation count and methodology version.</li>
+</ul>
+<p>For Dataset A, starting the index at 100 gives <strong>100, 103, 100.94, 104.9776, 103.927824, 106.00638048, 107.0664442848</strong>. The geometric monthly mean is <strong>1.144490%</strong> and cumulative return is <strong>7.066444%</strong>. Monthly sample volatility is <strong>2.316607%</strong>, annualized volatility is <strong>8.024961%</strong>, maximum drawdown is <strong>−2.00%</strong>, and annualized Sharpe is <strong>1.445490</strong>. The returns are synthetic decimal observations; currency and fee basis are unspecified.</p>
+<p>A separate flow-analysis report should show <strong>Dataset B exact TWR = −1%</strong> and <strong>Dataset C periodic IRR ≈ −2.42%</strong>. Do not mix the return streams or imply that the same values measure the same horizon without a clear convention.</p>
+<h2 id="10-failure-mode-and-troubleshooting-scenarios">10. Failure-mode and troubleshooting scenarios</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Geometric mean disagrees with cumulative return</td>
+<td>Wrong exponent or return units</td>
+<td>Recompute product and n-th root</td>
+</tr>
+<tr class="even">
+<td>Sharpe is enormous</td>
+<td>Near-zero volatility or frequency mismatch</td>
+<td>Validate denominator and risk-free conversion</td>
+</tr>
+<tr class="odd">
+<td>Drawdown changes after a deposit</td>
+<td>Raw account balance used</td>
+<td>Rebuild flow-adjusted wealth index</td>
+</tr>
+<tr class="even">
+<td>IRR solver fails</td>
+<td>No sign-changing bracket or multiple roots</td>
+<td>Inspect cash flows and scan candidate brackets</td>
+</tr>
+<tr class="odd">
+<td>NaN in report</td>
+<td>Missing or non-finite observations</td>
+<td>Reject or explicitly remediate source data</td>
+</tr>
+<tr class="even">
+<td>Annualized volatility inconsistent</td>
+<td>Different trading/calendar convention</td>
+<td>Declare k and sampling frequency</td>
+</tr>
+<tr class="odd">
+<td>Portfolio TWR differs from investor IRR</td>
+<td>Different flow sensitivity</td>
+<td>Explain economic interpretation</td>
+</tr>
+<tr class="even">
+<td>Inconsistent dates</td>
+<td>Late or out-of-order transactions</td>
+<td>Sort and validate chronology before computing</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-hands-on-acceptance-lab">11. Hands-on acceptance lab</h2>
+<ol type="1">
+<li>Run the analyzer against Dataset A.</li>
+<li>Confirm the arithmetic mean is approximately <strong>1.1667% monthly</strong>.</li>
+<li>Verify the geometric and cumulative return identity.</li>
+<li>Recompute the six-month wealth path independently in a spreadsheet or calculator.</li>
+<li>Check annualized volatility uses sqrt(12), not multiplication by 12.</li>
+<li>Confirm maximum drawdown is the minimum of the drawdown series.</li>
+<li>Run Dataset B through exact TWR and confirm <strong>−1%</strong>.</li>
+<li>Run Dataset C through IRR and verify NPV residual is near zero.</li>
+<li>Test a −100% period and verify geometric mean and drawdown boundary behavior.</li>
+<li>Test empty, non-finite, and zero-volatility inputs.</li>
+<li>Run the 12 reference tests and capture test output.</li>
+<li>Record methodology, source snapshot, Python version, and acceptance evidence.</li>
+</ol>
+<p><strong>Release gate:</strong> All tests pass, independent recomputation matches, edge cases are explicitly handled, and all conventions are documented. A published manuscript alone does not satisfy the release gate.</p>
+<h2 id="12-worked-exercises-with-answers">12. Worked exercises with answers</h2>
+<ol type="1">
+<li><strong>Arithmetic mean:</strong> Returns +3%, −2%, +4%, −1%, +2%, +1%. <strong>Answer:</strong> 7%/6≈1.1667%.</li>
+<li><strong>First two-period factor:</strong> +3%, −2%. <strong>Answer:</strong> 1.03×0.98=1.0094.</li>
+<li><strong>Cumulative return:</strong> +20%, −10%. <strong>Answer:</strong> 1.2×0.9−1=8%.</li>
+<li><strong>Geometric mean:</strong> +20%, −10%. <strong>Answer:</strong> sqrt(1.08)−1≈3.923%.</li>
+<li><strong>Arithmetic mean:</strong> +20%, −10%. <strong>Answer:</strong> 5%.</li>
+<li><strong>Volatility:</strong> +10%, −10%. <strong>Answer:</strong> Sample volatility sqrt(.02)≈14.142%.</li>
+<li><strong>Annualization:</strong> Monthly sample volatility 2%. <strong>Answer:</strong> 2%×sqrt(12)≈6.928%.</li>
+<li><strong>Drawdown:</strong> Wealth 100→120→90. <strong>Answer:</strong> −25%.</li>
+<li><strong>Recovery gain:</strong> From −25% drawdown. <strong>Answer:</strong> 1/.75−1≈33.33%.</li>
+<li><strong>Sharpe:</strong> Mean monthly return 1%, risk-free monthly 0.2%, monthly volatility 2%. <strong>Answer:</strong> Monthly Sharpe 0.4.</li>
+<li><strong>Annualized Sharpe:</strong> Same example, k=12. <strong>Answer:</strong> 0.4×sqrt(12)≈1.3856.</li>
+<li><strong>TWR first subperiod:</strong> $100→$110. <strong>Answer:</strong> +10%.</li>
+<li><strong>TWR second subperiod:</strong> $160→$144. <strong>Answer:</strong> −10%.</li>
+<li><strong>Linked TWR:</strong> +10%, −10%. <strong>Answer:</strong> −1%.</li>
+<li><strong>Naive balance change:</strong> $100→$144 after a $50 contribution. <strong>Answer:</strong> +44% balance change, not TWR.</li>
+<li><strong>IRR:</strong> Invest $100, receive $110 after one period. <strong>Answer:</strong> 10%.</li>
+<li><strong>IRR residual:</strong> At 10% for [−100,110]. <strong>Answer:</strong> −100+110/1.1=0.</li>
+<li><strong>Undefined Sharpe:</strong> Every observed return identical. <strong>Answer:</strong> Standard deviation zero; ratio undefined.</li>
+</ol>
+<h2 id="13-extension-challenges">13. Extension challenges</h2>
+<p><strong>Extension A — Dated cash flows:</strong> Add XIRR using actual cash-flow dates and a declared day-count convention. Test leap years, duplicate dates, and multiple-root cases.</p>
+<p><strong>Extension B — Dividend-aware returns:</strong> Ingest price and distribution series, avoiding double counting when prices are already adjusted.</p>
+<p><strong>Extension C — Benchmark scorecard:</strong> Add tracking error, information ratio, and beta using timestamp-aligned portfolio and benchmark returns.</p>
+<p><strong>Extension D — CSV pipeline:</strong> Accept input files and export an auditable report with source hashes, methodology version, and test status.</p>
+<p><strong>Extension E — Continuous QA:</strong> Run unit tests, static checks, example reconciliation, and link validation on every manuscript or code change in GitHub Actions.</p>
+<h2 id="14-production-and-sre-runbook">14. Production and SRE runbook</h2>
+<p><strong>Before execution:</strong> Verify source timestamps, observation frequency, currency, fee basis, cash-flow classification, and valuation completeness.</p>
+<p><strong>During execution:</strong> Reject invalid inputs; log calculation version; compute return, risk, and flow metrics; check reconciliation identities; report undefined metrics explicitly.</p>
+<p><strong>After execution:</strong> Review outliers and suspicious ratios; compare against an independent reference; archive source snapshots, report outputs, and test evidence; publish only after acceptance gates pass.</p>
+<p><strong>Incident response:</strong> If a previously published metric changes unexpectedly, freeze the affected report version, inspect upstream data revisions and methodology changes, rerun independent reconciliation, and document the correction before republishing.</p>
+<h2 id="15-final-acceptance-checklist">15. Final acceptance checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">Source data validated and immutable snapshot recorded.</label></li>
+<li><label><input type="checkbox">Simple, cumulative, arithmetic, and geometric returns reconciled.</label></li>
+<li><label><input type="checkbox">Sample volatility and annualization conventions verified.</label></li>
+<li><label><input type="checkbox">Drawdown and maximum drawdown independently checked.</label></li>
+<li><label><input type="checkbox">Sharpe ratio validated against matched risk-free frequency.</label></li>
+<li><label><input type="checkbox">Exact TWR validated against a flow ledger.</label></li>
+<li><label><input type="checkbox">IRR root and residual independently checked.</label></li>
+<li><label><input type="checkbox">Undefined and ambiguous results flagged.</label></li>
+<li><label><input type="checkbox">Twelve reference unit tests executed successfully.</label></li>
+<li><label><input type="checkbox">Independent runtime and editorial QA signed off.</label></li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>The Investment Performance Analyzer integrates the chapter's core mathematics into a testable reference workflow. The next section consolidates the chapter with additional exercises and applied problems.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.15 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2 (return and compounding formulas)</a></li>
+<li><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — §2 (cash-flow return methodology; educational comparison)</a></li>
+<li><a href="https://web.stanford.edu/~wfsharpe/art/sr/SR.htm">William F. Sharpe — The Sharpe Ratio (1994; differential returns)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<p>The Decimal root/power reporting calculations use explicit local arithmetic contexts with fixed rounding, exponent range and traps, preserving the calculation's chosen precision independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-performance-context-2026-11-29/README.md">scoped evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="13.13-risk-adjusted-performance-concepts.html">Previous · 13.13 — Risk-Adjusted Performance Concepts</a><a href="13.15-exercises-and-applied-problems.html">Next · 13.15 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

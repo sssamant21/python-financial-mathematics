@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.3 — Parameters and Arguments</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="33--parameters-and-arguments">3.3 — Parameters and Arguments</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch03_review.md">Scoped review recorded</a>. Earlier approvals refer to manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<hr>
+<h2 id="331-purpose">3.3.1 Purpose</h2>
+<p>Section 3.2 established how Python functions are <strong>defined</strong> and <strong>called</strong>.</p>
+<p>The arithmetic snippets in this section are small teaching components for already validated inputs: finite compatible Decimal amounts and effective periodic rates greater than -1, nonnegative integer period counts (excluding Boolean values), matching currency and time units, and magnitudes for which the active Decimal context can represent the arithmetic. The examples do not enforce a complete public input or numerical contract; Section 3.14 develops a guarded library with a fixed context. Run the examples in section order; the duplicate-binding call in 3.3.21 intentionally raises TypeError and should be isolated.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def future_value(
+    present_value: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -&gt; Decimal:
+    return present_value * (Decimal("1") + periodic_rate) ** periods</code></pre>
+<p>A call might be:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>future_value(
+    Decimal("10000"),
+    Decimal("0.05"),
+    10,
+)</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>function definition
+        ↓
+parameters
+
+function call
+        ↓
+arguments</code></pre>
+<p>Parameters provide names through which a function receives inputs. Arguments are expressions supplied by a particular call.</p>
+<blockquote>
+<p><strong>Design and call financial functions so that each input has a clear computational and financial meaning.</strong></p>
+</blockquote>
+<p>Default parameter values and deeper keyword-argument design are developed in Section 3.5. Variable scope is developed in Section 3.6, type hints in Section 3.7, financial-assumption documentation in Section 3.8, and pure-function design in Section 3.12.</p>
+<hr>
+<h2 id="332-parameters">3.3.2 Parameters</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
+
+
+def future_value(
+    present_value: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -&gt; Decimal:
+    return present_value * (Decimal("1") + periodic_rate) ** periods</code></pre>
+<p><code>present_value</code>, <code>periodic_rate</code>, and <code>periods</code> are parameters. When the function is invoked, these parameters establish local name bindings for that invocation.</p>
+<h2 id="333-arguments">3.3.3 Arguments</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>future_value(
+    Decimal("10000"),
+    Decimal("0.05"),
+    10,
+)</code></pre>
+<p>The supplied expressions are arguments. For this ordinary positional call:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>Decimal("10000") → present_value
+Decimal("0.05")   → periodic_rate
+10                → periods</code></pre>
+<h2 id="334-parameters-and-arguments-are-different-concepts">3.3.4 Parameters and Arguments Are Different Concepts</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>parameter
+    ↓
+name in function definition
+
+argument
+    ↓
+expression supplied in function call</code></pre>
+<blockquote>
+<p><strong>Functions define parameters; calls supply arguments.</strong></p>
+</blockquote>
+<h2 id="335-argument-expressions-are-evaluated">3.3.5 Argument Expressions Are Evaluated</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>future_value(
+    Decimal("10000") + Decimal("2500"),
+    Decimal("0.05"),
+    5 + 5,
+)</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>argument expressions
+        ↓
+evaluate expressions
+        ↓
+resulting objects
+        ↓
+parameter binding
+        ↓
+execute function body</code></pre>
+<h2 id="336-argument-binding">3.3.6 Argument Binding</h2>
+<p>Python associates supplied arguments with eligible parameters according to the function's calling rules. For the ordinary call above:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="text"><code>present_value = Decimal("10000")
+periodic_rate = Decimal("0.05")
+periods       = 10</code></pre>
+<h2 id="337-positional-arguments">3.3.7 Positional Arguments</h2>
+<p>For ordinary positional-or-keyword parameters, positional arguments fill eligible parameter slots from left to right. Position therefore carries meaning and forms part of the interface. Python also supports specialized parameter forms outside this section's scope.</p>
+<h2 id="338-argument-order-can-change-financial-meaning">3.3.8 Argument Order Can Change Financial Meaning</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>future_value(
+    Decimal("0.05"),
+    Decimal("10000"),
+    10,
+)</code></pre>
+<p>may satisfy basic positional binding while being financially nonsensical.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="text"><code>successful argument binding
+        ≠
+financially correct argument mapping</code></pre>
+<h2 id="339-parameter-names-should-communicate-financial-meaning">3.3.9 Parameter Names Should Communicate Financial Meaning</h2>
+<p>Prefer:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
+
+
+def future_value(
+    present_value: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -&gt; Decimal:
+    return present_value * (Decimal("1") + periodic_rate) ** periods</code></pre>
+<p>over vague parameters such as <code>x</code>, <code>y</code>, and <code>z</code>.</p>
+<blockquote>
+<p><strong>Parameter names are part of financial-model communication.</strong></p>
+</blockquote>
+<h2 id="3310-parameter-names-and-units">3.3.10 Parameter Names and Units</h2>
+<p>When a function is tied to annual periods, <code>annual_rate</code> and <code>years</code> may be appropriate. For a generic periodic function, <code>periodic_rate</code> and <code>periods</code> make the relationship clearer. Parameter names, documentation, or both should make financially important units and conventions unambiguous.</p>
+<h2 id="3311-rate-and-period-parameters-must-agree">3.3.11 Rate and Period Parameters Must Agree</h2>
+<p>For periodic compound accumulation:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n,</annotation></semantics></math></span></p>
+<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the effective rate per modeled period and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> is the corresponding number of modeled periods.</p>
+<p>An annual rate combined directly with a monthly period count is generally inconsistent unless explicit conversion is part of the model.</p>
+<blockquote>
+<p><strong>The parameter interface should make compatible financial units easy to understand and difficult to misuse.</strong></p>
+</blockquote>
+<h2 id="3312-arguments-can-be-literal-values">3.3.12 Arguments Can Be Literal Values</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>future_value(
+    Decimal("10000"),
+    Decimal("0.05"),
+    10,
+)</code></pre>
+<p>Literal arguments are useful for demonstrations, known-value checks, examples, and one-off calculations.</p>
+<h2 id="3313-arguments-can-be-variables">3.3.13 Arguments Can Be Variables</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>principal_amount = Decimal("10000")
+periodic_rate = Decimal("0.05")
+periods = 10
+
+result = future_value(
+    principal_amount,
+    periodic_rate,
+    periods,
+)</code></pre>
+<h2 id="3314-caller-variable-names-need-not-match-parameter-names">3.3.14 Caller Variable Names Need Not Match Parameter Names</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>starting_balance = Decimal("10000")
+annual_return = Decimal("0.05")
+years = 10
+
+future_value(
+    starting_balance,
+    annual_return,
+    years,
+)</code></pre>
+<p>For this positional call:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>starting_balance → present_value
+annual_return    → periodic_rate
+years            → periods</code></pre>
+<p>The caller remains responsible for ensuring that the units are compatible.</p>
+<h2 id="3315-arguments-can-be-results-of-other-calls">3.3.15 Arguments Can Be Results of Other Calls</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import Decimal
+
+
+def discount_factor(periodic_rate: Decimal, period: int) -&gt; Decimal:
+    return Decimal("1") / (Decimal("1") + periodic_rate) ** period
+
+
+def discounted_amount(cash_flow: Decimal, factor: Decimal) -&gt; Decimal:
+    return cash_flow * factor
+
+
+value = discounted_amount(
+    Decimal("10000"),
+    discount_factor(Decimal("0.05"), 3),
+)</code></pre>
+<p>This prepares the way for function composition in Section 3.11.</p>
+<h2 id="3316-required-parameters">3.3.16 Required Parameters</h2>
+<p>For a function with no defaults, each required parameter needs a corresponding argument. Omitting <code>periods</code> from the simple <code>future_value</code> call raises <code>TypeError</code>. Defaults are introduced in Section 3.5.</p>
+<h2 id="3317-additional-positional-arguments">3.3.17 Additional Positional Arguments</h2>
+<p>For the simple <code>future_value</code> interface, which has no variadic positional parameter, supplying an additional positional argument raises <code>TypeError</code>.</p>
+<h2 id="3318-keyword-arguments--introduction">3.3.18 Keyword Arguments — Introduction</h2>
+<p>For parameters eligible to receive keyword arguments, a keyword argument identifies the corresponding parameter by name:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>future_value(
+    present_value=Decimal("10000"),
+    periodic_rate=Decimal("0.05"),
+    periods=10,
+)</code></pre>
+<p>Keyword arguments can make financial calls easier to review. Deeper keyword design belongs in Section 3.5.</p>
+<h2 id="3319-keyword-arguments-can-reduce-positional-ambiguity">3.3.19 Keyword Arguments Can Reduce Positional Ambiguity</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>from decimal import Decimal
+
+
+def present_value(cash_flow: Decimal, periodic_rate: Decimal, period: int) -&gt; Decimal:
+    return cash_flow / (Decimal("1") + periodic_rate) ** period
+
+
+present_value(
+    cash_flow=Decimal("10000"),
+    periodic_rate=Decimal("0.05"),
+    period=3,
+)</code></pre>
+<p>makes the mapping visible, but keyword arguments do not validate financial meaning.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="text"><code>clearer binding
+    ≠
+financial validation</code></pre>
+<h2 id="3320-combining-positional-and-keyword-arguments">3.3.20 Combining Positional and Keyword Arguments</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>future_value(
+    Decimal("10000"),
+    periodic_rate=Decimal("0.05"),
+    periods=10,
+)</code></pre>
+<p>The first eligible parameter is filled positionally and the remaining parameters by keyword. Detailed keyword-call design belongs in Section 3.5.</p>
+<h2 id="3321-a-parameter-cannot-be-bound-twice-in-the-same-call">3.3.21 A Parameter Cannot Be Bound Twice in the Same Call</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>future_value(
+    Decimal("10000"),
+    present_value=Decimal("20000"),
+    periodic_rate=Decimal("0.05"),
+    periods=10,
+)</code></pre>
+<p>attempts to bind <code>present_value</code> twice and raises <code>TypeError</code> before the body executes. This is an intentional failing example.</p>
+<h2 id="3322-parameter-order-is-interface-design">3.3.22 Parameter Order Is Interface Design</h2>
+<p>The order <code>present_value</code>, <code>periodic_rate</code>, <code>periods</code> naturally mirrors <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n</annotation></semantics></math></span>. A useful financial ordering often places the primary amount first, followed by rate, time/period, and model-specific inputs. This is design guidance rather than a Python requirement.</p>
+<h2 id="3323-parameters-should-represent-distinct-concepts">3.3.23 Parameters Should Represent Distinct Concepts</h2>
+<p>Prefer financially meaningful interfaces such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>from decimal import Decimal
+
+
+def calculate_net_cash_flow(inflow: Decimal, outflow: Decimal) -&gt; Decimal:
+    return inflow - outflow</code></pre>
+<p>or:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>from decimal import Decimal
+
+
+def next_balance(
+    balance: Decimal, periodic_rate: Decimal, contribution: Decimal
+) -&gt; Decimal:
+    return balance * (Decimal("1") + periodic_rate) + contribution</code></pre>
+<p>For the net cash-flow example, inflow and outflow are nonnegative magnitudes in the same currency and time basis. If outflows are stored as signed negatives, sum the signed flows instead. The second example adds the contribution after applying the return.</p>
+<h2 id="3324-parameters-do-not-fully-describe-timing">3.3.24 Parameters Do Not Fully Describe Timing</h2>
+<p>For an end-of-period contribution:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>=</mo><msub><mi>B</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>C</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">B_t=B_{t-1}(1+r)+C.</annotation></semantics></math></span></p>
+<p>For a beginning-of-period contribution:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B_t=(B_{t-1}+C)(1+r).</annotation></semantics></math></span></p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="text"><code>same parameter names
+        ≠
+same financial model</code></pre>
+<blockquote>
+<p><strong>Parameter names help describe inputs, but they do not replace documentation of timing and model assumptions.</strong></p>
+</blockquote>
+<h2 id="3325-parameters-do-not-fully-describe-rate-conventions">3.3.25 Parameters Do Not Fully Describe Rate Conventions</h2>
+<p>A parameter named <code>rate</code> alone does not establish whether the rate is effective periodic, nominal annual, annual effective, continuously compounded, or another convention. A name such as <code>periodic_rate</code> helps, but the complete contract must document the interpretation.</p>
+<h2 id="3326-parameters-establish-local-bindings">3.3.26 Parameters Establish Local Bindings</h2>
+<p>When a function is invoked, its parameters establish local name bindings for that invocation. A parameter named <code>present_value</code> can be bound to the supplied argument without rebinding an outer name that happens to have the same spelling. Detailed scope rules belong in Section 3.6.</p>
+<h2 id="3327-arguments-objects-and-parameter-binding">3.3.27 Arguments, Objects, and Parameter Binding</h2>
+<p>Do not model calls as textual substitution. A more useful model is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>caller expression
+      ↓
+evaluate
+      ↓
+object
+      ↓
+parameter binding
+      ↓
+local parameter name</code></pre>
+<p>Arguments are evaluated and the resulting objects are bound to parameter names for the invocation.</p>
+<h2 id="3328-parameter-rebinding-does-not-rebind-the-callers-name">3.3.28 Parameter Rebinding Does Not Rebind the Caller's Name</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>from decimal import Decimal
+
+
+def replace_balance(balance: Decimal) -&gt; None:
+    balance = Decimal("0")
+
+
+account_balance = Decimal("10000")
+replace_balance(account_balance)</code></pre>
+<p>Rebinding local <code>balance</code> does not rebind the caller's <code>account_balance</code> name.</p>
+<h2 id="3329-object-mutation-is-different-from-parameter-rebinding">3.3.29 Object Mutation Is Different from Parameter Rebinding</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>from decimal import Decimal
+
+
+def add_cash_flow(cash_flows: list[Decimal], cash_flow: Decimal) -&gt; None:
+    cash_flows.append(cash_flow)</code></pre>
+<p>If the caller supplies a list, the function can mutate the same list object visible through the caller's reference.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="text"><code>parameter rebinding
+        ≠
+object mutation</code></pre>
+<p>Passing an object does not automatically create an independent copy. Pure functions and side effects are developed further in Section 3.12.</p>
+<h2 id="3330-multiple-calls-establish-their-own-parameter-bindings">3.3.30 Multiple Calls Establish Their Own Parameter Bindings</h2>
+<p>Each invocation establishes its own parameter-name bindings, although different invocations may still refer to the same underlying object if the caller supplies it.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>separate parameter bindings
+        ≠
+guaranteed separate objects</code></pre>
+<h2 id="3331-parameter-names-do-not-enforce-runtime-types">3.3.31 Parameter Names Do Not Enforce Runtime Types</h2>
+<p>A parameter named <code>present_value</code> does not itself require a <code>Decimal</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="text"><code>parameter name
+    ≠
+runtime type guarantee</code></pre>
+<p>Type hints are developed in Section 3.7.</p>
+<h2 id="3332-argument-binding-does-not-validate-financial-domains">3.3.32 Argument Binding Does Not Validate Financial Domains</h2>
+<p>A call can satisfy argument binding while containing financially invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 33" class="text"><code>argument binding
+        ≠
+representation validation
+        ≠
+domain validation
+        ≠
+financial plausibility</code></pre>
+<h2 id="3333-a-financial-function-contract-extends-beyond-its-parameter-list">3.3.33 A Financial Function Contract Extends Beyond Its Parameter List</h2>
+<p>A stronger contract includes:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 34" class="text"><code>parameter names
+        +
+expected representations
+        +
+financial interpretation
+        +
+units
+        +
+timing convention
+        +
+supported domain
+        +
+numerical policy
+        +
+output semantics
+        +
+failure behavior</code></pre>
+<p>The parameter list exposes inputs. The contract explains what those inputs mean.</p>
+<h2 id="3334-parameter-design-for-present-value">3.3.34 Parameter Design for Present Value</h2>
+<p>For:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mi>C</mi><msub><mi>F</mi><mi>t</mi></msub></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">PV_0=\frac{CF_t}{(1+r)^t},</annotation></semantics></math></span></p>
+<pre tabindex="0" role="group" aria-label="Code or output 35" class="python"><code>from decimal import Decimal
+
+
+def present_value(cash_flow: Decimal, periodic_rate: Decimal, period: int) -&gt; Decimal:
+    return cash_flow / (Decimal("1") + periodic_rate) ** period</code></pre>
+<p>The parameters communicate the amount being discounted, the effective rate per modeled period, and the nonnegative period distance from valuation time (period 0).</p>
+<h2 id="3335-parameter-design-for-a-balance-transition">3.3.35 Parameter Design for a Balance Transition</h2>
+<p>For end-of-period contributions:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 8"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>=</mo><msub><mi>B</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>C</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">B_t=B_{t-1}(1+r)+C,</annotation></semantics></math></span></p>
+<pre tabindex="0" role="group" aria-label="Code or output 36" class="python"><code>from decimal import Decimal
+
+
+def next_balance(
+    balance: Decimal, periodic_rate: Decimal, contribution: Decimal
+) -&gt; Decimal:
+    return balance * (Decimal("1") + periodic_rate) + contribution</code></pre>
+<p>The timing assumption remains part of the financial contract.</p>
+<h2 id="3336-parameter-design-for-financial-decision-functions">3.3.36 Parameter Design for Financial Decision Functions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 37" class="python"><code>from decimal import Decimal
+
+
+def target_reached(balance: Decimal, target: Decimal) -&gt; bool:
+    return balance &gt;= target</code></pre>
+<p>Clear parameter names make financial decision functions easier to interpret and review.</p>
+<h2 id="3337-boolean-arguments-and-hidden-meaning">3.3.37 Boolean Arguments and Hidden Meaning</h2>
+<p>A call ending in a bare positional <code>True</code> may hide an important convention. Boolean parameters are not inherently wrong, but bare Boolean positional arguments can obscure financially important meaning when their interpretation is not obvious at the call site.</p>
+<h2 id="3338-long-positional-argument-lists">3.3.38 Long Positional Argument Lists</h2>
+<p>Long sequences of similar numeric arguments increase transposition and review risk. Selective keyword arguments, smaller functions, clearer responsibilities, or structured inputs may improve the design.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 38" class="text"><code>callable
+    ≠
+reviewable</code></pre>
+<h2 id="3339-validation-at-appropriate-boundaries">3.3.39 Validation at Appropriate Boundaries</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 39" class="text"><code>external input
+      ↓
+representation / conversion
+      ↓
+validation
+      ↓
+validated financial values
+      ↓
+internal function arguments</code></pre>
+<blockquote>
+<p><strong>Parameter design and validation design should work together, but they are not the same concern.</strong></p>
+</blockquote>
+<h2 id="3340-argument-binding-does-not-establish-numerical-policy">3.3.40 Argument Binding Does Not Establish Numerical Policy</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 40" class="text"><code>argument binding
+        ≠
+arithmetic precision
+        ≠
+business quantization
+        ≠
+display formatting</code></pre>
+<p>Controlled decimal inputs continue to use forms such as <code>Decimal("10000")</code>, <code>Decimal("0.05")</code>, and <code>Decimal("1")</code>.</p>
+<h2 id="3341-common-parameter-and-argument-mistakes">3.3.41 Common Parameter and Argument Mistakes</h2>
+<ol type="1">
+<li>Confusing parameters with arguments.</li>
+<li>Reversing positional arguments.</li>
+<li>Omitting a required argument.</li>
+<li>Supplying an unexpected positional argument to a non-variadic interface.</li>
+<li>Binding one parameter twice.</li>
+<li>Using ambiguous parameter names.</li>
+<li>Mixing rate and period units without conversion.</li>
+<li>Assuming binding means validation.</li>
+<li>Hiding timing conventions.</li>
+<li>Mutating caller-owned objects unintentionally.</li>
+</ol>
+<h2 id="3342-production-perspective">3.3.42 Production Perspective</h2>
+<p>In production financial software, parameter design affects readability, correctness, auditability, testability, maintainability, reproducibility, and operational safety.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 41" class="text"><code>clear financial operation
+        ↓
+clear parameter names
+        ↓
+clear units and conventions
+        ↓
+predictable argument binding
+        ↓
+validation at appropriate boundary
+        ↓
+consistent numerical policy
+        ↓
+reusable financial computation</code></pre>
+<p>Correct mathematics behind a confusing interface can still create operational risk.</p>
+<h2 id="3343-parameter-design-checklist">3.3.43 Parameter Design Checklist</h2>
+<ol type="1">
+<li>Does each parameter represent a clear financial concept?</li>
+<li>Are names understandable without reverse-engineering the implementation?</li>
+<li>Are rate conventions clear?</li>
+<li>Are period units clear?</li>
+<li>Are timing assumptions documented or explicit?</li>
+<li>Is positional order natural?</li>
+<li>Could similar numeric parameters easily be reversed?</li>
+<li>Would selective keyword arguments improve readability?</li>
+<li>Does the function require too many unrelated inputs?</li>
+<li>Are expected representations understood?</li>
+<li>Is validation performed at the appropriate boundary?</li>
+<li>Could mutable arguments be modified unintentionally?</li>
+<li>Does the interface expose rather than hide the financial model?</li>
+</ol>
+<h2 id="3344-function-call-checklist">3.3.44 Function Call Checklist</h2>
+<ol type="1">
+<li>Am I calling the intended function?</li>
+<li>Does each positional argument correspond to the intended parameter?</li>
+<li>Are keyword names correct?</li>
+<li>Is any parameter being bound more than once?</li>
+<li>Are all required arguments supplied?</li>
+<li>Are unexpected additional arguments present?</li>
+<li>Are financial values represented appropriately?</li>
+<li>Do rate and period units agree?</li>
+<li>Does the timing convention match the intended model?</li>
+<li>Are argument values within the supported financial domain?</li>
+<li>Could a mutable argument be changed by the function?</li>
+<li>Does the call communicate enough meaning for another reviewer to understand it?</li>
+</ol>
+<h2 id="3345-key-takeaways">3.3.45 Key Takeaways</h2>
+<ol type="1">
+<li>Parameters belong to function definitions.</li>
+<li>Arguments belong to function calls.</li>
+<li>Functions define parameters; calls supply arguments.</li>
+<li>Argument expressions are evaluated before the function body executes.</li>
+<li>Resulting objects participate in parameter binding for the invocation.</li>
+<li>Argument binding is not textual source substitution.</li>
+<li>For ordinary positional-or-keyword parameters, positional arguments fill eligible slots from left to right.</li>
+<li>Positional order is part of a function's interface.</li>
+<li>For eligible parameters, keyword arguments can identify parameters by name.</li>
+<li>Keyword arguments can improve readability without validating financial meaning.</li>
+<li>A parameter cannot be successfully bound twice in the same ordinary call.</li>
+<li>Missing required arguments produce <code>TypeError</code>.</li>
+<li>Unexpected extra positional arguments produce <code>TypeError</code> for the simple non-variadic interfaces used here.</li>
+<li>Successful binding does not imply financial correctness.</li>
+<li>Parameter names should communicate financial concepts.</li>
+<li>Parameter names and documentation should make important units and conventions clear.</li>
+<li>Rate and period conventions must be compatible.</li>
+<li>Parameter lists do not fully describe timing assumptions.</li>
+<li>Parameters establish local name bindings for an invocation.</li>
+<li>Caller variable names do not need to match parameter names.</li>
+<li>Parameter rebinding is different from rebinding a caller's variable.</li>
+<li>Parameter rebinding is different from object mutation.</li>
+<li>Passing an object does not automatically create an independent copy.</li>
+<li>Separate invocations establish separate parameter-name bindings but may still reference the same underlying object.</li>
+<li>Parameter names do not enforce runtime types.</li>
+<li>Type hints are treated separately in Section 3.7.</li>
+<li>Argument binding does not perform financial-domain validation.</li>
+<li>A financial function contract extends beyond its parameter list.</li>
+<li>Binding is distinct from arithmetic precision, quantization, and display formatting.</li>
+<li>Clear parameter interfaces reduce opportunities for financial-model misuse.</li>
+</ol>
+<hr>
+<h2 id="worked-check">Worked check</h2>
+<p>A net cash flow helper that subtracts an outflow expects a positive outflow magnitude. For 500 received and 200 paid, pass 500 and 200 to get 300. Passing −200 instead gives 700. A signed cash flow ledger would sum 500 and −200.</p>
+<h2 id="references">References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions">Python tutorial — Defining Functions</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>The Python semantics in this section are based primarily on the official Python documentation, particularly:</p>
+<ul>
+<li><strong>Python Language Reference — Calls</strong></li>
+<li><strong>Python Language Reference — Function definitions</strong></li>
+<li><strong>Python Language Reference — Execution model / naming and binding</strong></li>
+<li><strong>Python Data Model — Objects and user-defined functions</strong></li>
+<li><strong>Python Tutorial — Defining Functions</strong></li>
+<li><strong>Python Standard Library — <code>decimal</code></strong></li>
+</ul>
+<p>These sources support the treatment of parameters and arguments, argument-expression evaluation, positional and keyword binding, mixed calls, duplicate parameter binding, missing and additional arguments, parameter name binding, object behavior, and decimal arithmetic.</p>
+<p>The financial examples use established time-value-of-money and balance-transition relationships, including:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n,</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mi>C</mi><msub><mi>F</mi><mi>t</mi></msub></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">PV_0=\frac{CF_t}{(1+r)^t},</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 11"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>=</mo><msub><mi>B</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>C</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">B_t=B_{t-1}(1+r)+C,</annotation></semantics></math></span></p>
+<p>and:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 12"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B_t=(B_{t-1}+C)(1+r).</annotation></semantics></math></span></p>
+<p>In these examples, rates are interpreted according to the explicitly stated modeled period and timing convention.</p>
+<p>See <a href="https://openstax.org/books/principles-finance/pages/7-summary">OpenStax Principles of Finance, Chapter 7 summary</a> and <a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">Section 8.2 on annuities</a>. Author provenance and distribution rights remain subject to separate review.</p>
+<hr>
+<h2 id="closing-principle">Closing Principle</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 42" class="text"><code>function definition
+        ↓
+parameters
+        ↓
+financial meaning
+
+caller
+        ↓
+argument expressions
+        ↓
+evaluation
+        ↓
+objects
+        ↓
+parameter binding
+        ↓
+financial computation</code></pre>
+<p>Five distinctions should now be clear:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 43" class="text"><code>parameter
+    ≠
+argument
+
+argument evaluation
+    ≠
+textual substitution
+
+parameter rebinding
+    ≠
+object mutation
+
+successful binding
+    ≠
+financial validation
+
+parameter list
+    ≠
+complete financial specification</code></pre>
+<blockquote>
+<p><strong>A strong financial function interface does more than accept values—it makes the meaning of those values clear enough to use the model correctly.</strong></p>
+</blockquote>
+<hr>
+<p><strong>3.3 — Parameters and Arguments → REVISED FINAL / CANONICAL EDITION — COMPLETE.</strong></p>
+<p>This historical internal manuscript workflow label does not establish independent review, supported-platform validation, copyright clearance or public-release approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="3.02-defining-and-calling-functions.html">Previous · 3.2 — Defining and Calling Functions</a><a href="3.04-return-values.html">Next · 3.4 — Return Values</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

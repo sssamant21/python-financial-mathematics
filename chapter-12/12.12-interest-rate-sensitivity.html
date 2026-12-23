@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.12 — Interest-Rate Sensitivity</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1212--interest-rate-sensitivity">12.12 — Interest-Rate Sensitivity</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Measure bond exposure to interest-rate movements, translate duration and convexity into price scenarios, compute DV01, aggregate portfolio sensitivities, recognize parallel versus nonparallel curve risks, and implement a reproducible Python scenario lab.</p>
+<h2 id="1-what-interest-rate-sensitivity-means">1. What interest-rate sensitivity means</h2>
+<p>Interest-rate sensitivity describes how a fixed-income instrument's market value responds to changes in the rates used to discount its future cash flows. For a conventional fixed-cash-flow bond, higher yield reduces price, and lower yield increases price.</p>
+<p>A <strong>yield-to-maturity shock</strong> is not always the same as a shift in the risk-free yield curve. YTM includes the effect of a bond's full cash-flow schedule and can incorporate credit and liquidity compensation. Risk reports should name the shocked variable explicitly.</p>
+<h2 id="2-exact-repricing">2. Exact repricing</h2>
+<p>Let P(y) denote a bond's dirty/full price under a flat nominal annual yield y. The exact change under a yield shock Δy is:</p>
+<p><strong>ΔP_exact = P(y+Δy) − P(y).</strong></p>
+<p>For a fixed-coupon bullet bond with coupon C, face F, n coupon periods, and frequency m:</p>
+<p><strong>P(y) = Σ from k=1 to n of CF(k)/(1+y/m)^k.</strong></p>
+<p>The model assumes unchanged cash flows and a constant yield for discounting all payments. For more realistic term-structure analysis, individual cash flows are discounted at their own relevant spot rates.</p>
+<h2 id="3-duration-as-first-order-sensitivity">3. Duration as first-order sensitivity</h2>
+<p>Modified duration measures the normalized price slope:</p>
+<p><strong>D_Mod = −(1/P)(dP/dy).</strong></p>
+<p>The first-order price approximation is:</p>
+<p><strong>ΔP_duration ≈ −P×D_Mod×Δy.</strong></p>
+<p>If a $1,000 bond has modified duration 2.7 and yield rises by 50 basis points:</p>
+<p><strong>Δy = 50/10000 = 0.005.</strong></p>
+<p><strong>ΔP_duration ≈ −1000×2.7×0.005 = −$13.50.</strong></p>
+<p>The approximate new price is $986.50. The exact repriced value may differ because the price/yield relationship is curved.</p>
+<h2 id="4-convexity-as-second-order-sensitivity">4. Convexity as second-order sensitivity</h2>
+<p>For positive fixed cash flows, the price/yield curve generally has positive convexity:</p>
+<p><strong>Convexity = (1/P)(d²P/dy²).</strong></p>
+<p>The second-order approximation is:</p>
+<p><strong>ΔP_second ≈ P[−D_Mod×Δy + 0.5×Convexity×(Δy)²].</strong></p>
+<p>The convexity term corrects the linear approximation in the positive direction for either sign of yield change.</p>
+<p>A second-order approximation is not exact: higher-order terms remain, and cash-flow changes or embedded options may invalidate the fixed-cash-flow assumptions.</p>
+<h2 id="5-dv01-and-basis-point-units">5. DV01 and basis-point units</h2>
+<p>One basis point (bp) equals <strong>0.0001</strong> in decimal yield.</p>
+<p>For a conventional fixed-cash-flow position:</p>
+<p><strong>DV01 ≈ P×D_Mod×0.0001.</strong></p>
+<p>If P=$1,000 and D_Mod=2.7, DV01 is approximately <strong>$0.27 per bp</strong>.</p>
+<p>Some reports express DV01 as a positive magnitude; others report a signed derivative. In this manuscript, <strong>DV01 is the positive loss magnitude for a +1-bp rise</strong>, under the conventional positive-duration model.</p>
+<p>A +25-bp shock produces a first-order loss of approximately 25×DV01. For larger moves, exact repricing and convexity become more important.</p>
+<h2 id="6-worked-bond--three-year-6-coupon">6. Worked bond — Three-year 6% coupon</h2>
+<p>Consider a $1,000 face-value bond paying 6% annually in semiannual installments, with three years remaining and a 6% nominal annual yield.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Face</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+<tr class="even">
+<td>Semiannual coupon</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="odd">
+<td>Periods</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>Periodic yield</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr class="odd">
+<td>Base dirty price</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+</tbody>
+</table>
+</div><p>Calculate the present values of six cash flows, derive modified duration and convexity analytically, and then compare exact prices for the yield scenarios below.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Change in decimal yield</th>
+<th>Direction of exact price change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>−200 bp</td>
+<td style="text-align: right;">−0.0200</td>
+<td>Increase</td>
+</tr>
+<tr class="even">
+<td>−100 bp</td>
+<td style="text-align: right;">−0.0100</td>
+<td>Increase</td>
+</tr>
+<tr class="odd">
+<td>−50 bp</td>
+<td style="text-align: right;">−0.0050</td>
+<td>Increase</td>
+</tr>
+<tr class="even">
+<td>−25 bp</td>
+<td style="text-align: right;">−0.0025</td>
+<td>Increase</td>
+</tr>
+<tr class="odd">
+<td>+25 bp</td>
+<td style="text-align: right;">+0.0025</td>
+<td>Decrease</td>
+</tr>
+<tr class="even">
+<td>+50 bp</td>
+<td style="text-align: right;">+0.0050</td>
+<td>Decrease</td>
+</tr>
+<tr class="odd">
+<td>+100 bp</td>
+<td style="text-align: right;">+0.0100</td>
+<td>Decrease</td>
+</tr>
+<tr class="even">
+<td>+200 bp</td>
+<td style="text-align: right;">+0.0200</td>
+<td>Decrease</td>
+</tr>
+</tbody>
+</table>
+</div><p>The lab prints exact dollar changes, duration-only estimates, and duration-plus-convexity estimates.</p>
+<h2 id="7-portfolio-aggregation">7. Portfolio aggregation</h2>
+<p>For a portfolio of bonds indexed by j and a <strong>common parallel YTM shock</strong>, the first-order dollar change is:</p>
+<p><strong>ΔV ≈ −Δy Σ[P(j)×D_Mod(j)].</strong></p>
+<p>The portfolio DV01 is approximately:</p>
+<p><strong>DV01_portfolio ≈ Σ[P(j)×D_Mod(j)×0.0001].</strong></p>
+<p>Here P(j) must represent each position's <strong>cash value</strong>, not merely its quoted price per $100 face. A long position contributes positive DV01 magnitude under the convention used here; short positions require signed position values in a more general portfolio model.</p>
+<p>The reference lab demonstrates aggregation for long-only conventional bonds under a common shock.</p>
+<h2 id="8-parallel-and-nonparallel-yield-curve-movements">8. Parallel and nonparallel yield-curve movements</h2>
+<p>A parallel shift changes every relevant maturity's rate by the same amount. Actual yield curves also <strong>steepen, flatten, twist, or change locally</strong>.</p>
+<p>A single YTM duration cannot fully describe exposure to these movements. Key-rate duration measures sensitivity to selected curve nodes while holding other curve nodes fixed under a defined interpolation method.</p>
+<p>A first-order key-rate approximation is:</p>
+<p><strong>ΔV ≈ Σ[(∂V/∂r(k))×Δr(k)].</strong></p>
+<p>This requires a specified term-structure model and bump methodology; key-rate exposures cannot be inferred uniquely from a bond's single YTM duration.</p>
+<h2 id="9-risk-decomposition">9. Risk decomposition</h2>
+<p>Market value can change because of:</p>
+<ul>
+<li>Risk-free rate movements.</li>
+<li>Credit-spread widening or tightening.</li>
+<li>Liquidity premiums.</li>
+<li>Changes in expected cash flows.</li>
+<li>Embedded option exercise or prepayment behavior.</li>
+<li>Time passage, coupon payments, and carry.</li>
+</ul>
+<p>A YTM scenario combines some of these effects into one scalar discount rate. A production risk engine should separate them when data and models permit.</p>
+<h2 id="10-scenario-design-and-stress-testing">10. Scenario design and stress testing</h2>
+<p>An operational scenario report should specify the valuation date, positions, face amounts, pricing convention, rate basis, compounding, shock magnitude, and whether shocks are parallel or nonparallel.</p>
+<p>For every scenario, report:</p>
+<ol type="1">
+<li>Base price and value.</li>
+<li>Exact shocked price and dollar P&amp;L.</li>
+<li>Duration-only estimated P&amp;L.</li>
+<li>Duration-plus-convexity estimated P&amp;L.</li>
+<li>Approximation error.</li>
+<li>Portfolio total and largest contributors.</li>
+</ol>
+<p>Include sufficiently large shocks to expose the limitations of linear approximations, while ensuring shocked yields remain within the pricing function's valid domain.</p>
+<h2 id="11-hedging-intuition-and-limitations">11. Hedging intuition and limitations</h2>
+<p>An investor can reduce first-order rate exposure by offsetting positive DV01 with an appropriate short bond or interest-rate derivative position. Matching DV01 can neutralize a small <strong>parallel</strong> shock locally.</p>
+<p>However, DV01-neutral portfolios can retain convexity risk, curve-shape risk, basis risk, credit-spread risk, and model risk. Hedging effectiveness must be tested across scenarios and over time.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>interest_rate_sensitivity.py</strong> and run <code>python interest_rate_sensitivity.py</code> and <code>python -m compileall -q interest_rate_sensitivity.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library. No earlier file or data is required. A portfolio row is (face, annual coupon, periods, nominal annual yield), optionally followed by payment frequency; the default is two. Use positive face amounts in a common currency. The model uses rational arithmetic on input decimal text before reporting checked floats. The program calculates exact price changes, modified duration, convexity, DV01, and portfolio shock results. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from typing import Callable, Iterable, Union
+
+Position = Union[tuple[float, float, int, float], tuple[float, float, int, float, int]]
+from fractions import Fraction
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def _terms(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; tuple[Fraction, Fraction]:
+    _positive_int(periods,"periods")
+    _positive_int(frequency,"frequency")
+    F=_number(face,"face",positive=True)
+    return F,F*_number(coupon_rate,"coupon rate")/frequency
+
+def _values(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, list[Fraction]]:
+    base=1+y/m
+    if base&lt;=0:
+        raise ValueError("periodic yield must exceed -100%")
+    values=[(C+(F if k==n else 0))/base**k for k in range(1,n+1)]
+    return base,values
+
+def _stats(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, Fraction, Fraction]:
+    base,values=_values(F,C,n,y,m)
+    price=sum(values, Fraction(0))
+    first=-sum((k*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)
+    second=sum((k*(k+1)*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)**2
+    return price,first,second
+
+def _position(face: float, coupon_rate: float, periods: int, yield_rate: float, frequency: int) -&gt; tuple[Fraction, Fraction, int, Fraction, int]:
+    F,C=_terms(face,coupon_rate,periods,frequency)
+    y=_number(yield_rate,"yield",signed=True)
+    return F,C,periods,y,frequency
+
+def _report_analytics(p: Fraction, d1: Fraction, d2: Fraction) -&gt; dict[str, float]:
+    result=dict(price=p,duration=-d1/p,convexity=d2/p,dv01=-d1/10000)
+    return {key:_report(value,key) for key,value in result.items()}
+
+def bond(face: float, coupon_rate: float, periods: int, yield_rate: float, frequency: int = 2) -&gt; dict[str, float]:
+    return _report_analytics(*_stats(*_position(face,coupon_rate,periods,yield_rate,frequency)))
+
+def _changes(F: Fraction, C: Fraction, n: int, y: Fraction, m: int, dy: Fraction) -&gt; tuple[Fraction, Fraction, Fraction]:
+    p,d1,d2=_stats(F,C,n,y,m)
+    _,bumped=_values(F,C,n,y+dy,m)
+    linear=d1*dy
+    return sum(bumped, Fraction(0))-p,linear,linear+d2*dy**2/2
+
+def _report_changes(values: Iterable[Fraction]) -&gt; dict[str, float]:
+    return {key:_report(value,key) for key,value in zip(("exact","duration","second_order"),values)}
+
+def shock(face: float, coupon_rate: float, periods: int, yield_rate: float, bp: float, frequency: int = 2) -&gt; dict[str, float]:
+    dy=_number(bp,"basis points",signed=True)/10000
+    return _report_changes(_changes(*_position(face,coupon_rate,periods,yield_rate,frequency),dy))
+
+def _positions(positions: Iterable[Position]) -&gt; list[tuple[Fraction, Fraction, int, Fraction, int]]:
+    terms=[]
+    for row in positions:
+        if not isinstance(row,(tuple,list)) or len(row) not in (4,5):
+            raise ValueError("position requires face, coupon, periods, yield and optional frequency")
+        terms.append(_position(*row[:4],row[4] if len(row)==5 else 2))
+    if not terms:
+        raise ValueError("positions required")
+    return terms
+
+def portfolio(positions: Iterable[Position], bp: float) -&gt; dict[str, float]:
+    dy=_number(bp,"basis points",signed=True)/10000
+    changes=[_changes(*terms,dy) for terms in _positions(positions)]
+    return _report_changes((sum(group, Fraction(0)) for group in zip(*changes)))
+
+def portfolio_analytics(positions: Iterable[Position]) -&gt; dict[str, float]:
+    stats=[_stats(*terms) for terms in _positions(positions)]
+    return _report_analytics(*(sum(group, Fraction(0)) for group in zip(*stats)))
+
+class Tests(unittest.TestCase):
+    def test_01_par(self) -&gt; None:self.assertAlmostEqual(bond(1000,.06,6,.06)['price'],1000)
+    def test_02_duration(self) -&gt; None:self.assertGreater(bond(1000,.06,6,.06)['duration'],0)
+    def test_03_convexity(self) -&gt; None:self.assertGreater(bond(1000,.06,6,.06)['convexity'],0)
+    def test_04_dv01(self) -&gt; None:
+        a=bond(1000,.06,6,.06);self.assertAlmostEqual(a['dv01'],a['price']*a['duration']*.0001)
+    def test_05_rise(self) -&gt; None:self.assertLess(shock(1000,.06,6,.06,100)['exact'],0)
+    def test_06_fall(self) -&gt; None:self.assertGreater(shock(1000,.06,6,.06,-100)['exact'],0)
+    def test_07_zero(self) -&gt; None:
+        a=shock(1000,.06,6,.06,0);self.assertAlmostEqual(a['exact'],0);self.assertEqual(a['duration'],0)
+    def test_08_quadratic_improves_up(self) -&gt; None:
+        a=shock(1000,.06,6,.06,100);self.assertLess(abs(a['exact']-a['second_order']),abs(a['exact']-a['duration']))
+    def test_09_quadratic_improves_down(self) -&gt; None:
+        a=shock(1000,.06,6,.06,-100);self.assertLess(abs(a['exact']-a['second_order']),abs(a['exact']-a['duration']))
+    def test_10_portfolio_additivity(self) -&gt; None:
+        a=(1000,.06,6,.06);r=portfolio([a,a],50);s=shock(*a,50)
+        for key in s:self.assertAlmostEqual(r[key],2*s[key])
+        self.assertEqual(portfolio([(*a,2)],-50),shock(*a,-50,2))
+    def test_11_notional_scaling(self) -&gt; None:
+        a=bond(1000,.06,6,.06);b=bond(10000,.06,6,.06)
+        self.assertAlmostEqual(b['dv01'],10*a['dv01'])
+    def test_12_invalid(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:bond(0,.06,6,.06),lambda:bond(1000,-.01,6,.06),lambda:bond(1000,.06,0,.06),lambda:bond(1000,.06,6,-2),lambda:shock(1000,.06,6,.06,float('nan')),lambda:portfolio([],50))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+if __name__=='__main__':
+    a=bond(1000,.06,6,.06)
+    print('Base analytics:',a)
+    for bp in (-200,-100,-50,-25,25,50,100,200):print(bp,'bp:',shock(1000,.06,6,.06,bp))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-answers">13. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is interest-rate sensitivity? <strong>Answer:</strong> How value changes when discount rates or yields change.</li>
+<li><strong>Price direction:</strong> What happens when yield rises for a fixed-cash-flow bond? <strong>Answer:</strong> Price falls.</li>
+<li><strong>Exact change:</strong> Give the formula. <strong>Answer:</strong> P(y+Δy)−P(y).</li>
+<li><strong>Duration:</strong> State the first-order dollar approximation. <strong>Answer:</strong> −P×D_Mod×Δy.</li>
+<li><strong>Convexity:</strong> State the second-order correction. <strong>Answer:</strong> 0.5×P×Convexity×(Δy)².</li>
+<li><strong>Basis points:</strong> Convert 50 bp to decimal. <strong>Answer:</strong> 0.005.</li>
+<li><strong>Dollar shock:</strong> P=$1,000, D_Mod=2.7, +50 bp? <strong>Answer:</strong> Approximately −$13.50.</li>
+<li><strong>New price:</strong> Approximate new price from Exercise 7? <strong>Answer:</strong> $986.50.</li>
+<li><strong>DV01:</strong> State the magnitude formula. <strong>Answer:</strong> P×D_Mod×0.0001.</li>
+<li><strong>DV01 example:</strong> P=$1,000, D_Mod=2.7? <strong>Answer:</strong> $0.27/bp.</li>
+<li><strong>25-bp loss:</strong> Using Exercise 10, estimate loss for +25 bp. <strong>Answer:</strong> Approximately $6.75.</li>
+<li><strong>Portfolio:</strong> What does DV01 aggregation require? <strong>Answer:</strong> Consistent cash position values and shock conventions.</li>
+<li><strong>Parallel shift:</strong> Define it. <strong>Answer:</strong> Equal changes at all relevant curve maturities.</li>
+<li><strong>Steepening:</strong> What happens to the curve? <strong>Answer:</strong> Long rates rise relative to short rates, or short rates fall relative to long rates.</li>
+<li><strong>Key-rate risk:</strong> What does it capture? <strong>Answer:</strong> Sensitivity to specified yield-curve nodes.</li>
+<li><strong>Credit spread:</strong> Can a bond price move without a risk-free rate change? <strong>Answer:</strong> Yes, because spreads and other factors can change.</li>
+<li><strong>Hedge:</strong> Does matching DV01 eliminate all risk? <strong>Answer:</strong> No; convexity, curve, spread, and basis risks remain.</li>
+<li><strong>Exact versus approximate:</strong> Which should benchmark a scenario? <strong>Answer:</strong> Exact repricing under the specified pricing model.</li>
+</ol>
+<h2 id="14-applied-mini-project--bond-portfolio-stress-report">14. Applied mini-project — Bond portfolio stress report</h2>
+<p>Construct a portfolio containing:</p>
+<ul>
+<li>Bond A: $1,000 face, 6% coupon, 3 years, semiannual, 6% yield.</li>
+<li>Bond B: $2,000 face, 4% coupon, 5 years, semiannual, 5% yield.</li>
+<li>Bond C: $1,500 face, zero coupon, 4 years, semiannual compounding, 4.5% yield.</li>
+</ul>
+<p>Calculate price, modified duration, convexity, and DV01 with <code>bond</code> for each holding and <code>portfolio_analytics</code> for the portfolio. Portfolio duration and convexity are market-value-weighted averages; DV01 is summed. The demo prints Bond A, so call the portfolio helpers separately for this report. Apply <strong>−200, −100, −50, +50, +100, and +200 bp</strong> common yield shocks. Compare exact portfolio P&amp;L with duration-only and second-order approximations.</p>
+<p><strong>Acceptance criteria:</strong> Positive duration and convexity for all three bonds; correct basis-point conversions; portfolio P&amp;L equals the sum of component P&amp;Ls; DV01 scales with face value; scenario output is reproducible; and all 12 reference tests pass.</p>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>This section combines duration, convexity, and scenario repricing into a practical fixed-income risk workflow. The next section introduces yield-curve structure.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.13 — Yield Curves.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties">CFA Institute — Yield-Based Bond Duration Measures and Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-convexity-and-portfolio-properties">CFA Institute — Yield-Based Bond Convexity and Portfolio Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/curve-based-and-empirical-fixed-income-risk-measures">CFA Institute — Curve-Based and Empirical Fixed-Income Risk Measures (2026 public overview)</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">U.S. Treasury — Interest Rate Statistics</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.11-convexity.html">Previous · 12.11 — Convexity</a><a href="12.13-yield-curves.html">Next · 12.13 — Yield Curves</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

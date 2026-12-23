@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.5 — for Loops</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="25--for-loops">2.5 — <code>for</code> Loops</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<hr>
+<h2 id="251-from-decisions-to-repeated-execution">2.5.1 From Decisions to Repeated Execution</h2>
+<p>Sections 2.1 through 2.4 developed Boolean conditions, conditional execution, and financial decision rules. Financial mathematics also requires the same calculation or decision to be applied repeatedly across transactions, scenarios, balances, or other collections.</p>
+<p>Python provides loops for repeated execution. This section introduces the <code>for</code> loop. The numeric listings assume <code>from decimal import Decimal</code>, finite compatible financial inputs, and sufficient working precision (28 digits for these fixtures). Short fragments reuse the explicitly introduced inputs; syntax templates use placeholder names.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>financial collection
+        ↓
+one supplied item
+        ↓
+calculation / decision
+        ↓
+update state or result
+        ↓
+next item
+        ↓
+final financial result</code></pre>
+<h2 id="252-what-is-a-for-loop">2.5.2 What Is a <code>for</code> Loop?</h2>
+<p>A Python <code>for</code> statement repeatedly executes a suite using items supplied through iteration.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>for item in iterable:
+    statement</code></pre>
+<p>At a more precise level, Python evaluates the expression after <code>in</code> once, obtains an iterator from the resulting iterable, requests successive items, assigns each item to the loop target, and executes the loop suite until the iterator is exhausted. After ordinary exhaustion, execution continues after the loop.</p>
+<p>For the simple single-name loops used throughout this section, the loop target is also commonly described as the <strong>loop variable</strong>.</p>
+<h2 id="253-iterable-iterator-and-successive-items">2.5.3 Iterable, Iterator, and Successive Items</h2>
+<p>An <strong>iterable</strong> is an object from which Python can obtain an iterator. An <strong>iterator</strong> supplies successive items during iteration.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>iterable
+   ↓
+iterator
+   ↓
+item
+   ↓
+item
+   ↓
+item
+   ↓
+exhaustion</code></pre>
+<p>For example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>cash_flows = [
+    Decimal("100.00"),
+    Decimal("150.00"),
+    Decimal("200.00"),
+]</code></pre>
+<p>The list is iterable. When used in a <code>for</code> statement, Python obtains an iterator and consumes its items. For this list, values are supplied in list order. Different iterable types define their own iteration behavior, so an iterable should not automatically be interpreted as a financial time series.</p>
+<h2 id="254-first-financial-for-loop">2.5.4 First Financial <code>for</code> Loop</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>cash_flows = [
+    Decimal("100.00"),
+    Decimal("150.00"),
+    Decimal("200.00"),
+]
+
+for cash_flow in cash_flows:
+    print(cash_flow)</code></pre>
+<p>The suite is reused once for each supplied value rather than being written separately for every item.</p>
+<h2 id="255-loop-target-and-loop-variable">2.5.5 Loop Target and Loop Variable</h2>
+<p>In:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>for cash_flow in cash_flows:
+    print(cash_flow)</code></pre>
+<p><code>cash_flow</code> is the loop target. Because it is a single variable name, it is also natural to call it the loop variable. Successive iterations assign <code>100.00</code>, <code>150.00</code>, and <code>200.00</code> to that name.</p>
+<p>Financial code benefits from meaningful names such as <code>cash_flow</code>, <code>amount</code>, or <code>return_rate</code> rather than generic names when the longer name improves clarity.</p>
+<h2 id="256-iterations-suites-and-indentation">2.5.6 Iterations, Suites, and Indentation</h2>
+<p>One execution of the loop suite is an <strong>iteration</strong>. Indentation determines which statements belong to the suite and therefore repeat.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>for cash_flow in cash_flows:
+    print("Cash flow:")
+    print(cash_flow)
+
+print("Processing complete.")</code></pre>
+<p>The two indented statements execute for each item. The unindented statement executes after ordinary loop completion.</p>
+<h2 id="257-repeated-financial-calculations">2.5.7 Repeated Financial Calculations</h2>
+<p>Suppose:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>transaction_amounts = [
+    Decimal("1000.00"),
+    Decimal("2500.00"),
+    Decimal("4000.00"),
+]
+
+fee_rate = Decimal("0.015")</code></pre>
+<p>The instructional calculation is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>e</mi><mi>e</mi><mo>=</mo><mi>A</mi><mi>m</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mo>×</mo><mi>F</mi><mi>e</mi><mi>e</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">Fee = Amount \times FeeRate</annotation></semantics></math></span></p>
+<p>Apply it repeatedly:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>for amount in transaction_amounts:
+    raw_fee = amount * fee_rate
+    print(raw_fee)</code></pre>
+<p>The resulting <code>Decimal</code> values are represented as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="text"><code>15.00000
+37.50000
+60.00000</code></pre>
+<p>The financial formula defines what to calculate. The loop applies that calculation repeatedly to supplied items.</p>
+<h2 id="258-repeated-decisions">2.5.8 Repeated Decisions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>returns = [
+    Decimal("0.03"),
+    Decimal("0.07"),
+    Decimal("0.12"),
+]
+
+target_return = Decimal("0.05")
+
+for return_rate in returns:
+    if return_rate &gt;= target_return:
+        print("Target achieved")
+    else:
+        print("Below target")</code></pre>
+<p>Result:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="text"><code>Below target
+Target achieved
+Target achieved</code></pre>
+<p>The loop repeats across supplied values; the <code>if</code> statement chooses a path for the current value.</p>
+<h2 id="259-iteration-versus-conditional-execution">2.5.9 Iteration Versus Conditional Execution</h2>
+<p>A <code>for</code> statement asks which supplied items should be processed through repeated execution. An <code>if</code> statement asks which conditional path should execute for the current item.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>for return_rate in returns:
+    if return_rate &gt;= target_return:
+        ...</code></pre>
+<p>Keeping these responsibilities distinct makes more complex financial control flow easier to reason about.</p>
+<h2 id="2510-accumulation-and-initialization">2.5.10 Accumulation and Initialization</h2>
+<p>A common loop pattern is <strong>accumulation</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>cash_flows = [
+    Decimal("100.00"),
+    Decimal("150.00"),
+    Decimal("200.00"),
+]
+
+total_cash_flow = Decimal("0.00")
+
+for cash_flow in cash_flows:
+    total_cash_flow += cash_flow</code></pre>
+<p>The final value is <code>450.00</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="text"><code>initialize once
+      ↓
+update repeatedly
+      ↓
+use final result</code></pre>
+<p>Resetting the accumulator inside the loop discards previous accumulated state.</p>
+<p>For this <code>Decimal</code> example, <code>total_cash_flow += cash_flow</code> expresses the same intended accumulator update pattern as <code>total_cash_flow = total_cash_flow + cash_flow</code>. Augmented assignment has its own Python semantics and should not be assumed to behave identically to ordinary assignment for every possible object.</p>
+<h2 id="2511-counting-and-state-representation">2.5.11 Counting and State Representation</h2>
+<p>Loops can count values satisfying a rule.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>returns = [
+    Decimal("0.03"),
+    Decimal("0.07"),
+    Decimal("0.12"),
+    Decimal("0.02"),
+]
+
+target_return = Decimal("0.05")
+meeting_target_count = 0
+
+for return_rate in returns:
+    if return_rate &gt;= target_return:
+        meeting_target_count += 1</code></pre>
+<p>The result is <code>2</code>.</p>
+<p>A count can naturally begin with integer <code>0</code>, while a monetary accumulator may begin with <code>Decimal("0.00")</code>. Choose loop-state representation according to what the state means.</p>
+<h2 id="2512-conditional-and-multiple-accumulation">2.5.12 Conditional and Multiple Accumulation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>cash_flows = [
+    Decimal("-1000.00"),
+    Decimal("250.00"),
+    Decimal("300.00"),
+    Decimal("600.00"),
+]
+
+positive_total = Decimal("0.00")
+negative_total = Decimal("0.00")
+
+for cash_flow in cash_flows:
+    if cash_flow &gt; 0:
+        positive_total += cash_flow
+    elif cash_flow &lt; 0:
+        negative_total += cash_flow</code></pre>
+<p>Results:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="text"><code>positive_total = 1150.00
+negative_total = -1000.00</code></pre>
+<p>Zero contributes to neither category under this particular model. The model, not the loop, determines the financial meaning of positive, negative, and zero values.</p>
+<h2 id="2513-building-result-collections">2.5.13 Building Result Collections</h2>
+<p>A loop can produce one derived result for each supplied input.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>calculated_fees = []
+
+for amount in transaction_amounts:
+    raw_fee = amount * fee_rate
+    calculated_fees.append(raw_fee)</code></pre>
+<p>This creates a separate output collection while preserving the input collection.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>input collection
+      ↓
+next item
+      ↓
+calculate result
+      ↓
+store result
+      ↓
+output collection</code></pre>
+<h2 id="2514-append-and-collection-mutation">2.5.14 <code>append()</code> and Collection Mutation</h2>
+<p><code>calculated_fees.append(raw_fee)</code> adds the value to the end of <code>calculated_fees</code> and mutates that result list.</p>
+<p>This is clear here because the loop reads from <code>transaction_amounts</code> while modifying a different collection, <code>calculated_fees</code>. This differs from structurally modifying the same collection that currently supplies the loop's items.</p>
+<h2 id="2515-empty-iterables-and-loop-target-lifetime">2.5.15 Empty Iterables and Loop-Target Lifetime</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>from decimal import Decimal
+
+cash_flows: list[Decimal] = []
+total_cash_flow = Decimal("0.00")
+
+for cash_flow in cash_flows:
+    total_cash_flow += cash_flow</code></pre>
+<p>The iterable supplies no items, so the loop performs zero iterations and <code>total_cash_flow</code> remains <code>0.00</code>.</p>
+<p>Whether empty data means no activity, no observations, missing source data, or something else is a financial-model decision.</p>
+<p>Because no iteration occurs, the loop performs no assignment to <code>cash_flow</code>. If a simple-name loop executes normally at least once, its target normally remains bound to the last supplied item, unless the suite reassigns or deletes that name afterward. When the iterable is empty, any prior binding is unchanged; a previously unbound name remains unbound. Introductory financial code should generally use explicit result state rather than relying unnecessarily on the loop target after the loop.</p>
+<h2 id="2516-reassigning-the-loop-target">2.5.16 Reassigning the Loop Target</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>for amount in transaction_amounts:
+    amount = amount * fee_rate</code></pre>
+<p>This does not automatically replace the corresponding value stored in <code>transaction_amounts</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="text"><code>item supplied by iterator
+        ↓
+amount bound to item
+        ↓
+amount rebound to result
+        ↓
+original list slot unchanged
+        ↓
+next item assigned to amount</code></pre>
+<p>If transformed results are required, make the destination explicit by building a result collection.</p>
+<h2 id="2517-modifying-collections-during-iteration">2.5.17 Modifying Collections During Iteration</h2>
+<p>Changing the same collection structurally while iterating over it can produce confusing or unintended behavior. A clearer transformation pattern is often to read from one collection and build another.</p>
+<p>When modification of the source collection is genuinely required, the implementation should be designed deliberately—for example, by iterating over an appropriate copy where that behavior fits the model.</p>
+<p>The introductory rule is: <strong>do not casually modify the same collection that is controlling the iteration.</strong></p>
+<h2 id="2518-repeated-rules-and-fixed-model-parameters">2.5.18 Repeated Rules and Fixed Model Parameters</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>fee_rate = Decimal("0.015")
+
+for amount in transaction_amounts:
+    raw_fee = amount * fee_rate</code></pre>
+<p>Here <code>amount</code> changes each iteration while <code>fee_rate</code> remains fixed across these iterations. The same model rule is applied repeatedly:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>e</mi><mi>e</mi><mo>=</mo><mi>A</mi><mi>m</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mo>×</mo><mi>F</mi><mi>e</mi><mi>e</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">Fee = Amount \times FeeRate</annotation></semantics></math></span></p>
+<p>Recognizing changing inputs and fixed model parameters makes repeated calculations easier to reason about. This is an introductory observation rather than a formal treatment of loop invariants.</p>
+<h2 id="2519-decimal-arithmetic-in-repeated-calculations">2.5.19 <code>Decimal</code> Arithmetic in Repeated Calculations</h2>
+<p>Using <code>Decimal</code> is useful when a financial model requires decimal arithmetic.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>fee_rate = Decimal("0.015")
+amount = Decimal("2500.00")
+raw_fee = amount * fee_rate</code></pre>
+<p>The result is represented as <code>37.50000</code>. Do not automatically rewrite it as <code>37.50</code> unless the model introduces a posting, formatting, or quantization rule requiring that representation.</p>
+<p><code>Decimal</code> represents decimal inputs directly, but arithmetic still operates under the active decimal context. The context can govern precision, rounding, signals, and traps. <code>Decimal</code> should therefore not be interpreted as unlimited-precision arithmetic under every possible operation.</p>
+<h2 id="2520-iteration-policy-versus-numerical-policy">2.5.20 Iteration Policy Versus Numerical Policy</h2>
+<p>A loop answers which supplied items should be processed. It does not determine when values should be rounded.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="text"><code>iteration policy
+        ≠
+numerical policy</code></pre>
+<p>A model might round each posted transaction before aggregation, or it might aggregate raw calculations before applying a final rounding rule. Those procedures can produce different results. The governing financial specification determines the appropriate numerical lifecycle.</p>
+<h2 id="2521-repeated-financial-classification">2.5.21 Repeated Financial Classification</h2>
+<p>Section 2.4 introduced this instructional return classification:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>r &lt; 5%          → Below Target
+5% &lt;= r &lt; 10%  → Target
+10% &lt;= r &lt; 15% → High
+r &gt;= 15%        → Exceptional</code></pre>
+<p>Apply it repeatedly:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>returns = [
+    Decimal("0.03"),
+    Decimal("0.05"),
+    Decimal("0.08"),
+    Decimal("0.12"),
+    Decimal("0.16"),
+]
+
+for return_rate in returns:
+    if return_rate &gt;= Decimal("0.15"):
+        classification = "Exceptional"
+    elif return_rate &gt;= Decimal("0.10"):
+        classification = "High"
+    elif return_rate &gt;= Decimal("0.05"):
+        classification = "Target"
+    else:
+        classification = "Below Target"
+
+    print(return_rate, classification)</code></pre>
+<p>Expected classifications are <code>Below Target</code>, <code>Target</code>, <code>Target</code>, <code>High</code>, and <code>Exceptional</code>. The loop applies the existing rule repeatedly; it does not redefine thresholds or precedence.</p>
+<h2 id="2522-testing-for-loops">2.5.22 Testing <code>for</code> Loops</h2>
+<p>Useful introductory tests include an empty collection, one item, multiple items, boundary values when decisions are involved, relevant positive/zero/negative states, and independently calculated accumulator totals.</p>
+<p>For example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="text"><code>100 + 150 + 200 = 450</code></pre>
+<p>provides an expected accumulator result that can be checked manually without duplicating the implementation under test.</p>
+<p>Whenever practical, derive expected test results independently from the code being tested.</p>
+<h2 id="2523-common-for-loop-mistakes">2.5.23 Common <code>for</code> Loop Mistakes</h2>
+<p>Common mistakes include forgetting the colon, incorrect indentation, resetting an accumulator inside the loop, confusing iteration with conditional execution, assuming loop-target reassignment changes the source list, modifying the iterated collection without deliberate design, ignoring empty input, relying unnecessarily on the loop target afterward, aggregating incompatible financial quantities, applying rounding without a defined policy, and treating successful execution as proof of financial correctness.</p>
+<h2 id="2524-financial-for-loop-design-pattern">2.5.24 Financial <code>for</code> Loop Design Pattern</h2>
+<p>A disciplined introductory workflow is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="text"><code>1. Identify the financial collection
+              ↓
+2. Determine what one supplied item means
+              ↓
+3. Identify fixed model parameters
+              ↓
+4. Determine whether state must be initialized
+              ↓
+5. Start the for loop
+              ↓
+6. Process one supplied item
+              ↓
+7. Apply any required decision rule
+              ↓
+8. Update accumulator or result collection
+              ↓
+9. Repeat for remaining items
+              ↓
+10. Use the final result
+              ↓
+11. Verify edge cases and financial interpretation</code></pre>
+<p>At the Python level:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>iterable → iterator → item → loop target → suite → state/result update → repeat</code></pre>
+<h2 id="2525-production-minded-perspective">2.5.25 Production-Minded Perspective</h2>
+<p>Loops can appear in financial systems processing transactions, positions, balances, reconciliation items, scenarios, rates, fees, cash flows, and reporting records.</p>
+<p>Larger systems may eventually require batching, streaming, vectorized or database-side computation, memory and performance analysis, partial-failure handling, retry behavior, idempotency, auditability, concurrency, and numerical-policy controls. Those topics are outside this introductory section.</p>
+<p>A loop that executes successfully can still repeatedly apply the wrong formula, threshold, accumulator, rounding lifecycle, or unit interpretation. Automation multiplies both correct behavior and mistakes, so repeated execution increases rather than removes the importance of model verification.</p>
+<h2 id="2526-from-basic-iteration-to-financial-sequences">2.5.26 From Basic Iteration to Financial Sequences</h2>
+<p>This section intentionally uses small collections to focus on basic <code>for</code> semantics. Financial mathematics often requires more structured repetition across cash flows and periods.</p>
+<p>Those topics belong to later sections:</p>
+<ul>
+<li><strong>2.7</strong> develops iteration across cash flows and periods;</li>
+<li><strong>2.8</strong> introduces <code>range()</code> and financial time periods;</li>
+<li><strong>2.9</strong> develops nested control flow;</li>
+<li><strong>2.10</strong> develops <code>break</code>, <code>continue</code>, and loop control.</li>
+</ul>
+<p>The current section establishes the foundation those topics require.</p>
+<h2 id="2527-section-summary">2.5.27 Section Summary</h2>
+<p>A <code>for</code> statement repeatedly executes a suite using items obtained through iteration.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="text"><code>iterable
+   ↓
+iterator
+   ↓
+next item
+   ↓
+loop target
+   ↓
+execute suite
+   ↓
+repeat until exhausted</code></pre>
+<p>Important principles include distinguishing iterable from iterator, using meaningful loop targets, understanding indentation and iteration, separating repetition from financial formulas and decision rules, initializing accumulators before the loop, matching state representation to financial meaning, building explicit result collections, handling empty inputs deliberately, understanding target rebinding, avoiding casual mutation of the iterated collection, respecting <code>Decimal</code> context, keeping iteration policy separate from numerical policy, and independently verifying repeated calculations.</p>
+<p>The next section introduces another looping construct for situations in which repetition depends on a condition rather than directly consuming items from an iterable:</p>
+<p><strong>Section 2.6 — <code>while</code> Loops.</strong></p>
+<hr>
+<h2 id="worked-check">Worked check</h2>
+<p>For the four flows −1,000, 250, 300 and 600, reconcile the inflows of 1,150 and the signed outflow of −1,000 to a net 150. This check detects a sign error. It cannot detect a change in payment dates.</p>
+<h2 id="authoritative-references">Authoritative References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/reference/compound_stmts.html">Python language reference: compound statements</a>, <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>Technical behavior in this section should be validated primarily against:</p>
+<ul>
+<li><strong>Python Language Reference — Compound Statements:</strong> <code>for</code> statement semantics, target assignment, suite execution, and ordinary exhaustion;</li>
+<li><strong>Python Tutorial — More Control Flow Tools:</strong> introductory iteration patterns and guidance concerning modification of collections during iteration;</li>
+<li><strong>Python Standard Library — Built-in Types:</strong> iterable and iterator behavior;</li>
+<li><strong>Python Standard Library — <code>decimal</code>:</strong> decimal arithmetic, significance, precision, rounding, signals, and context behavior.</li>
+</ul>
+<p>The financial amounts, cash-flow examples, fee calculations, classifications, diagrams, accumulator examples, scenario values, testing patterns, and explanatory models in this section are independently developed instructional material unless otherwise attributed. They should not be interpreted as universal banking, accounting, investment, trading, contractual, regulatory, reconciliation, settlement, or risk-management policies.</p>
+<hr>
+<h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
+<p>These labels describe the historical internal manuscript workflow. Author rights and redistribution, deferred supported-platform and independent review, and final publication acceptance remain separate open decisions.</p>
+<p><strong>Section:</strong> 2.5 — <code>for</code> Loops<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Draft:</strong> COMPLETE<br>
+<strong>Technical + Source Review:</strong> PASS WITH TECHNICAL REVISIONS<br>
+<strong>Production + Copyright Review:</strong> PASS WITH EDITORIAL REVISIONS<br>
+<strong>Technical revisions incorporated:</strong> YES<br>
+<strong>Editorial revisions incorporated:</strong> YES<br>
+<strong>Source strategy:</strong> APPROVED<br>
+<strong>Copyright/originality:</strong> Historical editorial screen; not rights clearance<br>
+<strong>Copyright risk:</strong> LOW<br>
+<strong>Publication blockers:</strong> None recorded by the historical section workflow; book-level release gates remain open<br>
+<strong>Canonical status:</strong> COMPLETE</p>
+<h3 id="final-disposition">Final Disposition</h3>
+<p><strong>2.5 — <code>for</code> Loops — REVISED FINAL / CANONICAL EDITION — APPROVED</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="2.04-modeling-financial-decision-rules.html">Previous · 2.4 — Modeling Financial Decision Rules</a><a href="2.06-while-loops.html">Next · 2.6 — while Loops</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

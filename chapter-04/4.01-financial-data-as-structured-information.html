@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.1 — Financial Data as Structured Information</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="41--financial-data-as-structured-information">4.1 — Financial Data as Structured Information</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="411-purpose">4.1.1 Purpose</h2>
+<p>Chapter 3 developed functions with explicit financial contracts. Chapter 4 examines the information those functions consume and produce.</p>
+<p>A number becomes useful financial information when its identity, units, timing, and interpretation are known. A payment of 1000 means little without currency, payment date, and the perspective from which its sign is recorded.</p>
+<p>This section introduces records, collections, and schemas. Lists, tuples, dictionaries, sets, nested structures, and their operations are developed individually in Sections 4.2–4.12. The examples here introduce only enough syntax to make the data contract concrete.</p>
+<h2 id="412-learning-objectives">4.1.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Distinguish a value from a complete financial observation.</li>
+<li>Identify a record's fields, types, and meaning.</li>
+<li>Recognize records, collections, and schemas.</li>
+<li>Preserve currency, dates, identifiers, and sign conventions.</li>
+<li>Separate missing values from valid zero.</li>
+<li>Validate a small financial record without silently changing its meaning.</li>
+</ol>
+<h2 id="413-from-a-scalar-to-an-observation">4.1.3 From a Scalar to an Observation</h2>
+<p>Consider Decimal("1000"). It could represent a principal, a payment, a quoted price, or a quantity.</p>
+<p>A payment record supplies context:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>payment_id</td>
+<td>P001</td>
+<td>Unique identifier within the chosen dataset</td>
+</tr>
+<tr class="even">
+<td>amount</td>
+<td>Decimal("1000.00")</td>
+<td>Signed amount in whole currency units</td>
+</tr>
+<tr class="odd">
+<td>currency</td>
+<td>USD</td>
+<td>Currency label supported by the dataset</td>
+</tr>
+<tr class="even">
+<td>payment_date</td>
+<td>date(2027, 1, 15)</td>
+<td>Scheduled calendar payment date</td>
+</tr>
+<tr class="odd">
+<td>perspective</td>
+<td>investor</td>
+<td>Positive means receipt; negative means payment</td>
+</tr>
+</tbody>
+</table>
+</div><p>The identifier distinguishes this payment from another payment with identical date and amount. These examples are invented teaching data, not actual transactions.</p>
+<h2 id="414-a-record-has-named-fields">4.1.4 A Record Has Named Fields</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from datetime import date
+from decimal import Decimal
+
+payment = {
+    "payment_id": "P001",
+    "amount": Decimal("1000.00"),
+    "currency": "USD",
+    "payment_date": date(2027, 1, 15),
+    "perspective": "investor",
+}
+
+assert payment["currency"] == "USD"
+assert payment["amount"] == Decimal("1000.00")</code></pre>
+<p>A Python dictionary associates keys with values. The quoted field names identify those values. Access by a field name communicates more meaning than relying on an unexplained positional index.</p>
+<p>A dictionary does not enforce a schema automatically. A misspelled field can coexist with the intended field unless the application validates its keys. Repeated equivalent keys may already have overwritten earlier values when a dictionary is constructed; detect duplicate source fields during parsing or ingestion if they matter.</p>
+<h2 id="415-collections-preserve-multiple-observations">4.1.5 Collections Preserve Multiple Observations</h2>
+<p>A collection contains records. Run Section 4.1.4 first in the same session: this snippet reuses its imports and the payment dictionary.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>payments = [
+    payment,
+    {
+        "payment_id": "P002",
+        "amount": Decimal("-250.00"),
+        "currency": "USD",
+        "payment_date": date(2027, 2, 15),
+        "perspective": "investor",
+    },
+]
+
+assert len(payments) == 2</code></pre>
+<p>The outer list preserves the supplied sequence. It does not prove chronological ordering or unique identifiers. Those are separate dataset rules. The list holds a reference to the earlier payment dictionary rather than an independent copy; editing that dictionary would be visible through both names.</p>
+<p>Each record describes one observation. Do not combine unrelated fields from different payments merely because their positions happen to match.</p>
+<h2 id="416-a-schema-combines-structure-and-meaning">4.1.6 A Schema Combines Structure and Meaning</h2>
+<p>A useful schema describes:</p>
+<ul>
+<li>Required and optional field names.</li>
+<li>Supported representations.</li>
+<li>Allowed values and missing-value rules.</li>
+<li>Units, currency, signs, and dates.</li>
+<li>Identity and duplication policy.</li>
+<li>Relationships between fields.</li>
+<li>Version and source information when needed.</li>
+</ul>
+<p>For the lab, all five fields are required and unknown fields are rejected. This strict policy makes typos visible. An evolving production dataset may choose a different policy, but that policy should be explicit and versioned.</p>
+<p>The lab supports USD and EUR as a small allowlist. It does not claim these are the only valid currencies.</p>
+<h2 id="417-representation-is-not-financial-compatibility">4.1.7 Representation Is Not Financial Compatibility</h2>
+<p>Two amounts may both be Decimal but use different currencies or scales. Adding USD 100 to EUR 100 does not create a meaningful single-currency total without a conversion policy.</p>
+<p>Likewise, a nominal annual rate and an effective monthly rate may have the same Python representation. Data records should preserve convention metadata so the Chapter 3 functions receive appropriate inputs.</p>
+<p>A date object identifies a calendar date. It does not establish a payment instant, timezone, settlement rule, business-day adjustment, or accrual fraction.</p>
+<h2 id="418-sign-convention-is-part-of-the-record-contract">4.1.8 Sign Convention Is Part of the Record Contract</h2>
+<p>Under the lab's investor perspective, positive amounts are receipts and negative amounts are payments. Zero is permitted.</p>
+<p>The Chapter 3 project deliberately accepted nonnegative valuation amounts. A signed payment record does not silently widen that API's domain. An application must choose a documented signed-valuation extension before passing negative flows into it.</p>
+<p>Preserve both the data contract and the function contract at their boundary.</p>
+<h2 id="419-missing-zero-and-invalid-are-different">4.1.9 Missing, Zero, and Invalid Are Different</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Value or condition</th>
+<th>Meaning under the lab contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Decimal("0")</td>
+<td>Valid zero payment</td>
+</tr>
+<tr class="even">
+<td>None amount</td>
+<td>Unsupported missing value</td>
+</tr>
+<tr class="odd">
+<td>Missing amount key</td>
+<td>Incomplete record</td>
+</tr>
+<tr class="even">
+<td>Decimal("NaN")</td>
+<td>Non-finite amount; rejected</td>
+</tr>
+<tr class="odd">
+<td>Empty payment_id</td>
+<td>Invalid identifier</td>
+</tr>
+<tr class="even">
+<td>String "1000"</td>
+<td>Unparsed representation; rejected</td>
+</tr>
+</tbody>
+</table>
+</div><p>Do not replace unknown amounts with zero merely to make calculations run. That changes the data's meaning.</p>
+<p>The lab validates already constructed objects. Parsing external strings is a separate boundary operation.</p>
+<h2 id="4110-identity-dates-and-provenance">4.1.10 Identity, Dates, and Provenance</h2>
+<p>Two records can contain the same amount and date while representing separate payments. Conversely, the same identifier received twice may represent a duplicate, correction, or versioned event.</p>
+<p>A row validator cannot decide the whole dataset's duplicate policy. The lab requires a nonblank identifier but does not enforce collection-wide uniqueness.</p>
+<p>Real datasets may need source system, source record identifier, observation timestamp, effective date, ingestion timestamp, and revision. Preserve enough context to understand corrections and avoid using information before it was available in historical analysis.</p>
+<h2 id="4111-hands-on-lab--validate-a-payment-record">4.1.11 Hands-On Lab — Validate a Payment Record</h2>
+<p>Save this self-contained module as structured_information_lab.py. It uses Python 3.10 or later and only the standard library.</p>
+<p>The validator accepts an exact built-in dict with exactly five exact str keys. It rejects unsupported key representations before comparing the field-name set, because keys that compare equal can otherwise masquerade as required fields. It returns a new dictionary, preserving the original validated values. Exact Decimal, date, and string values in this schema are immutable.</p>
+<p>Calendar dates must be exact date objects rather than datetime objects. The exact-type check deliberately excludes datetime's date subclass relationship. This policy is specific to a date-only record.</p>
+<p>The lab accepts exact scalar types (str, Decimal and date). Subclasses of the record container, keys and scalar values are rejected with TypeError before their respective domain checks: subclasses may carry mutable attributes or override lookup, comparison and validation methods. Nonblank IDs are retained as supplied (including significant whitespace); only all-whitespace IDs are rejected. This keeps the representation and ownership policy explicit; it is not a sandbox for arbitrary Python objects, a concurrent-mutation guarantee, or proof of external data correctness.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Validate a small date-only investor payment schema."""
+
+from datetime import date
+from decimal import Decimal
+import unittest
+
+
+def validate_payment(record: object) -&gt; dict[str, object]:
+    """Validate a payment and return a new record dictionary.
+
+    Require exact dict and str keys: payment_id, amount, currency,
+    payment_date, perspective.
+    ID is nonblank text; amount is finite Decimal and may be signed or zero.
+    Currency is USD or EUR; payment_date is exactly datetime.date.
+    Perspective is investor: positive receipt, negative payment.
+
+    Do not parse, normalize, convert currencies, calculate a valuation,
+    enforce collection-wide identity, or mutate the input.
+    Raise TypeError for representations and ValueError for schema/domains.
+    """
+    if type(record) is not dict:
+        raise TypeError("record must be an exact dict")
+    if any(type(key) is not str for key in record):
+        raise TypeError("field names must be exact str")
+    required = {
+        "payment_id", "amount", "currency", "payment_date", "perspective"
+    }
+    if set(record) != required:
+        raise ValueError("record must contain exactly the required fields")
+
+    identifier = record["payment_id"]
+    if type(identifier) is not str:
+        raise TypeError("payment_id must be text")
+    if not identifier.strip():
+        raise ValueError("payment_id must be nonblank")
+
+    amount = record["amount"]
+    if type(amount) is not Decimal:
+        raise TypeError("amount must be Decimal")
+    if not amount.is_finite():
+        raise ValueError("amount must be finite")
+
+    currency = record["currency"]
+    if type(currency) is not str:
+        raise TypeError("currency must be text")
+    if currency not in ("USD", "EUR"):
+        raise ValueError("currency must be USD or EUR")
+
+    payment_date = record["payment_date"]
+    if type(payment_date) is not date:
+        raise TypeError("payment_date must be a date-only object")
+
+    perspective = record["perspective"]
+    if type(perspective) is not str:
+        raise TypeError("perspective must be text")
+    if perspective != "investor":
+        raise ValueError("perspective must be investor")
+
+    return {
+        "payment_id": identifier,
+        "amount": amount,
+        "currency": currency,
+        "payment_date": payment_date,
+        "perspective": perspective,
+    }
+
+
+def sample_payment() -&gt; dict[str, object]:
+    """Return a fresh invented payment record for the demonstration."""
+    return {
+        "payment_id": "P001",
+        "amount": Decimal("1000.00"),
+        "currency": "USD",
+        "payment_date": date(2027, 1, 15),
+        "perspective": "investor",
+    }
+
+
+class TestPaymentSchema(unittest.TestCase):
+    """Check selected structural and financial schema boundaries."""
+
+    def test_valid_copy(self) -&gt; None:
+        source = sample_payment()
+        result = validate_payment(source)
+        self.assertEqual(result, source)
+        self.assertIsNot(result, source)
+        result["currency"] = "EUR"
+        self.assertEqual(source["currency"], "USD")
+
+    def test_zero_and_signed_amounts(self) -&gt; None:
+        for amount in ("0", "-250", "1000"):
+            with self.subTest(amount=amount):
+                source = sample_payment()
+                source["amount"] = Decimal(amount)
+                self.assertEqual(validate_payment(source)["amount"], Decimal(amount))
+
+    def test_missing_and_extra_fields(self) -&gt; None:
+        missing = sample_payment()
+        del missing["amount"]
+        with self.assertRaises(ValueError):
+            validate_payment(missing)
+        extra = sample_payment()
+        extra["ammount"] = Decimal("10")
+        with self.assertRaises(ValueError):
+            validate_payment(extra)
+
+        class DictSubclass(dict[str, object]):
+            pass
+
+        class FieldName(str):
+            pass
+
+        with self.assertRaises(TypeError):
+            validate_payment(DictSubclass(sample_payment()))
+        invalid_key: dict[object, object] = {1: "wrong"}
+        for key, field_value in sample_payment().items():
+            invalid_key[key] = field_value
+        with self.assertRaises(TypeError):
+            validate_payment(invalid_key)
+        subclass_key = {
+            FieldName(key) if key == "amount" else key: value
+            for key, value in sample_payment().items()
+        }
+        with self.assertRaises(TypeError):
+            validate_payment(subclass_key)
+
+    def test_invalid_amounts(self) -&gt; None:
+        for value in (None, "1000", 1000.0):
+            source = sample_payment()
+            source["amount"] = value
+            with self.assertRaises(TypeError):
+                validate_payment(source)
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.subTest(nonfinite=value):
+                source = sample_payment()
+                source["amount"] = Decimal(value)
+                with self.assertRaises(ValueError):
+                    validate_payment(source)
+
+    def test_metadata_domains(self) -&gt; None:
+        cases = [
+            ("payment_id", ""),
+            ("currency", "usd"),
+            ("perspective", "borrower"),
+        ]
+        for field, value in cases:
+            with self.subTest(field=field):
+                source = sample_payment()
+                source[field] = value
+                with self.assertRaises(ValueError):
+                    validate_payment(source)
+
+    def test_date_representation(self) -&gt; None:
+        from datetime import datetime
+
+        for value in ("2027-01-15", datetime(2027, 1, 15)):
+            source = sample_payment()
+            source["payment_date"] = value
+            with self.assertRaises(TypeError):
+                validate_payment(source)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -m unittest -v structured_information_lab</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3 -m unittest -v structured_information_lab</code></pre>
+<p>Expected summary: <strong>6 tests, OK</strong>. Subtests cover additional input cases.</p>
+<p>The validator performs no monetary arithmetic and does not set a numerical context. Exact finite values are retained without rounding or currency-scale quantization. Downstream calculation functions must still apply their documented numerical policy.</p>
+<h2 id="4112-what-the-validator-does-not-establish">4.1.12 What the Validator Does Not Establish</h2>
+<p>A valid record is structurally and semantically compatible with this small schema. It is not evidence that the payment occurred, the amount is correct, or the identifier is globally unique.</p>
+<p>The copy is shallow. It is sufficient for this schema's immutable field values, but a later nested mutable field would require revisiting the ownership contract.</p>
+<p>TypedDict, dataclasses, and external schema libraries can offer additional tools when appropriate. This introductory section uses built-in structures and explicit validation so the rules remain visible.</p>
+<h2 id="4113-preparing-for-the-chapter">4.1.13 Preparing for the Chapter</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Structure</th>
+<th>Financial role to explore</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>List</td>
+<td>Ordered collection of observations</td>
+</tr>
+<tr class="even">
+<td>Tuple</td>
+<td>Positional grouping with a documented order</td>
+</tr>
+<tr class="odd">
+<td>Dictionary</td>
+<td>Named fields or keyed lookup</td>
+</tr>
+<tr class="even">
+<td>Set</td>
+<td>Unique identifiers and membership</td>
+</tr>
+<tr class="odd">
+<td>Nested structures</td>
+<td>Portfolios, schedules, and grouped records</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are starting points, not universal recommendations. Choose based on operations, identity, ordering, and ownership requirements.</p>
+<p>The next section develops list creation, indexing, updating, and common pitfalls using financial examples.</p>
+<h2 id="4114-exercises-and-applied-problems">4.1.14 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Add a source_record_id field to a proposed schema and explain its identity scope before changing code.</li>
+<li>Explain why zero amount and missing amount must remain distinct.</li>
+<li>Give two valid records with equal dates and amounts but different identifiers.</li>
+<li>Propose a collection-wide duplicate rule, including how corrections would be handled.</li>
+<li>Explain why a date-only payment record cannot establish an intraday ordering.</li>
+<li>Add a test rejecting an infinite amount.</li>
+<li>Describe how a nested list field would change the current shallow-copy reasoning.</li>
+<li>Explain why a signed payment cannot be passed unchanged into a nonnegative-only valuation function.</li>
+<li>Identify information needed before combining records with different currency labels.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14. See the scoped review evidence below for all nine short-prompt notes.</p>
+<h2 id="4115-troubleshooting-guide">4.1.15 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>KeyError during calculation</td>
+<td>Required field missing or misspelled</td>
+<td>Validate the schema before calculation</td>
+</tr>
+<tr class="even">
+<td>Total has unclear currency</td>
+<td>Incompatible amount metadata</td>
+<td>Group or convert under an explicit policy</td>
+</tr>
+<tr class="odd">
+<td>Missing payment becomes zero</td>
+<td>Absence silently defaulted</td>
+<td>Preserve and resolve missing-value meaning</td>
+</tr>
+<tr class="even">
+<td>Valid date object used as a timestamp</td>
+<td>Calendar date confused with instant</td>
+<td>Define the needed temporal representation</td>
+</tr>
+<tr class="odd">
+<td>Copied nested data changes the source</td>
+<td>Shallow copy shares mutable values</td>
+<td>Review ownership and nested copying</td>
+</tr>
+<tr class="even">
+<td>Duplicate rows inflate a result</td>
+<td>Dataset identity rule absent</td>
+<td>Validate collection-level keys</td>
+</tr>
+<tr class="odd">
+<td>Valid schema gives wrong valuation</td>
+<td>Data compatibility mistaken for model correctness</td>
+<td>Review the calculation contract separately</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4116-key-takeaways">4.1.16 Key Takeaways</h2>
+<p>Financial data combines values with identity, units, time, and interpretation. Containers hold that information; schemas define what it means and which representations are supported.</p>
+<p>Validate records before calculation, preserve missing-value meaning, and keep record-level checks distinct from dataset identity and financial-model review.</p>
+<h2 id="references">References</h2>
+<p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/datastructures.html">Data Structures</a>. Supports lists, dictionaries, sets, and shallow-copy behavior.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/datetime.html#date-objects">datetime — Date objects</a>. Supports calendar-date representation and the distinction from datetime.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports finite-value checks and immutable Decimal values.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#type">Built-in functions — type and isinstance</a>. Explains exact object type versus <a href="https://docs.python.org/3.12/library/functions.html#isinstance">subclass-inclusive checks</a>; the lab deliberately applies the former.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a>. Supports the lab's verification methods.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict">Mapping types — dict</a>. Supports key equality and lookup semantics.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/copy.html">Copying objects</a>. Supports the distinction between a shallow copy and recursively copying nested objects.</li>
+</ol>
+<p>The payment schema, sign policy, synthetic records and exercises are presented as instructional synthesis without external transactions, datasets or figures. Authorship, originality and distribution rights remain subject to review.</p>
+<p><strong>Current scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-01/README.md">Section 4.1 evidence</a> records exact-source checks, boundary corrections, short-prompt notes and the current strict-check limitation.</p>
+<h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed record concepts, schema, original examples, lab, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed representation checks, required fields, sign and missing-value rules, date-only policy, copy ownership, and stated limitations.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, code layout, commands, source links, and original content.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed the introductory examples and all six lab test methods. Mypy 2.4.0 passed the lab with --strict.</li>
+<li><strong>Validation scope:</strong> Selected checks of a teaching schema; no real payment verification or production data-quality certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="../chapter-03/3.15-exercises-and-applied-problems.html">3.15 — Exercises and Applied Problems</a><br>
+<strong>Next:</strong> <a href="4.02-lists.html">4.2 — Lists</a></p>
+<p><strong>4.1 — Financial Data as Structured Information → Revised manuscript; scoped review recorded.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-03/3.15-exercises-and-applied-problems.html">Previous · 3.15 — Exercises and Applied Problems</a><a href="4.02-lists.html">Next · 4.2 — Lists</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

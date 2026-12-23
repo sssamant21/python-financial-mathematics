@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.4 — Creating Financial Utility Modules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="54--creating-financial-utility-modules">5.4 — Creating Financial Utility Modules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<p><strong>Input contract.</strong> As in Chapter 4, use built-in lists and dictionaries with exact string keys. A subclass can override iteration and hide a row from validation. The public validator raises <code>TypeError</code> for these subclasses. Keep inputs stable during the call.</p>
+<h2 id="541-purpose">5.4.1 Purpose</h2>
+<p>A useful financial module groups operations that share one clear domain contract. A file called utils.py that mixes payment validation, console prompts, database writes, and pricing makes dependencies and assumptions difficult to review.</p>
+<p>This section develops schedule_utils.py: a small module for validating and selecting dated cash-flow records. The application supplies data and the cutoff date; the module returns values without printing, reading files, or consulting the clock. A separate runner handles display.</p>
+<p>The emphasis is reusable design. No discounting, interest accrual, currency conversion, or amount aggregation is introduced.</p>
+<h2 id="542-learning-objectives">5.4.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Choose a module boundary around a coherent financial responsibility.</li>
+<li>Define a small public API and distinguish internal helpers.</li>
+<li>Document schema, units, sign, ordering, and failure behavior.</li>
+<li>Keep I/O and implicit application state outside reusable transformations.</li>
+<li>Validate complete inputs before selection.</li>
+<li>Test baseline preservation, deterministic output, and caller integration.</li>
+</ol>
+<h2 id="543-define-the-contract-before-the-file">5.4.3 Define the Contract Before the File</h2>
+<p>The module operates on one supplied schedule. Its currency applies to every event, and its perspective is explicitly investor: negative amounts are payments and positive amounts are receipts. Zero events remain valid.</p>
+<p>The selection operation is named events_on_or_after. Its inclusive boundary is visible in the name. “Future events” would be ambiguous without an observation date and a decision about events due on that date.</p>
+<p>The cutoff is a required argument. Calling date.today inside the utility would make results depend on when and where it runs. Selection by date does not establish whether a payment has settled or remains outstanding.</p>
+<h2 id="544-public-api-and-internal-helpers">5.4.4 Public API and Internal Helpers</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Responsibility</th>
+<th>Returned order</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>normalize_schedule(value)</td>
+<td>Validate and reconstruct a schedule</td>
+<td>payment_date then event_id ascending</td>
+</tr>
+<tr class="even">
+<td>events_on_or_after(value, cutoff)</td>
+<td>Validate complete schedule and select inclusively</td>
+<td>Same chronological order</td>
+</tr>
+<tr class="odd">
+<td>_checked_text(value, label)</td>
+<td>Internal scalar check</td>
+<td>Not a report operation</td>
+</tr>
+<tr class="even">
+<td>_event_key(event)</td>
+<td>Internal sorting key</td>
+<td>Date/ID comparison</td>
+</tr>
+<tr class="odd">
+<td>_schedule_record(...)</td>
+<td>Internal reconstruction</td>
+<td>Preserves supplied tuple sequence</td>
+</tr>
+</tbody>
+</table>
+</div><p>The underscore marks helpers as implementation details by convention; it is not access control. Callers should depend on the documented public functions. Changing the accepted schema, sign rule, duplicate policy, or selection boundary changes the API even if function names remain unchanged.</p>
+<p>For this short module, repeating a validation call would be clearer than introducing a mutable validation cache. Optimize only when measured workloads justify the extra state and invalidation rules.</p>
+<h2 id="545-separate-three-responsibilities">5.4.5 Separate Three Responsibilities</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Example</th>
+<th>Owns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input boundary</td>
+<td>JSON/file adapter from Section 5.3</td>
+<td>Parsing, encoding, external format</td>
+</tr>
+<tr class="even">
+<td>Domain utility</td>
+<td>schedule_utils.py</td>
+<td>In-memory schema, identity, ordering, selection</td>
+</tr>
+<tr class="odd">
+<td>Application</td>
+<td>run_schedule.py</td>
+<td>Fixture or input source, cutoff choice, display</td>
+</tr>
+</tbody>
+</table>
+</div><p>The lab uses in-memory objects to isolate the domain module. It does not require the prior section's file. An adapter can later supply the same fields after parsing, but a successful parse must not bypass the utility's contract.</p>
+<p>Keep dependencies directed from caller to utility. The utility should not import its runner or tests; that would couple reusable logic to application startup and can create circular imports.</p>
+<h2 id="546-lab-schema-and-ownership">5.4.6 Lab Schema and Ownership</h2>
+<p>Create a fresh directory containing the three source files below. Use Python 3.10 or later; the standard library is sufficient.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Schedule fields</td>
+<td>Exactly schedule_id, currency, perspective, events</td>
+</tr>
+<tr class="even">
+<td>schedule_id, event_id</td>
+<td>Exact nonempty unpadded str</td>
+</tr>
+<tr class="odd">
+<td>currency</td>
+<td>USD or EUR</td>
+</tr>
+<tr class="even">
+<td>perspective</td>
+<td>Exactly investor</td>
+</tr>
+<tr class="odd">
+<td>events</td>
+<td>List of dictionaries with exactly event_id, payment_date, amount</td>
+</tr>
+<tr class="even">
+<td>payment_date and cutoff</td>
+<td>Exact date objects; datetime and subclasses rejected</td>
+</tr>
+<tr class="odd">
+<td>amount</td>
+<td>Exact finite Decimal; negative, zero, positive accepted</td>
+</tr>
+<tr class="even">
+<td>Identity</td>
+<td>event_id unique across the schedule; repeated dates accepted</td>
+</tr>
+<tr class="odd">
+<td>Cutoff</td>
+<td>Inclusive: payment_date &gt;= cutoff</td>
+</tr>
+<tr class="even">
+<td>Empty selection</td>
+<td>Wrapper and metadata retained, events empty</td>
+</tr>
+<tr class="odd">
+<td>Output ownership</td>
+<td>Fresh wrapper/list/event dictionaries; immutable scalars may be shared</td>
+</tr>
+<tr class="even">
+<td>Failure</td>
+<td>TypeError for types; ValueError for schema/domain/identity violations</td>
+</tr>
+</tbody>
+</table>
+</div><p>No output is returned until all supplied events pass validation. Events earlier than the cutoff are still checked. There is no partial success or silent rejection list in this API.</p>
+<h2 id="547-file-1--domain-utility-module">5.4.7 File 1 — Domain Utility Module</h2>
+<p>Save as schedule_utils.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Validated investor cash-flow representations; no application I/O on import.
+
+Public API: normalize_schedule and events_on_or_after.
+Amounts remain signed finite Decimal values in one supplied currency.
+These functions neither value payments nor determine settlement status.
+"""
+
+from datetime import date
+from decimal import Decimal
+
+Event = tuple[date, str, Decimal]
+
+
+def _checked_text(value: object, label: str) -&gt; str:
+    if type(value) is not str:
+        raise TypeError(f"{label} must be an exact str")
+    if not value or value.strip() != value:
+        raise ValueError(f"{label} must be nonempty and unpadded")
+    return value
+
+
+def _validated(value: object) -&gt; tuple[str, str, list[Event]]:
+    if type(value) is not dict:
+        raise TypeError("schedule must be a dictionary")
+    if any(type(key) is not str for key in value):
+        raise TypeError("field names must be exact strings")
+    if set(value) != {"schedule_id", "currency", "perspective", "events"}:
+        raise ValueError("schedule has incorrect fields")
+    schedule_id = _checked_text(value["schedule_id"], "schedule_id")
+    currency = _checked_text(value["currency"], "currency")
+    if currency not in {"USD", "EUR"}:
+        raise ValueError("currency must be USD or EUR")
+    perspective = _checked_text(value["perspective"], "perspective")
+    if perspective != "investor":
+        raise ValueError("perspective must be investor")
+    source = value["events"]
+    if type(source) is not list:
+        raise TypeError("events must be a list")
+    events: list[Event] = []
+    seen: set[str] = set()
+    for index, row in enumerate(source):
+        if type(row) is not dict:
+            raise TypeError(f"event {index} must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"event_id", "payment_date", "amount"}:
+            raise ValueError(f"event {index} has incorrect fields")
+        event_id = _checked_text(row["event_id"], f"event {index} ID")
+        payment_date = row["payment_date"]
+        if type(payment_date) is not date:
+            raise TypeError(f"event {index} payment_date must be an exact date")
+        amount = row["amount"]
+        if type(amount) is not Decimal:
+            raise TypeError(f"event {index} amount must be an exact Decimal")
+        if not amount.is_finite():
+            raise ValueError(f"event {index} amount must be finite")
+        if event_id in seen:
+            raise ValueError(f"duplicate event_id: {event_id}")
+        seen.add(event_id)
+        events.append((payment_date, event_id, amount))
+    return schedule_id, currency, events
+
+
+def _event_key(event: Event) -&gt; tuple[date, str]:
+    return event[0], event[1]
+
+
+def _schedule_record(schedule_id: str, currency: str, events: list[Event]) -&gt; dict[str, object]:
+    return {
+        "schedule_id": schedule_id, "currency": currency, "perspective": "investor",
+        "events": [
+            {"event_id": event_id, "payment_date": payment_date, "amount": amount}
+            for payment_date, event_id, amount in events
+        ],
+    }
+
+
+def normalize_schedule(value: object) -&gt; dict[str, object]:
+    """Return a fresh schedule ordered by date then ID; validate every event.
+
+    Retain distinct same-day events, signed finite Decimal amounts, and zeros.
+    Raise TypeError for wrong types and ValueError for other contract failures.
+    """
+    schedule_id, currency, events = _validated(value)
+    return _schedule_record(schedule_id, currency, sorted(events, key=_event_key))
+
+
+def events_on_or_after(value: object, cutoff: object) -&gt; dict[str, object]:
+    """Return a fresh chronological schedule selected at an inclusive date.
+
+    Validate every source event, even those excluded by cutoff. Preserve parent
+    metadata for an empty selection. No implicit clock or settlement policy.
+    """
+    if type(cutoff) is not date:
+        raise TypeError("cutoff must be an exact date")
+    schedule_id, currency, events = _validated(value)
+    selected = [event for event in events if event[0] &gt;= cutoff]
+    return _schedule_record(schedule_id, currency, sorted(selected, key=_event_key))</code></pre>
+<p>The private validation helper returns only checked scalar fields and event tuples. Both public functions reconstruct outputs through one helper, reducing opportunities for ordering or ownership behavior to drift.</p>
+<p>The function annotations communicate returned shape; runtime checks enforce accepted values. A dict[str, object] result is intentionally flexible for this stage of the book, so callers need a type check before indexing an events value as a list when using strict static checking.</p>
+<h2 id="548-file-2--application-runner">5.4.8 File 2 — Application Runner</h2>
+<p>Save as run_schedule.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Choose input and cutoff outside the reusable schedule utility."""
+
+from datetime import date
+from decimal import Decimal
+import schedule_utils
+
+
+def sample_schedule() -&gt; dict[str, object]:
+    return {
+        "schedule_id": "SCH-01", "currency": "USD", "perspective": "investor",
+        "events": [
+            {"event_id": "E2", "payment_date": date(2028, 1, 15), "amount": Decimal("1000")},
+            {"event_id": "E0", "payment_date": date(2027, 1, 15), "amount": Decimal("-1000")},
+            {"event_id": "E1", "payment_date": date(2028, 1, 15), "amount": Decimal("0")},
+        ],
+    }
+
+
+def main() -&gt; int:
+    report = schedule_utils.events_on_or_after(sample_schedule(), date(2028, 1, 15))
+    rows = report["events"]
+    if not isinstance(rows, list):
+        raise TypeError("report events must be a list")
+    ids = [str(row["event_id"]) for row in rows]
+    print("Selected event IDs: " + ", ".join(ids))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>The selected event IDs are E1 and E2. E1's zero amount does not remove it from a date-based selection. E0 is earlier than the cutoff but still must be valid before the utility returns a result.</p>
+<p>The sample_schedule function belongs to the runner solely as demonstration input. A real application should supply its identified source data rather than placing a mutable portfolio or schedule in utility-module globals.</p>
+<h2 id="549-file-3--contract-and-integration-tests">5.4.9 File 3 — Contract and Integration Tests</h2>
+<p>Save as test_schedule_utils.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Verify public behavior without depending on private helper implementations."""
+
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+from run_schedule import sample_schedule
+import schedule_utils
+
+LAB_DIR = Path(__file__).resolve().parent
+
+
+def with_events(events: object) -&gt; dict[str, object]:
+    result = sample_schedule()
+    result["events"] = events
+    return result
+
+
+def output_events(schedule: dict[str, object]) -&gt; list[dict[str, object]]:
+    value = schedule["events"]
+    if type(value) is not list:
+        raise TypeError("events must be a list")
+    # Tests consume the public schema, not an internal tuple representation.
+    rows: list[dict[str, object]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise TypeError("event must be a dictionary")
+        rows.append(item)
+    return rows
+
+
+class UtilityTests(unittest.TestCase):
+    def test_exact_normalized_schedule(self) -&gt; None:
+        self.assertEqual(schedule_utils.normalize_schedule(sample_schedule()), {
+            "schedule_id": "SCH-01", "currency": "USD", "perspective": "investor", "events": [
+                {"event_id": "E0", "payment_date": date(2027, 1, 15), "amount": Decimal("-1000")},
+                {"event_id": "E1", "payment_date": date(2028, 1, 15), "amount": Decimal("0")},
+                {"event_id": "E2", "payment_date": date(2028, 1, 15), "amount": Decimal("1000")},
+            ],
+        })
+
+    def test_inclusive_selection_and_empty(self) -&gt; None:
+        report = schedule_utils.events_on_or_after(sample_schedule(), date(2028, 1, 15))
+        self.assertEqual(output_events(report), [
+            {"event_id": "E1", "payment_date": date(2028, 1, 15), "amount": Decimal("0")},
+            {"event_id": "E2", "payment_date": date(2028, 1, 15), "amount": Decimal("1000")},
+        ])
+        expected = {"schedule_id": "SCH-01", "currency": "USD", "perspective": "investor", "events": []}
+        self.assertEqual(schedule_utils.events_on_or_after(sample_schedule(), date(2028, 1, 16)), expected)
+        self.assertEqual(schedule_utils.normalize_schedule(with_events([])), expected)
+
+    def test_source_and_result_independence(self) -&gt; None:
+        source = sample_schedule()
+        one = schedule_utils.normalize_schedule(source)
+        two = schedule_utils.events_on_or_after(source, date(2027, 1, 1))
+        self.assertEqual(source, sample_schedule())
+        self.assertEqual(one, two)
+        output_events(one)[0]["amount"] = Decimal("99")
+        self.assertEqual(source, sample_schedule())
+        self.assertEqual(output_events(two)[0]["amount"], Decimal("-1000"))
+
+    def test_duplicate_identity_across_dates(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            schedule_utils.normalize_schedule(with_events([
+                {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": Decimal("0")},
+                {"event_id": "A", "payment_date": date(2028, 1, 1), "amount": Decimal("1")},
+            ]))
+
+    def test_exact_date_boundaries(self) -&gt; None:
+        for cutoff in (None, "2028-01-15", datetime(2028, 1, 15)):
+            with self.assertRaises(TypeError):
+                schedule_utils.events_on_or_after(sample_schedule(), cutoff)
+        with self.assertRaises(TypeError):
+            schedule_utils.normalize_schedule(with_events([
+                {"event_id": "A", "payment_date": datetime(2027, 1, 1), "amount": Decimal("0")}
+            ]))
+
+    def test_amount_domains(self) -&gt; None:
+        for amount in (None, True, 1, 1.5, "1"):
+            with self.subTest(amount=amount):
+                with self.assertRaises(TypeError):
+                    schedule_utils.normalize_schedule(with_events([
+                        {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": amount}
+                    ]))
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.assertRaises(ValueError):
+                schedule_utils.normalize_schedule(with_events([
+                    {"event_id": "A", "payment_date": date(2027, 1, 1), "amount": Decimal(value)}
+                ]))
+
+    def test_schema_and_metadata(self) -&gt; None:
+        class Rows(list[object]):
+            pass
+
+        with self.assertRaises(TypeError):
+            schedule_utils.normalize_schedule(with_events(Rows()))
+        with self.assertRaises(TypeError):
+            schedule_utils.normalize_schedule([])
+        with self.assertRaises(ValueError):
+            schedule_utils.normalize_schedule({})
+        with self.assertRaises(TypeError):
+            schedule_utils.normalize_schedule(with_events(None))
+        with self.assertRaises(ValueError):
+            schedule_utils.normalize_schedule(with_events([{}]))
+        for field, value in (("currency", "GBP"), ("perspective", "issuer"), ("schedule_id", " ")):
+            source = sample_schedule()
+            source[field] = value
+            with self.assertRaises(ValueError):
+                schedule_utils.normalize_schedule(source)
+
+    def test_excluded_invalid_event_still_rejected(self) -&gt; None:
+        source = with_events([
+            {"event_id": "VALID", "payment_date": date(2028, 1, 15), "amount": Decimal("1")},
+            {"event_id": "BAD", "payment_date": date(2020, 1, 1), "amount": "missing"},
+        ])
+        before = source["events"]
+        with self.assertRaises(TypeError):
+            schedule_utils.events_on_or_after(source, date(2028, 1, 15))
+        self.assertIs(source["events"], before)
+        self.assertEqual(output_events(source)[0]["amount"], Decimal("1"))
+
+    def test_quiet_import_and_application(self) -&gt; None:
+        for arguments, expected in (
+            (("-c", "import schedule_utils; import run_schedule"), ""),
+            (("run_schedule.py",), "Selected event IDs: E1, E2\n"),
+            (("-m", "run_schedule"), "Selected event IDs: E1, E2\n"),
+        ):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(
+                    [sys.executable, *arguments], cwd=LAB_DIR, text=True,
+                    capture_output=True, check=False, timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, expected)
+                self.assertEqual(result.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The tests use public results rather than calling internal helpers. This permits implementation changes while retaining contract checks. Fresh-process tests verify that imports do not print the demo and that the runner actually integrates with the utility.</p>
+<h2 id="5410-run-and-inspect">5.4.10 Run and Inspect</h2>
+<p>Open a terminal in the directory containing the three files.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3 run_schedule.py
+py -3 test_schedule_utils.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3 run_schedule.py
+python3 test_schedule_utils.py</code></pre>
+<p>Expected result: <code>Selected event IDs: E1, E2</code>, followed by nine passing test methods and <code>OK</code>. Subtests exercise additional invalid cases. The integration test also launches the runner with -m.</p>
+<p>Review the excluded-invalid-event test carefully. A record dated before the cutoff still causes failure when its amount is invalid. Selection never substitutes for source validation.</p>
+<h2 id="5411-reuse-and-change-management">5.4.11 Reuse and Change Management</h2>
+<p>A utility becomes reusable when callers can predict its behavior from its contract and tests. Its small size alone is not enough. Keep shared rules in one location, avoid caller-specific branches, and do not return sentinel values that make errors look like legitimate financial output.</p>
+<p>When changing a contract, list affected callers and update their tests. Switching from inclusive to exclusive cutoff or dropping zero events would change results without necessarily producing an exception. Add explicit boundary examples before such changes.</p>
+<p>This module repeats representation ideas from Chapter 4 deliberately as an independent runnable lab. In a maintained application, consolidate a single chosen implementation rather than letting multiple copied utility files evolve independently.</p>
+<h2 id="5412-troubleshooting">5.4.12 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Result changes with execution date</td>
+<td>Utility reads current clock</td>
+<td>Require an explicit cutoff</td>
+</tr>
+<tr class="even">
+<td>Utility prints while being imported</td>
+<td>Application work at top level</td>
+<td>Move display to a guarded runner</td>
+</tr>
+<tr class="odd">
+<td>Same-day event disappears</td>
+<td>Date incorrectly treated as unique</td>
+<td>Preserve event identity and multiplicity</td>
+</tr>
+<tr class="even">
+<td>Invalid excluded record is ignored</td>
+<td>Selection before validation</td>
+<td>Validate complete source first</td>
+</tr>
+<tr class="odd">
+<td>Baseline changes through a report</td>
+<td>Shared mutable record</td>
+<td>Reconstruct output containers</td>
+</tr>
+<tr class="even">
+<td>Helpers become caller dependencies</td>
+<td>Undocumented internal imports</td>
+<td>Use public API and review caller needs</td>
+</tr>
+<tr class="odd">
+<td>New API rule breaks a report silently</td>
+<td>Boundary policy changed</td>
+<td>Add explicit compatibility and result tests</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="5413-exercises">5.4.13 Exercises</h2>
+<ol type="1">
+<li>Add tests for numeric event IDs and extra event fields.</li>
+<li>Add a before-cutoff operation with an explicitly exclusive boundary. State empty and equality cases before coding.</li>
+<li>Write a second runner that uses the same utility with a EUR schedule.</li>
+<li>Demonstrate that reversing source order does not change normalized output under the unique-ID rule.</li>
+<li>Add a documented count operation without presenting an event count as an amount total.</li>
+<li>Design an adapter connecting the previous section's canonical output to this input contract. Verify matching fields explicitly.</li>
+<li>Explain what must change before supporting multiple currencies in one schedule.</li>
+<li>Propose a compatibility test when changing event schema, sign perspective, or duplicate policy.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5414-key-takeaways">5.4.14 Key Takeaways</h2>
+<p>Build utility modules around explicit financial responsibilities and a small public API. Keep parsing, application display, clocks, and mutable global state outside the reusable domain transformation.</p>
+<p>Validate complete inputs, preserve ownership, and test boundary behavior through public calls. Packages will organize these modules in the next section.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/modules.html">Modules</a>. Verifies module organization, namespaces, and script/import behavior.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/datetime.html">datetime</a>. Verifies date values and the datetime/date subclass relationship.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/decimal.html">decimal</a>. Verifies Decimal immutability and finiteness checks.</li>
+</ol>
+<p>All schedules, API contracts, code, explanations, tests, and exercises are independently developed. No external financial data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed coherent utility boundary, public contracts, internal helpers, independent runner, tests, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed inclusive cutoff, full-input validation, exact scalar types, repeated dates, ownership, and quiet import.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, filenames, platform commands, and references.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all nine test methods and the demonstration runner. Mypy 2.4.0 passed all three extracted lab files with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Local instructional schedule utilities and caller integration; no settlement-status, calendar-adjustment, persistence, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.03-the-python-standard-library.html">5.3 — The Python Standard Library</a><br>
+<strong>Next:</strong> 5.5 — Python Packages</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.03-the-python-standard-library.html">Previous · 5.3 — The Python Standard Library</a><a href="5.05-python-packages.html">Next · 5.5 — Python Packages</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

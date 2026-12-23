@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.3 — Tuples</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="43--tuples">4.3 — Tuples</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="431-purpose">4.3.1 Purpose</h2>
+<p>A tuple is an ordered sequence whose element references cannot be replaced, inserted, or removed in place.</p>
+<p>Tuples can represent small positional records, related function results, and fixed sequences. Their positions need documented meaning: a pair (period, amount) differs from (amount, period), even when both contain valid financial values.</p>
+<p>This section develops construction, indexing, unpacking, immutability limits, and a period-preserving cash-flow selection lab. Dictionaries and named fields follow in Section 4.4.</p>
+<h2 id="432-learning-objectives">4.3.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Construct empty, single-item, and multi-item tuples.</li>
+<li>Index, slice, pack, and unpack tuple values.</li>
+<li>Document a positional financial contract.</li>
+<li>Distinguish tuple immutability from deep immutability.</li>
+<li>Recognize when tuple elements permit hashing.</li>
+<li>Preserve period identifiers while selecting cash flows.</li>
+</ol>
+<p>Run the five introductory Python examples in sequence in the same session. Several reuse earlier names and the Decimal import. The standalone lab is a separate module.</p>
+<h2 id="433-constructing-tuples">4.3.3 Constructing Tuples</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+empty = ()
+single = (Decimal("100"),)
+grouped_amount = (Decimal("100"))
+flow = (2, Decimal("400"))
+
+assert len(empty) == 0
+assert len(single) == 1
+assert isinstance(grouped_amount, Decimal)
+assert isinstance(flow, tuple)</code></pre>
+<p>The comma distinguishes a single-item tuple from a parenthesized expression. Parentheses make tuple structure readable, but a comma-separated expression can also pack a tuple.</p>
+<p>In this example, flow means a receipt of 400 at the end of period 2. All amounts use one documented currency and investor perspective.</p>
+<h2 id="434-a-positional-record-contract">4.3.4 A Positional Record Contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Position</th>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>period</td>
+<td>Exact int 0..1000, excluding bool and other int subclasses</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>amount</td>
+<td>Exact finite Decimal; positive receipt, negative payment, zero allowed</td>
+</tr>
+</tbody>
+</table>
+</div><p>In this example a period is a supplied model index: 0 denotes the valuation origin and positive indices denote matching end-of-period observations under a declared period unit. An index alone does not specify elapsed calendar time. The tuple does not carry currency, calendar date, or transaction identity. Those must be supplied by the surrounding dataset contract or a richer record.</p>
+<p>Two equal tuples can still represent separate economic events. Tuple equality is not a universal deduplication policy.</p>
+<h2 id="435-indexing-and-slicing">4.3.5 Indexing and Slicing</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>assert flow[0] == 2
+assert flow[-1] == Decimal("400")
+assert flow[:1] == (2,)
+assert flow[99:] == ()</code></pre>
+<p>Tuple indexing and slicing follow sequence boundaries: zero-based indexes, negative indexes from the end of a nonempty tuple, and stop-exclusive slicing. A nonzero step can be supplied; a zero step raises ValueError.</p>
+<p>Out-of-range indexing raises IndexError. An out-of-range slice can return an empty tuple. A slice does not acquire a financial meaning merely because it is syntactically valid.</p>
+<h2 id="436-packing-and-unpacking">4.3.6 Packing and Unpacking</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>period, amount = flow
+assert period == 2
+assert amount == Decimal("400")
+
+repacked = period, amount
+assert repacked == flow</code></pre>
+<p>Unpacking assigns values by position. The number of target names must match the number of items unless starred unpacking is used.</p>
+<p>A mismatch raises ValueError. Unpacking does not validate financial domains or representations. A two-item tuple can still contain a string period or non-finite amount.</p>
+<p>Starred unpacking can collect remaining items into a list, but fixed-size financial records should normally validate their expected shape rather than accept arbitrary extra fields.</p>
+<h2 id="437-returning-related-results">4.3.7 Returning Related Results</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>def amount_and_gain(
+    starting: Decimal,
+    ending: Decimal,
+) -&gt; tuple[Decimal, Decimal]:
+    """Return ending amount and signed gain; assume validated same-currency inputs."""
+    return ending, ending - starting
+
+
+ending, gain = amount_and_gain(Decimal("1000"), Decimal("1100"))
+assert ending == Decimal("1100")
+assert gain == Decimal("100")</code></pre>
+<p>The function returns one tuple containing two values. This illustrative gain calculation assumes already validated finite same-currency input amounts and no intervening cash flows. Gain is an amount difference, not a return rate. The example assertions assume an ordinary fresh Decimal context (such as precision 28); the function intentionally uses the active context, so subtraction may round, set flags or raise a trapped arithmetic exception in another context. It is not a production valuation function; apply the numerical policy from Chapter 3 for reusable monetary calculations.</p>
+<p>tuple[Decimal, Decimal] describes a fixed two-item shape to static tooling. tuple[Decimal, ...] describes a variable-length homogeneous tuple. Neither annotation automatically validates actual inputs at runtime.</p>
+<h2 id="438-immutable-container-potentially-mutable-contents">4.3.8 Immutable Container, Potentially Mutable Contents</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>notes = ["scheduled"]
+record = ("P001", notes)
+notes.append("reviewed")
+
+assert record[1] == ["scheduled", "reviewed"]</code></pre>
+<p>The tuple still references the same list. The list's contents can change. A tuple is not automatically a deeply frozen snapshot.</p>
+<p>Tuple item assignment raises TypeError. Rebinding a variable to a different tuple is allowed; it does not mutate the original tuple.</p>
+<p>Concatenating tuples produces a tuple result rather than extending the original in place. Tuples do not provide list methods such as append or remove.</p>
+<h2 id="439-hashing-and-keys">4.3.9 Hashing and Keys</h2>
+<p>A built-in tuple is hashable only if its elements are hashable, including any nested tuple elements. A tuple containing a list cannot be hashed. The mere presence of a hash method on a type does not ensure hashing every instance will succeed. Equal hashable tuples must have equal hashes; a matching hash alone does not establish equal values or business identity.</p>
+<p>An identifier pair such as ("ACCOUNT-A", "USD") can be useful as a compound dictionary key once the identity contract is established. A tuple containing a mutable notes list cannot serve that purpose.</p>
+<p>Do not persist Python hash values as financial identifiers or fingerprints. Hashability is a container requirement, not proof of business uniqueness or durable identity.</p>
+<h2 id="4310-preserve-periods-during-selection">4.3.10 Preserve Periods During Selection</h2>
+<p>Section 4.2 selected positive amounts from a list. If positions represented periods, the selected amount-only list lost that mapping.</p>
+<p>Representing each observation as (period, amount) preserves its original period when records are selected. A receipt at period 3 remains period 3 even if it becomes the first selected result.</p>
+<p>This does not add actual dates, discount rates, or currency metadata. It preserves one specific piece of the supplied contract.</p>
+<h2 id="4311-hands-on-lab--select-period-amount-pairs">4.3.11 Hands-On Lab — Select Period-Amount Pairs</h2>
+<p>Save as tuples_lab.py. It uses Python 3.10 or later and only the standard library.</p>
+<p>The helper accepts an exact built-in list of exact two-item tuples and returns a fresh list of rebuilt tuples containing the original validated immutable period and amount values. It preserves source order, supplied period identifiers, and duplicates. It does not sort or enforce unique periods. Both positive and negative Decimal zero compare equal to zero and are excluded, but remain valid source amounts; no monetary rounding is performed.</p>
+<p>All amounts are assumed to share a currency and investor perspective. Multiple payments can legitimately occur in the same period. No valuation is performed.</p>
+<p>The lab checks exact list and tuple types before iteration, length checks or unpacking: subclasses can hide entries, replace observed values, override length or mutate state. Exact int periods and exact Decimal amounts are required; Boolean and other scalar subclasses raise TypeError before domain checks. Source data must remain stable during processing; this contract is neither a sandbox for arbitrary objects nor a concurrent-mutation guarantee.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""Validate positional cash-flow pairs while preserving period metadata."""
+
+from decimal import Decimal
+import unittest
+
+
+def positive_period_flows(values: object) -&gt; list[tuple[int, Decimal]]:
+    """Select positive (period, amount) pairs into a fresh outer list.
+
+    Require exact list input and exact two-item tuple entries. Period is
+    exact int 0..1000; amount is exact finite Decimal, signed or zero.
+    Preserve supplied order, periods, and duplicate receipts.
+    Do not mutate input or calculate monetary arithmetic.
+    Raise TypeError for representations and ValueError for shape/domain.
+    """
+    if type(values) is not list:
+        raise TypeError("values must be an exact list")
+
+    selected: list[tuple[int, Decimal]] = []
+    for entry in values:
+        if type(entry) is not tuple:
+            raise TypeError("each entry must be an exact tuple")
+        if len(entry) != 2:
+            raise ValueError("each entry must have two items")
+        period, amount = entry
+
+        if type(period) is not int:
+            raise TypeError("period must be an integer excluding bool")
+        if not 0 &lt;= period &lt;= 1000:
+            raise ValueError("period must be between 0 and 1000")
+        if type(amount) is not Decimal:
+            raise TypeError("amount must be Decimal")
+        if not amount.is_finite():
+            raise ValueError("amount must be finite")
+        if amount &gt; 0:
+            selected.append((period, amount))
+    return selected
+
+
+class TestFinancialTuples(unittest.TestCase):
+    """Verify positional contracts and tuple behavior."""
+
+    def test_preserved_periods_and_duplicates(self) -&gt; None:
+        source = [
+            (0, Decimal("-1000")), (3, Decimal("400")),
+            (1, Decimal("0")), (3, Decimal("400")),
+            (7, Decimal("100")),
+        ]
+        before = source.copy()
+        result = positive_period_flows(source)
+        self.assertEqual(
+            result,
+            [(3, Decimal("400")), (3, Decimal("400")), (7, Decimal("100"))],
+        )
+        self.assertEqual(source, before)
+        self.assertIsNot(result, source)
+
+    def test_empty_and_nonpositive(self) -&gt; None:
+        empty: list[tuple[int, Decimal]] = []
+        result = positive_period_flows(empty)
+        self.assertEqual(result, [])
+        self.assertIsNot(result, empty)
+        self.assertEqual(
+            positive_period_flows([(0, Decimal("-10")), (1, Decimal("0"))]), []
+        )
+
+    def test_entry_representations_and_shape(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            positive_period_flows(((1, Decimal("100")),))
+        with self.assertRaises(TypeError):
+            positive_period_flows([[1, Decimal("100")]])
+        class ListSubclass(list[tuple[int, Decimal]]):
+            pass
+
+        class TupleSubclass(tuple[int, Decimal]):
+            pass
+
+        with self.assertRaises(TypeError):
+            positive_period_flows(ListSubclass([(1, Decimal("100"))]))
+        with self.assertRaises(TypeError):
+            positive_period_flows([TupleSubclass((1, Decimal("100")))])
+        for entry in ((), (1,), (1, Decimal("100"), "USD")):
+            with self.subTest(entry=entry):
+                with self.assertRaises(ValueError):
+                    positive_period_flows([entry])
+
+    def test_period_domain(self) -&gt; None:
+        class IntSubclass(int):
+            pass
+
+        for period in (True, False, "1", 1.5, IntSubclass(1)):
+            with self.subTest(period=period):
+                with self.assertRaises(TypeError):
+                    positive_period_flows([(period, Decimal("100"))])
+        self.assertEqual(
+            positive_period_flows([(0, Decimal("1")), (1000, Decimal("2"))]),
+            [(0, Decimal("1")), (1000, Decimal("2"))],
+        )
+        for invalid_period in (-1, 1001):
+            with self.subTest(period=invalid_period):
+                with self.assertRaises(ValueError):
+                    positive_period_flows([(invalid_period, Decimal("100"))])
+
+    def test_amount_domain(self) -&gt; None:
+        class DecimalSubclass(Decimal):
+            pass
+
+        for invalid in ("100", 100, True, DecimalSubclass("100")):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(TypeError):
+                    positive_period_flows([(1, invalid)])
+        for amount in ("NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.subTest(amount=amount):
+                with self.assertRaises(ValueError):
+                    positive_period_flows([
+                        (1, Decimal("100")), (2, Decimal(amount))
+                    ])
+
+    def test_tuple_with_mutable_member(self) -&gt; None:
+        notes = ["scheduled"]
+        record = ("P001", notes)
+        notes.append("reviewed")
+        self.assertEqual(record[1], ["scheduled", "reviewed"])
+        with self.assertRaises(TypeError):
+            hash(record)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="powershell"><code>py -m unittest -v tuples_lab</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python3 -m unittest -v tuples_lab</code></pre>
+<p>Expected summary: <strong>6 tests, OK</strong>. Subtests exercise additional cases.</p>
+<p>Validation examines all entries before returning. An invalid later amount raises even if an earlier pair was a valid receipt. The function performs no numeric accumulation and requires no new arithmetic-context policy.</p>
+<h2 id="4312-choosing-a-tuple-deliberately">4.3.12 Choosing a Tuple Deliberately</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Requirement</th>
+<th>Tuple suitability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small fixed positional result</td>
+<td>Useful when the order is clear</td>
+</tr>
+<tr class="even">
+<td>Growing collection of observations</td>
+<td>A list may express updates more directly</td>
+</tr>
+<tr class="odd">
+<td>Many descriptive or optional fields</td>
+<td>Named records may be easier to review</td>
+</tr>
+<tr class="even">
+<td>Deeply immutable snapshot</td>
+<td>Tuple alone is insufficient</td>
+</tr>
+<tr class="odd">
+<td>Compound lookup key</td>
+<td>Depends on element hashability and identity policy</td>
+</tr>
+</tbody>
+</table>
+</div><p>Changing tuple position order is an interface change. Appending a field can break existing unpacking calls. Keep positional contracts small and stable.</p>
+<p>Do not assume immutability makes a record financially valid, thread-safe in every surrounding design, or suitable as an audit snapshot.</p>
+<h2 id="4313-exercises-and-applied-problems">4.3.13 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Construct empty and single-amount tuples and explain the comma requirement.</li>
+<li>Unpack a (period, amount) pair and state the period's meaning.</li>
+<li>Demonstrate a wrong-length unpacking failure in a temporary example.</li>
+<li>Explain why replacing a tuple variable differs from replacing one of its items.</li>
+<li>Add a valid period-1000 case to the lab.</li>
+<li>Explain why duplicate period/amount pairs need an identity policy before removal.</li>
+<li>Compare a tuple of Decimal values with a tuple containing a mutable dictionary.</li>
+<li>Propose a named record when a two-field tuple expands to six fields.</li>
+<li>Explain how period-preserving selection improves on amount-only filtering.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14. The scoped evidence below also includes review notes for all nine short prompts.</p>
+<h2 id="4314-troubleshooting-guide">4.3.14 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single-item value is not a tuple</td>
+<td>Trailing comma omitted</td>
+<td>Use (value,)</td>
+</tr>
+<tr class="even">
+<td>TypeError on item replacement</td>
+<td>Tuple container is immutable</td>
+<td>Build a revised record explicitly</td>
+</tr>
+<tr class="odd">
+<td>ValueError during unpacking</td>
+<td>Record length does not match targets</td>
+<td>Validate positional shape</td>
+</tr>
+<tr class="even">
+<td>Tuple contents appear to change</td>
+<td>Nested mutable object changed</td>
+<td>Review ownership and snapshot policy</td>
+</tr>
+<tr class="odd">
+<td>Unhashable tuple</td>
+<td>An element is unhashable</td>
+<td>Choose an appropriate key representation</td>
+</tr>
+<tr class="even">
+<td>Selected flow moves to wrong period</td>
+<td>Original period identifier discarded</td>
+<td>Retain the period with the amount</td>
+</tr>
+<tr class="odd">
+<td>Same Python types but wrong field meaning</td>
+<td>Positional order swapped</td>
+<td>Document and validate the contract</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4315-key-takeaways">4.3.15 Key Takeaways</h2>
+<p>Tuples preserve order while preventing in-place changes to their element references. They do not enforce a financial schema or freeze nested objects.</p>
+<p>Use explicit positional contracts, preserve period metadata, and prefer named records when field meaning becomes difficult to track.</p>
+<h2 id="references">References</h2>
+<p>Official documentation rechecked for relevance on 2026-12-22 (Python 3.12):</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/datastructures.html#tuples-and-sequences">Tuples and Sequences</a>. Supports tuple construction, packing, unpacking, immutable sequence behavior, and nested mutable contents.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/stdtypes.html#sequence-types-list-tuple-range">Sequence Types</a>. Supports indexing, slicing, and tuple hashability conditions established with sequence concepts.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a>. Supports the lab's testing methods established earlier.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> and <a href="https://docs.python.org/3.12/library/functions.html#isinstance">isinstance</a>. Support exact-type versus subclass-inclusive checks.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports finite classification and active-context arithmetic.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/simple_stmts.html#assignment-statements">Assignment statements</a>. Supports unpacking and rebinding behavior.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/glossary.html#term-hashable">Hashable</a>. Supports compound-key requirements and equality/hash relationships.</li>
+</ol>
+<p>The synthetic cash flows, positional contracts and exercises are presented as instructional synthesis without external transactions or figures. Authorship, originality and distribution rights remain subject to review.</p>
+<p><strong>Current scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-03/README.md">Section 4.3 evidence</a> records exact-source checks, list/tuple subclass corrections, short-prompt review notes and the current strict-check limitation.</p>
+<h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed tuple concepts, positional contracts, examples, lab, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed packing, unpacking, shape checks, mutable members, hashability, and preserved period meaning.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, code layout, commands, references, and original content.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed five introductory code blocks and all six lab test methods. Mypy 2.4.0 passed the lab with --strict.</li>
+<li><strong>Validation scope:</strong> Selected instructional tuple and schema checks; not production cash-flow valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.02-lists.html">4.2 — Lists</a><br>
+<strong>Next:</strong> <a href="4.04-dictionaries.html">4.4 — Dictionaries</a></p>
+<p><strong>4.3 — Tuples → Revised manuscript; scoped review recorded.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.02-lists.html">Previous · 4.2 — Lists</a><a href="4.04-dictionaries.html">Next · 4.4 — Dictionaries</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

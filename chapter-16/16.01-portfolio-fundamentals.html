@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.1 — Portfolio Fundamentals</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="161--portfolio-fundamentals">16.1 — Portfolio Fundamentals</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define portfolios, holdings, market values, allocations, portfolio returns, long-only and short positions, diversification, concentration, weight drift, rebalancing, and portfolio constraints. Build a transparent Python reference implementation and identify assumptions that must be preserved for later chapters.</p>
+<h2 id="1-what-is-a-portfolio">1. What is a portfolio?</h2>
+<p>A <strong>portfolio</strong> is a collection of financial positions: securities, cash, derivatives, liabilities, or other exposures. A portfolio is not simply a list of tickers; quantities, valuation timestamps, currency, financing, and legal constraints all affect its economics.</p>
+<p>For n assets, define quantity qᵢ, current unit price Pᵢ, and position value:</p>
+<p><strong>Vᵢ=qᵢPᵢ</strong>.</p>
+<p>For a simple long-only portfolio with no liabilities:</p>
+<p><strong>V=ΣᵢVᵢ</strong>.</p>
+<p>For two shares priced at $100 and three shares priced at $50, V=$200+$150=$350.</p>
+<h2 id="2-portfolio-weights">2. Portfolio weights</h2>
+<p>For positive total portfolio value V, the value weight of asset i is:</p>
+<p><strong>wᵢ=Vᵢ/V</strong>.</p>
+<p>A fully invested portfolio satisfies <strong>Σwᵢ=1</strong>, provided all relevant holdings, including cash, are included.</p>
+<p>If asset A is worth $600 and asset B $400, weights are [.6,.4]. If 10% is held in cash, the risky-asset weights might be [.6,.3] and cash .1.</p>
+<p>Weights must be tied to a <strong>valuation time</strong>. Beginning-of-period and end-of-period weights are generally different.</p>
+<h2 id="3-long-only-short-and-leveraged-positions">3. Long-only, short, and leveraged positions</h2>
+<p>A <strong>long-only</strong> portfolio has wᵢ≥0. A short position can be represented by a negative market-value exposure, subject to financing and margin conventions.</p>
+<p><strong>Net exposure:</strong> Σwᵢ.</p>
+<p><strong>Gross exposure:</strong> Σ|wᵢ|.</p>
+<p>For [1.2,−.2], net exposure=1 and gross exposure=1.4. This illustrates leveraged gross exposure even though the net weights sum to 1.</p>
+<p>Short-sale proceeds, borrowing costs, collateral, and derivatives may require a more sophisticated capital and exposure definition. A simple signed-weight formula is not a complete margin model.</p>
+<h2 id="4-portfolio-return">4. Portfolio return</h2>
+<p>For a single holding period, if wᵢ are <strong>beginning-of-period value weights</strong> and Rᵢ are consistently defined asset total returns, a self-financing portfolio without external flows has:</p>
+<p><strong>Rₚ=ΣᵢwᵢRᵢ</strong>.</p>
+<p>For [.6,.4] and returns [.10,−.05]:</p>
+<p><strong>Rₚ=.6(.10)+.4(−.05)=.04=4%</strong>.</p>
+<p>This identity depends on consistent asset valuation, return horizons, and treatment of cash flows, financing, and costs.</p>
+<p>A 4% portfolio return does not imply both components performed well.</p>
+<h2 id="5-expected-portfolio-return">5. Expected portfolio return</h2>
+<p>By linearity of expectation, for fixed starting weights:</p>
+<p><strong>E[Rₚ]=ΣᵢwᵢE[Rᵢ]</strong>.</p>
+<p>For weights [.6,.4] and expected returns [.08,.04], the expected return is:</p>
+<p><strong>.6(.08)+.4(.04)=.064=6.4%</strong>.</p>
+<p>This is an expectation under an assumed return model, not a guaranteed result. Estimation error in expected returns can dominate portfolio decisions.</p>
+<h2 id="6-diversification-versus-asset-count">6. Diversification versus asset count</h2>
+<p>Diversification means spreading exposure across sources of uncertainty. Owning many assets does not necessarily diversify risk if their returns move together.</p>
+<p>For two assets:</p>
+<p><strong>Var(Rₚ)=w₁²σ₁²+w₂²σ₂²+2w₁w₂Cov(R₁,R₂)</strong>.</p>
+<p>Equivalently:</p>
+<p><strong>Var(Rₚ)=w₁²σ₁²+w₂²σ₂²+2w₁w₂ρ₁₂σ₁σ₂</strong>.</p>
+<p>A lower correlation can reduce portfolio variance for fixed positive weights and marginal volatilities. Negative correlation can provide substantial diversification, but relationships can change under stress.</p>
+<p>Detailed covariance-matrix mathematics follows in Sections 16.5–16.7.</p>
+<h2 id="7-concentration-and-exposure">7. Concentration and exposure</h2>
+<p>A portfolio with 90% of capital in one asset is concentrated even if it holds many other securities.</p>
+<p>Common exposure limits include issuer, sector, region, currency, duration, factor, liquidity, and counterparty limits. Weight limits should be measured on a clearly defined denominator.</p>
+<p>Gross exposure and net exposure answer different questions; both matter when shorting or leverage is permitted.</p>
+<h2 id="8-weight-drift">8. Weight drift</h2>
+<p>Suppose a 50/50 portfolio experiences asset returns of +10% and 0%.</p>
+<p>After the returns, before rebalancing:</p>
+<p><strong>w₁,new=.5(1.1)/[.5(1.1)+.5(1.0)]=1.1/2.1≈.52381</strong>.</p>
+<p><strong>w₂,new=1/2.1≈.47619</strong>.</p>
+<p>The portfolio no longer has equal weights. Weight drift occurs even without trading.</p>
+<p>For long-only weights and asset returns greater than −100%, the general expression is:</p>
+<p><strong>wᵢ,new=wᵢ(1+Rᵢ)/[Σⱼwⱼ(1+Rⱼ)]</strong>.</p>
+<p>The reference code deliberately excludes a complete asset bankruptcy from this helper to avoid ambiguous treatment of extinguished holdings; a production implementation would define a zero-valued position policy explicitly.</p>
+<h2 id="9-rebalancing-and-costs">9. Rebalancing and costs</h2>
+<p><strong>Rebalancing</strong> trades assets to restore target weights. Common schedules are periodic, threshold-based, or triggered by risk and cash-flow changes.</p>
+<p>Rebalancing can maintain intended risk exposure but generates transaction costs, potential taxes, market impact, and operational work. It does not guarantee improved performance.</p>
+<p>A practical workflow distinguishes <strong>target weights</strong>, <strong>current weights</strong>, <strong>trade quantities</strong>, <strong>execution prices</strong>, and <strong>post-trade weights</strong>.</p>
+<h2 id="10-currency-cash-flows-and-corporate-actions">10. Currency, cash flows, and corporate actions</h2>
+<p>For a foreign asset, base-currency return combines local asset performance and exchange-rate changes. A simplified gross-return identity is:</p>
+<p><strong>1+R_base=(1+R_local)(1+R_FX)</strong>,</p>
+<p>when R_FX uses the exchange-rate direction consistent with the base currency.</p>
+<p>Dividends, splits, spin-offs, fees, and external contributions require explicit accounting. A deposit increases portfolio value but is not automatically investment profit.</p>
+<p>For performance measurement with external flows, consider time-weighted or money-weighted return methods from Chapter 13.</p>
+<h2 id="11-portfolio-constraints">11. Portfolio constraints</h2>
+<p>Examples of common constraints:</p>
+<ul>
+<li>Fully invested: Σwᵢ=1.</li>
+<li>Long-only: wᵢ≥0.</li>
+<li>Maximum issuer weight: wᵢ≤cᵢ.</li>
+<li>Cash minimum: w_cash≥c.</li>
+<li>Gross exposure cap: Σ|wᵢ|≤L.</li>
+<li>Sector and country exposure limits.</li>
+<li>Turnover and liquidity limits.</li>
+</ul>
+<p>Not every combination of constraints is feasible. Later chapters examine portfolio constraints and optimization concepts in greater detail.</p>
+<h2 id="12-python-reference-implementation">12. Python reference implementation</h2>
+<p>Save as <code>portfolio_fundamentals.py</code>. The standard-library code demonstrates weights, portfolio value, return, and drift, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+
+from typing import Sequence, Union
+from decimal import Decimal
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: object) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def checked_weights(weights: Sequence[float], tol: float = 1e-10, long_only: bool = True) -&gt; list[float]:
+    if not finite_number(tol) or not 0&lt;=tol&lt;1 or type(long_only) is not bool:
+        raise ValueError("finite tolerance in [0,1) and boolean long_only required")
+    if not isinstance(weights,(list,tuple)) or not weights:
+        raise ValueError("nonempty weights required")
+    if any(not finite_number(w) for w in weights):
+        raise ValueError("finite numeric weights required")
+    if long_only and any(w&lt;0 for w in weights):
+        raise ValueError("long-only weights cannot be negative")
+    if abs(sum((map(exact,weights)), Fraction(0))-1)&gt;exact(tol):
+        raise ValueError("fully invested weights must sum to 1 within tolerance")
+    return list(weights)
+
+def portfolio_return(weights: Sequence[float], asset_returns: Sequence[float], long_only: bool = True) -&gt; float:
+    w=checked_weights(weights,long_only=long_only)
+    if not isinstance(asset_returns,(list,tuple)) or len(w)!=len(asset_returns):
+        raise ValueError("one return per asset required")
+    if any(not finite_number(r) for r in asset_returns):
+        raise ValueError("finite numeric returns required")
+    return report(sum((exact(a)*exact(b) for a,b in zip(w,asset_returns)), Fraction(0)))
+
+def portfolio_value(holdings: Sequence[float], prices: Sequence[float]) -&gt; float:
+    if not isinstance(holdings,(list,tuple)) or not isinstance(prices,(list,tuple)) or not holdings or len(holdings)!=len(prices):
+        raise ValueError("aligned holdings and prices required")
+    if any(not finite_number(x) for x in list(holdings)+list(prices)):
+        raise ValueError("finite numeric values required")
+    if any(p&lt;=0 for p in prices):
+        raise ValueError("positive prices required")
+    return report(sum((exact(q)*exact(p) for q,p in zip(holdings,prices)), Fraction(0)))
+
+def weights_from_values(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values,(list,tuple)) or not values or any(not finite_number(v) or v&lt;0 for v in values):
+        raise ValueError("nonnegative finite values required")
+    total=sum((map(exact,values)), Fraction(0))
+    if total&lt;=0:
+        raise ValueError("total portfolio value must be positive")
+    return [report(exact(v)/total) for v in values]
+
+def post_return_weights(weights: Sequence[float], asset_returns: Sequence[float]) -&gt; list[float]:
+    w=checked_weights(weights)
+    if not isinstance(asset_returns,(list,tuple)) or len(w)!=len(asset_returns) or any(not finite_number(r) or r&lt;=-1 for r in asset_returns):
+        raise ValueError("aligned returns &gt; -100% required")
+    grown=[exact(a)*(1+exact(r)) for a,r in zip(w,asset_returns)]
+    total=sum(grown, Fraction(0))
+    return [report(v/total) for v in grown]
+
+class PortfolioFundamentalsTests(unittest.TestCase):
+    def test_01_weights(self) -&gt; None: self.assertEqual(checked_weights([.6,.4]),[.6,.4])
+    def test_02_portfolio_return(self) -&gt; None: self.assertAlmostEqual(portfolio_return([.6,.4],[.1,-.05]),.04)
+    def test_03_equal_weight(self) -&gt; None: self.assertAlmostEqual(portfolio_return([.5,.5],[.1,-.1]),0)
+    def test_04_value(self) -&gt; None: self.assertEqual(portfolio_value([2,3],[100,50]),350)
+    def test_05_value_weights(self) -&gt; None: self.assertEqual(weights_from_values([60,40]),[.6,.4])
+    def test_06_drift(self) -&gt; None:
+        w=post_return_weights([.5,.5],[.1,0])
+        self.assertAlmostEqual(w[0],1.1/2.1)
+    def test_07_zero_weight(self) -&gt; None: self.assertAlmostEqual(portfolio_return([1,0],[.1,-.5]),.1)
+    def test_08_short_allowed(self) -&gt; None: self.assertAlmostEqual(portfolio_return([1.2,-.2],[.1,.05],False),.11)
+    def test_09_invalid_sum(self) -&gt; None:
+        with self.assertRaises(ValueError):checked_weights([.6,.3])
+    def test_10_invalid_negative(self) -&gt; None:
+        with self.assertRaises(ValueError):checked_weights([1.2,-.2])
+    def test_11_invalid_price(self) -&gt; None:
+        with self.assertRaises(ValueError):portfolio_value([1],[0])
+    def test_12_invalid_bankruptcy(self) -&gt; None:
+        with self.assertRaises(ValueError):post_return_weights([.5,.5],[-1,0])
+
+if __name__=="__main__":
+    print("Portfolio return:",portfolio_return([.6,.4],[.1,-.05]))
+    print("Drifted weights:",post_return_weights([.5,.5],[.1,0]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python portfolio_fundamentals.py
+python -m compileall -q portfolio_fundamentals.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-fundamentals-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<p>Integer inputs retain their precision; intermediate sums, products and normalizations use exact fractions of integers or displayed decimal float values before float reporting. Nonzero unreportable results raise <code>ValueError</code>; ratios can remain reportable when an intermediate total/product would exceed float range. Weight validation uses a finite absolute tolerance in [0,1) and a boolean long-only policy. Accepted weights are not silently normalized. Numeric vectors establish positional correspondence, not actual timestamps or currencies; signed quantities do not establish a financing or margin model.</p>
+<h2 id="13-hands-on-lab--two-asset-portfolio">13. Hands-on lab — Two-asset portfolio</h2>
+<p><strong>Scenario:</strong> A fictional portfolio holds assets A and B.</p>
+<ol type="1">
+<li>Use synthetic starting quantities [6,8], prices [100,50], fictional USD and labels start/end; real valuation dates are unspecified. No external flows, cash dividends, FX or financing are supplied.</li>
+<li>Calculate each position's market value and the total.</li>
+<li>Convert position values to weights.</li>
+<li>Verify that weights sum to one.</li>
+<li>Use aligned one-period total returns [.10,−.05], giving end prices [110,47.5] under the no-cash-flow fixture. Reconcile initial value 1000 to end value 1040 and return .04.</li>
+<li>Separately assume expected returns [.08,.04], giving expected return .064; compare with realized .04 without treating the expectation as a forecast guarantee.</li>
+<li>Calculate new weights after one period without rebalancing.</li>
+<li>Design a no-cost rebalance to target [.6,.4]: current values [660,380] versus target [624,416] imply selling 36 of A and buying 36 of B, allowing fractional shares. This is a calculation, not an executed trade.</li>
+<li>For a hypothetical cost of .001 times total absolute traded notional, fund costs from the portfolio. If V' is post-cost target wealth, solve V'=1040−.001(280−.2V'), then allocate [.6V',.4V']. The no-cost turnover estimate alone omits the small funding adjustment. Actual spreads, taxes, lot sizes and financing remain outside scope.</li>
+<li>Record potential concentration, FX, cash-flow, and corporate-action risks.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> For weights [.6,.4] and returns [.10,−.05], portfolio return=+.04. For equal weights and returns [.10,0], drifted weights are [1.1/2.1,1/2.1].</p>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Portfolio definition:</strong> A portfolio holds two securities. <strong>Worked solution:</strong> It is a set of positions whose combined value and risk depend on holdings and market prices.</p></li>
+<li><p><strong>Value:</strong> 2 shares at $100 and 3 shares at $50. <strong>Worked solution:</strong> Total=$350.</p></li>
+<li><p><strong>Weights:</strong> Positions worth $600 and $400. <strong>Worked solution:</strong> Weights=.6 and .4.</p></li>
+<li><p><strong>Full investment:</strong> Weights [.6,.4]. <strong>Worked solution:</strong> Sum=1.</p></li>
+<li><p><strong>Invalid weights:</strong> Weights [.6,.3]. <strong>Worked solution:</strong> Sum=.9, so not fully invested without an explicit cash weight.</p></li>
+<li><p><strong>Cash allocation:</strong> Risky assets .6,.3 and cash .1. <strong>Worked solution:</strong> Total=1.</p></li>
+<li><p><strong>Equal weights:</strong> Two assets. <strong>Worked solution:</strong> [.5,.5].</p></li>
+<li><p><strong>Portfolio return:</strong> Weights [.6,.4], returns [.1,−.05]. <strong>Worked solution:</strong> .6(.1)+.4(−.05)=.04.</p></li>
+<li><p><strong>Diversification:</strong> Two risky assets. <strong>Worked solution:</strong> Risk reduction depends on covariance, not simply asset count.</p></li>
+<li><p><strong>Concentration:</strong> Weight .9 in one asset. <strong>Worked solution:</strong> High concentration despite multiple holdings.</p></li>
+<li><p><strong>Long-only:</strong> Weights [.7,.3]. <strong>Worked solution:</strong> No negative positions.</p></li>
+<li><p><strong>Short exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> Gross exposure=1.4; net=1.0.</p></li>
+<li><p><strong>Gross exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> |1.2|+|−.2|=1.4.</p></li>
+<li><p><strong>Portfolio drift:</strong> 50/50 weights, returns 10% and 0%. <strong>Worked solution:</strong> New weights 1.1/2.1 and 1/2.1.</p></li>
+<li><p><strong>Rebalancing:</strong> Drifted weights. <strong>Worked solution:</strong> Trading restores target allocations and incurs potential costs.</p></li>
+<li><p><strong>Expected return:</strong> Weights [.6,.4], expected returns [.08,.04]. <strong>Worked solution:</strong> Expected portfolio return=.064 under linearity.</p></li>
+<li><p><strong>Risk:</strong> Two assets with equal volatility. <strong>Worked solution:</strong> Portfolio volatility also depends on correlation.</p></li>
+<li><p><strong>Return timing:</strong> Weights measured after period closes. <strong>Worked solution:</strong> Cannot automatically use as starting-period weights.</p></li>
+<li><p><strong>Corporate actions:</strong> Stock split. <strong>Worked solution:</strong> Share count and price change; economic value should be preserved.</p></li>
+<li><p><strong>FX exposure:</strong> Foreign stock priced in EUR. <strong>Worked solution:</strong> USD portfolio return includes FX movements.</p></li>
+<li><p><strong>Cash flows:</strong> External deposit during return period. <strong>Worked solution:</strong> Separate contribution from investment performance.</p></li>
+<li><p><strong>Leverage:</strong> Borrow to increase exposure. <strong>Worked solution:</strong> Potential losses and funding constraints rise.</p></li>
+<li><p><strong>Constraints:</strong> Maximum 30% per issuer. <strong>Worked solution:</strong> Requires portfolio weight limits.</p></li>
+<li><p><strong>Risk-free:</strong> Cash-like allocation. <strong>Worked solution:</strong> Not necessarily riskless after inflation, currency, or credit considerations.</p></li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weights do not sum to one</td>
+<td>Cash or liabilities omitted</td>
+<td>Reconcile all exposures</td>
+</tr>
+<tr class="even">
+<td>Negative weights rejected</td>
+<td>Long-only validation active</td>
+<td>Specify short-allowed policy</td>
+</tr>
+<tr class="odd">
+<td>Portfolio return differs from account P&amp;L</td>
+<td>External flows or costs</td>
+<td>Reconcile performance accounting</td>
+</tr>
+<tr class="even">
+<td>Portfolio value differs by currency</td>
+<td>FX conversion mismatch</td>
+<td>Define base currency and timestamp</td>
+</tr>
+<tr class="odd">
+<td>Unexpected weight drift</td>
+<td>Unequal asset returns</td>
+<td>Recompute post-period weights</td>
+</tr>
+<tr class="even">
+<td>Apparent diversification fails</td>
+<td>Correlations rise in stress</td>
+<td>Examine covariance and scenarios</td>
+</tr>
+<tr class="odd">
+<td>Leverage understated</td>
+<td>Only net exposure reported</td>
+<td>Include gross and financing exposure</td>
+</tr>
+<tr class="even">
+<td>Split changes measured wealth</td>
+<td>Unadjusted holdings or prices</td>
+<td>Reconcile corporate actions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-and-next-section">16. Publication and next section</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, broader integration and independent acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 16.2 — Portfolio Weights.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-15/15.15-exercises-and-applied-problems.html">Previous · 15.15 — Exercises and Applied Problems</a><a href="16.02-portfolio-weights.html">Next · 16.2 — Portfolio Weights</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

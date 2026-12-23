@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.7 — Growing Annuities</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="107--growing-annuities">10.7 — Growing Annuities</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="objectives">Objectives</h2>
+<p>Derive the finite growing-annuity present-value formula, identify first-payment timing, handle equal growth and discount rates, compute future value, and independently verify calculations using a dated payment stream.</p>
+<h2 id="definition-and-timeline">Definition and timeline</h2>
+<p>A growing annuity is a <strong>finite</strong> sequence of regular payments increasing or decreasing at a constant periodic growth rate g. For an end-of-period stream with first payment C at period 1, the payment at period k is C(1+g)^(k-1).</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Period       0          1           2             3
+             |----------|-----------|-------------|
+Payment                 C         C(1+g)       C(1+g)^2</code></pre>
+<p>The first payment is C, not C(1+g). The discount rate i and payment growth rate g must use the same period. Assume i &gt; -1, g &gt; -1, and n is a nonnegative integer.</p>
+<h2 id="present-value-derivation">Present-value derivation</h2>
+<p>The value at time zero is the sum from k = 1 through n of:</p>
+<p>C × (1+g)^(k-1) / (1+i)^k.</p>
+<p>This is a finite geometric series with ratio (1+g)/(1+i). When i differs from g:</p>
+<p><strong>PV = C × [1 - ((1+g)/(1+i))^n] / (i-g).</strong></p>
+<p>When <strong>i = g</strong>, each discounted payment equals C/(1+i), so:</p>
+<p><strong>PV = n × C/(1+i).</strong></p>
+<p>When n = 0, PV = 0. When g = 0, the formula reduces to the ordinary level-annuity formula. The finite series remains defined when g &gt; i; the convergence condition for an infinite growing perpetuity does not apply here.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Three annual payments start at $100 and grow 5% each year: $100 at year 1, $105 at year 2, and $110.25 at year 3. At 10% effective annual discounting:</p>
+<p>PV = 100/1.1 + 105/1.1² + 110.25/1.1³.</p>
+<p>Both the direct sum and the closed-form formula give approximately $260.52. The lab below checks this equivalence.</p>
+<h2 id="future-value">Future value</h2>
+<p>Accumulate the time-zero value to the end of period n:</p>
+<p><strong>FV = PV × (1+i)^n.</strong></p>
+<p>This assumes the same periodic rate throughout and measures future value at the final payment date.</p>
+<h2 id="modeling-and-numerical-safeguards">Modeling and numerical safeguards</h2>
+<p>A negative g between -1 and 0 represents declining payments. Negative C represents outgoing payments from the chosen perspective. Rates must be aligned with payment frequency. For near-equal i and g, subtracting two logarithms can lose precision. The implementation computes the log of their ratio using <code>log1p((g-i)/(1+i))</code>, uses <code>expm1</code>, and handles i = g explicitly. For extreme ratios that round to −1 or overflow, it falls back to a difference of logarithms; this fallback does not guarantee accuracy across all magnitudes. The PV factor is formed before multiplying by the payment. For FV the code sums the accumulation factors directly: with A = 1+g and B = 1+i, the factor is the sum of A^j B^(n−1−j) for j = 0 through n−1. Factoring out the larger base to power n−1 leaves a geometric sum with ratio at most one, without requiring the intermediate PV to fit. The implementation rejects unsupported factors and nonzero terms or results lost to zero; alternative evaluation orders may support values outside this bounded float policy. Payment uncertainty, fees, taxes, and contractual cent rounding require separate policies.</p>
+<h2 id="hands-on-python-lab">Hands-on Python lab</h2>
+<p>Save as <code>growing_annuities.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python growing_annuities.py
+python -m compileall -q growing_annuities.py</code></pre>
+<p>The reference implementation contains fourteen tests covering timeline valuation, closed-form reconciliation, equal and near-equal rates, zero growth, zero discounting, negative growth, growth exceeding discounting, terminal value, signs, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import math
+from collections.abc import Callable
+import json
+import unittest
+from decimal import Decimal, localcontext
+
+def _validate(first: float, discount: float, growth: float, periods: int) -&gt; None:
+    if isinstance(periods, bool) or not isinstance(periods, int) or periods &lt; 0:
+        raise ValueError("periods must be nonnegative integer")
+    for x in (first, discount, growth):
+        if isinstance(x, bool) or not isinstance(x, (int,float)) or not math.isfinite(x):
+            raise ValueError("finite numeric inputs required")
+    if discount &lt;= -1 or growth &lt;= -1:
+        raise ValueError("rates must exceed -1")
+
+def _checked(value: float, nonzero: bool = False) -&gt; float:
+    if not math.isfinite(value) or (nonzero and value == 0):
+        raise ValueError("annuity value outside supported range")
+    return value
+
+def _log_ratio(discount: float, growth: float) -&gt; float:
+    change = (growth - discount) / (1.0 + discount)
+    if math.isfinite(change) and change &gt; -1.0:
+        return math.log1p(change)
+    return math.log1p(growth) - math.log1p(discount)
+
+def pv(first: float, discount: float, growth: float, periods: int) -&gt; float:
+    _validate(first, discount, growth, periods)
+    if periods == 0:
+        return 0.0
+    try:
+        if discount == growth:
+            factor = periods / (1 + discount)
+        else:
+            factor = -math.expm1(periods * _log_ratio(discount, growth)) / (discount - growth)
+    except OverflowError as exc:
+        raise ValueError("present value factor overflow") from exc
+    _checked(factor, nonzero=True)
+    return _checked(first * factor, nonzero=(first != 0))
+
+def pv_timeline(first: float, discount: float, growth: float, periods: int) -&gt; float:
+    _validate(first, discount, growth, periods)
+    i_log, g_log = math.log1p(discount), math.log1p(growth)
+    values = []
+    try:
+        for k in range(1, periods + 1):
+            factor = _checked(math.exp((k - 1)*g_log - k*i_log), nonzero=True)
+            values.append(_checked(first * factor, nonzero=(first != 0)))
+        total = math.fsum(values)
+    except OverflowError as exc:
+        raise ValueError("timeline present value overflow") from exc
+    return _checked(total)
+
+def fv(first: float, discount: float, growth: float, periods: int) -&gt; float:
+    _validate(first, discount, growth, periods)
+    if periods == 0:
+        return 0.0
+    if periods == 1:
+        return first
+    # Factor the larger growth base out of the direct finite FV sum.
+    high, low = max(discount, growth), min(discount, growth)
+    try:
+        if high == low:
+            series: float = periods
+        else:
+            log_q = _log_ratio(high, low)
+            series = math.expm1(periods * log_q) / math.expm1(log_q)
+        factor = math.exp((periods - 1) * math.log1p(high)) * series
+    except OverflowError as exc:
+        raise ValueError("future value factor overflow") from exc
+    _checked(factor, nonzero=True)
+    return _checked(first * factor, nonzero=(first != 0))
+
+class Tests(unittest.TestCase):
+    def test_01_timeline(self) -&gt; None:
+        self.assertAlmostEqual(pv_timeline(100,.1,.05,3),
+                               100/1.1+105/1.1**2+110.25/1.1**3)
+    def test_02_closed_form(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,.1,.05,3),pv_timeline(100,.1,.05,3))
+    def test_03_equal_rates(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,.05,.05,4),400/1.05)
+    def test_04_level_annuity(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,.1,0,3),
+                               sum(100/1.1**k for k in range(1,4)))
+    def test_05_zero_discount(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,0,.1,3),331)
+    def test_06_zero_periods(self) -&gt; None:
+        self.assertEqual(pv(100,.1,.05,0),0)
+    def test_07_negative_growth(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,.1,-.1,3),pv_timeline(100,.1,-.1,3))
+    def test_08_growth_above_discount(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,.03,.08,5),pv_timeline(100,.03,.08,5))
+    def test_09_fv(self) -&gt; None:
+        self.assertAlmostEqual(fv(100,.1,.05,3),pv(100,.1,.05,3)*1.1**3)
+    def test_10_signed(self) -&gt; None:
+        self.assertAlmostEqual(pv(-100,.1,.05,3),-pv(100,.1,.05,3))
+    def test_11_near_equal(self) -&gt; None:
+        self.assertAlmostEqual(pv(100,.05,.05+1e-10,12),
+                               pv_timeline(100,.05,.05+1e-10,12),places=5)
+    def test_13_near_equal_decimal_reference(self) -&gt; None:
+        discount, growth, periods = .05, .05 + 1e-10, 12
+        with localcontext() as ctx:
+            ctx.prec = 70
+            d, g = Decimal.from_float(discount), Decimal.from_float(growth)
+            expected = sum(Decimal(100) * (1 + g)**(k - 1) / (1 + d)**k
+                           for k in range(1, periods + 1))
+        self.assertTrue(math.isclose(pv(100, discount, growth, periods),
+                                     float(expected), rel_tol=0.0, abs_tol=1e-9))
+    def test_14_extreme_ratio_fallback(self) -&gt; None:
+        self.assertTrue(math.isclose(pv(100, 1e308, -.5, 1), 1e-306,
+                                     rel_tol=1e-12, abs_tol=0.0))
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): pv(100,-1,.05,3)
+        with self.assertRaises(ValueError): pv(100,.05,-1,3)
+        with self.assertRaises(ValueError): pv(100,.05,.02,json.loads("2.5"))
+        with self.assertRaises(ValueError): pv(True,.05,.02,3)
+        self.assertAlmostEqual(pv(.1,5e-324,0,1),.1)
+        self.assertAlmostEqual(fv(.1,5e-324,0,1),.1)
+        self.assertAlmostEqual(pv(1e308,1e308,1e308,2),2)
+        self.assertAlmostEqual(fv(100,-.9,0,1000),1000/9)
+        cases: tuple[Callable[[], object], ...] = (lambda: pv(1e308,-.9,-.9,1),
+                     lambda: pv(5e-324,1,0,1),
+                     lambda: pv_timeline(5e-324,1,0,1),
+                     lambda: fv(100,-.9,-.9,1000))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="exercises-and-answers">Exercises and answers</h2>
+<ol type="1">
+<li>List three payments starting at $100 and growing 5%. <strong>Answer:</strong> $100, $105, $110.25.</li>
+<li>Write their PV at 10%. <strong>Answer:</strong> 100/1.1 + 105/1.1² + 110.25/1.1³.</li>
+<li>Find PV when C = $100, n = 4, and i = g = 5%. <strong>Answer:</strong> 400/1.05, approximately $380.95.</li>
+<li>What happens when g = 0? <strong>Answer:</strong> The ordinary level-annuity formula applies.</li>
+<li>Find PV of $100, $110, and $121 when i = 0. <strong>Answer:</strong> $331.</li>
+<li>List three payments for C = $100 and g = -10%. <strong>Answer:</strong> $100, $90, $81.</li>
+<li>Can g exceed i for a finite annuity? <strong>Answer:</strong> Yes.</li>
+<li>Find PV when n = 0. <strong>Answer:</strong> Zero.</li>
+<li>Convert PV to FV at time n. <strong>Answer:</strong> Multiply by (1+i)^n.</li>
+<li>How should payer outflows be signed? <strong>Answer:</strong> Negative.</li>
+<li>Why is an equal-rate branch necessary? <strong>Answer:</strong> The general formula has a zero denominator at i = g, while its limit exists.</li>
+<li>How can PV be independently audited? <strong>Answer:</strong> Generate each payment, discount it by its own period, and sum.</li>
+</ol>
+<h2 id="editorial-status-and-next">Editorial status and next</h2>
+<p>Manuscript and fourteen Python reference tests included. The scoped reference suite passed after the Chapter 10 QA correction; broader numerical, mathematical and editorial review remains pending.</p>
+<p><strong>Next:</strong> 10.8 — Perpetuities.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/PVPrimer/pvprimer.htm">Aswath Damodaran, NYU Stern — Present value primer (growing annuities)</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-2-annuities">OpenStax — Principles of Finance 2e, §8.2 Annuities</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.06-deferred-annuities.html">Previous · 10.6 — Deferred Annuities</a><a href="10.08-perpetuities.html">Next · 10.8 — Perpetuities</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

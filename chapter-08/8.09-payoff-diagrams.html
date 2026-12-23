@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.9 — Payoff Diagrams</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="89--payoff-diagrams">8.9 — Payoff Diagrams</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-purpose">1. Purpose</h2>
+<p><strong>Array inputs.</strong> Pass plain NumPy arrays. The lab rejects subclasses, including masked arrays, because a downstream operation can count the stored value behind a mask. Use NaN only where the stated field permits missing observations.</p>
+<p>A payoff diagram maps a hypothetical underlying price at a specified future event to a contract's terminal payoff. Unlike a time-series chart, its horizontal axis is a scenario variable, not time. Unlike a histogram, it assigns no frequency or probability to those scenarios.</p>
+<p>This section uses simple call and put examples to distinguish terminal payoff from a premium-adjusted profit calculation. The complete lab checks the strike kink, break-even prices, contract scaling, and plotted curves. It introduces diagram construction rather than option valuation or trading strategy selection.</p>
+<p>The terminal formulas are specified for a simplified European-style exercise-at-expiration model. No early exercise, financing, transaction costs, taxes, settlement frictions, or pre-expiration option-pricing model is included.</p>
+<h2 id="2-learning-objectives">2. Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Identify the underlying scenario price and the diagram's expiration scope.</li>
+<li>Distinguish a terminal option payoff from profit after the initial premium.</li>
+<li>Implement positive-part call and put formulas with NumPy.</li>
+<li>Scale per-unit results by signed contract count and a stated multiplier.</li>
+<li>Include strikes and break-even coordinates explicitly in the plotted grid.</li>
+<li>Reconcile plotted values against known cases and algebraic identities.</li>
+<li>Explain what a payoff diagram cannot establish about probabilities, prices, or exercise operations.</li>
+</ol>
+<p>Prerequisites: piecewise functions, NumPy arrays, and Sections 8.1–8.8. Broader option valuation belongs to later books in the series.</p>
+<h2 id="3-define-the-scenario-and-contract-units">3. Define the Scenario and Contract Units</h2>
+<p>Let <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>T</mi></msub><annotation encoding="application/x-tex">S_T</annotation></semantics></math></span> be the underlying price at expiration, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span> the strike, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span> or <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span> the initial call or put premium per underlying unit. All are expressed in consistent USD units in this fixture. The underlying scenario domain is nonnegative.</p>
+<p>Define the positive part as <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>+</mo></msup><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x^+=\max(x,0)</annotation></semantics></math></span>. For a long option on one underlying unit:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo>−</mo><mi>K</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>−</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">H_c(S_T)=(S_T-K)^+,\qquad H_p(S_T)=(K-S_T)^+.</annotation></semantics></math></span></p>
+<p>These are economic terminal exercise values in the stated model. They do not describe how a physically settled contract is processed, whether an exercise instruction is submitted, or which position an account holds afterward. Contract-specific settlement and exercise procedures require their own specifications.</p>
+<p>The Options Industry Council's long-call and long-put educational references support the expiration-value and break-even conventions used here [1,2]. The numerical fixture and charts are independently developed.</p>
+<h2 id="4-payoff-and-simplified-profit-are-different-curves">4. Payoff and Simplified Profit Are Different Curves</h2>
+<p>A long option's terminal payoff excludes the premium paid when the position was entered. Define the simplified undiscounted premium-adjusted results as:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Π</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>H</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>c</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Π</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>H</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi_c(S_T)=H_c(S_T)-c,\qquad
+\Pi_p(S_T)=H_p(S_T)-p.</annotation></semantics></math></span></p>
+<p>The premium was paid earlier than expiration. Subtracting it directly is an explicit <strong>no-carry simplification</strong>, not a claim that cash flows at different dates are economically equivalent. A financing-aware terminal profit calculation would require a convention for carrying the initial premium forward, plus any other applicable costs or cash flows. Present-value comparisons would require another stated convention.</p>
+<p>For this lab, the profit curve is the payoff curve shifted downward by the initial premium amount. A positive terminal payoff can still accompany negative simplified profit. For example, a call with strike 100 and premium 6 has payoff 3 at a terminal price of 103, but simplified profit -3 per underlying unit.</p>
+<p>Do not label both curves simply “payoff.” The figure names the solid line <strong>Terminal payoff</strong> and the dashed line <strong>Payoff minus initial premium (no carry)</strong>. They use the same units, allowing the premium gap to be inspected directly.</p>
+<h2 id="5-contract-count-multiplier-and-sign">5. Contract Count, Multiplier, and Sign</h2>
+<p>Let <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> be signed contract count and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> the number of underlying units represented per contract. Define:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>n</mi><mi>m</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mi>Q</mi><mi>H</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Π</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>−</mo><mtext mathvariant="normal">premium</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Q=nm,\qquad H_{\mathrm{position}}=QH,\qquad
+\Pi_{\mathrm{position}}=Q(H-\text{premium}).</annotation></semantics></math></span></p>
+<p>The fixture uses one long contract and a multiplier of 100. That multiplier is an explicit example input, not an assumption that every option contract has the same deliverable. Adjusted contracts and other products need their actual specifications.</p>
+<p>For positive <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, the premium term is an initial outflow. For negative <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, the model reverses the position's terminal payoff and premium cash-flow signs. The resulting short-position curve is the negative of the corresponding long-position curve under identical assumed premium and costs. This is an algebraic comparison, not a model of margin, borrowing, liquidation, or assignment exposure.</p>
+<p>Multiplying a per-unit premium of 6 by 100 gives an initial premium amount of USD 600 for one fixture call contract. Mixing a per-unit payoff with a per-contract premium would produce an incorrect vertical shift.</p>
+<h2 id="6-worked-call-and-put-examples">6. Worked Call and Put Examples</h2>
+<p>Use strike <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">K=100</annotation></semantics></math></span>, call premium <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">c=6</annotation></semantics></math></span>, put premium <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">p=4</annotation></semantics></math></span>, one long contract, and multiplier 100.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Terminal underlying price, USD</th>
+<th style="text-align: right;">Call payoff, USD/position</th>
+<th style="text-align: right;">Call simplified profit, USD/position</th>
+<th style="text-align: right;">Put payoff, USD/position</th>
+<th style="text-align: right;">Put simplified profit, USD/position</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-600</td>
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">9,600</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-600</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-600</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-400</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">106</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-400</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">1,400</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-400</td>
+</tr>
+</tbody>
+</table>
+</div><p>At the strike, both long terminal payoffs are zero, while the simplified profit values remain negative because of the premiums. The call's payoff rises above the strike; the put's payoff rises as the terminal price falls below the strike.</p>
+<p>For the positive premiums in this fixture, the simplified expiration break-even coordinates are:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 16"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mrow><mi>T</mi><mo>,</mo><mi>c</mi></mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">E</mi></mrow></msubsup><mo>=</mo><mi>K</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>106</mn><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>S</mi><mrow><mi>T</mi><mo>,</mo><mi>p</mi></mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">E</mi></mrow></msubsup><mo>=</mo><mi>K</mi><mo>−</mo><mi>p</mi><mo>=</mo><mn>96</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">S_{T,c}^{\mathrm{BE}}=K+c=106,\qquad
+S_{T,p}^{\mathrm{BE}}=K-p=96.</annotation></semantics></math></span></p>
+<p>Those formulas are specific to the stated no-carry, no-cost convention [1,2]. The call's maximum loss under that convention is the premium amount, USD 600; the put's is USD 400. With <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>T</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_T\geq0</annotation></semantics></math></span>, the fixture put's maximum payoff is USD 10,000 at zero underlying price. A finite displayed call-price range is not an upper bound on its mathematical payoff.</p>
+<p>The reusable helper permits other nonnegative premiums. If a put premium exceeds its strike, the formal <code>K - premium</code> crossing lies outside the nonnegative underlying domain. With a zero premium, an entire zero-payoff region also has zero simplified profit, so the usual crossing is not necessarily the only break-even scenario. The plotted fixture avoids these edge cases and marks only its stated positive-premium break-even points.</p>
+<h2 id="7-build-a-scenario-grid-that-retains-kinks">7. Build a Scenario Grid That Retains Kinks</h2>
+<p>The chart uses terminal underlying prices from 0 through 180 and explicitly inserts the strike and both break-even prices. A coarse grid that omits the strike can draw a straight segment across the change in slope, rounding away the contract's piecewise shape.</p>
+<p>For example, connecting call payoffs only at prices 90 and 110 would draw a positive interpolated payoff at 100, even though the call payoff there is exactly zero. Include the kink itself before drawing line segments.</p>
+<p>NumPy's elementwise <code>maximum</code> implements the positive-part calculation [3]:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>call_payoff = np.maximum(terminal_prices - strike, 0.0)
+put_payoff = np.maximum(strike - terminal_prices, 0.0)</code></pre>
+<p>These are illustrative per-unit formulas for validated inputs. The complete helper also checks bounds and applies the position units. Once all relevant kinks are included, straight segments describe the specified piecewise-linear terminal formulas accurately between scenario points. This is different from claiming that observed market prices move linearly between dates.</p>
+<p>The horizontal range is a visualization choice. It is not a confidence interval, forecast range, or statement about possible future prices. No probability distribution is attached to the grid.</p>
+<h2 id="8-diagram-labels-and-interpretation">8. Diagram Labels and Interpretation</h2>
+<p>Each panel identifies long call or long put, strike 100, and its per-unit premium. The horizontal axis says <strong>underlying price at expiration</strong>, and the vertical axis says <strong>USD per position (1 contract, multiplier 100)</strong>.</p>
+<p>A horizontal zero line separates positive and negative simplified outcomes. A vertical dotted line marks the strike. A black marker and annotation identify the simplified-profit break-even coordinate. That coordinate is where the profit curve crosses zero, not where the payoff curve first becomes positive.</p>
+<p>Both panels use a common vertical scale for comparison. This makes the put's large payoff at a zero underlying price visible alongside the finite displayed call range. Different vertical scaling could emphasize the premium region but would require clear labeling; it would not change the numerical results.</p>
+<p>The diagram is not an option-price curve before expiration. Before expiration, market value can depend on additional inputs and contract terms. Replacing a pre-expiration quote with intrinsic value would answer a different question. No volatility, discount curve, dividend model, Greeks, or probability estimate is calculated here.</p>
+<h2 id="9-algebraic-checks-before-visual-inspection">9. Algebraic Checks Before Visual Inspection</h2>
+<p>Under the same strike and terminal scenario, the long per-unit terminal payoffs satisfy:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 18"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>H</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>S</mi><mi>T</mi></msub><mo>−</mo><mi>K</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">H_c(S_T)-H_p(S_T)=S_T-K.</annotation></semantics></math></span></p>
+<p>The tests verify this identity at a dense set of terminal scenarios. It is an identity between the defined terminal positive-part functions, <strong>not</strong> a present-value put-call parity pricing assertion. No option premiums, discount factors, or dividends are implied by it.</p>
+<p>Other checks include:</p>
+<ul>
+<li>Long call payoff is nondecreasing in <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 19"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>T</mi></msub><annotation encoding="application/x-tex">S_T</annotation></semantics></math></span>.</li>
+<li>Long put payoff is nonincreasing in <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 20"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>T</mi></msub><annotation encoding="application/x-tex">S_T</annotation></semantics></math></span>.</li>
+<li>Both long payoffs are zero at <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 21"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">S_T=K</annotation></semantics></math></span>.</li>
+<li>Payoff minus simplified profit equals the signed initial premium amount at every scenario.</li>
+<li>Reversing contract sign negates the model outputs; doubling contract count doubles them.</li>
+</ul>
+<p>These financial-shape and arithmetic checks can detect errors that a visually smooth chart would conceal. A correctly drawn line alone does not validate its units or premium convention.</p>
+<h2 id="10-lab-contract-and-implementation">10. Lab Contract and Implementation</h2>
+<p>Create <code>visualization_lab_89</code> and save the following files. The lab is standalone and requires NumPy and Matplotlib; pandas is not required.</p>
+<p>The terminal-price grid must be a one-dimensional real numeric NumPy array with 2–10,001 finite values, strictly increasing within <code>[0,1e6]</code>. Missing values, duplicate scenarios, negative scenarios, and unsorted arrays are rejected. A zero underlying scenario is permitted even though earlier return calculations required positive observed prices; terminal payoff and price-return logarithms have different domains.</p>
+<p>Strike must be a finite real scalar in <code>(0,1e6]</code> and premium a finite real scalar in <code>[0,1e6]</code>, excluding Booleans. Kind is <code>call</code> or <code>put</code>. Signed contract count is an integer from -100 through 100, and multiplier is an integer from 1 through 10,000; Booleans are excluded. A zero position is permitted and produces zero amounts.</p>
+<p>These are teaching bounds, not market contract specifications. The helper calculates the supplied scenarios and does not insert kinks automatically. The fixed figure builder inserts the fixture's strike and break-even coordinates explicitly. Change its labels, range, and critical coordinates together when adapting the illustration.</p>
+<h3 id="payoff_diagramspy"><code>payoff_diagrams.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Terminal option payoff and simplified undiscounted profit, not option pricing."""
+from numbers import Real
+from operator import le, lt
+from pathlib import Path
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+import numpy as np
+
+
+def option_result(terminal_prices: object, strike: object, premium: object, kind: object, contracts: object = 1, multiplier: object = 100) -&gt; tuple[np.ndarray, np.ndarray, np.ndarray]:
+    if (isinstance(strike, (bool, np.bool_)) or not isinstance(strike, Real)
+            or isinstance(premium, (bool, np.bool_)) or not isinstance(premium, Real)):
+        raise ValueError("strike and premium must be real scalars excluding Boolean values")
+    if not (lt(0, strike) and le(strike, 1e6)):
+        raise ValueError('strike must be finite and in (0,1e6]')
+    if not (le(0, premium) and le(premium, 1e6)):
+        raise ValueError('premium must be finite and in [0,1e6]')
+    strike, premium = float(strike), float(premium)
+    if not 0 &lt; strike &lt;= 1e6 or not 0 &lt;= premium &lt;= 1e6:
+        raise ValueError('scalar rounds outside supported float64 range')
+    for name, value, lower, upper in [('contracts', contracts, -100, 100),
+                                       ('multiplier', multiplier, 1, 10000)]:
+        if (isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer))
+                or not lower &lt;= value &lt;= upper):
+            raise ValueError(f'{name} must be an integer in [{lower},{upper}]')
+    if kind not in ('call', 'put'):
+        raise ValueError('kind must be call or put')
+    if (type(terminal_prices) is not np.ndarray or terminal_prices.ndim != 1
+            or terminal_prices.dtype.kind not in 'iuf'
+            or not 2 &lt;= len(terminal_prices) &lt;= 10001):
+        raise ValueError('terminal_prices must be a 1-D real numeric array with 2..10001 values')
+    s = terminal_prices.astype(float, copy=True)
+    if (not np.isfinite(s).all() or (s &lt; 0).any() or (s &gt; 1e6).any()
+            or not np.all(s[1:] &gt; s[:-1])):
+        raise ValueError('terminal prices must strictly increase within [0,1e6]')
+    intrinsic = np.maximum(s-strike, 0.) if kind == 'call' else np.maximum(strike-s, 0.)
+    if not isinstance(contracts, (int, np.integer)) or not isinstance(multiplier, (int, np.integer)):
+        raise ValueError("integer position required")
+    units = int(contracts)*int(multiplier)
+    payoff = units*intrinsic
+    profit = payoff-units*float(premium)
+    return s, payoff, profit
+
+
+def build_figure() -&gt; tuple[Figure, np.ndarray]:
+    strike, call_premium, put_premium = 100., 6., 4.
+    # Include the kink and break-even prices explicitly, not by interpolation.
+    grid = np.unique(np.r_[np.linspace(0., 180., 181), strike,
+                            strike+call_premium, strike-put_premium])
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5), sharex=True, sharey=True,
+                             layout='constrained')
+    for ax, kind, premium, breakeven in [
+            (axes[0], 'call', call_premium, strike+call_premium),
+            (axes[1], 'put', put_premium, strike-put_premium)]:
+        s, payoff, profit = option_result(grid, strike, premium, kind)
+        ax.plot(s, payoff, color='#0072B2', linewidth=2, label='Terminal payoff')
+        ax.plot(s, profit, color='#D55E00', linestyle='--', linewidth=2,
+                 label='Payoff minus initial premium (no carry)')
+        ax.axhline(0, color='gray', linewidth=.8)
+        ax.axvline(strike, color='gray', linestyle=':', label='Strike 100')
+        ax.scatter([breakeven], [0], color='black', s=25, zorder=4)
+        ax.annotate(f'Break-even {breakeven:.0f}', xy=(breakeven, 0),
+                     xytext=((-40, 55) if kind == 'call' else (40, 55)),
+                     textcoords='offset points', ha='center', fontsize=8,
+                     arrowprops={'arrowstyle': '-&gt;', 'color': 'gray'})
+        ax.set(title=f'Long {kind} | strike 100 | premium {premium:.0f} per unit',
+                xlabel='Underlying price at expiration (USD per unit)')
+        ax.legend(loc='upper right', fontsize=7)
+        ax.grid(alpha=.2)
+    axes[0].set_ylabel('USD per position (1 contract, multiplier 100)')
+    fig.suptitle('Synthetic expiration diagrams | payoff and simplified profit are different')
+    fig.supxlabel('No probabilities, early exercise, fees, taxes, financing, or pre-expiration option valuation', fontsize=9)
+    return fig, axes
+
+
+def main() -&gt; None:
+    prices = np.array([0., 96., 100., 106., 120.])
+    for kind, premium in [('call', 6.), ('put', 4.)]:
+        _, payoff, profit = option_result(prices, 100., premium, kind)
+        print(f'{kind}: terminal prices {prices.tolist()}')
+        print(f'  payoff USD: {payoff.tolist()}')
+        print(f'  simplified profit USD: {profit.tolist()}')
+    fig, _ = build_figure()
+    try:
+        Path('output').mkdir(exist_ok=True)
+        fig.savefig('output/payoff_diagrams.png', dpi=150)
+    finally:
+        plt.close(fig)
+    print('Saved output/payoff_diagrams.png')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The calculation helper returns an independent copy of the terminal-price grid plus payoff and simplified-profit arrays. It does not mutate the caller's scenarios. The figure builder uses the same helper as the demonstration table and tests.</p>
+<p>Agg writes a PNG without a desktop window. The caller saves and closes the Figure in a <code>finally</code> block. Re-running the demonstration replaces that output.</p>
+<h2 id="11-reference-tests">11. Reference Tests</h2>
+<h3 id="test_payoff_diagramspy"><code>test_payoff_diagrams.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import tempfile
+import unittest
+from fractions import Fraction
+from pathlib import Path
+import numpy as np
+from numpy.testing import assert_allclose, assert_array_equal
+from payoff_diagrams import option_result, build_figure
+import matplotlib.pyplot as plt
+
+
+class PayoffTests(unittest.TestCase):
+    def test_known_call_and_put_values(self) -&gt; None:
+        s = np.array([0., 96., 100., 106., 120.])
+        _, payoff, profit = option_result(s, 100, 6, 'call')
+        assert_allclose(payoff, [0, 0, 0, 600, 2000])
+        assert_allclose(profit, [-600, -600, -600, 0, 1400])
+        _, fp, fg = option_result(s, Fraction(100), Fraction(6), 'call')
+        assert_allclose(fp, payoff); assert_allclose(fg, profit)
+        _, payoff, profit = option_result(s, 100, 4, 'put')
+        assert_allclose(payoff, [10000, 400, 0, 0, 0])
+        assert_allclose(profit, [9600, 0, -400, -400, -400])
+
+    def test_kinks_breakeven_and_premium_gap(self) -&gt; None:
+        s = np.array([96., 100., 106.])
+        _, call, cp = option_result(s, 100, 6, 'call')
+        _, put, pp = option_result(s, 100, 4, 'put')
+        self.assertEqual(call[1], 0); self.assertEqual(put[1], 0)
+        self.assertEqual(cp[-1], 0); self.assertEqual(pp[0], 0)
+        assert_allclose(call-cp, 600); assert_allclose(put-pp, 400)
+
+    def test_short_mirror_and_position_scaling(self) -&gt; None:
+        s = np.array([0., 100., 120.])
+        _, payoff, profit = option_result(s, 100, 6, 'call')
+        _, shortpay, shortprofit = option_result(s, 100, 6, 'call', contracts=-1)
+        assert_allclose(shortpay, -payoff); assert_allclose(shortprofit, -profit)
+        _, doubled, dp = option_result(s, 100, 6, 'call', contracts=2)
+        assert_allclose(doubled, 2*payoff); assert_allclose(dp, 2*profit)
+
+    def test_terminal_identity_and_monotonicity(self) -&gt; None:
+        s = np.linspace(0, 200, 201)
+        _, call, _ = option_result(s, 100, 6, 'call', multiplier=1)
+        _, put, _ = option_result(s, 100, 4, 'put', multiplier=1)
+        assert_allclose(call-put, s-100)
+        self.assertTrue((np.diff(call) &gt;= 0).all())
+        self.assertTrue((np.diff(put) &lt;= 0).all())
+
+    def test_invalid_scalars(self) -&gt; None:
+        s = np.array([0., 100.])
+        for strike in [True, 0, -1, np.nan, np.inf, '100']:
+            with self.assertRaises(ValueError): option_result(s, strike, 6, 'call')
+        for premium in [False, -1, np.nan, np.inf, '6']:
+            with self.assertRaises(ValueError): option_result(s, 100, premium, 'call')
+        cases: list[dict[str, object]] = [{'kind': 'other'}, {'kind': 'call', 'contracts': True},
+                       {'kind': 'call', 'contracts': 1.5}, {'kind': 'call', 'multiplier': 0}]
+        for kwargs in cases:
+            with self.assertRaises(ValueError): option_result(s, 100, 6, **kwargs)
+
+    def test_invalid_terminal_grid(self) -&gt; None:
+        for s in [np.array([0.]), np.array([0., np.nan]), np.array([-1., 1.]),
+                  np.array([100., 0.]), np.array([0., 0.]), np.array(['0', '100']),
+                  np.array([[0., 100.]])]:
+            with self.assertRaises(ValueError): option_result(s, 100, 6, 'call')
+
+    def test_source_and_outputs_independent(self) -&gt; None:
+        s = np.array([0., 100., 120.]); original = s.copy()
+        x, payoff, profit = option_result(s, 100, 6, 'call')
+        x[0] = 99; payoff[-1] = 99
+        assert_array_equal(s, original); self.assertEqual(profit[-1], 1400)
+
+    def test_artists_png_and_cleanup(self) -&gt; None:
+        before = set(plt.get_fignums()); fig, axes = build_figure()
+        try:
+            for ax, gap, kink, be in [(axes[0], 600, 100, 106), (axes[1], 400, 100, 96)]:
+                x = ax.lines[0].get_xdata()
+                self.assertIn(kink, x); self.assertIn(be, x)
+                assert_allclose(ax.lines[0].get_ydata()-ax.lines[1].get_ydata(), gap)
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder)/'payoff.png'; fig.savefig(path)
+                self.assertEqual(path.read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        finally:
+            plt.close(fig)
+        self.assertEqual(set(plt.get_fignums()), before)
+
+
+if __name__ == '__main__':
+    unittest.main()</code></pre>
+<p>The eight methods check known call/put table values, strike and break-even behavior, the premium gap, signed-position symmetry and scaling, the terminal payoff identity and monotonicity, invalid scalars/grids, source independence, and the plotted curve data plus PNG export/cleanup.</p>
+<p>The identity and shape tests supplement the known-value examples rather than merely checking that a function called another function. Image-signature and Artist tests verify the exported format and supplied data; the PNG also needs a separate visual inspection for labels, line distinctions, and annotation placement.</p>
+<h2 id="12-environment-and-execution">12. Environment and Execution</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, and Matplotlib 3.10.8 on Linux. These are tested versions, not a claim about the latest releases.</p>
+<p>Windows PowerShell, from the parent of the lab directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3.12 -m venv .venv-89
+.\.venv-89\Scripts\python.exe -m pip install numpy==2.3.5 matplotlib==3.10.8
+Set-Location visualization_lab_89
+..\.venv-89\Scripts\python.exe -m unittest -v
+..\.venv-89\Scripts\python.exe payoff_diagrams.py
+..\.venv-89\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3.12 -m venv .venv-89
+.venv-89/bin/python -m pip install numpy==2.3.5 matplotlib==3.10.8
+cd visualization_lab_89
+../.venv-89/bin/python -m unittest -v
+../.venv-89/bin/python payoff_diagrams.py
+../.venv-89/bin/python -m compileall -q .</code></pre>
+<p>Windows and macOS command paths are provided for readers; publication execution was on Linux. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>call: terminal prices [0.0, 96.0, 100.0, 106.0, 120.0]
+  payoff USD: [0.0, 0.0, 0.0, 600.0, 2000.0]
+  simplified profit USD: [-600.0, -600.0, -600.0, 0.0, 1400.0]
+put: terminal prices [0.0, 96.0, 100.0, 106.0, 120.0]
+  payoff USD: [10000.0, 400.0, 0.0, 0.0, 0.0]
+  simplified profit USD: [9600.0, 0.0, -400.0, -400.0, -400.0]
+Saved output/payoff_diagrams.png</code></pre>
+<p>The suite reports eight passing test methods; compilation succeeds quietly.</p>
+<h2 id="13-inspect-and-reconcile-the-figure">13. Inspect and Reconcile the Figure</h2>
+<p>Open <code>output/payoff_diagrams.png</code> and verify:</p>
+<ol type="1">
+<li>The x-axis is terminal underlying price rather than a date or observation number.</li>
+<li>Both payoff lines have a kink at strike 100 and are zero at that strike.</li>
+<li>The call profit line is USD 600 below its payoff line; the put profit line is USD 400 below its payoff line.</li>
+<li>The marked profit break-even points are 106 for the call and 96 for the put.</li>
+<li>The displayed put payoff reaches USD 10,000 at underlying price zero; the call payoff continues upward toward the right edge.</li>
+<li>The legend distinguishes payoff from premium-adjusted profit, and the annotation arrows point to zero-profit crossings without concealing the kink.</li>
+<li>The footer states the omitted timing, cost, probability, and valuation assumptions.</li>
+</ol>
+<p>A finite chart ends at its displayed scenario range. Do not infer a maximum call payoff merely because its line stops at terminal price 180. The mathematical formula defines the continuation; the plotted range determines what is visible.</p>
+<h2 id="14-common-errors-and-extensions">14. Common Errors and Extensions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Consequence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Labeling intrinsic payoff as profit</td>
+<td>Premium cost disappears</td>
+<td>Plot or state the premium-adjusted result separately</td>
+</tr>
+<tr class="even">
+<td>Mixing per-unit and per-contract amounts</td>
+<td>Vertical shifts and break-even interpretation become inconsistent</td>
+<td>Apply one explicit multiplier and position convention</td>
+</tr>
+<tr class="odd">
+<td>Omitting the strike from a coarse scenario grid</td>
+<td>The kink can be connected incorrectly</td>
+<td>Insert critical coordinates explicitly</td>
+</tr>
+<tr class="even">
+<td>Calling the horizontal axis time</td>
+<td>Scenario ordering looks like a market path</td>
+<td>Label terminal underlying price</td>
+</tr>
+<tr class="odd">
+<td>Treating a scenario range as a forecast interval</td>
+<td>Adds unsupported probability meaning</td>
+<td>Keep scenario support separate from a probability model</td>
+</tr>
+<tr class="even">
+<td>Using the expiration curve as a pre-expiration option quote</td>
+<td>Omits time and pricing inputs</td>
+<td>Use a separately specified valuation model</td>
+</tr>
+<tr class="odd">
+<td>Subtracting a premium without naming timing assumptions</td>
+<td>Profit convention is ambiguous</td>
+<td>State no-carry simplification or model the cash-flow timing</td>
+</tr>
+<tr class="even">
+<td>Interpreting short symmetry as an operational risk model</td>
+<td>Omits margin, assignment, and financing mechanics</td>
+<td>Keep the algebraic scope explicit</td>
+</tr>
+</tbody>
+</table>
+</div><p>For a multi-leg terminal position, add compatible leg payoff arrays on a common scenario grid and expiration basis. Insert every leg's strike and apply each signed quantity/multiplier separately. Premiums and costs must also be combined consistently. Different expirations, path-dependent contracts, barriers, and early exercise require additional modeling; a single terminal-price axis may not contain enough information.</p>
+<p>The present lab deliberately stops at two simple terminal contracts and their signed algebra. It is an original visualization exercise, not a trading recommendation.</p>
+<h2 id="15-exercises-and-answer-guidance">15. Exercises and Answer Guidance</h2>
+<ol type="1">
+<li><strong>Payoff versus profit:</strong> At <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 22"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mn>103</mn></mrow><annotation encoding="application/x-tex">S_T=103</annotation></semantics></math></span>, what are the fixture call's per-position payoff and simplified profit?<br>
+<strong>Guidance:</strong> Payoff USD 300; simplified profit USD -300.</li>
+<li><strong>Strike:</strong> Why is the long call's simplified profit not zero at <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 23"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">S_T=100</annotation></semantics></math></span>?<br>
+<strong>Guidance:</strong> The terminal payoff is zero but the initial premium amount was USD 600.</li>
+<li><strong>Break-even:</strong> Increase the call premium to 8 while keeping strike 100. What is the no-carry break-even?<br>
+<strong>Guidance:</strong> Terminal underlying price 108; the curve shifts down by an additional USD 200 for one fixture contract.</li>
+<li><strong>Put boundary:</strong> What is the fixture put payoff at underlying price zero?<br>
+<strong>Guidance:</strong> USD 10,000 per position; simplified profit is USD 9,600.</li>
+<li><strong>Multiplier:</strong> Change the multiplier from 100 to 10. What changes?<br>
+<strong>Guidance:</strong> Every monetary payoff/profit amount is one tenth as large; the per-unit strike and break-even prices are unchanged.</li>
+<li><strong>Kink grid:</strong> Why is it unsafe to plot call payoff only at terminal prices 90 and 110?<br>
+<strong>Guidance:</strong> Connecting the two endpoints would imply a positive payoff at strike 100; include the kink itself.</li>
+<li><strong>Terminal identity:</strong> What does <code>call_payoff - put_payoff = S_T - K</code> verify?<br>
+<strong>Guidance:</strong> An identity of the defined per-unit terminal positive-part functions, not a present option-pricing relationship.</li>
+<li><strong>Scope:</strong> Can this chart determine an option's value one month before expiration?<br>
+<strong>Guidance:</strong> No. It specifies terminal outcomes and a simplified premium adjustment, not a pre-expiration pricing model.</li>
+</ol>
+<h2 id="16-verified-primary-references">16. Verified Primary References</h2>
+<ol type="1">
+<li>Options Industry Council, <a href="https://www.optionseducation.org/strategies/all-strategies/long-call">Long Call</a>: expiration intrinsic-value and premium-inclusive break-even conventions. Used to verify the call definition, not to reproduce the source's strategy prose or chart.</li>
+<li>Options Industry Council, <a href="https://www.optionseducation.org/strategies/all-strategies/long-put">Long Put</a>: expiration intrinsic value, premium-inclusive break-even, and nonnegative-underlying payoff boundary. Used for definition checks; the lab uses its own fixture and chart.</li>
+<li>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.maximum.html"><code>numpy.maximum</code></a>: elementwise positive-part implementation.</li>
+</ol>
+<p>The formulas are stated under explicit assumptions. The numerical example, chart layout, code, tests, tables, exercises, and explanatory prose were independently developed. No market option quotes, external payoff image, or source example implementation was copied.</p>
+<h2 id="17-editorial-and-validation-record">17. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original payoff/profit explanation, call/put fixture, scenario-grid policy, complete implementation, tests, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Primary options-education and official NumPy references checked; eight tests, demonstration, and compilation passed in the stated Linux runtime. Known values, kinks, break-even coordinates, terminal identity, sign/scaling, and plotted premium gaps were reconciled.</li>
+<li><strong>Production + Copyright Review:</strong> PNG exported and visually inspected for units, payoff/profit line distinctions, strike kinks, break-even annotations, common scale, and scope labels. Full code and primary references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this section's teaching scope. Review was author-performed, not independent derivative-model validation, external editorial certification, or Windows runtime evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.10 — Interest and Investment Growth Curves.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.08-portfolio-visualizations.html">Previous · 8.8 — Portfolio Visualizations</a><a href="8.10-interest-and-investment-growth-curves.html">Next · 8.10 — Interest and Investment Growth Curves</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

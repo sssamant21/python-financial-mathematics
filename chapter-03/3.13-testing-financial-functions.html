@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.13 — Testing Financial Functions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="313--testing-financial-functions">3.13 — Testing Financial Functions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> Revised manuscript — detailed scoped review; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<hr>
+<h2 id="3131-purpose">3.13.1 Purpose</h2>
+<p>Financial tests should verify the documented model, not simply repeat the implementation's expression.</p>
+<p>This section builds a standard-library unittest suite around fixed_present_value from Section 3.12. It checks independent known values, boundaries, invalid inputs, directional behavior, reproducibility, and context preservation.</p>
+<p>The function remains unchanged. Separating its implementation from the test module demonstrates how to test an existing contract rather than quietly changing the model to make a test pass.</p>
+<h2 id="3132-learning-objectives">3.13.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Translate a financial contract into test cases.</li>
+<li>Choose independent expected values.</li>
+<li>Use unittest assertions, exception checks, and subtests.</li>
+<li>Apply a documented Decimal tolerance.</li>
+<li>Verify numerical-state preservation.</li>
+<li>Demonstrate that a deliberate defect is detected.</li>
+<li>Report results without implying complete model certification.</li>
+</ol>
+<h2 id="3133-start-with-the-contract">3.13.3 Start with the Contract</h2>
+<p>The function under test discounts a finite nonnegative Decimal amount using a constant effective periodic rate greater than -1 and matching integer periods from 0 through 1000, excluding bool.</p>
+<p>It returns the period-0 equivalent in the original currency. It performs no currency conversion, intermediate cash-flow modeling, or explicit currency quantization.</p>
+<p>Section 3.12 fixes its internal numerical context at precision 40 with specified rounding, limits, flags, and traps. The tests should verify that the caller's context is preserved, rather than assuming ambient arithmetic governs this function.</p>
+<h2 id="3134-design-a-test-matrix">3.13.4 Design a Test Matrix</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Example</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Known value</td>
+<td>125 discounted one period at 25%</td>
+<td>Exactly 100</td>
+</tr>
+<tr class="even">
+<td>Multiple periods</td>
+<td>121 discounted two periods at 10%</td>
+<td>Exactly 100</td>
+</tr>
+<tr class="odd">
+<td>Boundary</td>
+<td>Zero periods</td>
+<td>Amount preserved after validation</td>
+</tr>
+<tr class="even">
+<td>Boundary</td>
+<td>Zero amount or rate</td>
+<td>Documented zero behavior</td>
+</tr>
+<tr class="odd">
+<td>Supported negative rate</td>
+<td>900 discounted one period at -10%</td>
+<td>Exactly 1000</td>
+</tr>
+<tr class="even">
+<td>Representation</td>
+<td>String amount, float rate, bool count</td>
+<td>TypeError</td>
+</tr>
+<tr class="odd">
+<td>Domain</td>
+<td>NaN, negative amount, rate -1</td>
+<td>ValueError</td>
+</tr>
+<tr class="even">
+<td>Numerical failure</td>
+<td>Extreme growth factor</td>
+<td>Overflow</td>
+</tr>
+<tr class="odd">
+<td>Qualitative</td>
+<td>Higher positive discount rate</td>
+<td>Lower PV</td>
+</tr>
+<tr class="even">
+<td>Isolation</td>
+<td>Different caller settings</td>
+<td>Same result; unchanged settings and flags</td>
+</tr>
+</tbody>
+</table>
+</div><p>These examples are independently reasoned from simple accumulation relationships. They are not obtained by calling another implementation that shares the same helper.</p>
+<h2 id="3135-assertions-and-test-structure">3.13.5 Assertions and Test Structure</h2>
+<p>A unittest test case groups related test methods. Each method begins with test_ and should return None.</p>
+<p>assertEqual compares expected values, assertIsInstance checks representation, assertLess and assertGreater express direction, and assertRaises verifies failure behavior.</p>
+<p>subTest labels cases inside a loop so a failing input can be identified without hiding other cases in that method.</p>
+<p>unittest assertion methods remain active under Python optimization. They are different from the bare assert statements used in earlier instructional labs. Production input validation should still use explicit guards and exceptions.</p>
+<h2 id="3136-exact-values-and-tolerances">3.13.6 Exact Values and Tolerances</h2>
+<p>Use exact equality when the known result is representable and the chosen calculation reaches it under the documented policy.</p>
+<p>For a nonterminating result, compare the error against an explicitly justified tolerance. Do not convert Decimal values to float merely to compare them.</p>
+<p>The suite uses 100/3 as a rational reference: discounting 100 one period at rate 2 gives 100/3. A separate explicitly configured 60-digit half-even context computes the reference and the comparison; the tested function uses 40 digits. Precision alone would inherit the caller’s rounding, exponent limits and traps.</p>
+<p>The 1e-36 absolute tolerance is suitable for that particular result scale and precision. It is not a general currency threshold. A broader library should define relative and absolute tolerances appropriate to each quantity.</p>
+<h2 id="3137-hands-on-lab--test-the-existing-function">3.13.7 Hands-On Lab — Test the Existing Function</h2>
+<p>First save the complete Section 3.12 lab as reproducibility_lab.py. Save the following test module beside it as test_financial_functions.py.</p>
+<p>Both files must be in the current working directory. The test imports the function without running Section 3.12's entry-point demonstrations.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Contract tests for the Section 3.12 fixed-policy present value."""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation,
+    Overflow, ROUND_DOWN, ROUND_HALF_EVEN,
+    getcontext,
+    localcontext,
+)
+import unittest
+
+from reproducibility_lab import fixed_present_value
+
+
+class TestPresentValue(unittest.TestCase):
+    """Check the public financial and numerical contract."""
+
+    def test_known_values(self) -&gt; None:
+        cases = [
+            ("125", "0.25", 1, "100"),
+            ("121", "0.10", 2, "100"),
+            ("900", "-0.10", 1, "1000"),
+        ]
+        for amount, rate, periods, expected in cases:
+            with self.subTest(amount=amount, rate=rate, periods=periods):
+                actual = fixed_present_value(
+                    Decimal(amount),
+                    periodic_rate=Decimal(rate),
+                    periods=periods,
+                )
+                self.assertEqual(actual, Decimal(expected))
+                self.assertIsInstance(actual, Decimal)
+
+    def test_zero_boundaries(self) -&gt; None:
+        self.assertEqual(
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0.05"), periods=0
+            ),
+            Decimal("100"),
+        )
+        self.assertEqual(
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0"), periods=10
+            ),
+            Decimal("100"),
+        )
+        self.assertEqual(
+            fixed_present_value(
+                Decimal("0"), periodic_rate=Decimal("0.05"), periods=10
+            ),
+            Decimal("0"),
+        )
+
+    def test_horizon_upper_boundary(self) -&gt; None:
+        self.assertEqual(
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0"), periods=1000
+            ),
+            Decimal("100"),
+        )
+        with self.assertRaises(ValueError):
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0"), periods=1001
+            )
+
+    def test_wrong_representations(self) -&gt; None:
+        # Objects deliberately violate the static signature. The targeted
+        # ignores document the runtime-boundary purpose of these calls.
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                "100", periodic_rate=Decimal("0.05"), periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal("100"), periodic_rate=0.05, periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0.05"), periods=1.5  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0.05"), periods=True
+            )
+
+    def test_invalid_amounts(self) -&gt; None:
+        for amount in ("-1", "NaN", "Infinity", "-Infinity"):
+            with self.subTest(amount=amount):
+                with self.assertRaises(ValueError):
+                    fixed_present_value(
+                        Decimal(amount),
+                        periodic_rate=Decimal("0.05"),
+                        periods=2,
+                    )
+
+    def test_invalid_rates_even_at_zero_horizon(self) -&gt; None:
+        for rate in ("-1", "-1.01", "NaN", "Infinity", "-Infinity"):
+            with self.subTest(rate=rate):
+                with self.assertRaises(ValueError):
+                    fixed_present_value(
+                        Decimal("100"),
+                        periodic_rate=Decimal(rate),
+                        periods=0,
+                    )
+
+    def test_negative_horizon(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("0.05"), periods=-1
+            )
+
+    def test_discount_direction(self) -&gt; None:
+        low_rate = fixed_present_value(
+            Decimal("100"), periodic_rate=Decimal("0.03"), periods=2
+        )
+        high_rate = fixed_present_value(
+            Decimal("100"), periodic_rate=Decimal("0.07"), periods=2
+        )
+        longer = fixed_present_value(
+            Decimal("100"), periodic_rate=Decimal("0.03"), periods=3
+        )
+        self.assertLess(high_rate, low_rate)
+        self.assertLess(longer, low_rate)
+
+    def test_nonterminating_reference(self) -&gt; None:
+        reference_policy = Context(
+            prec=60, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(reference_policy):
+            expected = Decimal("100") / Decimal("3")
+            actual = fixed_present_value(
+                Decimal("100"), periodic_rate=Decimal("2"), periods=1
+            )
+            self.assertLessEqual(abs(actual - expected), Decimal("1e-36"))
+
+    def test_repetition_and_order_independence(self) -&gt; None:
+        rates = [Decimal("0.03"), Decimal("0.07")]
+        first = [
+            fixed_present_value(
+                Decimal("1000"), periodic_rate=r, periods=2
+            )
+            for r in rates
+        ]
+        second = [
+            fixed_present_value(
+                Decimal("1000"), periodic_rate=r, periods=2
+            )
+            for r in reversed(rates)
+        ]
+        self.assertEqual(first, list(reversed(second)))
+        self.assertEqual(
+            first[0],
+            fixed_present_value(
+                Decimal("1000"), periodic_rate=rates[0], periods=2
+            ),
+        )
+
+    def test_caller_context_preserved_on_success(self) -&gt; None:
+        reference = fixed_present_value(
+            Decimal("1000"), periodic_rate=Decimal("0.037"), periods=17
+        )
+        with localcontext() as outer:
+            outer.prec = 6
+            outer.rounding = ROUND_DOWN
+            outer.Emin = -9
+            outer.Emax = 9
+            outer.traps[Inexact] = True
+            outer.flags[Inexact] = True
+            flags_before = dict(outer.flags)
+            traps_before = dict(outer.traps)
+            settings_before = (
+                outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                outer.capitals, outer.clamp,
+            )
+            actual = fixed_present_value(
+                Decimal("1000"), periodic_rate=Decimal("0.037"), periods=17
+            )
+            self.assertEqual(actual, reference)
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+            self.assertEqual(
+                (
+                    outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                    outer.capitals, outer.clamp,
+                ),
+                settings_before,
+            )
+
+    def test_context_restored_after_arithmetic_failure(self) -&gt; None:
+        with localcontext() as outer:
+            flags_before = dict(outer.flags)
+            traps_before = dict(outer.traps)
+            with self.assertRaises(Overflow):
+                fixed_present_value(
+                    Decimal("1000"),
+                    periodic_rate=Decimal("1e999999"),
+                    periods=2,
+                )
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -m unittest -v test_financial_functions</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 -m unittest -v test_financial_functions</code></pre>
+<p>Expected summary, with elapsed time varying:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="text"><code>Ran 12 tests in ...s
+
+OK</code></pre>
+<p>The count refers to test methods. Methods containing subtests exercise several input cases, so 12 is not the number of all individual assertions or data points.</p>
+<p>If mypy is installed as introduced in Section 3.7, check both modules with --strict. The three targeted arg-type ignores belong only to deliberately invalid runtime calls, not the implementation.</p>
+<h2 id="3138-prove-a-test-can-detect-a-defect">3.13.8 Prove a Test Can Detect a Defect</h2>
+<p>In a temporary copy of the Section 3.12 module, change the result calculation from division by growth to multiplication by growth.</p>
+<p>Run the suite against that temporary copy. The independent known-value test must fail: 125 multiplied by 1.25 is 156.25, whereas the documented present value is 100.</p>
+<p>Restore the correct implementation and confirm the suite passes. Keep the canonical manuscript unchanged.</p>
+<p>Run each version in a fresh Python process to avoid importing a cached module. Keep bytecode caches separate or use a fresh temporary directory for each copy. Confirm the failure is an assertion about the computed value. An import error would say nothing about the formula.</p>
+<p>This is a small manual mutation exercise. It demonstrates that selected tests detect one consequential defect; it is not a complete mutation-testing campaign.</p>
+<h2 id="3139-do-not-mirror-the-implementation">3.13.9 Do Not Mirror the Implementation</h2>
+<p>A test that computes expected = amount / (1 + rate) ** periods using the same policy can reproduce the exact formula error being investigated.</p>
+<p>Use simple hand-checkable cases, a separately reasoned reference, and properties that follow from assumptions. A round trip using a shared wrong factor may still pass.</p>
+<p>Tests should explain what financial promise failed, not merely that an internal helper was called.</p>
+<h2 id="31310-test-isolation-and-state">3.13.10 Test Isolation and State</h2>
+<p>Use localcontext for test-specific numerical experiments so one test does not contaminate another.</p>
+<p>Avoid relying on a previous method to create data or configure precision. A test should pass when run alone as well as in the complete suite.</p>
+<p>Run one selected test with:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3 -m unittest -v test_financial_functions.TestPresentValue.test_known_values</code></pre>
+<p>On Windows, replace python3 with py. A test depending on execution order is an unresolved reliability problem.</p>
+<h2 id="31311-interpreting-failures-and-errors">3.13.11 Interpreting Failures and Errors</h2>
+<p>A failure usually means an assertion's expectation was not satisfied. An error means an unexpected exception interrupted execution. Both require investigation.</p>
+<p>First establish that the expected value matches the documented model. Then inspect units, signs, horizon, numerical policy, and implementation.</p>
+<p>Do not loosen tolerances merely to obtain a green result. If a tolerance changes, record the numerical justification and confirm it does not conceal a financial defect.</p>
+<h2 id="31312-software-tests-and-model-review">3.13.12 Software Tests and Model Review</h2>
+<p>A passing suite supports the implemented contract for selected cases. It cannot establish that the discount rate is appropriate, input data is correct, or the model fits a real product.</p>
+<p>Code coverage can reveal unexecuted paths but cannot prove useful assertions or financial correctness. Static checking, doctests, unit tests, numerical analysis, and model review provide different evidence.</p>
+<p>The current suite has no network, production data, or external service dependencies. More extensive engineering validation is developed in Chapter 20.</p>
+<h2 id="31313-exercises-and-applied-problems">3.13.13 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Add a known case for 144 discounted two periods at 20%.</li>
+<li>Verify caller-context preservation after a validation failure.</li>
+<li>Add a supported rate just above -1 at a small horizon and reason about the expected scale.</li>
+<li>Create a deliberately wrong horizon implementation and identify which tests detect it.</li>
+<li>Explain why zero-rate tests alone cannot distinguish discounting from accumulation.</li>
+<li>Add a test that checks the return type without relying only on Decimal/int equality.</li>
+<li>Run each test individually and explain what independence establishes.</li>
+<li>Propose relative and absolute tolerance rules for amounts spanning several orders of magnitude.</li>
+<li>Identify one financial assumption that the suite cannot validate from numerical inputs alone.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 3.15.</p>
+<h2 id="31314-troubleshooting-guide">3.13.14 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No tests discovered</td>
+<td>Names or command are wrong</td>
+<td>Use test_ methods and the stated module</td>
+</tr>
+<tr class="even">
+<td>ImportError for reproducibility_lab</td>
+<td>Prerequisite file missing or misplaced</td>
+<td>Save both files in the same working directory</td>
+</tr>
+<tr class="odd">
+<td>Decimal test differs slightly</td>
+<td>Precision or rounding expectation differs</td>
+<td>Review the policy and justified tolerance</td>
+</tr>
+<tr class="even">
+<td>Invalid call is accepted</td>
+<td>Runtime guard missing</td>
+<td>Implement the documented boundary check</td>
+</tr>
+<tr class="odd">
+<td>Suite passes but hand calculation fails</td>
+<td>Expected value mirrors wrong code</td>
+<td>Add independent known values</td>
+</tr>
+<tr class="even">
+<td>Test passes only after another test</td>
+<td>Shared state or ordering dependency</td>
+<td>Localize setup and context</td>
+</tr>
+<tr class="odd">
+<td>Wrong defect is reported as expected failure</td>
+<td>Exception scope is too broad</td>
+<td>Keep assertRaises around the intended operation</td>
+</tr>
+<tr class="even">
+<td>More digits are accepted without explanation</td>
+<td>Tolerance was weakened</td>
+<td>Document the numerical rationale</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="31315-key-takeaways">3.13.15 Key Takeaways</h2>
+<p>Test the financial contract with independent known values, boundary cases, explicit failures, and numerical-state checks.</p>
+<p>Passing tests are evidence with a defined scope. Combine them with financial assumptions and model review, and demonstrate that consequential defects are actually detected.</p>
+<h2 id="references">References</h2>
+<p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.html">unittest — Unit testing framework</a>. Supports test cases, assertions, exception checks, subtests, and command-line execution.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports precision, local contexts, signals, and traps.</li>
+</ol>
+<p>The model and known examples are independently derived from the constant-periodic-factor relationship established earlier. The material is presented as instructional synthesis, without external datasets or figures. Authorship, originality and distribution rights remain subject to review.</p>
+<p><strong>Earlier scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-13-15/README.md">3.13–3.15 evidence</a> records numerical isolation, exact-source verification and the earlier strict-check limitations. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch03_review.md">revised checks</a>.</p>
+<h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed the contract matrix, tests, expected values, exercises, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed expected values, failure classes, tolerance, test isolation, numerical policy, and mutation exercise.</li>
+<li><strong>Production + Copyright Review:</strong> Checked the locked title, prerequisite filename, commands, code layout, source links, and original prose and code.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all 12 test methods together and individually. A temporary multiplication defect failed all three known-value subcases. Mypy 2.4.0 passed both implementation and test modules with --strict.</li>
+<li><strong>Validation scope:</strong> Selected contract tests for Section 3.12; no production model certification or exhaustive input coverage.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="3.12-pure-functions-and-reproducibility.html">3.12 — Pure Functions and Reproducibility</a><br>
+<strong>Next:</strong> 3.14 — Chapter Project — Financial Mathematics Function Library</p>
+<p><strong>3.13 — Testing Financial Functions → Revised manuscript; scoped review recorded.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="3.12-pure-functions-and-reproducibility.html">Previous · 3.12 — Pure Functions and Reproducibility</a><a href="3.14-chapter-project-financial-mathematics-function-library.html">Next · 3.14 — Chapter Project — Financial Mathematics Function Library</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

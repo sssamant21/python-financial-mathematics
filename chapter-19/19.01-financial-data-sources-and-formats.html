@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.1 — Financial Data Sources and Formats</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="191--financial-data-sources-and-formats">19.1 — Financial Data Sources and Formats</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Identify common financial data sources and formats; distinguish market, reference, corporate-action and transaction data; interpret timestamps, units and provenance; inspect CSV and JSON safely; recognize data quality and look-ahead risks; and design a small reproducible ingestion workflow.</p>
+<h2 id="1-why-financial-data-engineering-matters">1. Why financial data engineering matters</h2>
+<p>Financial calculations depend on the meaning and quality of their inputs. A correct return formula can produce a misleading result when prices are stale, timestamps are misaligned, corporate actions are omitted or currencies differ.</p>
+<p>Data engineering turns source records into datasets with documented meaning, validation and lineage. The objective is not merely to read a file: it is to understand what each record represents, when it became available, and how it was transformed.</p>
+<h2 id="2-common-financial-data-categories">2. Common financial data categories</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Examples</th>
+<th>Questions to ask</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Market data</td>
+<td>Trades, quotes, closing prices, rates</td>
+<td>Venue, timestamp, price type and currency?</td>
+</tr>
+<tr class="even">
+<td>Reference data</td>
+<td>Instrument identifiers, issuer, currency</td>
+<td>Which identifier and effective period?</td>
+</tr>
+<tr class="odd">
+<td>Corporate actions</td>
+<td>Splits, dividends, mergers</td>
+<td>Effective date, adjustment method and revision?</td>
+</tr>
+<tr class="even">
+<td>Fundamentals</td>
+<td>Financial statements, earnings</td>
+<td>Reporting period and publication time?</td>
+</tr>
+<tr class="odd">
+<td>Transaction data</td>
+<td>Orders, fills, fees, settlements</td>
+<td>Trade versus settlement date and sign conventions?</td>
+</tr>
+<tr class="even">
+<td>Derived data</td>
+<td>Returns, volatility, indicators</td>
+<td>Source, transformation, window and availability time?</td>
+</tr>
+</tbody>
+</table>
+</div><p>A price of 100 without an instrument, currency, timestamp and price definition is not a complete financial observation.</p>
+<h2 id="3-sources">3. Sources</h2>
+<p>Data may come from exchange feeds, licensed vendors, broker statements, company filings, internal databases, APIs, spreadsheets or public datasets. Availability, licensing, update frequency, coverage and correction practices differ. Confirm whether your intended use, retention and redistribution are permitted by the source terms.</p>
+<p>Source choice should match the question. A delayed daily close is different from a real-time executable quote, and a vendor-adjusted series is different from raw transaction prices.</p>
+<h2 id="4-market-data-trade-quote-and-close">4. Market data: trade, quote and close</h2>
+<p>A <strong>trade</strong> records an executed transaction. A <strong>quote</strong> generally contains bid and ask prices and possibly sizes, subject to its venue and timestamp. A <strong>close</strong> can mean an official exchange close, a vendor's end-of-day value or another convention.</p>
+<p>Bid, ask and last trade are not interchangeable. A trade can be stale relative to a current quote; a quote can change or expire. Record the price type, venue and retrieval or event time.</p>
+<h2 id="5-identifiers-and-reference-data">5. Identifiers and reference data</h2>
+<p>Symbols can change, be reused or differ by venue. A robust dataset records an instrument identifier and its type, source, exchange or venue, and effective dates where needed. Do not assume a ticker uniquely identifies a security for all time.</p>
+<p>Reference data can be revised. Distinguish the date a mapping is effective from the time the mapping became available to the system.</p>
+<h2 id="6-corporate-actions-and-adjusted-prices">6. Corporate actions and adjusted prices</h2>
+<p>A stock split changes the number of shares and price per share; a dividend may affect total return. Vendor-adjusted prices use a documented adjustment methodology and can be revised after new actions or corrections.</p>
+<p>Do not mix raw and adjusted prices without understanding the transformation. A split-adjusted price series is not necessarily a total-return series. Retain the original source, adjustment method and version.</p>
+<h2 id="7-formats">7. Formats</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Typical use</th>
+<th>Considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV / TSV</td>
+<td>Simple tabular exchange</td>
+<td>Delimiter, quoting, encoding, missing values and types need explicit rules</td>
+</tr>
+<tr class="even">
+<td>JSON</td>
+<td>APIs and nested records</td>
+<td>Schema, nesting, numeric representation and nulls need validation</td>
+</tr>
+<tr class="odd">
+<td>Excel</td>
+<td>Human-maintained reports</td>
+<td>Sheets, formulas, cached values and date formats may differ</td>
+</tr>
+<tr class="even">
+<td>Parquet</td>
+<td>Columnar analytical datasets</td>
+<td>Schema, partitioning, metadata and compatible readers matter</td>
+</tr>
+<tr class="odd">
+<td>Database tables</td>
+<td>Structured queried records</td>
+<td>Keys, constraints, time semantics and transaction snapshots matter</td>
+</tr>
+<tr class="even">
+<td>API response</td>
+<td>On-demand data transfer, often JSON</td>
+<td>Pagination, rate limits, errors, revisions and availability time matter</td>
+</tr>
+</tbody>
+</table>
+</div><p>A file extension or format does not by itself guarantee data quality, schema consistency or accuracy.</p>
+<h2 id="8-csv-example">8. CSV example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="csv"><code>instrument,date,close,currency
+EXAMPLE,2026-01-05,100.00,USD
+EXAMPLE,2026-01-06,101.50,USD</code></pre>
+<p>This is synthetic data. Here <code>date</code> is an observation date, not automatically a timestamp or a publication time. The two closes produce a simple return of <strong>101.50/100−1=.015</strong>, or 1.5%, assuming the same instrument and comparable price definitions.</p>
+<h2 id="9-json-example">9. JSON example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="json"><code>{
+  "instrument": "EXAMPLE",
+  "observation_date": "2026-01-06",
+  "close": "101.50",
+  "currency": "USD",
+  "price_type": "unadjusted_close"
+}</code></pre>
+<p>The price is a string here so its decimal text can be parsed deliberately. JSON can also contain numeric values, nulls or nested arrays. A missing key, a null and an invalid numeric string are distinct conditions; define how each is handled.</p>
+<h2 id="10-numeric-precision-and-units">10. Numeric precision and units</h2>
+<p>Financial values may be expressed in dollars, cents, percentages, decimal rates or basis points. Five percent is .05 as a decimal; one basis point is .0001 in decimal-rate units. A price of 10,000 cents equals 100 dollars.</p>
+<p>Python's <code>decimal.Decimal</code> can preserve decimal text for calculations requiring decimal arithmetic, provided values are constructed from strings. It does not automatically validate the financial model, currency, rounding policy or source accuracy.</p>
+<h2 id="11-time-and-availability">11. Time and availability</h2>
+<p>Distinguish at least:</p>
+<ul>
+<li><strong>Event time:</strong> when the market event occurred.</li>
+<li><strong>Observation or effective date:</strong> the date the value describes.</li>
+<li><strong>Publication or availability time:</strong> when the data became available.</li>
+<li><strong>Ingestion time:</strong> when your system received or stored it.</li>
+</ul>
+<p>Time zones, daylight saving changes, weekends, market calendars and late corrections matter. A date alone is not equivalent to an instant. For historical analysis, use the value and revision that would have been available at the decision time.</p>
+<h2 id="12-look-ahead-and-revisions">12. Look-ahead and revisions</h2>
+<p>Look-ahead bias occurs when a calculation uses information that was not available at the modeled decision time. For example, a statement covering a quarter may be published weeks after the quarter ends; using it on the quarter-end date leaks future information.</p>
+<p>Record publication times, ingestion times and revisions when available. A current corrected historical dataset may not reconstruct what was known at the time. Avoid claiming point-in-time correctness unless the necessary historical versions and availability data exist.</p>
+<h2 id="13-quality-checks">13. Quality checks</h2>
+<p>Useful checks include:</p>
+<ul>
+<li>Required fields, schema and valid data types.</li>
+<li>Valid currency and instrument identifiers for the intended scope.</li>
+<li>Positive prices where required, finite numbers and explicit missing-value handling.</li>
+<li>Duplicate keys and ordering, using a defined key such as instrument/date/price type.</li>
+<li>Timestamp and timezone validity, expected coverage and stale observations.</li>
+<li>Unit consistency, corporate-action treatment and source reconciliation.</li>
+<li>Outlier investigation without automatically deleting genuine market moves.</li>
+</ul>
+<p>A quality rule is conditional on the dataset. For example, negative yields can be valid; a blanket “all rates positive” rule would be inappropriate.</p>
+<h2 id="14-provenance-and-reproducibility">14. Provenance and reproducibility</h2>
+<p>Retain source identity, retrieval time, file or dataset version, schema version, transformation code revision, parameters, and an appropriate content checksum. A checksum identifies bytes; it does not prove that source data are accurate or authorized.</p>
+<p>Keep raw inputs and transformed outputs distinguishable. Record corrections and processing failures, and avoid silently replacing missing values with zeros. Protect credentials and sensitive data according to the applicable access rules.</p>
+<h2 id="15-reference-implementation">15. Reference implementation</h2>
+<p>Save as <code>financial_data_basics.py</code>. The standard-library example parses synthetic CSV, validates a small schema and calculates a simple return. Its scope is intentionally narrow: one instrument, one currency, strictly increasing dates and positive unadjusted closes.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import csv
+import hashlib
+import io
+from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+REQUIRED = ("instrument", "date", "close", "currency")
+
+from typing import TypedDict
+
+
+class Record(TypedDict):
+    instrument: str
+    date: date
+    close: Decimal
+    currency: str
+
+
+def parse_prices(text: str) -&gt; list[Record]:
+    if not isinstance(text, str):
+        raise ValueError("CSV text required")
+    try:
+        return _read_prices(text)
+    except csv.Error as exc:
+        raise ValueError("invalid CSV syntax") from exc
+
+
+def _read_prices(text: str) -&gt; list[Record]:
+    reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+    if reader.fieldnames is None or len(reader.fieldnames) != len(set(reader.fieldnames)):
+        raise ValueError("missing or duplicate headers")
+    if not set(REQUIRED).issubset(reader.fieldnames):
+        raise ValueError("missing required columns")
+    records: list[Record] = []
+    for row in reader:
+        if None in row or any(row.get(key) is None for key in REQUIRED):
+            raise ValueError("malformed row")
+        instrument = row["instrument"].strip()
+        currency = row["currency"].strip()
+        if not instrument or currency != "USD":
+            raise ValueError("instrument and USD currency required")
+        try:
+            day = date.fromisoformat(row["date"].strip())
+            price = Decimal(row["close"].strip())
+        except (ValueError, InvalidOperation) as exc:
+            raise ValueError("invalid date or price") from exc
+        if not price.is_finite() or price &lt;= 0:
+            raise ValueError("positive finite price required")
+        if records and (instrument != records[0]["instrument"] or day &lt;= records[-1]["date"]):
+            raise ValueError("one instrument and increasing dates required")
+        records.append(
+            {"instrument": instrument, "date": day, "close": price, "currency": currency}
+        )
+    if len(records) &lt; 2:
+        raise ValueError("at least two records required")
+    return records
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+def content_sha256(text: str) -&gt; str:
+    if not isinstance(text, str):
+        raise ValueError("text required")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class DataTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.good = (
+            "instrument,date,close,currency\n"
+            "EXAMPLE,2026-01-05,100.00,USD\n"
+            "EXAMPLE,2026-01-06,101.50,USD\n"
+        )
+
+    def test_parse(self) -&gt; None:
+        self.assertEqual(len(parse_prices(self.good)), 2)
+
+    def test_decimal(self) -&gt; None:
+        self.assertEqual(parse_prices(self.good)[0]["close"], Decimal("100.00"))
+
+    def test_return(self) -&gt; None:
+        self.assertEqual(simple_return(Decimal("100"), Decimal("101.50")), Decimal(".015"))
+
+    def test_hash_replay(self) -&gt; None:
+        self.assertEqual(content_sha256(self.good), content_sha256(self.good))
+
+    def test_missing_header(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_prices(self.good.rstrip().removesuffix("USD") + '"USD')
+        with self.assertRaises(ValueError):
+            parse_prices("instrument,date\na,2026-01-01\n")
+
+    def test_duplicate_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_prices(self.good.replace("2026-01-06", "2026-01-05"))
+
+    def test_bad_currency(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_prices(self.good.replace("USD", "EUR"))
+
+    def test_bad_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_prices(self.good.replace("101.50", "NaN"))
+
+    def test_bad_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_prices(self.good.replace("2026-01-06", "bad"))
+
+    def test_zero_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(Decimal("0"), Decimal("1"))
+
+
+if __name__ == "__main__":
+    example = (
+        "instrument,date,close,currency\n"
+        "EXAMPLE,2026-01-05,100.00,USD\n"
+        "EXAMPLE,2026-01-06,101.50,USD\n"
+    )
+    rows = parse_prices(example)
+    print("return:", simple_return(rows[0]["close"], rows[1]["close"]))
+    print("sha256 of UTF-8 text:", content_sha256(example))
+    unittest.main(verbosity=2)</code></pre>
+<p>The reader uses strict CSV parsing. An unclosed quoted field causes the whole batch to fail, even if its contents look like a valid currency.</p>
+<p>The return helper uses exact rational arithmetic on the supplied finite Decimal prices, then reports a Decimal with 34 significant digits and ROUND_HALF_EVEN in a private context. This explicit policy prevents premature near-unity cancellation and dependence on the caller's precision/rounding settings. Results outside that context's finite nonzero reporting range raise ValueError; exact zero remains valid. It does not promise bounded resources for arbitrary coefficient lengths/exponents or a currency-specific final rounding rule. The parser still requires positive closes, while the return helper separately permits a zero terminal value.</p>
+<p>The digest covers the UTF-8 encoding of the supplied text, which may differ from the original file's bytes if it was decoded or newline-normalized. The parser does not implement exchange calendars, point-in-time data, corporate actions or production schema governance.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python financial_data_basics.py
+python -m compileall -q financial_data_basics.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality or production suitability.</p>
+<h2 id="16-twelve-step-hands-on-lab">16. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record the data question, instrument and desired price definition.</li>
+<li>Create the synthetic CSV from Section 8.</li>
+<li>Identify its delimiter, headers, currency and date format.</li>
+<li>Save the reference code and record Python version.</li>
+<li>Parse the CSV and calculate the simple return.</li>
+<li>Compare the result with the analytical 1.5% benchmark.</li>
+<li>Introduce a duplicate date and inspect the error.</li>
+<li>Introduce an invalid price or missing column and inspect the error.</li>
+<li>Record the hash and explain which bytes it identifies.</li>
+<li>Describe event, publication and ingestion times that the CSV does not provide.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document source, schema, assumptions and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="17-forty-worked-exercises">17. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Category:</strong> Bid and ask. <strong>Answer:</strong> Quote data.</li>
+<li><strong>Category:</strong> Executed price and size. <strong>Answer:</strong> Trade data.</li>
+<li><strong>Category:</strong> Ticker-to-instrument mapping. <strong>Answer:</strong> Reference data.</li>
+<li><strong>Category:</strong> Stock split. <strong>Answer:</strong> Corporate action.</li>
+<li><strong>Category:</strong> Quarterly revenue. <strong>Answer:</strong> Fundamental data.</li>
+<li><strong>Price:</strong> Is a last trade always a current bid? <strong>Answer:</strong> No.</li>
+<li><strong>Ticker:</strong> Is it always a permanent unique ID? <strong>Answer:</strong> No.</li>
+<li><strong>CSV:</strong> Does it define data types automatically? <strong>Answer:</strong> No.</li>
+<li><strong>JSON:</strong> Is null the same as a missing key? <strong>Answer:</strong> No.</li>
+<li><strong>Excel:</strong> Why inspect formulas and cached values? <strong>Answer:</strong> They can differ or be stale.</li>
+<li><strong>Parquet:</strong> What does the extension guarantee? <strong>Answer:</strong> A format, not data quality.</li>
+<li><strong>Date:</strong> Is 2026-01-06 necessarily an instant? <strong>Answer:</strong> No.</li>
+<li><strong>Event time:</strong> Meaning? <strong>Answer:</strong> When the event occurred.</li>
+<li><strong>Publication time:</strong> Meaning? <strong>Answer:</strong> When information became available.</li>
+<li><strong>Ingestion time:</strong> Meaning? <strong>Answer:</strong> When the system received or stored it.</li>
+<li><strong>Look-ahead:</strong> Using a later filing at quarter end. <strong>Answer:</strong> It can leak future information.</li>
+<li><strong>Revision:</strong> Is today's corrected history necessarily point-in-time? <strong>Answer:</strong> No.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015, or 1.5%.</li>
+<li><strong>Currency:</strong> 10,000 cents. <strong>Answer:</strong> 100 dollars.</li>
+<li><strong>Rate:</strong> 5% as decimal. <strong>Answer:</strong> .05.</li>
+<li><strong>Basis point:</strong> One bp as decimal. <strong>Answer:</strong> .0001.</li>
+<li><strong>Decimal:</strong> Why construct from text? <strong>Answer:</strong> To preserve the specified decimal representation.</li>
+<li><strong>Price:</strong> Is a negative yield always invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Missing value:</strong> Should it automatically become zero? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate:</strong> What is needed before checking duplicates? <strong>Answer:</strong> A defined record key.</li>
+<li><strong>Outlier:</strong> Should every large move be deleted? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Split:</strong> Can it affect a raw price series? <strong>Answer:</strong> Yes.</li>
+<li><strong>Adjusted price:</strong> Is it always total return? <strong>Answer:</strong> No.</li>
+<li><strong>License:</strong> Does access imply permission to redistribute? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Checksum:</strong> What does it identify? <strong>Answer:</strong> The bytes hashed.</li>
+<li><strong>Checksum:</strong> Does it prove data correctness? <strong>Answer:</strong> No.</li>
+<li><strong>API:</strong> Why handle pagination? <strong>Answer:</strong> Results may span multiple pages.</li>
+<li><strong>API:</strong> Why record retrieval time? <strong>Answer:</strong> Data can change or be revised.</li>
+<li><strong>Timezone:</strong> Why record it? <strong>Answer:</strong> To interpret and align event instants.</li>
+<li><strong>Calendar:</strong> Are all weekdays trading days? <strong>Answer:</strong> No.</li>
+<li><strong>Schema:</strong> What does a missing required field mean? <strong>Answer:</strong> A record fails the stated schema.</li>
+<li><strong>Raw data:</strong> Why retain it? <strong>Answer:</strong> To support lineage and reprocessing where permitted.</li>
+<li><strong>Code version:</strong> Why record it? <strong>Answer:</strong> To identify the transformation used.</li>
+<li><strong>Return:</strong> Can prices from different currencies be compared directly? <strong>Answer:</strong> Not without a defined conversion.</li>
+<li><strong>Validation:</strong> Do passing parser tests certify source accuracy? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="18-troubleshooting">18. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Return looks 100 times too large</td>
+<td>Percent versus decimal confusion</td>
+<td>Check units and conversions</td>
+</tr>
+<tr class="even">
+<td>Duplicate records</td>
+<td>Retry, correction or incorrect key</td>
+<td>Review source version and key semantics</td>
+</tr>
+<tr class="odd">
+<td>Sudden price jump</td>
+<td>Corporate action, error or genuine move</td>
+<td>Investigate source and adjustment method</td>
+</tr>
+<tr class="even">
+<td>Data appears before publication</td>
+<td>Look-ahead or timestamp mismatch</td>
+<td>Inspect availability and timezone</td>
+</tr>
+<tr class="odd">
+<td>Different results from same file</td>
+<td>Changed parser, encoding or dependencies</td>
+<td>Compare versions and raw-byte identity</td>
+</tr>
+<tr class="even">
+<td>Missing values become zeros</td>
+<td>Implicit coercion</td>
+<td>Define and enforce a missing-data policy</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="19-publication-status">19. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.2 — CSV and Text Data.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/csv.html">Python csv</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://parquet.apache.org/docs/">Apache Parquet documentation</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-18/18.15-exercises-and-applied-problems.html">Previous · 18.15 — Exercises and Applied Problems</a><a href="19.02-csv-and-text-data.html">Next · 19.2 — CSV and Text Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

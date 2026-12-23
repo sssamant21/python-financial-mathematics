@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.12 — Convergence and Error</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1712--convergence-and-error">17.12 — Convergence and Error</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish convergence from correctness; measure absolute, relative, and residual error; interpret convergence rates; choose stopping criteria; estimate discretization and sampling error; and assess the financial impact of numerical approximations.</p>
+<h2 id="1-why-convergence-matters">1. Why convergence matters</h2>
+<p>Numerical methods produce approximations. A sequence of approximations converges to a limit if its distance from that limit tends to zero as the iteration count or resolution increases. Convergence to the wrong model, root, or local optimum does not make a result economically correct.</p>
+<p>For example, a yield solver may return a rate whose bond price agrees closely with a specified market price, but an incorrect coupon schedule still produces an incorrect yield. Separate numerical error from input, model, and implementation error.</p>
+<h2 id="2-error-vocabulary">2. Error vocabulary</h2>
+<p>Let the exact value be x and an approximation be x̂.</p>
+<ul>
+<li>Signed error: x̂ − x.</li>
+<li>Absolute error: |x̂ − x|.</li>
+<li>Relative error: |x̂ − x|/|x| when x ≠ 0.</li>
+<li>Residual for f(x)=0: |f(x̂)|, expressed in the units of f.</li>
+</ul>
+<p>An exact value is often unavailable. A high-accuracy reference, analytical special case, independent implementation, or refinement study can help, but agreement alone is not proof.</p>
+<p>For a reference price of 100 and an estimate of 100.02, absolute error is 0.02 currency units and relative error is 0.0002, or 0.02%. For a reference value near zero, use a meaningful absolute tolerance rather than dividing by an insignificant reference.</p>
+<h2 id="3-sources-of-error">3. Sources of error</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Example</th>
+<th>Can more iterations fix it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input or data</td>
+<td>Incorrect market price</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Model</td>
+<td>Inappropriate cash-flow assumptions</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Discretization</td>
+<td>Approximating an integral on a finite grid</td>
+<td>Often, within limits</td>
+</tr>
+<tr class="even">
+<td>Iteration</td>
+<td>Stopping a root solver early</td>
+<td>Sometimes</td>
+</tr>
+<tr class="odd">
+<td>Roundoff</td>
+<td>Finite floating-point precision</td>
+<td>Not necessarily</td>
+</tr>
+<tr class="even">
+<td>Sampling</td>
+<td>Finite Monte Carlo paths</td>
+<td>Usually decreases statistically with more independent samples</td>
+</tr>
+<tr class="odd">
+<td>Implementation</td>
+<td>Wrong units or sign</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div><p>An error budget assigns acceptable limits to components in meaningful units. Components may interact; a simple sum is a conservative bound only where individual bounds are valid.</p>
+<h2 id="4-convergence-of-iterative-methods">4. Convergence of iterative methods</h2>
+<p>Let eₖ = xₖ − x* for an exact solution x*. Locally, if |eₖ₊₁| ≈ C|eₖ|ᵖ with C &gt; 0, p describes the order of convergence. Linear convergence has p = 1 and, for convergence, an asymptotic factor below 1. Quadratic convergence has p = 2. These are local descriptions and do not guarantee convergence from an arbitrary starting point.</p>
+<p>Bisection reduces a valid sign-changing bracket by half per iteration. Newton's method can converge quadratically near a simple root with suitable smoothness and a good initial guess, but can fail or move to a different root elsewhere.</p>
+<h2 id="5-bisection-and-an-explicit-bound">5. Bisection and an explicit bound</h2>
+<p>If f is continuous on [a,b] and the endpoints have opposite signs, at least one root lies in the bracket. After n bisection steps the bracket width is (b−a)/2ⁿ. Its midpoint is at most half the current width from <strong>a root in the bracket</strong>. Multiple roots can exist.</p>
+<p>For [0,1] after 10 halvings, width is 1/1024 ≈ 0.00097656 and the midpoint bound is approximately 0.00048828. In yield units this bound corresponds to about 4.88 basis points, since one basis point is 0.0001 in decimal rate units.</p>
+<h2 id="6-residual-versus-solution-error">6. Residual versus solution error</h2>
+<p>A small residual is useful but does not necessarily imply a small error in the root. Near a simple root, x̂ − x* ≈ f(x̂)/f′(x*) when the linear approximation is appropriate. A small derivative can magnify root error. With f(x) = (x−1)³ and x̂ = 1.01, the residual is 10⁻⁶ while the root error is 0.01.</p>
+<p>For a yield calculation, price residual is in currency; yield error is in rate units. Approximate yield error by dividing price residual by the magnitude of price sensitivity only where the local derivative is meaningful and nonzero.</p>
+<h2 id="7-stopping-criteria">7. Stopping criteria</h2>
+<p>A mixed solution-space test is |xₖ₊₁−xₖ| ≤ atol + rtol |xₖ₊₁|. Combine it with a residual test, a valid bracket where available, and an iteration or evaluation limit. A small step may indicate stagnation instead of convergence. Scale tolerances to units and business requirements; extremely tight tolerances can exceed numerical or data precision.</p>
+<p>Record termination reason, iterations, final bracket, residual, and solver settings. A maximum-iteration exit must remain distinguishable from success.</p>
+<h2 id="8-financial-example--a-one-period-yield">8. Financial example — a one-period yield</h2>
+<p>A cash flow of 110 due in one year priced at 100 has annual effective yield y satisfying 110/(1+y)−100=0, with y &gt; −1. The exact yield is 0.10. Bracket [0, 0.2] has a positive residual at 0 and negative residual at 0.2. Bisection finds y = 0.1 immediately in exact arithmetic.</p>
+<p>More complex coupon bonds require consistent dates, accrual conventions, compounding, settlement, and clean/dirty price conventions. A small numerical residual cannot validate these inputs.</p>
+<h2 id="9-scipy-root-solver">9. SciPy root solver</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from scipy.optimize import root_scalar
+
+
+def price_error(y: float) -&gt; float:
+    return 110.0 / (1.0 + y) - 100.0
+
+
+result = root_scalar(price_error, bracket=(0.0, 0.2), method="brentq", xtol=1e-12)
+if not result.converged:
+    raise RuntimeError(result.flag)
+print("yield:", result.root)
+print("price residual:", price_error(result.root))
+print("iterations:", result.iterations)</code></pre>
+<p>Brent's method requires an appropriate sign-changing bracket for this call. The tolerance controls the solver's termination in the root variable; it is not by itself a bound on model or market-data error. Check the residual separately.</p>
+<h2 id="10-discretization-and-refinement">10. Discretization and refinement</h2>
+<p>For a smooth function on a fixed interval, the composite trapezoidal rule generally has global error O(h²), where h is the panel width. This assumes sufficient smoothness and does not eliminate roundoff. If halving h reduces the actual error by about four, the observed behavior is consistent with second-order convergence.</p>
+<p>For ∫₀¹ x² dx = 1/3, composite trapezoidal approximations with n = 2 and 4 panels are 0.375 and 0.34375. Their errors are 1/24 and 1/96, respectively: a factor of four.</p>
+<p>If I(h) = I + Chᵖ + smaller terms and the leading-order regime applies, the fine-grid error magnitude can be estimated by |I(h/2)−I(h)|/(2ᵖ−1). This estimate can fail when the leading term vanishes, the function is nonsmooth, or roundoff dominates. Compare several refinements and, where possible, an analytical benchmark.</p>
+<h2 id="11-differentiation-error">11. Differentiation error</h2>
+<p>A forward difference often has truncation error O(h); a central difference often has O(h²), under suitable smoothness. Making h too small can amplify roundoff through subtraction. For a price P(y), a central approximation to sensitivity is [P(y+h)−P(y−h)]/(2h). Compare several h values, use an analytic benchmark when available, and distinguish a derivative per unit of decimal yield from a price change per basis point.</p>
+<h2 id="12-numerical-integration-and-scipy">12. Numerical integration and SciPy</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import math
+from scipy.integrate import quad
+
+# Present value of a continuous cash flow at rate 5%.
+value, estimated_error = quad(lambda t: 100 * math.exp(-0.05 * t), 0, 2)
+exact = 100 * (-math.expm1(-0.1)) / 0.05
+print("PV:", value, "estimated integration error:", estimated_error)
+print("actual benchmark error:", abs(value - exact))</code></pre>
+<p>The reported error is an algorithmic estimate, not a guarantee and not an estimate of errors in rate, model, or cash-flow inputs. Inspect warnings, known discontinuities, and difficult integrands.</p>
+<h2 id="13-optimization-convergence">13. Optimization convergence</h2>
+<p>A solver may terminate at a local optimum, a stationary point, a boundary, or a point failing constraints. Inspect its success flag and message, objective value, constraint residuals, bounds, and where appropriate gradient or optimality conditions. Compare initializations and economically sensible benchmarks. A stable objective value does not guarantee stable portfolio weights, especially with correlated assets and a poorly conditioned covariance matrix.</p>
+<h2 id="14-monte-carlo-error">14. Monte Carlo error</h2>
+<p>For independent, identically distributed finite-variance discounted payoffs, the sample mean has estimated standard error s/√N. Roughly quadrupling independent paths halves standard error, not total model error. A nominal 95% normal-approximation interval is mean ± 1.96 standard errors when its assumptions and approximation are appropriate. It does not account for discretization bias, model risk, or poor random-number design. Correlated paths require a method that accounts for dependence.</p>
+<p>Record random seed, generator, path count, variance reduction, discretization and software versions. A seed supports reproducibility, not correctness.</p>
+<h2 id="15-convergence-versus-economic-materiality">15. Convergence versus economic materiality</h2>
+<p>A price difference of $0.01 per unit can represent $10,000 across one million units. Conversely, a yield tolerance finer than data precision may create cost without meaningful benefit. Define tolerances for the output, volume, risk sensitivity, and decision. Avoid mixing percent, decimal rates and basis points.</p>
+<h2 id="16-reference-implementation-and-tests">16. Reference implementation and tests</h2>
+<p>Save as <code>convergence_error.py</code>. This standard-library example exposes the bisection bracket, iteration count, and residual. The yield test requests a tighter width tolerance and checks the price residual separately; a width tolerance alone is not a general residual guarantee. It demonstrates numerical concepts; it is not a production pricing library.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Callable, Union
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def bisect(
+    f: Callable[[float], float],
+    a: float,
+    b: float,
+    width_tol: float = 1e-10,
+    max_iter: int = 200,
+) -&gt; tuple[float, float, float, int, float]:
+    a = _coordinate(a)
+    b = _coordinate(b)
+    tolerance = _number(width_tol)
+    if a &gt;= b or tolerance &lt;= 0 or type(max_iter) is not int or max_iter &lt; 0:
+        raise ValueError("invalid bracket/tolerance/limit")
+    fa, fb = _call(f, a), _call(f, b)
+    if fa == 0:
+        return a, a, a, 0, 0.0
+    if fb == 0:
+        return b, b, b, 0, 0.0
+    if (fa &gt; 0) == (fb &gt; 0):
+        raise ValueError("endpoints must have opposite signs")
+    for iteration in range(max_iter + 1):
+        left = Fraction.from_float(a)
+        right = Fraction.from_float(b)
+        mid = float((left + right) / 2)
+        fm = _call(f, mid)
+        if fm == 0:
+            return mid, mid, mid, iteration, 0.0
+        if right - left &lt;= tolerance:
+            return mid, a, b, iteration, abs(fm)
+        if iteration == max_iter or mid == a or mid == b:
+            raise RuntimeError("iteration limit or float-coordinate stagnation")
+        if (fa &gt; 0) != (fm &gt; 0):
+            b, fb = mid, fm
+        else:
+            a, fa = mid, fm
+    raise RuntimeError("unreachable")
+
+
+def trapezoid(f: Callable[[float], float], a: float, b: float, n: int) -&gt; float:
+    a = _coordinate(a)
+    b = _coordinate(b)
+    if a &gt;= b or type(n) is not int or n &lt; 1:
+        raise ValueError("ordered bounds and positive integer panels required")
+    left = Fraction.from_float(a)
+    right = Fraction.from_float(b)
+    h = (right - left) / n
+    points = [float(left + i * h) for i in range(n + 1)]
+    if any(points[i] &gt;= points[i + 1] for i in range(n)):
+        raise ValueError("repeated float grid coordinates")
+    total = Fraction(0)
+    for i, x in enumerate(points):
+        value = _number(_call(f, x))
+        total += value / (2 if i in (0, n) else 1)
+    return _float(h * total)
+
+
+def _decimal(q: Fraction) -&gt; Decimal:
+    return Decimal(q.numerator) / Decimal(q.denominator)
+
+
+def fine_error_estimate(coarse: float, fine: float, order: float) -&gt; float:
+    exact_coarse, exact_fine, exact_order = map(_number, (coarse, fine, order))
+    if exact_order &lt;= 0:
+        raise ValueError("positive assumed convergence order required")
+    difference = abs(exact_fine - exact_coarse)
+    if difference == 0:
+        return 0.0
+    try:
+        with localcontext(
+            Context(
+                prec=100
+                + sum(
+                    len(str(abs(q.numerator))) + len(str(q.denominator))
+                    for q in (exact_coarse, exact_fine, exact_order, difference)
+                ),
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            denominator = (_decimal(exact_order) * Decimal(2).ln()).exp() - 1
+            return _float(_decimal(difference) / denominator)
+    except DecimalException as exc:
+        raise ValueError("error estimate outside reporting range") from exc
+
+
+def central_difference(f: Callable[[float], float], x: float, h: float) -&gt; float:
+    x = _coordinate(x)
+    exact_h = _number(h)
+    if exact_h &lt;= 0:
+        raise ValueError("positive step required")
+    lo = _float(_number(x) - exact_h)
+    hi = _float(_number(x) + exact_h)
+    if not lo &lt; x &lt; hi:
+        raise ValueError("step cannot produce distinct coordinates around x")
+    low = _number(_call(f, lo))
+    high = _number(_call(f, hi))
+    # Use the reported node separation, not an assumed unrounded 2*h.
+    return _float((high - low) / (_number(hi) - _number(lo)))
+
+
+class Tests(unittest.TestCase):
+    def test_yield(self) -&gt; None:
+        x, a, b, n, residual = bisect(lambda y: 110 / (1 + y) - 100, 0, 0.2, width_tol=1e-12)
+        self.assertAlmostEqual(x, 0.1)
+        self.assertLess(residual, 1e-10)
+
+    def test_bracket(self) -&gt; None:
+        x, a, b, n, r = bisect(lambda x: x * x - 2, 0, 2, 1e-8)
+        self.assertLessEqual(a, math.sqrt(2))
+        self.assertGreaterEqual(b, math.sqrt(2))
+        self.assertLessEqual(b - a, 1e-8)
+
+    def test_bad_bracket(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            bisect(lambda x: x * x + 1, -1, 1)
+
+    def test_endpoint(self) -&gt; None:
+        self.assertEqual(bisect(lambda x: x, 0, 1)[0], 0)
+
+    def test_limit(self) -&gt; None:
+        with self.assertRaises(RuntimeError):
+            bisect(lambda x: x * x - 2, 0, 2, max_iter=0)
+
+    def test_trapezoid(self) -&gt; None:
+        self.assertAlmostEqual(trapezoid(lambda x: x * x, 0, 1, 2), 0.375)
+
+    def test_order(self) -&gt; None:
+        c = trapezoid(lambda x: x * x, 0, 1, 2)
+        f = trapezoid(lambda x: x * x, 0, 1, 4)
+        self.assertAlmostEqual(fine_error_estimate(c, f, 2), abs(f - 1 / 3))
+
+    def test_derivative(self) -&gt; None:
+        self.assertAlmostEqual(central_difference(lambda x: x * x, 2, 1e-4), 4, places=8)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Run <code>python convergence_error.py</code> and <code>python -m compileall -q convergence_error.py</code>. Scoped execution of all eight existing tests, both SciPy examples and independent expectations is retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-convergence-review/README.md">Section 17.12 QA evidence</a>; comprehensive/external independent acceptance remains open.</p>
+<p><strong>Numeric/stopping contract:</strong> Finite Python int/float quantities/callbacks only, booleans excluded. Float coordinates must preserve supplied integer identity; stable rational endpoint construction avoids overflow and repeated quadrature nodes reject. Callback integer/displayed-decimal values are accumulated/subtracted rationally before finite float reporting. Required nonzero computed reports must not silently underflow; nonfinite reports reject. Chosen Decimal precision protects the assumed-order denominator2^p−1 at tiny/large p; it does not prove an asymptotic error model.</p>
+<p><code>bisect</code> retains tuple(root,a,b,halvings,residual). The counter records earlier interval halvings; midpoint evaluations are normally one more, endpoints use 0. Width termination requires the actual float-coordinate interval width≤width_tol. Callback zeros collapse the reported bracket only as numerical callback evidence, not mathematical proof. For a rounded reported midpoint, use max(root−a,b−root), rather than blindly half-width, as a conditional bracket radius; continuity/accurate signs remain prerequisites. Stagnation and exhausted iteration budget raise RuntimeError.</p>
+<p><code>central_difference</code> evaluates two representable nodes around x and divides by their actual displayed-coordinate separation. This differs slightly from ideal 2h after rounding, rejects a collapsed step and cannot undo callback rounding or certify derivative accuracy. Richardson/fine-error estimates are diagnostic under an assumed leading-order regime, not guaranteed bounds. No Monte Carlo, optimizer, market instrument schedule, or general error-budget validator is implemented.</p>
+<h2 id="17-twelve-step-hands-on-lab">17. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the reference implementation and record the Python version.</li>
+<li>Calculate absolute and relative error for a price of 100.02 versus 100.</li>
+<li>Verify the price residual at yields 0, 0.1, and 0.2 for the one-period example.</li>
+<li>Solve for yield by bisection; retain the bracket, iteration count and residual.</li>
+<li>Convert the bracket midpoint error bound from decimal yield to basis points.</li>
+<li>Repeat with a tighter width tolerance and compare iteration counts.</li>
+<li>Test an invalid bracket and an intentionally small iteration limit.</li>
+<li>Calculate the trapezoidal integral of x² using 2, 4 and 8 panels.</li>
+<li>Compare actual error ratios against the second-order prediction.</li>
+<li>Compare a fine-grid error estimate to the analytical error.</li>
+<li>Calculate the one-period price sensitivity at yield.1 for h=.01,.001,.0001; compare with the finite secant formula−110/(1.1²−h²) and distinct derivative limit−110/1.1². Record price-per-decimal-yield units, not a per-basis-point price change.</li>
+<li>Run the reference tests and, if SciPy is installed, compare root and integration results with the examples. Retain outputs for the deferred QA review.</li>
+</ol>
+<h2 id="18-worked-exercises">18. Worked exercises</h2>
+<ol type="1">
+<li><strong>Absolute error:</strong> Estimate 100.02, reference 100. Answer: 0.02.</li>
+<li><strong>Relative error:</strong> Same inputs. Answer: 0.02/100 = 0.0002 = 0.02%.</li>
+<li><strong>Zero reference:</strong> Why avoid relative error alone? Answer: division by zero is undefined; use an appropriate absolute scale.</li>
+<li><strong>Bisection width:</strong> Initial width 1, ten halvings. Answer: 1/1024.</li>
+<li><strong>Midpoint bound:</strong> Previous bracket. Answer: 1/2048 ≈ 0.00048828.</li>
+<li><strong>Basis points:</strong> Convert 0.0001 decimal yield. Answer: one basis point.</li>
+<li><strong>Residual:</strong> f(x)=(x−1)³ at 1.01. Answer: 10⁻⁶.</li>
+<li><strong>Root error:</strong> Same point. Answer: 0.01; residual alone is misleading.</li>
+<li><strong>One-period yield:</strong> Price 100, next-year cash flow 110. Answer: 10%.</li>
+<li><strong>Price error:</strong> Price 100.10 vs market 100. Answer: residual 0.10 in price units.</li>
+<li><strong>Trapezoid n=2:</strong> Integral of x² on [0,1]. Answer: 0.375.</li>
+<li><strong>Trapezoid n=4:</strong> Same integral. Answer: 0.34375.</li>
+<li><strong>Error ratio:</strong> Compare n=2 and n=4. Answer: (1/24)/(1/96)=4.</li>
+<li><strong>Fine error estimate:</strong> Difference between those approximations divided by 3. Answer: 1/96.</li>
+<li><strong>Refinement:</strong> If an O(h²) method is in its asymptotic regime, halve h. Answer: leading error is approximately quartered.</li>
+<li><strong>Forward difference:</strong> State the usual order for a smooth function. Answer: O(h).</li>
+<li><strong>Central difference:</strong> State the usual order for a smooth function. Answer: O(h²).</li>
+<li><strong>Tiny derivative step:</strong> Why can accuracy worsen? Answer: cancellation and roundoff can dominate.</li>
+<li><strong>Monte Carlo paths:</strong> Increase independent paths from N to 4N. Answer: standard error approximately halves.</li>
+<li><strong>Monte Carlo bias:</strong> Does increasing paths remove model bias? Answer: no.</li>
+<li><strong>Stagnation:</strong> Iterates stop changing with a large residual. Answer: do not call this successful convergence.</li>
+<li><strong>Optimization:</strong> Success flag but violated constraint. Answer: investigate feasibility and tolerance.</li>
+<li><strong>Multiple roots:</strong> A sign-changing bracket contains a root. Does it prove uniqueness? Answer: no.</li>
+<li><strong>Input error:</strong> Wrong coupon date but tiny residual. Answer: the computed solution may solve the wrong problem.</li>
+<li><strong>Materiality:</strong> $0.01 per unit on one million units. Answer: $10,000 aggregate.</li>
+<li><strong>Tolerance units:</strong> Price residual versus yield tolerance. Answer: currency versus decimal rate, respectively.</li>
+<li><strong>Continuity:</strong> Why does bisection need it for the existence guarantee? Answer: a sign change across a discontinuity need not contain a root.</li>
+<li><strong>Newton iteration:</strong> Is quadratic convergence global? Answer: no; it typically requires a good initial point near a simple root.</li>
+<li><strong>Known benchmark:</strong> Why compare with an analytical special case? Answer: it can reveal implementation or numerical mistakes.</li>
+<li><strong>Refinement agreement:</strong> Two similar estimates prove correctness? Answer: no; they may share bias.</li>
+<li><strong>Sampling interval:</strong> What does a nominal 95% interval omit? Answer: model and implementation error, among other sources.</li>
+<li><strong>Roundoff floor:</strong> Why might refinement stop improving results? Answer: finite precision can dominate.</li>
+<li><strong>Solver status:</strong> A maximum iteration exit with a small step. Answer: inspect residual and bracket; do not report unconditional success.</li>
+<li><strong>Economic units:</strong> 0.05 decimal yield equals what percent? Answer: 5%.</li>
+<li><strong>Yield sensitivity:</strong> Approximate yield error for price error 0.01 and |dP/dy|=100. Answer: 0.0001, about one basis point locally.</li>
+<li><strong>Error budget:</strong> Two valid worst-case absolute bounds of 0.01 and 0.02. Answer: their sum provides a conservative combined bound of 0.03 for additive errors.</li>
+<li><strong>Constraint:</strong> Weights sum to 1.001 when target is 1. Answer: budget residual is 0.001.</li>
+<li><strong>Probability:</strong> Does a seed establish statistical validity? Answer: no; it helps reproduce a run.</li>
+<li><strong>Discretization:</strong> Can a solver converge on every grid while the grid approximation remains biased? Answer: yes.</li>
+<li><strong>Audit:</strong> What should be saved? Answer: inputs and units, method, tolerances, termination, residual, versions and benchmark evidence.</li>
+</ol>
+<h2 id="19-troubleshooting">19. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small step, large residual</td>
+<td>Stagnation or poor scaling</td>
+<td>Inspect bracket, precision and units</td>
+</tr>
+<tr class="even">
+<td>No sign change</td>
+<td>Wrong bracket, model or no root there</td>
+<td>Inspect function and economically valid domain</td>
+</tr>
+<tr class="odd">
+<td>Error worsens on finer grid</td>
+<td>Roundoff or nonsmooth integrand</td>
+<td>Compare several grids and analytical cases</td>
+</tr>
+<tr class="even">
+<td>Solver success with unstable weights</td>
+<td>Ill-conditioned optimization</td>
+<td>Inspect sensitivity and constraints</td>
+</tr>
+<tr class="odd">
+<td>Monte Carlo estimates fluctuate</td>
+<td>Sampling variation</td>
+<td>Record seed and report standard error</td>
+</tr>
+<tr class="even">
+<td>Low residual but inconsistent result</td>
+<td>Wrong input, convention or root</td>
+<td>Independently check assumptions and domain</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="20-publication-status">20. Publication status</h2>
+<p><strong>Published draft.</strong> The reference suite passed after the yield-test tolerance correction in the scoped Chapter 17 QA run. Comprehensive mathematical, model and editorial validation remains pending.</p>
+<p><strong>Next locked section:</strong> 17.13 — Validation of Numerical Results.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html">SciPy root_scalar</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html">SciPy quad</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a></li>
+<li><a href="https://fncbook.com/newton/">Driscoll and Braun, Fundamentals of Numerical Computation, Newton iteration</a></li>
+<li><a href="https://fncbook.com/stability/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical stability</a></li>
+<li><a href="https://fncbook.com/integration/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical integration</a></li>
+</ul>
+<p>Decimal report computations use explicit local precision, rounding, exponent range and traps independently of caller policy. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-stability-convergence-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.11-numerical-stability.html">Previous · 17.11 — Numerical Stability</a><a href="17.13-validation-of-numerical-results.html">Next · 17.13 — Validation of Numerical Results</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

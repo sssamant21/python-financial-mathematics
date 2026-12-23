@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.9 — Expressions, Precedence, and Mathematical Translation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="19--expressions-precedence-and-mathematical-translation">1.9 — Expressions, Precedence, and Mathematical Translation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> <em>Python Foundations for Financial Mathematics</em><br>
+<strong>Chapter 1:</strong> Introduction to Python for Financial Mathematics<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition. <strong>Technical + Source Review:</strong> PASS<br>
+<strong>Production + Copyright Review:</strong> PASS</p></details>
+<h2 id="191-from-operators-to-expressions">1.9.1 From Operators to Expressions</h2>
+<p>Section 1.8 introduced individual arithmetic operators. This section moves from individual operator semantics to the structure of complete expressions.</p>
+<blockquote>
+<p><strong>1.8:</strong> Operator Semantics<br>
+<strong>1.9:</strong> Expression Structure and Translation</p>
+</blockquote>
+<p>For the simplified compound-growth model:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span></p>
+<p>Python can express the same structure as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>future_value = principal * (1 + annual_rate) ** years</code></pre>
+<p>The central objective is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Mathematical Expression</mtext><mo>→</mo><mtext mathvariant="normal">Python Expression</mtext><mo>→</mo><mtext mathvariant="normal">Computed Result</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Mathematical Expression}\rightarrow\text{Python Expression}\rightarrow\text{Computed Result}}</annotation></semantics></math></span></p>
+<p>The Python expression must preserve the intended mathematical and financial meaning.</p>
+<h2 id="192-what-is-a-python-expression">1.9.2 What Is a Python Expression?</h2>
+<p>A Python expression is a syntactic construct that can be evaluated to produce a value. Examples include literals, names, and combinations of operators and operands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>100
+principal
+principal + interest
+principal * (1 + rate) ** periods</code></pre>
+<p>Expressions can contain other expressions. For example, <code>1 + rate</code> forms part of <code>(1 + rate) ** periods</code>, which forms part of <code>principal * (1 + rate) ** periods</code>.</p>
+<h2 id="193-expressions-and-assignment-statements">1.9.3 Expressions and Assignment Statements</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>principal * (1 + rate) ** periods</code></pre>
+<p>is an expression. In:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>future_value = principal * (1 + rate) ** periods</code></pre>
+<p>the right-hand side is an expression and the complete line is an assignment statement. For the simple-name assignments used here, an expression produces a value and assignment binds a name to the result. Python supports more general assignment targets, but those are not required here.</p>
+<h2 id="194-mathematical-notation-is-not-python-syntax">1.9.4 Mathematical Notation Is Not Python Syntax</h2>
+<p>Mathematics frequently uses notation that cannot simply be copied into Python. In:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span></p>
+<p>a mathematical reader recognizes multiplication between <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> and the parenthesized factor. Python requires explicit multiplication:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>future_value = principal * (1 + rate) ** periods</code></pre>
+<p>Python does not provide mathematical implicit-multiplication syntax. Parentheses immediately following an expression participate in call syntax rather than meaning multiplication. Thus <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">P(1+r)^n</annotation></semantics></math></span> must become something structurally equivalent to <code>P * (1 + r) ** n</code>.</p>
+<h2 id="195-explicit-multiplication">1.9.5 Explicit Multiplication</h2>
+<p>Mathematical forms such as <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">2x</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(1+r)</annotation></semantics></math></span> become:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>a * b
+2 * x
+principal * (1 + rate)</code></pre>
+<p>The translation rule is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Implicit Mathematical Multiplication</mtext><mo>→</mo><mrow><mtext mathvariant="normal">Explicit Python </mtext><mspace width="0.333em"></mspace></mrow><mo>*</mo></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Implicit Mathematical Multiplication}\rightarrow\text{Explicit Python }*}</annotation></semantics></math></span></p>
+<h2 id="196-exponents">1.9.6 Exponents</h2>
+<p>Mathematical exponentiation becomes Python <code>**</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>x ** n
+(1 + rate) ** periods</code></pre>
+<p>Python's <code>^</code> operator does not represent exponentiation. Therefore mathematical exponentiation must be translated using <code>**</code>.</p>
+<h2 id="197-fractions-and-division">1.9.7 Fractions and Division</h2>
+<p>The mathematical fraction:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>F</mi><mi>V</mi></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mfrac><annotation encoding="application/x-tex">\frac{FV}{(1+r)^n}</annotation></semantics></math></span></p>
+<p>can be written:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>future_value / ((1 + rate) ** periods)</code></pre>
+<p>Likewise:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 11"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>A</mi><mo>+</mo><mi>B</mi></mrow><mrow><mi>C</mi><mo>+</mo><mi>D</mi></mrow></mfrac><annotation encoding="application/x-tex">\frac{A+B}{C+D}</annotation></semantics></math></span></p>
+<p>becomes:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>(A + B) / (C + D)</code></pre>
+<p>The numerator and denominator boundaries are part of the mathematics and must survive translation.</p>
+<h2 id="198-why-precedence-exists">1.9.8 Why Precedence Exists</h2>
+<p>Python's precedence rules determine grouping where explicit grouping has not already resolved the structure. For example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>100 + 20 * 3</code></pre>
+<p>groups as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>100 + (20 * 3)</code></pre>
+<p>and produces <code>160</code>, not <code>360</code>.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 12"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtext mathvariant="normal">Precedence Determines Expression Grouping</mtext></menclose><annotation encoding="application/x-tex">\boxed{\text{Precedence Determines Expression Grouping}}</annotation></semantics></math></span></p>
+<h2 id="199-practical-arithmetic-precedence">1.9.9 Practical Arithmetic Precedence</h2>
+<p>A simplistic linear precedence table can be misleading, particularly around exponentiation and unary operators. For Chapter 1, use this practical guide:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Expression feature</th>
+<th>Practical guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parentheses</td>
+<td>Use explicit grouping to communicate intended structure</td>
+</tr>
+<tr class="even">
+<td><code>**</code></td>
+<td>Exponentiation; chained powers group right-to-left</td>
+</tr>
+<tr class="odd">
+<td>Unary <code>+</code> and <code>-</code> with <code>**</code></td>
+<td>Treat their interaction as a special precedence case</td>
+</tr>
+<tr class="even">
+<td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td>
+<td>Bind more tightly than binary <code>+</code> and <code>-</code></td>
+</tr>
+<tr class="odd">
+<td>Binary <code>+</code>, <code>-</code></td>
+<td>Lower arithmetic precedence</td>
+</tr>
+</tbody>
+</table>
+</div><p>Python has a broader precedence hierarchy involving constructs introduced later. Do not depend on memory alone when grouping matters.</p>
+<h2 id="1910-parentheses-and-grouping">1.9.10 Parentheses and Grouping</h2>
+<p>Compare:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>principal * 1 + rate
+principal * (1 + rate)</code></pre>
+<p>With <code>principal = 1_000</code> and <code>rate = 0.05</code>, the first produces <code>1000.05</code>, while the second produces <code>1050.0</code>. A small grouping mistake can therefore create a large financial error.</p>
+<h2 id="1911-parentheses-communicate-intent">1.9.11 Parentheses Communicate Intent</h2>
+<p>Parentheses can provide explicit grouping and communicate mathematical intent. In:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>future_value = principal * (1 + rate) ** periods</code></pre>
+<p><code>1 + rate</code> is visibly the per-period growth factor. In:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>present_value = future_value / ((1 + rate) ** periods)</code></pre>
+<p>the complete discount denominator is visually explicit.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 13"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Parentheses</mtext><mo>=</mo><mtext mathvariant="normal">Explicit Grouping</mtext><mo>+</mo><mtext mathvariant="normal">Communication of Intent</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Parentheses}=\text{Explicit Grouping}+\text{Communication of Intent}}</annotation></semantics></math></span></p>
+<h2 id="1912-unary-operators-and-exponentiation">1.9.12 Unary Operators and Exponentiation</h2>
+<p>Exponentiation and unary operators require special attention:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>-2 ** 2
+2 ** -2
+(-2) ** 2</code></pre>
+<p>These evaluate respectively as:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 14"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>4</mn><mo>,</mo><mspace width="2.0em"></mspace><msup><mn>2</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>=</mo><mn>0.25</mn><mo>,</mo><mspace width="2.0em"></mspace><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">-(2^2)=-4,
+\qquad
+2^{-2}=0.25,
+\qquad
+(-2)^2=4</annotation></semantics></math></span></p>
+<p>The safe lesson is not simply that <code>**</code> always has higher precedence than unary minus. When unary signs and powers interact, verify the intended grouping.</p>
+<h2 id="1913-exponentiation-groups-right-to-left">1.9.13 Exponentiation Groups Right-to-Left</h2>
+<p>Chained exponentiation groups from right to left:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>2 ** 3 ** 2</code></pre>
+<p>means:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>2 ** (3 ** 2)</code></pre>
+<p>and produces <code>512</code>. This differs from <code>(2 ** 3) ** 2</code>, which produces <code>64</code>. This grouping property is commonly described as right associativity.</p>
+<h2 id="1914-precedence-associativity-and-evaluation-order">1.9.14 Precedence, Associativity, and Evaluation Order</h2>
+<p>These concepts answer different questions. <strong>Precedence</strong> determines which operators bind more tightly. <strong>Associativity</strong> describes grouping where the relevant operator structure has the same precedence. <strong>Evaluation order</strong> concerns when Python evaluates expression components.</p>
+<p>Python documents left-to-right evaluation of expressions, subject to the semantics of the constructs involved. This must not be confused with saying that arithmetic operators are simply applied textually from left to right.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 15"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Precedence</mtext><mo>≠</mo><mtext mathvariant="normal">Associativity</mtext><mo>≠</mo><mtext mathvariant="normal">Evaluation Order</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Precedence}\neq\text{Associativity}\neq\text{Evaluation Order}}</annotation></semantics></math></span></p>
+<h2 id="1915-translating-compound-growth">1.9.15 Translating Compound Growth</h2>
+<p>Consider:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 16"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span></p>
+<p>Identify <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> as principal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 18"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> as the rate per compounding period, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 19"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> as the number of compounding periods, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 20"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV</annotation></semantics></math></span> as future value. Then translate the structure:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>future_value = principal * (1 + rate) ** periods</code></pre>
+<p>A staged version is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>growth_factor = 1 + rate
+accumulation_factor = growth_factor ** periods
+future_value = principal * accumulation_factor</code></pre>
+<p>Staged translation can be safer than typing a complex expression from memory.</p>
+<h2 id="1916-translating-present-value">1.9.16 Translating Present Value</h2>
+<p>For:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 21"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mfrac><mrow><mi>F</mi><mi>V</mi></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mfrac></mrow><annotation encoding="application/x-tex">PV=\frac{FV}{(1+r)^n}</annotation></semantics></math></span></p>
+<p>write:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>present_value = future_value / ((1 + rate) ** periods)</code></pre>
+<p>or expose the denominator:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>discount_denominator = (1 + rate) ** periods
+present_value = future_value / discount_denominator</code></pre>
+<p>The extra denominator parentheses are not required for correctness in the compact expression but make the mathematical fraction easier to recognize.</p>
+<h2 id="1917-translating-relative-change">1.9.17 Translating Relative Change</h2>
+<p>For:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 22"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub></mrow><msub><mi>P</mi><mn>0</mn></msub></mfrac></mrow><annotation encoding="application/x-tex">r=\frac{P_1-P_0}{P_0}</annotation></semantics></math></span></p>
+<p>write:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>relative_change = (final_price - initial_price) / initial_price</code></pre>
+<p>This is not equivalent to:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>relative_change = final_price - initial_price / initial_price</code></pre>
+<p>With <code>initial_price = 100</code> and <code>final_price = 108</code>, the correct expression gives <code>0.08</code>; the incorrect expression gives <code>107</code> because division binds more tightly than subtraction.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 23"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Valid Python Expression</mtext><mo>⇏</mo><mtext mathvariant="normal">Correct Mathematical Translation</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Valid Python Expression}\not\Rightarrow\text{Correct Mathematical Translation}}</annotation></semantics></math></span></p>
+<h2 id="1918-translating-a-weighted-sum">1.9.18 Translating a Weighted Sum</h2>
+<p>For a simplified portfolio expression:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 24"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>p</mi></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>r</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>r</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">r_p=w_1r_1+w_2r_2</annotation></semantics></math></span></p>
+<p>write:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>portfolio_return = (
+    weight_1 * return_1
+    + weight_2 * return_2
+)</code></pre>
+<p>The implicit mathematical products become explicit Python multiplication while the weighted-sum structure remains visible.</p>
+<h2 id="1919-translating-an-arithmetic-mean">1.9.19 Translating an Arithmetic Mean</h2>
+<p>For:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 25"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub></mrow><mn>3</mn></mfrac></mrow><annotation encoding="application/x-tex">\bar{x}=\frac{x_1+x_2+x_3}{3}</annotation></semantics></math></span></p>
+<p>write:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>average = (value_1 + value_2 + value_3) / 3</code></pre>
+<p>Without the numerator grouping, only the final term would be divided before the additions.</p>
+<h2 id="1920-translating-percentage-change">1.9.20 Translating Percentage Change</h2>
+<p>Suppose <code>old_value = 250</code> and <code>new_value = 275</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>change_rate = (new_value - old_value) / old_value
+change_percent = change_rate * 100</code></pre>
+<p>The decimal-rate result is <code>0.10</code>; its percentage display is <code>10</code>, interpreted as 10%. Calculation representation and display representation remain distinct.</p>
+<h2 id="1921-translating-basis-point-adjustments">1.9.21 Translating Basis-Point Adjustments</h2>
+<p>Suppose a base rate is 4% and a spread is 125 basis points. Normalize both to decimal-rate representation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="python"><code>base_rate = 0.04
+spread_bps = 125
+spread_rate = spread_bps / 10_000
+total_rate = base_rate + spread_rate</code></pre>
+<p>The result is <code>0.0525</code>, or 5.25%.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 26"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Translate Notation</mtext><mo>+</mo><mtext mathvariant="normal">Normalize Units</mtext><mo>+</mo><mtext mathvariant="normal">Preserve Structure</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Translate Notation}+\text{Normalize Units}+\text{Preserve Structure}}</annotation></semantics></math></span></p>
+<h2 id="1922-long-expressions-and-intermediate-variables">1.9.22 Long Expressions and Intermediate Variables</h2>
+<p>Short expressions can remain compact. As complexity grows, intermediate variables can improve verification:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>growth_factor = 1 + rate
+accumulation_factor = growth_factor ** periods
+value_before_fees = principal * accumulation_factor
+result = value_before_fees - fees</code></pre>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 27"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtext mathvariant="normal">Prefer Readable Decomposition When It Improves Verification</mtext></menclose><annotation encoding="application/x-tex">\boxed{\text{Prefer Readable Decomposition When It Improves Verification}}</annotation></semantics></math></span></p>
+<h2 id="1923-mathematical-symbols-and-python-names">1.9.23 Mathematical Symbols and Python Names</h2>
+<p>Mathematics often uses concise symbols while code can use descriptive names:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Mathematical symbol</th>
+<th>Python name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 28"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span></td>
+<td><code>principal</code></td>
+</tr>
+<tr class="even">
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 29"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span></td>
+<td><code>rate</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 30"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span></td>
+<td><code>periods</code></td>
+</tr>
+<tr class="even">
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 31"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV</annotation></semantics></math></span></td>
+<td><code>future_value</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 32"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span></td>
+<td><code>present_value</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Concise mathematics and descriptive code can make translation easier to audit.</p>
+<h2 id="1924-multiline-financial-expressions">1.9.24 Multiline Financial Expressions</h2>
+<p>Python permits implicit line joining inside parentheses, allowing readable expressions such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>portfolio_return = (
+    stock_weight * stock_return
+    + bond_weight * bond_return
+    + cash_weight * cash_return
+)</code></pre>
+<p>The visual structure can mirror the underlying mathematical weighted sum.</p>
+<h2 id="1925-parentheses-should-clarify-not-obscure">1.9.25 Parentheses Should Clarify, Not Obscure</h2>
+<p>Excessive nesting can reduce readability:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>future_value = (((principal) * (((1 + rate) ** periods))))</code></pre>
+<p>Prefer:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="python"><code>future_value = principal * (1 + rate) ** periods</code></pre>
+<p>Use parentheses when they establish required grouping, clarify numerator or denominator boundaries, expose meaningful subexpressions, enable readable multiline formatting, or communicate mathematical intent.</p>
+<h2 id="1926-never-translate-a-formula-mechanically">1.9.26 Never Translate a Formula Mechanically</h2>
+<p>Before translating <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 33"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+i)^n</annotation></semantics></math></span>, determine what each symbol means. Is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 34"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span> annual or per-period? Is it represented as <code>5</code>, <code>0.05</code>, or another unit? What does <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 35"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> count? Are rate and period units compatible? What compounding assumption applies? Are contractual conventions omitted from the compact formula?</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 36"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Understand</mtext><mo>→</mo><mtext mathvariant="normal">Normalize</mtext><mo>→</mo><mtext mathvariant="normal">Translate</mtext><mo>→</mo><mtext mathvariant="normal">Compute</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Understand}\rightarrow\text{Normalize}\rightarrow\text{Translate}\rightarrow\text{Compute}}</annotation></semantics></math></span></p>
+<p>Do not merely copy symbols and run Python.</p>
+<h2 id="1927-formula-translation-checklist">1.9.27 Formula Translation Checklist</h2>
+<p>Before accepting a financial expression, verify:</p>
+<ol type="1">
+<li><strong>Meaning</strong> — Is the financial model understood before translation?</li>
+<li><strong>Variables</strong> — Does every mathematical symbol have a clear Python representation?</li>
+<li><strong>Units</strong> — Are currencies, rates, basis points, time periods, and other quantities compatible?</li>
+<li><strong>Representation</strong> — Are percentages and rates represented in the units expected by the formula?</li>
+<li><strong>Multiplication</strong> — Has implicit mathematical multiplication become explicit <code>*</code>?</li>
+<li><strong>Exponentiation</strong> — Has exponentiation become <code>**</code>, not <code>^</code>?</li>
+<li><strong>Fractions and grouping</strong> — Are complete numerators, denominators, powers, and other subexpressions preserved?</li>
+<li><strong>Signs and domain</strong> — Are signs meaningful and denominators or other operations mathematically valid?</li>
+<li><strong>Computation</strong> — Does Python group the expression as intended?</li>
+<li><strong>Validation and interpretation</strong> — Does the result satisfy known checks and have the expected financial meaning?</li>
+</ol>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 37"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Meaning</mtext><mo>→</mo><mtext mathvariant="normal">Representation</mtext><mo>→</mo><mtext mathvariant="normal">Structure</mtext><mo>→</mo><mtext mathvariant="normal">Computation</mtext><mo>→</mo><mtext mathvariant="normal">Validation</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Meaning}\rightarrow\text{Representation}\rightarrow\text{Structure}\rightarrow\text{Computation}\rightarrow\text{Validation}}</annotation></semantics></math></span></p>
+<h2 id="1928-worked-example--translating-compound-growth">1.9.28 Worked Example — Translating Compound Growth</h2>
+<p>Suppose <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 38"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>20</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">P=20{,}000</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 39"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 40"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">n=5</annotation></semantics></math></span>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="python"><code>principal = 20_000
+rate = 0.04
+periods = 5
+
+growth_factor = 1 + rate
+accumulation_factor = growth_factor ** periods
+future_value = principal * accumulation_factor
+
+future_value_compact = principal * (1 + rate) ** periods</code></pre>
+<p>For this example, both forms perform the same calculation and produce the same result. The point is structural equivalence, not the establishment of <code>==</code> as a general floating-point validation policy. Numerical comparison, tolerances, and rounding are treated systematically in Section 1.11.</p>
+<h2 id="1929-worked-example--detecting-a-translation-error">1.9.29 Worked Example — Detecting a Translation Error</h2>
+<p>Suppose:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 33" class="python"><code>initial_value = 500
+final_value = 575</code></pre>
+<p>The intended formula is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 41"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>−</mo><msub><mi>V</mi><mn>0</mn></msub></mrow><msub><mi>V</mi><mn>0</mn></msub></mfrac></mrow><annotation encoding="application/x-tex">r=\frac{V_1-V_0}{V_0}</annotation></semantics></math></span></p>
+<p>Correct:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 34" class="python"><code>return_rate = (final_value - initial_value) / initial_value</code></pre>
+<p>which gives <code>0.15</code>.</p>
+<p>Incorrect:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 35" class="python"><code>return_rate = final_value - initial_value / initial_value</code></pre>
+<p>which gives <code>574</code>. A quick check is to express both values in cents. The correct ratio remains 0.15, but the incorrect expression becomes 57,499. A dimensionless return must be invariant to this change of units. Python has correctly evaluated the expression it was given; the translation is wrong.</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 42"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Python Evaluates the Expression Written</mtext><mo>≠</mo><mtext mathvariant="normal">Python Verifies the Intended Financial Formula</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Python Evaluates the Expression Written}\neq\text{Python Verifies the Intended Financial Formula}}</annotation></semantics></math></span></p>
+<h2 id="1930-expression-validation-strategies">1.9.30 Expression Validation Strategies</h2>
+<p>Translated expressions should be checked with simple cases whose results can be predicted independently.</p>
+<p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 43"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span>:</p>
+<ul>
+<li>if <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 44"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>, then <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 45"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">FV=P</annotation></semantics></math></span>;</li>
+<li>if <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 46"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math></span>, then <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 47"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">FV=P(1+r)</annotation></semantics></math></span>.</li>
+</ul>
+<p>For relative change <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 48"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mn>1</mn></msub><mo>−</mo><msub><mi>V</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>V</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">(V_1-V_0)/V_0</annotation></semantics></math></span>, if <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 49"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msub><mi>V</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">V_1=V_0</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 50"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V_0\neq0</annotation></semantics></math></span>, then the result is zero.</p>
+<p>These checks do not prove that a model is universally correct, but they can reveal common translation errors.</p>
+<h2 id="1931-common-translation-errors">1.9.31 Common Translation Errors</h2>
+<p>Common errors include:</p>
+<ul>
+<li>omitting explicit multiplication, such as <code>principal(1 + rate)</code> instead of <code>principal * (1 + rate)</code>;</li>
+<li>using <code>^</code> instead of <code>**</code> for exponentiation;</li>
+<li>losing numerator grouping, such as <code>A - B / C</code> when <code>(A - B) / C</code> is intended;</li>
+<li>losing denominator grouping, such as <code>A / B + C</code> when <code>A / (B + C)</code> is intended;</li>
+<li>assuming textual order determines precedence;</li>
+<li>ignoring the special relationship between unary signs and powers;</li>
+<li>adding excessive parentheses that obscure rather than clarify;</li>
+<li>translating syntax without validating financial meaning, units, periods, signs, and assumptions.</li>
+</ul>
+<h2 id="1932-three-levels-of-correctness">1.9.32 Three Levels of Correctness</h2>
+<p>Financial expressions should be considered at three levels:</p>
+<ol type="1">
+<li><strong>Syntactic correctness</strong> — Can Python parse the expression?</li>
+<li><strong>Mathematical correctness</strong> — Does the expression implement the intended mathematical relationship?</li>
+<li><strong>Financial correctness</strong> — Does the relationship, with its inputs, units, conventions, timing assumptions, and interpretation, represent the intended financial problem?</li>
+</ol>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 51"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Python Syntax</mtext><mo>→</mo><mtext mathvariant="normal">Mathematical Meaning</mtext><mo>→</mo><mtext mathvariant="normal">Financial Meaning</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Python Syntax}\rightarrow\text{Mathematical Meaning}\rightarrow\text{Financial Meaning}}</annotation></semantics></math></span></p>
+<h2 id="1933-exercises-and-applied-problems">1.9.33 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Translate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 52"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span> using <code>principal</code>, <code>rate</code>, <code>periods</code>, and <code>future_value</code>; identify every operator used.</li>
+<li>Translate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 53"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><mi>V</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">PV=FV/(1+r)^n</annotation></semantics></math></span> in both compact and decomposed forms.</li>
+<li>Correct <code>return_rate = final_price - initial_price / initial_price</code> and explain the precedence error.</li>
+<li>Translate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 54"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>x</mi><mn>4</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\bar{x}=(x_1+x_2+x_3+x_4)/4</annotation></semantics></math></span> and explain the required numerator grouping.</li>
+<li>Predict and evaluate <code>-3 ** 2</code>, <code>(-3) ** 2</code>, and <code>3 ** -2</code>; explain the grouping.</li>
+<li>Compare <code>2 ** 3 ** 2</code> with <code>(2 ** 3) ** 2</code> and explain the results.</li>
+<li>Translate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 55"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>p</mi></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>r</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>r</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>r</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">r_p=w_1r_1+w_2r_2+w_3r_3</annotation></semantics></math></span> using descriptive Python names.</li>
+<li>Given <code>base_rate = 0.0425</code> and <code>spread_bps = 75</code>, calculate the combined decimal rate and percentage.</li>
+<li>Explain why <code>annual_rate_percent = 5</code> used directly in <code>principal * (1 + annual_rate_percent) ** years</code> is financially incorrect when 5 means 5%, and correct the representation.</li>
+<li>Design three simple known-result cases for validating <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 56"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=P(1+r)^n</annotation></semantics></math></span>.</li>
+</ol>
+<h2 id="1934-key-takeaways">1.9.34 Key Takeaways</h2>
+<ol type="1">
+<li>A Python expression can be evaluated to produce a value.</li>
+<li>Nested expressions can mirror mathematical structure.</li>
+<li>Expressions and assignment statements are distinct concepts.</li>
+<li>Mathematical notation cannot always be copied directly into Python.</li>
+<li>Implicit multiplication normally becomes explicit <code>*</code>.</li>
+<li>Python exponentiation uses <code>**</code>, not <code>^</code>.</li>
+<li>Complete numerators and denominators must retain their intended grouping.</li>
+<li>Operator precedence determines how unparenthesized operations bind.</li>
+<li>Parentheses provide explicit grouping and communicate mathematical intent.</li>
+<li>Unary operators and exponentiation have a subtle precedence relationship.</li>
+<li><code>-2 ** 2</code>, <code>2 ** -2</code>, and <code>(-2) ** 2</code> illustrate that relationship.</li>
+<li>Chained exponentiation groups right-to-left.</li>
+<li>Precedence, associativity, and evaluation order are distinct concepts.</li>
+<li>Intermediate variables can expose meaningful mathematical subexpressions.</li>
+<li>Descriptive Python names improve auditability.</li>
+<li>Parentheses support readable multiline expressions.</li>
+<li>Formula translation includes units, rates, periods, signs, domains, and financial conventions—not syntax alone.</li>
+<li>Known-result cases provide useful first-line validation.</li>
+<li>A syntactically valid expression can implement incorrect mathematics.</li>
+<li>Mathematically correct code can still represent an inappropriate financial model.</li>
+</ol>
+<p>The governing workflow is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 57"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Understand the Financial Model</mtext><mo>→</mo><mtext mathvariant="normal">Identify Mathematical Structure</mtext><mo>→</mo><mtext mathvariant="normal">Normalize Inputs</mtext><mo>→</mo><mtext mathvariant="normal">Translate Explicitly</mtext><mo>→</mo><mtext mathvariant="normal">Verify Grouping</mtext><mo>→</mo><mtext mathvariant="normal">Compute</mtext><mo>→</mo><mtext mathvariant="normal">Validate</mtext><mo>→</mo><mtext mathvariant="normal">Interpret</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Understand the Financial Model}\rightarrow\text{Identify Mathematical Structure}\rightarrow\text{Normalize Inputs}\rightarrow\text{Translate Explicitly}\rightarrow\text{Verify Grouping}\rightarrow\text{Compute}\rightarrow\text{Validate}\rightarrow\text{Interpret}}</annotation></semantics></math></span></p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Python Software Foundation. <em>The Python Language Reference — Expressions.</em> <a href="https://docs.python.org/3/reference/expressions.html">Python 3 — 6. Expressions</a></li>
+<li>Python Software Foundation. <em>The Python Language Reference — Operator Precedence.</em> <a href="https://docs.python.org/3/reference/expressions.html#operator-precedence">Python 3 — operator precedence</a></li>
+<li>Python Software Foundation. <em>The Python Language Reference — Evaluation Order.</em> <a href="https://docs.python.org/3/reference/expressions.html#evaluation-order">Python 3 — evaluation order</a></li>
+<li>Python Software Foundation. <em>The Python Language Reference — Assignment Statements.</em> <a href="https://docs.python.org/3/reference/simple_stmts.html#assignment-statements">Python 3 — assignment statements</a></li>
+<li>Python Software Foundation. <em>The Python Language Reference — Implicit Line Joining.</em> <a href="https://docs.python.org/3/reference/lexical_analysis.html#implicit-line-joining">Python 3 — implicit line joining</a></li>
+</ol>
+<h2 id="historical-canonical-review-record">Historical canonical review record</h2>
+<p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Review Item</th>
+<th>Final Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Expression semantics</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Expression vs. assignment</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Explicit multiplication</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Fraction translation</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Arithmetic precedence</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Unary operators with <code>**</code></td>
+<td>PASS — corrected</td>
+</tr>
+<tr class="odd">
+<td>Exponentiation associativity</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Evaluation-order terminology</td>
+<td>PASS — corrected</td>
+</tr>
+<tr class="odd">
+<td>Parentheses terminology</td>
+<td>PASS — corrected</td>
+</tr>
+<tr class="even">
+<td>Multiline expressions</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Compound-growth translation</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Present-value translation</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Relative-change translation</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Weighted-return translation</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Arithmetic-mean translation</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Basis-point translation</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Floating-point equality treatment</td>
+<td>PASS — clarified</td>
+</tr>
+<tr class="even">
+<td>Known-result validation</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Financial scope discipline</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Source authority and completeness</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Original explanatory prose</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>Original code and worked examples</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Original exercises</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>External datasets or figures</td>
+<td>None</td>
+</tr>
+<tr class="odd">
+<td>Reproduced external tables</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>Long external quotations</td>
+<td>None</td>
+</tr>
+<tr class="odd">
+<td>Substantial third-party source code</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>Technical + Source Review</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Production + Copyright Review</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Canonical status: COMPLETE.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="1.08-operators-and-financial-calculations.html">Previous · 1.8 — Operators and Financial Calculations</a><a href="1.10-working-with-financial-inputs-and-outputs.html">Next · 1.10 — Working with Financial Inputs and Outputs</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

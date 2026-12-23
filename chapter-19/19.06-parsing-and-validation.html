@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.6 — Parsing and Validation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="196--parsing-and-validation">19.6 — Parsing and Validation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Separate decoding, syntax parsing, type conversion and financial validation; define a data contract; classify invalid records; distinguish missing, malformed and valid values; handle duplicates and revisions explicitly; and retain evidence for reproducible ingestion.</p>
+<h2 id="1-from-bytes-to-financial-records">1. From bytes to financial records</h2>
+<p>Parsing transforms input into structured values. Validation checks whether those values satisfy a stated contract and are suitable for a particular use. A syntactically valid number may still have the wrong currency, unit, timestamp or financial meaning.</p>
+<p>A typical pipeline is: raw bytes → decoding → syntax parsing → schema and type conversion → domain and cross-record checks → accepted records and documented failures. Each step should identify the source and transformation applied.</p>
+<h2 id="2-define-the-contract">2. Define the contract</h2>
+<p>For the synthetic examples in this section:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>instrument</td>
+<td>Nonempty string</td>
+</tr>
+<tr class="even">
+<td>date</td>
+<td>ISO calendar date in YYYY-MM-DD form</td>
+</tr>
+<tr class="odd">
+<td>close</td>
+<td>Positive finite decimal text</td>
+</tr>
+<tr class="even">
+<td>currency</td>
+<td>USD</td>
+</tr>
+<tr class="odd">
+<td>key</td>
+<td>Instrument and observation date within the batch</td>
+</tr>
+</tbody>
+</table>
+</div><p>The key is deliberately narrow for teaching. A real dataset may require venue, price type, source, revision or publication time. A date does not establish when information became available.</p>
+<h2 id="3-syntax-types-and-domain-rules">3. Syntax, types and domain rules</h2>
+<ul>
+<li><strong>Syntax:</strong> Can the CSV or JSON be decoded and parsed according to its format?</li>
+<li><strong>Schema:</strong> Are required fields present, with the expected structure and types?</li>
+<li><strong>Domain:</strong> Is a price positive and finite under the specified price contract?</li>
+<li><strong>Cross-record:</strong> Is a defined key duplicated or a required sequence out of order?</li>
+<li><strong>Business meaning:</strong> Are currency, price type, instrument identity and time conventions appropriate?</li>
+</ul>
+<p>Rules must fit the data. A positive close may be required for a particular equity series; a negative yield can be valid. Parsing alone cannot establish financial correctness.</p>
+<h2 id="4-missing-null-empty-and-zero">4. Missing, null, empty and zero</h2>
+<p>A missing key, null, empty string and numeric zero are different conditions. The source contract must define their meanings. Do not silently replace an absent price with zero or infer an unknown currency.</p>
+<p>Possible policies include rejecting the batch, quarantining individual rows with reasons, or applying an explicitly approved correction. Retain enough provenance to investigate, without exposing sensitive data unnecessarily.</p>
+<h2 id="5-decimal-and-numeric-domains">5. Decimal and numeric domains</h2>
+<p>Parse decimal text with <code>Decimal</code> when the contract requires decimal arithmetic. Reject NaN and infinity when finite prices are required. State scale and rounding policy; converting a binary float to decimal does not recover an original exact decimal entry.</p>
+<p>For closes 100.00 and 101.50, simple return is <strong>101.50/100−1=.015</strong>, or 1.5%, assuming the same instrument, currency and price definition.</p>
+<h2 id="6-dates-and-availability">6. Dates and availability</h2>
+<p>Validate date format and distinguish observation date from an event instant or publication time. A valid date may still fall on an unexpected market holiday or lack timezone context; such checks require the relevant calendar and source contract.</p>
+<p>A corrected historical record may not have been known at an earlier decision time. Preserve publication or availability timestamps and revisions when the source supports them; otherwise point-in-time accuracy cannot be assumed.</p>
+<h2 id="7-duplicates-and-revisions">7. Duplicates and revisions</h2>
+<p>Duplicate keys can result from retries, multiple venues or legitimate corrections. Do not automatically keep the first or last row without a documented precedence rule. Determine whether source version, timestamp or venue belongs in the key, and preserve revision lineage.</p>
+<p>The reference code below quarantines later duplicates in a batch. That is a teaching policy, not a universal correction strategy.</p>
+<h2 id="8-fail-fast-and-quarantine">8. Fail-fast and quarantine</h2>
+<p>A fail-fast policy rejects the whole batch on the first error. A quarantine policy separates invalid records for review while keeping valid records identifiable. Neither policy should silently label an incomplete batch as complete.</p>
+<p>Set acceptance thresholds, report accepted and rejected counts, and decide whether downstream publication is allowed. Keep the raw input and error evidence according to security and retention policy. Avoid logging secrets or sensitive content.</p>
+<h2 id="9-cross-field-and-cross-record-checks">9. Cross-field and cross-record checks</h2>
+<p>Examples include matching currency to the intended instrument contract, comparing event time with publication time where definitions permit, validating date ordering, and reconciling totals or counts. A large price movement may be an error, a corporate action or a genuine market event; investigate rather than automatically deleting it.</p>
+<p>A checksum can identify source bytes but cannot establish authenticity, completeness or economic correctness.</p>
+<h2 id="10-reference-implementation">10. Reference implementation</h2>
+<p>Save as <code>parsing_validation.py</code>. It validates already-decoded synthetic record dictionaries. It returns accepted records and error codes without logging raw data. It is not a CSV or JSON parser, a complete security boundary, or a production data pipeline.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = {"instrument", "date", "close", "currency"}
+
+from typing import Iterable, TypedDict
+
+
+class Record(TypedDict):
+    instrument: str
+    date: date
+    close: Decimal
+    currency: str
+
+
+class Rejection(TypedDict):
+    record_number: int
+    reason: str
+
+
+class Batch(TypedDict):
+    accepted: list[Record]
+    rejected: list[Rejection]
+    complete: bool
+
+
+def parse_record(row: object) -&gt; Record:
+    if not isinstance(row, dict) or set(row) != FIELDS:
+        raise ValueError("schema")
+    if any(not isinstance(row[k], str) for k in FIELDS):
+        raise ValueError("type")
+    instrument = row["instrument"].strip()
+    if not instrument:
+        raise ValueError("instrument")
+    if row["currency"] != "USD":
+        raise ValueError("currency")
+    try:
+        day = date.fromisoformat(row["date"])
+    except ValueError as exc:
+        raise ValueError("date") from exc
+    # Enforce the contract's exact YYYY-MM-DD representation.
+    if day.isoformat() != row["date"]:
+        raise ValueError("date")
+    try:
+        close = Decimal(row["close"])
+    except InvalidOperation as exc:
+        raise ValueError("close") from exc
+    if not close.is_finite() or close &lt;= 0:
+        raise ValueError("close")
+    return {"instrument": instrument, "date": day, "close": close, "currency": "USD"}
+
+
+def validate_batch(rows: Iterable[object]) -&gt; Batch:
+    accepted: list[Record] = []
+    rejected: list[Rejection] = []
+    seen = set()
+    for index, row in enumerate(rows, 1):
+        try:
+            parsed = parse_record(row)
+            key = (parsed["instrument"], parsed["date"])
+            if key in seen:
+                raise ValueError("duplicate")
+            seen.add(key)
+            accepted.append(parsed)
+        except ValueError as exc:
+            rejected.append({"record_number": index, "reason": str(exc)})
+    return {"accepted": accepted, "rejected": rejected, "complete": len(rejected) == 0}
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+class ValidationTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.row = {
+            "instrument": "EXAMPLE",
+            "date": "2026-01-05",
+            "close": "100.00",
+            "currency": "USD",
+        }
+
+    def test_valid(self) -&gt; None:
+        self.assertEqual(parse_record(self.row)["close"], Decimal("100.00"))
+
+    def test_missing(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({"instrument": "X"})
+
+    def test_null(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": None})
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": ""})
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": "NaN"})
+
+    def test_zero_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "close": "0"})
+
+    def test_bad_currency(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "currency": "EUR"})
+
+    def test_bad_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_record({**self.row, "date": "20260105"})
+
+    def test_duplicate(self) -&gt; None:
+        result = validate_batch([self.row, self.row])
+        self.assertEqual(result["rejected"][0]["reason"], "duplicate")
+        self.assertFalse(result["complete"])
+
+    def test_complete(self) -&gt; None:
+        self.assertTrue(validate_batch([self.row])["complete"])
+
+    def test_return(self) -&gt; None:
+        self.assertEqual(simple_return(Decimal("100"), Decimal("101.50")), Decimal(".015"))
+
+    def test_bad_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(Decimal("0"), Decimal("1"))
+
+
+if __name__ == "__main__":
+    rows = [
+        {"instrument": "EXAMPLE", "date": "2026-01-05", "close": "100.00", "currency": "USD"},
+        {"instrument": "EXAMPLE", "date": "2026-01-06", "close": "101.50", "currency": "USD"},
+    ]
+    result = validate_batch(rows)
+    print(
+        "accepted:",
+        len(result["accepted"]),
+        "rejected:",
+        len(result["rejected"]),
+        "complete:",
+        result["complete"],
+    )
+    print(
+        "return:",
+        simple_return(result["accepted"][0]["close"], result["accepted"][1]["close"]),
+    )
+    unittest.main(verbosity=2)</code></pre>
+<p>As in Section 19.1, <code>simple_return</code> subtracts the starting price before dividing and rounds the exact result once to 34 significant digits using half-even rounding. A private decimal context isolates the calculation from caller settings. The helper accepts a zero ending price and raises <code>ValueError</code> if a nonzero return would round to zero. Currency rounding and input size limits require separate policies.</p>
+<p>The code accepts rows in input order, stores accepted rows and keys in memory, and does not enforce date ordering, price type, source identity, exchange calendar or availability time. A batch with no rows is considered complete by this example; a real contract should define whether empty input is allowed. The error reason is a small code, not a full data-quality report.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python parsing_validation.py
+python -m compileall -q parsing_validation.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality or production readiness.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Document the synthetic field contract and record key.</li>
+<li>Save the reference implementation and record Python version.</li>
+<li>Validate two good records and calculate the return.</li>
+<li>Compare with the 1.5% analytical benchmark.</li>
+<li>Remove a required field and observe the schema error.</li>
+<li>Substitute null, empty text, zero and NaN for close.</li>
+<li>Change USD to EUR and review the currency policy.</li>
+<li>Add a duplicate instrument/date and inspect quarantine results.</li>
+<li>Explain whether a rejected row permits downstream publication under your policy.</li>
+<li>Identify missing price-type and publication-time information.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document raw input identity, accepted/rejected counts and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="12-forty-worked-exercises">12. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Syntax:</strong> What does parsing check? <strong>Answer:</strong> Whether input conforms to its representation.</li>
+<li><strong>Schema:</strong> What does it define? <strong>Answer:</strong> Expected fields, types and structure.</li>
+<li><strong>Domain:</strong> Example for close? <strong>Answer:</strong> Positive and finite under this contract.</li>
+<li><strong>Business meaning:</strong> Does a positive price establish currency correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Missing key:</strong> Same as null? <strong>Answer:</strong> No.</li>
+<li><strong>Null:</strong> Same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>Empty close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Zero close:</strong> Accepted by the record contract? <strong>Answer:</strong> No.</li>
+<li><strong>Negative yield:</strong> Always invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Is EUR accepted here? <strong>Answer:</strong> No.</li>
+<li><strong>Date:</strong> Is 2026-01-05 accepted? <strong>Answer:</strong> Yes.</li>
+<li><strong>Date:</strong> Is compact 20260105 accepted by this contract? <strong>Answer:</strong> No.</li>
+<li><strong>Date:</strong> Does validity imply a trading day? <strong>Answer:</strong> No.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Start price:</strong> Why must it be positive for this return function? <strong>Answer:</strong> To avoid an invalid denominator under the contract.</li>
+<li><strong>Decimal:</strong> Does it validate currency? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate:</strong> What does this batch policy do? <strong>Answer:</strong> Quarantine later occurrences.</li>
+<li><strong>Revision:</strong> Is keeping first always correct? <strong>Answer:</strong> No.</li>
+<li><strong>Key:</strong> Is instrument/date universally unique? <strong>Answer:</strong> No.</li>
+<li><strong>Venue:</strong> Could it belong in a key? <strong>Answer:</strong> Yes, depending on the dataset.</li>
+<li><strong>Fail-fast:</strong> Meaning? <strong>Answer:</strong> Stop or reject on failure according to policy.</li>
+<li><strong>Quarantine:</strong> Meaning? <strong>Answer:</strong> Separate invalid records for review.</li>
+<li><strong>Rejected row:</strong> Is the sample batch marked complete? <strong>Answer:</strong> No.</li>
+<li><strong>Empty batch:</strong> What does sample code report? <strong>Answer:</strong> The flag is true because no row failed. Section 19.11 also requires at least one submitted record.</li>
+<li><strong>Ordering:</strong> Does the sample enforce chronological order? <strong>Answer:</strong> No.</li>
+<li><strong>Raw bytes:</strong> Does this code decode CSV? <strong>Answer:</strong> No.</li>
+<li><strong>Hash:</strong> Does it prove economic correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Outlier:</strong> Automatically delete? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Corporate action:</strong> Can it explain a price change? <strong>Answer:</strong> Yes.</li>
+<li><strong>Publication time:</strong> Is it included in this record contract? <strong>Answer:</strong> No.</li>
+<li><strong>Look-ahead:</strong> Can a later revision cause it? <strong>Answer:</strong> Yes.</li>
+<li><strong>Time zone:</strong> Does an ISO date contain one? <strong>Answer:</strong> No.</li>
+<li><strong>Memory:</strong> Does the sample keep accepted records? <strong>Answer:</strong> Yes.</li>
+<li><strong>Sensitive data:</strong> Should it be logged indiscriminately? <strong>Answer:</strong> No.</li>
+<li><strong>Schema change:</strong> Should unknown fields be silently ignored by this contract? <strong>Answer:</strong> No; exact fields are required.</li>
+<li><strong>Completeness:</strong> Does a successfully parsed row prove the source dataset is complete? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Does including them mean they were executed? <strong>Answer:</strong> No.</li>
+<li><strong>Production:</strong> Do these checks alone certify readiness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="13-troubleshooting">13. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Schema error</td>
+<td>Missing or unexpected fields</td>
+<td>Compare source and contract versions</td>
+</tr>
+<tr class="even">
+<td>Close rejected</td>
+<td>Empty, nonfinite or nonpositive value</td>
+<td>Inspect source and domain rule</td>
+</tr>
+<tr class="odd">
+<td>Duplicate error</td>
+<td>Retry, revision or insufficient key</td>
+<td>Review identity and precedence policy</td>
+</tr>
+<tr class="even">
+<td>Valid date but missing observation</td>
+<td>Calendar or source coverage issue</td>
+<td>Check exchange calendar and completeness</td>
+</tr>
+<tr class="odd">
+<td>Historical signal appears too early</td>
+<td>Availability time omitted</td>
+<td>Review publication and revision history</td>
+</tr>
+<tr class="even">
+<td>Accepted counts look correct but data are wrong</td>
+<td>Units or price type differ</td>
+<td>Reconcile source semantics</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.7 — Schema and Data Types.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/csv.html">Python csv</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.05-apis-and-financial-data.html">Previous · 19.5 — APIs and Financial Data</a><a href="19.07-schema-and-data-types.html">Next · 19.7 — Schema and Data Types</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

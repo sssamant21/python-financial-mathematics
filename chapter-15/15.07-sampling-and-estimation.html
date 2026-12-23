@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.7 — Sampling and Estimation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="157--sampling-and-estimation">15.7 — Sampling and Estimation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define populations, samples, estimands, estimators, and sampling distributions; distinguish sampling bias from sampling variability; calculate sample statistics and standard errors; implement reproducible random samples and basic bootstrap estimates; and identify when iid assumptions fail for financial time series.</p>
+<h2 id="1-why-sampling-matters">1. Why sampling matters</h2>
+<p>Financial analysts rarely observe every relevant future outcome. They use finite historical datasets, cross-sectional panels, surveys, or transaction samples to estimate unknown quantities. An <strong>estimand</strong> is the quantity of interest (for example, the average return over a defined target population); an <strong>estimator</strong> is the rule used to calculate an estimate from observed data.</p>
+<p>A historical mean is a <strong>point estimate</strong>, not a forecast guarantee. Any inference depends on how observations were collected and whether the population and sampling assumptions match the question.</p>
+<h2 id="2-population-and-sample-design">2. Population and sample design</h2>
+<p>A population is the complete set of eligible units for the question. A sample is a subset of those units.</p>
+<p>Examples:</p>
+<ul>
+<li>All bonds eligible under a specified mandate on a given date versus 10 randomly selected eligible bonds.</li>
+<li>Every trade executed by a venue in a period versus a transaction sample.</li>
+<li>All trading days in a defined historical interval versus a shorter selected interval.</li>
+</ul>
+<p>Define the observation unit, eligibility criteria, date boundaries, sampling frame, treatment of missing values, and inclusion probabilities. A convenient collection of available records is not necessarily a probability sample.</p>
+<h2 id="3-random-sampling-methods">3. Random sampling methods</h2>
+<p><strong>Simple random sampling without replacement</strong> selects distinct units, giving each subset of a given size equal probability under an ideal design.</p>
+<p><strong>Sampling with replacement</strong> allows repeated selections. The nonparametric iid bootstrap uses this approach to approximate the sampling distribution of a statistic from the empirical distribution.</p>
+<p><strong>Stratified sampling</strong> samples within defined subgroups, such as bond ratings or sectors, to improve representation. Inference may require weighting by inclusion probabilities.</p>
+<p><strong>Cluster sampling</strong> selects groups, such as trading sessions or firms. Correlation within clusters affects uncertainty.</p>
+<p>For time-series returns, independent sampling of individual dates may destroy serial dependence and volatility clustering. Block bootstrap methods can sometimes better preserve temporal structure, subject to their own assumptions.</p>
+<h2 id="4-point-estimates-and-sample-variance">4. Point estimates and sample variance</h2>
+<p>For observations x₁,…,xₙ, the sample mean is:</p>
+<p><strong>x̄=(1/n)Σxᵢ.</strong></p>
+<p>The conventional sample variance is:</p>
+<p><strong>s²=[1/(n−1)]Σ(xᵢ−x̄)²</strong>, for n≥2.</p>
+<p>For decimal returns <strong>[.01,.02,.03]</strong>:</p>
+<ul>
+<li>Sample mean: <strong>.02=2%</strong>.</li>
+<li>Sample variance: <strong>[(−.01)²+0²+(.01)²]/2=.0001</strong>.</li>
+<li>Sample SD: <strong>.01=1 percentage point</strong>.</li>
+</ul>
+<p>Under iid sampling with finite variance, the sample mean is unbiased for the population mean, and its variance is σ²/n. These results are conditional on the model, not universal facts about market returns.</p>
+<h2 id="5-sampling-distributions-and-standard-errors">5. Sampling distributions and standard errors</h2>
+<p>A <strong>sampling distribution</strong> describes how an estimator would vary over repeated samples under a specified sampling process.</p>
+<p>For iid observations, an estimated standard error of the mean is:</p>
+<p><strong>SE(x̄)=s/√n</strong>.</p>
+<p>For the three-return example:</p>
+<p><strong>SE=.01/√3≈.0057735</strong>, or approximately <strong>0.57735 percentage points</strong>.</p>
+<p>This is a measure of estimator uncertainty under the iid assumption, not the SD of individual returns and not a prediction interval.</p>
+<p>Increasing n by a factor of four halves the iid standard error if the underlying variance is unchanged.</p>
+<h2 id="6-finite-population-correction">6. Finite population correction</h2>
+<p>For simple random sampling <strong>without replacement</strong> from a finite population of size N, multiply the estimated iid standard error <strong>s/√n</strong>, with sample SD using the n−1 denominator, by:</p>
+<p><strong>FPC=√[(N−n)/N]</strong>. Thus <strong>estimated SE = (s/√n)√(1−n/N)</strong> for n≥2.</p>
+<p>To distinguish conventions: if the known finite-population variance uses denominator N, the exact design SE instead uses its population SD times <strong>√[(N−n)/(N−1)]/√n</strong>, for N&gt;1. These are different SD conventions and must not be mixed.</p>
+<p>For N=100 and n=10:</p>
+<p><strong>FPC=√(90/100)≈.94868</strong> for the sample-SD convention used here.</p>
+<p>At a full census (n=N), sampling uncertainty for the finite-population mean is zero, although measurement errors and future uncertainty may remain.</p>
+<p>This correction is not appropriate for arbitrary convenience samples or dependent financial time series.</p>
+<h2 id="7-bias-variance-and-mean-squared-error">7. Bias, variance, and mean squared error</h2>
+<p>Estimator bias is the difference between its expected value under the sampling model and the target estimand:</p>
+<p><strong>Bias(θ̂)=E[θ̂]−θ</strong>.</p>
+<p>Estimator variance describes dispersion of θ̂ across repeated samples.</p>
+<p><strong>MSE(θ̂)=Var(θ̂)+Bias(θ̂)²</strong>, assuming finite second moments.</p>
+<p>A low-variance estimate can still be badly biased. Larger samples do not automatically fix selection bias, survivorship bias, look-ahead bias, or faulty market-data adjustments.</p>
+<h2 id="8-bootstrap-estimation">8. Bootstrap estimation</h2>
+<p>The ordinary nonparametric bootstrap resamples n observations <strong>with replacement</strong> from an observed dataset of size n. For each replicate, compute the statistic of interest, such as the mean. The sample SD of the replicate estimates approximates its standard error under suitable assumptions.</p>
+<p>Procedure:</p>
+<ol type="1">
+<li>Preserve the original sample and its observation units.</li>
+<li>Choose a replicate count B and a reproducible random seed.</li>
+<li>Draw B bootstrap samples of size n with replacement.</li>
+<li>Calculate the statistic for each replicate.</li>
+<li>Summarize the replicate distribution and its variability.</li>
+<li>Document the assumptions and limitations.</li>
+</ol>
+<p>A bootstrap does not correct systematic data selection bias. Naive iid resampling may also misrepresent uncertainty in autocorrelated or heteroskedastic financial returns.</p>
+<h2 id="9-common-finance-specific-sampling-failures">9. Common finance-specific sampling failures</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Risk</th>
+<th>Example</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Survivorship bias</td>
+<td>Excluding delisted stocks</td>
+<td>Include historical constituents and delistings</td>
+</tr>
+<tr class="even">
+<td>Look-ahead bias</td>
+<td>Using revised future information</td>
+<td>Enforce as-of timestamps</td>
+</tr>
+<tr class="odd">
+<td>Selection bias</td>
+<td>Sampling only high-liquidity names</td>
+<td>Define population and inclusion process</td>
+</tr>
+<tr class="even">
+<td>Calendar misalignment</td>
+<td>Mixing different trading dates</td>
+<td>Align timestamps and eligibility</td>
+</tr>
+<tr class="odd">
+<td>Nonstationarity</td>
+<td>Treating regimes as identical</td>
+<td>Segment and stress assumptions</td>
+</tr>
+<tr class="even">
+<td>Serial correlation</td>
+<td>Treating daily returns as iid</td>
+<td>Consider autocovariance-aware SE or block methods</td>
+</tr>
+<tr class="odd">
+<td>Volatility clustering</td>
+<td>Independent bootstrap of individual days</td>
+<td>Examine dependence-preserving resampling</td>
+</tr>
+<tr class="even">
+<td>Missing-not-at-random data</td>
+<td>Unobserved distressed trades</td>
+<td>Investigate missingness mechanism</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="10-python-reference-lab">10. Python reference lab</h2>
+<p>Save the following as <code>sampling_and_estimation.py</code>. It implements sample moments, iid standard error, reproducible sampling without replacement, an iid bootstrap, and finite-population correction, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import random
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import unittest
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def validate(xs: Sequence[float]) -&gt; list[float]:
+    if not isinstance(xs,(list,tuple)) or not xs:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(x) for x in xs):
+        raise ValueError("finite numeric values required")
+    return list(xs)
+
+def sample_mean(xs: Sequence[float]) -&gt; float:
+    v=list(map(exact,validate(xs)))
+    return report(sum(v, Fraction(0))/len(v))
+
+def exact_sample_variance(xs: Sequence[float]) -&gt; Fraction:
+    v=list(map(exact,validate(xs)))
+    if len(v)&lt;2:
+        raise ValueError("at least two observations required")
+    m=sum(v, Fraction(0))/len(v)
+    return sum(((x-m)**2 for x in v), Fraction(0))/(len(v)-1)
+
+def sample_variance(xs: Sequence[float]) -&gt; float:
+    return report(exact_sample_variance(xs))
+
+def standard_error_mean(xs: Sequence[float]) -&gt; float:
+    v=validate(xs)
+    return root(exact_sample_variance(v)/len(v))
+
+def sample_without_replacement(population: Sequence[float], n: int, seed: int = 42) -&gt; list[float]:
+    p=validate(population)
+    if type(n) is not int or not 1&lt;=n&lt;=len(p):
+        raise ValueError("invalid sample size")
+    return random.Random(seed).sample(p,n)
+
+def bootstrap_means(xs: Sequence[float], replicates: int = 1000, seed: int = 42) -&gt; list[float]:
+    v=validate(xs)
+    if type(replicates) is not int or replicates&lt;1:
+        raise ValueError("positive replicate count required")
+    rng=random.Random(seed)
+    n=len(v)
+    return [sample_mean(rng.choices(v,k=n)) for _ in range(replicates)]
+
+def bootstrap_standard_error(xs: Sequence[float], replicates: int = 1000, seed: int = 42) -&gt; float:
+    if type(replicates) is not int or replicates&lt;2:
+        raise ValueError("bootstrap SE requires at least two replicates")
+    estimates=bootstrap_means(xs,replicates,seed)
+    return root(exact_sample_variance(estimates))
+
+def finite_population_correction(n: int, N: int) -&gt; float:
+    if type(n) is not int or type(N) is not int or not 1&lt;=n&lt;=N:
+        raise ValueError("require 1 &lt;= n &lt;= N")
+    # Multiplier for s/sqrt(n), where s uses the sample n-1 denominator.
+    return root(Fraction(N-n,N))
+
+class SamplingTests(unittest.TestCase):
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(sample_mean([.01,.02,.03]),.02)
+    def test_02_variance(self) -&gt; None: self.assertAlmostEqual(sample_variance([.01,.02,.03]),.0001)
+    def test_03_standard_error(self) -&gt; None: self.assertAlmostEqual(standard_error_mean([.01,.02,.03]),.01/math.sqrt(3))
+    def test_04_sample_size(self) -&gt; None: self.assertEqual(len(sample_without_replacement([1,2,3,4],2)),2)
+    def test_05_no_replacement(self) -&gt; None:
+        s=sample_without_replacement([1,2,3,4],4)
+        self.assertEqual(sorted(s),[1,2,3,4])
+    def test_06_reproducible_sample(self) -&gt; None:
+        self.assertEqual(sample_without_replacement(list(range(20)),5,11),
+                         sample_without_replacement(list(range(20)),5,11))
+    def test_07_bootstrap_length(self) -&gt; None: self.assertEqual(len(bootstrap_means([1,2,3],25)),25)
+    def test_08_bootstrap_reproducible(self) -&gt; None:
+        self.assertEqual(bootstrap_means([1,2,3],20,7),bootstrap_means([1,2,3],20,7))
+    def test_09_bootstrap_constant(self) -&gt; None: self.assertEqual(bootstrap_standard_error([2,2,2],20),0)
+    def test_10_fpc_census(self) -&gt; None: self.assertEqual(finite_population_correction(5,5),0)
+    def test_11_fpc_example(self) -&gt; None: self.assertAlmostEqual(finite_population_correction(10,100),math.sqrt(90/100))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:sample_mean([]),lambda:sample_variance([1]),
+                  lambda:sample_without_replacement([1,2],3),
+                  lambda:bootstrap_means([1,2],0),
+                  lambda:finite_population_correction(0,10),
+                  lambda:sample_mean([float("nan")]))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    r=[.01,.02,.03,.04,.05]
+    print("Mean:",sample_mean(r))
+    print("Naive iid standard error:",standard_error_mean(r))
+    print("Bootstrap SE:",bootstrap_standard_error(r,1000,42))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integer observations retain their precision and sampling returns selected original values. Rational intermediate arithmetic interprets floats by their displayed decimal values; square roots use an 80-digit Decimal context before float reporting. Unreportable nonzero results raise <code>ValueError</code>; standard error can remain reportable even when variance is too small to report. Bootstrap SE requires at least two replicates and is the sample SD of the returned (float) replicate means. Without-replacement sampling selects distinct positions/units, so different units may still have identical return values. These educational conventions do not claim binary-float compatibility or performance suitability.</p>
+<p>Suggested local commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python sampling_and_estimation.py
+python -m compileall -q sampling_and_estimation.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-sampling-estimation-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="11-hands-on-project--sampling-reliability-for-a-fictional-strategy">11. Hands-on project — Sampling reliability for a fictional strategy</h2>
+<p><strong>Scenario:</strong> You have a hypothetical daily-return dataset and must estimate the historical average return with transparent uncertainty assumptions.</p>
+<ol type="1">
+<li>Use synthetic daily simple returns [.01,.02,.03], period labels 1–3, with real dates/calendar unspecified. Define the estimand as the mean under a hypothetical iid generating population; no future performance guarantee.</li>
+<li>Compute sample mean, sample variance, and iid standard error.</li>
+<li>Generate 1000 bootstrap means using seed 42, retaining every replicate.</li>
+<li>Compare bootstrap standard error with the analytical iid estimate.</li>
+<li>Generate a separate larger hypothetical iid sample using <code>random.Random(31).choices([.01,.02,.03], k=12)</code> and repeat. Explain that four times n halves SE only with stable variance; finite samples need not have identical sample variance, and copying old observations does not create independent information.</li>
+<li>Introduce a missing observation and explain the policy for handling it.</li>
+<li>Use the supplemental persistence fixture [.01,.01,.01,.01,.03,.03,.03,.03]; its sample lag-one correlation is .75. Explain why iid resampling destroys its order. This deterministic diagnostic is not a fitted stochastic time-series model.</li>
+<li>Document possible survivorship and look-ahead bias in a real market dataset.</li>
+<li>Retain the random seed, code version, Python version, and input data.</li>
+<li>Prepare a concise risk note that avoids presenting historical mean as guaranteed future performance.</li>
+</ol>
+<p><strong>Reference acceptance values:</strong> For [.01,.02,.03], mean=.02, sample variance=.0001, and iid SE=.01/√3. For N=100, n=10, FPC=√(90/100) for sample-SD-based SE.</p>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Population:</strong> All 100 eligible bonds. <strong>Worked solution:</strong> Population size N=100.</p></li>
+<li><p><strong>Sample:</strong> 10 randomly selected bonds. <strong>Worked solution:</strong> Sample size n=10.</p></li>
+<li><p><strong>Sample fraction:</strong> n=10, N=100. <strong>Worked solution:</strong> 10/100=10%.</p></li>
+<li><p><strong>Sample mean:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> Mean=2%.</p></li>
+<li><p><strong>Sample variance:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> s²=.0001 in decimal-return².</p></li>
+<li><p><strong>Sample SD:</strong> Same returns. <strong>Worked solution:</strong> s=.01=1 percentage point.</p></li>
+<li><p><strong>Standard error:</strong> s=.01, n=3. <strong>Worked solution:</strong> SE=.01/√3≈.0057735.</p></li>
+<li><p><strong>Larger sample:</strong> n increases 4× with stable variance. <strong>Worked solution:</strong> iid SE is halved.</p></li>
+<li><p><strong>Finite population correction:</strong> n=10, N=100. <strong>Worked solution:</strong> √[(100−10)/100]=√(90/100)≈.94868 when multiplying sample-SD-based SE.</p></li>
+<li><p><strong>Census:</strong> n=N. <strong>Worked solution:</strong> FPC=0 for a finite population census.</p></li>
+<li><p><strong>Random seed:</strong> seed=42. <strong>Worked solution:</strong> Reproduces a pseudo-random sample for a fixed runtime and algorithm.</p></li>
+<li><p><strong>Without replacement:</strong> Sample 5 from 5 unique IDs. <strong>Worked solution:</strong> Every ID appears once.</p></li>
+<li><p><strong>With replacement:</strong> Bootstrap sample of n observations. <strong>Worked solution:</strong> Repeated original observations are allowed.</p></li>
+<li><p><strong>Bootstrap statistic:</strong> B bootstrap samples. <strong>Worked solution:</strong> Calculate B replicate estimates.</p></li>
+<li><p><strong>Bootstrap SE:</strong> Replicate estimates 1,2,3. <strong>Worked solution:</strong> Sample SD of replicates=1.</p></li>
+<li><p><strong>Selection bias:</strong> Only surviving stocks included. <strong>Worked solution:</strong> Survivorship bias; random sampling within survivors cannot repair missing delisted firms.</p></li>
+<li><p><strong>Look-ahead bias:</strong> Use future earnings in historical signal. <strong>Worked solution:</strong> Invalid information set; enforce as-of timestamps.</p></li>
+<li><p><strong>Convenience sample:</strong> Only most liquid stocks. <strong>Worked solution:</strong> Inference does not automatically generalize to all stocks.</p></li>
+<li><p><strong>Time dependence:</strong> Daily returns autocorrelated. <strong>Worked solution:</strong> iid SE may understate or overstate uncertainty.</p></li>
+<li><p><strong>Block bootstrap:</strong> Time-series dependent returns. <strong>Worked solution:</strong> Resample blocks instead of isolated dates when assumptions justify it.</p></li>
+<li><p><strong>Point estimate:</strong> Historical mean return 2%. <strong>Worked solution:</strong> 2% is an estimate, not a guarantee of future returns.</p></li>
+<li><p><strong>Sampling distribution:</strong> Repeated samples of size n. <strong>Worked solution:</strong> Distribution of an estimator across hypothetical samples.</p></li>
+<li><p><strong>Missing observations:</strong> Market closure or stale quote. <strong>Worked solution:</strong> Define eligibility and missingness before estimation.</p></li>
+<li><p><strong>Estimator quality:</strong> Bias, variance, MSE. <strong>Worked solution:</strong> MSE=variance+bias² when the required moments exist.</p></li>
+</ol>
+<h2 id="13-troubleshooting-and-operational-controls">13. Troubleshooting and operational controls</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Different samples on each run</td>
+<td>Seed not fixed</td>
+<td>Record deterministic seed</td>
+</tr>
+<tr class="even">
+<td>Duplicate records in bootstrap</td>
+<td>With-replacement sampling</td>
+<td>Expected behavior</td>
+</tr>
+<tr class="odd">
+<td>Repeated unit IDs in SRS without replacement</td>
+<td>Sampling implementation error</td>
+<td>Verify distinct sampled positions/IDs; equal return values across different units are valid</td>
+</tr>
+<tr class="even">
+<td>SE implausibly small</td>
+<td>Dependence or data duplication</td>
+<td>Check effective sample size and timestamps</td>
+</tr>
+<tr class="odd">
+<td>Sample SD fails for n=1</td>
+<td>n−1 denominator</td>
+<td>Report undefined</td>
+</tr>
+<tr class="even">
+<td>Larger sample still biased</td>
+<td>Nonrandom inclusion</td>
+<td>Correct the sampling frame</td>
+</tr>
+<tr class="odd">
+<td>Bootstrap appears stable but unreliable</td>
+<td>Tiny or biased original sample</td>
+<td>Review data design and assumptions</td>
+</tr>
+<tr class="even">
+<td>Historical average interpreted as forecast</td>
+<td>Misuse of estimator</td>
+<td>State inferential limitations</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks and independent acceptance remain open.</p>
+<p><strong>Next:</strong> 15.8 — Confidence Intervals.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html">SciPy bootstrap</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling">OpenStax Introductory Statistics 2e §1.2, sampling and bias</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages">OpenStax Introductory Statistics 2e §7.1, sampling means and standard error</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The square-root reports use an explicit local 80-digit Decimal context rather than inheriting caller traps, rounding and exponent range. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-sampling-test-context-2026-11-29/README.md">scoped numerical context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.06-correlation.html">Previous · 15.6 — Correlation</a><a href="15.08-confidence-intervals.html">Next · 15.8 — Confidence Intervals</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

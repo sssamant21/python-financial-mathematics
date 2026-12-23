@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.3 — Portfolio Return</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="163--portfolio-return">16.3 — Portfolio Return</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate single-period portfolio returns and return contributions; distinguish price, total, gross, and net returns; model portfolio wealth through multiple periods; contrast buy-and-hold with constant-mix rebalancing; and identify the effects of external cash flows, timing, FX, and transaction costs.</p>
+<h2 id="1-from-asset-returns-to-portfolio-return">1. From asset returns to portfolio return</h2>
+<p>For n assets with <strong>beginning-of-period</strong> portfolio value weights wᵢ and aligned simple total returns Rᵢ, the portfolio's one-period simple return is:</p>
+<p><strong>Rₚ=Σᵢ₌₁ⁿ wᵢRᵢ.</strong></p>
+<p>This identity assumes a consistent valuation horizon, appropriate treatment of cash and financing, and no external cash flows that distort the starting capital base.</p>
+<p>For weights [.6,.4] and returns [.10,−.05]:</p>
+<p><strong>Rₚ=.6(.10)+.4(−.05)=.04=4%.</strong></p>
+<p>The result is a <strong>weighted sum</strong>, not a simple average unless weights are equal.</p>
+<h2 id="2-derivation-from-beginning-and-ending-wealth">2. Derivation from beginning and ending wealth</h2>
+<p>Suppose the portfolio starts with total value V₀&gt;0. Asset i initially has value Vᵢ,₀=wᵢV₀.</p>
+<p>Without external flows or trades, and using total-return-consistent asset valuations:</p>
+<p><strong>V₁=ΣᵢVᵢ,₀(1+Rᵢ).</strong></p>
+<p>Dividing by V₀ gives:</p>
+<p><strong>V₁/V₀=Σᵢwᵢ(1+Rᵢ)=1+ΣᵢwᵢRᵢ.</strong></p>
+<p>Thus <strong>V₁/V₀−1=ΣᵢwᵢRᵢ</strong>.</p>
+<p>The derivation makes clear why beginning weights matter: ending weights already incorporate the asset returns.</p>
+<h2 id="3-return-contributions">3. Return contributions</h2>
+<p>The simple contribution of asset i to one-period portfolio return is:</p>
+<p><strong>Cᵢ=wᵢRᵢ.</strong></p>
+<p>In the example:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th style="text-align: right;">Starting weight</th>
+<th style="text-align: right;">Return</th>
+<th style="text-align: right;">Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">+6 percentage points</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">−5%</td>
+<td style="text-align: right;">−2 percentage points</td>
+</tr>
+<tr class="odd">
+<td><strong>Portfolio</strong></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>+4 percentage points</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>A contribution of +6 percentage points is not the same as a 6% relative contribution to total performance. The distinction matters for reporting.</p>
+<h2 id="4-price-returns-versus-total-returns">4. Price returns versus total returns</h2>
+<p>A price-only return is:</p>
+<p><strong>R_price=(P₁−P₀)/P₀.</strong></p>
+<p>When a cash dividend D is paid during the period and treated as received at the end, a simplified total return is:</p>
+<p><strong>R_total=(P₁−P₀+D)/P₀.</strong></p>
+<p>For P₀=$100, P₁=$105, and D=$2, price return=5% and total return=7%.</p>
+<p>Actual total-return series must account for the timing and reinvestment of distributions, splits, spin-offs, and other corporate actions. Mixing price-only and total-return series makes portfolio performance inconsistent.</p>
+<h2 id="5-gross-and-net-portfolio-return">5. Gross and net portfolio return</h2>
+<p><strong>Gross return</strong> excludes some or all costs, depending on the reporting convention. <strong>Net return</strong> accounts for relevant costs such as commissions, spreads, market impact, financing, management fees, and taxes where applicable.</p>
+<p>If a hypothetical portfolio earns 5% gross and incurs costs equal to 1% of initial NAV, and costs are charged at period end, net return is 4%.</p>
+<p>A production report must state precisely which costs are included and how they are timed. There is no universal single cost adjustment that fits every strategy.</p>
+<h2 id="6-external-cash-flows">6. External cash flows</h2>
+<p>Suppose NAV rises from $100 to $120 but includes a $10 external deposit. The naive ratio 120/100−1=20% <strong>overstates investment performance</strong>.</p>
+<p>If the $10 deposit occurred exactly at the end and did not participate in the investment period, the return would be:</p>
+<p><strong>(120−10)/100−1=10%.</strong></p>
+<p>For deposits and withdrawals at arbitrary times, a simple subtraction can be wrong. Use a specified time-weighted or money-weighted return convention (Chapter 13), with accurate flow timestamps.</p>
+<p>The reference <code>value_return</code> helper therefore rejects nonzero external flows rather than silently calculating an invalid performance figure.</p>
+<h2 id="7-multi-period-portfolio-returns">7. Multi-period portfolio returns</h2>
+<p>Given portfolio simple returns Rₚ,₁,…,Rₚ,T, cumulative wealth growth is:</p>
+<p><strong>1+R_cumulative=∏ₜ₌₁ᵀ(1+Rₚ,ₜ).</strong></p>
+<p>For portfolio returns +10% and −10%:</p>
+<p><strong>R_cumulative=1.1×.9−1=−1%.</strong></p>
+<p>The arithmetic mean of the two returns is zero, but cumulative wealth falls by 1%.</p>
+<h2 id="8-buy-and-hold-versus-constant-mix-strategies">8. Buy-and-hold versus constant-mix strategies</h2>
+<p><strong>Buy-and-hold</strong> keeps initial asset quantities unchanged (ignoring distributions and other actions), so weights drift as assets earn different returns.</p>
+<p><strong>Constant-mix</strong> restores a target weight vector between periods. Rebalancing changes the subsequent period's beginning weights and can change compounded performance.</p>
+<p>Consider initial weights [.5,.5] and two return periods:</p>
+<ul>
+<li>Period 1: A +20%, B 0%.</li>
+<li>Period 2: A 0%, B +20%.</li>
+</ul>
+<p><strong>Buy-and-hold:</strong> Initial values [.5,.5] become [.6,.5] after period 1, then [.6,.6] after period 2. Final wealth=1.2, so cumulative return=<strong>20%</strong>.</p>
+<p><strong>Constant-mix:</strong> Each period earns .5(.2)+.5(0)=10%. Rebalance to 50/50 between periods. Final wealth=1.1×1.1=1.21, so cumulative return=<strong>21%</strong> before costs.</p>
+<p>This example illustrates path dependence. Constant-mix does not universally outperform buy-and-hold; trend persistence, volatility, costs, and constraints can reverse the result.</p>
+<h2 id="9-drifted-weights">9. Drifted weights</h2>
+<p>For a long-only portfolio with initial weights wᵢ,₀ and period returns Rᵢ:</p>
+<p><strong>wᵢ,₁=wᵢ,₀(1+Rᵢ)/(1+Rₚ).</strong></p>
+<p>For 50/50 weights and returns [.10,0], the portfolio earns 5% and new weights are:</p>
+<p><strong>w_A=.55/1.05=1.1/2.1≈.52381.</strong></p>
+<p><strong>w_B=.50/1.05=1/2.1≈.47619.</strong></p>
+<p>Drift is central to interpreting multi-period buy-and-hold returns.</p>
+<h2 id="10-long-short-portfolios-and-leverage">10. Long-short portfolios and leverage</h2>
+<p>With signed weights, <strong>Rₚ=ΣwᵢRᵢ</strong> can describe a simplified portfolio exposure return when weights are normalized by a consistent NAV denominator.</p>
+<p>For weights [1.2,−.2] and asset returns [.10,.05], the exposure return is:</p>
+<p><strong>1.2(.10)−.2(.05)=.11=11%.</strong></p>
+<p>This is <strong>before</strong> borrowing, short rebates, margin, collateral, funding, and trading costs. Derivative and leveraged portfolios may require separate exposure and P&amp;L models.</p>
+<h2 id="11-fx-and-currency-consistent-returns">11. FX and currency-consistent returns</h2>
+<p>If an asset earns local-currency return R_local and the currency conversion factor earns return R_FX under a consistent base-currency quote:</p>
+<p><strong>1+R_base=(1+R_local)(1+R_FX).</strong></p>
+<p>For local return +10% and currency return −5%, base-currency return is:</p>
+<p><strong>1.10×.95−1=.045=4.5%.</strong></p>
+<p>Use a documented FX quote direction and valuation timestamp.</p>
+<h2 id="12-return-measurement-pitfalls">12. Return measurement pitfalls</h2>
+<ul>
+<li><strong>Stale weights:</strong> End-of-period weights are not starting-period weights.</li>
+<li><strong>Misaligned periods:</strong> Assets must share a compatible measurement horizon.</li>
+<li><strong>Corporate actions:</strong> Unadjusted price series can produce artificial returns.</li>
+<li><strong>External flows:</strong> Deposits and withdrawals must be separated from investment gain.</li>
+<li><strong>Rebalancing costs:</strong> Constant-mix returns without trading costs can be optimistic.</li>
+<li><strong>Leverage:</strong> Exposure returns omit financing and margin dynamics unless modeled.</li>
+<li><strong>Rounding:</strong> Monetary rounding and floating-point approximations need declared conventions.</li>
+<li><strong>Survivorship:</strong> A historical portfolio must include assets that later disappeared.</li>
+</ul>
+<h2 id="13-python-reference-implementation">13. Python reference implementation</h2>
+<p>Save as <code>portfolio_return.py</code>. This standard-library implementation calculates one-period returns, return contributions, simple no-flow NAV returns, buy-and-hold paths, and constant-mix paths. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+
+from typing import Optional, Sequence, TypedDict, Union
+from decimal import Decimal
+
+BuyAndHoldResult = TypedDict("BuyAndHoldResult", {
+    "period_returns": list[float],
+    "cumulative_return": float,
+    "ending_weights": Optional[list[float]],
+})
+
+ConstantMixResult = TypedDict("ConstantMixResult", {
+    "period_returns": list[float],
+    "cumulative_return": float,
+})
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: object) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def report_return(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    value=report(x)
+    if value==-1 and x!=-1:
+        raise ValueError("nonzero ending wealth would falsely round to total loss")
+    return value
+
+def numeric(xs: Sequence[float]) -&gt; list[float]:
+    if not isinstance(xs,(list,tuple)) or not xs:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(x) for x in xs):
+        raise ValueError("finite numbers required")
+    return list(xs)
+
+def weights(xs: Sequence[float], allow_short: bool = False) -&gt; list[float]:
+    if type(allow_short) is not bool:
+        raise ValueError("boolean allow_short required")
+    w=numeric(xs)
+    if not allow_short and any(x&lt;0 for x in w):
+        raise ValueError("long-only weights must be nonnegative")
+    if abs(sum((map(exact,w)), Fraction(0))-1)&gt;Fraction(1,10**10):
+        raise ValueError("weights must sum to 1 within tolerance")
+    return w
+
+def exact_weights(xs: Sequence[float], allow_short: bool = False) -&gt; list[Fraction]:
+    w=list(map(exact,weights(xs,allow_short)))
+    # Explicitly normalize only vectors already accepted within tolerance.
+    total=sum(w, Fraction(0))
+    return [v/total for v in w]
+
+def aligned_returns(asset_returns: Sequence[float], n: int) -&gt; list[Fraction]:
+    r=list(map(exact,numeric(asset_returns)))
+    if len(r)!=n or any(x &lt; -1 for x in r):
+        raise ValueError("aligned simple asset returns &gt;= -100% required")
+    return r
+
+def period_return(start_weights: Sequence[float], asset_returns: Sequence[float], allow_short: bool = False) -&gt; float:
+    w=exact_weights(start_weights,allow_short);r=aligned_returns(asset_returns,len(w))
+    return report_return(sum((a*b for a,b in zip(w,r)), Fraction(0)))
+
+def value_return(start_value: float, end_value: float, external_flows: float = 0) -&gt; float:
+    if any(not finite_number(v) for v in (start_value,end_value,external_flows)):
+        raise ValueError("finite numeric values required")
+    if start_value&lt;=0:
+        raise ValueError("positive start value required")
+    if external_flows!=0:
+        raise ValueError("flow timing requires a specified performance convention")
+    return report_return((exact(end_value)-exact(start_value))/exact(start_value))
+
+def buy_and_hold(start_weights: Sequence[float], return_rows: Sequence[Sequence[float]]) -&gt; BuyAndHoldResult:
+    values=exact_weights(start_weights)
+    if not isinstance(return_rows,(list,tuple)) or not return_rows:
+        raise ValueError("nonempty return rows required")
+    series=[]
+    for row in return_rows:
+        old=sum(values, Fraction(0))
+        if old&lt;=0:
+            raise ValueError("portfolio depleted")
+        r=aligned_returns(row,len(values))
+        values=[v*(1+x) for v,x in zip(values,r)];new=sum(values, Fraction(0))
+        series.append(report_return((new-old)/old))
+    final=sum(values, Fraction(0))
+    return {"period_returns":series,"cumulative_return":report_return(final-1),
+            "ending_weights":([report(v/final) for v in values] if final&gt;0 else None)}
+
+def constant_mix(start_weights: Sequence[float], return_rows: Sequence[Sequence[float]]) -&gt; ConstantMixResult:
+    w=exact_weights(start_weights)
+    if not isinstance(return_rows,(list,tuple)) or not return_rows:
+        raise ValueError("nonempty return rows required")
+    wealth=Fraction(1);period=[]
+    for i,row in enumerate(return_rows):
+        if wealth&lt;=0:
+            raise ValueError("portfolio depleted")
+        r=aligned_returns(row,len(w));p=sum((a*b for a,b in zip(w,r)), Fraction(0))
+        period.append(report_return(p));wealth*=1+p
+        if i+1&lt;len(return_rows) and any(a&gt;0 and x==-1 for a,x in zip(w,r)):
+            raise ValueError("rebalancing into an extinguished asset requires a replacement policy")
+    return {"period_returns":period,"cumulative_return":report_return(wealth-1)}
+
+def contribution(weights_start: Sequence[float], returns: Sequence[float]) -&gt; list[float]:
+    w=exact_weights(weights_start,allow_short=True);r=aligned_returns(returns,len(w))
+    return [report(a*b) for a,b in zip(w,r)]
+
+class PortfolioReturnTests(unittest.TestCase):
+    def test_01_weighted(self) -&gt; None: self.assertAlmostEqual(period_return([.6,.4],[.1,-.05]),.04)
+    def test_02_equal(self) -&gt; None: self.assertAlmostEqual(period_return([.5,.5],[.1,-.1]),0)
+    def test_03_contribution(self) -&gt; None: self.assertEqual(contribution([.6,.4],[.1,-.05]),[.06,-.02])
+    def test_04_value(self) -&gt; None: self.assertAlmostEqual(value_return(100,104),.04)
+    def test_05_buy_hold(self) -&gt; None:
+        result=buy_and_hold([.5,.5],[[.1,0],[0,.1]])
+        self.assertAlmostEqual(result["cumulative_return"],.10)
+    def test_06_constant_mix(self) -&gt; None:
+        result=constant_mix([.5,.5],[[.1,0],[0,.1]])
+        self.assertAlmostEqual(result["cumulative_return"],.1025)
+    def test_07_drift(self) -&gt; None:
+        result=buy_and_hold([.5,.5],[[.1,0]])
+        assert result["ending_weights"] is not None
+        self.assertAlmostEqual(result["ending_weights"][0],1.1/2.1)
+    def test_08_short(self) -&gt; None: self.assertAlmostEqual(period_return([1.2,-.2],[.1,.05],True),.11)
+    def test_09_zero(self) -&gt; None: self.assertEqual(period_return([1,0],[0,.5]),0)
+    def test_10_loss(self) -&gt; None: self.assertAlmostEqual(period_return([.5,.5],[-1,0]),-.5)
+    def test_11_rebalance_difference(self) -&gt; None:
+        rows=[[.2,0],[0,.2]]
+        self.assertNotAlmostEqual(buy_and_hold([.5,.5],rows)["cumulative_return"],
+                                  constant_mix([.5,.5],rows)["cumulative_return"])
+    def test_12_invalid(self) -&gt; None:
+        for f in (lambda:period_return([.6,.3],[.1,.1]),
+                  lambda:period_return([1,0],[.1]),
+                  lambda:value_return(100,110,10),
+                  lambda:buy_and_hold([.5,.5],[[0,-1.1]]),
+                  lambda:constant_mix([.5,.5],[])):
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    sample=[[.2,0],[0,.2]]
+    print("Buy and hold:",buy_and_hold([.5,.5],sample))
+    print("Constant mix:",constant_mix([.5,.5],sample))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python portfolio_return.py
+python -m compileall -q portfolio_return.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-return-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<p>Integer/displayed-decimal inputs use rational intermediates before float reporting. Return and wealth functions explicitly normalize only weight vectors already accepted within the 1e-10 absolute budget tolerance; invalid sums are rejected, and the validation helper itself preserves declared inputs. Nonzero unreportable outputs and a nonzero ending wealth falsely rounding to −100% raise <code>ValueError</code>. Individual contribution fields must each be reportable even if their net return is reportable. Return rows are positional; actual timestamp/currency alignment remains upstream.</p>
+<p>Terminal total depletion is supported; attempting another period after depletion is rejected. Buy-and-hold keeps a bankrupt asset at zero value. Constant-mix rejects restoring a positive target in an extinguished asset before a further period unless an explicit replacement policy is implemented; that policy is outside this example. Both path engines are cost-free. These educational conventions do not promise binary-float compatibility, executable rebalancing or financing/margin acceptance.</p>
+<h2 id="14-hands-on-lab--compare-portfolio-strategies">14. Hands-on lab — Compare portfolio strategies</h2>
+<p><strong>Scenario:</strong> Build a fictional two-asset portfolio return monitor.</p>
+<ol type="1">
+<li>Specify starting weights [.5,.5].</li>
+<li>Define two aligned periods with asset returns [[.20,0],[0,.20]].</li>
+<li>Compute the first-period portfolio return.</li>
+<li>Calculate end-of-period weights without trading.</li>
+<li>Compute the second-period buy-and-hold return using drifted weights.</li>
+<li>Compound both buy-and-hold portfolio returns.</li>
+<li>Compute constant-mix period returns and cumulative return.</li>
+<li>Compare 20% and 21% cumulative returns before costs.</li>
+<li>Use a separate supplemental cost account: after period 1, unit-NAV asset values are [.6,.5]. Equal-target trades have total absolute notional .10. At cost rate c per traded dollar, funded post-rebalance wealth is 1.10−.10c and terminal wealth is (1.10−.10c)×1.10. Compare c=0, .001 and .10; the last is an intentionally extreme sensitivity, not a realistic fee assumption. Do not describe the source path engines as fee-aware.</li>
+<li>Use synthetic period labels 1–2 with real dates unspecified. Assume observations from period 1 are available before the hypothetical between-period rebalance and period 2 starts afterward; actual availability, fill prices and latency are unverified.</li>
+<li>Separately use [.45,.45,.10] with a cash return of zero in both periods, and rows [[.20,0,0],[0,.20,0]]. Verify full investment and compare the two strategies without claiming cash is riskless.</li>
+<li>Record assumptions and evidence for deferred QA.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> Buy-and-hold cumulative return=20%; constant-mix cumulative return=21% for the stated path.</p>
+<h2 id="15-twenty-four-worked-exercises">15. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Weighted return:</strong> Weights [.6,.4], returns [.1,-.05]. <strong>Worked solution:</strong> 4%.</p></li>
+<li><p><strong>Contribution:</strong> Same example. <strong>Worked solution:</strong> A contributes +6pp; B contributes −2pp.</p></li>
+<li><p><strong>Equal weights:</strong> Returns [+10%,−10%]. <strong>Worked solution:</strong> 0% period return.</p></li>
+<li><p><strong>Zero allocation:</strong> Weights [1,0], returns [0,.5]. <strong>Worked solution:</strong> 0%.</p></li>
+<li><p><strong>Short exposure:</strong> Weights [1.2,−.2], returns [.1,.05]. <strong>Worked solution:</strong> 11% before financing and costs.</p></li>
+<li><p><strong>Price return:</strong> 100→110. <strong>Worked solution:</strong> +10%.</p></li>
+<li><p><strong>Dividend return:</strong> Price 100→105, cash dividend 2. <strong>Worked solution:</strong> 7% total return if dividend included at period end.</p></li>
+<li><p><strong>NAV return:</strong> NAV 100→104, no external flows. <strong>Worked solution:</strong> +4%.</p></li>
+<li><p><strong>Deposit:</strong> NAV 100→120 including deposit 10. <strong>Worked solution:</strong> Simple NAV change 20% is not investment return.</p></li>
+<li><p><strong>Gross versus net:</strong> Gross return 5%, costs 1% of initial NAV. <strong>Worked solution:</strong> Net return 4% under stated additive cost convention.</p></li>
+<li><p><strong>One-period drift:</strong> 50/50, returns [.1,0]. <strong>Worked solution:</strong> New weights 1.1/2.1 and 1/2.1.</p></li>
+<li><p><strong>Portfolio period loss:</strong> 50/50, returns [−1,0]. <strong>Worked solution:</strong> −50%.</p></li>
+<li><p><strong>Two-period compounding:</strong> Returns [.1,−.1]. <strong>Worked solution:</strong> −1% cumulative.</p></li>
+<li><p><strong>Arithmetic averaging:</strong> Returns [.1,−.1]. <strong>Worked solution:</strong> 0% arithmetic mean, not cumulative.</p></li>
+<li><p><strong>Geometric average:</strong> Returns [.1,−.1]. <strong>Worked solution:</strong> √.99−1≈−0.5013% per period.</p></li>
+<li><p><strong>Buy-and-hold:</strong> 50/50, periods [[.2,0],[0,.2]]. <strong>Worked solution:</strong> Cumulative=20%; terminal asset values [.6,.6] relative to starting NAV 1.</p></li>
+<li><p><strong>Constant mix:</strong> Same periods, rebalance to 50/50 between periods. <strong>Worked solution:</strong> Cumulative=21% before costs.</p></li>
+<li><p><strong>Rebalancing premium:</strong> Compare preceding strategies. <strong>Worked solution:</strong> 1 percentage point difference for this path, not a universal benefit.</p></li>
+<li><p><strong>Beginning weights:</strong> Return attribution. <strong>Worked solution:</strong> Use start-of-period weights.</p></li>
+<li><p><strong>Cash:</strong> Weights [.5,.4,.1], cash return 0. <strong>Worked solution:</strong> Include cash contribution explicitly.</p></li>
+<li><p><strong>FX:</strong> Local return 10%, FX return −5%. <strong>Worked solution:</strong> Base-currency return 1.1×.95−1=4.5%.</p></li>
+<li><p><strong>External flows:</strong> Mid-period deposit. <strong>Worked solution:</strong> Specify time-weighted or money-weighted methodology.</p></li>
+<li><p><strong>Transaction costs:</strong> Two trades costing $1 total on NAV $1,000. <strong>Worked solution:</strong> −0.1 percentage point return impact if charged at end.</p></li>
+<li><p><strong>Precision:</strong> Weighted returns sum .039999999999. <strong>Worked solution:</strong> Report 4% using appropriate tolerance.</p></li>
+</ol>
+<h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weighted return differs from NAV change</td>
+<td>Cash flows or costs</td>
+<td>Reconcile portfolio accounting</td>
+</tr>
+<tr class="even">
+<td>Compounded return differs from mean</td>
+<td>Arithmetic versus geometric effect</td>
+<td>Multiply gross returns</td>
+</tr>
+<tr class="odd">
+<td>Rebalancing results differ</td>
+<td>Timing or target weights</td>
+<td>Document rebalance convention</td>
+</tr>
+<tr class="even">
+<td>Unrealistic short returns</td>
+<td>Funding omitted</td>
+<td>Include financing and collateral</td>
+</tr>
+<tr class="odd">
+<td>FX-adjusted return differs</td>
+<td>Quote direction mismatch</td>
+<td>Standardize base-currency FX</td>
+</tr>
+<tr class="even">
+<td>Dividend portfolio underperforms</td>
+<td>Price-only data</td>
+<td>Use total-return-consistent series</td>
+</tr>
+<tr class="odd">
+<td>Returns change with end weights</td>
+<td>Incorrect attribution timing</td>
+<td>Use beginning weights</td>
+</tr>
+<tr class="even">
+<td>Strategy looks better before fees</td>
+<td>Trading costs omitted</td>
+<td>Report net results</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-publication-status">17. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, broader integration and independent acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 16.4 — Expected Portfolio Return.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.math.html">NumPy mathematical functions</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="16.02-portfolio-weights.html">Previous · 16.2 — Portfolio Weights</a><a href="16.04-expected-portfolio-return.html">Next · 16.4 — Expected Portfolio Return</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

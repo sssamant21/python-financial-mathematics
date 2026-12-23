@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.15 — Random Number Generation and Reproducibility</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1415--random-number-generation-and-reproducibility">14.15 — Random Number Generation and Reproducibility</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Understand pseudo-random number generators (PRNGs), seeds and generator state; build reproducible financial simulations; distinguish reproducibility from statistical validity; use variance-reduction techniques; design simulation manifests; and choose cryptographic randomness for security-sensitive tasks.</p>
+<h2 id="1-why-reproducibility-matters-in-finance">1. Why reproducibility matters in finance</h2>
+<p>Simulation is widely used for portfolio scenario analysis, default-count models, pricing prototypes, operational risk, and stress tests. A model that cannot reproduce its inputs and outputs is difficult to audit, debug, or compare after changes.</p>
+<p>A <strong>pseudo-random number generator</strong> produces a deterministic sequence that resembles random samples for its intended statistical use. A seed initializes the generator state. Repeating the same algorithm, seed, draw order, and compatible runtime reproduces the sequence.</p>
+<p><strong>Reproducible does not mean correct.</strong> A biased model can be reproduced perfectly.</p>
+<h2 id="2-pseudo-random-versus-physical-randomness">2. Pseudo-random versus physical randomness</h2>
+<p>Python's standard-library <code>random</code> module implements a general-purpose PRNG suitable for educational simulation and many non-security modeling tasks. It is <strong>not cryptographically secure</strong>.</p>
+<p>For tokens, passwords, session identifiers, and security secrets, use <code>secrets</code> or an approved cryptographic randomness source. Do not substitute a fixed-seed PRNG for security requirements.</p>
+<h2 id="3-seeds-state-and-draw-order">3. Seeds, state, and draw order</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import random
+rng = random.Random(42)
+print([rng.random() for _ in range(3)])</code></pre>
+<p>The generator produces values in [0,1). Recreating <code>random.Random(42)</code> and repeating the same calls produces a repeatable sequence in a compatible environment.</p>
+<p>The sequence can change if the code inserts extra draws or changes algorithms. Avoid relying on global <code>random.seed()</code> in larger projects because unrelated modules may consume the shared state.</p>
+<h3 id="worked-example-a--isolated-simulations">Worked example A — Isolated simulations</h3>
+<p>Two independently created <code>random.Random(42)</code> objects begin from equivalent state and reproduce the same sequence. They are not two independent random experiments: their draws match exactly.</p>
+<h2 id="4-sampling-from-distributions">4. Sampling from distributions</h2>
+<p>Uniform random values are a starting point for many sampling methods.</p>
+<p>For a Bernoulli event with probability p, define <strong>D=1 if U&lt;p</strong>, otherwise zero, where U is idealized Uniform(0,1).</p>
+<p>For an exponential waiting time with rate λ&gt;0, inverse-transform sampling gives:</p>
+<p><strong>T=−ln(1−U)/λ</strong>.</p>
+<p>For λ=.5 per hour, the expected waiting time is 2 hours.</p>
+<p>Python's <code>random.gauss(mu, sigma)</code> generates normal samples. <code>random.choices</code> generates weighted discrete scenarios with replacement.</p>
+<h2 id="5-financial-scenario-engine">5. Financial scenario engine</h2>
+<p>Consider hypothetical net payoffs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Downside</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">−$20</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">+$5</td>
+</tr>
+<tr class="odd">
+<td>Upside</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">+$30</td>
+</tr>
+</tbody>
+</table>
+</div><p>The exact expected payoff is:</p>
+<p><strong>E[X]=.25(−20)+.50(5)+.25(30)=$5.</strong></p>
+<p>Monte Carlo draws approximate this expectation. With n iid draws and finite variance σ², the standard error of the simulated mean is <strong>σ/√n</strong>.</p>
+<p>The exact variance for this distribution is 312.5 dollars², so for n=10,000:</p>
+<p><strong>SE≈√312.5/100≈$0.17678.</strong></p>
+<p>A fixed seed reproduces the simulated estimate, but does not force it to equal the exact $5.</p>
+<h2 id="6-monte-carlo-error-versus-model-risk">6. Monte Carlo error versus model risk</h2>
+<p><strong>Monte Carlo error</strong> arises from finite random sampling of a specified model.</p>
+<p><strong>Model risk</strong> arises from wrong assumptions, input probabilities, dependence structures, calibration, or scenario definitions.</p>
+<p>Increasing the number of draws typically reduces Monte Carlo error, but cannot remove model misspecification.</p>
+<p>Under iid finite-variance sampling, increasing n by a factor of four approximately halves the standard error. Computational costs typically increase with sample count.</p>
+<h2 id="7-common-random-numbers">7. Common random numbers</h2>
+<p><strong>Common random numbers (CRN)</strong> compare two alternatives using the same underlying random draws. When the paired outputs are positively correlated, the variance of their difference may be smaller than when using independent streams.</p>
+<p>For simulated outcomes A and B:</p>
+<p><strong>Var(A−B)=Var(A)+Var(B)−2Cov(A,B).</strong></p>
+<h3 id="worked-example-b--deterministic-scenario-shift">Worked example B — Deterministic scenario shift</h3>
+<p>If stressed payoff B=A+.02 for every simulated draw, then every paired difference B−A equals .02. Its sample mean is exactly .02 apart from floating-point rounding, even with few draws.</p>
+<p>CRN is not universally beneficial; if covariance is negative, it can increase variance of differences.</p>
+<h2 id="8-antithetic-variates">8. Antithetic variates</h2>
+<p>For U uniform on (0,1), <strong>1−U</strong> is also uniform. Pairing transformed outcomes g(U) and g(1−U) can reduce variance when their covariance is negative.</p>
+<p>This is a variance-reduction technique, not a guarantee. Measure the empirical variance of the paired estimator and validate unbiasedness under the model.</p>
+<h2 id="9-stratified-sampling">9. Stratified sampling</h2>
+<p>Divide the random input space into strata, sample each stratum, and combine estimates with correct weights. This can improve coverage of rare or important regions, including financial downside scenarios.</p>
+<p>Incorrect stratum weighting produces bias. Rare-event sampling requires special care with likelihood weights.</p>
+<h2 id="10-parallel-simulation">10. Parallel simulation</h2>
+<p>Parallel workers must not accidentally clone identical generator state and generate duplicate sequences. A naïve approach of assigning consecutive integer seeds to workers is not a mathematical guarantee of independent substreams.</p>
+<p>For large production simulations, use a vetted generator with documented stream-splitting or counter-based capabilities, record worker assignments, and test cross-worker reproducibility.</p>
+<h2 id="11-simulation-manifest-and-audit-trail">11. Simulation manifest and audit trail</h2>
+<p>Retain the following metadata with each run:</p>
+<ul>
+<li>Model name and version, code commit, and Python/runtime version.</li>
+<li>PRNG implementation, seed, and sampling algorithm.</li>
+<li>Sample count, scenario probabilities, and payoff units.</li>
+<li>Input data version and time horizon.</li>
+<li>Statistical summary, standard error, and uncertainty assumptions.</li>
+<li>Validation results and exception logs.</li>
+</ul>
+<p>A SHA-256 hash of canonicalized configuration JSON can help identify the exact configuration bytes. It does not certify the accuracy or integrity of external input datasets unless those are included in the provenance scheme.</p>
+<h2 id="12-numerical-and-operational-safeguards">12. Numerical and operational safeguards</h2>
+<p>Validate all probabilities, payoffs, sample sizes, and seeds. Reject nonfinite inputs and zero-sum weights. Use stable summaries such as <code>statistics.mean</code> when a sum could exceed the range even though its average is finite.</p>
+<p>For very large simulations, avoid retaining every draw if online summaries are sufficient. Track runtime, memory, and failure rates. Preserve sufficient evidence to reproduce or explain results.</p>
+<h2 id="13-python-hands-on-lab">13. Python hands-on lab</h2>
+<p>Save as <strong>random_number_generation.py</strong> and execute:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python random_number_generation.py
+python -m compileall -q random_number_generation.py</code></pre>
+<p>The lab uses only Python's standard library and includes deterministic uniform, normal, and weighted-scenario draws; a common-random-numbers comparison; a SHA-256 configuration manifest; and <strong>12 reference unit tests</strong>. Use Python 3.8 or later. The first command runs the tests and the second compiles without executing. The sampler scales relative weights before drawing; float weights cannot resolve arbitrarily rare outcomes. The small manifest fingerprints seed, count, weights and generator only; record payoff values, model and source versions, and runtime alongside it for a replayable run.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence
+from fractions import Fraction
+import hashlib
+import json
+import math
+import random
+import secrets
+import statistics
+import unittest
+
+def _finite(x: float) -&gt; float:
+    if type(x) not in (int, float):
+        raise ValueError("finite numeric input required")
+    try:
+        if math.isfinite(x):
+            return x
+    except OverflowError as exc:
+        raise ValueError("value outside float range") from exc
+    raise ValueError("finite numeric input required")
+
+def _weights(values: Sequence[float]) -&gt; list[float]:
+    w = [_finite(x) for x in values]
+    if not w or min(w) &lt; 0 or max(w) == 0:
+        raise ValueError("weights must be nonnegative with positive total")
+    return w
+
+def validate(n: int, seed: int) -&gt; None:
+    if type(n) is not int or n &lt;= 0 or type(seed) is not int:
+        raise ValueError("n must be positive integer; seed must be integer")
+
+def uniform_draws(n: int, seed: int) -&gt; list[float]:
+    validate(n, seed)
+    rng = random.Random(seed)
+    return [rng.random() for _ in range(n)]
+
+def normal_draws(n: int, seed: int, mu: float = 0.0, sigma: float = 1.0) -&gt; list[float]:
+    validate(n, seed)
+    mu, sigma = _finite(mu), _finite(sigma)
+    if sigma &lt;= 0:
+        raise ValueError("sigma must be positive")
+    rng = random.Random(seed)
+    return [_finite(rng.gauss(mu, sigma)) for _ in range(n)]
+
+def scenario_draws(values: Sequence[float], weights: Sequence[float], n: int, seed: int) -&gt; list[float]:
+    validate(n, seed)
+    values, weights = [_finite(x) for x in values], _weights(weights)
+    if len(values) != len(weights):
+        raise ValueError("scenario length mismatch")
+    scale = max(weights)
+    return random.Random(seed).choices(values, weights=[w/scale for w in weights], k=n)
+
+def mean(xs: Sequence[float]) -&gt; float:
+    xs = [_finite(x) for x in xs]
+    if not xs:
+        raise ValueError("finite nonempty sample required")
+    return float(statistics.mean(xs))
+
+def paired_mean_difference(n: int, seed: int, shock: float = 0.02) -&gt; float:
+    offset = Fraction(_finite(shock))
+    differences = []
+    for draw in uniform_draws(n, seed):
+        base = Fraction(draw)
+        differences.append((base + offset) - base)
+    return float(statistics.mean(differences))
+
+def manifest(seed: int, n: int, scenario_weights: Sequence[float]) -&gt; dict[str, object]:
+    validate(n, seed)
+    weights = _weights(scenario_weights)
+    payload = {"seed": seed, "n": n, "weights": weights, "generator": "random.Random"}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return {"configuration": payload, "sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest()}
+
+class RNGTests(unittest.TestCase):
+    def test_01_replay(self) -&gt; None: self.assertEqual(uniform_draws(50, 42), uniform_draws(50, 42))
+    def test_02_seed_change(self) -&gt; None: self.assertNotEqual(uniform_draws(10, 1), uniform_draws(10, 2))
+    def test_03_range(self) -&gt; None: self.assertTrue(all(0 &lt;= x &lt; 1 for x in uniform_draws(100, 3)))
+    def test_04_length(self) -&gt; None: self.assertEqual(len(uniform_draws(11, 1)), 11)
+    def test_05_normal_replay(self) -&gt; None: self.assertEqual(normal_draws(10, 5), normal_draws(10, 5))
+    def test_06_scenarios(self) -&gt; None: self.assertEqual(scenario_draws([-1, 1], [1, 3], 20, 8), scenario_draws([-1, 1], [1, 3], 20, 8))
+    def test_07_scenario_length(self) -&gt; None: self.assertEqual(len(scenario_draws([0, 1], [1, 1], 7, 2)), 7)
+    def test_08_mean(self) -&gt; None: self.assertEqual(mean([1, 2, 3]), 2)
+    def test_09_crn(self) -&gt; None: self.assertAlmostEqual(paired_mean_difference(100, 7), .02)
+    def test_10_manifest(self) -&gt; None: self.assertEqual(manifest(42, 100, [1, 2])["sha256"], manifest(42, 100, [1, 2])["sha256"])
+    def test_11_crypto(self) -&gt; None: self.assertEqual(len(secrets.token_bytes(16)), 16)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda: uniform_draws(0, 1), lambda: uniform_draws(2, True),
+                  lambda: normal_draws(3, 1, sigma=0),
+                  lambda: scenario_draws([1], [0], 3, 1),
+                  lambda: manifest(1, 2, []))
+        for f in cases:
+            with self.assertRaises(ValueError): f()
+
+if __name__ == "__main__":
+    result = unittest.TextTestRunner(verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromTestCase(RNGTests))
+    if not result.wasSuccessful():
+        raise SystemExit(1)</code></pre>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>PRNG replay:</strong> Same seed 42 and algorithm. <strong>Solution:</strong> Identical draw sequence in the same supported runtime.</p></li>
+<li><p><strong>Different seeds:</strong> Seeds 1 and 2. <strong>Solution:</strong> Different sequences are expected, not a proof of statistical independence.</p></li>
+<li><p><strong>Uniform support:</strong> U generated by random(). <strong>Solution:</strong> 0≤U&lt;1.</p></li>
+<li><p><strong>Inverse Bernoulli:</strong> Default if U&lt;.02. <strong>Solution:</strong> P(default)=.02 for ideal uniform draws.</p></li>
+<li><p><strong>Inverse exponential:</strong> T=−ln(1−U)/λ, λ=.5. <strong>Solution:</strong> E[T]=2 hours.</p></li>
+<li><p><strong>Normal scaling:</strong> Z standard normal, R=.01+.02Z. <strong>Solution:</strong> E[R]=.01; SD(R)=.02.</p></li>
+<li><p><strong>Scenario weights:</strong> [1,2,1]. <strong>Solution:</strong> Normalized probabilities [.25,.5,.25].</p></li>
+<li><p><strong>Expected payoff:</strong> Payoffs −20,5,30 with weights .25,.5,.25. <strong>Solution:</strong> E[X]=$5.</p></li>
+<li><p><strong>MC standard error:</strong> σ=10,n=100. <strong>Solution:</strong> SE=1.</p></li>
+<li><p><strong>Fourfold sample:</strong> n=100→400. <strong>Solution:</strong> SE halves under iid finite-variance assumptions.</p></li>
+<li><p><strong>Confidence interval:</strong> Mean 5, SE 1. <strong>Solution:</strong> Approx 95% interval [3.04,6.96].</p></li>
+<li><p><strong>Fixed seed:</strong> Repeat run with seed 42. <strong>Solution:</strong> Useful for debugging and regression comparison.</p></li>
+<li><p><strong>Global RNG hazard:</strong> Another function consumes random draws. <strong>Solution:</strong> Later values can change if sharing global RNG state.</p></li>
+<li><p><strong>Local RNG isolation:</strong> Each experiment constructs Random(seed). <strong>Solution:</strong> Independent generator state from other modules.</p></li>
+<li><p><strong>Common random numbers:</strong> Same underlying U for base and stressed payoff. <strong>Solution:</strong> Paired differences can have reduced Monte Carlo variance.</p></li>
+<li><p><strong>Paired deterministic shift:</strong> Stressed=base+.02. <strong>Solution:</strong> Paired sample mean difference exactly .02, apart from floating error.</p></li>
+<li><p><strong>Independent seeds caveat:</strong> Different integer seeds. <strong>Solution:</strong> Do not assume independent substreams are mathematically guaranteed.</p></li>
+<li><p><strong>Simulation budget:</strong> 20,000 draws, 10 scenarios per draw. <strong>Solution:</strong> 200,000 scenario evaluations.</p></li>
+<li><p><strong>Quantile reproducibility:</strong> Same sample and quantile convention. <strong>Solution:</strong> Same empirical quantile.</p></li>
+<li><p><strong>Manifest:</strong> Seed, sample size, weights, version. <strong>Solution:</strong> Record as run metadata.</p></li>
+<li><p><strong>Hash:</strong> SHA-256 of canonical configuration JSON. <strong>Solution:</strong> Identifies configuration bytes, not model correctness.</p></li>
+<li><p><strong>Cryptographic token:</strong> Need secure random token. <strong>Solution:</strong> Use secrets, not random.Random.</p></li>
+<li><p><strong>Risk model caveat:</strong> More draws with incorrect PD. <strong>Solution:</strong> Lower MC noise but unchanged model bias.</p></li>
+<li><p><strong>Parallel runs:</strong> Workers receive overlapping RNG states. <strong>Solution:</strong> Duplicate or correlated streams can contaminate estimates.</p></li>
+</ol>
+<h2 id="15-applied-mini-project--reproducible-financial-monte-carlo-engine">15. Applied mini-project — Reproducible financial Monte Carlo engine</h2>
+<p>Build a simulation runner for the three-scenario portfolio and a stressed alternative.</p>
+<h3 id="input-configuration">Input configuration</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Outcomes</td>
+<td>−$20, +$5, +$30</td>
+</tr>
+<tr class="even">
+<td>Weights</td>
+<td>.25, .50, .25</td>
+</tr>
+<tr class="odd">
+<td>Sample sizes</td>
+<td>1,000 and 20,000</td>
+</tr>
+<tr class="even">
+<td>Primary seed</td>
+<td>42</td>
+</tr>
+<tr class="odd">
+<td>Alternative seed</td>
+<td>2026</td>
+</tr>
+<tr class="even">
+<td>Stress transformation</td>
+<td>Add $2 to each payoff</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="requirements">Requirements</h3>
+<ol type="1">
+<li>Validate weights, outcomes, seeds, and sample counts.</li>
+<li>Calculate theoretical mean $5 and variance 312.5 dollars².</li>
+<li>Run seeded samples for both sample sizes.</li>
+<li>Repeat the same run and verify exact reproducibility.</li>
+<li>Change the seed and compare results without treating the two streams as guaranteed independent.</li>
+<li>Calculate estimated Monte Carlo standard errors.</li>
+<li>Compare base and stressed portfolios using common random numbers.</li>
+<li>Record configuration metadata and its SHA-256 fingerprint.</li>
+<li>Explain simulation error, model risk, and cryptographic security boundaries.</li>
+<li>Execute all 12 reference tests and retain evidence.</li>
+</ol>
+<h3 id="acceptance-checkpoints">Acceptance checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exact scenario mean</td>
+<td style="text-align: right;">$5</td>
+</tr>
+<tr class="even">
+<td>Exact scenario variance</td>
+<td style="text-align: right;">312.5 dollars²</td>
+</tr>
+<tr class="odd">
+<td>Exact scenario SD</td>
+<td style="text-align: right;">≈$17.6777</td>
+</tr>
+<tr class="even">
+<td>Approximate SE at n=10,000</td>
+<td style="text-align: right;">≈$0.17678</td>
+</tr>
+<tr class="odd">
+<td>Paired mean shift for +$2 transformation</td>
+<td style="text-align: right;">$2</td>
+</tr>
+<tr class="even">
+<td>Same-seed replay</td>
+<td style="text-align: right;">Identical sequences</td>
+</tr>
+<tr class="odd">
+<td>Invalid weights or sample size</td>
+<td style="text-align: right;">Explicit error</td>
+</tr>
+</tbody>
+</table>
+</div><p>For seed 42 the two sample means are $5.475 and $5.07625; for seed 2026 they are $4.925 and $4.8025. Compare estimates using each run's sample SD divided by √n. Pair the stressed payoffs (−18, 7, 32) with the same weights, seed and draw order as the baseline, so every scenario difference is exactly $2.</p>
+<p>Simulated means are random and must be evaluated using tolerances, not exact equality to the theoretical mean.</p>
+<h3 id="acceptance-gate">Acceptance gate</h3>
+<p>The implementation must reject invalid inputs, reproduce fixed-seed runs, record configuration and model assumptions, and pass all 12 reference tests when independently executed. The engine must not claim that a reproducible Monte Carlo estimate is automatically a validated financial forecast.</p>
+<h2 id="16-troubleshooting-and-runbook">16. Troubleshooting and runbook</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Same-seed runs differ</td>
+<td>Draw order, code, or runtime changed</td>
+<td>Compare manifests and generator calls</td>
+</tr>
+<tr class="even">
+<td>Parallel workers produce identical results</td>
+<td>Cloned generator state</td>
+<td>Use vetted independent stream strategy</td>
+</tr>
+<tr class="odd">
+<td>Simulation error stays high</td>
+<td>Too few draws or heavy tails</td>
+<td>Quantify uncertainty and adjust design</td>
+</tr>
+<tr class="even">
+<td>Results remain biased with larger n</td>
+<td>Wrong model inputs</td>
+<td>Review assumptions and calibration</td>
+</tr>
+<tr class="odd">
+<td>Stress comparison is noisy</td>
+<td>Unpaired scenarios</td>
+<td>Consider common random numbers</td>
+</tr>
+<tr class="even">
+<td>Unexpected memory pressure</td>
+<td>Retaining all draws</td>
+<td>Use streaming summaries</td>
+</tr>
+<tr class="odd">
+<td>Security token predictable</td>
+<td>Non-cryptographic PRNG</td>
+<td>Use <code>secrets</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-completion-and-next-section">17. Completion and next section</h2>
+<p>Reproducible randomness is essential for auditable simulation, but reproducibility must be paired with statistical validation and model governance.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.16 — Chapter Project — Financial Probability Simulator.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/secrets.html">Python secrets</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.14-sampling-with-python.html">Previous · 14.14 — Sampling with Python</a><a href="14.16-chapter-project-financial-probability-simulator.html">Next · 14.16 — Chapter Project — Financial Probability Simulator</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

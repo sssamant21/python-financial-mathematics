@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.5 — Time-Value-of-Money Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="215--time-value-of-money-module">21.5 — Time-Value-of-Money Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Implement and interpret present value and future value for a single cash flow, define period and rate conventions, enforce input and numerical boundaries, use independent benchmarks and financial invariants, and integrate the module with the teaching package from Section 21.3.</p>
+<h2 id="1-scope-and-assumptions">1. Scope and assumptions</h2>
+<p>This module values one deterministic amount using a constant effective rate for each equally spaced period. The rate period must match the cash-flow period. A positive amount is an inflow and a negative amount an outflow from the chosen perspective; input and output use the same currency and amount units. No currency conversion or automatic rounding occurs.</p>
+<p>The implementation excludes actual dates and day counts, irregular payments, fees, taxes, default, credit, liquidity and inflation. It does not calculate annuities or NPV of multiple cash flows; the next section addresses cash-flow module design. The example is an educational draft, not a production-ready valuation engine.</p>
+<h2 id="2-financial-relationships">2. Financial relationships</h2>
+<p>For a present amount <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>, future amount <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>, effective per-period rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span> and nonnegative integer number of periods <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo>=</mo><mfrac><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">F=P(1+r)^n, \qquad P=\frac{F}{(1+r)^n}.</annotation></semantics></math></span></p>
+<p>At 10% per period for two periods, <code>100 × 1.1² = 121</code> in exact arithmetic; conversely, 121 due after two periods has present value 100. A zero-period calculation returns the input amount. A zero rate leaves the amount unchanged. A rate of −5% for two periods turns 100 into 90.25 in exact arithmetic. A rate of −1 is excluded by this module's common PV/FV contract because discounting would divide by zero.</p>
+<p>An effective annual rate must be converted before applying it to monthly periods. For instance, the equivalent effective monthly rate for an effective annual rate of 12% is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.12)^{1/12}-1</annotation></semantics></math></span>, approximately 0.00948879. Simply dividing by 12 is a different convention. Rate conversions and actual-date calculations are outside the reference module below.</p>
+<h2 id="3-public-contract-and-numerical-policy">3. Public contract and numerical policy</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Reference policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Amount and rate</td>
+<td>Finite built-in <code>float</code> values only; integers, booleans, Decimal and other numeric types are rejected.</td>
+</tr>
+<tr class="even">
+<td>Rate</td>
+<td>Effective rate per period, strictly greater than −1.</td>
+</tr>
+<tr class="odd">
+<td>Period count</td>
+<td>Built-in <code>int</code> from 0 through 10,000 inclusive; Boolean is rejected. The limit is an educational operational bound.</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Unrounded finite <code>float</code> in the amount's units; display rounding is separate.</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>Invalid input, nonfinite final value or nonzero result rounded to zero raises <code>ValueError</code>.</td>
+</tr>
+<tr class="even">
+<td>Numerical behavior</td>
+<td>Exact rational represented-input power and product; one final float rounding. Rational operand size may grow.</td>
+</tr>
+</tbody>
+</table>
+</div><p>Exact rational arithmetic avoids losing tiny rates to rounded 1+r and rounds only the final amount; nonzero-to-zero and nonfinite output reject. The supported period count is not a time or memory guarantee. Use independently derived benchmarks, range analysis and tolerances appropriate to the intended use before release. Section 21.4's Decimal example remains a separate policy and is not implicitly applied to these float functions.</p>
+<h2 id="4-reference-module">4. Reference module</h2>
+<p>This is a replacement for the illustrative <code>src/financial_toolkit/time_value.py</code> from Section 21.3. It retains <code>present_value_one_period</code> and adds multi-period <code>present_value</code> and <code>future_value</code>. In the teaching project described there, replace that file with the code below. If the package was installed as a wheel, build and install a new artifact before checking the changed code; an editable installation reads the source tree. The code is included in this manuscript, not published as a separate installed package.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational single-cash-flow time-value-of-money functions."""
+
+import math
+from fractions import Fraction
+
+MAX_PERIODS = 10_000
+
+
+def _validate(amount: float, rate: float, periods: int) -&gt; None:
+    if type(amount) is not float or not math.isfinite(amount):
+        raise ValueError("amount must be a finite float")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1.0:
+        raise ValueError("rate must be a finite float greater than -1")
+    if type(periods) is not int or not 0 &lt;= periods &lt;= MAX_PERIODS:
+        raise ValueError("periods must be an integer from 0 to 10000")
+
+
+def _value(amount: float, rate: float, periods: int, sign: int) -&gt; float:
+    _validate(amount, rate, periods)
+    if amount == 0 or periods == 0 or rate == 0:
+        return amount
+    exact = Fraction(amount) * (1 + Fraction(rate)) ** (sign * periods)
+    try:
+        value = float(exact)
+    except OverflowError as exc:
+        raise ValueError("time value outside float range") from exc
+    if not math.isfinite(value) or (exact and value == 0):
+        raise ValueError("time value outside reportable float range")
+    return value
+
+
+def future_value(amount: float, rate: float, periods: int) -&gt; float:
+    """Compound one amount; exact represented-input arithmetic before reporting."""
+    return _value(amount, rate, periods, 1)
+
+
+def present_value(amount: float, rate: float, periods: int) -&gt; float:
+    """Discount one amount; exact represented-input arithmetic before reporting."""
+    return _value(amount, rate, periods, -1)
+
+
+def present_value_one_period(payment: float, rate: float) -&gt; float:
+    """Preserve the Section 21.3 one-period entry point."""
+    return present_value(payment, rate, 1)</code></pre>
+<p>Replace <code>src/financial_toolkit/__init__.py</code> to export all three public functions:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+
+__all__ = ["future_value", "present_value", "present_value_one_period"]</code></pre>
+<p>The one-period entry point maintains its original name and strict float contract. The new implementation delegates to the multi-period function; this is a proposed change to the teaching scaffold, not proof of backward compatibility across all possible inputs or versions.</p>
+<h2 id="5-worked-examples-and-validation-strategy">5. Worked examples and validation strategy</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import future_value, present_value
+
+print(future_value(100.0, 0.10, 2))  # approximately 121.0
+print(present_value(121.0, 0.10, 2))  # approximately 100.0</code></pre>
+<p>For a positive future amount, PV falls as the rate rises, all else equal. For a negative future amount its PV rises toward zero as the rate rises. The scale property and the PV/FV round trip hold in exact arithmetic, but float checks require justified tolerances and supported ranges. A round trip can conceal a shared error; it complements rather than replaces an independently derived benchmark.</p>
+<p>A suitable review also checks periods 0 and 10,000, invalid counts and types, rates near −1, nonfinite inputs, zero amounts, overflow, underflow and accuracy over the intended domain. Preserve the actual commands, results, source revision and environment. A test pass does not establish suitability of the model's assumptions.</p>
+<h2 id="6-python-reference-tests">6. Python reference tests</h2>
+<p>Save as <code>tests/test_tvm_multi.py</code> within the Section 21.3 teaching project after making the module and export changes. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-tvm-review/README.md">execution record</a> covers the source tree, editable installation and updated wheel. Platform, model and release reviews remain open. The tolerances are illustrative in amount units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from financial_toolkit import future_value, present_value, present_value_one_period
+
+
+class TimeValueModuleTests(unittest.TestCase):
+    def test_future_known_value(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(future_value(100.0, 0.1, 2), 121.0, rel_tol=0.0, abs_tol=1e-10)
+        )
+
+    def test_present_known_value(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(present_value(121.0, 0.1, 2), 100.0, rel_tol=0.0, abs_tol=1e-10)
+        )
+
+    def test_zero_period(self) -&gt; None:
+        self.assertEqual(future_value(50.0, 0.2, 0), 50.0)
+        self.assertEqual(present_value(50.0, 0.2, 0), 50.0)
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(future_value(50.0, 0.0, 20), 50.0)
+        self.assertEqual(present_value(50.0, 0.0, 20), 50.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(future_value(100.0, -0.05, 2), 90.25, rel_tol=0.0, abs_tol=1e-10)
+        )
+
+    def test_one_period_compatibility(self) -&gt; None:
+        self.assertEqual(present_value_one_period(110.0, 0.1), present_value(110.0, 0.1, 1))
+
+    def test_round_trip(self) -&gt; None:
+        result = present_value(future_value(100.0, 0.05, 5), 0.05, 5)
+        self.assertTrue(math.isclose(result, 100.0, rel_tol=1e-12, abs_tol=1e-10))
+
+    def test_positive_pv_decreases_with_rate(self) -&gt; None:
+        self.assertGreater(present_value(100.0, 0.05, 2), present_value(100.0, 0.10, 2))
+
+    def test_rate_boundary_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100.0, -1.0, 1)
+
+    def test_invalid_periods(self) -&gt; None:
+        for periods in (-1, 10001, True, 1.0):
+            with self.subTest(periods=periods):
+                with self.assertRaises(ValueError):
+                    future_value(100.0, 0.1, cast(int, periods))
+
+    def test_invalid_numeric_inputs(self) -&gt; None:
+        for amount, rate in (
+            (100, 0.1),
+            (100.0, True),
+            (float("nan"), 0.1),
+            (100.0, float("inf")),
+        ):
+            with self.subTest(amount=amount, rate=rate):
+                with self.assertRaises(ValueError):
+                    present_value(amount, rate, 1)
+
+    def test_exact_reportability(self) -&gt; None:
+        self.assertEqual(future_value(100.0, 0.1, 2), 121.0)
+        self.assertGreater(future_value(1.0, 2**-53, 10000), 1.0)
+        self.assertLess(present_value(1.0, 2**-53, 10000), 1.0)
+        with self.assertRaises(ValueError):
+            future_value(5e-324, -0.5, 1)
+
+    def test_nonfinite_intermediate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            future_value(1e308, 1.0, 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, activate the Section 21.3 environment, ensure it contains the updated package, and run from the project root:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>The discovery command also runs other tests present in that directory, including Section 21.3's tests if retained. Record actual results and the interpreter, installed artifact or editable-install status, revision and platform. For release acceptance, separately build a wheel, install it in a clean environment, and test outside the source checkout as described in Section 21.3.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 teaching scaffold in an isolated workspace.</li>
+<li>Replace <code>time_value.py</code> and <code>__init__.py</code> with the files above.</li>
+<li>Save the multi-period reference tests under <code>tests/</code>.</li>
+<li>State the payment's currency, sign, timing and effective rate period.</li>
+<li>Derive the two-period 100-to-121 benchmark independently.</li>
+<li>Derive the reverse 121-to-100 present value independently.</li>
+<li>Trace the power formula for zero periods and for two periods.</li>
+<li>Compare the effect of a higher rate on positive and negative future payments.</li>
+<li>Identify the handling of −1, nonfinite input, Boolean periods and overflow.</li>
+<li>Define an amount tolerance and design an underflow or long-horizon check.</li>
+<li>During deferred QA, install the updated package as appropriate, run the checks and retain actual output and environment details.</li>
+<li>Record the model exclusions, numerical limitations, findings and review decision for a specific proposed use.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Future value:</strong> 100 at 10% for two periods? <strong>Answer:</strong> 121 in exact arithmetic.</li>
+<li><strong>Present value:</strong> 121 due in two periods at 10%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Zero periods:</strong> FV of 100 at 5% for zero periods? <strong>Answer:</strong> 100.</li>
+<li><strong>Zero rate:</strong> PV of 100 after ten periods at zero? <strong>Answer:</strong> 100.</li>
+<li><strong>Negative rate:</strong> FV of 100 at −5% for two periods? <strong>Answer:</strong> 90.25 in exact arithmetic.</li>
+<li><strong>One period:</strong> PV of 110 at 10%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Rate units:</strong> What is 10% as a decimal? <strong>Answer:</strong> 0.10.</li>
+<li><strong>Rate boundary:</strong> Why is −1 rejected? <strong>Answer:</strong> Discounting would divide by zero.</li>
+<li><strong>Below boundary:</strong> Is −1.1 accepted? <strong>Answer:</strong> No; the contract requires rate greater than −1.</li>
+<li><strong>Timing:</strong> What does a period count represent? <strong>Answer:</strong> The number of equal periods between present and future amounts.</li>
+<li><strong>Frequency:</strong> Can a yearly effective rate be used directly with monthly periods? <strong>Answer:</strong> No; first use a consistent effective monthly rate.</li>
+<li><strong>Conversion:</strong> What monthly effective rate corresponds to 12% effective annually? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.12)^{1/12}-1</annotation></semantics></math></span>, approximately 0.948879%.</li>
+<li><strong>Sign:</strong> May the amount be negative? <strong>Answer:</strong> Yes; use a consistent cash-flow perspective.</li>
+<li><strong>Zero:</strong> What is FV of zero within this contract? <strong>Answer:</strong> Zero, subject to the stated finite-input and count checks.</li>
+<li><strong>Scale:</strong> What happens when the amount doubles? <strong>Answer:</strong> PV and FV double in exact arithmetic at the same rate and periods.</li>
+<li><strong>Positive PV:</strong> What happens when the rate rises? <strong>Answer:</strong> PV falls for a positive future amount and positive period count.</li>
+<li><strong>Negative PV:</strong> What happens when the rate rises? <strong>Answer:</strong> PV rises toward zero for a negative future amount and positive period count.</li>
+<li><strong>Round trip:</strong> Is FV followed by PV exactly equal in floating-point arithmetic? <strong>Answer:</strong> Not necessarily; rounding can cause a small difference.</li>
+<li><strong>Benchmark:</strong> Does a round trip alone catch every defect? <strong>Answer:</strong> No; shared errors can cancel.</li>
+<li><strong>Input type:</strong> Is integer <code>100</code> accepted as an amount? <strong>Answer:</strong> No; use a built-in float such as <code>100.0</code>.</li>
+<li><strong>Boolean rate:</strong> Is <code>True</code> accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Period type:</strong> Is <code>2.0</code> accepted as a period count? <strong>Answer:</strong> No; the count must be a built-in integer.</li>
+<li><strong>Boolean periods:</strong> Is <code>True</code> accepted as one period? <strong>Answer:</strong> No.</li>
+<li><strong>Period range:</strong> Is 10,001 accepted? <strong>Answer:</strong> No; the illustrative maximum is 10,000.</li>
+<li><strong>Negative periods:</strong> Is −1 accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Nonfinite:</strong> Is NaN accepted as an amount? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> What happens to an unreportable final amount? <strong>Answer:</strong> The function raises <code>ValueError</code>.</li>
+<li><strong>Underflow:</strong> Can a nonzero exact amount be reported as zero? <strong>Answer:</strong> No; the function raises ValueError.</li>
+<li><strong>Precision:</strong> Does a count within the limit guarantee accuracy? <strong>Answer:</strong> No; numerical behavior depends on inputs and operations.</li>
+<li><strong>Currency:</strong> Does the module perform FX conversion? <strong>Answer:</strong> No.</li>
+<li><strong>Rounding:</strong> Does the module round to cents? <strong>Answer:</strong> No; it returns an unrounded float.</li>
+<li><strong>Decimal:</strong> Does the Section 21.4 Decimal policy apply automatically? <strong>Answer:</strong> No; the APIs use different numeric types and contracts.</li>
+<li><strong>Tolerance:</strong> What units does an absolute amount tolerance use? <strong>Answer:</strong> The same units as the amount.</li>
+<li><strong>Zero benchmark:</strong> Why use absolute tolerance near zero? <strong>Answer:</strong> Relative tolerance alone cannot allow nonzero error against zero.</li>
+<li><strong>Model:</strong> Does the module model default? <strong>Answer:</strong> No.</li>
+<li><strong>Multiple flows:</strong> Does it calculate an NPV schedule? <strong>Answer:</strong> No; it values one amount.</li>
+<li><strong>Compatibility:</strong> Is the one-period function still exported? <strong>Answer:</strong> Yes, in the proposed replacement <code>__init__.py</code>.</li>
+<li><strong>Install:</strong> Does a source edit update a previously installed wheel? <strong>Answer:</strong> No; build and install an updated artifact.</li>
+<li><strong>Evidence:</strong> Do test definitions prove a passing run? <strong>Answer:</strong> No; actual execution and records are needed.</li>
+<li><strong>Next:</strong> What is the next section? <strong>Answer:</strong> 21.6 — Cash-Flow Module.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error for a new function</td>
+<td>Package export or installation is stale</td>
+<td>Check <code>__init__.py</code> and the selected environment</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid type, rate, period count or unreportable final amount</td>
+<td>Inspect the documented contract and sanitized inputs</td>
+</tr>
+<tr class="odd">
+<td>Benchmark discrepancy</td>
+<td>Rate frequency, timing or units differ</td>
+<td>Reconcile conventions and derive the benchmark independently</td>
+</tr>
+<tr class="even">
+<td>Small round-trip difference</td>
+<td>Floating-point rounding</td>
+<td>Assess numerical error against a justified tolerance</td>
+</tr>
+<tr class="odd">
+<td>Unreportable amount</td>
+<td>Final overflow or nonzero underflow</td>
+<td>Review supported ranges and input assumptions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python documentation: <code>math.isclose</code></a></li>
+<li><a href="21.03-project-structure.html">Section 21.3 — Project Structure</a></li>
+<li><a href="21.04-numerical-and-decimal-policies.html">Section 21.4 — Numerical and Decimal Policies</a></li>
+</ul>
+<p><strong>Next:</strong> 21.6 — Cash-Flow Module.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.04-numerical-and-decimal-policies.html">Previous · 21.4 — Numerical and Decimal Policies</a><a href="21.06-cash-flow-module.html">Next · 21.6 — Cash-Flow Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

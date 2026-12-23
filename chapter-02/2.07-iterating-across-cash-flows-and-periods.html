@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.7 — Iterating Across Cash Flows and Periods</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="27--iterating-across-cash-flows-and-periods">2.7 — Iterating Across Cash Flows and Periods</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<hr>
+<h2 id="271-from-general-loops-to-financial-iteration">2.7.1 From General Loops to Financial Iteration</h2>
+<p>Sections 2.5 and 2.6 introduced Python's fundamental loop structures:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>for item in iterable:
+    ...</code></pre>
+<p>and:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>while condition:
+    ...</code></pre>
+<p>Financial mathematics gives iteration a domain-specific purpose. Many calculations operate across ordered financial observations such as cash flows, contributions, withdrawals, payments, fees, returns, balances, revenues, and expenses.</p>
+<p>The central model is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>financial iterable
+       ↓
+next supplied item
+       ↓
+financial interpretation
+       ↓
+state transition
+       ↓
+record / accumulate / reconcile
+       ↓
+next item</code></pre>
+<p>The programming mechanism determines how values are processed. The financial model determines what those values mean. These instructional numeric listings assume finite, compatible Decimal amounts/rates, defined period units, and sufficient arithmetic precision. Short fragments use the preceding specified inputs; reset the opening state when repeating an illustrative model.</p>
+<h2 id="272-financial-sequences-and-python-iterables">2.7.2 Financial Sequences and Python Iterables</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
+
+cash_flows = [
+    Decimal("-1000.00"),
+    Decimal("250.00"),
+    Decimal("300.00"),
+    Decimal("600.00"),
+]</code></pre>
+<p>Financially, these values form an ordered cash-flow sequence. Pythonically, the list is an iterable that a <code>for</code> statement can process:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>for cash_flow in cash_flows:
+    print(cash_flow)</code></pre>
+<p>A financial sequence is a domain concept; a Python iterable is the programming mechanism. A Python <code>for</code> statement is not restricted to lists or tuples. For this section, lists and tuples provide simple representations of the financial observations being studied.</p>
+<h2 id="273-cash-flows-and-sign-conventions">2.7.3 Cash Flows and Sign Conventions</h2>
+<p>Under the sign convention used in this section, negative amounts represent cash outflows and positive amounts represent cash inflows. Thus the example can be interpreted as an initial <code>-1000</code> outflow followed by inflows of <code>250</code>, <code>300</code>, and <code>600</code>.</p>
+<p>The sign convention is part of the financial model. Different systems may use different perspectives or conventions, so signs should not be interpreted without knowing the model.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>model-defined sign convention
+          ↓
+consistent interpretation
+          ↓
+correct financial processing</code></pre>
+<h2 id="274-why-financial-order-matters">2.7.4 Why Financial Order Matters</h2>
+<p>The sequences <code>-1000, 250, 300, 600</code> and <code>600, 300, 250, -1000</code> both have the arithmetic total <code>150</code>, but they may represent very different financial histories.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>same final total
+      ≠
+same financial timeline</code></pre>
+<p>This becomes increasingly important when later calculations introduce discounting, compounding, or other time-dependent transformations.</p>
+<h2 id="275-aggregating-cash-flows">2.7.5 Aggregating Cash Flows</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>total_cash_flow = Decimal("0.00")
+
+for cash_flow in cash_flows:
+    total_cash_flow += cash_flow</code></pre>
+<p>The result is <code>150.00</code>. For <code>N</code> supplied cash flows indexed from <code>0</code> through <code>N-1</code>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>C</mi><msub><mi>F</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">Total=\sum_{t=0}^{N-1}CF_t</annotation></semantics></math></span></p>
+<p>where <code>CF_t</code> represents the cash flow at supplied position <code>t</code>.</p>
+<h2 id="276-running-totals-and-intermediate-states">2.7.6 Running Totals and Intermediate States</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>running_total = Decimal("0.00")
+running_balances = []
+
+for cash_flow in cash_flows:
+    running_total += cash_flow
+    running_balances.append(running_total)</code></pre>
+<p>The cumulative states are <code>-1000</code>, <code>-750</code>, <code>-450</code>, and <code>150</code>. Mathematically:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>k</mi></munderover><mi>C</mi><msub><mi>F</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_k=\sum_{t=0}^{k}CF_t</annotation></semantics></math></span></p>
+<p>The result collection preserves the financial path rather than only the final aggregate. <code>append()</code> modifies the separate output collection, not the input <code>cash_flows</code> list.</p>
+<h2 id="277-classifying-inflows-outflows-and-zero">2.7.7 Classifying Inflows, Outflows, and Zero</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>positive_total = Decimal("0.00")
+negative_total = Decimal("0.00")
+zero_count = 0
+
+for cash_flow in cash_flows:
+    if cash_flow &gt; 0:
+        positive_total += cash_flow
+    elif cash_flow &lt; 0:
+        negative_total += cash_flow
+    else:
+        zero_count += 1</code></pre>
+<p>For the example, <code>PositiveTotal = 1150</code>, <code>NegativeTotal = -1000</code>, and <code>Net = 150</code>. <code>negative_total</code> remains negative under this sign convention. Whether zero should be ignored, counted, reported, or classified separately is a model decision.</p>
+<h2 id="278-sequence-position-versus-financial-time">2.7.8 Sequence Position Versus Financial Time</h2>
+<p>Expressions such as <code>cash_flows[0]</code>, <code>cash_flows[1]</code>, and <code>cash_flows[2]</code> identify positions in a Python sequence. They do not inherently mean time 0, one year later, or two years later.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="text"><code>Python position
+      ≠
+financial time</code></pre>
+<p>A mapping from position to financial time comes from the financial specification, not from Python.</p>
+<h2 id="279-period-labels-units-and-period-0">2.7.9 Period Labels, Units, and Period 0</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Period</th>
+<th style="text-align: right;">Cash Flow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-1000.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">250.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">300.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">600.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>In the instructional examples in this section, period 0 represents the initial modeled time point. This is a model convention, not a universal financial rule.</p>
+<p>A period label also requires interpretation: period 3 could mean three days, months, quarters, years, or payment cycles. For simplified evenly spaced models, a period label plus period unit may be sufficient. Richer models may require actual dates and additional timing conventions.</p>
+<h2 id="2710-keeping-periods-and-values-together">2.7.10 Keeping Periods and Values Together</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>cash_flows = [
+    (0, Decimal("-1000.00")),
+    (1, Decimal("250.00")),
+    (2, Decimal("300.00")),
+    (3, Decimal("600.00")),
+]</code></pre>
+<p>Each tuple keeps period and cash-flow value as one logical observation. This reduces the risk of timing information becoming detached from its financial value.</p>
+<h2 id="2711-processing-period-value-pairs">2.7.11 Processing Period-Value Pairs</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>total_cash_flow = Decimal("0.00")
+
+for period, cash_flow in cash_flows:
+    total_cash_flow += cash_flow
+    print(period, cash_flow, total_cash_flow)</code></pre>
+<p>Each supplied item must have a structure compatible with the expected targets. The final aggregate remains <code>150.00</code>, but each transition remains associated with its modeled period.</p>
+<h2 id="2712-repeated-and-variable-cash-flows">2.7.12 Repeated and Variable Cash Flows</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>balance = Decimal("5000.00")
+contributions = [
+    Decimal("500.00"),
+    Decimal("500.00"),
+    Decimal("750.00"),
+    Decimal("1000.00"),
+]
+
+for contribution in contributions:
+    balance += contribution</code></pre>
+<p>The progression is <code>5000 → 5500 → 6000 → 6750 → 7750</code>. Supplied amounts need not be equal. This simplified example contains no growth, fees, taxes, or other adjustments.</p>
+<h2 id="2713-period-specific-rates">2.7.13 Period-Specific Rates</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>periodic_rates = [
+    Decimal("0.03"),
+    Decimal("0.04"),
+    Decimal("-0.02"),
+    Decimal("0.05"),
+]
+
+balance = Decimal("10000.00")
+
+for rate in periodic_rates:
+    balance *= Decimal("1") + rate</code></pre>
+<p>The mathematical model assumes no intervening contributions, withdrawals or other separate adjustments, with each return matched to its modeled period:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_n=B_0\prod_{t=1}^{n}(1+r_t)</annotation></semantics></math></span></p>
+<p>For the supplied rates:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>4</mn></msub><mo>=</mo><mn>10000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>11022.648</mn></mrow><annotation encoding="application/x-tex">B_4=10000(1.03)(1.04)(0.98)(1.05)=11022.648</annotation></semantics></math></span></p>
+<p>before any separate reporting-rounding or quantization policy.</p>
+<h2 id="2714-arithmetic-return-sums-versus-compounding">2.7.14 Arithmetic Return Sums Versus Compounding</h2>
+<p>The arithmetic sum of the supplied periodic returns is <code>10%</code>. Applying that sum once gives <code>11000</code>. Sequential compounding gives <code>11022.648</code>.</p>
+<p>The compounded cumulative return is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mo>=</mo><mn>0.1022648</mn></mrow><annotation encoding="application/x-tex">(1.03)(1.04)(0.98)(1.05)-1=0.1022648</annotation></semantics></math></span></p>
+<p>or <code>10.22648%</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="text"><code>arithmetic sum of periodic returns
+              ≠
+compounded cumulative return</code></pre>
+<p>The ending-value difference in this example is <code>22.648</code>.</p>
+<h2 id="2715-order-event-timing-and-multiplicative-updates">2.7.15 Order, Event Timing, and Multiplicative Updates</h2>
+<p>In exact arithmetic, reordering only scalar multiplicative factors does not change their product. This should not be generalized to financial models containing intervening events such as contributions, fees, taxes, or withdrawals. Computational procedures may also introduce intermediate rounding or quantization.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>commutativity of pure scalar multiplication
+                    ≠
+financial event-order independence</code></pre>
+<p>Event timing remains part of the financial model.</p>
+<h2 id="2716-cash-flows-as-balance-transitions">2.7.16 Cash Flows as Balance Transitions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>balance = Decimal("1000.00")
+cash_flows = [
+    Decimal("200.00"),
+    Decimal("-50.00"),
+    Decimal("300.00"),
+]
+
+for cash_flow in cash_flows:
+    balance += cash_flow</code></pre>
+<p>The progression is <code>1000 → 1200 → 1150 → 1450</code>. For this simplified additive model:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>B</mi><mi>t</mi></msub><mo>+</mo><mi>C</mi><msub><mi>F</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">B_{t+1}=B_t+CF_t</annotation></semantics></math></span></p>
+<p>where <code>CF_t</code> is the cash flow applied during the modeled transition from state <code>t</code> to state <code>t+1</code>.</p>
+<h2 id="2717-beginning-and-ending-financial-state">2.7.17 Beginning and Ending Financial State</h2>
+<p>Repeat the same additive example from its original opening balance; otherwise the already updated balance from Section 2.7.16 would be counted again.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>balance = Decimal("1000.00")
+for cash_flow in cash_flows:
+    beginning_balance = balance
+    balance += cash_flow
+    ending_balance = balance</code></pre>
+<p>Each transition has a beginning state, financial event, and ending state. This distinction supports traceability, reconciliation, testing, reporting, and debugging.</p>
+<h2 id="2718-building-period-traces">2.7.18 Building Period Traces</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>balance = Decimal("1000.00")
+trace = []
+
+cash_flows = [
+    Decimal("200.00"),
+    Decimal("-50.00"),
+    Decimal("300.00"),
+]
+
+for cash_flow in cash_flows:
+    beginning_balance = balance
+    balance += cash_flow
+    ending_balance = balance
+    trace.append((beginning_balance, cash_flow, ending_balance))</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Beginning</th>
+<th style="text-align: right;">Cash Flow</th>
+<th style="text-align: right;">Ending</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000.00</td>
+<td style="text-align: right;">200.00</td>
+<td style="text-align: right;">1200.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1200.00</td>
+<td style="text-align: right;">-50.00</td>
+<td style="text-align: right;">1150.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1150.00</td>
+<td style="text-align: right;">300.00</td>
+<td style="text-align: right;">1450.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>A trace preserves the financial path rather than only the final result.</p>
+<h2 id="2719-period-level-reconciliation">2.7.19 Period-Level Reconciliation</h2>
+<p>For the simplified additive model:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>n</mi><mi>d</mi><mi>i</mi><mi>n</mi><mi>g</mi><mo>=</mo><mi>B</mi><mi>e</mi><mi>g</mi><mi>i</mi><mi>n</mi><mi>n</mi><mi>i</mi><mi>n</mi><mi>g</mi><mo>+</mo><mi>C</mi><mi>a</mi><mi>s</mi><mi>h</mi><mi>F</mi><mi>l</mi><mi>o</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">Ending=Beginning+CashFlow</annotation></semantics></math></span></p>
+<p>therefore:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 8"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>n</mi><mi>d</mi><mi>i</mi><mi>n</mi><mi>g</mi><mo>−</mo><mi>B</mi><mi>e</mi><mi>g</mi><mi>i</mi><mi>n</mi><mi>n</mi><mi>i</mi><mi>n</mi><mi>g</mi><mo>−</mo><mi>C</mi><mi>a</mi><mi>s</mi><mi>h</mi><mi>F</mi><mi>l</mi><mi>o</mi><mi>w</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Ending-Beginning-CashFlow=0</annotation></semantics></math></span></p>
+<p>Apply the check to every recorded transition in the trace, with sufficient working precision for the residual calculation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>differences = []
+for beginning_balance, cash_flow, ending_balance in trace:
+    difference = ending_balance - beginning_balance - cash_flow
+    differences.append(difference)</code></pre>
+<p>The illustrative trace yields three zero differences. A nonzero residual identifies an individual transition that needs investigation; a complete reconciliation must also verify continuity between successive rows, the opening balance and event/period coverage. An empty trace does not establish completeness. Exact zero is an expectation of the exact additive model; for rounded postings or precision-limited arithmetic, define the governing reconciliation policy and working precision.</p>
+<p>This is an expected model relationship or reconciliation relationship. It applies only to the stated additive model; additional growth, interest, fees, taxes, withdrawals, or other events require a different equation.</p>
+<h2 id="2720-empty-financial-iterables">2.7.20 Empty Financial Iterables</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>from decimal import Decimal
+
+cash_flows: list[Decimal] = []
+total_cash_flow = Decimal("0.00")
+
+for cash_flow in cash_flows:
+    total_cash_flow += cash_flow</code></pre>
+<p>The loop executes zero times and the accumulator remains <code>0.00</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="text"><code>empty iterable
+      ≠
+automatically confirmed zero activity</code></pre>
+<p>An empty collection might mean no activity, missing data, incomplete extraction, incorrect filtering, or unavailable records. Systematic validation is developed in Section 2.11.</p>
+<h2 id="2721-zero-observations-versus-missing-periods">2.7.21 Zero Observations Versus Missing Periods</h2>
+<p><code>[100, 0, 200]</code> and <code>[100, 200]</code> are not necessarily equivalent. The first contains three explicit observations; the second contains two.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="text"><code>explicit zero observation
+        ≠
+missing observation
+        ≠
+missing modeled period</code></pre>
+<p>If sequence positions correspond to modeled periods, removing a zero-valued observation can shift the apparent timing of later values. A correct aggregate does not prove that the timeline is correct.</p>
+<h2 id="2722-numerical-and-financial-unit-policy">2.7.22 Numerical and Financial-Unit Policy</h2>
+<p><code>Decimal</code> arithmetic operates under an active context that can govern precision, rounding, signals, and traps.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="text"><code>iteration policy
+      ≠
+numerical policy</code></pre>
+<p>Do not introduce rounding or quantization merely because one loop iteration has completed. Apply numerical transformations where the financial specification requires them.</p>
+<p>Financial compatibility also involves more than Python numeric types. <code>USD 100 + EUR 100</code> does not automatically mean <code>200 monetary units</code> even if both values use <code>Decimal</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="text"><code>numeric compatibility
+       ≠
+financial-unit compatibility</code></pre>
+<p>Currency, unit, conversion, and related policies must be established before financially unlike amounts are aggregated.</p>
+<h2 id="2723-testing-financial-iteration">2.7.23 Testing Financial Iteration</h2>
+<p>Testing should verify final totals, running totals, sign classification, supplied order, period labels, zero observations, missing-period interpretation, beginning and ending balances, reconciliation relationships, periodic-return calculations, and empty iterable behavior.</p>
+<p>For the simplified additive model:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>B</mi><mi>a</mi><mi>l</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi><mo>=</mo><mi>I</mi><mi>n</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi><mi>B</mi><mi>a</mi><mi>l</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi><mo>+</mo><mo>∑</mo><mi>C</mi><mi>a</mi><mi>s</mi><mi>h</mi><mi>F</mi><mi>l</mi><mi>o</mi><mi>w</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">FinalBalance=InitialBalance+\sum CashFlows</annotation></semantics></math></span></p>
+<p>provides an independent final-state check when no other state transitions are present. For the periodic-return model, independently verify:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_n=B_0\prod_{t=1}^{n}(1+r_t)</annotation></semantics></math></span></p>
+<p>A crucial principle is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>cash-flow total correct
+        ≠
+cash-flow timeline correct</code></pre>
+<h2 id="2724-common-financial-iteration-mistakes">2.7.24 Common Financial Iteration Mistakes</h2>
+<p>Common mistakes include assuming <code>for</code> requires a Python sequence, ignoring the model's sign convention, assuming order does not matter because the total is unchanged, treating sequence position as financial time automatically, losing the association between period and value, treating zero as missing, treating a missing period as zero automatically, applying the wrong event order, adding periodic returns instead of compounding, generalizing pure multiplication to event-driven models, rounding every iteration without a specification, aggregating incompatible financial units, structurally modifying the input collection while iterating, assuming an empty iterable proves zero activity, and verifying only the final result.</p>
+<h2 id="2725-financial-iteration-design-pattern">2.7.25 Financial Iteration Design Pattern</h2>
+<p>A disciplined approach is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="text"><code>1. Define the financial observations
+2. Identify the Python iterable representation
+3. Define the meaning of each supplied value
+4. Define the sign convention
+5. Define ordering
+6. Define period labels and units if needed
+7. Keep timing and value associated
+8. Identify changing financial state
+9. Define the per-item state transition
+10. Define financial event timing
+11. Apply the numerical and unit policy
+12. Preserve required intermediate states
+13. Define reconciliation relationships
+14. Verify the financial timeline
+15. Verify the final result independently</code></pre>
+<h2 id="2726-production-minded-perspective-and-section-summary">2.7.26 Production-Minded Perspective and Section Summary</h2>
+<p>Real financial observations may originate from transaction systems, payment processors, banking systems, market-data feeds, accounting ledgers, loan platforms, portfolio systems, databases, files, and APIs.</p>
+<p>Production implementations may need stronger controls around ordering guarantees, timestamps, duplicate events, missing events, late-arriving events, corrections and reversals, currencies and financial units, numerical precision, rounding policies, time zones, business calendars, reconciliation, auditability, data lineage, and processing scale.</p>
+<p>The central principles are:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="text"><code>financial sequence ≠ Python sequence-type requirement
+same final total ≠ same financial timeline
+Python position ≠ financial time
+explicit zero observation ≠ missing period
+arithmetic sum of periodic returns ≠ compounded cumulative return
+numeric compatibility ≠ financial-unit compatibility
+correct final number ≠ correct financial path</code></pre>
+<p>Reliable financial iteration requires preserving value, meaning, order, timing, state transition, numerical policy, and reconciliation.</p>
+<p>The next section introduces Python's mechanism for generating integer progressions that can serve as modeled period counters when that representation is appropriate:</p>
+<p><strong>Section 2.8 — <code>range()</code> and Financial Time Periods.</strong></p>
+<hr>
+<h2 id="worked-check">Worked check</h2>
+<p>Consider receipts of 100, 0 and 100 at the ends of years 1, 2 and 3. At 10% their present value is 100/1.1 + 100/1.1³, or 166.04. Removing the middle entry and renumbering brings the last receipt forward a year and raises the value to 173.55. The undiscounted total stays at 200.</p>
+<h2 id="authoritative-references">Authoritative References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/reference/compound_stmts.html">Python language reference: compound statements</a>, <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>Technical behavior in this section should be validated primarily against:</p>
+<ul>
+<li><strong>Python Language Reference — Compound Statements:</strong> <code>for</code> statement semantics, iterable evaluation, iterator creation, successive target assignment, and suite execution;</li>
+<li><strong>Python Standard Library — Built-in Types:</strong> list and tuple sequence behavior and positional operations;</li>
+<li><strong>Python Standard Library — <code>decimal</code>:</strong> decimal arithmetic, contexts, precision, rounding, signals, and traps.</li>
+</ul>
+<p>The cash-flow examples, contribution sequences, running totals, period representations, periodic-return examples, state-transition models, reconciliation relationships, diagrams, testing strategies, and production guidance in this section are independently developed instructional material unless otherwise attributed.</p>
+<p>For compound accumulation and discounting conventions, see <a href="https://openstax.org/books/principles-finance/pages/8-1-perpetuities">OpenStax Principles of Finance, 8.1 Perpetuities</a> and <a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">payment timing</a>.</p>
+<p>The examples are simplified teaching models and should not be interpreted as universal investment, accounting, lending, payment, settlement, tax, regulatory, portfolio-management, or risk-management conventions.</p>
+<hr>
+<h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
+<p>These labels describe the historical internal manuscript workflow. Author rights and redistribution, deferred supported-platform and independent review, and final publication acceptance remain separate open decisions.</p>
+<p><strong>Section:</strong> 2.7 — Iterating Across Cash Flows and Periods<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Draft:</strong> COMPLETE<br>
+<strong>Technical + Source Review:</strong> PASS WITH TECHNICAL REVISIONS<br>
+<strong>Technical review points incorporated:</strong> 36 / 36<br>
+<strong>Production + Copyright Review:</strong> PASS WITH EDITORIAL REVISIONS<br>
+<strong>Editorial revisions incorporated:</strong> YES<br>
+<strong>Subsection consolidation:</strong> 30 → 26<br>
+<strong>Numerical verification:</strong> PASS<br>
+<strong>Source strategy:</strong> APPROVED<br>
+<strong>Copyright/originality:</strong> Historical editorial screen; not rights clearance<br>
+<strong>Copyright risk:</strong> LOW<br>
+<strong>Publication blockers:</strong> None recorded by the historical section workflow; book-level release gates remain open<br>
+<strong>Canonical status:</strong> COMPLETE</p>
+<h3 id="final-disposition">Final Disposition</h3>
+<p><strong>2.7 — Iterating Across Cash Flows and Periods — REVISED FINAL / CANONICAL EDITION — APPROVED</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="2.06-while-loops.html">Previous · 2.6 — while Loops</a><a href="2.08-range-and-financial-time-periods.html">Next · 2.8 — range() and Financial Time Periods</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

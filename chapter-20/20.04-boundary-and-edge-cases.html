@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.4 — Boundary and Edge Cases</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="204--boundary-and-edge-cases">20.4 — Boundary and Edge Cases</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Identify financial and numerical boundaries; partition valid and invalid inputs; test values on and around boundaries; handle nonfinite numbers and empty data; and document expected behavior without assuming that a passing test covers every case.</p>
+<h2 id="1-why-boundaries-matter">1. Why boundaries matter</h2>
+<p>Defects often appear where a formula changes behavior, a denominator approaches zero, an input becomes invalid or a dataset becomes empty. A typical example is discounting at an annual effective rate r, where the model requires r&gt;−1.</p>
+<p>Define the domain before writing tests. A boundary in one model may not be a boundary in another: negative interest rates can be valid, while a zero starting price makes a simple-return ratio undefined.</p>
+<h2 id="2-equivalence-partitions">2. Equivalence partitions</h2>
+<p>Group inputs that should receive the same treatment, then choose representative cases:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Partition under this section's PV model</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rate</td>
+<td>Valid above −1</td>
+<td>−.05, 0, .10</td>
+</tr>
+<tr class="even">
+<td>Rate</td>
+<td>Invalid at or below −1</td>
+<td>−1, −1.01</td>
+</tr>
+<tr class="odd">
+<td>Periods</td>
+<td>Nonnegative integers</td>
+<td>0, 1</td>
+</tr>
+<tr class="even">
+<td>Periods</td>
+<td>Negative or non-integer</td>
+<td>−1, 1.5</td>
+</tr>
+<tr class="odd">
+<td>Cash flow</td>
+<td>Finite numeric</td>
+<td>−100, 0, 100</td>
+</tr>
+<tr class="even">
+<td>Cash flow</td>
+<td>Nonfinite or wrong type</td>
+<td>NaN, infinity, text</td>
+</tr>
+</tbody>
+</table>
+</div><p>Test on both sides of a boundary and at the boundary itself. Values close to −1 may be mathematically valid but can still create numerical overflow for large horizons; state numerical limits separately from mathematical domains.</p>
+<h2 id="3-zero-rate-and-zero-periods">3. Zero rate and zero periods</h2>
+<p>For PV=C/(1+r)ⁿ, r=0 gives PV=C for finite C and valid n. At n=0, PV=C for a valid rate. These are useful known-value tests.</p>
+<p>Some formulas, such as annuity expressions divided by r, require an explicit zero-rate limit. Do not assume that an implementation handles a removable singularity unless tested.</p>
+<h2 id="4-negative-rates-and-cash-flows">4. Negative rates and cash flows</h2>
+<p>At r=−.05, the PV of 95 in one period is 95/.95=100. Rejecting all negative rates would be incorrect for this stated model.</p>
+<p>Negative cash flows can represent outflows. For C=−110 and r=.10 for one period, PV=−100. Domain validation should not reject a sign merely because it is negative unless the business contract requires it.</p>
+<h2 id="5-return-boundaries">5. Return boundaries</h2>
+<p>For simple return R=(end−start)/start, a positive start is required under this section's contract. An ending value of zero is allowed and gives R=−1. A negative ending asset price is rejected by this example; other financial quantities may have different domains.</p>
+<p>A missing value is not zero. Null, empty, malformed and nonfinite values should be handled under the data contract rather than silently coerced.</p>
+<h2 id="6-nonfinite-values-and-types">6. Nonfinite values and types</h2>
+<p>NaN and infinities can propagate through arithmetic and invalidate comparisons. Test them explicitly. Python treats <code>bool</code> as a subclass of <code>int</code>; the reference contract deliberately rejects booleans as numeric inputs and as period counts.</p>
+<p>A production implementation should also define behavior for Decimal values, arrays and other numeric types if they are supported. This instructional implementation accepts only built-in int and float inputs.</p>
+<h2 id="7-numerical-extremes">7. Numerical extremes</h2>
+<p>Very large exponents can overflow, while tiny values can underflow to zero. A valid mathematical input may be unrepresentable at the chosen precision. Tests should distinguish domain rejection, explicit numerical failure and documented approximation behavior.</p>
+<p>The reference code catches exponential overflow and rejects nonfinite results. It does not guarantee detection of every underflow or cancellation case.</p>
+<h2 id="8-empty-and-single-element-collections">8. Empty and single-element collections</h2>
+<p>A function that estimates sample variance generally needs at least two observations under the usual N−1 formula. A cash-flow function may define an empty list as zero or reject it; either behavior must be explicit. This section's <code>sample_mean</code> rejects an empty list and accepts one finite value.</p>
+<p>Do not infer population uncertainty from one sample or from a constant sample alone.</p>
+<h2 id="9-time-and-market-boundaries">9. Time and market boundaries</h2>
+<p>Dates at month end, leap days, holidays, timezone transitions and settlement cutoffs need domain-specific rules. A valid calendar date is not necessarily a trading day; a local time can be ambiguous or nonexistent during daylight-saving transitions.</p>
+<p>This section's code does not implement calendars, timestamps or settlement conventions. Test those boundaries separately when the system supports them.</p>
+<h2 id="10-reference-implementation">10. Reference implementation</h2>
+<p>Save as <code>boundary_cases.py</code>. It contains simple functions and boundary tests using Python's standard library.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from collections.abc import Iterable
+import math
+from fractions import Fraction
+import unittest
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def present_value(cashflow: float, rate: float, periods: int) -&gt; float:
+    if not finite_number(cashflow) or not finite_number(rate) or rate &lt;= -1:
+        raise ValueError("finite cash flow and rate &gt; -1 required")
+    if type(periods) is not int or periods &lt; 0:
+        raise ValueError("nonnegative integer periods required")
+    if periods == 0 or rate == 0 or cashflow == 0:
+        return cashflow
+    try:
+        result = _discounted(cashflow, rate, periods)
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite present value")
+    return result
+
+
+def float_report(exact: Fraction) -&gt; float:
+    try:
+        result = float(exact)
+    except OverflowError as exc:
+        raise ValueError("result outside finite float range") from exc
+    if not math.isfinite(result):
+        raise ValueError("result outside finite float range")
+    return result
+
+
+def simple_return(start: float, end: float) -&gt; float:
+    if not all(finite_number(x) for x in (start, end)) or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive start and nonnegative end required")
+    return float_report((Fraction(end) - Fraction(start)) / Fraction(start))
+
+
+def sample_mean(values: Iterable[float]) -&gt; float:
+    vals = list(values)
+    if not vals or not all(finite_number(x) for x in vals):
+        raise ValueError("nonempty finite values required")
+    return float_report(sum((Fraction(x) for x in vals), Fraction(0)) / len(vals))
+
+
+class BoundaryTests(unittest.TestCase):
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(present_value(2.0**1000, 3.0, 550), 2.0**-100)
+        self.assertEqual(present_value(2.0**-1000, -0.75, 550), 2.0**100)
+        self.assertEqual(present_value(100, 0, 1), 100)
+
+    def test_zero_periods(self) -&gt; None:
+        self.assertEqual(present_value(100, 0.05, 0), 100)
+
+    def test_valid_negative_rate(self) -&gt; None:
+        self.assertTrue(math.isclose(present_value(95, -0.05, 1), 100, abs_tol=1e-10))
+
+    def test_rate_at_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100, -1, 1)
+
+    def test_rate_below_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100, -1.01, 1)
+
+    def test_negative_cashflow(self) -&gt; None:
+        self.assertTrue(math.isclose(present_value(-110, 0.1, 1), -100, abs_tol=1e-10))
+
+    def test_negative_periods(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100, 0.05, -1)
+
+    def test_bool_period(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100, 0.05, True)
+
+    def test_zero_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(0, 100)
+
+    def test_zero_end(self) -&gt; None:
+        self.assertEqual(simple_return(100, 0), -1)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(100, float("nan"))
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            sample_mean([])
+
+    def test_single(self) -&gt; None:
+        self.assertEqual(sample_mean([100]), 100)
+
+    def test_infinity(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value(100, float("inf"), 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Finite oversized-integer inputs consistently reject with ValueError. After all inputs validate, the PV helper applies exact zero-rate, zero-period and zero-cash-flow identities before discount arithmetic. Simple return and mean form the complete represented-input rational expression before one float report; this avoids cancellation and intermediate sum/quotient overflow. A truly unrepresentable final return raises ValueError; final underflow may round to zero. Collections are still fully materialized and no size/resource cap is imposed. These fixes do not establish complete-range nonzero PV discounting or detect every underflow.</p>
+<p>This code uses binary floats and intentionally rejects bool and other numeric types. It does not implement financial dates, currencies, fees or every extreme input. <code>math.isclose</code> uses both relative and absolute tolerances unless explicitly set; the examples above use its default relative tolerance in addition to the supplied absolute tolerance.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python boundary_cases.py
+python -m compileall -q boundary_cases.py</code></pre>
+<p>See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/testing.log">execution log</a> for the reference tests. They do not certify the model or production readiness.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Document the PV and return input domains.</li>
+<li>Identify valid and invalid partitions around r=−1.</li>
+<li>Independently calculate PV of 95 at −5%.</li>
+<li>Save the reference code and record Python version.</li>
+<li>Test rate −1 and a valid negative rate.</li>
+<li>Test zero rate, zero periods and negative cash flow.</li>
+<li>Test zero start and zero end for simple return.</li>
+<li>Test NaN, infinity and boolean inputs.</li>
+<li>Compare empty and single-element sample behavior.</li>
+<li>List date, calendar and numerical extremes not covered by the code.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record limitations and expected exception behavior for later Book 1 QA.</li>
+</ol>
+<h2 id="12-forty-worked-exercises">12. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Rate domain:</strong> Is −.05 valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>Rate boundary:</strong> Is −1 valid? <strong>Answer:</strong> No.</li>
+<li><strong>Below boundary:</strong> Is −1.01 valid? <strong>Answer:</strong> No.</li>
+<li><strong>PV:</strong> 95 at −5% for one period. <strong>Answer:</strong> 100.</li>
+<li><strong>PV:</strong> −110 at 10% for one period. <strong>Answer:</strong> −100.</li>
+<li><strong>Zero rate:</strong> PV of 100 after one period. <strong>Answer:</strong> 100.</li>
+<li><strong>Zero periods:</strong> PV of 100. <strong>Answer:</strong> 100.</li>
+<li><strong>Negative periods:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Fractional periods:</strong> Accepted by this code? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean period:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Return:</strong> 100→0. <strong>Answer:</strong> −1.</li>
+<li><strong>Zero start:</strong> Valid denominator? <strong>Answer:</strong> No.</li>
+<li><strong>Negative end:</strong> Accepted by this contract? <strong>Answer:</strong> No.</li>
+<li><strong>Missing price:</strong> Same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Empty mean:</strong> Reference behavior? <strong>Answer:</strong> ValueError.</li>
+<li><strong>Single mean:</strong> Mean of [100]? <strong>Answer:</strong> 100.</li>
+<li><strong>Sample variance:</strong> Usually defined with one observation? <strong>Answer:</strong> No, under N−1.</li>
+<li><strong>Overflow:</strong> Can a mathematically valid input cause it? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Can it occur without an exception? <strong>Answer:</strong> Yes.</li>
+<li><strong>Boundary test:</strong> Why test both sides? <strong>Answer:</strong> To distinguish valid from invalid behavior.</li>
+<li><strong>Negative rate:</strong> Always invalid financially? <strong>Answer:</strong> No.</li>
+<li><strong>Zero cash flow:</strong> Valid here? <strong>Answer:</strong> Yes.</li>
+<li><strong>String input:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal input:</strong> Accepted by this implementation? <strong>Answer:</strong> No.</li>
+<li><strong>Bool:</strong> Why explicitly reject it? <strong>Answer:</strong> It is a subclass of int in Python.</li>
+<li><strong>Outlier:</strong> Automatically an error? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Leap day:</strong> Why test it? <strong>Answer:</strong> Calendar handling can fail at boundaries.</li>
+<li><strong>Holiday:</strong> Is a valid date necessarily a trading day? <strong>Answer:</strong> No.</li>
+<li><strong>DST:</strong> Can a local time be ambiguous? <strong>Answer:</strong> Yes.</li>
+<li><strong>Tolerance:</strong> Why document it? <strong>Answer:</strong> To make numerical acceptance meaningful.</li>
+<li><strong>isclose:</strong> Does specifying abs_tol remove its default rel_tol? <strong>Answer:</strong> No.</li>
+<li><strong>Exception:</strong> Why test its type? <strong>Answer:</strong> To verify the documented contract.</li>
+<li><strong>Assertion:</strong> Sole production validation? <strong>Answer:</strong> No; optimization can remove asserts.</li>
+<li><strong>Single sample:</strong> Does it establish population variance? <strong>Answer:</strong> No.</li>
+<li><strong>Underflow:</strong> Does this code detect all cases? <strong>Answer:</strong> No.</li>
+<li><strong>Model:</strong> Do boundary tests establish suitability? <strong>Answer:</strong> No.</li>
+<li><strong>Reference tests:</strong> Were they run merely because included? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> What should be retained? <strong>Answer:</strong> Inputs, contract, command, versions and actual output.</li>
+</ol>
+<h2 id="13-troubleshooting">13. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Negative rate rejected</td>
+<td>Overly broad validation</td>
+<td>Compare with model domain</td>
+</tr>
+<tr class="even">
+<td>Zero NPV treated as error</td>
+<td>Invalid sentinel design</td>
+<td>Separate valid value from failure</td>
+</tr>
+<tr class="odd">
+<td>Nonfinite result propagates</td>
+<td>Missing input or output checks</td>
+<td>Validate finite values and numerical limits</td>
+</tr>
+<tr class="even">
+<td>Boundary test passes unexpectedly</td>
+<td>Wrong inequality or broad tolerance</td>
+<td>Inspect contract and comparison</td>
+</tr>
+<tr class="odd">
+<td>Date works locally but not elsewhere</td>
+<td>Calendar or timezone assumption</td>
+<td>Record source and temporal policy</td>
+</tr>
+<tr class="even">
+<td>All tests pass but production fails</td>
+<td>Untested scale, data or integration</td>
+<td>Expand representative boundary coverage</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.5 — Testing Floating-Point Results.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python math.isclose</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.03-unit-testing.html">Previous · 20.3 — Unit Testing</a><a href="20.05-testing-floating-point-results.html">Next · 20.5 — Testing Floating-Point Results</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.4 — Logarithmic Returns</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="134--logarithmic-returns">13.4 — Logarithmic Returns</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define logarithmic (continuously compounded) returns; convert between simple, gross, and log returns; derive time additivity; explain numerical stability and the −100% boundary; distinguish log returns from portfolio arithmetic; and implement reliable Python calculations.</p>
+<h2 id="1-definition">1. Definition</h2>
+<p>For a strictly positive beginning price P0 and ending price P1, the <strong>logarithmic return</strong> is:</p>
+<p><strong>ℓ = ln(P1/P0).</strong></p>
+<p>If the simple return is <strong>R=P1/P0−1</strong>, then:</p>
+<p><strong>ℓ = ln(1+R).</strong></p>
+<p>Conversely:</p>
+<p><strong>R = exp(ℓ)−1.</strong></p>
+<p>The logarithmic return is sometimes called the <strong>continuously compounded return</strong>. It is a transformation of the observed price ratio, not an assertion that the investment literally compounds continuously.</p>
+<h3 id="worked-example-a--positive-return">Worked example A — Positive return</h3>
+<p>A share rises from $100 to $110.</p>
+<p>Simple return: <strong>R=10%</strong>.</p>
+<p>Log return: <strong>ℓ=ln(1.10)≈0.09531018</strong>, or about <strong>9.5310 log-percent units</strong>.</p>
+<p>Log and simple returns are different numerical measures of the same price change.</p>
+<h3 id="worked-example-b--negative-return">Worked example B — Negative return</h3>
+<p>A share falls from $100 to $90.</p>
+<p>Simple return: <strong>R=−10%</strong>.</p>
+<p>Log return: <strong>ℓ=ln(0.90)≈−0.10536052</strong>.</p>
+<p>For equal-sized positive and negative simple returns, log-return magnitudes are not symmetric.</p>
+<h2 id="2-derivation-from-gross-factors">2. Derivation from gross factors</h2>
+<p>Recall the gross return factor:</p>
+<p><strong>G=1+R=P1/P0.</strong></p>
+<p>Taking the natural logarithm:</p>
+<p><strong>ℓ=ln(G)=ln(1+R).</strong></p>
+<p>Because the natural logarithm converts products into sums, log returns have a particularly useful property over time.</p>
+<p>For consecutive price observations P0,P1,…,Pn:</p>
+<p><strong>Σ[t=1..n] ℓ_t = Σ ln(P_t/P_(t−1)).</strong></p>
+<p>Using logarithm rules:</p>
+<p><strong>Σ ℓ_t = ln[∏ P_t/P_(t−1)] = ln(P_n/P_0).</strong></p>
+<p>Therefore <strong>log returns are additive across consecutive time periods</strong> when price observations are positive and the measurement conventions are consistent.</p>
+<h2 id="3-worked-multi-period-example">3. Worked multi-period example</h2>
+<p>An asset earns simple returns of +10%, −10%, and +10%.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Simple return</th>
+<th style="text-align: right;">Gross factor</th>
+<th style="text-align: right;">Log return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">ln(1.10) ≈ +0.09531018</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">ln(0.90) ≈ −0.10536052</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">ln(1.10) ≈ +0.09531018</td>
+</tr>
+</tbody>
+</table>
+</div><p>The cumulative gross factor is:</p>
+<p><strong>1.10×0.90×1.10=1.089.</strong></p>
+<p>The cumulative simple return is <strong>8.9%</strong>.</p>
+<p>The cumulative log return is:</p>
+<p><strong>ln(1.089)≈0.085260.</strong></p>
+<p>Summing the three period log returns produces the same cumulative log return, up to floating-point rounding.</p>
+<h2 id="4-why-log-returns-are-not-the-same-as-simple-returns">4. Why log returns are not the same as simple returns</h2>
+<p>The Taylor expansion around R=0 is:</p>
+<p><strong>ln(1+R)=R−R²/2+R³/3−…</strong>, for |R|&lt;1.</p>
+<p>For small simple returns, <strong>ℓ≈R</strong>. The difference becomes more material for large movements.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Simple return</th>
+<th style="text-align: right;">Log return, approximately</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">+1%</td>
+<td style="text-align: right;">+0.9950%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">+9.5310%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+50%</td>
+<td style="text-align: right;">+40.5465%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">−10.5361%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">−50%</td>
+<td style="text-align: right;">−69.3147%</td>
+</tr>
+</tbody>
+</table>
+</div><p>A log return is not a percentage of beginning capital in the same direct sense as a simple return. Convert back to simple returns when reporting realized percentage wealth changes.</p>
+<h2 id="5-the-100-boundary">5. The −100% boundary</h2>
+<p>A simple return of −100% has gross factor zero.</p>
+<p><strong>ln(0)</strong> is not a finite real number. Therefore a finite log return requires:</p>
+<p><strong>R &gt; −1</strong>, equivalently <strong>P1/P0 &gt; 0</strong>.</p>
+<p>As R approaches −1 from above, ln(1+R) approaches negative infinity.</p>
+<p>A zero-price endpoint may be a valid total-loss observation in a long-only simple-return series, but it cannot be represented by a finite log return. Do not silently substitute zero or a missing value.</p>
+<h2 id="6-continuous-compounding-interpretation">6. Continuous compounding interpretation</h2>
+<p>Suppose a value grows from V0 to VT over T years with constant continuously compounded rate g:</p>
+<p><strong>VT=V0 exp(gT).</strong></p>
+<p>Solving for g:</p>
+<p><strong>g=ln(VT/V0)/T.</strong></p>
+<p>For a cumulative gross factor of 1.21 over two years:</p>
+<p><strong>g=ln(1.21)/2≈0.09531018 per year.</strong></p>
+<p>The equivalent annual-effective simple rate is:</p>
+<p><strong>exp(g)−1=10%.</strong></p>
+<p>The continuously compounded rate and effective annual rate are equivalent descriptions of the same total growth, not numerically identical percentages.</p>
+<h2 id="7-additivity-across-time-versus-aggregation-across-assets">7. Additivity across time versus aggregation across assets</h2>
+<p>Log returns <strong>add across sequential periods</strong> for the same evolving investment.</p>
+<p>But a portfolio's one-period simple return with beginning-value weights w_i is:</p>
+<p><strong>R_p=Σw_iR_i</strong>.</p>
+<p>Its log return is:</p>
+<p><strong>ℓ_p=ln(1+Σw_iR_i)</strong>.</p>
+<p>In general:</p>
+<p><strong>ℓ_p ≠ Σw_i ln(1+R_i).</strong></p>
+<p>For example, two equally weighted assets return +20% and −20%. Portfolio simple return is zero; portfolio log return is zero. Weighted asset log returns instead equal <strong>0.5ln(1.2)+0.5ln(0.8)=0.5ln(0.96)</strong>, a negative number. They are not interchangeable.</p>
+<h2 id="8-currency-conversion">8. Currency conversion</h2>
+<p>If a local-currency asset's simple return is R_a and the domestic-currency value of the local currency changes by R_fx:</p>
+<p><strong>1+R_dom=(1+R_a)(1+R_fx).</strong></p>
+<p>Taking logs gives:</p>
+<p><strong>ℓ_dom=ℓ_a+ℓ_fx.</strong></p>
+<p>For an 8% local asset gain and 2% local currency depreciation:</p>
+<p><strong>ℓ_dom=ln(1.08)+ln(0.98)=ln(1.0584)</strong>.</p>
+<p>The domestic simple return is <strong>5.84%</strong>.</p>
+<p>The FX quote direction must be consistent: the currency factor here is domestic currency per unit of local currency.</p>
+<h2 id="9-mean-log-returns-and-geometric-growth">9. Mean log returns and geometric growth</h2>
+<p>For n strictly positive period gross factors, the arithmetic mean of log returns is:</p>
+<p><strong>mean(ℓ) = (1/n)Σ ln(1+R_t).</strong></p>
+<p>Exponentiating:</p>
+<p><strong>exp[mean(ℓ)]−1 = [∏(1+R_t)]^(1/n)−1</strong>.</p>
+<p>This is exactly the geometric mean simple return. Thus, the mean log return is the log of the geometric mean gross factor.</p>
+<p>However, the arithmetic mean of simple returns is generally different. Its use in expected return modeling is distinct from compound-growth estimation.</p>
+<h2 id="10-numerical-stability-in-python">10. Numerical stability in Python</h2>
+<p>For small R, directly evaluating <code>math.log(1+R)</code> can lose precision when floating-point rounding makes 1+R indistinguishable from one. Use:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>math.log1p(R)</code></pre>
+<p>For converting a small log return ℓ back to a simple return, prefer:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>math.expm1(ell)</code></pre>
+<p>These functions are designed for improved accuracy near zero. They do not remove the need for domain checks, finite-value validation, or explicit handling of zero gross factors.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save the following as <strong>logarithmic_returns.py</strong>. Run <code>python logarithmic_returns.py</code> and <code>python -m compileall -q logarithmic_returns.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library; no earlier file or external data is needed. The standalone lab uses the decimal text of inputs and evaluates the logarithm of the exact gross-factor product in a local Decimal context. This is algebraically equivalent to summing period logs, and avoids rounding away small changes before reporting. The inverse float transform rejects a positive gross return that would report as total loss. The lab implements simple/log conversions, log returns from price ratios, time aggregation, annualized log growth, and currency conversion. It contains <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, Decimal, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, Decimal, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def check(value: float, label: str) -&gt; None:
+    finite_number(value,label)
+
+def _gross(r: float) -&gt; Fraction:
+    gross=1+_return(r)
+    if gross==0:
+        raise ValueError("log return requires a positive gross factor")
+    return gross
+
+def _log_factor(factor: Fraction) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            value=Decimal(factor.numerator)/Decimal(factor.denominator)
+            result=value.ln()
+    except DecimalException as exc:
+        raise ValueError("log return outside supported range") from exc
+    if result==0 and factor!=1:
+        raise ValueError("log return outside supported precision")
+    return _report(result,"log return")
+
+def log_from_simple(r: float) -&gt; float:
+    return _log_factor(_gross(r))
+
+def simple_from_log(ell: float) -&gt; float:
+    check(ell,"log return")
+    try:
+        result=math.expm1(ell)
+    except OverflowError as exc:
+        raise ValueError("converted return outside supported range") from exc
+    if not math.isfinite(result) or result==-1:
+        raise ValueError("converted return outside supported range")
+    return result
+
+def log_from_prices(start: float, end: float) -&gt; float:
+    a=_number(start,"start",positive=True)
+    b=_number(end,"end",positive=True)
+    return _log_factor(b/a)
+
+def _linked(returns: Sequence[float]) -&gt; Fraction:
+    factors=[_gross(r) for r in returns]
+    if not factors:
+        raise ValueError("nonempty returns required")
+    return math.prod(factors, start=Fraction(1))
+
+def sum_log_returns(returns: Sequence[float]) -&gt; float:
+    return _log_factor(_linked(returns))
+
+def linked_simple(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_linked(returns)-1)
+
+def log_return_series(prices: Sequence[float]) -&gt; list[float]:
+    if len(prices)&lt;2:
+        raise ValueError("at least two prices required")
+    return [log_from_prices(a,b) for a,b in zip(prices,prices[1:])]
+
+def annualized_log(log_growth: float, years: float) -&gt; float:
+    return _report(_number(log_growth,"log growth",signed=True)/
+                   _number(years,"years",positive=True),"annualized log growth")
+
+def domestic_log_return(local_simple: float, fx_simple: float) -&gt; float:
+    return _log_factor(_gross(local_simple)*_gross(fx_simple))
+
+class LogReturnTests(unittest.TestCase):
+    def test_01_positive(self) -&gt; None: self.assertAlmostEqual(log_from_simple(.10), math.log(1.1))
+    def test_02_negative(self) -&gt; None: self.assertAlmostEqual(log_from_simple(-.20), math.log(.8))
+    def test_03_zero(self) -&gt; None: self.assertEqual(log_from_simple(0), 0)
+    def test_04_inverse(self) -&gt; None: self.assertAlmostEqual(simple_from_log(log_from_simple(.08)), .08)
+    def test_05_price_ratio(self) -&gt; None: self.assertAlmostEqual(log_from_prices(100, 110), math.log(1.1))
+    def test_06_additivity(self) -&gt; None:
+        self.assertAlmostEqual(sum_log_returns([.1, -.1]), math.log(.99))
+    def test_07_linked(self) -&gt; None: self.assertAlmostEqual(linked_simple([.1, -.1]), -.01)
+    def test_08_series(self) -&gt; None:
+        x = log_return_series([100, 110, 99])
+        self.assertEqual(len(x), 2)
+        self.assertAlmostEqual(math.fsum(x), math.log(.99))
+    def test_09_annualize(self) -&gt; None: self.assertAlmostEqual(annualized_log(math.log(1.21), 2), math.log(1.1))
+    def test_10_fx(self) -&gt; None:
+        self.assertAlmostEqual(simple_from_log(domestic_log_return(.08, -.02)), .0584)
+    def test_11_small_return(self) -&gt; None:
+        self.assertAlmostEqual(log_from_simple(1e-10), 1e-10, places=18)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:log_from_simple(-1), lambda:log_from_simple(-1.2),
+                 lambda:log_from_prices(100, 0), lambda:log_return_series([100]),
+                 lambda:sum_log_returns([]), lambda:annualized_log(.1, 0),
+                 lambda:log_from_simple(float('nan'))]
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+        self.assertEqual(linked_simple([-.2,.25]),0)
+        self.assertTrue(math.isfinite(log_from_prices(1e-308,1e308)))
+        with self.assertRaises(ValueError): simple_from_log(-100)
+
+if __name__ == '__main__':
+    prices = [100, 110, 99, 108.9]
+    logs = log_return_series(prices)
+    print('Prices:', prices)
+    print('Log returns:', [round(x, 8) for x in logs])
+    print('Sum of log returns:', math.fsum(logs))
+    print('Endpoint log return:', log_from_prices(prices[0], prices[-1]))
+    print('Linked simple return:', simple_from_log(math.fsum(logs)))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="12-exercises-with-worked-answers">12. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Simple to log:</strong> R=10%. <strong>Answer:</strong> ln(1.10)≈0.09531018.</li>
+<li><strong>Simple to log:</strong> R=−10%. <strong>Answer:</strong> ln(0.90)≈−0.10536052.</li>
+<li><strong>Zero return:</strong> R=0. <strong>Answer:</strong> ℓ=0.</li>
+<li><strong>Price ratio:</strong> $100 to $110. <strong>Answer:</strong> ℓ=ln(1.10).</li>
+<li><strong>Inverse:</strong> ℓ=ln(1.08). <strong>Answer:</strong> R=8%.</li>
+<li><strong>Inverse:</strong> ℓ=ln(0.95). <strong>Answer:</strong> R=−5%.</li>
+<li><strong>Two periods:</strong> +10%, −10%. <strong>Answer:</strong> Cumulative log return=ln(0.99)≈−0.01005034.</li>
+<li><strong>Two periods:</strong> Same returns, cumulative simple return? <strong>Answer:</strong> −1%.</li>
+<li><strong>Three periods:</strong> +10%, −10%, +10%. <strong>Answer:</strong> Cumulative gross factor=1.089.</li>
+<li><strong>Three periods:</strong> Same series, cumulative log return? <strong>Answer:</strong> ln(1.089)≈0.085260.</li>
+<li><strong>Total loss:</strong> R=−100%. <strong>Answer:</strong> No finite log return exists.</li>
+<li><strong>Small return:</strong> R=0.000001. <strong>Answer:</strong> ℓ=ln(1.000001)≈0.0000009999995.</li>
+<li><strong>Annualized log:</strong> G=1.21 over two years. <strong>Answer:</strong> ln(1.21)/2≈0.09531018 per year.</li>
+<li><strong>Annual-effective equivalent:</strong> Annual log rate ln(1.1). <strong>Answer:</strong> 10%.</li>
+<li><strong>Currency:</strong> Asset +8%, currency −2%. <strong>Answer:</strong> ℓ_dom=ln(1.0584).</li>
+<li><strong>Portfolio:</strong> Two equal-weight assets return +20% and −20%. <strong>Answer:</strong> Portfolio simple and log returns are both zero.</li>
+<li><strong>Weighted logs:</strong> Same two assets. <strong>Answer:</strong> 0.5ln(1.2)+0.5ln(0.8)=0.5ln(0.96)&lt;0, not the portfolio log return.</li>
+<li><strong>Numerical method:</strong> Which Python function is preferable for ln(1+R) when R is small? <strong>Answer:</strong> <code>math.log1p(R)</code>.</li>
+</ol>
+<h2 id="13-applied-mini-project--log-return-reconciliation-and-risk-data">13. Applied mini-project — Log-return reconciliation and risk data</h2>
+<p>Use the following price series:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th style="text-align: right;">Price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">$100.00</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">$103.00</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">$99.91</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">$104.9055</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td style="text-align: right;">$102.80739</td>
+</tr>
+</tbody>
+</table>
+</div><p>Tasks:</p>
+<ol type="1">
+<li>Calculate all four simple period returns.</li>
+<li>Convert each to a log return using <code>log1p</code>.</li>
+<li>Sum the log returns and compare with <strong>ln(P4/P0)</strong>.</li>
+<li>Convert the cumulative log return back to a simple return using <code>expm1</code>.</li>
+<li>Compare the arithmetic mean simple return with the arithmetic mean log return.</li>
+<li>Add a synthetic final observation of zero price and document how simple-return and log-return processing differ.</li>
+<li>Produce an audit table with price, simple return, log return, and cumulative gross factor.</li>
+</ol>
+<p><strong>Worked check:</strong> The four simple returns are <strong>+3%, −3%, +5%, and −2%</strong>. The cumulative gross factor is <strong>1.0280739</strong>, giving a cumulative simple return of <strong>2.80739%</strong> and a cumulative log return of <strong>ln(1.0280739)</strong>.</p>
+<p><strong>Acceptance criteria:</strong> The sum of log returns matches the endpoint log price ratio within tolerance; conversion back to simple return matches the linked simple return; zero-price observations are handled explicitly; and all 12 reference tests pass.</p>
+<h2 id="14-production-considerations">14. Production considerations</h2>
+<ul>
+<li>Apply corporate-action adjustments before constructing price-based log returns.</li>
+<li>Use consistent time windows, time zones, and currency conventions.</li>
+<li>Reject missing, stale, or invalid prices rather than fabricating returns.</li>
+<li>Distinguish zero-price events from missing data.</li>
+<li>Avoid aggregating asset log returns as if they were portfolio log returns.</li>
+<li>Use <code>log1p</code> and <code>expm1</code> for numerical accuracy near zero.</li>
+<li>Record any filtering of extreme returns, including the business rationale.</li>
+<li>Validate that linked returns reconcile with endpoint wealth.</li>
+</ul>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Log returns transform multiplicative wealth growth into additive changes across time. Their properties are especially useful for time-series analysis, statistical modeling, and continuous-compounding mathematics, provided their domains and aggregation rules are respected.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.5 — Multi-Period Returns.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2.3 (continuously compounded returns)</a></li>
+<li><a href="https://docs.python.org/3.12/library/math.html#power-and-logarithmic-functions">Python 3.12 math — expm1 and log1p</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.03-gross-returns.html">Previous · 13.3 — Gross Returns</a><a href="13.05-multi-period-returns.html">Next · 13.5 — Multi-Period Returns</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

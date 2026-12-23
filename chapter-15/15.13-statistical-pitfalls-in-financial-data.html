@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.13 — Statistical Pitfalls in Financial Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1513--statistical-pitfalls-in-financial-data">15.13 — Statistical Pitfalls in Financial Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Recognize and audit survivorship, selection, look-ahead, and data-snooping biases; explain how dependence, nonstationarity, heavy tails, missing data, and overlapping returns distort statistical inference; implement basic reproducible checks in Python; and design safer financial research workflows.</p>
+<h2 id="1-why-statistical-pitfalls-matter">1. Why statistical pitfalls matter</h2>
+<p>A financial analysis can use mathematically correct formulas yet reach incorrect conclusions because the data, sampling process, or research design is flawed. A backtest can appear profitable because the researcher inadvertently used future information, ignored delisted companies, or selected the best result from hundreds of trials.</p>
+<p>The correct workflow begins with a <strong>well-defined estimand, point-in-time data, explicit assumptions, and a reproducible audit trail</strong>, not merely a p-value or a visually appealing chart.</p>
+<h2 id="2-survivorship-and-selection-bias">2. Survivorship and selection bias</h2>
+<p><strong>Survivorship bias</strong> arises when the dataset includes only assets that remained active, listed, or observable at the end of the sample.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Suppose a fictional universe has two equally weighted stocks:</p>
+<ul>
+<li>Stock A survives with a +20% period return.</li>
+<li>Stock B is delisted with a −50% period return.</li>
+</ul>
+<p>A survivor-only average is <strong>+20%</strong>. The full-universe arithmetic average is:</p>
+<p><strong>(.20−.50)/2=−.15</strong>, or <strong>−15%</strong>.</p>
+<p>The difference is not a statistical estimation nuance; it is a <strong>change in the population being measured</strong>.</p>
+<p><strong>Controls:</strong> Maintain historical constituent membership, delisting returns, identifier mappings, and point-in-time eligibility. Track why observations were included or excluded.</p>
+<p>Selection bias also appears when an analyst chooses funds with long histories, strategies with strong backtests, or periods that make a hypothesis look favorable.</p>
+<h2 id="3-look-ahead-bias-and-data-leakage">3. Look-ahead bias and data leakage</h2>
+<p><strong>Look-ahead bias</strong> occurs when a feature or decision uses information not yet available at the relevant time.</p>
+<p>Examples:</p>
+<ul>
+<li>Using revised earnings in a backtest dated before the revision.</li>
+<li>Using the current day's closing price to trade at an earlier intraday time.</li>
+<li>Joining a daily macroeconomic series by observation date instead of actual publication timestamp.</li>
+<li>Scaling or imputing a time series using parameters estimated on the entire train-and-test dataset.</li>
+</ul>
+<p>A robust record distinguishes:</p>
+<ol type="1">
+<li><strong>Event time:</strong> when an underlying event occurred.</li>
+<li><strong>Publication time:</strong> when the source released the information.</li>
+<li><strong>Availability time:</strong> when the strategy's systems could access it.</li>
+<li><strong>Decision time:</strong> when the strategy formed an order.</li>
+<li><strong>Execution time:</strong> when an order could actually fill.</li>
+</ol>
+<p>A feature is not valid merely because its calendar date is the same as the decision date. Publication delay, ingestion latency, and market-session boundaries matter.</p>
+<p>The Python audit below flags any feature whose recorded availability time is later than its decision time. It cannot prove all timing is valid; equal timestamps still require latency checks.</p>
+<h2 id="4-data-snooping-and-multiple-comparisons">4. Data snooping and multiple comparisons</h2>
+<p>Suppose a researcher tests 20 true null hypotheses at nominal level α=.05. If each test has an actual marginal false-rejection probability of .05, the expected number of false rejections is:</p>
+<p><strong>20×.05=1</strong>.</p>
+<p>This equality does not require test independence; independence affects the distribution of false rejections and the probability of at least one. If each valid test only bounds its false-rejection probability by .05, the expected count is at most 1 and may be smaller for conservative discrete tests.</p>
+<p>A simple familywise safeguard is the <strong>Bonferroni threshold</strong>:</p>
+<p><strong>α_per_test=α_family/m</strong>.</p>
+<p>For α_family=.05 and m=20, the threshold is <strong>.0025</strong>. Bonferroni controls familywise error under valid individual p-values without requiring independence, though it can be conservative.</p>
+<p>Other approaches include false-discovery-rate control, preregistration, transparent experiment tracking, nested model selection, and truly independent out-of-sample evaluation.</p>
+<p><strong>Warning:</strong> Correcting p-values after hiding unreported experiments does not fix an undisclosed search process.</p>
+<h2 id="5-serial-dependence-and-volatility-clustering">5. Serial dependence and volatility clustering</h2>
+<p>Financial returns may be serially correlated, and their squared returns may cluster even when raw-return autocorrelation is small.</p>
+<p>For observations r₁,…,rₙ, one common sample lag-one autocorrelation estimator is:</p>
+<p><strong>ρ̂₁=[Σₜ₌₂ⁿ(rₜ−r̄)(rₜ₋₁−r̄)]/[Σₜ₌₁ⁿ(rₜ−r̄)²]</strong>.</p>
+<p>This estimator is a descriptive diagnostic, not a full independence test.</p>
+<p>With serial correlation, the variance of a sample mean generally includes autocovariance terms:</p>
+<p><strong>Var(r̄)=(1/n²)ΣᵢΣⱼCov(rᵢ,rⱼ)</strong>.</p>
+<p>The iid simplification <strong>σ²/n</strong> need not hold. Inference may require HAC/Newey–West standard errors, block bootstrap, or a model suited to the dependence structure.</p>
+<p>Volatility clustering motivates conditional-volatility models and stress tests; it does not automatically imply predictable return direction.</p>
+<h2 id="6-overlapping-returns">6. Overlapping returns</h2>
+<p>A rolling two-day return for days 1–2 and the next rolling two-day return for days 2–3 share the day-2 return.</p>
+<p>Even when daily returns are independent, adjacent overlapping aggregated returns are typically dependent. Treating overlapping observations as independent can exaggerate the effective sample size and distort uncertainty estimates.</p>
+<p>For simple returns Rₜ, a k-period compounded return is:</p>
+<p><strong>Rₜ,k=∏ⱼ₌ₜ₋ₖ₊₁ᵗ(1+Rⱼ)−1</strong>.</p>
+<p>The reference implementation constructs overlapping returns for auditing but does not estimate their dependence-adjusted standard errors.</p>
+<h2 id="7-nonstationarity-and-structural-breaks">7. Nonstationarity and structural breaks</h2>
+<p>Financial relationships change as liquidity, monetary policy, market microstructure, participants, and risk regimes change.</p>
+<p>Examples include:</p>
+<ul>
+<li>A volatility jump after a crisis.</li>
+<li>A factor premium that weakens after publication.</li>
+<li>A correlation that shifts during market stress.</li>
+<li>A strategy whose execution costs rise with scale.</li>
+</ul>
+<p>A full-history estimate can obscure the current regime. Rolling windows, change-point analysis, regime comparisons, and time-aware validation can help, but <strong>window selection itself can become a data-snooping problem</strong>.</p>
+<h2 id="8-heavy-tails-skewness-and-outliers">8. Heavy tails, skewness, and outliers</h2>
+<p>Financial returns may be asymmetric or exhibit more extreme outcomes than a normal model predicts.</p>
+<p>An outlier can represent:</p>
+<ul>
+<li>A genuine crash or gap.</li>
+<li>A stock split not reflected in adjusted prices.</li>
+<li>A stale or erroneous quote.</li>
+<li>A futures roll discontinuity.</li>
+<li>A currency conversion error.</li>
+</ul>
+<p><strong>Do not automatically delete extreme returns.</strong> First distinguish data errors from economically real tail events. Removing real losses can severely understate VaR, expected shortfall, and drawdown risk.</p>
+<p>For small samples, normal approximations and percentile bootstrap intervals may have poor tail coverage. Report sensitivity to distributional assumptions.</p>
+<h2 id="9-missing-data-and-calendar-alignment">9. Missing data and calendar alignment</h2>
+<p>Missingness can be systematic. Delisted securities, suspended trading, thinly traded assets, and vendor coverage gaps are not necessarily random omissions.</p>
+<p>When combining assets, align timestamps and define whether returns refer to close-to-close, open-to-close, or another horizon. Markets in different time zones can reflect different information sets even when dates match.</p>
+<p>Forward-filling prices may manufacture zero returns and suppress measured volatility. Document any imputation and its consequences.</p>
+<h2 id="10-spurious-correlation-and-causation">10. Spurious correlation and causation</h2>
+<p>A high correlation or regression R² does not establish causation.</p>
+<p>Two trending nonstationary price series may appear strongly related even without a meaningful economic mechanism. Omitted market factors, common shocks, reverse causality, and contemporaneous feedback can also distort interpretation.</p>
+<p>Use economic reasoning, time-aware controls, return or difference transformations when appropriate, and suitable time-series diagnostics. Do not assume that differencing always solves the underlying problem.</p>
+<h2 id="11-backtest-overfitting-and-economic-relevance">11. Backtest overfitting and economic relevance</h2>
+<p>A strategy selected because it performs best in the same sample used to design it is likely to have optimistic estimated performance.</p>
+<p>A defensible evaluation separates:</p>
+<ul>
+<li>Research and model design.</li>
+<li>Chronological validation and tuning.</li>
+<li>Final untouched holdout evaluation.</li>
+<li>Forward monitoring after deployment.</li>
+</ul>
+<p>All reported performance should reflect relevant fees, spread, slippage, financing, turnover, position limits, and capacity assumptions.</p>
+<p>A statistically significant gross return is not necessarily an economically useful net return.</p>
+<h2 id="12-audit-matrix-for-financial-statistics">12. Audit matrix for financial statistics</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Pitfall</th>
+<th>Typical symptom</th>
+<th>Detection</th>
+<th>Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Survivorship</td>
+<td>Unrealistically strong historical universe</td>
+<td>Compare current and point-in-time constituents</td>
+<td>Include delistings and historical membership</td>
+</tr>
+<tr class="even">
+<td>Look-ahead</td>
+<td>Extraordinary predictive performance</td>
+<td>Check feature availability timestamps</td>
+<td>Enforce as-of joins and execution lag</td>
+</tr>
+<tr class="odd">
+<td>Multiple testing</td>
+<td>Many apparently significant signals</td>
+<td>Count all attempted variants</td>
+<td>Control multiplicity and use holdout</td>
+</tr>
+<tr class="even">
+<td>Autocorrelation</td>
+<td>Overconfident confidence intervals</td>
+<td>Inspect lag dependence</td>
+<td>HAC or justified block methods</td>
+</tr>
+<tr class="odd">
+<td>Volatility clustering</td>
+<td>Underestimated tail risk</td>
+<td>Inspect squared-return dynamics</td>
+<td>Conditional risk models and stress tests</td>
+</tr>
+<tr class="even">
+<td>Heavy tails</td>
+<td>Normal model misses crashes</td>
+<td>Tail diagnostics</td>
+<td>Robust tail analysis</td>
+</tr>
+<tr class="odd">
+<td>Nonstationarity</td>
+<td>Model fails after regime change</td>
+<td>Rolling stability checks</td>
+<td>Time-aware recalibration</td>
+</tr>
+<tr class="even">
+<td>Missingness</td>
+<td>Suspiciously clean dataset</td>
+<td>Missingness by asset and date</td>
+<td>Explicit inclusion and imputation policy</td>
+</tr>
+<tr class="odd">
+<td>Overlapping returns</td>
+<td>Inflated effective sample size</td>
+<td>Inspect window construction</td>
+<td>Dependence-aware inference</td>
+</tr>
+<tr class="even">
+<td>Spurious regression</td>
+<td>High R² without credible mechanism</td>
+<td>Check trends and model specification</td>
+<td>Appropriate time-series modeling</td>
+</tr>
+<tr class="odd">
+<td>Cost omission</td>
+<td>Gross profit, net loss</td>
+<td>Execution-cost reconciliation</td>
+<td>Net-of-cost backtest</td>
+</tr>
+<tr class="even">
+<td>Publication revisions</td>
+<td>Backtest sees future restatements</td>
+<td>Version audit</td>
+<td>Point-in-time snapshots</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-python-reference-implementation">13. Python reference implementation</h2>
+<p>Save as <code>statistical_pitfalls.py</code>. The standard-library reference audits feature availability, survivor-only averages, overlapping compounded returns, lag-one autocorrelation, and Bonferroni thresholds. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import unittest
+from fractions import Fraction
+from datetime import datetime, timezone
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def finite(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(x) for x in values):
+        raise ValueError("finite numeric observations required")
+    return list(values)
+
+def audit_asof(records: Sequence[Sequence[Union[float, datetime]]]) -&gt; list[bool]:
+    """Pairs use common-unit finite numeric ticks or aware datetimes."""
+    if not isinstance(records,(list,tuple)):
+        raise ValueError("sequence of timestamp pairs required")
+    flags=[]
+    for row in records:
+        if not isinstance(row,(tuple,list)) or len(row)!=2:
+            raise ValueError("each row must be (decision_time, available_time)")
+        decision,available=row
+        if isinstance(decision,(int,float)) and isinstance(available,(int,float)) and finite_number(decision) and finite_number(available):
+            flags.append(exact(available)&gt;exact(decision))
+        elif isinstance(decision,datetime) and isinstance(available,datetime):
+            if decision.utcoffset() is None or available.utcoffset() is None:
+                raise ValueError("timezone-aware datetimes required")
+            # Normalize before comparing, including repeated local DST hours.
+            flags.append(available.astimezone(timezone.utc)&gt;decision.astimezone(timezone.utc))
+        else:
+            raise ValueError("require common-unit numeric ticks or aware datetime pairs")
+    return flags
+
+def survivor_mean(returns: Sequence[float], retained: Sequence[bool]) -&gt; float:
+    xs=finite(returns)
+    if not isinstance(retained,(list,tuple)) or len(xs)!=len(retained) or any(type(x) is not bool for x in retained):
+        raise ValueError("aligned boolean retention flags required")
+    selected=[exact(x) for x,keep in zip(xs,retained) if keep]
+    if not selected:
+        raise ValueError("no retained observations")
+    return report(sum(selected, Fraction(0))/len(selected))
+
+def overlapping_returns(simple_returns: Sequence[float], window: int) -&gt; list[float]:
+    xs=list(map(exact,finite(simple_returns)))
+    if type(window) is not int or not 1&lt;=window&lt;=len(xs):
+        raise ValueError("valid integer window required")
+    if any(x &lt; -1 for x in xs):
+        raise ValueError("simple returns below -100% invalid")
+    out=[]
+    for end in range(window,len(xs)+1):
+        chunk=xs[end-window:end]
+        if -1 in chunk:
+            out.append(-1.0)
+        else:
+            gross=math.prod((1+x for x in chunk),start=Fraction(1))
+            value=report(gross-1)
+            if value==-1:
+                raise ValueError("positive wealth would falsely round to total loss")
+            out.append(value)
+    return out
+
+def lag_one_autocorrelation(values: Sequence[float]) -&gt; float:
+    xs=list(map(exact,finite(values)))
+    if len(xs)&lt;3:
+        raise ValueError("at least three observations required")
+    mean=sum(xs, Fraction(0))/len(xs)
+    denominator=sum(((x-mean)**2 for x in xs), Fraction(0))
+    if denominator==0:
+        raise ValueError("constant series")
+    numerator=sum(((xs[i]-mean)*(xs[i-1]-mean) for i in range(1,len(xs))), Fraction(0))
+    return report(numerator/denominator)
+
+def bonferroni_threshold(alpha: float, number_of_tests: int) -&gt; float:
+    if not finite_number(alpha) or not 0&lt;alpha&lt;1:
+        raise ValueError("alpha in (0,1) required")
+    if type(number_of_tests) is not int or number_of_tests&lt;1:
+        raise ValueError("positive integer number_of_tests required")
+    return report(exact(alpha)/number_of_tests)
+
+def sample_mean(values: Sequence[float]) -&gt; float:
+    xs=list(map(exact,finite(values)))
+    return report(sum(xs, Fraction(0))/len(xs))
+
+class PitfallAuditTests(unittest.TestCase):
+    def test_01_asof_safe(self) -&gt; None: self.assertEqual(audit_asof([(10,9)]),[False])
+    def test_02_asof_leak(self) -&gt; None: self.assertEqual(audit_asof([(10,11)]),[True])
+    def test_03_asof_equal(self) -&gt; None: self.assertEqual(audit_asof([(10,10)]),[False])
+    def test_04_survivor(self) -&gt; None: self.assertEqual(survivor_mean([.2,-.5],[True,False]),.2)
+    def test_05_full_mean(self) -&gt; None: self.assertAlmostEqual(sample_mean([.2,-.5]),-.15)
+    def test_06_overlap_count(self) -&gt; None: self.assertEqual(len(overlapping_returns([.01,.02,.03],2)),2)
+    def test_07_overlap_value(self) -&gt; None:
+        self.assertAlmostEqual(overlapping_returns([.1,-.1],2)[0],-.01)
+    def test_08_lag_autocorr(self) -&gt; None:
+        self.assertAlmostEqual(lag_one_autocorrelation([1,2,3]),0)
+    def test_09_bonferroni(self) -&gt; None: self.assertAlmostEqual(bonferroni_threshold(.05,20),.0025)
+    def test_10_bonferroni_single(self) -&gt; None: self.assertEqual(bonferroni_threshold(.05,1),.05)
+    def test_11_total_loss(self) -&gt; None: self.assertEqual(overlapping_returns([.2,-1],2),[-1])
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:survivor_mean([1,2],[False,False]),
+                  lambda:audit_asof([(1,)]),
+                  lambda:overlapping_returns([.1],2),
+                  lambda:lag_one_autocorrelation([1,1,1]),
+                  lambda:bonferroni_threshold(.05,0),
+                  lambda:sample_mean([float("nan")]))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    print("Survivor mean:",survivor_mean([.2,-.5],[True,False]))
+    print("Full-universe mean:",sample_mean([.2,-.5]))
+    print("Bonferroni threshold:",bonferroni_threshold(.05,20))
+    unittest.main(verbosity=2)</code></pre>
+<p>Numeric observations and audit ticks preserve integer precision; rational intermediates interpret floats by their displayed decimal values. Nonzero results outside finite float range raise <code>ValueError</code>, including multiplicity thresholds that would underflow. Positive gross wealth may not falsely round to a −100% overlapping return. Each overlapping window starts its own local unit-wealth calculation.</p>
+<p>The timing audit accepts either finite numeric ticks in a caller-declared common clock/unit or timezone-aware <code>datetime</code> pairs normalized to UTC. It rejects NaN/infinity, booleans, lexical timestamp strings, naive datetimes and mixed clock families. UTC conversion handles repeated local DST hours. Equality remains a late-feature flag of False, not proof of valid latency or execution. These educational checks do not establish actual source provenance, clock synchronization, performance suitability or independent acceptance.</p>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python statistical_pitfalls.py
+python -m compileall -q statistical_pitfalls.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-pitfalls-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="14-hands-on-project--bias-and-leakage-audit-of-a-fictional-strategy">14. Hands-on project — Bias and leakage audit of a fictional strategy</h2>
+<p><strong>Scenario:</strong> An investment team reports unusually high returns and low drawdowns. Audit the evidence before accepting the result.</p>
+<ol type="1">
+<li>Use two separate synthetic diagnostics: a one-period universe [.20,−.50] with the second asset delisted, and a 24-period strategy series [.01,.01,−.01,−.01]×3 + [.04,.04,−.04,−.04]×3. Use hypothetical daily simple-return labels 1–24; real dates and actual strategy design are unavailable.</li>
+<li>For the universe fixture retain [True,False] to represent survivor-only selection, then include both names. This illustrates membership effects; real historical constituent reconstruction remains an external-data requirement.</li>
+<li>Recompute the average return with and without excluded names.</li>
+<li>Audit synthetic numeric (decision,available) pairs [(10,9),(10,11),(10,10)], assuming a shared unit. Interpret equality as requiring additional latency review. For actual datetimes require timezone awareness and compare UTC instants.</li>
+<li>Use one synthetic event with original value 100 available at tick 9 and revised value 150 available at tick 12, for decision tick 10. Flag the revision as unavailable then; actual revision provenance is not supplied.</li>
+<li>Retain a complete hypothetical 20-variant ledger with p-values [.001,.003,.02,.07] + [.5]×16. These are diagnostic inputs, not calibrated real test results; actual unreported searches cannot be audited here.</li>
+<li>Use family alpha=.05 and Bonferroni over all 20 declared variants; only .001 passes threshold .0025. State that valid individual p-values and a complete research ledger remain prerequisites.</li>
+<li>Compute lag-one return autocorrelation and inspect volatility clustering.</li>
+<li>Identify overlapping returns and revise inference assumptions.</li>
+<li>Review missing data, corporate actions, and cross-market alignment.</li>
+<li>Apply a disclosed hypothetical .001 per-period return cost to the 24-period strategy series and recompute mean. Realistic actual fees, slippage, financing and capacity are unavailable and must remain unresolved.</li>
+<li>Retain the evidence log and hashes, and recommend not accepting a real strategy claim from these synthetic fixtures. Actual data, membership, timing, costs and independent review remain required; this recommendation is not certification.</li>
+</ol>
+<p><strong>Acceptance references:</strong> Survivor-only mean for [.20,−.50] with only the first asset retained is +.20; full-universe mean is −.15. Bonferroni threshold for α=.05 and 20 tests is .0025. Two-period compounded return for [+10%,−10%] is −1%.</p>
+<h2 id="15-twenty-four-worked-exercises">15. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Survivorship bias:</strong> Surviving return +20%, delisted return −50%. <strong>Worked solution:</strong> Survivor-only mean=+20%; full-universe mean=−15%.</p></li>
+<li><p><strong>Look-ahead:</strong> Feature available 16:01, decision at 16:00. <strong>Worked solution:</strong> Leakage: feature not available at decision.</p></li>
+<li><p><strong>Timestamp boundary:</strong> Feature and decision timestamp equal. <strong>Worked solution:</strong> May be valid only if publication and processing latency permit it.</p></li>
+<li><p><strong>Restatement:</strong> Revised earnings overwrite old record. <strong>Worked solution:</strong> Preserve point-in-time version as known then.</p></li>
+<li><p><strong>Missingness:</strong> Delisted names absent. <strong>Worked solution:</strong> Not missing at random; investigate selection mechanism.</p></li>
+<li><p><strong>Outlier:</strong> One extreme price jump. <strong>Worked solution:</strong> Check split/dividend and legitimate tail before exclusion.</p></li>
+<li><p><strong>Volatility clustering:</strong> Large moves follow large moves. <strong>Worked solution:</strong> Constant variance may be inappropriate.</p></li>
+<li><p><strong>Serial correlation:</strong> Positive lag-1 dependence. <strong>Worked solution:</strong> Naive iid mean SE may be too small.</p></li>
+<li><p><strong>Overlapping returns:</strong> Three daily returns, 2-day window. <strong>Worked solution:</strong> Two adjacent two-day returns share one observation.</p></li>
+<li><p><strong>Nonstationarity:</strong> Volatility doubles after regime shift. <strong>Worked solution:</strong> Full-history estimate may hide current risk.</p></li>
+<li><p><strong>Small sample:</strong> n=3 return observations. <strong>Worked solution:</strong> Asymptotic normality is not assured.</p></li>
+<li><p><strong>Heavy tails:</strong> Large rare losses. <strong>Worked solution:</strong> Normal VaR can understate extreme loss.</p></li>
+<li><p><strong>Data snooping:</strong> 20 true-null tests at nominal level α=.05. <strong>Worked solution:</strong> Expected false positives=1 when each actual marginal false-rejection probability is .05. If valid tests only bound each probability by .05, the expectation is at most 1 and can be lower; independence is not required for the expectation.</p></li>
+<li><p><strong>Bonferroni:</strong> α=.05, 20 tests. <strong>Worked solution:</strong> Individual threshold=.0025.</p></li>
+<li><p><strong>P-hacking:</strong> Select best one-sided direction after results. <strong>Worked solution:</strong> Invalid nominal p-value.</p></li>
+<li><p><strong>Multiple testing dependence:</strong> Highly correlated strategies. <strong>Worked solution:</strong> Expected count still sums marginal probabilities; familywise probability changes.</p></li>
+<li><p><strong>Confounding:</strong> Market factor drives asset and signal. <strong>Worked solution:</strong> Raw correlation may not represent causal signal.</p></li>
+<li><p><strong>Spurious regression:</strong> Two trending nonstationary levels. <strong>Worked solution:</strong> High R² may arise without meaningful relation.</p></li>
+<li><p><strong>Price versus return:</strong> Regress trending prices. <strong>Worked solution:</strong> Investigate nonstationarity and appropriate return models.</p></li>
+<li><p><strong>Calendar alignment:</strong> US and Japan closes. <strong>Worked solution:</strong> Avoid treating different information sets as simultaneous.</p></li>
+<li><p><strong>Annualization:</strong> Autocorrelated returns. <strong>Worked solution:</strong> √252 volatility rule may fail.</p></li>
+<li><p><strong>Selection on outcome:</strong> Choose only winning backtests. <strong>Worked solution:</strong> Report all trials and independent holdout.</p></li>
+<li><p><strong>Transaction costs:</strong> Gross Sharpe looks positive. <strong>Worked solution:</strong> Include fees, slippage, financing, and capacity.</p></li>
+<li><p><strong>Audit trail:</strong> Reproducible research. <strong>Worked solution:</strong> Record source snapshot, timestamp rules, universe, code, seeds, and decisions.</p></li>
+</ol>
+<h2 id="16-troubleshooting-and-operational-checks">16. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Backtest collapses after delisting data added</td>
+<td>Survivorship bias</td>
+<td>Rebuild historical universe</td>
+</tr>
+<tr class="even">
+<td>Feature appears before its publication</td>
+<td>Look-ahead</td>
+<td>Use point-in-time availability</td>
+</tr>
+<tr class="odd">
+<td>Many small p-values across hundreds of trials</td>
+<td>Selection effects</td>
+<td>Track and adjust testing</td>
+</tr>
+<tr class="even">
+<td>Confidence intervals too narrow</td>
+<td>Dependence or overlap</td>
+<td>Reassess effective uncertainty</td>
+</tr>
+<tr class="odd">
+<td>Extremely low volatility</td>
+<td>Stale prices or forward filling</td>
+<td>Audit data quality</td>
+</tr>
+<tr class="even">
+<td>Results shift across calendar conventions</td>
+<td>Misaligned observations</td>
+<td>Standardize timestamps</td>
+</tr>
+<tr class="odd">
+<td>Tail risk disappears after cleaning</td>
+<td>Real outliers removed</td>
+<td>Preserve legitimate extremes</td>
+</tr>
+<tr class="even">
+<td>Model only works in sample</td>
+<td>Overfitting or regime change</td>
+<td>Validate on untouched future data</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-publication-status">17. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.14 — Chapter Project — Financial Statistical Analysis Toolkit.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/stats.html">SciPy statistical functions</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html">pandas merge_asof</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling">OpenStax Introductory Statistics 2e §1.2, sampling and bias</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="15.12-rolling-statistics.html">Previous · 15.12 — Rolling Statistics</a><a href="15.14-chapter-project-financial-statistical-analysis-toolkit.html">Next · 15.14 — Chapter Project — Financial Statistical Analysis Toolkit</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

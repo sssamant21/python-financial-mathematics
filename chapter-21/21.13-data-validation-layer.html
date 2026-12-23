@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.13 — Data Validation Layer</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2113--data-validation-layer">21.13 — Data Validation Layer</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define a validation boundary for financial data, distinguish schema checks from financial and point-in-time suitability, validate a pair of price observations before calculating a return, document rejection and provenance policies, and design independent tests for invalid and time-inconsistent inputs.</p>
+<h2 id="1-purpose-and-scope">1. Purpose and scope</h2>
+<p>A validation layer checks whether data conforms to a documented contract before calculations use it. A syntactically valid value can still be stale, wrong, revised, misidentified or unsuitable. The caller must establish source quality, meaning and permissions; the checks below do not certify data accuracy or model appropriateness.</p>
+<p>This section introduces an educational boundary for <strong>two strictly positive price observations</strong> of the same instrument and currency. Each observation carries an event timestamp, an availability timestamp and a source label. A pair is eligible for a simple price return when both observations were available by a supplied decision time, have matching instrument and currency labels, and have strictly increasing event times. It does not handle zero-price total loss, adjusted prices, dividends, fees, FX, missing-value imputation, corporate actions, duplicates across a dataset, stale-price thresholds, calendars or historical revision histories. Section 21.9's lower-level price-return function accepts a zero ending price; this validation layer intentionally adopts a narrower positive-price contract. The design is a draft, not a production data-quality system.</p>
+<h2 id="2-a-financial-data-contract">2. A financial data contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Teaching contract</th>
+<th>What the check cannot establish</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>instrument</code></td>
+<td>Nonblank string with no leading or trailing whitespace</td>
+<td>Stable global identity, venue or correct instrument mapping</td>
+</tr>
+<tr class="even">
+<td><code>currency</code></td>
+<td>Exactly three uppercase ASCII letters</td>
+<td>ISO membership, FX conversion or correct reporting currency</td>
+</tr>
+<tr class="odd">
+<td><code>price</code></td>
+<td>Positive finite built-in <code>float</code></td>
+<td>Market validity, adjustment basis or economic suitability</td>
+</tr>
+<tr class="even">
+<td><code>observed_at</code></td>
+<td>Timezone-aware <code>datetime</code> marking the observation</td>
+<td>Whether the source timestamp is truthful or market-close semantics are correct</td>
+</tr>
+<tr class="odd">
+<td><code>available_at</code></td>
+<td>Timezone-aware <code>datetime</code>, not earlier than the observation and not later than decision time</td>
+<td>Whether an earlier or revised version exists in the source</td>
+</tr>
+<tr class="even">
+<td><code>source</code></td>
+<td>Nonblank string with no leading or trailing whitespace</td>
+<td>Authenticity, license or data quality</td>
+</tr>
+<tr class="odd">
+<td><code>as_of</code></td>
+<td>Timezone-aware <code>datetime</code> supplied to validation</td>
+<td>Whether it represents the correct business decision cutoff</td>
+</tr>
+</tbody>
+</table>
+</div><p>A timestamp identifies an instant when it includes a UTC offset. The validator converts aware datetimes to UTC for instant comparisons, including repeated local times during a daylight-saving transition. It preserves the provided datetime values in the returned record and does not normalize them for storage. An instant must be convertible within Python's supported UTC datetime range; an aware local extreme that would map outside that range is rejected with <code>ValueError</code>, retaining the conversion exception as its cause. Never assume that an event date and publication or revision date are interchangeable. An observation may be available well after its event time; revised data requires versioned availability history, which this example does not provide.</p>
+<p>The schema requires exactly the six named keys: missing or extra fields are rejected. This makes changes visible but requires a deliberate versioning policy in a real system. Input timestamps are already <code>datetime</code> objects; parsing strings, resolving ambiguous local times, normalizing identifiers and mapping currencies belong to separately specified boundaries.</p>
+<h2 id="3-point-in-time-and-semantic-checks">3. Point-in-time and semantic checks</h2>
+<p>For a decision at time <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span>, this example requires each record's observation time <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math></span> availability time <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">\le T</annotation></semantics></math></span>. For the pair, the earlier observation must strictly precede the later one. Requiring availability by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span> reduces one form of look-ahead but does not prove that the selected revision was the version actually available at <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span>. Proper point-in-time analysis also needs revision lineage, publication timestamps, source contracts and historical snapshots.</p>
+<p>The pair must have identical instrument and currency strings. The code does <strong>not</strong> require matching source labels or verify the same price basis, adjustment policy or observation frequency. A real interface should specify and verify those conditions. A successful structural check is an eligible input to the next calculation, not an assertion that the source is correct.</p>
+<p>For prices 100 and 110 of the same instrument and currency, the mathematical simple price return is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mi>/</mi><mn>100</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">110/100-1=0.10</annotation></semantics></math></span>, or 10%. Dividends, fees and taxes are excluded by Section 21.9. A different financial use may require a total-return series and a different validation contract.</p>
+<h2 id="4-reference-validation-layer">4. Reference validation layer</h2>
+<p>In the Section 21.3 teaching project, apply capstone package updates through Section 21.12. Create <code>src/financial_toolkit/validation.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from typing import TypeGuard
+
+"""Educational point-in-time validation for a pair of price observations."""
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import math
+from .returns import simple_price_return
+
+FIELDS = frozenset(
+    {"instrument", "currency", "price", "observed_at", "available_at", "source"}
+)
+
+
+@dataclass(frozen=True)
+class PriceObservation:
+    instrument: str
+    currency: str
+    price: float
+    observed_at: datetime
+    available_at: datetime
+    source: str
+
+
+def _aware(value: object) -&gt; TypeGuard[datetime]:
+    return (
+        type(value) is datetime and value.tzinfo is not None and value.utcoffset() is not None
+    )
+
+
+def _label(value: object) -&gt; TypeGuard[str]:
+    return type(value) is str and bool(value) and value == value.strip()
+
+
+def _as_utc(value: datetime) -&gt; datetime:
+    """Convert for comparison; normalize unsupported UTC range failures."""
+    try:
+        return value.astimezone(timezone.utc)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError("timestamp outside supported UTC comparison range") from exc
+
+
+def validate_price_record(record: dict[str, object], as_of: datetime) -&gt; PriceObservation:
+    """Validate one exact-schema record against an aware decision time.
+
+    No parsing, conversion, normalization, source authentication or historical
+    revision verification is performed. Invalid inputs raise ValueError.
+    """
+    if not _aware(as_of):
+        raise ValueError("as_of must be a timezone-aware datetime")
+    if type(record) is not dict or record.keys() != FIELDS:
+        raise ValueError("record must contain exactly the required fields")
+    instrument, source = record["instrument"], record["source"]
+    if not _label(instrument) or not _label(source):
+        raise ValueError("instrument and source must be nonblank trimmed strings")
+    currency = record["currency"]
+    if (
+        type(currency) is not str
+        or len(currency) != 3
+        or any(ch &lt; "A" or ch &gt; "Z" for ch in currency)
+    ):
+        raise ValueError("currency must be three uppercase ASCII letters")
+    price = record["price"]
+    if type(price) is not float or not math.isfinite(price) or price &lt;= 0.0:
+        raise ValueError("price must be a positive finite float")
+    observed = record["observed_at"]
+    available = record["available_at"]
+    if not _aware(observed) or not _aware(available):
+        raise ValueError("record timestamps must be timezone-aware")
+    if _as_utc(observed) &gt; _as_utc(available) or _as_utc(available) &gt; _as_utc(as_of):
+        raise ValueError("timestamps violate point-in-time ordering")
+    return PriceObservation(instrument, currency, price, observed, available, source)
+
+
+def validated_price_return(
+    first: dict[str, object], second: dict[str, object], as_of: datetime
+) -&gt; float:
+    """Validate two records and calculate a simple price return.
+
+    Both must be available by as_of, match instrument and currency labels,
+    and have strictly increasing observation times. Data authenticity and
+    adjustment consistency remain the caller's responsibility.
+    """
+    a = validate_price_record(first, as_of)
+    b = validate_price_record(second, as_of)
+    if a.instrument != b.instrument or a.currency != b.currency:
+        raise ValueError("instrument and currency must match")
+    if _as_utc(a.observed_at) &gt;= _as_utc(b.observed_at):
+        raise ValueError("observation times must be strictly increasing")
+    return simple_price_return(a.price, b.price)</code></pre>
+<p>The function rejects Boolean and integer prices instead of coercing them, and copies validated fields into a frozen record without modifying the caller's dictionary. Python type annotations do not enforce runtime types. The code does not log or persist records. Error messages identify a failure category without embedding input values, but application logging and access control still need an explicit policy. A frozen dataclass does not establish durable provenance.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> while retaining prior exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+from .bonds import fixed_coupon_bond_price
+from .returns import simple_price_return, linked_return
+from .portfolio import portfolio_return
+from .statistics import SampleSummary, summarize_sample
+from .simulation import ScenarioResult, simulate_two_outcome
+from .validation import PriceObservation, validate_price_record, validated_price_return
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+    "fixed_coupon_bond_price",
+    "simple_price_return",
+    "linked_return",
+    "portfolio_return",
+    "SampleSummary",
+    "summarize_sample",
+    "ScenarioResult",
+    "simulate_two_outcome",
+    "PriceObservation",
+    "validate_price_record",
+    "validated_price_return",
+]</code></pre>
+<p>The code is embedded in the manuscript; it does not itself create a separately installed package or a data ingestion pipeline in the repository. If the lower-level return overflows for extreme finite prices, its documented <code>ValueError</code> propagates.</p>
+<h2 id="5-worked-example">5. Worked example</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from datetime import datetime, timezone
+from financial_toolkit import validated_price_return
+
+utc = timezone.utc
+first = {
+    "instrument": "EXAMPLE",
+    "currency": "USD",
+    "price": 100.0,
+    "observed_at": datetime(2025, 1, 2, 16, tzinfo=utc),
+    "available_at": datetime(2025, 1, 2, 17, tzinfo=utc),
+    "source": "synthetic",
+}
+second = {
+    "instrument": "EXAMPLE",
+    "currency": "USD",
+    "price": 110.0,
+    "observed_at": datetime(2025, 1, 3, 16, tzinfo=utc),
+    "available_at": datetime(2025, 1, 3, 17, tzinfo=utc),
+    "source": "synthetic",
+}
+cutoff = datetime(2025, 1, 3, 18, tzinfo=utc)
+print(f"Price return: {validated_price_return(first, second, cutoff):.2%}")</code></pre>
+<p>The mathematical result is 10%; floating-point output may differ slightly. Moving the cutoff before the second availability time causes a rejection. Changing a currency label causes a rejection; it does not trigger currency conversion. The example's synthetic labels and timestamps do not establish real source quality.</p>
+<h2 id="6-fourteen-python-reference-tests">6. Fourteen Python reference tests</h2>
+<p>Save as <code>tests/test_validation.py</code> in the teaching project after applying previous capstone updates. The original 12 checks and two DST regression checks were executed in the scoped QA run described in the Book 1 QA progress record; broader validation remains pending.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+import math
+import unittest
+from financial_toolkit import validate_price_record, validated_price_return
+
+UTC = timezone.utc
+T1 = datetime(2025, 1, 2, 16, tzinfo=UTC)
+T2 = datetime(2025, 1, 3, 16, tzinfo=UTC)
+CUTOFF = datetime(2025, 1, 3, 18, tzinfo=UTC)
+
+
+def record(
+    price: float = 100.0, observed: datetime = T1, available: datetime = T1, **changes: object
+) -&gt; dict[str, object]:
+    result = dict(
+        instrument="EXAMPLE",
+        currency="USD",
+        price=price,
+        observed_at=observed,
+        available_at=available,
+        source="synthetic",
+    )
+    result.update(changes)
+    return result
+
+
+class ValidationTests(unittest.TestCase):
+    def test_valid_record(self) -&gt; None:
+        result = validate_price_record(record(), CUTOFF)
+        self.assertEqual(
+            (result.instrument, result.currency, result.price), ("EXAMPLE", "USD", 100.0)
+        )
+
+    def test_valid_pair_return(self) -&gt; None:
+        result = validated_price_return(record(), record(110.0, T2, T2), CUTOFF)
+        self.assertTrue(math.isclose(result, 0.1, rel_tol=0.0, abs_tol=1e-12))
+
+    def test_missing_field(self) -&gt; None:
+        item = record()
+        del item["source"]
+        with self.assertRaises(ValueError):
+            validate_price_record(item, CUTOFF)
+
+    def test_extra_field(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_price_record(record(extra="x"), CUTOFF)
+
+    def test_invalid_price(self) -&gt; None:
+        for price in (0.0, -1.0, 100, True, float("nan")):
+            with self.subTest(price=price):
+                with self.assertRaises(ValueError):
+                    validate_price_record(record(price=price), CUTOFF)
+
+    def test_invalid_currency(self) -&gt; None:
+        for currency in ("usd", "US", "U$D"):
+            with self.subTest(currency=currency):
+                with self.assertRaises(ValueError):
+                    validate_price_record(record(currency=currency), CUTOFF)
+
+    def test_naive_timestamp(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_price_record(record(observed=datetime(2025, 1, 2)), CUTOFF)
+
+    def test_availability_after_cutoff(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_price_record(record(available=CUTOFF + timedelta(seconds=1)), CUTOFF)
+
+    def test_available_before_observation(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validate_price_record(record(available=T1 - timedelta(seconds=1)), CUTOFF)
+
+    def test_pair_mismatch(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validated_price_return(record(), record(110.0, T2, T2, currency="EUR"), CUTOFF)
+
+    def test_pair_time_order(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            validated_price_return(record(), record(110.0, T1, T1), CUTOFF)
+
+    def test_dst_fold_reversed_availability_rejected(self) -&gt; None:
+        zone = ZoneInfo("America/New_York")
+        observed = datetime(2025, 11, 2, 1, 15, tzinfo=zone, fold=1)
+        available = datetime(2025, 11, 2, 1, 30, tzinfo=zone, fold=0)
+        cutoff = datetime(2025, 11, 2, 8, tzinfo=UTC)
+        with self.assertRaises(ValueError):
+            validate_price_record(record(observed=observed, available=available), cutoff)
+
+    def test_dst_fold_pair_order_by_instant(self) -&gt; None:
+        zone = ZoneInfo("America/New_York")
+        first = datetime(2025, 11, 2, 1, 30, tzinfo=zone, fold=0)
+        second = datetime(2025, 11, 2, 1, 15, tzinfo=zone, fold=1)
+        cutoff = datetime(2025, 11, 2, 8, tzinfo=UTC)
+        result = validated_price_return(
+            record(100.0, first, first), record(110.0, second, second), cutoff
+        )
+        self.assertTrue(math.isclose(result, 0.1, rel_tol=0.0, abs_tol=1e-12))
+
+    def test_input_not_mutated(self) -&gt; None:
+        item = record()
+        before = item.copy()
+        validate_price_record(item, CUTOFF)
+        self.assertEqual(item, before)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>For further QA, run from the teaching project root with the updated package installed in the selected environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery also runs other tests under <code>tests/</code>. Record actual commands, output, revision, Python version, platform and installation mode. Add further tests for equivalent instants in different offsets, decision-time boundaries, source and instrument mismatches, revisions, input extremes and relevant data-source contracts. The DST regression checks use IANA time-zone data; platforms without it must provide the <code>tzdata</code> package or report those checks as blocked. For release acceptance, also test a newly built wheel in a separate clean environment outside the checkout as described in Section 21.3.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 scaffold and apply the package updates through Section 21.12.</li>
+<li>Add <code>validation.py</code> and update the public exports.</li>
+<li>Save the reference tests in <code>tests/</code>.</li>
+<li>Define an instrument identifier, currency, price basis and source for synthetic data.</li>
+<li>Describe the event, availability and decision timestamps as distinct concepts.</li>
+<li>Draw the timeline for the 100-to-110 example and independently derive its 10% price return.</li>
+<li>Move the decision cutoff before the second availability timestamp and state the expected rejection.</li>
+<li>Change the second currency and explain why rejection is not conversion.</li>
+<li>Identify a revised-data case that can pass these checks but still cause look-ahead.</li>
+<li>Propose policies for missing values, freshness, adjustment basis and source authentication; these are not implemented here.</li>
+<li>Run the commands in your QA environment and retain actual output, revision and environment.</li>
+<li>Record failures, data ownership and unresolved financial or model limitations before any use.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Schema:</strong> How many record fields are required? <strong>Answer:</strong> Six.</li>
+<li><strong>Extra field:</strong> Is an unknown field accepted? <strong>Answer:</strong> No; the schema is exact.</li>
+<li><strong>Missing field:</strong> Is an absent source accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Instrument:</strong> Does a nonblank identifier prove global identity? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Is <code>USD</code> structurally accepted? <strong>Answer:</strong> Yes; it is three uppercase ASCII letters.</li>
+<li><strong>Currency validity:</strong> Does that format check prove ISO membership? <strong>Answer:</strong> No.</li>
+<li><strong>FX:</strong> Does a currency label perform conversion? <strong>Answer:</strong> No.</li>
+<li><strong>Price:</strong> Is zero accepted by this validation layer? <strong>Answer:</strong> No; this contract requires a strictly positive price.</li>
+<li><strong>Lower layer:</strong> Can Section 21.9 represent an ending price of zero? <strong>Answer:</strong> Yes; this layer deliberately has a narrower contract.</li>
+<li><strong>Type:</strong> Is integer <code>100</code> accepted as a price? <strong>Answer:</strong> No; use a built-in float such as <code>100.0</code>.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> accepted as a price? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Is it accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Is it accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Observed time:</strong> What does it represent? <strong>Answer:</strong> The time of the price observation under the source contract.</li>
+<li><strong>Availability:</strong> What does it represent? <strong>Answer:</strong> When the record was available to the consumer under the source contract.</li>
+<li><strong>Decision time:</strong> What is <code>as_of</code>? <strong>Answer:</strong> The supplied cutoff for availability.</li>
+<li><strong>Timezone:</strong> Is a naive datetime accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Ordering:</strong> May availability precede observation? <strong>Answer:</strong> No.</li>
+<li><strong>Cutoff:</strong> May availability follow <code>as_of</code>? <strong>Answer:</strong> No.</li>
+<li><strong>Boundary:</strong> Is availability exactly at <code>as_of</code> accepted? <strong>Answer:</strong> Yes.</li>
+<li><strong>Pair:</strong> Must observation times strictly increase? <strong>Answer:</strong> Yes.</li>
+<li><strong>Identity:</strong> Must instrument labels match? <strong>Answer:</strong> Yes.</li>
+<li><strong>Currency match:</strong> Must currency labels match? <strong>Answer:</strong> Yes.</li>
+<li><strong>Source match:</strong> Must source labels match in this example? <strong>Answer:</strong> No; a real contract may require it.</li>
+<li><strong>Basis:</strong> Does this code verify adjusted-price consistency? <strong>Answer:</strong> No.</li>
+<li><strong>Revisions:</strong> Does an availability timestamp alone prove correct historical revision selection? <strong>Answer:</strong> No.</li>
+<li><strong>Look-ahead:</strong> Can a revised record be unsuitable for a historical decision? <strong>Answer:</strong> Yes, if the revision was unavailable at that time.</li>
+<li><strong>Freshness:</strong> Does the code reject a stale but available price? <strong>Answer:</strong> No; freshness needs a separate rule.</li>
+<li><strong>Parsing:</strong> Does it parse date strings? <strong>Answer:</strong> No; it requires aware <code>datetime</code> objects.</li>
+<li><strong>Normalization:</strong> Does it normalize labels or timezone storage? <strong>Answer:</strong> No; values are preserved.</li>
+<li><strong>Return:</strong> What is the simple return from 100 to 110? <strong>Answer:</strong> 10% in exact arithmetic.</li>
+<li><strong>Distributions:</strong> Does that return include dividends? <strong>Answer:</strong> No.</li>
+<li><strong>Fees:</strong> Does it include fees and taxes? <strong>Answer:</strong> No.</li>
+<li><strong>Mutation:</strong> Does validation modify the input dictionary? <strong>Answer:</strong> No.</li>
+<li><strong>Frozen:</strong> Is a frozen record a durable audit log? <strong>Answer:</strong> No.</li>
+<li><strong>Quality:</strong> Does a successful validation prove the source is accurate? <strong>Answer:</strong> No.</li>
+<li><strong>Range:</strong> Can extreme finite prices cause return overflow? <strong>Answer:</strong> Yes; the lower-level function rejects a nonfinite result.</li>
+<li><strong>Logging:</strong> Should raw sensitive data be logged automatically? <strong>Answer:</strong> No; apply an explicit data-protection policy.</li>
+<li><strong>Evidence:</strong> Do the scoped passing checks certify the layer? <strong>Answer:</strong> No; wider numerical, data and model review remains pending.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.14 — Visualization Layer.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Updated package or export is not installed in the selected interpreter</td>
+<td>Check the environment and package version</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code> for schema</td>
+<td>Missing, extra or incorrectly typed field</td>
+<td>Compare the input with the exact contract</td>
+</tr>
+<tr class="odd">
+<td>Timestamp rejection</td>
+<td>Naive timestamp or invalid availability ordering</td>
+<td>Resolve timezone and source timing according to policy</td>
+</tr>
+<tr class="even">
+<td>Pair rejected</td>
+<td>Instrument, currency or observation ordering differs</td>
+<td>Reconcile identifiers and timing; do not silently convert</td>
+</tr>
+<tr class="odd">
+<td>Validated result is financially misleading</td>
+<td>Source, adjustment, revision or freshness assumptions are wrong</td>
+<td>Inspect provenance and perform independent financial review</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/datetime.html#aware-and-naive-objects">Python documentation: aware and naive datetime objects</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isfinite">Python documentation: <code>math.isfinite</code></a></li>
+<li><a href="21.09-return-and-performance-module.html">Section 21.9 — Return and Performance Module</a></li>
+<li><a href="21.02-requirements-and-assumptions.html">Section 21.2 — Requirements and Assumptions</a></li>
+</ul>
+<p><strong>Next:</strong> 21.14 — Visualization Layer.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.12-simulation-module.html">Previous · 21.12 — Simulation Module</a><a href="21.14-visualization-layer.html">Next · 21.14 — Visualization Layer</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

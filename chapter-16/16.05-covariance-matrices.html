@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.5 — Covariance Matrices</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="165--covariance-matrices">16.5 — Covariance Matrices</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Construct covariance matrices from aligned asset returns; interpret diagonal and off-diagonal elements; distinguish sample and population conventions; evaluate symmetry, positive semidefiniteness, and estimation error; transform covariance into correlation; and use the quadratic form to measure portfolio variance.</p>
+<h2 id="1-why-covariance-matrices-matter">1. Why covariance matrices matter</h2>
+<p>A portfolio's risk depends not only on the volatility of individual holdings but also on <strong>how their returns move together</strong>. Covariance quantifies joint deviations from expected returns. A covariance matrix organizes every pairwise covariance for n assets into one n×n structure.</p>
+<p>For an asset return vector <strong>R=(R₁,…,Rₙ)ᵀ</strong>, define:</p>
+<p><strong>Σᵢⱼ=Cov(Rᵢ,Rⱼ)=E[(Rᵢ−μᵢ)(Rⱼ−μⱼ)].</strong></p>
+<p>The matrix <strong>Σ=[Σᵢⱼ]</strong> is the population covariance matrix, assuming the relevant moments exist.</p>
+<h2 id="2-matrix-anatomy">2. Matrix anatomy</h2>
+<p>For three assets:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>         A         B         C
+A   Var(A)   Cov(A,B)  Cov(A,C)
+B   Cov(B,A) Var(B)    Cov(B,C)
+C   Cov(C,A) Cov(C,B)  Var(C)</code></pre>
+<p>Diagonal elements are variances, <strong>Σᵢᵢ=σᵢ²</strong>. Off-diagonal elements are covariances. Covariance is symmetric, so <strong>Σᵢⱼ=Σⱼᵢ</strong>.</p>
+<p>Covariance carries squared return units. Its numerical magnitude depends on whether returns are decimals or percentages, so never mix scales.</p>
+<h2 id="3-sample-covariance-estimator">3. Sample covariance estimator</h2>
+<p>For T synchronized observations of n assets, with sample mean for asset i:</p>
+<p><strong>R̄ᵢ=(1/T)ΣₜRᵢ,ₜ</strong>,</p>
+<p>the usual sample covariance is:</p>
+<p><strong>Sᵢⱼ=[Σₜ(Rᵢ,ₜ−R̄ᵢ)(Rⱼ,ₜ−R̄ⱼ)]/(T−1)</strong>.</p>
+<p>The <strong>T−1</strong> denominator is appropriate for the usual unbiased covariance estimator under iid sampling assumptions. A descriptive population covariance of the observed dataset instead divides by <strong>T</strong>.</p>
+<p>The denominator choice must be explicit; do not combine inconsistent conventions in one matrix.</p>
+<h2 id="4-worked-two-asset-example">4. Worked two-asset example</h2>
+<p>Suppose three aligned observations:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table>
+</div><p>Means are Ā=2 and B̄=4. Deviations are A=[−1,0,1] and B=[−2,0,2].</p>
+<p>Sample variances:</p>
+<p><strong>S_AA=(1+0+1)/2=1</strong>.</p>
+<p><strong>S_BB=(4+0+4)/2=4</strong>.</p>
+<p>Sample covariance:</p>
+<p><strong>S_AB=[(−1)(−2)+0+(1)(2)]/2=2</strong>.</p>
+<p>Thus:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>S = [[1, 2],
+     [2, 4]]</code></pre>
+<p>This matrix is symmetric and positive semidefinite. It is singular because B is exactly twice A in this example.</p>
+<h2 id="5-covariance-and-correlation">5. Covariance and correlation</h2>
+<p>The Pearson correlation between two nonconstant asset returns is:</p>
+<p><strong>ρᵢⱼ=Σᵢⱼ/(σᵢσⱼ)</strong>.</p>
+<p>In matrix form, when all standard deviations are positive:</p>
+<p><strong>C=D⁻¹ΣD⁻¹</strong>, where <strong>D=diag(σ₁,…,σₙ)</strong>.</p>
+<p>For the preceding example, σ_A=1, σ_B=2, and ρ_AB=2/(1×2)=1.</p>
+<p>A zero-variance asset has undefined Pearson correlation with other assets; do not replace that undefined result with zero.</p>
+<h2 id="6-portfolio-variance-as-a-quadratic-form">6. Portfolio variance as a quadratic form</h2>
+<p>For a fixed vector of starting weights <strong>w</strong>, portfolio return is <strong>Rₚ=wᵀR</strong>. Its variance is:</p>
+<p><strong>Var(Rₚ)=wᵀΣw=ΣᵢΣⱼwᵢwⱼΣᵢⱼ</strong>.</p>
+<p>For two assets:</p>
+<p><strong>σₚ²=w₁²σ₁²+w₂²σ₂²+2w₁w₂Cov(R₁,R₂)</strong>.</p>
+<p>This formula is central to portfolio mathematics and will be developed in more depth in Section 16.6.</p>
+<h2 id="7-worked-portfolio-variance-example">7. Worked portfolio variance example</h2>
+<p>Consider:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>Σ = [[0.04, 0.01],
+     [0.01, 0.09]]
+w = [0.6, 0.4]</code></pre>
+<p>Then:</p>
+<p><strong>σₚ²=.6²(.04)+2(.6)(.4)(.01)+.4²(.09)</strong></p>
+<p><strong>=.0144+.0048+.0144=.0336.</strong></p>
+<p>Portfolio standard deviation is <strong>√.0336≈.1833</strong>, or approximately 18.33% for the return horizon used by the matrix.</p>
+<p>This is a mathematical illustration; it is not a calibrated market risk forecast.</p>
+<h2 id="8-symmetry-and-positive-semidefiniteness">8. Symmetry and positive semidefiniteness</h2>
+<p>A valid covariance matrix is symmetric and <strong>positive semidefinite (PSD)</strong>:</p>
+<p><strong>aᵀΣa≥0 for every real vector a</strong>.</p>
+<p>This property follows because aᵀΣa is the variance of a linear combination of returns.</p>
+<p>Negative portfolio variance is mathematically impossible. A material negative quadratic form indicates invalid input, an inconsistent estimator, or a numerical defect.</p>
+<p>A matrix can be PSD yet singular. For example, perfectly collinear asset returns produce redundant risk directions.</p>
+<h2 id="9-rank-and-small-samples">9. Rank and small samples</h2>
+<p>For T complete aligned observations, the sample covariance matrix has rank at most <strong>min(n,T−1)</strong>. If the number of assets n exceeds T−1, the sample matrix must be singular.</p>
+<p>This matters for portfolio optimization, where a matrix inverse may be required. An apparently precise high-dimensional covariance estimate may be numerically unstable or impossible to invert.</p>
+<p>Do not assume more assets automatically provide more independent information.</p>
+<h2 id="10-missing-observations-and-calendar-alignment">10. Missing observations and calendar alignment</h2>
+<p>Covariance requires matching return horizons and timestamps. Different exchange holidays, stale prices, currency conversion, and corporate actions can distort pairwise relationships.</p>
+<p><strong>Listwise deletion</strong> uses observations complete across all assets and retains a coherent common sample, though it can reduce sample size and introduce selection bias.</p>
+<p><strong>Pairwise deletion</strong> uses different subsets for different covariance entries and can produce a matrix that is not PSD.</p>
+<p>Document the observation universe, date intersection, missing-data policy, and whether a covariance estimator enforces PSD.</p>
+<h2 id="11-covariance-estimation-error">11. Covariance estimation error</h2>
+<p>Historical covariance estimates can be noisy, especially with short samples or many assets. Financial correlations can also change sharply during stress.</p>
+<p>Common approaches include:</p>
+<ul>
+<li>Historical sample covariance.</li>
+<li>Rolling-window covariance.</li>
+<li>Exponentially weighted covariance.</li>
+<li>Shrinkage toward a structured target.</li>
+<li>Factor-model covariance.</li>
+<li>Scenario and stress covariance estimates.</li>
+</ul>
+<p>Each method trades flexibility, stability, and model assumptions. Shrinkage can improve conditioning but does not guarantee future risk accuracy.</p>
+<h2 id="12-annualization-and-time-scale">12. Annualization and time scale</h2>
+<p>Under sufficiently strong assumptions, including independent daily return increments with stable covariance, annual covariance is approximately:</p>
+<p><strong>Σ_annual≈252Σ_daily</strong>.</p>
+<p>Corresponding volatility scales by <strong>√252</strong>. Serial dependence, time-varying volatility, and irregular calendars can invalidate naive scaling.</p>
+<p>For a portfolio with multiple currencies, ensure the covariance matrix and weights refer to a common base-currency return convention.</p>
+<h2 id="13-risk-interpretation">13. Risk interpretation</h2>
+<p>A positive covariance means the assets tend to deviate in the same direction relative to their means. A negative covariance means they tend to deviate in opposite directions.</p>
+<p>Neither covariance nor correlation establishes causality. A low historical covariance is not a guarantee of protection during a crisis.</p>
+<h2 id="14-python-reference-implementation">14. Python reference implementation</h2>
+<p>Save as <code>covariance_matrices.py</code>. The implementation uses only the Python standard library and includes <strong>12 reference unit tests</strong>. It calculates sample or population covariance, correlation from a covariance matrix, and portfolio quadratic-form variance.</p>
+<p>Numeric policy: integers and displayed-decimal float inputs use rational intermediates; required float outputs must remain finite and preserve nonzero values or raise <code>ValueError</code>. Decimal roots use 80-digit precision. Inputs must already share asset order, units, currency and horizon; labels/timestamps are not inferred. Both estimators require at least two complete rows, even with <code>ddof=0</code>.</p>
+<p>Both matrix consumers screen the full symmetric matrix. Symmetry tolerance is <code>1e-10 * max(abs(pair)) + 1e-12 * max(diagonal)</code>; accepted pairs are averaged. Negative diagonals and nonzero covariance rows for zero-variance assets are rejected. The PSD screen requires the matrix plus <code>delta * I</code>, where <code>delta=1e-12 * max(diagonal)</code>, to be PSD using rational Schur complements. This is a scale-relative numerical screen, not proof that a tolerated matrix is exactly PSD. As in Section 16.6, reject any negative exact portfolio variance after screening. With equal weights, unit variances and covariance −1, the hedge has zero variance. Changing that covariance to −1.0000000000005 passes the matrix tolerance but gives variance −2.5 × 10⁻¹³. Reporting zero would hide the inconsistent estimate. Check the inputs before using the result. Correlation magnitudes exceeding one by at most <code>1e-12</code> are clipped to one; larger values are rejected. No absolute variance floor hides invalid tiny-unit matrices.</p>
+<p><code>portfolio_variance</code> accepts general finite signed exposures, including zero weights; it does not require a unit investment budget or validate financing/margin. Float rounding of estimated matrix entries can affect near-singular results; conditioning, high-dimensional performance and economic calibration remain outside this educational implementation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+from typing import Optional, Sequence, Union
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator)/Decimal(x.denominator)).sqrt()
+
+def validate_rows(rows: Sequence[Sequence[float]]) -&gt; list[list[Fraction]]:
+    if not isinstance(rows,(list,tuple)) or len(rows)&lt;2:
+        raise ValueError("at least two observations required")
+    if any(not isinstance(r,(list,tuple)) or not r for r in rows):
+        raise ValueError("nonempty rows required")
+    n=len(rows[0])
+    if any(len(r)!=n for r in rows):
+        raise ValueError("rectangular aligned data required")
+    return [[exact(x) for x in row] for row in rows]
+
+def covariance_matrix(rows: Sequence[Sequence[float]], ddof: int = 1) -&gt; list[list[float]]:
+    data=validate_rows(rows)
+    t=len(data)
+    if type(ddof) is not int or ddof not in (0,1):
+        raise ValueError("ddof must be 0 or 1")
+    n=len(data[0])
+    means=[sum((row[j] for row in data), Fraction(0))/t for j in range(n)]
+    centered=[[row[j]-means[j] for j in range(n)] for row in data]
+    return [[report(sum((row[i]*row[j] for row in centered), Fraction(0))/(t-ddof))
+             for j in range(n)] for i in range(n)]
+
+def psd(a: list[list[Fraction]]) -&gt; bool:
+    # Exact Schur complements; a zero pivot must have an all-zero row.
+    exact_a=[row[:] for row in a]
+    for k in range(len(exact_a)):
+        pivot=exact_a[k][k]
+        if pivot&lt;0:
+            return False
+        if pivot==0:
+            if any(exact_a[k][j]!=0 for j in range(k+1,len(exact_a))):
+                return False
+            continue
+        for i in range(k+1,len(exact_a)):
+            for j in range(i,len(exact_a)):
+                exact_a[i][j]-=exact_a[i][k]*exact_a[k][j]/pivot
+                exact_a[j][i]=exact_a[i][j]
+    return True
+
+def validate_covariance(cov: Sequence[Sequence[float]], n: Optional[int] = None) -&gt; tuple[list[list[Fraction]], Fraction]:
+    if not isinstance(cov,(list,tuple)) or not cov:
+        raise ValueError("nonempty square covariance required")
+    if n is None:
+        n=len(cov)
+    if len(cov)!=n or any(not isinstance(row,(list,tuple)) or len(row)!=n for row in cov):
+        raise ValueError("square aligned covariance required")
+    a=[[exact(x) for x in row] for row in cov]
+    if any(a[i][i]&lt;0 for i in range(n)):
+        raise ValueError("negative asset variance")
+    scale=max(a[i][i] for i in range(n))
+    tolerance=scale*Fraction(1,10**12)
+    for i in range(n):
+        for j in range(i+1,n):
+            if abs(a[i][j]-a[j][i])&gt;max(abs(a[i][j]),abs(a[j][i]))*Fraction(1,10**10)+tolerance:
+                raise ValueError("covariance must be symmetric within stated tolerance")
+            a[i][j]=a[j][i]=(a[i][j]+a[j][i])/2
+    if any(a[i][i]==0 and any(a[i][j]!=0 for j in range(n)) for i in range(n)):
+        raise ValueError("zero variance requires zero covariance row")
+    shifted=[[a[i][j]+(tolerance if i==j else 0) for j in range(n)] for i in range(n)]
+    if not psd(shifted):
+        raise ValueError("covariance is not PSD within scale-relative tolerance")
+    return a,tolerance
+
+def portfolio_variance(weights: Sequence[float], cov: Sequence[Sequence[float]]) -&gt; float:
+    if not isinstance(weights,(list,tuple)) or not weights:
+        raise ValueError("nonempty finite weights required")
+    w=[exact(x) for x in weights]
+    a,_=validate_covariance(cov,len(w))
+    result=sum((w[i]*a[i][j]*w[j] for i in range(len(w)) for j in range(len(w))), Fraction(0))
+    if result &lt; 0:
+        raise ValueError("negative exact requested quadratic form. Review tolerated covariance")
+    return report(result)
+
+def correlation_matrix(cov: Sequence[Sequence[float]]) -&gt; list[list[float]]:
+    a,_=validate_covariance(cov)
+    n=len(a)
+    if any(a[i][i]==0 for i in range(n)):
+        raise ValueError("correlation undefined for zero variance")
+    result=[]
+    for i in range(n):
+        row=[]
+        for j in range(n):
+            magnitude=root(a[i][j]**2/(a[i][i]*a[j][j]))
+            if magnitude&gt;Decimal("1.000000000001"):
+                raise ValueError("correlation outside [-1,1] beyond tolerance")
+            value=report(min(magnitude,Decimal(1)))
+            row.append(-value if a[i][j]&lt;0 else value)
+        result.append(row)
+    return result
+
+class CovarianceTests(unittest.TestCase):
+    def test_01_sample(self) -&gt; None: self.assertEqual(covariance_matrix([[1,2],[2,4],[3,6]]),[[1,2],[2,4]])
+    def test_02_population(self) -&gt; None: self.assertAlmostEqual(covariance_matrix([[1],[2],[3]],0)[0][0],2/3)
+    def test_03_symmetry(self) -&gt; None:
+        c=covariance_matrix([[1,2],[2,4],[3,6]])
+        self.assertEqual(c[0][1],c[1][0])
+    def test_04_variance(self) -&gt; None: self.assertAlmostEqual(portfolio_variance([.5,.5],[[1,0],[0,1]]),.5)
+    def test_05_perfect(self) -&gt; None: self.assertAlmostEqual(portfolio_variance([.5,.5],[[1,2],[2,4]]),2.25)
+    def test_06_hedge(self) -&gt; None: self.assertAlmostEqual(portfolio_variance([.5,.5],[[1,-1],[-1,1]]),0)
+    def test_07_correlation(self) -&gt; None: self.assertAlmostEqual(correlation_matrix([[1,2],[2,4]])[0][1],1)
+    def test_08_negative(self) -&gt; None: self.assertAlmostEqual(correlation_matrix([[1,-1],[-1,1]])[0][1],-1)
+    def test_09_one_asset(self) -&gt; None: self.assertEqual(covariance_matrix([[1],[3]]),[[2]])
+    def test_10_zero_weights(self) -&gt; None: self.assertEqual(portfolio_variance([0,0],[[1,0],[0,1]]),0)
+    def test_11_invalid_data(self) -&gt; None:
+        bad_rows: list[list[list[float]]] = [[[1,2]],[[1,2],[3]],[[1],[float("nan")]]]
+        for rows in bad_rows:
+            with self.assertRaises(ValueError):covariance_matrix(rows)
+    def test_12_invalid_matrix(self) -&gt; None:
+        self.assertEqual(portfolio_variance([.5,.5],[[1,-1],[-1,1]]),0)
+        with self.assertRaises(ValueError):
+            portfolio_variance([.5,.5],[[1,-1.0000000000005],[-1.0000000000005,1]])
+        for f in (lambda:portfolio_variance([.5,.5],[[1,2],[0,1]]),
+                  lambda:portfolio_variance([1],[[float("inf")]]),
+                  lambda:correlation_matrix([[0,0],[0,1]])):
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    example=[[.01,.02],[-.01,0],[.02,.03],[0,-.01]]
+    c=covariance_matrix(example)
+    print("Sample covariance:",c)
+    print("Equal-weight variance:",portfolio_variance([.5,.5],c))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python covariance_matrices.py
+python -m compileall -q covariance_matrices.py</code></pre>
+<p>These commands are provided for learners. Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; independent certification remains deferred.</p>
+<h2 id="15-hands-on-lab--two-asset-covariance-risk-engine">15. Hands-on lab — Two-asset covariance risk engine</h2>
+<p>Use the synthetic return rows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>rows = [[0.01, 0.02],
+        [-0.01, 0.00],
+        [0.02, 0.03],
+        [0.00, -0.01]]</code></pre>
+<ol type="1">
+<li>Label the two fictional assets A/B, four synchronized observation labels 1–4, common fictional USD and one shared period. Use decimal simple returns and complete rows; no real dates, missing data or market calibration are supplied.</li>
+<li>Calculate each asset's sample mean: [.005,.01]. Mean/centering calculations are learner steps; the source exports the resulting covariance, not a mean function.</li>
+<li>Center all observations.</li>
+<li>Use <code>ddof=1</code> and compute the 2×2 sample covariance matrix. Independently check it using pairwise observation differences.</li>
+<li>Verify symmetry.</li>
+<li>Calculate the two standard deviations from the diagonal using square roots; this lab derivation is supplemental to the source covariance function.</li>
+<li>Convert covariance to Pearson correlation.</li>
+<li>Calculate variance for weights [.5,.5].</li>
+<li>Compare with weights [1,0] and [0,1].</li>
+<li>Compare off-diagonal covariance 0, −sqrt(S_AA<em>S_BB), and +sqrt(S_AA</em>S_BB), keeping diagonals/weights fixed. These feasible two-asset PSD endpoints bound the equal-weight variance; do not change one entry without its symmetric partner.</li>
+<li>Repeat with <code>ddof=0</code>; each population entry and corresponding portfolio variance is 3/4 of its sample counterpart for these four rows. Correlation is unchanged.</li>
+<li>Record asset order, units, horizon, synchronized labels, missingness policy, denominator, input/listing hashes, code revision and actual outputs. Real timestamp availability and independent acceptance remain unexecuted.</li>
+</ol>
+<p>Scoped runnable evidence and baseline failures: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-covariance-review/README.md">Section 16.5 review</a>.</p>
+<p><strong>Acceptance gate:</strong> Symmetric covariance, nonnegative computed portfolio variances within numerical tolerance, and correct sample/population denominator handling.</p>
+<h2 id="16-thirty-worked-exercises">16. Thirty worked exercises</h2>
+<h3 id="exercise-01--sample-covariance">Exercise 01 — Sample covariance</h3>
+<p><strong>Question:</strong> X=[1,2,3], Y=[2,4,6].</p>
+<p><strong>Worked solution:</strong> 2.</p>
+<h3 id="exercise-02--sample-variance">Exercise 02 — Sample variance</h3>
+<p><strong>Question:</strong> X=[1,2,3].</p>
+<p><strong>Worked solution:</strong> 1.</p>
+<h3 id="exercise-03--population-covariance">Exercise 03 — Population covariance</h3>
+<p><strong>Question:</strong> Same X and Y.</p>
+<p><strong>Worked solution:</strong> 4/3.</p>
+<h3 id="exercise-04--covariance-matrix">Exercise 04 — Covariance matrix</h3>
+<p><strong>Question:</strong> Same aligned observations.</p>
+<p><strong>Worked solution:</strong> [[1,2],[2,4]].</p>
+<h3 id="exercise-05--matrix-symmetry">Exercise 05 — Matrix symmetry</h3>
+<p><strong>Question:</strong> Σ₁₂=2.</p>
+<p><strong>Worked solution:</strong> Σ₂₁=2.</p>
+<h3 id="exercise-06--diagonal">Exercise 06 — Diagonal</h3>
+<p><strong>Question:</strong> Σ₁₁=1.</p>
+<p><strong>Worked solution:</strong> Asset 1 variance is 1.</p>
+<h3 id="exercise-07--perfect-positive-correlation">Exercise 07 — Perfect positive correlation</h3>
+<p><strong>Question:</strong> Σ=[[1,2],[2,4]].</p>
+<p><strong>Worked solution:</strong> ρ=1.</p>
+<h3 id="exercise-08--perfect-negative-correlation">Exercise 08 — Perfect negative correlation</h3>
+<p><strong>Question:</strong> Σ=[[1,−1],[−1,1]].</p>
+<p><strong>Worked solution:</strong> ρ=−1.</p>
+<h3 id="exercise-09--uncorrelated-case">Exercise 09 — Uncorrelated case</h3>
+<p><strong>Question:</strong> Σ=[[1,0],[0,1]].</p>
+<p><strong>Worked solution:</strong> Covariance 0; correlation 0.</p>
+<h3 id="exercise-10--equal-weight-variance">Exercise 10 — Equal-weight variance</h3>
+<p><strong>Question:</strong> w=[.5,.5], Σ=I.</p>
+<p><strong>Worked solution:</strong> 0.5.</p>
+<h3 id="exercise-11--equal-weight-sd">Exercise 11 — Equal-weight SD</h3>
+<p><strong>Question:</strong> Previous.</p>
+<p><strong>Worked solution:</strong> √.5≈.7071.</p>
+<h3 id="exercise-12--perfectly-correlated-assets">Exercise 12 — Perfectly correlated assets</h3>
+<p><strong>Question:</strong> w=[.5,.5], Σ=[[1,2],[2,4]].</p>
+<p><strong>Worked solution:</strong> Variance=2.25.</p>
+<h3 id="exercise-13--perfect-hedge">Exercise 13 — Perfect hedge</h3>
+<p><strong>Question:</strong> w=[.5,.5], Σ=[[1,−1],[−1,1]].</p>
+<p><strong>Worked solution:</strong> Variance=0.</p>
+<h3 id="exercise-14--units">Exercise 14 — Units</h3>
+<p><strong>Question:</strong> Returns measured in decimal units.</p>
+<p><strong>Worked solution:</strong> Covariance in squared decimal-return units.</p>
+<h3 id="exercise-15--percent-scaling">Exercise 15 — Percent scaling</h3>
+<p><strong>Question:</strong> Return values multiplied by 100.</p>
+<p><strong>Worked solution:</strong> Covariance scales by 10,000.</p>
+<h3 id="exercise-16--sample-size">Exercise 16 — Sample size</h3>
+<p><strong>Question:</strong> T=2, n=5.</p>
+<p><strong>Worked solution:</strong> Sample covariance rank ≤1; singular.</p>
+<h3 id="exercise-17--psd">Exercise 17 — PSD</h3>
+<p><strong>Question:</strong> For any vector a.</p>
+<p><strong>Worked solution:</strong> aᵀΣa≥0 for a valid covariance matrix.</p>
+<h3 id="exercise-18--correlation-undefined">Exercise 18 — Correlation undefined</h3>
+<p><strong>Question:</strong> Asset has zero variance.</p>
+<p><strong>Worked solution:</strong> Division by zero; undefined.</p>
+<h3 id="exercise-19--annualization">Exercise 19 — Annualization</h3>
+<p><strong>Question:</strong> Daily covariance Σd.</p>
+<p><strong>Worked solution:</strong> Approximate annual covariance 252Σd under iid daily returns.</p>
+<h3 id="exercise-20--pairwise-missingness">Exercise 20 — Pairwise missingness</h3>
+<p><strong>Question:</strong> Different date pairs per entry.</p>
+<p><strong>Worked solution:</strong> Matrix may cease to be PSD.</p>
+<h3 id="exercise-21--listwise-deletion">Exercise 21 — Listwise deletion</h3>
+<p><strong>Question:</strong> Use dates complete across assets.</p>
+<p><strong>Worked solution:</strong> Preserves aligned sample but can bias estimates.</p>
+<h3 id="exercise-22--shrinkage">Exercise 22 — Shrinkage</h3>
+<p><strong>Question:</strong> Noisy sample covariance.</p>
+<p><strong>Worked solution:</strong> Combine with structured target under justified estimator.</p>
+<h3 id="exercise-23--diversification">Exercise 23 — Diversification</h3>
+<p><strong>Question:</strong> Low covariance between holdings.</p>
+<p><strong>Worked solution:</strong> Lower covariance reduces variance for fixed nonzero long-only weights when variances are held fixed and both compared matrices remain feasible (PSD).</p>
+<h3 id="exercise-24--time-alignment">Exercise 24 — Time alignment</h3>
+<p><strong>Question:</strong> One asset shifted one day.</p>
+<p><strong>Worked solution:</strong> This measures a lagged relationship rather than the intended same-period covariance; the numeric effect depends on the data.</p>
+<h3 id="exercise-25--covariance-versus-causality">Exercise 25 — Covariance versus causality</h3>
+<p><strong>Question:</strong> Positive covariance.</p>
+<p><strong>Worked solution:</strong> Does not establish causation.</p>
+<h3 id="exercise-26--rolling-covariance">Exercise 26 — Rolling covariance</h3>
+<p><strong>Question:</strong> Window size 3, T=5.</p>
+<p><strong>Worked solution:</strong> 3 full rolling windows.</p>
+<h3 id="exercise-27--eigenvalues">Exercise 27 — Eigenvalues</h3>
+<p><strong>Question:</strong> Covariance has negative eigenvalue beyond numerical tolerance.</p>
+<p><strong>Worked solution:</strong> Not PSD; investigate estimator or data.</p>
+<h3 id="exercise-28--portfolio-formula">Exercise 28 — Portfolio formula</h3>
+<p><strong>Question:</strong> w=[.6,.4], Σ=[[.04,.01],[.01,.09]].</p>
+<p><strong>Worked solution:</strong> Variance=.6²(.04)+2(.6)(.4)(.01)+.4²(.09)=.0336.</p>
+<h3 id="exercise-29--portfolio-volatility">Exercise 29 — Portfolio volatility</h3>
+<p><strong>Question:</strong> Previous.</p>
+<p><strong>Worked solution:</strong> √.0336≈.1833.</p>
+<h3 id="exercise-30--covariance-sensitivity">Exercise 30 — Covariance sensitivity</h3>
+<p><strong>Question:</strong> Raise Σ₁₂ holding other terms fixed.</p>
+<p><strong>Worked solution:</strong> Variance changes by 2w₁w₂ΔΣ₁₂.</p>
+<h2 id="17-troubleshooting">17. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Asymmetric covariance</td>
+<td>Implementation or data defect</td>
+<td>Recheck estimator and ordering</td>
+</tr>
+<tr class="even">
+<td>Negative portfolio variance</td>
+<td>Non-PSD matrix or numerical problem</td>
+<td>Validate PSD and data</td>
+</tr>
+<tr class="odd">
+<td>Singular matrix</td>
+<td>Collinear assets or insufficient observations</td>
+<td>Diagnose rank; use justified regularization</td>
+</tr>
+<tr class="even">
+<td>Correlation exceeds ±1</td>
+<td>Inconsistent scales or estimator</td>
+<td>Recompute on aligned data</td>
+</tr>
+<tr class="odd">
+<td>Zero variance</td>
+<td>Constant return series</td>
+<td>Mark correlation undefined</td>
+</tr>
+<tr class="even">
+<td>Correlation changes after join</td>
+<td>Timestamp mismatch</td>
+<td>Audit alignment</td>
+</tr>
+<tr class="odd">
+<td>PSD fails with pairwise deletion</td>
+<td>Different sample subsets</td>
+<td>Use coherent PSD estimator</td>
+</tr>
+<tr class="even">
+<td>Volatility inflated 100×</td>
+<td>Percent/decimal mix</td>
+<td>Normalize units</td>
+</tr>
+<tr class="odd">
+<td>Optimizer unstable</td>
+<td>Noisy or ill-conditioned matrix</td>
+<td>Assess conditioning and estimation method</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="18-publication-status">18. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.6 — Portfolio Variance.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html">NumPy correlation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal report calculations use explicit local arithmetic contexts rather than inheriting caller rounding, exponent range or traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-portfolio-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="16.04-expected-portfolio-return.html">Previous · 16.4 — Expected Portfolio Return</a><a href="16.06-portfolio-variance.html">Next · 16.6 — Portfolio Variance</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

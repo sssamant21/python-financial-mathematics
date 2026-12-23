@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.9 — Extra Payments and Prepayment</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="119--extra-payments-and-prepayment">11.9 — Extra Payments and Prepayment</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain scheduled versus extra principal payments; model how prepayment changes loan balances, interest, and payoff time; distinguish term reduction from loan recasting; compare prepayment scenarios; and implement a reconciled Python simulation.</p>
+<h2 id="1-why-prepay-a-loan">1. Why prepay a loan?</h2>
+<p>A borrower may pay more than the required installment to reduce principal faster. Because future interest generally accrues on the remaining principal, an additional principal payment can reduce total interest and shorten the repayment term.</p>
+<p>A <strong>scheduled payment</strong> covers the contractually required installment. An <strong>extra principal payment</strong> is an additional amount explicitly applied to the outstanding principal. The allocation matters: an advance payment held for a future installment may not have the same effect as an immediate principal reduction.</p>
+<h2 id="2-starting-point-a-level-payment-loan">2. Starting point: a level-payment loan</h2>
+<p>Let original principal be L, constant effective periodic interest rate r, and original number of end-of-period installments n. The scheduled payment is:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)]</strong>, for r &gt; 0; <strong>A=L/n</strong> for r=0.</p>
+<p>The ordinary balance recurrence without extra payments is:</p>
+<p><strong>B(k) = B(k-1)(1+r) - A.</strong></p>
+<p>For this section, extra payments occur <strong>at the same time as</strong> the scheduled end-of-period installment, after interest for the period is calculated.</p>
+<h2 id="3-recurrence-with-extra-principal">3. Recurrence with extra principal</h2>
+<p>Let E(k) be an additional principal payment in period k. Ignoring overpayment, the modified recurrence is:</p>
+<p><strong>B(k) = B(k-1)(1+r) - A(k) - E(k).</strong></p>
+<p>Here A(k) is the actual scheduled installment paid in period k. The final installment may be smaller than A if the remaining amount due is less than the regular installment.</p>
+<p>To avoid a negative balance:</p>
+<p><strong>Scheduled(k) = min(A, B(k-1)(1+r)).</strong></p>
+<p><strong>Extra(k) = min(requested extra, max(0, B(k-1)(1+r)-Scheduled(k))).</strong></p>
+<p><strong>B(k) = max(0, B(k-1)(1+r)-Scheduled(k)-Extra(k)).</strong></p>
+<p>These equations apply to the educational simulation, which has no fees, penalties, irregular accrual dates, or payment-processing delays.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>A borrower takes a $10,000 loan at 0.5% monthly interest for 24 months.</p>
+<p>The original scheduled payment is:</p>
+<p><strong>A = 10000 × 0.005/[1-(1.005)^(-24)] ≈ $443.21.</strong></p>
+<p>Without prepayment, the schedule lasts 24 installments. If the borrower instead adds <strong>$100 of principal every month</strong>, the first-period calculation is:</p>
+<ul>
+<li>Opening balance: $10,000.</li>
+<li>Interest: $50.</li>
+<li>Scheduled installment: approximately $443.21.</li>
+<li>Extra principal: $100.</li>
+<li>Total payment: approximately $543.21.</li>
+<li>Closing balance: approximately $9,506.79.</li>
+</ul>
+<p>The extra $100 lowers the next month's interest because the balance is $100 lower than under the original schedule. The simulation calculates the shortened payoff date and interest savings without assuming the final payment is a full installment.</p>
+<h2 id="5-comparing-strategies">5. Comparing strategies</h2>
+<p>Two useful scenarios are:</p>
+<p><strong>Preserve payment, shorten term.</strong> Continue the original scheduled payment after each extra principal contribution. The debt is repaid earlier, and total interest is generally lower.</p>
+<p><strong>Recast or re-amortize.</strong> Subject to lender approval and contract terms, the payment is recalculated over a remaining term after a principal reduction. This can lower future required payments but does not necessarily shorten the contractual maturity.</p>
+<p>The reference lab models the first strategy only. It does not automatically recast the loan.</p>
+<h2 id="6-prepayment-timing-matters">6. Prepayment timing matters</h2>
+<p>An extra principal payment earlier in the schedule typically saves more interest than the same payment made later, all else equal, because the reduced balance affects more future interest-accrual periods.</p>
+<p>A one-time prepayment and recurring prepayments are different strategies. The timing, amount, and whether the borrower continues regular payments must be explicit.</p>
+<h2 id="7-measuring-savings">7. Measuring savings</h2>
+<p>Run two schedules under identical assumptions:</p>
+<ul>
+<li><strong>Baseline:</strong> no extra principal.</li>
+<li><strong>Prepayment:</strong> specified extra principal and start period.</li>
+</ul>
+<p>Then compute:</p>
+<p><strong>Interest savings = Baseline interest - Prepayment interest.</strong></p>
+<p><strong>Periods saved = Baseline payoff period - Prepayment payoff period.</strong></p>
+<p><strong>Total cash paid = Original principal + Actual interest</strong>, in this no-fee model.</p>
+<p>A prepayment is not automatically the best use of cash. Liquidity, emergency reserves, other debt rates, tax considerations, investment risk, and any prepayment penalty may matter. This chapter illustrates the loan mathematics rather than giving personalized financial advice.</p>
+<h2 id="8-reconciliation-and-controls">8. Reconciliation and controls</h2>
+<p>A correct simulation should verify that:</p>
+<ol type="1">
+<li>Interest equals the opening balance multiplied by the periodic rate.</li>
+<li>Actual payment equals scheduled plus extra principal.</li>
+<li>Closing balance equals opening balance plus interest minus actual payment.</li>
+<li>Total principal reduction equals original principal at payoff.</li>
+<li>Final balance is zero within numerical tolerance.</li>
+<li>No installment exceeds the amount due under the model.</li>
+</ol>
+<p>Real loans may have prepayment restrictions, minimum amounts, or different posting rules. Always check contractual terms.</p>
+<h2 id="9-hands-on-python-lab">9. Hands-on Python lab</h2>
+<p>Save as <code>extra_payments_and_prepayment.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python extra_payments_and_prepayment.py
+python -m compileall -q extra_payments_and_prepayment.py</code></pre>
+<p>Use Python 3.9 or later and its standard library; no earlier lab or fixture is required. The lab treats the decimal text of each input as the model input and keeps the recurrence exact until reporting float results. It rejects positive amounts below the smallest positive float or above the supported range. The exact rational arithmetic is intended for teaching-sized terms, not bulk servicing. The lab simulates recurring extra principal payments, caps the last installment, reports payoff periods and interest, and includes <strong>12 unit tests</strong> for interest savings, shortened term, payment reconciliation, zero-rate loans, delayed extras, payoff caps, and input validation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Extra-payment amortization: preserve regular payment and shorten term."""
+import math
+import unittest
+from fractions import Fraction
+
+def _input(value: float, label: str, positive: bool = False) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite or value &lt; 0 or (positive and value == 0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT = Fraction(math.ulp(0.0))
+
+def _reported(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0 &lt; value &lt; _MIN_FLOAT:
+            raise OverflowError
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _terms(L: float, r: float, n: int) -&gt; tuple[Fraction, Fraction, Fraction]:
+    principal = _input(L, "principal", positive=True)
+    rate = _input(r, "rate")
+    if isinstance(n, bool) or not isinstance(n, int) or n &lt; 1:
+        raise ValueError("invalid term")
+    amount = principal/n if rate == 0 else principal*rate/(1-(1+rate)**-n)
+    _reported(amount, "regular installment")
+    return principal, rate, amount
+
+def payment(L: float, r: float, n: int) -&gt; float:
+    _, _, amount = _terms(L,r,n)
+    return _reported(amount, "regular installment")
+
+def simulate(L: float, r: float, n: int, extra: float = 0, first_extra_period: int = 1) -&gt; list[dict[str, float]]:
+    balance, rate, amount = _terms(L,r,n)
+    requested = _input(extra, "extra")
+    if isinstance(first_extra_period, bool) or not isinstance(first_extra_period, int) or first_extra_period &lt; 1:
+        raise ValueError("invalid extra start")
+    rows=[]
+    for k in range(1,n+1):
+        opening = balance
+        interest = opening*rate
+        due = opening+interest
+        _reported(due, "amount due")
+        scheduled = min(amount,due)
+        additional = min(requested,due-scheduled) if k&gt;=first_extra_period else Fraction(0)
+        paid = scheduled+additional
+        balance = due-paid
+        values = dict(opening=opening,interest=interest,scheduled=scheduled,
+                      extra=additional,payment=paid,closing=balance)
+        rows.append(dict(period=k,**{key:_reported(value,key) for key,value in values.items()}))
+        if balance == 0:
+            break
+    return rows
+
+def metrics(L: float, r: float, n: int, extra: float = 0, first_extra_period: int = 1) -&gt; dict[str, float]:
+    rows=simulate(L,r,n,extra,first_extra_period)
+    try:
+        interest = math.fsum(x["interest"] for x in rows)
+        paid = math.fsum(x["payment"] for x in rows)
+    except OverflowError as exc:
+        raise ValueError("schedule totals outside supported range") from exc
+    return dict(periods=len(rows),interest=interest,paid=paid,final_balance=rows[-1]["closing"])
+
+class Tests(unittest.TestCase):
+    def test_01_baseline_periods(self) -&gt; None: self.assertEqual(metrics(10000,.005,24)["periods"],24)
+    def test_02_baseline_final(self) -&gt; None: self.assertEqual(metrics(10000,.005,24)["final_balance"],0)
+    def test_03_extra_shortens(self) -&gt; None: self.assertLess(metrics(10000,.005,24,100)["periods"],24)
+    def test_04_extra_saves_interest(self) -&gt; None:
+        self.assertLess(metrics(10000,.005,24,100)["interest"],metrics(10000,.005,24)["interest"])
+    def test_05_principal_reconciliation(self) -&gt; None:
+        rows=simulate(10000,.005,24,100)
+        self.assertAlmostEqual(sum(x["payment"]-x["interest"] for x in rows),10000)
+    def test_06_payment_identity(self) -&gt; None:
+        for x in simulate(10000,.005,24,100):
+            self.assertAlmostEqual(x["payment"],x["scheduled"]+x["extra"])
+    def test_07_balance_identity(self) -&gt; None:
+        for x in simulate(10000,.005,24,100):
+            self.assertAlmostEqual(x["closing"],x["opening"]+x["interest"]-x["payment"],places=7)
+    def test_08_zero_rate(self) -&gt; None:
+        self.assertLess(metrics(1200,0,12,25)["periods"],12)
+        self.assertEqual(metrics(1200,0,12,25)["interest"],0)
+    def test_09_delayed_extra(self) -&gt; None:
+        self.assertGreaterEqual(metrics(10000,.005,24,100,12)["interest"],metrics(10000,.005,24,100,1)["interest"])
+    def test_10_large_extra(self) -&gt; None:
+        self.assertEqual(metrics(1000,.01,12,2000)["periods"],1)
+    def test_11_no_overpayment(self) -&gt; None:
+        rows=simulate(1000,.01,12,2000)
+        self.assertAlmostEqual(rows[-1]["payment"],1010)
+    def test_12_validation(self) -&gt; None:
+        for args in ((1000,.01,12,-1),(1000,.01,12,float("nan"))):
+            with self.assertRaises(ValueError): simulate(*args)
+        with self.assertRaises(ValueError): simulate(1000,.01,12,10,0)
+        with self.assertRaises(ValueError): payment(1e308,1,1)
+        with self.assertRaises(ValueError): payment(5e-324,0,2)
+        self.assertEqual(metrics(1e-10,0,4)["periods"],4)
+        self.assertGreater(simulate(1,0,2,.4999999999)[0]["closing"],0)
+
+if __name__=="__main__":
+    for extra in (0,50,100):
+        print(extra,metrics(10000,.005,24,extra))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="10-exercises-with-worked-answers">10. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is an extra principal payment? <strong>Answer:</strong> Money applied directly to principal beyond the scheduled installment.</li>
+<li><strong>Original payment:</strong> State the formula for A. <strong>Answer:</strong> A=Lr/[1-(1+r)^(-n)] for r&gt;0 and A=L/n for r=0.</li>
+<li><strong>Modified recurrence:</strong> Write the balance update with extra E(k). <strong>Answer:</strong> B(k)=B(k-1)(1+r)-A(k)-E(k).</li>
+<li><strong>First interest:</strong> What is first-period interest on $10,000 at 0.5%? <strong>Answer:</strong> $50.</li>
+<li><strong>First total payment:</strong> With a $443.21 scheduled payment and $100 extra, what is paid? <strong>Answer:</strong> Approximately $543.21.</li>
+<li><strong>First principal:</strong> How much of Exercise 5 reduces principal? <strong>Answer:</strong> Approximately $493.21.</li>
+<li><strong>First balance:</strong> Find the approximate new balance. <strong>Answer:</strong> $9,506.79.</li>
+<li><strong>Interest effect:</strong> Why does an extra principal payment lower future interest? <strong>Answer:</strong> Future interest is calculated on a smaller balance.</li>
+<li><strong>Term effect:</strong> What generally happens when regular installments are preserved? <strong>Answer:</strong> The payoff is no later than the baseline. It may occur earlier, or the final payment may simply be smaller.</li>
+<li><strong>Recast:</strong> Does a recast necessarily shorten the term? <strong>Answer:</strong> No; it often recalculates a lower installment over the remaining term.</li>
+<li><strong>Savings:</strong> How is interest savings calculated? <strong>Answer:</strong> Baseline total interest minus prepayment-scenario total interest.</li>
+<li><strong>Early versus late:</strong> Which identical prepayment generally saves more interest? <strong>Answer:</strong> The earlier payment, all else equal.</li>
+<li><strong>Last payment:</strong> Why cap the final payment? <strong>Answer:</strong> To prevent paying more than the remaining principal plus accrued interest.</li>
+<li><strong>Contract:</strong> What should a borrower verify before prepaying? <strong>Answer:</strong> Application to principal, timing, fees or penalties, and lender processing rules.</li>
+</ol>
+<h2 id="11-acceptance-checklist">11. Acceptance checklist</h2>
+<p>Specify the effective rate per payment period, regular installment, extra-payment start and cadence, posting convention, payoff cap, rounding policy, and whether the lender preserves the installment or recasts the loan. Reconcile every row and both scenario totals.</p>
+<h2 id="12-publication-status-and-continuation">12. Publication status and continuation</h2>
+<p>This manuscript contains prepayment recurrences, a worked scenario, comparison metrics, fourteen worked exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.10 — Refinancing Analysis.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-prepayment-penalty-en-1957/">CFPB — Prepayment penalties</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">CFPB — Owning a Home</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.08-mortgages.html">Previous · 11.8 — Mortgages</a><a href="11.10-refinancing-analysis.html">Next · 11.10 — Refinancing Analysis</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.6 — Cash-Flow Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="216--cash-flow-module">21.6 — Cash-Flow Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Represent a periodic cash-flow timeline, calculate net present value (NPV) using the capstone time-value module, define type, timing and numerical contracts, apply independent benchmarks and financial invariants, and distinguish a project's calculated NPV from a complete investment decision.</p>
+<h2 id="1-scope-and-assumptions">1. Scope and assumptions</h2>
+<p>The module values a <strong>nonempty sequence of deterministic cash flows</strong> at consecutive, equally spaced periods. Element zero occurs at time zero; element one occurs at the end of the first period, and so on. A single constant effective rate applies per period. Use zero entries for periods with no payment. Positive values denote inflows and negative values outflows from one consistent perspective. Every amount shares the same currency and units.</p>
+<p>The implementation does not handle calendar dates, day-count conventions, irregular dates, variable rates, credit, taxes, transaction costs, liquidity, currency conversion or uncertainty. It does not compute IRR. Model appropriateness depends on the intended use, inputs and assumptions; passing software checks cannot establish that appropriateness. This educational draft is not a production-certified financial library.</p>
+<h2 id="2-npv-and-timeline">2. NPV and timeline</h2>
+<p>For cash flows <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>,</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>C</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">C_0, C_1, \ldots, C_n</annotation></semantics></math></span> and a constant effective per-period rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>P</mi><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mfrac><msub><mi>C</mi><mi>t</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">NPV=\sum_{t=0}^{n}\frac{C_t}{(1+r)^t}.</annotation></semantics></math></span></p>
+<p>The initial flow is not discounted. For <code>[-100.0, 110.0]</code> at 10%, NPV is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>+</mo><mn>110</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-100+110/1.1=0</annotation></semantics></math></span> in exact arithmetic. For <code>[-100.0, 60.0, 60.0]</code>, it is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>+</mo><mn>60</mn><mi>/</mi><mn>1.1</mn><mo>+</mo><mn>60</mn><mi>/</mi><msup><mn>1.1</mn><mn>2</mn></msup><mo>≈</mo><mn>4.132231405</mn></mrow><annotation encoding="application/x-tex">-100+60/1.1+60/1.1^2\approx4.132231405</annotation></semantics></math></span>. At zero rate, the mathematical NPV is the sum of the flows; floating-point summation can differ due to rounding.</p>
+<p>A gap in timing must be represented explicitly: <code>[-100.0, 0.0, 121.0]</code> places 121 at the end of period two and gives zero NPV at 10% in exact arithmetic. A two-element sequence <code>[-100.0, 121.0]</code> instead places it at the end of period one. An annual rate cannot be used directly with monthly entries unless it has first been converted to an appropriate effective monthly rate.</p>
+<h2 id="3-interface-and-numerical-contract">3. Interface and numerical contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Policy for this teaching module</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Schedule</td>
+<td>A nonempty built-in <code>list</code> or <code>tuple</code> of finite built-in <code>float</code> values, at most 1,001 entries.</td>
+</tr>
+<tr class="even">
+<td>Timeline</td>
+<td>The first element is at time zero; subsequent elements are at consecutive period ends.</td>
+</tr>
+<tr class="odd">
+<td>Rate</td>
+<td>A finite built-in <code>float</code>, greater than −1, effective for each period.</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Unrounded finite <code>float</code> in the cash-flow units. No rounding or currency conversion.</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>Invalid types, empty or oversized schedule, invalid rate or unreportable final NPV raise <code>ValueError</code>.</td>
+</tr>
+<tr class="even">
+<td>Numerical method</td>
+<td>Exact rational backward recurrence on represented float inputs; round once at the final total.</td>
+</tr>
+</tbody>
+</table>
+</div><p>Integers, booleans, Decimal and other numeric types are rejected. The maximum length makes the largest index 1,000, within Section 21.5's 10,000-period limit. The reference method uses a backward recurrence with one rational division per entry; rational operand sizes may grow. The 1,001-entry limit is an illustrative resource bound, not a performance or accuracy guarantee. Review alternative algorithms, workload, input ranges and numerical error before use at scale.</p>
+<p>A rate must be validated even when the schedule has only a time-zero flow. The exact recurrence preserves represented-input contributions before rounding; a nonzero total that rounds to zero or a nonfinite total is rejected. Individual discounted terms need not be separately reportable.</p>
+<h2 id="4-reference-implementation">4. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, first apply the <code>time_value.py</code> and <code>__init__.py</code> updates from Section 21.5. Then create <code>src/financial_toolkit/cashflows.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational periodic cash-flow valuation."""
+
+import math
+from fractions import Fraction
+
+MAX_CASHFLOWS = 1_001
+
+
+def net_present_value(cashflows: list[float] | tuple[float, ...], rate: float) -&gt; float:
+    """Value a nonempty schedule at a constant effective per-period rate.
+
+    The first flow occurs at time zero. Inputs must be finite built-in floats;
+    rate must exceed -1. Return an unrounded float in cash-flow units.
+    Invalid inputs or an unreportable final NPV raise ValueError.
+    Exact represented-float inputs are evaluated before one final rounding.
+    """
+    if type(cashflows) not in (list, tuple) or not cashflows:
+        raise ValueError("cashflows must be a nonempty list or tuple")
+    if len(cashflows) &gt; MAX_CASHFLOWS:
+        raise ValueError("cashflows exceed the 1001-entry limit")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1.0:
+        raise ValueError("rate must be a finite float greater than -1")
+    if any(type(c) is not float or not math.isfinite(c) for c in cashflows):
+        raise ValueError("cashflows must contain finite floats")
+
+    base = 1 + Fraction(rate)
+    exact = Fraction(0)
+    for flow in reversed(cashflows):
+        exact = Fraction(flow) + exact / base
+    try:
+        total = float(exact)
+    except OverflowError as exc:
+        raise ValueError("cash-flow total overflow") from exc
+    if not math.isfinite(total) or (exact and total == 0):
+        raise ValueError("cash-flow total outside reportable float range")
+    return total</code></pre>
+<p>Update <code>src/financial_toolkit/__init__.py</code> to preserve all prior exports and add the new function:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+
+__all__ = ["future_value", "present_value", "present_value_one_period", "net_present_value"]</code></pre>
+<p>The function validates each element before calculating and does not modify the input schedule. It applies the same rate and periods as Section 21.5. This code is embedded in the manuscript; readers create the teaching files themselves. It does not add an installed package or separately verified code files to the repository.</p>
+<h2 id="5-worked-example-and-interpretation">5. Worked example and interpretation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import net_present_value
+
+flows = [-100.0, 60.0, 60.0]
+value = net_present_value(flows, 0.10)
+print(f"NPV: {value:.6f} amount units")  # approximately 4.132231</code></pre>
+<p>For this synthetic example, the present value of the two future inflows exceeds the initial outflow by about 4.132231 amount units at the specified rate. A positive NPV under these assumptions does not alone establish that an investment is appropriate: assess risk, uncertainty, financing, alternatives, taxes and other material factors. Formatting to six decimal places is display only, not proof of six accurate decimals or a rounding policy.</p>
+<p>At fixed timing and rate, NPV is additive and scales linearly in exact arithmetic. A positive future flow's contribution decreases as the rate rises, but the NPV of a mixed-sign schedule need not be monotonic. A round-trip or invariant test complements independent known-value benchmarks; it may not detect a shared implementation error.</p>
+<h2 id="6-python-reference-tests">6. Python reference tests</h2>
+<p>Save as <code>tests/test_cashflows.py</code> in the teaching project. The tests assume the Section 21.5 time-value code and the updated exports above. The original draft was untested. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-cashflow-review/README.md">later execution record</a> covers the source tree, editable installation and a clean wheel installation. The tolerances illustrate differences in cash-flow units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from financial_toolkit import net_present_value, present_value
+
+
+class CashFlowTests(unittest.TestCase):
+    def test_one_period_break_even(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                net_present_value([-100.0, 110.0], 0.1), 0.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_two_period_benchmark(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                net_present_value([-100.0, 60.0, 60.0], 0.1),
+                4.13223140495868,
+                rel_tol=0.0,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(net_present_value([-100.0, 60.0, 60.0], 0.0), 20.0)
+
+    def test_time_zero_only(self) -&gt; None:
+        self.assertEqual(net_present_value((25.0,), 0.1), 25.0)
+
+    def test_period_gap(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                net_present_value([-100.0, 0.0, 121.0], 0.1), 0.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                net_present_value([0.0, 95.0], -0.05), 100.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_one_future_flow_matches_tvm(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                net_present_value([0.0, 110.0], 0.1),
+                present_value(110.0, 0.1, 1),
+                rel_tol=1e-14,
+                abs_tol=0.0,
+            )
+        )
+
+    def test_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                net_present_value([-200.0, 120.0, 120.0], 0.1),
+                2 * net_present_value([-100.0, 60.0, 60.0], 0.1),
+                rel_tol=1e-12,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_input_not_mutated(self) -&gt; None:
+        flows = [-100.0, 110.0]
+        net_present_value(flows, 0.1)
+        self.assertEqual(flows, [-100.0, 110.0])
+
+    def test_empty_and_oversized_rejected(self) -&gt; None:
+        for flows in ([], [0.0] * 1002):
+            with self.subTest(length=len(flows)):
+                with self.assertRaises(ValueError):
+                    net_present_value(flows, 0.1)
+
+    def test_invalid_types_and_values(self) -&gt; None:
+        for flows, rate in (
+            ([1], 0.1),
+            ([1.0], True),
+            ([1.0], -1.0),
+            ([float("nan")], 0.1),
+            ([1.0], float("inf")),
+        ):
+            with self.subTest(flows=flows, rate=rate):
+                with self.assertRaises(ValueError):
+                    net_present_value(cast(list[float], flows), rate)
+
+    def test_exact_final_reportability(self) -&gt; None:
+        self.assertEqual(net_present_value([1e308, 1e308, -1e308], 0.0), 1e308)
+        self.assertEqual(net_present_value([0.0, 1e308, -5e307], -0.5), 0.0)
+        with self.assertRaises(ValueError):
+            net_present_value([0.0, 5e-324], 1.0)
+
+    def test_total_overflow_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            net_present_value([1e308, 1e308], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, use the selected environment containing the updated package and run from the project root:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery runs other tests present in <code>tests/</code> as well. Record the actual command and output, source revision, interpreter and platform, and whether the package is editable or installed from an artifact. A release check should additionally use a newly built wheel in a separate clean environment outside the checkout, as described in Section 21.3. Include independent benchmark, extreme-range, underflow, length-boundary and integration checks appropriate to the intended use.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 scaffold and apply Section 21.5's time-value updates.</li>
+<li>Add <code>cashflows.py</code> and update the public exports as shown.</li>
+<li>Save the reference tests in the <code>tests/</code> directory.</li>
+<li>Draw the timeline for <code>[-100.0, 0.0, 121.0]</code> and label each period.</li>
+<li>Independently derive the one-period break-even result.</li>
+<li>Independently derive the two-period <code>[-100.0, 60.0, 60.0]</code> result.</li>
+<li>Explain the effective-rate frequency, currency units and sign convention.</li>
+<li>Compare a positive future cash flow's PV at two rates; explain why mixed signs change the conclusion.</li>
+<li>Identify the schedule-length, type, rate and finiteness boundaries.</li>
+<li>Design one test for underflow or long schedules and describe a suitable independent reference.</li>
+<li>During deferred QA, execute the tests and record real output, revision and environment.</li>
+<li>Document financial exclusions, numerical limitations, unresolved findings and the appropriate review decision.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Timeline:</strong> When does the first cash flow occur? <strong>Answer:</strong> At time zero.</li>
+<li><strong>Next flow:</strong> When does the second element occur? <strong>Answer:</strong> At the end of period one.</li>
+<li><strong>Break-even:</strong> NPV of <code>[-100, 110]</code> at 10%? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Two periods:</strong> NPV of <code>[-100, 60, 60]</code> at 10%? <strong>Answer:</strong> Approximately 4.132231405.</li>
+<li><strong>Zero rate:</strong> NPV of <code>[-100, 60, 60]</code> at zero? <strong>Answer:</strong> 20 in exact arithmetic.</li>
+<li><strong>Time zero:</strong> NPV of <code>[25]</code> at 10%? <strong>Answer:</strong> 25.</li>
+<li><strong>Gap:</strong> How do you represent 121 due at period two after an initial −100? <strong>Answer:</strong> <code>[-100.0, 0.0, 121.0]</code>.</li>
+<li><strong>Gap benchmark:</strong> NPV of that schedule at 10%? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Negative rate:</strong> PV of <code>[0, 95]</code> at −5%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Rate unit:</strong> How is 10% expressed? <strong>Answer:</strong> As <code>0.10</code>.</li>
+<li><strong>Frequency:</strong> Must rate frequency match cash-flow intervals? <strong>Answer:</strong> Yes.</li>
+<li><strong>Boundary:</strong> Why reject −1? <strong>Answer:</strong> Future discounting would divide by zero.</li>
+<li><strong>Zero-only:</strong> Is an invalid rate accepted for a time-zero-only schedule? <strong>Answer:</strong> No; the module validates the rate for every request.</li>
+<li><strong>Sign:</strong> Can cash flows be negative? <strong>Answer:</strong> Yes; maintain one consistent perspective.</li>
+<li><strong>Units:</strong> Does the module convert currency? <strong>Answer:</strong> No; amounts must already share units and currency.</li>
+<li><strong>Scale:</strong> What happens when all flows double? <strong>Answer:</strong> NPV doubles in exact arithmetic at the same rate.</li>
+<li><strong>Additivity:</strong> What is the NPV of the sum of two aligned schedules? <strong>Answer:</strong> The sum of their NPVs in exact arithmetic at the same rate.</li>
+<li><strong>Positive flow:</strong> What happens to its PV when the rate rises? <strong>Answer:</strong> It decreases, all else equal for a future flow.</li>
+<li><strong>Mixed signs:</strong> Must NPV always decrease as the rate rises? <strong>Answer:</strong> No; the signs and timings matter.</li>
+<li><strong>Empty:</strong> What does the module do with <code>[]</code>? <strong>Answer:</strong> Raises <code>ValueError</code>.</li>
+<li><strong>Container:</strong> Is a generator accepted? <strong>Answer:</strong> No; only a built-in list or tuple is accepted.</li>
+<li><strong>Integer:</strong> Is <code>[100]</code> accepted? <strong>Answer:</strong> No; each flow must be a built-in float.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> accepted as the rate? <strong>Answer:</strong> No.</li>
+<li><strong>Nonfinite:</strong> Is NaN accepted in a schedule? <strong>Answer:</strong> No.</li>
+<li><strong>Length:</strong> Is a 1,002-entry schedule accepted? <strong>Answer:</strong> No; the maximum is 1,001.</li>
+<li><strong>Periods:</strong> What is the last period in a 1,001-entry schedule? <strong>Answer:</strong> Period 1,000.</li>
+<li><strong>Limit:</strong> Does the length bound guarantee speed or precision? <strong>Answer:</strong> No; workload and numerical analysis remain necessary.</li>
+<li><strong>Complexity:</strong> Why does this reference method perform quadratic work? <strong>Answer:</strong> It repeats a period-by-period discount for every successive flow.</li>
+<li><strong>Mutation:</strong> Is the caller's list modified? <strong>Answer:</strong> No.</li>
+<li><strong>Rounding:</strong> Are results automatically rounded to cents? <strong>Answer:</strong> No.</li>
+<li><strong>Underflow:</strong> Can an exact nonzero total be reported as zero? <strong>Answer:</strong> No; it raises ValueError.</li>
+<li><strong>Overflow:</strong> What happens if the final NPV is outside the float range? <strong>Answer:</strong> The module raises <code>ValueError</code>.</li>
+<li><strong>Summation:</strong> Does the exact recurrence recover precision lost before input conversion? <strong>Answer:</strong> No.</li>
+<li><strong>Tolerance:</strong> Why specify absolute tolerance near zero? <strong>Answer:</strong> Relative tolerance alone does not allow nonzero difference from zero.</li>
+<li><strong>IRR:</strong> Does this module calculate an internal rate of return? <strong>Answer:</strong> No.</li>
+<li><strong>Decision:</strong> Does positive NPV alone prove an investment is suitable? <strong>Answer:</strong> No; other assumptions and risks matter.</li>
+<li><strong>Benchmark:</strong> Why independently derive expected results? <strong>Answer:</strong> To reduce the chance of reproducing the same error.</li>
+<li><strong>Installation:</strong> Does changing source update an installed wheel? <strong>Answer:</strong> No; rebuild and reinstall the artifact.</li>
+<li><strong>Evidence:</strong> Were these reference tests run during publication? <strong>Answer:</strong> They were unexecuted in the original draft. Later scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-cashflow-review/README.md">execution evidence</a> is now available. Broader acceptance remains pending.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.7 — Loan Module.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Package exports or installed artifact are stale</td>
+<td>Check <code>__init__.py</code>, interpreter and installation</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid input, excessive length or nonfinite intermediate</td>
+<td>Check the contract and sanitized values</td>
+</tr>
+<tr class="odd">
+<td>NPV differs from a benchmark</td>
+<td>Different timing, rate period, units or signs</td>
+<td>Reconcile assumptions and independently derive the result</td>
+</tr>
+<tr class="even">
+<td>Small discrepancy near zero</td>
+<td>Floating-point rounding</td>
+<td>Assess against a justified absolute tolerance</td>
+</tr>
+<tr class="odd">
+<td>Long schedule is slow</td>
+<td>Repeated discounting performs quadratic work</td>
+<td>Evaluate a reviewed alternative for the defined workload</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html#math.fsum">Python documentation: <code>math.fsum</code></a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="21.05-time-value-of-money-module.html">Section 21.5 — Time-Value-of-Money Module</a></li>
+<li><a href="21.04-numerical-and-decimal-policies.html">Section 21.4 — Numerical and Decimal Policies</a></li>
+</ul>
+<p><strong>Next:</strong> 21.7 — Loan Module.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.05-time-value-of-money-module.html">Previous · 21.5 — Time-Value-of-Money Module</a><a href="21.07-loan-module.html">Next · 21.7 — Loan Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

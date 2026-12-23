@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.12 — Effective Financial Chart Design</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="812--effective-financial-chart-design">8.12 — Effective Financial Chart Design</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-purpose">1. Purpose</h2>
+<p>An effective financial chart makes its analytical meaning easy to recover. A reader should be able to identify the measure, units, observation window, comparison basis, missingness, and source assumptions without reverse-engineering the code.</p>
+<p>The earlier sections developed individual chart families. This section brings their design decisions together and builds a compact release example: a cross-asset return comparison with signed bars, direct labels, an observed-zero marker, an explicit missing-asset note, and both color and monochrome exports.</p>
+<p>The goal is clear communication of validated inputs. Good design cannot establish that a source price is correct, that a model is suitable, or that a selected reporting window is representative. Those remain separate analytical responsibilities.</p>
+<h2 id="2-learning-objectives">2. Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Translate a financial question into a chart specification before styling.</li>
+<li>State the data measure, units, window, and comparison conventions in the figure.</li>
+<li>Choose axes and baselines that preserve the intended visual encoding.</li>
+<li>Distinguish unknown observations from observed zeros.</li>
+<li>Add labels and redundant sign cues that remain useful in monochrome.</li>
+<li>Separate automated data/Artist checks from visual export review.</li>
+<li>Document the limits of a chart's accessibility and financial validation.</li>
+</ol>
+<p>Prerequisites: Sections 8.1–8.11, pandas Series, missing-data rules, and basic unit testing.</p>
+<h2 id="3-start-with-a-reviewable-chart-specification">3. Start with a Reviewable Chart Specification</h2>
+<p>Write one sentence describing the intended comparison. For this lab: “Compare the supplied simple price returns for five fictional assets over the same stated endpoint-to-endpoint interval, displaying the four known values and identifying the unknown one.”</p>
+<p>Then record the decisions that give that sentence a precise meaning:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Lab specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantity plotted</td>
+<td>Already-derived simple price return per asset</td>
+</tr>
+<tr class="even">
+<td>Stored units</td>
+<td>Decimal fractions, displayed as percentages</td>
+</tr>
+<tr class="odd">
+<td>Window</td>
+<td>2026-01-01 00:00 UTC to 2026-02-01 00:00 UTC</td>
+</tr>
+<tr class="even">
+<td>Interpretation of window</td>
+<td>Return between the stated endpoints, not a stream of observations</td>
+</tr>
+<tr class="odd">
+<td>Adjustment basis</td>
+<td>Synthetic price-only values; no distributions, fees, or FX adjustment</td>
+</tr>
+<tr class="even">
+<td>Source scope</td>
+<td>Five asset slots in the local fixture</td>
+</tr>
+<tr class="odd">
+<td>Missingness</td>
+<td>Exclude the unknown value from bars and name the omitted asset</td>
+</tr>
+<tr class="even">
+<td>Zero treatment</td>
+<td>Keep an observed zero and add a visible marker</td>
+</tr>
+<tr class="odd">
+<td>Order</td>
+<td>Return descending; asset ascending for ties</td>
+</tr>
+<tr class="even">
+<td>Baseline</td>
+<td>Zero, with negative returns extending left</td>
+</tr>
+<tr class="odd">
+<td>Output</td>
+<td>Color PNG, color SVG, and separately rendered monochrome PNG</td>
+</tr>
+</tbody>
+</table>
+</div><p>The program accepts the common window as caller metadata. It cannot infer that precomputed asset returns were actually calculated from compatible prices or endpoints. The caller must establish that lineage upstream.</p>
+<h2 id="4-match-the-chart-to-the-comparison">4. Match the Chart to the Comparison</h2>
+<p>The fixture contains one return per asset, not a time sequence. Horizontal bars make category names readable and allow comparison from a common zero baseline. Direct numeric labels complement, rather than replace, the bar-length encoding.</p>
+<p>A line chart connecting asset names would imply an ordering relationship that is not part of the financial question. A pie chart would suggest a part-to-whole quantity, whereas signed returns are not allocation shares. A histogram would describe the distribution of the supplied returns while losing asset identity. A scatter plot would require another coordinate with a defined paired-observation meaning.</p>
+<p>Choosing a chart is therefore an analytical decision. Choose the visual encoding that answers the stated question before adding color, labels, and layout details.</p>
+<h2 id="5-worked-data-and-honest-missingness">5. Worked Data and Honest Missingness</h2>
+<p>The synthetic input is:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th style="text-align: right;">Stored decimal return</th>
+<th style="text-align: right;">Display value</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">+2.5%</td>
+<td>Observed</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-1.0%</td>
+<td>Observed</td>
+</tr>
+<tr class="odd">
+<td>GAMMA</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.0%</td>
+<td>Observed zero</td>
+</tr>
+<tr class="even">
+<td>DELTA</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">+4.0%</td>
+<td>Observed</td>
+</tr>
+<tr class="odd">
+<td>EPSILON</td>
+<td style="text-align: right;">NaN</td>
+<td style="text-align: right;">Unknown</td>
+<td>Omitted from bars and named in note</td>
+</tr>
+</tbody>
+</table>
+</div><p>The title reports observed <strong>4/5</strong>. The source note identifies <strong>EPSILON</strong> as unknown and omitted. It does not assign EPSILON a zero bar, interpolate a value, or imply that the remaining four are the full intended universe.</p>
+<p>GAMMA is different: its return is known to be zero. Because a zero-width bar is visually inconspicuous, the chart adds an open circle at the zero origin and a direct value label. The label's plus sign is a formatting convention; it does not change a zero into a positive gain.</p>
+<p>The arithmetic mean of the observed assets is not calculated or presented as a portfolio return. A portfolio result would need its weights, timing, cash-flow, and completeness policies. A comparison chart of asset returns does not supply them automatically.</p>
+<h2 id="6-titles-axes-and-notes-have-different-jobs">6. Titles, Axes, and Notes Have Different Jobs</h2>
+<p>The title states the comparison and observed coverage. Its second line gives the complete UTC window. The horizontal axis identifies the measure as simple price return over the common reporting interval. The asset labels identify the compared entities.</p>
+<p>The footer names the synthetic source, the omitted asset, the missingness policy, and the price-only scope. In a real report, replace “synthetic fixture” with the actual source/version or retrieval identifier, while retaining enough context to locate the data used.</p>
+<p>Use the title for the central comparison, axes for units and dimensions, and the note for material qualifications. Avoid crowding every implementation detail into the figure. File paths, internal function names, and test commands generally belong in the accompanying report or lab instructions, not the reader's main visual flow.</p>
+<p>A chart should remain understandable when separated from its original conversation. A caption, data table, or accessible text description should travel with an exported figure when its context is otherwise unavailable.</p>
+<h2 id="7-baselines-scale-and-precision">7. Baselines, Scale, and Precision</h2>
+<p>A bar's length represents magnitude from an origin. The lab therefore retains zero and shows negative and positive sides on a linear percentage axis. Truncating a positive bar chart's baseline can exaggerate relative differences in length. Signed returns particularly need a visible zero reference.</p>
+<p>Line charts may use a focused vertical range for a clearly labeled question, while logarithmic balance plots answer ratio questions. Those choices have different semantics from a bar-length comparison. Do not use one universal axis rule without considering the encoding.</p>
+<p>The helper derives padding from the observed range and includes a minimum margin. This gives direct labels room beyond bar ends. It does not clip the displayed data to a preferred performance story. If an adapted dataset produces overlapping labels, adjust and re-inspect the output rather than assuming layout automation solved it.</p>
+<p>Returns remain decimals throughout. A <code>PercentFormatter(xmax=1.0)</code> displays the axis, while explicit labels use Python percentage formatting. Thus <code>0.025</code> becomes <code>+2.5%</code>; the data are not multiplied by 100 first.</p>
+<p>One decimal place is enough for this fixture's labels. It is a presentation choice, not evidence of measurement accuracy. Two values that round to the same display label may still differ in the retained data. Choose precision to support the question and keep the unrounded source available.</p>
+<h2 id="8-ordering-and-direct-labels">8. Ordering and Direct Labels</h2>
+<p>The chart sorts by return descending and asset name ascending to resolve ties. Its displayed order is DELTA, ALPHA, GAMMA, BETA. Sorting is applied to a table that keeps each asset and its value together; values are never sorted independently of their labels.</p>
+<p>A high-to-low ordering helps the reader compare this snapshot. For repeated reports, a stable asset order may be preferable so readers can track the same row across time. Choose and disclose the rule; changing sort order can make visual movement look like a change in an asset's result when only its row position changed.</p>
+<p>Matplotlib's <code>bar_label</code> adds the explicitly formatted values to the bars [3]. A direct label reduces the need to estimate a precise return from tick spacing. The implementation reserves margin for those labels and checks both positive and negative examples.</p>
+<p>With one data series and direct category labels, no additional color legend is needed. Avoid a legend that repeats information without helping the reader identify a distinct encoding.</p>
+<h2 id="9-color-should-reinforce-meaning">9. Color Should Reinforce Meaning</h2>
+<p>The color version uses blue for nonnegative returns and orange for negative returns. Sign is also conveyed by direction relative to zero, an explicit signed value label, and hatching on negative bars. A reader need not distinguish colors to identify a decline.</p>
+<p>The monochrome version changes the fill palette while retaining identical values, labels, ordering, sign direction, and negative hatching. It is separately rendered from the same prepared data; it is not a claim that every arbitrary grayscale conversion will preserve all distinctions.</p>
+<p>Matplotlib documents hatching for patch-based plots and its backend support [2]. This lab exports PNG and SVG using supported paths and inspects the PNGs. For another format/backend, verify that patterns remain visible.</p>
+<p>For numerical color scales, choose a map consistent with the quantity: sequential scales for ordered magnitude, diverging scales around a meaningful reference, and distinct categorical colors for categories. Matplotlib's colormap guide discusses these families and perceptual considerations [1]. A colorbar must name the encoded units, as in Section 8.11.</p>
+<p>Do not treat a chosen palette as a guarantee of accessibility. Legibility depends on contrast, size, output medium, color perception, and surrounding context. Redundant encodings, source tables, and text alternatives improve usability but do not constitute an accessibility certification.</p>
+<h2 id="10-export-is-part-of-the-design">10. Export Is Part of the Design</h2>
+<p>The lab writes a color PNG, a color SVG, and a monochrome PNG. PNG is convenient for fixed-size previews; SVG preserves vector geometry for the elements used here. Matplotlib's <code>savefig</code> controls file format and raster resolution [4].</p>
+<p>At the chosen 8 by 5 inches and 150 dpi, the ordinary uncropped PNG is 1,200 by 750 pixels. Inspect it at the size at which the reader will actually see it. A figure that looks clear when zoomed to full screen may have unreadable footnotes in a slide, document column, or chat preview.</p>
+<p>The SVG is structurally parsed in tests, but no separate browser rendering of it is claimed. Vector format alone does not guarantee correct text flow, embedded-font behavior, assistive-technology support, or visual accessibility.</p>
+<p>The file set is not an atomic export transaction: a later failure can leave an earlier file on disk. Re-running the demonstration replaces its three outputs. Each figure is closed in a <code>finally</code> block after its attempted saves, so repeated report generation does not leave these figures registered in pyplot.</p>
+<h2 id="11-lab-contract-and-implementation">11. Lab Contract and Implementation</h2>
+<p>Create <code>visualization_lab_812</code> and save the two files below. The lab is standalone and requires NumPy, pandas, and Matplotlib.</p>
+<p>Input is a pandas Series with ordinary NumPy <code>float64</code> dtype and 1–12 unique asset labels. Labels must be nonempty strings without leading/trailing whitespace and no longer than 16 characters. NaNs are allowed, infinity is rejected, and at least one observed return is required. Observed simple returns must lie in <code>[-1,10]</code>; these are teaching bounds, not universal financial-return limits.</p>
+<p>The caller supplies increasing timezone-aware pandas start/end Timestamps in the supported UTC year range 2000–2100. They are converted to UTC for display. The implementation does not annualize returns or calculate them from prices. Its fixed footer assumes price-only inputs without the stated adjustments; adapt that metadata if the input definition changes.</p>
+<p>The <code>monochrome</code> option must be Boolean. It changes presentation only. The prepared numerical table, missing labels, and reporting-window instants are separate from the figure-building code.</p>
+<h3 id="chart_designpy"><code>chart_design.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""A labeled return comparison with explicit omissions and monochrome support."""
+from pathlib import Path
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.axes import Axes
+from matplotlib.ticker import PercentFormatter
+import numpy as np
+import pandas as pd
+
+
+def fixture() -&gt; 'tuple[pd.Series[float], pd.Timestamp, pd.Timestamp]':
+    values = pd.Series([.025, -.01, 0., .04, np.nan],
+                        index=['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON'],
+                        name='simple_price_return')
+    return values, pd.Timestamp('2026-01-01T00:00:00Z'), pd.Timestamp('2026-02-01T00:00:00Z')
+
+
+def prepare(values: object, start: object, end: object) -&gt; tuple[pd.DataFrame, list[str], list[pd.Timestamp]]:
+    times = []
+    for t in [start, end]:
+        if not isinstance(t, pd.Timestamp) or pd.isna(t) or t.tzinfo is None:
+            raise ValueError('start/end must be aware pandas Timestamps')
+        times.append(t.tz_convert('UTC'))
+    if not 2000 &lt;= times[0].year &lt;= times[1].year &lt;= 2100 or not times[0] &lt; times[1]:
+        raise ValueError('require an increasing reporting window within 2000..2100')
+    if (not isinstance(values, pd.Series) or values.dtype != np.dtype('float64')
+            or not 1 &lt;= len(values) &lt;= 12 or not values.index.is_unique
+            or any(not isinstance(label, str) or not label or label != label.strip()
+                   or len(label)&gt;16 for label in values.index)):
+        raise ValueError('supply 1..12 unique nonblank labels and float64 returns')
+    raw = values.to_numpy(copy=True)
+    known = raw[np.isfinite(raw)]
+    if np.isinf(raw).any() or (known &lt; -1).any() or (known &gt; 10).any() or not len(known):
+        raise ValueError('need observed simple returns within [-1,10]; infinity is invalid')
+    data = pd.DataFrame({'asset': values.index.to_list(), 'return': raw})
+    missing = data.loc[data['return'].isna(), 'asset'].tolist()
+    observed = data.loc[data['return'].notna()].copy()
+    observed = observed.sort_values(['return', 'asset'], ascending=[False, True]).reset_index(drop=True)
+    return observed, missing, times
+
+
+def build_figure(values: object, start: object, end: object, monochrome: bool = False) -&gt; tuple[Figure, Axes]:
+    if not isinstance(monochrome, bool):
+        raise ValueError('monochrome must be Boolean')
+    observed, missing, times = prepare(values, start, end)
+    r = observed['return'].to_numpy(); y = np.arange(len(r))
+    palette = ['#777777' if monochrome else ('#D55E00' if v&lt;0 else '#0072B2') for v in r]
+    with plt.rc_context({'font.size': 10, 'axes.titlesize': 12}):
+        fig, ax = plt.subplots(figsize=(8, 5), layout='constrained')
+        bars = ax.barh(y, r, color=palette, edgecolor='black', linewidth=.6)
+        for bar, value in zip(bars, r):
+            if value &lt; 0: bar.set_hatch('//')
+        ax.bar_label(bars, labels=[f'{value:+.1%}' for value in r], padding=5, fontsize=9)
+        zero = r == 0
+        ax.plot(r[zero], y[zero], linestyle='none', marker='o',
+                 markerfacecolor='white', markeredgecolor='black', markersize=5)
+        ax.set_yticks(y, observed.asset.to_list()); ax.invert_yaxis()
+        ax.axvline(0, color='black', linewidth=.9)
+        lo = min(float(r.min()), 0.); hi = max(float(r.max()), 0.)
+        pad = max((hi-lo)*.25, .01)
+        ax.set_xlim(lo-pad, hi+pad)
+        ax.xaxis.set_major_formatter(PercentFormatter(xmax=1., decimals=1))
+        ax.set_xlabel('Simple price return over the common reporting interval')
+        ax.set_title(f'Synthetic return comparison | observed {len(observed)}/{len(observed)+len(missing)}\n'
+                      f'{times[0]:%Y-%m-%d %H:%M} to {times[1]:%Y-%m-%d %H:%M} UTC', loc='left')
+        ax.grid(axis='x', alpha=.2); ax.set_axisbelow(True)
+        ax.spines[['top', 'right']].set_visible(False)
+        omitted = ', '.join(missing) if missing else 'none'
+        fig.supxlabel(f'Synthetic fixture | unknown and omitted: {omitted}\n'
+                       'No filling; zero returns retained. Price-only; no fees, distributions, or FX adjustments.',
+                       fontsize=8)
+    return fig, ax
+
+
+def save_example(folder: Path | str = 'output') -&gt; list[Path]:
+    values, start, end = fixture()
+    output = Path(folder); output.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for monochrome, stem in [(False, 'financial_chart'), (True, 'financial_chart_monochrome')]:
+        fig, _ = build_figure(values, start, end, monochrome)
+        try:
+            png = output/(stem+'.png'); fig.savefig(png, dpi=150, facecolor='white'); paths.append(png)
+            if not monochrome:
+                svg = output/(stem+'.svg'); fig.savefig(svg, facecolor='white'); paths.append(svg)
+        finally:
+            plt.close(fig)
+    return paths
+
+
+def main() -&gt; None:
+    values, start, end = fixture(); observed, missing, _ = prepare(values, start, end)
+    print(f'Observed: {len(observed)}/{len(values)}; unknown: {len(missing)}')
+    print('Displayed order: '+', '.join(observed.asset))
+    print('Unknown and omitted: '+', '.join(missing))
+    for path in save_example(): print('Saved '+path.as_posix())
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The temporary style context sets selected font defaults and then restores them. It is not complete isolation from every possible global Matplotlib setting. The publication export was checked in the stated runtime with its available rendering configuration.</p>
+<p>The input is copied into an asset/value table before filtering and sorting. An unknown asset is omitted from bars only under the explicit disclosure policy. The function does not renormalize the remaining returns, calculate a partial portfolio total, or mutate the source Series.</p>
+<h2 id="12-reference-tests">12. Reference Tests</h2>
+<h3 id="test_chart_designpy"><code>test_chart_design.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import tempfile
+import unittest
+from xml.etree import ElementTree
+import numpy as np
+import pandas as pd
+from numpy.testing import assert_allclose
+from pandas.testing import assert_series_equal, assert_frame_equal
+from chart_design import fixture, prepare, build_figure, save_example
+import matplotlib.pyplot as plt
+
+
+class DesignTests(unittest.TestCase):
+    def test_order_zero_and_omission(self) -&gt; None:
+        values, start, end = fixture(); data, missing, _ = prepare(values, start, end)
+        self.assertEqual(data.asset.tolist(), ['DELTA', 'ALPHA', 'GAMMA', 'BETA'])
+        assert_allclose(data['return'], [.04, .025, 0, -.01])
+        self.assertEqual(missing, ['EPSILON'])
+
+    def test_invalid_returns_and_empty_observed_sample(self) -&gt; None:
+        values, start, end = fixture()
+        for value in [np.inf, -1.01, 11.]:
+            bad = values.copy(); bad.iloc[0] = value
+            with self.assertRaises(ValueError): prepare(bad, start, end)
+        with self.assertRaises(ValueError): prepare(values*float('nan'), start, end)
+        with self.assertRaises(ValueError): prepare(values.astype(str), start, end)
+
+    def test_invalid_labels(self) -&gt; None:
+        values, start, end = fixture()
+        for labels in [['A','A','B','C','D'], ['A',' ','B','C','D']]:
+            bad=values.copy(); bad.index=pd.Index(np.asarray(labels))
+            with self.assertRaises(ValueError): prepare(bad, start, end)
+
+    def test_reporting_window_and_zone_equivalence(self) -&gt; None:
+        values, start, end=fixture()
+        for a,b in [(end,start), (start,start), (start.tz_localize(None),end), (pd.NaT,end)]:
+            with self.assertRaises(ValueError): prepare(values,a,b)
+        self.assertEqual(prepare(values,start.tz_convert('America/New_York'),end)[2][0],start)
+
+    def test_inputs_preserved_and_order_invariance(self) -&gt; None:
+        values, start, end=fixture(); original=values.copy(deep=True)
+        data, _, _=prepare(values,start,end)
+        changed, _, _=prepare(values.iloc[::-1],start,end)
+        assert_frame_equal(data,changed)
+        data.iloc[0,1]=99
+        assert_series_equal(values,original)
+
+    def test_color_and_monochrome_share_data_and_hatch(self) -&gt; None:
+        values,start,end=fixture(); fig1,ax1=build_figure(values,start,end)
+        fig2,ax2=build_figure(values,start,end,True)
+        try:
+            from matplotlib.patches import Rectangle
+            widths = []
+            for axis in (ax1, ax2):
+                bars = []
+                for patch in axis.patches:
+                    if not isinstance(patch, Rectangle): self.fail('expected a bar')
+                    bars.append(patch.get_width())
+                widths.append(np.array(bars))
+            assert_allclose(widths[0], widths[1])
+            self.assertEqual(ax2.patches[-1].get_hatch(),'//')
+            self.assertEqual(np.asarray(ax2.lines[0].get_xdata())[0],0)
+        finally:
+            plt.close(fig1); plt.close(fig2)
+
+    def test_axis_baseline_labels_and_missing_note(self) -&gt; None:
+        values,start,end=fixture(); fig,ax=build_figure(values,start,end)
+        try:
+            lo,hi=ax.get_xlim(); self.assertLess(lo,0); self.assertGreater(hi,.04)
+            labels=[t.get_text() for t in ax.texts]
+            self.assertIn('+4.0%',labels); self.assertIn('-1.0%',labels)
+            self.assertIn('EPSILON',fig.get_supxlabel())
+            self.assertIn('5',ax.get_title(loc='left'))
+        finally:
+            plt.close(fig)
+
+    def test_exports_and_cleanup(self) -&gt; None:
+        before=set(plt.get_fignums())
+        with tempfile.TemporaryDirectory() as folder:
+            paths=save_example(folder); self.assertEqual(len(paths),3)
+            for path in paths:
+                if path.suffix=='.png': self.assertEqual(path.read_bytes()[:8],b'\x89PNG\r\n\x1a\n')
+                else: self.assertTrue(ElementTree.parse(path).getroot().tag.endswith('svg'))
+        self.assertEqual(set(plt.get_fignums()),before)
+
+
+if __name__=='__main__':
+    unittest.main()</code></pre>
+<p>The eight methods verify the displayed order, zero and unknown treatment, invalid data/labels/windows, timezone equivalence, input preservation and row-order invariance, identical numeric bar widths across color/monochrome versions, hatch/zero cues, axis coverage/direct labels/source note, and PNG/SVG export with figure cleanup.</p>
+<p>Automated tests check data and required structural elements. They cannot decide whether every viewer finds the layout clear, whether the source values are financially correct, or whether the artifact meets an external accessibility standard. The two PNG versions therefore also receive a visual review. The SVG test checks XML structure only.</p>
+<h2 id="13-environment-and-execution">13. Environment and Execution</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, pandas 2.2.3, and Matplotlib 3.10.8 on Linux. These are tested versions, not a claim about the latest releases.</p>
+<p>Windows PowerShell, from the parent of the lab directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="powershell"><code>py -3.12 -m venv .venv-812
+.\.venv-812\Scripts\python.exe -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+Set-Location visualization_lab_812
+..\.venv-812\Scripts\python.exe -m unittest -v
+..\.venv-812\Scripts\python.exe chart_design.py
+..\.venv-812\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python3.12 -m venv .venv-812
+.venv-812/bin/python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+cd visualization_lab_812
+../.venv-812/bin/python -m unittest -v
+../.venv-812/bin/python chart_design.py
+../.venv-812/bin/python -m compileall -q .</code></pre>
+<p>Windows and macOS command paths are provided for readers; publication execution was on Linux. Agg produces the exports without opening a desktop plot window. Expected output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Observed: 4/5; unknown: 1
+Displayed order: DELTA, ALPHA, GAMMA, BETA
+Unknown and omitted: EPSILON
+Saved output/financial_chart.png
+Saved output/financial_chart.svg
+Saved output/financial_chart_monochrome.png</code></pre>
+<p>The suite reports eight passing methods; compilation succeeds quietly.</p>
+<h2 id="14-release-review-for-this-fixture">14. Release Review for This Fixture</h2>
+<p>Open both PNGs and reconcile them with the source table:</p>
+<ol type="1">
+<li>The title reports observed 4/5 and the exact UTC endpoints.</li>
+<li>DELTA is +4.0%, ALPHA +2.5%, GAMMA 0.0%, and BETA -1.0%.</li>
+<li>The zero origin is visible, the negative bar extends left, and the positive bars extend right.</li>
+<li>GAMMA remains visible as an observed zero; EPSILON has no invented return bar and is named as unknown in the footer.</li>
+<li>The color and monochrome versions contain the same assets, ordering, and values.</li>
+<li>The negative hatch and signed labels remain interpretable without the orange fill.</li>
+<li>Labels, source note, and period text fit at the intended export size.</li>
+</ol>
+<p>For an accompanying text alternative, the essential description is: “Four of five synthetic assets have known simple price returns over the stated interval: DELTA +4.0%, ALPHA +2.5%, GAMMA 0.0%, and BETA -1.0%. EPSILON is unknown and omitted.” Supply the window and price-only basis alongside that description when sharing it separately.</p>
+<p>This review verifies the example's numerical mapping and layout. It does not independently validate the source observations, a financial model, or accessibility compliance.</p>
+<h2 id="15-common-design-failures">15. Common Design Failures</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Failure</th>
+<th>Reader risk</th>
+<th>Concrete correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Title says only “Performance”</td>
+<td>Return definition and scope remain unknown</td>
+<td>Name the measure, window, and relevant basis</td>
+</tr>
+<tr class="even">
+<td>Percent sign added to already inconsistent data units</td>
+<td>Magnitudes can be off by a factor of 100</td>
+<td>Match stored units and formatter convention</td>
+</tr>
+<tr class="odd">
+<td>Unknowns shown as zeros</td>
+<td>Missing evidence appears unchanged</td>
+<td>Preserve/disclose missingness and mark genuine zeros separately</td>
+</tr>
+<tr class="even">
+<td>Bar origin cropped away</td>
+<td>Relative lengths can exaggerate the comparison</td>
+<td>Keep a meaningful common zero origin</td>
+</tr>
+<tr class="odd">
+<td>Sign conveyed only by color</td>
+<td>Meaning may disappear in another medium</td>
+<td>Use direction, signed labels, and an additional pattern/cue</td>
+</tr>
+<tr class="even">
+<td>Legend covers a significant point</td>
+<td>Observation is visually hidden</td>
+<td>Reposition, simplify, or directly label</td>
+</tr>
+<tr class="odd">
+<td>Too many asset labels squeezed into one chart</td>
+<td>Text becomes unreadable</td>
+<td>Use a table, multiple panels, or an explicitly scoped selection</td>
+</tr>
+<tr class="even">
+<td>Decorative 3D effects alter apparent length/area</td>
+<td>Encoding becomes harder to compare</td>
+<td>Keep the quantitative geometry direct</td>
+</tr>
+<tr class="odd">
+<td>Scenario shading labeled “confidence” without a model</td>
+<td>Adds unsupported probability meaning</td>
+<td>Use accurate scenario language or provide a validated interval method</td>
+</tr>
+<tr class="even">
+<td>Testing only that a file exists</td>
+<td>Wrong values or unreadable layout can pass</td>
+<td>Combine numeric/Artist checks with visual export review</td>
+</tr>
+</tbody>
+</table>
+</div><p>A useful chart carries enough context to prevent an avoidable misunderstanding. More decoration, more decimals, or more panels do not automatically improve that context.</p>
+<h2 id="16-exercises-and-answer-guidance">16. Exercises and Answer Guidance</h2>
+<ol type="1">
+<li><strong>Question:</strong> Why is a horizontal bar chart appropriate for this fixture?<br>
+<strong>Guidance:</strong> It compares one signed quantitative value per named asset from a common zero origin; it is not a time path or part-to-whole allocation.</li>
+<li><strong>Missingness:</strong> Why is EPSILON named outside the bars?<br>
+<strong>Guidance:</strong> Its return is unknown. An explicit omission note preserves coverage information without inventing a numeric value.</li>
+<li><strong>Zero:</strong> Why does GAMMA receive an open-circle marker?<br>
+<strong>Guidance:</strong> A zero-width bar alone is hard to see; the marker identifies a genuine observed zero.</li>
+<li><strong>Ordering:</strong> What tie rule makes the output deterministic?<br>
+<strong>Guidance:</strong> Return descending, then asset label ascending. Label/value relationships remain intact.</li>
+<li><strong>Monochrome:</strong> Which cues preserve the sign without color?<br>
+<strong>Guidance:</strong> Direction relative to zero, signed direct labels, and negative-bar hatching.</li>
+<li><strong>Precision:</strong> Does the +2.5% label establish that the original observation is accurate to one decimal percentage point?<br>
+<strong>Guidance:</strong> No. Display precision is not a measurement-quality guarantee.</li>
+<li><strong>Export:</strong> Why inspect the saved PNG rather than only the interactive figure?<br>
+<strong>Guidance:</strong> Export size, font rendering, margins, and format can affect the artifact the reader actually receives.</li>
+<li><strong>Validation:</strong> What additional work is needed before sharing a chart of real assets?<br>
+<strong>Guidance:</strong> Establish source lineage, compatible return/window conventions, data checks, and appropriate accessible context. The synthetic example does not certify those real inputs.</li>
+</ol>
+<h2 id="17-verified-primary-references">17. Verified Primary References</h2>
+<ol type="1">
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/users/explain/colors/colormaps.html">Choosing Colormaps in Matplotlib</a>: colormap families and perceptual considerations for numerical encodings.</li>
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/gallery/shapes_and_collections/hatch_style_reference.html">Hatch style reference</a>: pattern choices and backend support.</li>
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.axes.Axes.bar_label.html"><code>Axes.bar_label</code></a>: explicit labels attached to bar containers and padding considerations.</li>
+<li>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.figure.Figure.savefig.html"><code>Figure.savefig</code></a>: export formats and raster resolution options.</li>
+</ol>
+<p>The source fixture, design decisions, text alternative, implementation, tests, tables, exercises, and prose were independently developed. No external performance chart, market history, accessibility certification, or source example implementation was copied.</p>
+<h2 id="18-editorial-and-validation-record">18. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original design explanation, comparison specification, synthetic fixture, complete implementation, tests, review procedure, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Official version-specific documentation checked; eight tests, demonstration, and compilation passed in the stated Linux runtime. Values, sorting, omissions, zero handling, metadata, bar labels, and export structures were reconciled.</li>
+<li><strong>Production + Copyright Review:</strong> Color and monochrome PNGs rendered and visually inspected for consistent data, sign cues, labels, coverage, and footer readability. SVG parsed structurally; no separate browser render or accessibility certification is claimed. Full code and primary references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this section's teaching scope. Review was author-performed, not independent financial-data validation, external editorial certification, or Windows runtime evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.13 — Chapter Project — Financial Analytics Dashboard.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.11-sensitivity-and-scenario-charts.html">Previous · 8.11 — Sensitivity and Scenario Charts</a><a href="8.13-chapter-project-financial-analytics-dashboard.html">Next · 8.13 — Chapter Project — Financial Analytics Dashboard</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

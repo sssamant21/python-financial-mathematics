@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.8 — Sorting and Filtering Financial Records</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="48--sorting-and-filtering-financial-records">4.8 — Sorting and Filtering Financial Records</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent release acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<h2 id="481-purpose">4.8.1 Purpose</h2>
+<p>A report needs an explicit selection rule and ordering rule. “Largest positions” is incomplete unless the report defines the measurement, currency, threshold, tie handling, and number of rows.</p>
+<p>This section builds a reproducible view of synthetic position values. The values are supplied observations, not prices calculated by the program. Validation precedes selection so an excluded record cannot conceal an invalid input.</p>
+<h2 id="482-learning-objectives">4.8.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Choose between <code>sorted()</code> and <code>list.sort()</code>.</li>
+<li>Define a named sorting key and a deterministic tie rule.</li>
+<li>Apply inclusive thresholds and currency selection explicitly.</li>
+<li>Distinguish stable ordering from input-independent ordering.</li>
+<li>Validate all records before selecting a report subset.</li>
+<li>Return independent records without changing source data.</li>
+<li>Test exact order, boundary values, invalid inputs, and empty results.</li>
+</ol>
+<h2 id="483-sorting-mechanics">4.8.3 Sorting Mechanics</h2>
+<p><code>sorted()</code> returns a new list; <code>list.sort()</code> rearranges its receiver and returns <code>None</code>. A key function supplies each item's comparison value. Sorting is stable: equal keys retain their relative input order, including descending sorts. A tuple key compares components in sequence. These rules support explicit report ordering without comparing entire dictionaries.</p>
+<p>Run the introductory Python blocks in order in one session.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+from operator import itemgetter
+
+observations = [
+    ("ZETA", Decimal("100")),
+    ("BETA", Decimal("250")),
+    ("ALPHA", Decimal("100")),
+]
+ascending = sorted(observations, key=itemgetter(1))
+assert [row[0] for row in ascending] == ["ZETA", "ALPHA", "BETA"]
+assert observations[0][0] == "ZETA"
+
+working = list(observations)
+result = working.sort(key=itemgetter(1), reverse=True)
+assert result is None
+assert [row[0] for row in working] == ["BETA", "ZETA", "ALPHA"]</code></pre>
+<p>Here itemgetter(1) extracts the supplied numeric value. The equal-valued ZETA and ALPHA records remain in source order. Sorting by string-formatted amounts would apply text ordering, so numeric fields must be validated and retained as numbers.</p>
+<h2 id="484-stability-and-a-complete-tie-rule">4.8.4 Stability and a Complete Tie Rule</h2>
+<p>Stable sorting is useful when input sequence is part of the contract. A report assembled from changing input order often needs a secondary identifier instead. Unique identities make that tie rule complete for this dataset.</p>
+<p>To rank values descending and identifiers ascending, sort the identifier first and then perform a stable descending value sort. This avoids changing the direction of both fields together.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>by_identifier = sorted(observations, key=itemgetter(0))
+ranked = sorted(by_identifier, key=itemgetter(1), reverse=True)
+assert [row[0] for row in ranked] == ["BETA", "ALPHA", "ZETA"]
+
+# A single reverse flag also reverses the identifier tie rule.
+wrong_ties = sorted(observations, key=itemgetter(1, 0), reverse=True)
+assert [row[0] for row in wrong_ties] == ["BETA", "ZETA", "ALPHA"]</code></pre>
+<p>The lab uses two passes with named functions. It does not negate Decimal values to construct a descending key. No amount arithmetic or rounding is needed for selection and ordering.</p>
+<p>Identifiers follow Python's case-sensitive Unicode code-point order. It is not a locale-aware display order or a financial priority ranking. The lab preserves identifier case rather than silently normalizing it.</p>
+<h2 id="485-filter-before-limiting">4.8.5 Filter Before Limiting</h2>
+<p>The threshold in this section is inclusive: an amount equal to the minimum qualifies. A row limit is applied after currency selection, threshold selection, and final ordering.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>minimum = Decimal("100")
+qualifying = [row for row in ranked if row[1] &gt;= minimum]
+assert [row[0] for row in qualifying[:2]] == ["BETA", "ALPHA"]
+assert [row[0] for row in ranked[:0]] == []
+assert [row for row in ranked if row[1] &gt; Decimal("250")] == []</code></pre>
+<p>A limit of zero means no rows. It does not exempt the input from validation. Limiting the source before ranking answers a different question: the largest values among an arbitrary initial subset.</p>
+<p>Currency labels are not conversion instructions. The lab selects one currency before comparing amounts for the report. The caller must supply comparable observations in that currency, on a common valuation basis. It never ranks USD and EUR values together or computes their sum.</p>
+<h2 id="486-validation-missing-values-and-ownership">4.8.6 Validation, Missing Values, and Ownership</h2>
+<p>For this teaching report, missing fields, extra fields, nonfinite values, negative values, duplicate position IDs, and unsupported currencies are errors. Zero is valid. This is a deliberately narrow long-only, nonnegative-value snapshot; negative liabilities or short positions would require a revised domain contract.</p>
+<p>Do not substitute zero for a missing amount using <code>row.get("market_value", 0)</code>. That would turn an unknown observation into a real numeric value. A production pipeline may instead quarantine incomplete records, but that policy should identify rejected rows and report their count.</p>
+<p>A new sorted list can still share record dictionaries with its source. The lab validates into immutable tuples and reconstructs the returned dictionaries. Its ownership guarantee covers exactly three scalar fields. Nested mutable additions need a new copy policy.</p>
+<h2 id="487-lab-contract--ranked-position-report">4.8.7 Lab Contract — Ranked Position Report</h2>
+<p>Save the complete block below as <code>sorting_filtering_lab.py</code>. Use Python 3.10 or later; no third-party dependency is needed.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dataset</td>
+<td>One supplied, stable snapshot with a common observation basis; caller establishes comparability</td>
+</tr>
+<tr class="even">
+<td>Row schema</td>
+<td>Exact built-in list of exact built-in dictionaries, with exactly position_id, currency, market_value as exact string keys</td>
+</tr>
+<tr class="odd">
+<td>position_id</td>
+<td>Unique exact nonempty string without surrounding whitespace, case preserved; internal whitespace not otherwise restricted</td>
+</tr>
+<tr class="even">
+<td>currency</td>
+<td>Exactly USD or EUR, as a string</td>
+</tr>
+<tr class="odd">
+<td>market_value</td>
+<td>Exact finite nonnegative Decimal amount in that row's currency; signed zero accepted and retained</td>
+</tr>
+<tr class="even">
+<td>currency argument</td>
+<td>USD or EUR</td>
+</tr>
+<tr class="odd">
+<td>minimum argument</td>
+<td>Exact finite nonnegative Decimal in the selected currency; signed zero compares equal to zero</td>
+</tr>
+<tr class="even">
+<td>limit argument</td>
+<td>Exact nonnegative int; bool and int subclasses rejected</td>
+</tr>
+<tr class="odd">
+<td>Selection</td>
+<td>Selected currency and market_value &gt;= minimum</td>
+</tr>
+<tr class="even">
+<td>Ordering</td>
+<td>Value descending, then position_id ascending</td>
+</tr>
+<tr class="odd">
+<td>Limit</td>
+<td>Maximum rows after ordering; zero returns an empty view</td>
+</tr>
+<tr class="even">
+<td>Invalid input</td>
+<td>TypeError for types; ValueError for schema/domain/identity errors</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>No source mutation; fresh output list and row dictionaries</td>
+</tr>
+</tbody>
+</table>
+</div><p>Every row is checked for a successful report, including rows in the other currency and below the threshold. Validation stops at the first failure; it is not a collected rejection report. Duplicate field names may already have been overwritten during dictionary construction; enforce source-field uniqueness at ingestion where required. The function returns no partial report on failure. It does not fetch prices, establish valuation dates, perform FX conversion, reconcile accounting balances, or certify the supplied values.</p>
+<h2 id="488-complete-runnable-lab">4.8.8 Complete Runnable Lab</h2>
+<p>The lab accepts exact scalar types (str, Decimal and int for the limit), exact built-in list and dict containers, and exact string keys. Reject subclasses and non-string field keys with TypeError before relying on custom iteration, field equality, lookup or validation. Supply trusted built-in data and keep it stable during the call. This is not an arbitrary-object sandbox, synchronized snapshot or transaction guarantee.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Validate a snapshot, select one currency, and rank supplied values."""
+
+from decimal import Decimal
+import unittest
+
+Position = tuple[str, str, Decimal]
+
+
+def checked_currency(value: object) -&gt; str:
+    if type(value) is not str:
+        raise TypeError("currency must be a string")
+    if value not in {"USD", "EUR"}:
+        raise ValueError("currency must be USD or EUR")
+    return value
+
+
+def checked_amount(value: object, label: str) -&gt; Decimal:
+    if type(value) is not Decimal:
+        raise TypeError(f"{label} must be Decimal")
+    if not value.is_finite() or value &lt; 0:
+        raise ValueError(f"{label} must be finite and nonnegative")
+    return value
+
+
+def position_id_key(position: Position) -&gt; str:
+    return position[0]
+
+
+def position_value_key(position: Position) -&gt; Decimal:
+    return position[2]
+
+
+def ranked_positions(
+    value: object,
+    *,
+    currency: object,
+    minimum: object,
+    limit: object,
+) -&gt; list[dict[str, object]]:
+    """Return value-descending, ID-ascending rows under an inclusive threshold.
+
+    Require exact built-in list, dict and str field keys. Validate all rows
+    before filtering, including for zero limit. Supplied values are
+    nonnegative Decimal amounts; no valuation is computed.
+    """
+    selected_currency = checked_currency(currency)
+    threshold = checked_amount(minimum, "minimum")
+    if type(limit) is not int:
+        raise TypeError("limit must be an int, not bool")
+    if limit &lt; 0:
+        raise ValueError("limit must be nonnegative")
+    if type(value) is not list:
+        raise TypeError("positions must be a built-in list")
+
+    validated: list[Position] = []
+    seen: set[str] = set()
+    for index, row in enumerate(value):
+        if type(row) is not dict:
+            raise TypeError(f"position {index} must be a built-in dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError(f"position {index} field names must be strings")
+        if set(row) != {"position_id", "currency", "market_value"}:
+            raise ValueError(f"position {index} has incorrect fields")
+        position_id = row["position_id"]
+        if type(position_id) is not str:
+            raise TypeError(f"position {index} ID must be a string")
+        if not position_id or position_id.strip() != position_id:
+            raise ValueError(f"position {index} ID is blank or padded")
+        row_currency = checked_currency(row["currency"])
+        amount = checked_amount(row["market_value"], f"position {index} value")
+        if position_id in seen:
+            raise ValueError(f"duplicate position_id: {position_id}")
+        seen.add(position_id)
+        validated.append((position_id, row_currency, amount))
+
+    selected = [
+        row for row in validated
+        if row[1] == selected_currency and row[2] &gt;= threshold
+    ]
+    # Sort the secondary key first; stability preserves it in primary ties.
+    by_id = sorted(selected, key=position_id_key)
+    ranked = sorted(by_id, key=position_value_key, reverse=True)
+    return [
+        {"position_id": pid, "currency": ccy, "market_value": amount}
+        for pid, ccy, amount in ranked[:limit]
+    ]
+
+
+def sample_positions() -&gt; list[dict[str, object]]:
+    return [
+        {"position_id": "ZETA", "currency": "USD", "market_value": Decimal("100")},
+        {"position_id": "EU-1", "currency": "EUR", "market_value": Decimal("900")},
+        {"position_id": "BETA", "currency": "USD", "market_value": Decimal("250")},
+        {"position_id": "ALPHA", "currency": "USD", "market_value": Decimal("100")},
+        {"position_id": "ZERO", "currency": "USD", "market_value": Decimal("0")},
+    ]
+
+
+class ReportTests(unittest.TestCase):
+    def test_exact_report_and_boundary(self) -&gt; None:
+        report = ranked_positions(sample_positions(), currency="USD",
+                                  minimum=Decimal("100"), limit=3)
+        self.assertEqual(report, [
+            {"position_id": "BETA", "currency": "USD", "market_value": Decimal("250")},
+            {"position_id": "ALPHA", "currency": "USD", "market_value": Decimal("100")},
+            {"position_id": "ZETA", "currency": "USD", "market_value": Decimal("100")},
+        ])
+        self.assertEqual(ranked_positions(sample_positions(), currency="USD",
+                         minimum=Decimal("100.01"), limit=5), report[:1])
+
+    def test_order_independent_ties_and_limit(self) -&gt; None:
+        original = sample_positions()
+        report = ranked_positions(original, currency="USD", minimum=Decimal("0"), limit=2)
+        reversed_report = ranked_positions(list(reversed(original)), currency="USD",
+                                           minimum=Decimal("0"), limit=2)
+        self.assertEqual(report, reversed_report)
+        self.assertEqual([row["position_id"] for row in report], ["BETA", "ALPHA"])
+        tied = [
+            {"position_id": "a", "currency": "USD", "market_value": Decimal("100.00")},
+            {"position_id": "A", "currency": "USD", "market_value": Decimal("100")},
+        ]
+        result = ranked_positions(tied, currency="USD", minimum=Decimal("100"), limit=2)
+        self.assertEqual([row["position_id"] for row in result], ["A", "a"])
+
+    def test_currency_empty_and_zero(self) -&gt; None:
+        report = ranked_positions(sample_positions(), currency="EUR", minimum=Decimal("0"), limit=10)
+        self.assertEqual([row["position_id"] for row in report], ["EU-1"])
+        for source, threshold, limit in (([], Decimal("0"), 5),
+                                         (sample_positions(), Decimal("251"), 5),
+                                         (sample_positions(), Decimal("0"), 0)):
+            self.assertEqual(ranked_positions(source, currency="USD", minimum=threshold, limit=limit), [])
+        report = ranked_positions(sample_positions(), currency="USD", minimum=Decimal("0"), limit=10)
+        self.assertEqual(report[-1]["position_id"], "ZERO")
+        signed_zero = Decimal("-0.00")
+        result = ranked_positions([
+            {"position_id": "Z", "currency": "USD", "market_value": signed_zero}
+        ], currency="USD", minimum=Decimal("0"), limit=1)
+        self.assertIs(result[0]["market_value"], signed_zero)
+
+    def test_arguments(self) -&gt; None:
+        for bad_limit in (True, 1.5, "2", None):
+            with self.subTest(limit=bad_limit):
+                with self.assertRaises(TypeError):
+                    ranked_positions([], currency="USD", minimum=Decimal("0"), limit=bad_limit)
+        with self.assertRaises(ValueError):
+            ranked_positions([], currency="USD", minimum=Decimal("0"), limit=-1)
+        with self.assertRaises(TypeError):
+            ranked_positions([], currency=None, minimum=Decimal("0"), limit=1)
+        with self.assertRaises(ValueError):
+            ranked_positions([], currency="usd", minimum=Decimal("0"), limit=1)
+        with self.assertRaises(TypeError):
+            ranked_positions([], currency="USD", minimum=0, limit=1)
+        for text in ("NaN", "sNaN", "Infinity", "-1"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    ranked_positions([], currency="USD", minimum=Decimal(text), limit=1)
+
+    def test_structure_identity_and_duplicates(self) -&gt; None:
+        bad_sources: list[object] = [None, {}, (), [None]]
+        for source in bad_sources:
+            with self.subTest(source=source):
+                with self.assertRaises(TypeError):
+                    ranked_positions(source, currency="USD", minimum=Decimal("0"), limit=1)
+        for row in ({}, {"position_id": "A", "currency": "USD"}, {
+            "position_id": "A", "currency": "USD", "market_value": Decimal("0"), "extra": 1
+        }):
+            with self.assertRaises(ValueError):
+                ranked_positions([row], currency="USD", minimum=Decimal("0"), limit=1)
+        for pid in ("", " A", "A "):
+            with self.assertRaises(ValueError):
+                ranked_positions([{"position_id": pid, "currency": "USD", "market_value": Decimal("0")}],
+                                 currency="USD", minimum=Decimal("0"), limit=1)
+        with self.assertRaises(TypeError):
+            ranked_positions([{"position_id": 1, "currency": "USD", "market_value": Decimal("0")}],
+                             currency="USD", minimum=Decimal("0"), limit=1)
+        class PositionList(list[dict[str, object]]):
+            pass
+
+        class PositionDict(dict[str, object]):
+            pass
+
+        for invalid in (
+            PositionList(sample_positions()),
+            [PositionDict(sample_positions()[0])],
+            [{"position_id": "A", "currency": "EUR", 1: Decimal("0")}],
+        ):
+            with self.assertRaises(TypeError):
+                ranked_positions(invalid, currency="USD", minimum=Decimal("999"), limit=0)
+
+        source = sample_positions()
+        source.append(dict(source[0]))
+        with self.assertRaises(ValueError):
+            ranked_positions(source, currency="USD", minimum=Decimal("999"), limit=0)
+
+    def test_invalid_excluded_values(self) -&gt; None:
+        for amount in (None, True, 1, 1.5, "100"):
+            with self.subTest(amount=amount):
+                with self.assertRaises(TypeError):
+                    ranked_positions([{"position_id": "A", "currency": "EUR", "market_value": amount}],
+                                     currency="USD", minimum=Decimal("999"), limit=0)
+        for text in ("NaN", "sNaN", "Infinity", "-Infinity", "-0.01"):
+            source = sample_positions()
+            source.append({"position_id": "BAD", "currency": "EUR", "market_value": Decimal(text)})
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    ranked_positions(source, currency="USD", minimum=Decimal("999"), limit=0)
+        with self.assertRaises(ValueError):
+            ranked_positions([{"position_id": "A", "currency": "GBP", "market_value": Decimal("0")}],
+                             currency="USD", minimum=Decimal("0"), limit=1)
+
+    def test_source_and_output_ownership(self) -&gt; None:
+        source = sample_positions()
+        report = ranked_positions(source, currency="USD", minimum=Decimal("0"), limit=10)
+        self.assertEqual(source, sample_positions())
+        self.assertIsNot(report, source)
+        self.assertIsNot(report[0], source[2])
+        report[0]["market_value"] = Decimal("999")
+        report.append({})
+        self.assertEqual(source, sample_positions())
+        repeat = ranked_positions(source, currency="USD", minimum=Decimal("0"), limit=10)
+        self.assertEqual(repeat[0]["market_value"], Decimal("250"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="489-run-and-interpret-the-result">4.8.9 Run and Interpret the Result</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -3 sorting_filtering_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 sorting_filtering_lab.py</code></pre>
+<p>Expected result: seven test methods pass and the runner reports <code>OK</code>. Subtests cover multiple invalid values.</p>
+<p>For USD, a minimum of 100 and a limit of three produce BETA, ALPHA, ZETA. EU-1 is excluded by currency; ZERO is below the threshold. ALPHA precedes ZETA because their supplied values tie. A limit of two returns BETA and ALPHA, not the first two qualifying source records.</p>
+<p>The reverse-input test verifies that the complete tie rule produces the same report when the same observations are reordered. Exact Decimal values, including signed zero and differently scaled equal values, retain their original representation; comparison and sorting require neither rounding nor mutation of the active Decimal context. The ownership test verifies that editing the report leaves the source unchanged. Rejected excluded records demonstrate that selection does not silently cleanse the dataset.</p>
+<h2 id="4810-operational-boundaries">4.8.10 Operational Boundaries</h2>
+<p>A deterministic ordering rule does not freeze changing data. Reproducible reports also need an identified input snapshot, observation basis, and preserved selection parameters. Capture those outside this small function when integrating it into a reporting workflow.</p>
+<p>Likewise, a stable sort does not remove duplicates. Identity validation is independent of ranking. If two accounts hold the same instrument, use distinct position IDs or define an appropriate composite identity.</p>
+<p>Full sorting materializes the selected rows. For very large datasets, database ordering, streaming selection, or specialized top-k tools may be appropriate; their tie and consistency rules must match the report contract. This lab makes no performance benchmark claim.</p>
+<h2 id="4811-troubleshooting">4.8.11 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Cause to inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Source order changes unexpectedly</td>
+<td>In-place sort used</td>
+<td>Sort a separate view or use sorted</td>
+</tr>
+<tr class="even">
+<td>Result is None</td>
+<td>Assigned the return of list.sort</td>
+<td>Use the mutated list or sorted</td>
+</tr>
+<tr class="odd">
+<td>Ties change between input snapshots</td>
+<td>Only value used as key</td>
+<td>Define an explicit secondary identity</td>
+</tr>
+<tr class="even">
+<td>Largest report misses a record</td>
+<td>Limited before filtering/ranking</td>
+<td>Apply the limit last</td>
+</tr>
+<tr class="odd">
+<td>Equal minimum excluded</td>
+<td>Strict greater-than comparison</td>
+<td>Use the documented inclusive comparison</td>
+</tr>
+<tr class="even">
+<td>Currency values compared together</td>
+<td>Currency selection omitted</td>
+<td>Select one currency or implement explicit FX policy</td>
+</tr>
+<tr class="odd">
+<td>Invalid excluded records go unnoticed</td>
+<td>Validation performed after selection</td>
+<td>Validate the entire input</td>
+</tr>
+<tr class="even">
+<td>Source record changes with report</td>
+<td>Dictionary sharing</td>
+<td>Reconstruct output records under a schema</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="4812-exercises">4.8.12 Exercises</h2>
+<ol type="1">
+<li>Change the report to value ascending and identifier ascending. State the expected USD order at minimum zero.</li>
+<li>Explain why reverse=True on a two-component tuple key does not implement descending amount with ascending identifier.</li>
+<li>Add a record exactly at the threshold and another exactly 0.01 below it (for this example, not a general currency unit convention). Verify the boundary without rounding.</li>
+<li>Add equal-valued rows in several different input orders and confirm the report is identical.</li>
+<li>Modify the schema to include account_id and instrument_id. Define uniqueness before adapting the tests.</li>
+<li>Define a policy for missing values that produces a separate rejection report. Do not silently replace missing amounts with zero.</li>
+<li>Extend the report metadata to include a caller-supplied snapshot identifier and selection parameters without changing the source rows.</li>
+<li>Explain why ranking quantities across different instruments does not rank economic exposure.</li>
+<li>Add a test for unsupported currency in a row that would otherwise be excluded by the selected currency.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions are available in Section 4.14; their separate detailed review remains pending.</p>
+<h2 id="4813-key-takeaways">4.8.13 Key Takeaways</h2>
+<p>Define the measurement and selection boundary before ordering records. Validate all rows, select the intended currency and threshold, resolve ties explicitly, and apply the limit last.</p>
+<p>Treat source ownership and snapshot reproducibility as separate contracts. A correctly ordered list cannot establish that its supplied financial values are correct.</p>
+<h2 id="references">References</h2>
+<p>Official Python 3.12 sources checked on 2026-12-22:</p>
+<ul>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/howto/sorting.html">Sorting Techniques</a> — key functions, reverse sorting, stability and mixed-direction ordering.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/stdtypes.html#lists">List types</a> — in-place sorting and sequence behavior; <a href="https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict">mapping types</a> — dictionary behavior.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html#decimal.Decimal.is_finite">Decimal.is_finite</a> — finite amount validation.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#isinstance">isinstance</a> and <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> — subclass-inclusive versus exact runtime type checks.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/copy.html">copy</a> — container ownership and sharing.</li>
+</ul>
+<p>The synthetic observations, report policies and examples are instructional synthesis. Python sources support language semantics; independent provenance, originality and distribution rights require acceptance.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>Historical records below predate this detailed review. Current reproducible evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-08/README.md">Section 4.8 scoped review</a>. Strict mypy rerun and independent release acceptance remain pending.</p>
+<ul>
+<li><strong>Draft:</strong> Developed sorting examples, report policy, full-input validation, runnable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed mixed-direction ties, Decimal validation, currency isolation, inclusive thresholds, limits, and ownership.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, reference links, and platform commands.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed three introductory blocks and all seven lab test methods. Mypy 2.4.0 passed the complete lab with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Instructional report construction and selected input contracts; no certification of supplied valuations or accounting completeness.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.07-list-and-dictionary-comprehensions.html">4.7 — List and Dictionary Comprehensions</a><br>
+<strong>Next:</strong> <a href="4.09-representing-cash-flow-schedules.html">4.9 — Representing Cash-Flow Schedules</a></p>
+<p><strong>4.8 — Sorting and Filtering Financial Records → Detailed scoped review recorded; independent release acceptance pending.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.07-list-and-dictionary-comprehensions.html">Previous · 4.7 — List and Dictionary Comprehensions</a><a href="4.09-representing-cash-flow-schedules.html">Next · 4.9 — Representing Cash-Flow Schedules</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

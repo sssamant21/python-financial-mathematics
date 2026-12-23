@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.11 — Effective Borrowing Cost</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1111--effective-borrowing-cost">11.11 — Effective Borrowing Cost</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish the stated note rate from the economic cost of borrowing; derive the internal-rate-of-return (IRR) equation for a loan with upfront fees; compute the periodic borrowing rate and annualize it correctly; explain APR limitations; and implement a numerically robust Python solver with reconciliations.</p>
+<h2 id="1-the-stated-rate-is-not-always-the-true-cost">1. The stated rate is not always the true cost</h2>
+<p>A loan agreement may quote a nominal interest rate, but the borrower may receive less than the face amount because of upfront origination fees or discount points. The borrower still repays the contractual principal and interest. Consequently, the effective cost of the cash actually received may exceed the stated interest rate.</p>
+<p>The key principle is to analyze <strong>borrower cash flows</strong>, not merely the note rate.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Time 0                  Months 1 ... n
+Borrower receives       Borrower pays
++ net proceeds          - scheduled installments</code></pre>
+<h2 id="2-borrower-cash-flow-convention">2. Borrower cash-flow convention</h2>
+<p>Assume a loan face amount L, upfront fees F withheld from proceeds, constant periodic note rate r, and n end-of-period installments A.</p>
+<p><strong>Net cash received at origination = L - F.</strong></p>
+<p>The payment obligation is still computed on the contractual loan principal:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)]</strong> for r &gt; 0, or <strong>A = L/n</strong> for r = 0.</p>
+<p>The cash-flow yield q is the rate that equates net proceeds to the present value of repayments:</p>
+<p><strong>L - F = sum from k=1 to n of A/(1+q)^k.</strong></p>
+<p>For q &gt; 0, equivalently:</p>
+<p><strong>L - F = A[1-(1+q)^(-n)]/q.</strong></p>
+<p>Here q is the <strong>effective periodic borrowing cost</strong> under this cash-flow model. It is not automatically the legally disclosed APR.</p>
+<h2 id="3-why-upfront-fees-raise-the-effective-rate">3. Why upfront fees raise the effective rate</h2>
+<p>At the note rate r, the present value of the scheduled payments equals L. If F &gt; 0, the borrower receives only L-F, which is less than that present value. To discount the same positive payments to the smaller amount, the implied rate q must be higher than r.</p>
+<p>Therefore, under the stated assumptions:</p>
+<p><strong>F &gt; 0 implies q &gt; r.</strong></p>
+<p>If there are no fees and no other cash-flow differences, q=r.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>Consider a $10,000, 24-month loan with a monthly note rate of 0.5% and $200 in upfront fees withheld from the proceeds.</p>
+<ul>
+<li>Contractual principal: $10,000.</li>
+<li>Net proceeds: $9,800.</li>
+<li>Scheduled payment: <strong>A = 10000 × 0.005/[1-(1.005)^(-24)] ≈ $443.21</strong>.</li>
+<li>Effective monthly borrowing rate q solves:</li>
+</ul>
+<p><strong>9800 = sum from k=1 to 24 of A/(1+q)^k.</strong></p>
+<p>The Python lab solves q by bisection and verifies that the discounted repayment stream reconstructs $9,800.</p>
+<p>A borrower should not simply divide total fees by the number of months and add that number to the note rate. Cash-flow timing matters.</p>
+<h2 id="5-annualizing-the-periodic-cost">5. Annualizing the periodic cost</h2>
+<p>For m equal compounding/payment periods per year and periodic cost q:</p>
+<p><strong>Nominal annualized rate = m × q.</strong></p>
+<p><strong>Effective annual rate = (1+q)^m - 1.</strong></p>
+<p>For monthly periods, m=12. These are distinct measures. The effective annual rate reflects compounding and exceeds the nominal annualized rate when q&gt;0 and m&gt;1.</p>
+<p>Use the effective annual rate when comparing economically equivalent annual returns or borrowing costs with different compounding frequencies, provided the cash-flow assumptions are consistent.</p>
+<h2 id="6-apr-and-disclosure-caution">6. APR and disclosure caution</h2>
+<p>A regulatory <strong>annual percentage rate (APR)</strong> may incorporate specified finance charges and is computed according to applicable disclosure rules, including timing and fee classifications. The simple IRR annualization in this chapter is an <strong>educational economic borrowing-cost measure</strong>, not a substitute for an official APR calculation or a lender disclosure.</p>
+<p>For real mortgage comparisons, use the lender's Loan Estimate and applicable APR disclosure, and review which costs are included or excluded.</p>
+<h2 id="7-additional-costs-and-complications">7. Additional costs and complications</h2>
+<p>Borrowing costs can also involve recurring servicing fees, mortgage insurance, points, financed fees, irregular dates, balloon payments, prepayment penalties, and variable rates.</p>
+<p>To model them, specify each actual borrower cash flow and date, select a consistent day-count and annualization convention, and solve for a rate that makes net present value zero. Unlike the simple advance followed by repayments, arbitrary cash-flow sign changes can lead to multiple roots or no admissible root. The level-payment formula used here is only valid for equally spaced installments.</p>
+<p><strong>Financed fees</strong> are different from fees withheld from proceeds: financed fees increase the debt principal and therefore alter the scheduled payment and payoff balance. Avoid double-counting them.</p>
+<h2 id="8-numerical-solution">8. Numerical solution</h2>
+<p>For fixed positive installments, the present value of payments decreases as the discount rate increases. This makes <strong>bisection</strong> a robust choice when the root is bracketed.</p>
+<p>Algorithm:</p>
+<ol type="1">
+<li>Calculate the contractual payment A.</li>
+<li>Calculate net proceeds L-F.</li>
+<li>Define PV(q) as the discounted repayment stream.</li>
+<li>Start with a lower rate equal to the note rate when F≥0.</li>
+<li>Use A/(L-F) as an upper bound when fees are positive: the finite repayment stream is worth less than the corresponding perpetuity A/q.</li>
+<li>Bisect until the interval is sufficiently small.</li>
+<li>Reconcile PV(q) against net proceeds.</li>
+</ol>
+<p>The implementation evaluates the root in a local high-precision decimal context and uses a direct formula for one payment. Annualization uses <code>math.log1p</code> and <code>math.expm1</code> near zero interest.</p>
+<h2 id="9-python-hands-on-lab">9. Python hands-on lab</h2>
+<p>Save as <code>effective_borrowing_cost.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python effective_borrowing_cost.py
+python -m compileall -q effective_borrowing_cost.py</code></pre>
+<p>Use Python 3.9 or later and its standard library. No other file or package is required. The lab interprets each input’s decimal text as the model value. It targets teaching-sized schedules and reports floats; a positive result below the smallest positive float or a nonfinite result is rejected. Reported rates can coincide when their exact difference is smaller than float resolution. The standard-library reference code calculates net proceeds, contractual payments, an implied monthly borrowing cost, nominal annualized cost, and effective annual cost. It includes <strong>12 unit tests</strong> covering no-fee equality, fee sensitivity, PV reconciliation, annualization, zero-interest loans, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Effective borrowing cost from borrower cash flows; no third-party packages."""
+import math
+from typing import Union
+import unittest
+from decimal import Context, Decimal, DecimalException, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or value&lt;0 or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+def _count(n: int) -&gt; None:
+    if isinstance(n,bool) or not isinstance(n,int) or n&lt;1:
+        raise ValueError("positive integer period count required")
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, Decimal, float], label: str) -&gt; float:
+    try:
+        if 0&lt;value&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _annuity(rate: Fraction, n: int) -&gt; Fraction:
+    return Fraction(n) if rate==0 else (1-(1+rate)**-n)/rate
+
+def payment(principal: float, rate: float, periods: int) -&gt; float:
+    _count(periods)
+    L=_number(principal,"principal",positive=True)
+    r=_number(rate,"rate")
+    return _report(L/_annuity(r,periods),"payment")
+
+def _proceeds(principal: float, fees: float) -&gt; tuple[Fraction, Fraction, Fraction]:
+    L=_number(principal,"principal",positive=True)
+    F=_number(fees,"fees")
+    if F&gt;=L:
+        raise ValueError("fees must be less than principal")
+    return L,F,L-F
+
+def net_proceeds(principal: float, prepaid_fees: float) -&gt; float:
+    return _report(_proceeds(principal,prepaid_fees)[2],"net proceeds")
+
+def pv_level(amount: float, rate: float, periods: int) -&gt; float:
+    _count(periods)
+    A=_number(amount,"payment")
+    r=_number(rate,"rate")
+    return _report(A*_annuity(r,periods),"present value")
+
+def periodic_irr(principal: float, note_rate: float, periods: int, prepaid_fees: float = 0) -&gt; float:
+    _count(periods)
+    L,F,P=_proceeds(principal,prepaid_fees)
+    r=_number(note_rate,"note rate")
+    if F==0:
+        return _report(r,"periodic cost")
+    if periods==1:
+        return _report(r+F*(1+r)/P,"periodic cost")
+
+    # Normalize PV by the contractual payment to avoid large cash amounts.
+    ratio=P*_annuity(r,periods)/L
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+            target=Decimal(ratio.numerator)/Decimal(ratio.denominator)
+            lo=Decimal(r.numerator)/Decimal(r.denominator)
+            hi=1/target
+            for _ in range(4096):
+                mid=lo+(hi-lo)/2
+                if hi-lo&lt;=max(mid*Decimal("1e-20"),Decimal("1e-350")):
+                    return _report(mid,"periodic cost")
+                value=(1-(1+mid)**-periods)/mid
+                if value&gt;target:
+                    lo=mid
+                else:
+                    hi=mid
+    except DecimalException as exc:
+        raise ValueError("periodic cost outside supported range") from exc
+    raise ValueError("periodic cost did not converge")
+
+def annual_rates(periodic_rate: float, periods_per_year: int = 12) -&gt; tuple[float, float]:
+    _count(periods_per_year)
+    r=_number(periodic_rate,"periodic rate")
+    nominal=_report(r*periods_per_year,"nominal annual rate")
+    if periods_per_year==1 or r==0:
+        return nominal,nominal
+    try:
+        effective=math.expm1(periods_per_year*math.log1p(float(r)))
+    except OverflowError as exc:
+        raise ValueError("effective annual rate outside supported range") from exc
+    return nominal,_report(effective,"effective annual rate")
+
+class Tests(unittest.TestCase):
+    def test_01_zero_fee(self) -&gt; None: self.assertAlmostEqual(periodic_irr(10000,.005,24),.005)
+    def test_02_fee_increases_cost(self) -&gt; None: self.assertGreater(periodic_irr(10000,.005,24,200),.005)
+    def test_03_more_fee(self) -&gt; None: self.assertGreater(periodic_irr(10000,.005,24,300),periodic_irr(10000,.005,24,100))
+    def test_04_pv_reconciles(self) -&gt; None:
+        r=periodic_irr(10000,.005,24,200)
+        self.assertAlmostEqual(pv_level(payment(10000,.005,24),r,24),9800,places=7)
+    def test_05_proceeds(self) -&gt; None: self.assertEqual(net_proceeds(10000,200),9800)
+    def test_06_nominal(self) -&gt; None: self.assertAlmostEqual(annual_rates(.01)[0],.12)
+    def test_07_effective(self) -&gt; None: self.assertAlmostEqual(annual_rates(.01)[1],1.01**12-1)
+    def test_08_effective_gt_nominal(self) -&gt; None:
+        a,b=annual_rates(.01)
+        self.assertGreater(b,a)
+    def test_09_zero_rate_with_fee(self) -&gt; None: self.assertGreater(periodic_irr(1200,0,12,50),0)
+    def test_10_zero_rate_no_fee(self) -&gt; None: self.assertEqual(periodic_irr(1200,0,12),0)
+    def test_11_zero_rate_pv(self) -&gt; None: self.assertEqual(pv_level(100,0,12),1200)
+    def test_12_invalid(self) -&gt; None:
+        for fees in (-1,1000,float("nan")):
+            with self.assertRaises(ValueError): periodic_irr(1000,.01,12,fees)
+        with self.assertRaises(ValueError): annual_rates(.01,0)
+        with self.assertRaises(ValueError): annual_rates(True)
+        with self.assertRaises(ValueError): pv_level(-1,.01,12)
+        with self.assertRaises(ValueError): payment(1e308,1,1)
+        self.assertEqual(periodic_irr(1,0,1,1e-100),1e-100)
+
+if __name__=="__main__":
+    r=periodic_irr(10000,.005,24,200)
+    nominal,effective=annual_rates(r)
+    print("Net proceeds:",net_proceeds(10000,200))
+    print("Periodic cost:",round(r,8))
+    print("Annualized nominal:",round(nominal,6))
+    print("Effective annual:",round(effective,6))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="10-exercises-with-worked-answers">10. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Net proceeds:</strong> What does a borrower receive on a $10,000 loan with $200 withheld upfront? <strong>Answer:</strong> $9,800.</li>
+<li><strong>Payment basis:</strong> Is the scheduled installment calculated on $9,800 or $10,000 in this model? <strong>Answer:</strong> $10,000.</li>
+<li><strong>Rate equation:</strong> State the effective borrowing-cost equation. <strong>Answer:</strong> L-F = sum of A/(1+q)^k over all installments.</li>
+<li><strong>Zero fees:</strong> What is q if F=0 and all other assumptions hold? <strong>Answer:</strong> q=r.</li>
+<li><strong>Fee effect:</strong> If F increases while the contractual payment stays fixed, what happens to q? <strong>Answer:</strong> It increases.</li>
+<li><strong>Nominal annualization:</strong> Convert 1% monthly to nominal annualized rate. <strong>Answer:</strong> 12%.</li>
+<li><strong>Effective annualization:</strong> Convert 1% monthly to effective annual rate. <strong>Answer:</strong> (1.01)^12-1 ≈ 12.6825%.</li>
+<li><strong>Comparison:</strong> Which rate is larger in Exercise 7? <strong>Answer:</strong> The effective annual rate.</li>
+<li><strong>Zero note rate:</strong> Can a zero-interest loan have positive effective borrowing cost? <strong>Answer:</strong> Yes, if positive fees reduce net proceeds.</li>
+<li><strong>Numerical solver:</strong> Why is bisection appropriate? <strong>Answer:</strong> Discounted PV decreases monotonically with the rate for positive fixed payments.</li>
+<li><strong>Validation:</strong> What identity should the solved q satisfy? <strong>Answer:</strong> Discounted scheduled payments equal net proceeds.</li>
+<li><strong>APR:</strong> Is the educational IRR necessarily the legally disclosed APR? <strong>Answer:</strong> No; disclosure rules can differ.</li>
+<li><strong>Financed fees:</strong> What happens if fees are added to loan principal? <strong>Answer:</strong> The contractual debt and typically the installment increase.</li>
+<li><strong>Irregular dates:</strong> Can a single equal-period annuity formula handle irregular cash-flow dates exactly? <strong>Answer:</strong> No; date-specific discounting is required.</li>
+</ol>
+<h2 id="11-acceptance-checklist">11. Acceptance checklist</h2>
+<p>Record the face amount, amount actually disbursed, withheld and financed fees, payment schedule, periodic note rate, compounding convention, annualization frequency, and treatment of other charges. Verify that the borrower cash-flow PV matches net proceeds and label the output as an educational IRR-based cost measure rather than an official APR.</p>
+<h2 id="12-publication-status-and-next-section">12. Publication status and next section</h2>
+<p>This section contains a cash-flow IRR derivation, annualization rules, an upfront-fee worked example, fourteen worked exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.12 — Numerical and Rounding Considerations.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/">CFPB — Mortgage interest rate versus APR</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">Consumer Financial Protection Bureau — Loan Estimate</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">Consumer Financial Protection Bureau — Owning a Home</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.10-refinancing-analysis.html">Previous · 11.10 — Refinancing Analysis</a><a href="11.12-numerical-and-rounding-considerations.html">Next · 11.12 — Numerical and Rounding Considerations</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

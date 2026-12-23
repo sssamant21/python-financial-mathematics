@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.17 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1217--exercises-and-applied-problems">12.17 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="purpose-and-learning-outcomes">Purpose and learning outcomes</h2>
+<p>This final section consolidates Chapter 12 through a comprehensive problem set, worked solutions, an applied portfolio case study, and a self-contained Python assessment lab. It tests cash-flow construction, pricing, YTM, accrued interest, duration, convexity, DV01, spot curves, discount factors, and forward rates.</p>
+<p>The exercises use <strong>nominal annual yields compounded at coupon frequency</strong> for conventional bond pricing unless explicitly stated otherwise. Spot-rate exercises use <strong>annual-effective rates</strong>. All prices are <strong>dirty/full prices</strong> unless a clean price is specifically requested.</p>
+<h2 id="formula-reference">Formula reference</h2>
+<p>For face F, annual coupon c, coupon frequency m, remaining coupon periods n, and nominal annual yield y:</p>
+<p><strong>Coupon C = Fc/m.</strong></p>
+<p><strong>P(y) = Σ[k=1..n] CF(k)/(1+y/m)^k</strong>, where CF(n) includes principal.</p>
+<p><strong>D_Mac = Σ[k×PV(CF(k))]/(mP).</strong></p>
+<p><strong>D_Mod = D_Mac/(1+y/m).</strong></p>
+<p><strong>Convexity = Σ[k(k+1)×PV(CF(k))]/[m²(1+y/m)²P].</strong></p>
+<p><strong>DV01 = P×D_Mod×0.0001.</strong></p>
+<p>Here signed DV01 is the negative of the first-order P&amp;L for a +1-bp YTM shock, so a conventional long position has positive DV01 and an offsetting short position has negative DV01. A report using the opposite slope-sign convention must label it and change the P&amp;L sign accordingly.</p>
+<p><strong>ΔP ≈ −P×D_Mod×Δy + 0.5×P×Convexity×(Δy)².</strong></p>
+<p>For annual-effective spot rate s(t):</p>
+<p><strong>DF(t) = (1+s(t))^(−t)</strong>, and <strong>PV=ΣCF(t)DF(t)</strong>.</p>
+<p>For annual-effective forward rate over t1 to t2:</p>
+<p><strong>f(t1,t2) = [DF(t1)/DF(t2)]^[1/(t2−t1)] − 1</strong>.</p>
+<h2 id="part-a--bond-structure-and-cash-flows">Part A — Bond structure and cash flows</h2>
+<h3 id="exercise-1--coupon-amount">Exercise 1 — Coupon amount</h3>
+<p>A $10,000 face bond has an 8% annual coupon, paid semiannually. Find each coupon.</p>
+<p><strong>Solution:</strong> C=10,000×0.08/2=<strong>$400</strong>.</p>
+<h3 id="exercise-2--final-payment">Exercise 2 — Final payment</h3>
+<p>The bond in Exercise 1 has three years remaining. How many payments and what is the final payment?</p>
+<p><strong>Solution:</strong> n=3×2=<strong>6 payments</strong>. Final payment=$400+$10,000=<strong>$10,400</strong>.</p>
+<h3 id="exercise-3--zero-coupon-structure">Exercise 3 — Zero-coupon structure</h3>
+<p>A $5,000 face zero-coupon bond matures in four years. What contractual cash flows occur?</p>
+<p><strong>Solution:</strong> No periodic coupons. There is <strong>one $5,000 payment at maturity</strong>.</p>
+<h3 id="exercise-4--premium-and-discount-intuition">Exercise 4 — Premium and discount intuition</h3>
+<p>A bond pays an 8% coupon, while the market YTM is 6%, under matching conventions. Is it priced at premium or discount?</p>
+<p><strong>Solution:</strong> <strong>Premium</strong>. Coupon cash flows are larger than those required by the 6% market yield, so price exceeds par.</p>
+<h2 id="part-b--pricing-and-yield">Part B — Pricing and yield</h2>
+<h3 id="exercise-5--par-bond">Exercise 5 — Par bond</h3>
+<p>Price a $1,000 face bond with a 6% annual coupon, semiannual payments, three years remaining, and 6% nominal annual YTM.</p>
+<p><strong>Solution:</strong> C=$30; n=6; periodic yield=3%. The coupon equals yield under matching conventions, so <strong>P=$1,000</strong>.</p>
+<h3 id="exercise-6--zero-coupon-price">Exercise 6 — Zero-coupon price</h3>
+<p>Find the price of a $1,000 face zero-coupon bond due in two years at 4% nominal annual YTM compounded semiannually.</p>
+<p><strong>Solution:</strong> P=1000/(1.02)^4 ≈ <strong>$923.85</strong>.</p>
+<h3 id="exercise-7--yield-price-direction">Exercise 7 — Yield-price direction</h3>
+<p>If a fixed-cash-flow bond's yield rises from 5% to 6%, what happens to its price?</p>
+<p><strong>Solution:</strong> Price <strong>falls</strong> because each positive cash flow is discounted more heavily.</p>
+<h3 id="exercise-8--ytm-inversion">Exercise 8 — YTM inversion</h3>
+<p>A conventional bond with the terms in Exercise 5 trades for $1,000. What is its nominal annual YTM?</p>
+<p><strong>Solution:</strong> <strong>6%</strong>, since the price equals face and the coupon rate is 6%, under the same semiannual compounding convention.</p>
+<h2 id="part-c--accrued-interest">Part C — Accrued interest</h2>
+<h3 id="exercise-9--clean-versus-dirty-price">Exercise 9 — Clean versus dirty price</h3>
+<p>A bond's clean price is $99.25 per $100 face and accrued interest is $0.80 per $100 face. Find dirty price.</p>
+<p><strong>Solution:</strong> Dirty=clean+accrued=<strong>$100.05 per $100 face</strong>.</p>
+<h3 id="exercise-10--simplified-accrued-interest">Exercise 10 — Simplified accrued interest</h3>
+<p>A bond has a $30 semiannual coupon and 40 of 180 days have elapsed since the previous coupon date, under a simplified actual/actual coupon-period fraction. Calculate accrued interest.</p>
+<p><strong>Solution:</strong> AI=$30×40/180≈<strong>$6.67</strong>. Actual settlement conventions can differ; this is a stated classroom simplification.</p>
+<h2 id="part-d--duration-and-convexity">Part D — Duration and convexity</h2>
+<h3 id="exercise-11--macaulay-versus-modified-duration">Exercise 11 — Macaulay versus modified duration</h3>
+<p>A bond's Macaulay duration is 4.2 years and periodic yield is 2.5%. Find modified duration.</p>
+<p><strong>Solution:</strong> D_Mod=4.2/1.025≈<strong>4.09756</strong>.</p>
+<h3 id="exercise-12--duration-only-pl">Exercise 12 — Duration-only P&amp;L</h3>
+<p>A bond position has market value $50,000 and modified duration 4.0. Estimate the value change for a +25-bp yield shock.</p>
+<p><strong>Solution:</strong> Δy=0.0025. ΔP≈−50,000×4×0.0025=<strong>−$500</strong>.</p>
+<h3 id="exercise-13--dv01">Exercise 13 — DV01</h3>
+<p>For the position in Exercise 12, calculate DV01.</p>
+<p><strong>Solution:</strong> DV01=50,000×4×0.0001=<strong>$20 per bp</strong>.</p>
+<h3 id="exercise-14--convexity-adjustment">Exercise 14 — Convexity adjustment</h3>
+<p>A bond has P=$1,000, D_Mod=4.5, convexity=25, and yield rises 100 bp. Estimate the price change using duration plus convexity.</p>
+<p><strong>Solution:</strong> Duration term=−1000×4.5×0.01=−$45. Convexity term=0.5×1000×25×(0.01)²=$1.25. Total=<strong>−$43.75</strong>.</p>
+<h3 id="exercise-15--approximation-accuracy">Exercise 15 — Approximation accuracy</h3>
+<p>Why does duration-only pricing differ from exact repricing after a large yield shock?</p>
+<p><strong>Solution:</strong> Duration uses a first-order tangent approximation. The true price/yield function is nonlinear; convexity and higher-order terms affect the result.</p>
+<h2 id="part-e--yield-curves-and-forwards">Part E — Yield curves and forwards</h2>
+<h3 id="exercise-16--spot-discount-factor">Exercise 16 — Spot discount factor</h3>
+<p>Calculate the two-year discount factor at a 4% annual-effective spot rate.</p>
+<p><strong>Solution:</strong> DF(2)=1/(1.04)²≈<strong>0.92455621</strong>.</p>
+<h3 id="exercise-17--spot-valuation">Exercise 17 — Spot valuation</h3>
+<p>A security pays $30 at year 1 and $1,030 at year 2. Annual-effective spot rates are 4% and 5%. Find present value.</p>
+<p><strong>Solution:</strong> P=30/1.04+1030/(1.05)²≈<strong>$963.09</strong>.</p>
+<h3 id="exercise-18--forward-rate">Exercise 18 — Forward rate</h3>
+<p>The 1-year spot rate is 3% and the 2-year spot rate is 3.5%, both annual-effective. Find the 1-year forward beginning in year 1.</p>
+<p><strong>Solution:</strong> f(1,2)=(1.035)²/1.03−1≈<strong>4.0024%</strong>.</p>
+<h2 id="part-f--advanced-applied-problems">Part F — Advanced applied problems</h2>
+<h3 id="exercise-19--portfolio-dv01">Exercise 19 — Portfolio DV01</h3>
+<p>Three long bond positions have DV01 values of $12, $18, and $25 per bp. Find portfolio DV01 under a common parallel yield shock.</p>
+<p><strong>Solution:</strong> <strong>$55 per bp</strong>. A +10-bp shock implies an approximate <strong>−$550</strong> duration-only price change.</p>
+<h3 id="exercise-20--hedging">Exercise 20 — Hedging</h3>
+<p>A portfolio has positive DV01 of $100/bp. A hedge position has signed DV01 of −$80/bp. Find net signed DV01.</p>
+<p><strong>Solution:</strong> 100−80=<strong>+$20/bp</strong>. The hedge reduces but does not eliminate first-order parallel-rate exposure.</p>
+<h3 id="exercise-21--curve-shape">Exercise 21 — Curve shape</h3>
+<p>The 1-year rate is 4.8% and the 10-year rate is 4.1%. Describe the endpoint slope.</p>
+<p><strong>Solution:</strong> 4.1%−4.8%=<strong>−70 bp</strong>, an inverted endpoint slope.</p>
+<h3 id="exercise-22--compounding-equivalence">Exercise 22 — Compounding equivalence</h3>
+<p>Convert nominal 6% with semiannual compounding to an annual-effective rate.</p>
+<p><strong>Solution:</strong> (1+0.06/2)²−1=<strong>6.09%</strong>.</p>
+<h3 id="exercise-23--negative-rates">Exercise 23 — Negative rates</h3>
+<p>Can a discount factor exceed one? Give a valid example.</p>
+<p><strong>Solution:</strong> Yes. At an annual-effective spot rate of −1% for two years, DF(2)=1/(0.99)²≈<strong>1.02030</strong>.</p>
+<h3 id="exercise-24--model-limitations">Exercise 24 — Model limitations</h3>
+<p>A bond has an embedded call option. Is positive fixed-cash-flow convexity always sufficient to model its rate risk?</p>
+<p><strong>Solution:</strong> <strong>No.</strong> Exercise behavior can change expected cash flows and cause effective convexity to differ substantially, including potentially negative convexity.</p>
+<h2 id="part-g--comprehensive-applied-case-study">Part G — Comprehensive applied case study</h2>
+<p>An investment desk holds the following conventional long-only bonds:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Position</th>
+<th style="text-align: right;">Face</th>
+<th style="text-align: right;">Coupon</th>
+<th style="text-align: right;">Remaining years</th>
+<th style="text-align: right;">Frequency</th>
+<th style="text-align: right;">Nominal annual YTM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">$2,000</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">$1,500</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4.5%</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Task 1:</strong> Generate every remaining contractual cash flow, including principal at maturity.</p>
+<p><strong>Task 2:</strong> Calculate the dirty price of each position using the flat-YTM pricing formula.</p>
+<p><strong>Task 3:</strong> Calculate Macaulay duration, modified duration, convexity, and DV01 for each position.</p>
+<p><strong>Task 4:</strong> Apply −200, −100, −50, +50, +100, and +200 bp shocks to each position's nominal annual YTM.</p>
+<p><strong>Task 5:</strong> For every scenario, compare exact price change, duration-only approximation, and duration-plus-convexity approximation.</p>
+<p><strong>Task 6:</strong> Aggregate portfolio dollar P&amp;L and identify which position contributes the largest absolute loss for a +100-bp shock.</p>
+<p><strong>Task 7:</strong> Explain why a parallel YTM shock is not the same as an arbitrage-free zero-curve shift.</p>
+<p><strong>Worked approach:</strong> Use the reference Python lab below. For each bond, the <code>metrics</code> function returns (price, Macaulay duration, modified duration, convexity, DV01). The <code>shock</code> function returns (exact P&amp;L, duration-only P&amp;L, duration-plus-convexity P&amp;L). Sum the exact values across the three positions for each shock. Compare absolute position losses to identify the largest contributor. Preserve full precision until final reporting. Call <code>cashflows</code> for each timeline and <code>portfolio_shock</code> with rows ordered as (face, annual coupon, remaining periods, nominal annual yield, frequency). The case is valued on a coupon date, so no accrued-interest adjustment separates clean and dirty price here.</p>
+<p><strong>Worked result:</strong> For a +100 bp shock the exact portfolio change is −$157.77. Position B has the largest loss, −$83.08; the duration-only portfolio estimate is −$161.46 and the duration-plus-convexity estimate is −$157.71.</p>
+<p><strong>Acceptance criteria:</strong> Positive prices, positive duration and convexity for these bonds, nonnegative DV01 magnitudes, monotonic price response to yield changes, correct bp conversion, and portfolio P&amp;L reconciliation.</p>
+<h2 id="part-h--python-assessment-lab">Part H — Python assessment lab</h2>
+<p>Save as <strong>chapter12_review.py</strong> and run <code>python chapter12_review.py</code> and <code>python -m compileall -q chapter12_review.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library. No external fixture or earlier source is needed. Calculations use the decimal text of inputs and defer float reporting; spot valuation uses a local high-precision Decimal context. This teaching lab covers bond pricing, risk metrics, spot valuation, forwards, scenarios, and <strong>12 unit tests</strong>.</p>
+<p><strong>Which dates need a spot rate?</strong> A three-year zero-coupon bond pays only at maturity. At a 4% annual-effective spot rate, its value per 1,000 of face value is 1,000 / 1.04³ ≈ 889.00. A zero entry on an intermediate date is a schedule placeholder. The model skips that entry and still requires a rate for every nonzero payment, even when separate payments offset one another.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from typing import Callable, Optional, Sequence
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def _terms(face: float, coupon_rate: float, periods: int, frequency: int) -&gt; tuple[Fraction, Fraction]:
+    _positive_int(periods,"periods")
+    _positive_int(frequency,"frequency")
+    F=_number(face,"face",positive=True)
+    return F,F*_number(coupon_rate,"coupon rate")/frequency
+
+def _values(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, list[Fraction]]:
+    base=1+y/m
+    if base&lt;=0:
+        raise ValueError("periodic yield must exceed -100%")
+    values=[(C+(F if k==n else 0))/base**k for k in range(1,n+1)]
+    return base,values
+
+def _stats(F: Fraction, C: Fraction, n: int, y: Fraction, m: int) -&gt; tuple[Fraction, Fraction, Fraction]:
+    base,values=_values(F,C,n,y,m)
+    price=sum(values, Fraction(0))
+    first=-sum((k*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)
+    second=sum((k*(k+1)*v for k,v in enumerate(values,1)), Fraction(0))/(m*base)**2
+    return price,first,second
+
+def _evaluate(operation: Callable[[], Decimal], label: str, positive: bool = False) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            exact=operation()
+            result=float(exact)
+    except (DecimalException,OverflowError) as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result) or (result==0 and (positive or exact!=0)):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _basis(compounding: str, frequency: int) -&gt; Optional[int]:
+    if compounding=="annual":
+        return 1
+    if compounding=="continuous":
+        return None
+    if compounding=="periodic" and type(frequency) is int and frequency&gt;0:
+        return frequency
+    raise ValueError("invalid compounding or periodic frequency")
+
+def _decimal(value: Fraction) -&gt; Decimal:
+    return Decimal(value.numerator)/Decimal(value.denominator)
+
+def _rate(rate: float, basis: Optional[int]) -&gt; Fraction:
+    r=_number(rate,"spot rate",signed=True)
+    if basis is not None and r&lt;=-basis:
+        raise ValueError("periodic rate must exceed -100%")
+    return r
+
+def _log_discount(rate: Fraction, t: Fraction, basis: Optional[int]) -&gt; Decimal:
+    if basis is None:
+        return -_decimal(rate*t)
+    return -_decimal(t*basis)*_decimal(1+rate/basis).ln()
+
+def spot_pv(cashflows: list[tuple[float, float]], spots: dict[float, float]) -&gt; float:
+    if not cashflows:
+        raise ValueError("cashflows required")
+    basis=1
+    grouped: dict[tuple[Fraction, Fraction], Fraction]={}
+    for t,amount in cashflows:
+        tenor=_number(t,"tenor",positive=True)
+        value=_number(amount,"cash flow",signed=True)
+        if not value:
+            continue
+        if t not in spots:
+            raise ValueError("missing spot rate")
+        rate=_rate(spots[t],basis)
+        grouped[tenor,rate]=grouped.get((tenor,rate),Fraction(0))+value
+    def calculate() -&gt; Decimal:
+        total=Decimal(0)
+        for (t,r),amount in grouped.items():
+            if amount:
+                value=(_decimal(abs(amount)).ln()+_log_discount(r,t,basis)).exp()
+                if value==0:
+                    raise ValueError("cash-flow contribution outside supported range")
+                total+=value if amount&gt;0 else -value
+        return total
+    return _evaluate(calculate,"present value")
+
+def forward(df1: float, df2: float, t1: float, t2: float) -&gt; float:
+    first=_number(df1,"start factor",positive=True)
+    second=_number(df2,"end factor",positive=True)
+    start=_number(t1,"start tenor")
+    end=_number(t2,"end tenor",positive=True)
+    if start&gt;=end or (start==0 and first!=1):
+        raise ValueError("invalid forward interval")
+    result=_evaluate(lambda:(_decimal(first/second).ln()/_decimal(end-start)).exp()-1,
+                     "forward rate")
+    if result&lt;=-1:
+        raise ValueError("reported forward is outside the model domain")
+    return result
+
+def _terms_at(face: float, coupon: float, periods: int, y: float, m: int) -&gt; tuple[Fraction, Fraction, int, Fraction, int]:
+    F,C=_terms(face,coupon,periods,m)
+    return F,C,periods,_number(y,"yield",signed=True),m
+
+def cashflows(face: float, coupon: float, periods: int, m: int = 2) -&gt; list[tuple[float, float]]:
+    F,C=_terms(face,coupon,periods,m)
+    return [(_report(Fraction(k,m),"time"),
+             _report(C+(F if k==periods else 0),"cash flow"))
+            for k in range(1,periods+1)]
+
+def price(face: float, coupon: float, periods: int, y: float, m: int = 2) -&gt; float:
+    _,values=_values(*_terms_at(face,coupon,periods,y,m))
+    return _report(sum(values, Fraction(0)),"price")
+
+def metrics(face: float, coupon: float, periods: int, y: float, m: int = 2) -&gt; tuple[float, ...]:
+    terms=_terms_at(face,coupon,periods,y,m)
+    p,d1,d2=_stats(*terms)
+    mod=-d1/p
+    return tuple(_report(v,k) for v,k in
+                 zip((p,mod*(1+terms[3]/m),mod,d2/p,-d1/10000),
+                     ("price","Macaulay","modified","convexity","DV01")))
+
+def _shock(terms: tuple[Fraction, Fraction, int, Fraction, int], dy: Fraction) -&gt; tuple[Fraction, Fraction, Fraction]:
+    F,C,n,y,m=terms
+    p,d1,d2=_stats(*terms)
+    _,bumped=_values(F,C,n,y+dy,m)
+    linear=d1*dy
+    return sum(bumped, Fraction(0))-p,linear,linear+d2*dy**2/2
+
+def shock(face: float, coupon: float, periods: int, y: float, bp: float, m: int = 2) -&gt; tuple[float, ...]:
+    dy=_number(bp,"basis points",signed=True)/10000
+    return tuple(_report(value,"scenario change")
+                 for value in _shock(_terms_at(face,coupon,periods,y,m),dy))
+
+def portfolio_shock(positions: Sequence[tuple[float, float, int, float, int]], bp: float) -&gt; tuple[float, ...]:
+    dy=_number(bp,"basis points",signed=True)/10000
+    rows=[_shock(_terms_at(*position),dy) for position in positions]
+    if not rows:
+        raise ValueError("positions required")
+    return tuple(_report(sum(values, Fraction(0)),"portfolio change") for values in zip(*rows))
+
+class ReviewTests(unittest.TestCase):
+    def test_01_par(self) -&gt; None:self.assertAlmostEqual(price(1000,.06,6,.06),1000)
+    def test_02_premium(self) -&gt; None:self.assertGreater(price(1000,.08,6,.06),1000)
+    def test_03_discount(self) -&gt; None:self.assertLess(price(1000,.04,6,.06),1000)
+    def test_04_zero(self) -&gt; None:self.assertAlmostEqual(price(1000,0,4,.04),1000/1.02**4)
+    def test_05_price_yield(self) -&gt; None:self.assertLess(price(1000,.06,6,.07),price(1000,.06,6,.06))
+    def test_06_duration(self) -&gt; None:self.assertGreater(metrics(1000,.06,6,.06)[2],0)
+    def test_07_convexity(self) -&gt; None:self.assertGreater(metrics(1000,.06,6,.06)[3],0)
+    def test_08_dv01(self) -&gt; None:
+        p,_,d,_,v=metrics(1000,.06,6,.06);self.assertAlmostEqual(v,p*d*.0001)
+    def test_09_spot(self) -&gt; None:self.assertAlmostEqual(spot_pv([(1,30),(2,1030)],{1:.04,2:.05}),30/1.04+1030/1.05**2)
+    def test_10_forward(self) -&gt; None:self.assertAlmostEqual(forward(1/1.03,1/1.035**2,1,2),1.035**2/1.03-1)
+    def test_11_approximation(self) -&gt; None:
+        exact,linear,second=shock(1000,.06,6,.06,100);self.assertLess(abs(exact-second),abs(exact-linear))
+    def test_12_invalid(self) -&gt; None:
+        self.assertAlmostEqual(spot_pv([(1,0),(3,1000)],{3:.04}),1000/1.04**3)
+        with self.assertRaises(ValueError):
+            spot_pv([(1,1),(3,1000)],{3:.04})
+        cases: tuple[Callable[[], object], ...] = (lambda:price(0,.06,6,.06),lambda:price(1000,.06,0,.06),lambda:spot_pv([(2,100)],{1:.03}),lambda:forward(.9,.8,2,1))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(ValueError): forward(.9,.8,0,1)
+        self.assertLess(shock(1000,.06,6,.06,1e-21)[0],0)
+if __name__=='__main__':
+    for y in (.04,.05,.06,.07,.08):print(f'YTM {y:.1%}: price={price(1000,.06,6,y):.4f}')
+    print('Analytics:',metrics(1000,.06,6,.06))
+    for bp in (-200,-100,-50,50,100,200):print('Shock',bp,'bp:',shock(1000,.06,6,.06,bp))
+    positions=[(1000,.06,6,.06,2),(2000,.04,10,.05,2),(1500,0,8,.045,2)]
+    for name,(face,coupon,periods,y,m) in zip("ABC",positions):
+        print(name,"cash flows:",cashflows(face,coupon,periods,m))
+        print(name,"analytics:",metrics(face,coupon,periods,y,m))
+    for bp in (-200,-100,-50,50,100,200):
+        print(f"Portfolio {bp:+} bp: "+", ".join(f"{v:.2f}" for v in portfolio_shock(positions,bp)))
+    losses=[shock(face,coupon,periods,y,100,m)[0] for face,coupon,periods,y,m in positions]
+    worst=min(range(len(losses)),key=losses.__getitem__)
+    print(f"Largest +100 bp loss: {'ABC'[worst]} ({losses[worst]:.2f})")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="part-i--review-and-qa-checklist">Part I — Review and QA checklist</h2>
+<p>Before declaring Chapter 12 independently validated, confirm:</p>
+<ul>
+<li>The code compiles and the twelve tests pass in a recorded Python environment.</li>
+<li>Prices and yields use documented conventions.</li>
+<li>Face amounts and quoted prices are not confused.</li>
+<li>Accrued-interest examples state their day-count assumptions.</li>
+<li>Spot rates and YTM compounding are not silently mixed.</li>
+<li>Scenario P&amp;L reconciles from positions to portfolio.</li>
+<li>Rate-domain errors and missing spot nodes are handled explicitly.</li>
+<li>All 17 chapter sections receive editorial review for mathematical consistency, clarity, and cross-references.</li>
+</ul>
+<p><strong>Publication status is not the same as runtime certification.</strong> This chapter's manuscript is complete after this section, but independent execution and editorial review remain separate acceptance gates.</p>
+<h2 id="chapter-12-completion">Chapter 12 completion</h2>
+<p><strong>All 17 locked manuscript sections of Chapter 12 are now drafted.</strong> The chapter is ready for comprehensive editorial review, independent lab execution, and mathematical QA.</p>
+<p><strong>Next locked manuscript:</strong> 13.1 — Measuring Investment Returns, beginning Chapter 13 — Returns and Investment Performance.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties">CFA Institute — Yield-Based Bond Duration Measures and Properties (2026 public overview)</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-convexity-and-portfolio-properties">CFA Institute — Yield-Based Bond Convexity and Portfolio Properties (2026 public overview)</a></li>
+<li><a href="https://www.bankofengland.co.uk/statistics/yield-curves/terminology-and-concepts">Bank of England — Yield curve terminology and concepts (spot and forward rates)</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">U.S. Treasury — Interest Rate Statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational exercises, worked solutions, and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.16-chapter-project-bond-analytics-engine.html">Previous · 12.16 — Chapter Project — Bond Analytics Engine</a><a href="../chapter-13/13.01-measuring-investment-returns.html">Next · 13.1 — Measuring Investment Returns</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

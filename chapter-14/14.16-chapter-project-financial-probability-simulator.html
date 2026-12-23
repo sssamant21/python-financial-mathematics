@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.16 — Chapter Project — Financial Probability Simulator</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1416--chapter-project--financial-probability-simulator">14.16 — Chapter Project — Financial Probability Simulator</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="project-mission">Project mission</h2>
+<p>Build an auditable, reproducible <strong>Financial Probability Simulator</strong> using only Python's standard library. This capstone integrates sample spaces, events, discrete random variables, expected value, variance, standard deviation, sampling, default-count distributions, Monte Carlo uncertainty, and reproducible scenario analysis from Sections 14.1–14.15.</p>
+<p>This is a teaching and acceptance-lab project, not a production credit or investment risk engine.</p>
+<h2 id="1-learning-outcomes">1. Learning outcomes</h2>
+<p>By the end of the project, a learner should be able to:</p>
+<ol type="1">
+<li>Specify a probability model and verify its mathematical consistency.</li>
+<li>Compute exact expected values and dispersion.</li>
+<li>Generate reproducible Monte Carlo scenarios with local PRNG state.</li>
+<li>Estimate losses, empirical quantiles, and simulation standard errors.</li>
+<li>Compare baseline and stressed scenarios with paired draws.</li>
+<li>Simulate independent Bernoulli defaults and compare to binomial expectations.</li>
+<li>Use a simple nonparametric bootstrap to estimate mean uncertainty.</li>
+<li>Record configuration provenance and reject invalid inputs.</li>
+<li>Explain statistical assumptions, limitations, and acceptance evidence.</li>
+<li>Run and review 12 reference unit tests.</li>
+</ol>
+<h2 id="2-business-use-case">2. Business use case</h2>
+<p>A fictional investment committee is evaluating a one-period strategy with three possible net dollar payoffs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Net payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bear</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">−$20</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">+$5</td>
+</tr>
+<tr class="odd">
+<td>Bull</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">+$30</td>
+</tr>
+</tbody>
+</table>
+</div><p>The committee wants an exact theoretical baseline and a reproducible Monte Carlo report. A separate illustrative credit desk wants to model defaults across 10 independent, identical loans with probability of default .1.</p>
+<p>These are deliberately simplified educational scenarios. Do not treat the inputs as calibrated market or credit forecasts.</p>
+<h2 id="3-system-architecture">3. System architecture</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Configuration (probabilities, payoffs, seed, sample count)
+           |
+           v
+Input validation and normalization checks
+           |
+           +----&gt; Exact analytic moments
+           |
+           +----&gt; Seeded Monte Carlo generator
+                        |
+                        +----&gt; Sample statistics and tail quantiles
+                        +----&gt; Bootstrap mean uncertainty
+                        +----&gt; Paired additive stress test
+                        +----&gt; Independent-loan default simulation
+           |
+           v
+Run manifest + SHA-256 configuration fingerprint
+           |
+           v
+Acceptance checks, test evidence, model limitations</code></pre>
+<h3 id="key-design-decisions">Key design decisions</h3>
+<p>Use a local <code>random.Random(seed)</code> instance for each reproducible experiment. Do not rely on shared global random state. Reject nonfinite outcomes, negative probabilities, probabilities that fail to sum to one, invalid seeds, and insufficient sample sizes.</p>
+<p>Use <code>math.fsum</code> for finite summation, <code>statistics.stdev</code> for sample dispersion, and linear interpolation at zero-based index (n−1)p using the decimal text of observations and probabilities, as in Section 14.14.</p>
+<h2 id="4-exact-analytical-baseline">4. Exact analytical baseline</h2>
+<p>The expected payoff is:</p>
+<p><strong>μ=E[X]=.25(−20)+.50(5)+.25(30)=5 dollars.</strong></p>
+<p>The second moment is:</p>
+<p><strong>E[X²]=.25(400)+.50(25)+.25(900)=337.5 dollars².</strong></p>
+<p>Variance:</p>
+<p><strong>Var(X)=337.5−5²=312.5 dollars².</strong></p>
+<p>Standard deviation:</p>
+<p><strong>σ=√312.5≈17.67766953 dollars.</strong></p>
+<p>Only the bear scenario has a negative payoff, so:</p>
+<p><strong>P(X&lt;0)=.25.</strong></p>
+<p>The expected magnitude of the negative payoff, counted as zero in non-loss states, is:</p>
+<p><strong>E[max(−X,0)]=.25(20)=5 dollars.</strong></p>
+<p>This is <em>not</em> the conditional expected loss given that a loss occurs; the latter is $20.</p>
+<h2 id="5-monte-carlo-design">5. Monte Carlo design</h2>
+<p>For each run:</p>
+<ol type="1">
+<li>Fix the model and record the seed.</li>
+<li>Draw n independent scenarios with replacement using the configured weights.</li>
+<li>Calculate sample mean and sample standard deviation.</li>
+<li>Estimate standard error as <strong>s/√n</strong>.</li>
+<li>Compute empirical 5th and 95th percentiles.</li>
+<li>Estimate the proportion of negative outcomes.</li>
+<li>Compare empirical values to exact analytical benchmarks.</li>
+</ol>
+<p>Under iid finite-variance sampling, the theoretical standard error of the simulated mean is:</p>
+<p><strong>SE=√312.5/√n.</strong></p>
+<p>At n=10,000 this is approximately <strong>$0.176777</strong>. At n=40,000 it is approximately <strong>$0.088388</strong>.</p>
+<p>Increasing the number of draws reduces Monte Carlo noise but does not correct incorrect scenario probabilities.</p>
+<h2 id="6-stress-testing-with-common-random-numbers">6. Stress testing with common random numbers</h2>
+<p>Define the stressed payoff as <strong>Y=X+2</strong> for every simulated outcome.</p>
+<p>Then:</p>
+<p><strong>E[Y]=7 dollars</strong>, <strong>Var(Y)=312.5 dollars²</strong>.</p>
+<p>When comparing stressed and baseline payoffs using the same underlying draws, every paired difference is exactly $2, apart from floating-point rounding. This removes sampling noise from the estimated difference for this specific deterministic transformation.</p>
+<p>A real stress test may change probabilities, correlations, tails, or the model structure; a simple additive shock does not capture those effects.</p>
+<h2 id="7-independent-loan-default-model">7. Independent-loan default model</h2>
+<p>Let D_i be an independent Bernoulli indicator with p=.1 for each of 10 identical loans.</p>
+<p><strong>N=ΣD_i~Binomial(10,.1).</strong></p>
+<p>Expected defaults:</p>
+<p><strong>E[N]=10(.1)=1.</strong></p>
+<p>Variance:</p>
+<p><strong>Var(N)=10(.1)(.9)=.9.</strong></p>
+<p>No defaults:</p>
+<p><strong>P(N=0)=.9¹⁰≈.34867844.</strong></p>
+<p>At least one default:</p>
+<p><strong>P(N≥1)=1−.9¹⁰≈.65132156.</strong></p>
+<p>This binomial model assumes independent, identically distributed default indicators. Common macroeconomic shocks and borrower heterogeneity can invalidate that assumption.</p>
+<h2 id="8-bootstrap-uncertainty">8. Bootstrap uncertainty</h2>
+<p>The project includes a nonparametric bootstrap of the simulated payoff mean. Each bootstrap repetition samples n observations <strong>with replacement</strong> from the observed Monte Carlo sample.</p>
+<p>The standard deviation of the resulting bootstrap means estimates mean-estimator variability under the bootstrap's assumptions.</p>
+<p>This adds a second layer of simulation. The bootstrap does not validate the original financial scenario model and should not be mistaken for a remedy for model risk.</p>
+<h2 id="9-input-and-output-contract">9. Input and output contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Type</th>
+<th>Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Outcomes</td>
+<td>Numeric sequence</td>
+<td>Finite, nonempty</td>
+</tr>
+<tr class="even">
+<td>Probabilities</td>
+<td>Numeric sequence</td>
+<td>Same length; each in [0,1]; sum≈1</td>
+</tr>
+<tr class="odd">
+<td>Trial count</td>
+<td>Integer</td>
+<td>At least 2</td>
+</tr>
+<tr class="even">
+<td>Seed</td>
+<td>Integer</td>
+<td>Deterministic PRNG initialization</td>
+</tr>
+<tr class="odd">
+<td>Bootstrap repetitions</td>
+<td>Integer</td>
+<td>At least 2</td>
+</tr>
+<tr class="even">
+<td>Credit loan count</td>
+<td>Integer</td>
+<td>At least 1</td>
+</tr>
+<tr class="odd">
+<td>Credit default probability</td>
+<td>Number</td>
+<td>In [0,1]</td>
+</tr>
+<tr class="even">
+<td>Additive stress</td>
+<td>Number</td>
+<td>Finite</td>
+</tr>
+</tbody>
+</table>
+</div><p>Outputs include exact moments, empirical mean/SD/SE, tail quantiles, observed loss frequency, bootstrap mean SE, stress comparison, simulated default counts, and configuration fingerprint.</p>
+<h2 id="10-python-implementation">10. Python implementation</h2>
+<p>Save the following file as <strong>financial_probability_simulator.py</strong>.</p>
+<p>Run the reference tests:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_probability_simulator.py
+python -m compileall -q financial_probability_simulator.py</code></pre>
+<p>The script is self-contained and requires no third-party dependencies. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong> and the second compiles without running. Save the driver below next to the implementation. Probability totals within 1e−12 of one are treated as relative mass by sampling and normalized in the exact calculation. The moments use fractions before reporting floats; outputs outside that range fail explicitly.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+import hashlib
+import json
+import math
+import random
+import statistics
+import unittest
+
+PAYOFFS = (-20.0, 5.0, 30.0)
+WEIGHTS = (0.25, 0.50, 0.25)
+
+def _finite(value: float) -&gt; float:
+    if type(value) not in (int, float):
+        raise ValueError("finite numeric input required")
+    try:
+        if math.isfinite(value):
+            return value
+    except OverflowError as exc:
+        raise ValueError("value outside float range") from exc
+    raise ValueError("finite numeric input required")
+
+def _report(value: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("result outside float range")
+    return result
+
+def validate_distribution(outcomes: Sequence[float], probabilities: Sequence[float]) -&gt; tuple[list[float], list[float]]:
+    xs, ps = list(outcomes), list(probabilities)
+    if not xs or len(xs) != len(ps):
+        raise ValueError("nonempty matching outcomes/probabilities required")
+    xs = [_finite(x) for x in xs]
+    ps = [_finite(p) for p in ps]
+    if any(not 0 &lt;= p &lt;= 1 for p in ps):
+        raise ValueError("invalid probability")
+    if abs(sum((Fraction(str(p)) for p in ps), Fraction(0)) - 1) &gt; Fraction(1,10**12):
+        raise ValueError("probabilities must sum to one")
+    return xs, ps
+
+def exact_moments(outcomes: Sequence[float], probabilities: Sequence[float]) -&gt; tuple[float, float, float]:
+    xs, ps = validate_distribution(outcomes, probabilities)
+    exact_xs = [Fraction(str(x)) for x in xs]
+    exact_ps = [Fraction(str(p)) for p in ps]
+    total = sum(exact_ps, Fraction(0))
+    mu = sum((x*p for x,p in zip(exact_xs,exact_ps)), Fraction(0))/total
+    var = sum((p*(x-mu)**2 for x,p in zip(exact_xs,exact_ps)), Fraction(0))/total
+    variance = _report(var)
+    return _report(mu), variance, math.sqrt(variance)
+
+def empirical_quantile(values: Sequence[float], probability: float) -&gt; float:
+    xs = sorted(_finite(x) for x in values)
+    if not xs:
+        raise ValueError("finite nonempty sample required")
+    probability = _finite(probability)
+    if not 0 &lt;= probability &lt;= 1:
+        raise ValueError("invalid quantile")
+    index = (len(xs)-1)*Fraction(str(probability))
+    low, high = math.floor(index), math.ceil(index)
+    alpha = index-low
+    return _report((1-alpha)*Fraction(str(xs[low]))+alpha*Fraction(str(xs[high])))
+
+def simulate(outcomes: Sequence[float], probabilities: Sequence[float], count: int, seed: int) -&gt; list[float]:
+    xs, ps = validate_distribution(outcomes, probabilities)
+    if type(count) is not int or count &lt; 2 or type(seed) is not int:
+        raise ValueError("count &gt;= 2 and integer seed required")
+    rng = random.Random(seed)
+    return rng.choices(xs, weights=ps, k=count)
+
+def summarize(draws: Sequence[float]) -&gt; dict[str, float]:
+    xs = [_finite(x) for x in draws]
+    if len(xs) &lt; 2:
+        raise ValueError("at least two finite draws required")
+    mu = _report(statistics.mean(xs))
+    try:
+        sd = _report(statistics.stdev(xs))
+    except OverflowError as exc:
+        raise ValueError("SD outside float range") from exc
+    return {"mean":mu, "sample_sd":sd, "se":sd/math.sqrt(len(xs)),
+            "p05":empirical_quantile(xs,.05), "p95":empirical_quantile(xs,.95),
+            "loss_probability":math.fsum(x &lt; 0 for x in xs)/len(xs)}
+
+def bootstrap_mean_se(draws: Sequence[float], repetitions: int, seed: int) -&gt; float:
+    xs = list(draws)
+    summarize(xs)
+    if type(repetitions) is not int or repetitions &lt; 2 or type(seed) is not int:
+        raise ValueError("invalid bootstrap parameters")
+    rng = random.Random(seed)
+    means = [statistics.mean(rng.choices(xs,k=len(xs))) for _ in range(repetitions)]
+    return statistics.stdev(means)
+
+def paired_stress(draws: Sequence[float], additive_shock: float) -&gt; list[float]:
+    xs = list(draws)
+    summarize(xs)
+    shock = _finite(additive_shock)
+    return [_report(x+shock) for x in xs]
+
+def default_count_simulation(loans: int, pd: float, trials: int, seed: int) -&gt; list[int]:
+    if type(loans) is not int or loans &lt; 1 or type(trials) is not int or trials &lt; 2 or type(seed) is not int:
+        raise ValueError("invalid counts or seed")
+    if not 0 &lt;= _finite(pd) &lt;= 1:
+        raise ValueError("invalid PD")
+    rng = random.Random(seed)
+    return [sum(rng.random() &lt; pd for _ in range(loans)) for _ in range(trials)]
+
+def manifest(seed: int, trials: int, outcomes: Sequence[float], probabilities: Sequence[float]) -&gt; dict[str, object]:
+    xs, ps = validate_distribution(outcomes, probabilities)
+    if type(seed) is not int or type(trials) is not int or trials &lt; 2:
+        raise ValueError("invalid run parameters")
+    config = {"seed":seed,"trials":trials,"outcomes":xs,
+              "probabilities":ps,"prng":"random.Random"}
+    raw = json.dumps(config,sort_keys=True,separators=(",",":"))
+    return {"configuration":config,"sha256":hashlib.sha256(raw.encode()).hexdigest()}
+
+class SimulatorTests(unittest.TestCase):
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(exact_moments(PAYOFFS,WEIGHTS)[0],5)
+    def test_02_variance(self) -&gt; None: self.assertAlmostEqual(exact_moments(PAYOFFS,WEIGHTS)[1],312.5)
+    def test_03_sd(self) -&gt; None: self.assertAlmostEqual(exact_moments(PAYOFFS,WEIGHTS)[2],math.sqrt(312.5))
+    def test_04_replay(self) -&gt; None: self.assertEqual(simulate(PAYOFFS,WEIGHTS,100,42),simulate(PAYOFFS,WEIGHTS,100,42))
+    def test_05_count(self) -&gt; None: self.assertEqual(len(simulate(PAYOFFS,WEIGHTS,100,42)),100)
+    def test_06_quantile(self) -&gt; None:
+        self.assertEqual(empirical_quantile([1,2,3,4],.5),2.5)
+        self.assertEqual(empirical_quantile([-.1,.3],.25),0)
+    def test_07_loss_rate(self) -&gt; None: self.assertAlmostEqual(summarize([-1,1,-1,1])["loss_probability"],.5)
+    def test_08_se(self) -&gt; None: self.assertAlmostEqual(summarize([1,2,3])["se"],1/math.sqrt(3))
+    def test_09_bootstrap(self) -&gt; None: self.assertEqual(bootstrap_mean_se([4,4,4],10,2),0)
+    def test_10_stress(self) -&gt; None:
+        x=[-20,5,30]
+        self.assertEqual(paired_stress(x,2),[-18,7,32])
+    def test_11_defaults(self) -&gt; None:
+        self.assertEqual(default_count_simulation(10,0,20,42),[0]*20)
+        self.assertEqual(default_count_simulation(10,1,20,42),[10]*20)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:exact_moments([1,2],[.4,.7]),
+                   lambda:simulate(PAYOFFS,WEIGHTS,1,42),
+                   lambda:empirical_quantile([1,2],1.2),
+                   lambda:default_count_simulation(10,-.1,20,42),
+                   lambda:manifest(42,1,PAYOFFS,WEIGHTS))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(SimulatorTests)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful():
+        raise SystemExit(1)</code></pre>
+<h2 id="11-example-experiment-driver">11. Example experiment driver</h2>
+<p>Create <strong>run_simulator.py</strong> alongside the implementation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from financial_probability_simulator import (
+    PAYOFFS, WEIGHTS, exact_moments, simulate, summarize,
+    bootstrap_mean_se, paired_stress, default_count_simulation, manifest
+)
+
+n, seed = 20000, 42
+draws = simulate(PAYOFFS, WEIGHTS, n, seed)
+print("Exact moments:", exact_moments(PAYOFFS, WEIGHTS))
+print("Simulation:", summarize(draws))
+print("Bootstrap SE:", bootstrap_mean_se(draws, 500, seed + 1))
+print("Stress:", summarize(paired_stress(draws, 2.0)))
+defaults = default_count_simulation(10, .1, 20000, seed + 2)
+print("Average defaults:", sum(defaults)/len(defaults))
+print("Manifest:", manifest(seed, n, PAYOFFS, WEIGHTS))</code></pre>
+<p>Run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python run_simulator.py</code></pre>
+<p>Retain the console output and Python version for review. In the reference runtime the 20,000-draw run has mean $5.07625, estimated SE $0.12522, bootstrap SE $0.12228, and stressed mean $7.07625. The default-count simulation averages 0.9896 defaults. Record the driver and runtime as well as the manifest: its digest covers the base distribution, seed, trial count and generator, not the driver, stress or bootstrap settings. Monte Carlo results are random and should be evaluated using statistical tolerances, not by requiring equality to exact moments.</p>
+<h2 id="12-verification-matrix">12. Verification matrix</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Verification</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>Exact mean</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>Exact variance</td>
+<td>312.5</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>Exact SD</td>
+<td>√312.5</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>Same-seed replay</td>
+<td>Identical draws</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Sample length</td>
+<td>Matches requested count</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>Empirical median</td>
+<td>2.5 for [1,2,3,4]</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Empirical loss frequency</td>
+<td>.5 for [−1,1,−1,1]</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>Sample standard error</td>
+<td>1/√3 for [1,2,3]</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td>Constant bootstrap sample</td>
+<td>Zero bootstrap SE</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Paired additive stress</td>
+<td>Values shift by +2</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Boundary default probabilities</td>
+<td>All 0 or all 10 defaults</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Invalid inputs</td>
+<td>Explicit ValueError</td>
+</tr>
+</tbody>
+</table>
+</div><p>The reference suite is not a substitute for integration testing, security review, independent model validation, or business-owner acceptance.</p>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Probability check:</strong> Weights .25,.50,.25. <strong>Solution:</strong> Sum=1.</p></li>
+<li><p><strong>Scenario expectation:</strong> Payoffs −20,5,30. <strong>Solution:</strong> Expected payoff=$5.</p></li>
+<li><p><strong>Second moment:</strong> Same scenario distribution. <strong>Solution:</strong> E[X²]=337.5.</p></li>
+<li><p><strong>Variance:</strong> Same distribution. <strong>Solution:</strong> 312.5 dollars².</p></li>
+<li><p><strong>Standard deviation:</strong> Same distribution. <strong>Solution:</strong> √312.5≈$17.6777.</p></li>
+<li><p><strong>Loss probability:</strong> Only payoff −20 is negative. <strong>Solution:</strong> 25%.</p></li>
+<li><p><strong>Expected shortfall contribution:</strong> −20 loss with probability .25. <strong>Solution:</strong> Expected loss-only amount=$5.</p></li>
+<li><p><strong>No-loss probability:</strong> Other two scenarios. <strong>Solution:</strong> 75%.</p></li>
+<li><p><strong>Stress mean:</strong> Add $2 to every payoff. <strong>Solution:</strong> Mean=$7.</p></li>
+<li><p><strong>Stress variance:</strong> Add $2 to every payoff. <strong>Solution:</strong> Unchanged at 312.5.</p></li>
+<li><p><strong>Scale mean:</strong> Double each payoff. <strong>Solution:</strong> Mean=$10.</p></li>
+<li><p><strong>Scale variance:</strong> Double each payoff. <strong>Solution:</strong> 1250.</p></li>
+<li><p><strong>Bernoulli PD:</strong> Default probability .1. <strong>Solution:</strong> Mean=.1; variance=.09.</p></li>
+<li><p><strong>Binomial defaults:</strong> n=10,p=.1. <strong>Solution:</strong> Expected defaults=1.</p></li>
+<li><p><strong>Binomial variance:</strong> n=10,p=.1. <strong>Solution:</strong> Variance=.9.</p></li>
+<li><p><strong>Zero defaults:</strong> n=10,p=.1. <strong>Solution:</strong> P(X=0)=.9¹⁰≈.348678.</p></li>
+<li><p><strong>At least one default:</strong> n=10,p=.1. <strong>Solution:</strong> P(X≥1)≈.651322.</p></li>
+<li><p><strong>Poisson comparison:</strong> λ=1. <strong>Solution:</strong> P(X=0)=e⁻¹≈.367879.</p></li>
+<li><p><strong>MC error:</strong> σ=√312.5,n=10000. <strong>Solution:</strong> SE≈.176777.</p></li>
+<li><p><strong>Quadruple trials:</strong> n=10000→40000. <strong>Solution:</strong> SE approximately halves.</p></li>
+<li><p><strong>Empirical median:</strong> [1,2,3,4]. <strong>Solution:</strong> 2.5 under linear interpolation.</p></li>
+<li><p><strong>Sample standard error:</strong> [1,2,3]. <strong>Solution:</strong> 1/√3.</p></li>
+<li><p><strong>Paired stress:</strong> Every payoff shifted +2. <strong>Solution:</strong> Paired difference exactly +2.</p></li>
+<li><p><strong>Model risk:</strong> Defaults become correlated. <strong>Solution:</strong> Independent-binomial model no longer adequate.</p></li>
+</ol>
+<h2 id="14-acceptance-lab--end-to-end-execution">14. Acceptance lab — end-to-end execution</h2>
+<h3 id="phase-a-preparation">Phase A: Preparation</h3>
+<ul>
+<li>Use a supported Python 3 runtime.</li>
+<li>Save the implementation and experiment driver.</li>
+<li>Record the repository commit and Python version.</li>
+<li>Confirm no credentials or production datasets are embedded.</li>
+</ul>
+<h3 id="phase-b-mathematical-verification">Phase B: Mathematical verification</h3>
+<ul>
+<li>Recalculate mean, variance, SD, and loss probability by hand.</li>
+<li>Compare analytic outputs with the checkpoint table.</li>
+<li>Verify the default-count binomial mean and variance.</li>
+</ul>
+<h3 id="phase-c-runtime-and-regression-verification">Phase C: Runtime and regression verification</h3>
+<ul>
+<li>Run the 12 reference unit tests.</li>
+<li>Run Python compilation.</li>
+<li>Execute the 20,000-draw experiment twice with the same seed.</li>
+<li>Compare manifests and outputs.</li>
+<li>Change the seed and verify the manifest changes.</li>
+</ul>
+<h3 id="phase-d-stress-and-uncertainty">Phase D: Stress and uncertainty</h3>
+<ul>
+<li>Compare the paired +$2 stress against the baseline.</li>
+<li>Calculate bootstrap mean SE.</li>
+<li>Repeat with 1,000 and 40,000 draws to examine sampling uncertainty.</li>
+<li>Document why confidence intervals and Monte Carlo SE do not cover model uncertainty.</li>
+</ul>
+<h3 id="phase-e-evidence-retention">Phase E: Evidence retention</h3>
+<p>Capture command, exit code, Python version, seed, sample count, input model, configuration fingerprint, results, and any deviations. Record independent reviewer approval separately from successful unit tests.</p>
+<h2 id="15-acceptance-thresholds">15. Acceptance thresholds</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Gate</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input validation</td>
+<td>Invalid probabilities, counts, seeds, and nonfinite values rejected</td>
+</tr>
+<tr class="even">
+<td>Exact moments</td>
+<td>Match analytic checkpoints within 1e−10 where appropriate</td>
+</tr>
+<tr class="odd">
+<td>Replay</td>
+<td>Same seed and same supported runtime produce identical sequences</td>
+</tr>
+<tr class="even">
+<td>Stress</td>
+<td>Paired +$2 difference reconciles within floating-point tolerance</td>
+</tr>
+<tr class="odd">
+<td>Unit tests</td>
+<td>12/12 pass</td>
+</tr>
+<tr class="even">
+<td>Model documentation</td>
+<td>Independence and distribution assumptions explicit</td>
+</tr>
+<tr class="odd">
+<td>Evidence</td>
+<td>Run manifest and test outputs retained</td>
+</tr>
+<tr class="even">
+<td>Certification</td>
+<td>Independent runtime, editorial, and model-owner review completed</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Current status:</strong> Draft under review. Independent acceptance remains pending.</p>
+<h2 id="16-production-readiness-gap-analysis">16. Production-readiness gap analysis</h2>
+<p>This educational project deliberately omits production concerns such as market-data ingestion, secrets management, persistent data stores, scalable distributed random streams, correlated default modeling, portfolio covariance matrices, scenario governance, backtesting, monitoring, model approvals, and business SLOs.</p>
+<p>A production implementation would require independent application and security review, reproducible deployment artifacts, approved data lineage, calibrated models, monitoring, and tested recovery procedures.</p>
+<h2 id="17-troubleshooting-and-operational-runbook">17. Troubleshooting and operational runbook</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Probabilities fail validation</td>
+<td>Inputs do not sum to one</td>
+<td>Correct and document probabilities</td>
+</tr>
+<tr class="even">
+<td>Mean differs from theoretical value</td>
+<td>Finite Monte Carlo sample</td>
+<td>Compare deviation with estimated SE</td>
+</tr>
+<tr class="odd">
+<td>Results differ across identical runs</td>
+<td>Seed, code, or draw order changed</td>
+<td>Compare run manifests</td>
+</tr>
+<tr class="even">
+<td>Stress difference unexpectedly noisy</td>
+<td>Unpaired scenario draws</td>
+<td>Reuse baseline draws</td>
+</tr>
+<tr class="odd">
+<td>Bootstrap SE unstable</td>
+<td>Too few repetitions or extreme values</td>
+<td>Increase repetitions; inspect tails</td>
+</tr>
+<tr class="even">
+<td>Defaults vary more than binomial model</td>
+<td>Dependence or heterogeneous PDs</td>
+<td>Revisit model assumptions</td>
+</tr>
+<tr class="odd">
+<td>Simulation runs out of memory</td>
+<td>Retaining too many draws</td>
+<td>Use streaming statistics and bounded batches</td>
+</tr>
+<tr class="even">
+<td>Report lacks auditability</td>
+<td>Missing provenance</td>
+<td>Retain manifest, commit, test logs</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="18-completion-and-next-section">18. Completion and next section</h2>
+<p>This capstone combines theoretical probability, Monte Carlo simulation, sampling uncertainty, reproducibility, and operational validation into one financial modeling workflow.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.17 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.15-random-number-generation-and-reproducibility.html">Previous · 14.15 — Random Number Generation and Reproducibility</a><a href="14.17-exercises-and-applied-problems.html">Next · 14.17 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.3 — Project Structure</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="213--project-structure">21.3 — Project Structure</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Organize a Python financial toolkit into a source package, tests, documentation and configuration; explain import and dependency boundaries; create a small installable teaching scaffold; and distinguish source-tree testing from testing an installed artifact. Connect project organization to the requirements, financial assumptions and evidence practices in Sections 21.1–21.2.</p>
+<h2 id="1-why-structure-matters">1. Why structure matters</h2>
+<p>A predictable layout helps contributors find the implementation, requirements, tests and documentation. It also makes boundaries visible: input validation and financial calculations belong in the package, while examples and presentation call the package through documented interfaces. Structure alone does not establish financial accuracy, secure operation or model suitability.</p>
+<p>The full capstone is developed over later sections. This section provides a small runnable scaffold for one-period present value. Names for other modules below are <strong>planned</strong>, not implemented or tested here. The example is educational; actual deployment requires appropriate packaging, numerical, security, model and operational review.</p>
+<h2 id="2-proposed-complete-layout">2. Proposed complete layout</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>financial-toolkit/
+  pyproject.toml
+  README.md
+  src/
+    financial_toolkit/
+      __init__.py
+      time_value.py
+      cashflows.py          # planned
+      loans.py              # planned
+      bonds.py              # planned
+      returns.py            # planned
+      portfolio.py          # planned
+      statistics.py         # planned
+      simulation.py         # planned
+      validation.py         # planned
+      visualization.py      # planned
+  tests/
+    test_time_value.py
+  examples/
+    one_period.py
+  docs/
+    requirements.md
+    assumptions.md
+    evidence.md</code></pre>
+<p>The comments describe a proposed end state, not files created automatically. The implementation in this section requires only <code>pyproject.toml</code>, <code>README.md</code>, <code>src/financial_toolkit/__init__.py</code>, <code>src/financial_toolkit/time_value.py</code>, <code>tests/test_time_value.py</code>, and optionally <code>examples/one_period.py</code>. Create the other files only as their requirements and implementations are developed. A <code>src</code> layout reduces accidental imports directly from the repository root; it does not by itself prove an installed package is correct.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Responsibility</th>
+<th>Design rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>src/financial_toolkit/</code></td>
+<td>Importable library and public interfaces</td>
+<td>Calculation code does not depend on a user interface or presentation layer</td>
+</tr>
+<tr class="even">
+<td><code>tests/</code></td>
+<td>Unit and integration checks</td>
+<td>Keep expected results and execution evidence distinct</td>
+</tr>
+<tr class="odd">
+<td><code>examples/</code></td>
+<td>Small synthetic demonstrations</td>
+<td>Use documented public interfaces; do not embed credentials</td>
+</tr>
+<tr class="even">
+<td><code>docs/</code></td>
+<td>Requirements, assumptions and review records</td>
+<td>Track version and status; protect sensitive inputs and evidence</td>
+</tr>
+<tr class="odd">
+<td><code>pyproject.toml</code></td>
+<td>Build-system and project metadata</td>
+<td>State actual requirements; validate installation in a clean environment</td>
+</tr>
+<tr class="even">
+<td><code>README.md</code></td>
+<td>Setup, scope and entry points</td>
+<td>Distinguish implemented features from planned work</td>
+</tr>
+</tbody>
+</table>
+</div><p>A future bond module may reuse a stable cash-flow interface. Avoid circular imports: for example, visualization can depend on calculations or results, but calculations should not import visualization. A validator should define data and unit contracts without silently changing financial meaning.</p>
+<h2 id="3-minimal-installable-scaffold">3. Minimal installable scaffold</h2>
+<p>Use Python 3.10 or newer. The package has no third-party <strong>runtime</strong> dependencies. Building and installing it requires compatible versions of the declared build backend and its prerequisites; those are build-time dependencies, not part of Python's standard library. The example does not pin them, so record and control build tools for reproducible work. It is not a production release.</p>
+<p>Create a directory named <code>financial-toolkit</code> and save the files below with the indicated paths.</p>
+<h3 id="pyprojecttoml"><code>pyproject.toml</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="toml"><code>[build-system]
+requires = ["setuptools&gt;=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "financial-toolkit-educational"
+version = "0.1.0"
+description = "Educational one-period financial valuation scaffold"
+readme = "README.md"
+requires-python = "&gt;=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]</code></pre>
+<p>The distribution name <code>financial-toolkit-educational</code> and the import name <code>financial_toolkit</code> are different names for different purposes. The version is an example identifier, not a claim of maturity. Build isolation may download build dependencies; offline use requires an approved, locally available build environment or wheelhouse. Pin and review dependencies according to the actual release policy.</p>
+<h3 id="readmemd"><code>README.md</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="markdown"><code># Financial Toolkit Educational Scaffold
+
+A draft one-period present-value example for Chapter 21. Payment is due at the
+end of one period; the input rate is effective for that same period. Amounts
+are unrounded floats in payment units. The model excludes dates, credit risk,
+taxes, fees, liquidity and currency conversion. It is not production certified.
+
+Public entry point: `financial_toolkit.present_value_one_period`.
+See the chapter for the contract, reference tests and deferred QA instructions.</code></pre>
+<h3 id="srcfinancial_toolkit__init__py"><code>src/financial_toolkit/__init__.py</code></h3>
+<p>The calculation uses the exact ratios of the supplied floats and rounds once for reporting. A nonzero present value that rounds to zero raises <code>ValueError</code>, consistent with Section 21.5. This cannot recover precision lost before the inputs reached the function.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import present_value_one_period
+
+__all__ = ["present_value_one_period"]</code></pre>
+<h3 id="srcfinancial_toolkittime_valuepy"><code>src/financial_toolkit/time_value.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>"""Small deterministic time-value-of-money example."""
+
+import math
+from fractions import Fraction
+
+
+def present_value_one_period(payment: float, rate: float) -&gt; float:
+    """Discount a payment at the end of one effective period.
+
+    Accept finite built-in floats; the rate must be greater than -1. Return an
+    unrounded float in payment units. Invalid inputs or a result outside the reporting range
+    raise ValueError. A nonzero value rounded to zero is rejected.
+    """
+    if type(payment) is not float or not math.isfinite(payment):
+        raise ValueError("payment must be a finite float")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1.0:
+        raise ValueError("rate must be a finite float greater than -1")
+    try:
+        value = float(Fraction(payment) / (1 + Fraction(rate)))
+    except OverflowError as exc:
+        raise ValueError("present value outside float range") from exc
+    if not math.isfinite(value) or (payment and value == 0):
+        raise ValueError("present value outside reportable float range")
+    return value</code></pre>
+<p>For payment <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> and effective rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>, this implements <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>C</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">PV=C/(1+r)</annotation></semantics></math></span>. For <code>110.0</code> at <code>0.10</code>, PV is 100 in exact arithmetic. The function accepts negative payments and rates above −1, but a valid input is not necessarily appropriate for a real instrument. It has no currency label or FX conversion; the caller must maintain unit consistency. The public contract is intentionally consistent with the calculation in Section 21.1, while the request/result objects in that section are not included in this minimal package.</p>
+<h3 id="examplesone_periodpy"><code>examples/one_period.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from financial_toolkit import present_value_one_period
+
+value = present_value_one_period(110.0, 0.10)
+print(f"PV: {value:.2f} payment units")</code></pre>
+<p>Formatting to two decimal places is for display. It is not a specified accounting or currency rounding policy.</p>
+<h2 id="4-twelve-reference-tests">4. Twelve reference tests</h2>
+<p>Save as <code>tests/test_time_value.py</code>. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-structure-review/README.md">execution record</a> covers the source tree, editable installation and installed wheel. Platform, model and release reviews remain open. Tolerances are illustrative in amount units, not universal financial acceptance thresholds.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>import math
+import unittest
+from financial_toolkit import present_value_one_period
+
+
+class TimeValueTests(unittest.TestCase):
+    def test_known_value(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(5e-324, 1.0)
+        self.assertTrue(
+            math.isclose(
+                present_value_one_period(110.0, 0.1), 100.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(present_value_one_period(110.0, 0.0), 110.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                present_value_one_period(95.0, -0.05), 100.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_zero_payment(self) -&gt; None:
+        self.assertEqual(present_value_one_period(0.0, 0.1), 0.0)
+
+    def test_negative_payment(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                present_value_one_period(-110.0, 0.1), -100.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_positive_payment_rate_monotonicity(self) -&gt; None:
+        self.assertGreater(
+            present_value_one_period(100.0, 0.05), present_value_one_period(100.0, 0.10)
+        )
+
+    def test_rate_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(100.0, -1.0)
+
+    def test_nonfinite_payment(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(float("nan"), 0.1)
+
+    def test_nonfinite_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(100.0, float("inf"))
+
+    def test_integer_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(100, 0.1)
+
+    def test_boolean_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(100.0, True)
+
+    def test_nonfinite_result_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(1e308, -0.5)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="5-environment-installation-and-deferred-verification">5. Environment, installation and deferred verification</h2>
+<p>Use a disposable virtual environment and the same interpreter for installation and execution. From the project root, during deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python -m venv .venv</code></pre>
+<p>Activate it with <code>. .venv/bin/activate</code> on macOS/Linux or <code>.venv\Scripts\Activate.ps1</code> in Windows PowerShell. Confirm <code>python --version</code> and <code>python -m pip --version</code>. Install the local project in editable mode, then run the example and tests:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="bash"><code>python -m pip install -e .
+python examples/one_period.py
+python -m unittest discover -s tests -v
+python -m compileall -q src tests examples</code></pre>
+<p>Editable installation is useful for development; it reads the source tree, so a passing editable test is not an independent check of a distributable artifact. Installation can require network access to obtain build dependencies, depending on the environment. Use an approved dependency source and record resolved versions.</p>
+<p>For release verification, build a wheel using an approved build environment, install the resulting wheel into a <strong>separate clean environment</strong>, and execute acceptance checks from outside the source checkout with no <code>PYTHONPATH</code> pointing to it. Record the artifact name and cryptographic hash, interpreter and dependency versions, exact commands, environment and actual results. Scoped local build-tool versions,wheelhash/memberlist,clean-consumer checks and actualoutputs are retained in the<a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-structure-review/README.md">packaging evidence</a>. Generatedbinaries/temporaryenvironments are not committed;this does not grant releaseorindependent acceptance. A successful install or test does not establish model suitability.</p>
+<p>On Windows, PowerShell execution policy can prevent activation; use the virtual environment's Python directly (for example <code>.\.venv\Scripts\python.exe -m pip install -e .</code>) under the applicable local policy. Do not modify system execution policy merely to run this lab.</p>
+<h2 id="6-interfaces-configuration-and-evidence">6. Interfaces, configuration and evidence</h2>
+<p>The package's public import is <code>from financial_toolkit import present_value_one_period</code>. <code>__all__</code> documents intended wildcard exports; it does not make other Python objects inaccessible. Define compatibility and deprecation policies before a stable release, and avoid depending on private implementation details.</p>
+<p>Keep financial assumptions and runtime configuration explicit. Do not commit passwords, tokens, confidential input data, virtual environments or generated build artifacts. Use synthetic examples and an appropriate ignore policy. If an application later reads environment variables or configuration files, validate them at the application boundary and record non-sensitive settings needed to reproduce an analysis. Do not silently replace missing rates or failed valuations with zero.</p>
+<p>Separate tests from evidence. A test file defines a check; a timestamped run record contains what actually happened. Evidence should identify the source revision, artifact hash when relevant, commands, environment, result, reviewer and unresolved findings, subject to data-protection and retention rules. A source repository can hold non-sensitive documentation; sensitive evidence may require a controlled store.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create an isolated <code>financial-toolkit</code> directory and the implemented file paths above.</li>
+<li>Copy the project metadata, README, package, example and reference tests into their named files.</li>
+<li>Mark the additional proposed modules as planned; do not create empty files and claim implementation.</li>
+<li>Explain the difference between distribution and import names.</li>
+<li>Trace an import from the example through <code>__init__.py</code> to the calculation.</li>
+<li>Derive the 110 at 10% benchmark independently and identify its units.</li>
+<li>Describe the rate, timing, type and error contracts.</li>
+<li>Identify model exclusions and the risks of mixing currency units.</li>
+<li>Design one additional invalid-input test and one integration test for a future module.</li>
+<li>Describe why an editable install is not an installed-wheel acceptance test.</li>
+<li>During deferred QA, create the environment, execute the commands and capture actual output and versions.</li>
+<li>Draft an artifact-based release check and review record without claiming that either has occurred.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Purpose:</strong> Why use a project structure? <strong>Answer:</strong> To make code, tests, documentation and boundaries easier to find and maintain.</li>
+<li><strong>Scope:</strong> Are all planned modules implemented here? <strong>Answer:</strong> No; only a one-period valuation scaffold is provided.</li>
+<li><strong>Source:</strong> Where is importable library code? <strong>Answer:</strong> Under <code>src/financial_toolkit/</code>.</li>
+<li><strong>Tests:</strong> Where are reference tests? <strong>Answer:</strong> In <code>tests/test_time_value.py</code> after the reader creates it.</li>
+<li><strong>Examples:</strong> What data should examples use? <strong>Answer:</strong> Synthetic, non-sensitive inputs.</li>
+<li><strong>Metadata:</strong> What file declares the build backend? <strong>Answer:</strong> <code>pyproject.toml</code>.</li>
+<li><strong>Distribution:</strong> What is the example distribution name? <strong>Answer:</strong> <code>financial-toolkit-educational</code>.</li>
+<li><strong>Import:</strong> What is the Python import name? <strong>Answer:</strong> <code>financial_toolkit</code>.</li>
+<li><strong>Version:</strong> Does <code>0.1.0</code> imply production approval? <strong>Answer:</strong> No.</li>
+<li><strong>Backend:</strong> Is setuptools a runtime dependency of this calculation? <strong>Answer:</strong> No; it is a declared build dependency.</li>
+<li><strong>Isolation:</strong> Can an isolated build require network access? <strong>Answer:</strong> Yes, if required build dependencies are not available locally.</li>
+<li><strong>Reproducibility:</strong> Is <code>setuptools&gt;=68</code> an exact pin? <strong>Answer:</strong> No; different compatible versions may be selected.</li>
+<li><strong>Import path:</strong> Why use a <code>src</code> layout? <strong>Answer:</strong> It reduces accidental source-root imports and helps expose installation issues.</li>
+<li><strong>Editable install:</strong> Does it test a wheel? <strong>Answer:</strong> No; it typically points at the source tree.</li>
+<li><strong>Wheel:</strong> How should an artifact be checked? <strong>Answer:</strong> Install it in a separate clean environment and run checks outside the source checkout.</li>
+<li><strong>Hash:</strong> Why record an artifact hash? <strong>Answer:</strong> To identify the exact artifact used in a check or release.</li>
+<li><strong>Environment:</strong> Why use a virtual environment? <strong>Answer:</strong> To isolate project dependencies from other Python installations.</li>
+<li><strong>Interpreter:</strong> Why use <code>python -m pip</code>? <strong>Answer:</strong> It associates pip with the selected interpreter.</li>
+<li><strong>Public API:</strong> What is the scaffold's public entry point? <strong>Answer:</strong> <code>financial_toolkit.present_value_one_period</code>.</li>
+<li><strong>Exports:</strong> Does <code>__all__</code> make private names inaccessible? <strong>Answer:</strong> No; it controls intended wildcard exports.</li>
+<li><strong>Dependencies:</strong> Should calculations import plotting code? <strong>Answer:</strong> Generally no; keep presentation dependent on calculation interfaces.</li>
+<li><strong>Circularity:</strong> Why avoid circular imports? <strong>Answer:</strong> They complicate initialization, dependencies and testing.</li>
+<li><strong>Known value:</strong> PV of 110 at 10% for one period? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Zero rate:</strong> PV of 110 at zero? <strong>Answer:</strong> 110.</li>
+<li><strong>Negative rate:</strong> PV of 95 at −5%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Boundary:</strong> Why reject −1? <strong>Answer:</strong> The denominator is zero.</li>
+<li><strong>Rate:</strong> How is 10% represented? <strong>Answer:</strong> As <code>0.10</code>.</li>
+<li><strong>Timing:</strong> When is the example payment due? <strong>Answer:</strong> At the end of one period.</li>
+<li><strong>Units:</strong> Does the function convert currencies? <strong>Answer:</strong> No; input and output share the caller's units.</li>
+<li><strong>Float:</strong> Does two-decimal display change the stored value? <strong>Answer:</strong> No.</li>
+<li><strong>Integer:</strong> Is <code>110</code> accepted? <strong>Answer:</strong> No; the specified interface accepts built-in floats only.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> accepted as a rate? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> What happens to a nonfinite result? <strong>Answer:</strong> The function raises <code>ValueError</code>.</li>
+<li><strong>Underflow:</strong> Can small values lose precision? <strong>Answer:</strong> Yes; finite output does not guarantee accuracy.</li>
+<li><strong>Model:</strong> Does the formula include default risk? <strong>Answer:</strong> No.</li>
+<li><strong>Test:</strong> Does a defined test demonstrate it passed? <strong>Answer:</strong> No; execution and recorded results are required.</li>
+<li><strong>Security:</strong> Where should secrets be stored? <strong>Answer:</strong> In an appropriate controlled secret-management system, not source or examples.</li>
+<li><strong>Evidence:</strong> What identifies an actual run? <strong>Answer:</strong> Revision or artifact hash, command, environment, result and relevant review.</li>
+<li><strong>Approval:</strong> Does correct packaging certify the financial model? <strong>Answer:</strong> No; model and software review remain necessary.</li>
+<li><strong>Next:</strong> What is the next locked section? <strong>Answer:</strong> 21.4 — Numerical and Decimal Policies.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ModuleNotFoundError</code></td>
+<td>Project not installed in the interpreter being used</td>
+<td>Check interpreter, environment and installation command</td>
+</tr>
+<tr class="even">
+<td>Build dependency unavailable</td>
+<td>Offline environment or unapproved source</td>
+<td>Use an approved pre-provisioned build environment or wheelhouse</td>
+</tr>
+<tr class="odd">
+<td>Import works locally but not after installation</td>
+<td>Source checkout or <code>PYTHONPATH</code> masked a packaging issue</td>
+<td>Test a built artifact in a clean environment outside the checkout</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Wrong input type, nonfinite input, invalid rate or overflow</td>
+<td>Check the documented contract and sanitized input</td>
+</tr>
+<tr class="odd">
+<td>Result differs slightly</td>
+<td>Binary float rounding or mismatched convention</td>
+<td>Reconcile timing, rate and units; use a justified tolerance</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">Python Packaging User Guide: packaging Python projects</a></li>
+<li><a href="https://docs.python.org/3/library/venv.html">Python documentation: virtual environments</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python documentation: unittest</a></li>
+<li><a href="21.02-requirements-and-assumptions.html">Section 21.2 — Requirements and Assumptions</a></li>
+</ul>
+<p><strong>Next:</strong> 21.4 — Numerical and Decimal Policies.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.02-requirements-and-assumptions.html">Previous · 21.2 — Requirements and Assumptions</a><a href="21.04-numerical-and-decimal-policies.html">Next · 21.4 — Numerical and Decimal Policies</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

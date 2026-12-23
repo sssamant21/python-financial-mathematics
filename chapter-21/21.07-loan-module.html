@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.7 — Loan Module</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="217--loan-module">21.7 — Loan Module</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate a level end-of-period loan payment under stated assumptions, distinguish periodic from annual rates, define numerical and input contracts, connect the calculation to time-value and cash-flow modules, and design tests and reviews for financial and software behavior.</p>
+<h2 id="1-scope-and-conventions">1. Scope and conventions</h2>
+<p>This educational module calculates the positive payment amount for a loan with positive principal, a constant nonnegative effective interest rate per period, and equal payments at the <strong>end</strong> of each period. The initial loan proceeds occur at time zero. The payment and principal have the same currency and amount units; a borrower's payment is an outflow even though the function returns its positive magnitude.</p>
+<p>The calculation assumes payments are made in full and on time and that interest accrues once per period. It excludes fees, taxes, insurance, prepayments, arrears, variable rates, actual dates, day-count conventions, currency conversion, contractual installment rounding and final-payment adjustment. It does not produce an amortization schedule or APR. A real loan's contract and applicable rules determine its actual payments and borrowing cost. The reference code is a draft educational example, not a production-certified lending system.</p>
+<h2 id="2-level-payment-mathematics">2. Level-payment mathematics</h2>
+<p>Let <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L&gt;0</annotation></semantics></math></span> be principal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\geq0</annotation></semantics></math></span> the effective rate per payment period, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\geq1</annotation></semantics></math></span> the number of end-of-period payments. For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math></span>, equating the loan proceeds with the present value of the payments gives</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>A</mi><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><mfrac><mrow><mi>L</mi><mi>r</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">L=A\sum_{t=1}^{n}(1+r)^{-t},\qquad
+A=\frac{Lr}{1-(1+r)^{-n}}.</annotation></semantics></math></span></p>
+<p>At zero rate, the limiting payment is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>L</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">A=L/n</annotation></semantics></math></span>. For a loan of 1,200 units at zero interest over 12 periods, the payment is 100 units per period. For 1,000 at 10% for one period, the payment is 1,100 in exact arithmetic. For 1,000 at 10% for two periods, the exact expression is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><msup><mn>1.1</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1000(0.1)/(1-1/1.1^2)</annotation></semantics></math></span>, approximately 576.19047619 per period.</p>
+<p>Rate and payment intervals must match. For example, a nominal annual rate of 12% compounded monthly corresponds to a monthly rate of 1%; an <strong>effective</strong> annual rate of 12% instead corresponds to <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1.12)^{1/12}-1</annotation></semantics></math></span>, approximately 0.948879% per month. Convert only according to the stated contract. Neither annual-rate conversion nor calendar handling is implemented below.</p>
+<h2 id="3-contract-and-numerical-approach">3. Contract and numerical approach</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Reference policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Principal</td>
+<td>Positive, finite built-in <code>float</code> in payment units.</td>
+</tr>
+<tr class="even">
+<td>Periodic rate</td>
+<td>Finite built-in <code>float</code> in the inclusive range 0 to 1, expressed as a decimal per payment period.</td>
+</tr>
+<tr class="odd">
+<td>Periods</td>
+<td>Built-in <code>int</code> from 1 through 1,200 inclusive; Boolean is rejected.</td>
+</tr>
+<tr class="even">
+<td>Result</td>
+<td>Positive, finite, unrounded <code>float</code> payment magnitude, in principal units.</td>
+</tr>
+<tr class="odd">
+<td>Errors</td>
+<td>Invalid input, a zero/nonfinite denominator, or a nonpositive/nonfinite result raises <code>ValueError</code>.</td>
+</tr>
+<tr class="even">
+<td>Numerical limits</td>
+<td>Final float rounding remains; nonzero-amount underflow rejects. The limits are illustrative and do not guarantee performance.</td>
+</tr>
+</tbody>
+</table>
+</div><p>For positive rates the implementation evaluates the annuity denominator exactly using rational represented-float inputs, avoiding cancellation at tiny rates. The zero-rate case is handled separately. The final positive payment is rounded once; unreportable final amounts reject. Rational operand sizes may grow. The code accepts nonnegative rates only, a deliberately narrower domain than the time-value module's rate greater than −1.</p>
+<p>No rounding to currency units occurs. A lender may round each installment and adjust the last payment; that is a separate policy and calculation, not implemented here. Any future schedule must define interest, principal, rounding stage and payoff treatment explicitly.</p>
+<h2 id="4-reference-implementation">4. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, after applying Sections 21.5 and 21.6, create <code>src/financial_toolkit/loans.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational level-payment loan calculation."""
+
+import math
+from fractions import Fraction
+
+MAX_LOAN_PERIODS = 1_200
+
+
+def level_payment(principal: float, rate: float, periods: int) -&gt; float:
+    """Return positive unrounded end-of-period payment magnitude.
+
+    Principal must be a positive finite built-in float; rate must be a finite
+    built-in float in [0, 1] per period; periods must be a built-in int in
+    [1, 1200]. Invalid inputs or a nonpositive/nonfinite result raise
+    ValueError. Exact represented-input annuity arithmetic precedes final rounding.
+    """
+    if type(principal) is not float or not math.isfinite(principal) or principal &lt;= 0.0:
+        raise ValueError("principal must be a positive finite float")
+    if type(rate) is not float or not math.isfinite(rate) or not 0.0 &lt;= rate &lt;= 1.0:
+        raise ValueError("rate must be a finite float between 0 and 1")
+    if type(periods) is not int or not 1 &lt;= periods &lt;= MAX_LOAN_PERIODS:
+        raise ValueError("periods must be an integer from 1 to 1200")
+
+    r = Fraction(rate)
+    exact = (
+        Fraction(principal) / periods
+        if not r
+        else Fraction(principal) * r / (1 - (1 + r) ** -periods)
+    )
+    try:
+        payment = float(exact)
+    except OverflowError as exc:
+        raise ValueError("payment outside float range") from exc
+    if not math.isfinite(payment) or payment &lt;= 0.0:
+        raise ValueError("nonpositive or nonfinite payment")
+    return payment</code></pre>
+<p>The function rejects integer principal and rate, Decimal and Boolean values rather than converting them silently. The output can underflow to zero for sufficiently tiny principal or overflow for sufficiently large principal, in which case it raises <code>ValueError</code>. No dates, currency label, schedule or durable evidence are included. Code shown here is manuscript reference material; the repository is not receiving a separately installed library as part of this section.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> without removing earlier public exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+]</code></pre>
+<h2 id="5-example-and-integration">5. Example and integration</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from financial_toolkit import level_payment, net_present_value
+
+principal = 1000.0
+rate = 0.10
+payment = level_payment(principal, rate, 2)
+borrower_flows = [principal, -payment, -payment]
+print(f"Payment: {payment:.6f} units")
+print(f"Borrower NPV: {net_present_value(borrower_flows, rate):.10f} units")</code></pre>
+<p>The expected payment is approximately 576.190476 units; the borrower's calculated NPV is near zero at the same rate before rounding, subject to floating-point error. This is a useful integration invariant, but it is not an independent benchmark: a shared convention or error could affect both calculations. Derive known values separately and review financial assumptions.</p>
+<p>The cash-flow module in Section 21.6 supports at most 1,001 entries, including time zero; thus this particular integration can represent up to 1,000 payments. The loan function's maximum is 1,200 periods. A 1,001–1,200-period loan is within the loan function's input domain but cannot be checked through that cash-flow API without changing its contract. Do not silently truncate the schedule.</p>
+<p>For a fixed rate and term, doubling principal doubles the exact payment. Holding positive principal and term fixed, increasing a nonnegative rate increases the exact payment. A longer term generally reduces the payment under the stated level-payment assumptions, but total interest can rise. Financial relationships do not replace numerical tests across the intended range.</p>
+<h2 id="6-python-reference-tests">6. Python reference tests</h2>
+<p>Save as <code>tests/test_loans.py</code> in the teaching project. Apply the preceding capstone package sections first. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open. Tolerances are illustrative in payment units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from typing import cast  # Pass intentionally invalid fixtures to runtime validators.
+import math
+import unittest
+from financial_toolkit import level_payment, net_present_value
+
+
+class LoanTests(unittest.TestCase):
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(level_payment(1200.0, 0.0, 12), 100.0)
+
+    def test_one_period(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(level_payment(1000.0, 0.1, 1), 1100.0, rel_tol=0.0, abs_tol=1e-9)
+        )
+
+    def test_two_period_benchmark(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                level_payment(1000.0, 0.1, 2), 576.1904761904761, rel_tol=0.0, abs_tol=1e-9
+            )
+        )
+
+    def test_small_rate_close_to_zero_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(level_payment(1200.0, 1e-12, 12), 100.0, rel_tol=0.0, abs_tol=1e-8)
+        )
+
+    def test_scale(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                level_payment(2000.0, 0.1, 2),
+                2 * level_payment(1000.0, 0.1, 2),
+                rel_tol=1e-12,
+                abs_tol=1e-9,
+            )
+        )
+
+    def test_rate_monotonicity(self) -&gt; None:
+        self.assertGreater(level_payment(1000.0, 0.1, 12), level_payment(1000.0, 0.05, 12))
+
+    def test_longer_term_reduces_payment(self) -&gt; None:
+        self.assertLess(level_payment(1000.0, 0.05, 24), level_payment(1000.0, 0.05, 12))
+
+    def test_cashflow_integration(self) -&gt; None:
+        payment = level_payment(1000.0, 0.1, 2)
+        npv = net_present_value([1000.0, -payment, -payment], 0.1)
+        self.assertTrue(math.isclose(npv, 0.0, rel_tol=0.0, abs_tol=1e-8))
+
+    def test_invalid_principal(self) -&gt; None:
+        for principal in (0.0, -1.0, 1000, float("nan")):
+            with self.subTest(principal=principal):
+                with self.assertRaises(ValueError):
+                    level_payment(principal, 0.1, 2)
+
+    def test_invalid_rate(self) -&gt; None:
+        for rate in (-0.01, 1.01, True, float("inf")):
+            with self.subTest(rate=rate):
+                with self.assertRaises(ValueError):
+                    level_payment(1000.0, rate, 2)
+
+    def test_invalid_periods(self) -&gt; None:
+        for periods in (0, 1201, True, 2.0):
+            with self.subTest(periods=periods):
+                with self.assertRaises(ValueError):
+                    level_payment(1000.0, 0.1, cast(int, periods))
+
+    def test_exact_payment_reporting(self) -&gt; None:
+        self.assertEqual(level_payment(1e308, 0.5, 1), 1.5e308)
+        self.assertEqual(level_payment(1000.0, 0.1, 2), 576.1904761904761)
+
+    def test_overflow_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            level_payment(1e308, 1.0, 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, use the environment containing the updated package and run from the project root:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery includes other tests present in the directory. Record the actual commands and results, revision, interpreter, platform and editable or artifact installation. Review tiny and extreme values, rates and period boundaries, integration limits, independent benchmarks and model suitability. Release checks should also install a newly built wheel into a clean environment and run outside the checkout, as described in Section 21.3.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 teaching scaffold and apply Sections 21.5–21.6.</li>
+<li>Add <code>loans.py</code> and update public exports as shown.</li>
+<li>Save the reference tests in the <code>tests/</code> directory.</li>
+<li>Define principal, currency, payment timing and the effective rate period.</li>
+<li>Derive the 1,200 at zero rate over 12 periods benchmark.</li>
+<li>Derive the one-period 1,000 at 10% benchmark.</li>
+<li>Independently calculate the two-period benchmark and compare the formula.</li>
+<li>Express the borrower cash flows with time-zero proceeds and negative payments.</li>
+<li>Identify why the 1,200-period loan limit and 1,000-payment cash-flow integration limit differ.</li>
+<li>Describe a proposed installment rounding and final-payment policy without claiming it is implemented.</li>
+<li>During deferred QA, execute the reference checks and retain actual output, revision and environment.</li>
+<li>Record the model exclusions, numerical findings and decision or outstanding review for a specific use.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Principal:</strong> What does the function accept? <strong>Answer:</strong> A positive finite built-in float.</li>
+<li><strong>Zero rate:</strong> Payment on 1,200 over 12 periods? <strong>Answer:</strong> 100 per period.</li>
+<li><strong>One period:</strong> Payment on 1,000 at 10%? <strong>Answer:</strong> 1,100 in exact arithmetic.</li>
+<li><strong>Two periods:</strong> Payment on 1,000 at 10%? <strong>Answer:</strong> Approximately 576.19047619 per period.</li>
+<li><strong>Timing:</strong> When are payments made? <strong>Answer:</strong> At each period end.</li>
+<li><strong>Sign:</strong> Is the returned payment positive or negative? <strong>Answer:</strong> It is a positive magnitude; a borrower's payment is an outflow.</li>
+<li><strong>Proceeds:</strong> Where do borrower proceeds appear on the timeline? <strong>Answer:</strong> At time zero.</li>
+<li><strong>Borrower flows:</strong> What is the two-payment schedule? <strong>Answer:</strong> <code>[principal, -payment, -payment]</code>.</li>
+<li><strong>NPV:</strong> What should that idealized schedule's NPV be at the loan rate? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Benchmark:</strong> Does integration NPV alone independently prove correctness? <strong>Answer:</strong> No; independently derived values are also needed.</li>
+<li><strong>Rate:</strong> How is 10% represented? <strong>Answer:</strong> <code>0.10</code>.</li>
+<li><strong>Frequency:</strong> Must the rate correspond to the payment period? <strong>Answer:</strong> Yes.</li>
+<li><strong>Nominal rate:</strong> Monthly rate for nominal 12% compounded monthly? <strong>Answer:</strong> 1% per month.</li>
+<li><strong>Effective rate:</strong> Monthly equivalent of 12% effective annually? <strong>Answer:</strong> About 0.948879%.</li>
+<li><strong>Negative rate:</strong> Is −1% accepted here? <strong>Answer:</strong> No; the teaching loan contract permits only nonnegative rates.</li>
+<li><strong>Upper rate:</strong> Is 1.01 per period accepted? <strong>Answer:</strong> No; the illustrative limit is 1.0.</li>
+<li><strong>Zero principal:</strong> Is it accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Integer principal:</strong> Is <code>1000</code> accepted? <strong>Answer:</strong> No; use <code>1000.0</code>.</li>
+<li><strong>Boolean rate:</strong> Is <code>True</code> accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Period type:</strong> Is <code>12.0</code> accepted? <strong>Answer:</strong> No; a built-in integer is required.</li>
+<li><strong>Zero periods:</strong> Is zero accepted? <strong>Answer:</strong> No; at least one payment is required.</li>
+<li><strong>Maximum term:</strong> What is the loan module's maximum? <strong>Answer:</strong> 1,200 periods.</li>
+<li><strong>Integration limit:</strong> How many payments fit the Section 21.6 schedule? <strong>Answer:</strong> At most 1,000, plus time-zero proceeds.</li>
+<li><strong>Longer loan:</strong> Does a 1,100-period loan fit that schedule API? <strong>Answer:</strong> No; it exceeds that API's length limit.</li>
+<li><strong>Scale:</strong> Double principal with rate and term unchanged. <strong>Answer:</strong> The exact payment doubles.</li>
+<li><strong>Higher rate:</strong> What happens to the exact payment at fixed principal and term? <strong>Answer:</strong> It increases for the allowed nonnegative rates.</li>
+<li><strong>Longer term:</strong> What happens to the payment at fixed principal and rate? <strong>Answer:</strong> It decreases under these assumptions.</li>
+<li><strong>Interest:</strong> Can a longer term increase total interest? <strong>Answer:</strong> Yes.</li>
+<li><strong>Zero-rate branch:</strong> Why use principal divided by periods? <strong>Answer:</strong> The ordinary formula has a zero-over-zero form at zero rate.</li>
+<li><strong>Small rate:</strong> Why use an exact rational denominator? <strong>Answer:</strong> It avoids cancellation in the represented-input annuity denominator near zero.</li>
+<li><strong>Precision:</strong> Does stable algebra eliminate all float error? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> What happens if payment becomes infinite? <strong>Answer:</strong> <code>ValueError</code> is raised.</li>
+<li><strong>Underflow:</strong> What happens if the payment becomes zero through underflow? <strong>Answer:</strong> <code>ValueError</code> is raised.</li>
+<li><strong>Rounding:</strong> Does the function round each installment to cents? <strong>Answer:</strong> No.</li>
+<li><strong>Last payment:</strong> Does it adjust the final installment? <strong>Answer:</strong> No.</li>
+<li><strong>Fees:</strong> Does the formula include origination fees or insurance? <strong>Answer:</strong> No.</li>
+<li><strong>APR:</strong> Is the periodic rate automatically APR? <strong>Answer:</strong> No; APR calculation requires its own convention and included costs.</li>
+<li><strong>Currency:</strong> Does the module convert currency? <strong>Answer:</strong> No; principal and payment use the same units.</li>
+<li><strong>Evidence:</strong> Do test definitions prove the module passed? <strong>Answer:</strong> No; record actual execution and review.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.8 — Bond Module.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Updated export or installed package is stale</td>
+<td>Check the selected interpreter, package exports and installation</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid input, numerical underflow or overflow</td>
+<td>Inspect type, domain and magnitude against the contract</td>
+</tr>
+<tr class="odd">
+<td>Payment differs from lender quote</td>
+<td>Fees, dates, rate convention or rounding differ</td>
+<td>Reconcile the agreement and independently calculate a benchmark</td>
+</tr>
+<tr class="even">
+<td>NPV is not exactly zero</td>
+<td>Binary floating-point rounding or inconsistent timing</td>
+<td>Review the schedule and compare using a justified amount tolerance</td>
+</tr>
+<tr class="odd">
+<td>Long loan fails cash-flow integration</td>
+<td>Schedule exceeds Section 21.6's 1,001-entry limit</td>
+<td>Use a separately reviewed compatible method; do not truncate</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html#math.log1p">Python documentation: <code>math.log1p</code></a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.expm1">Python documentation: <code>math.expm1</code></a></li>
+<li><a href="21.05-time-value-of-money-module.html">Section 21.5 — Time-Value-of-Money Module</a></li>
+<li><a href="21.06-cash-flow-module.html">Section 21.6 — Cash-Flow Module</a></li>
+</ul>
+<p><strong>Next:</strong> 21.8 — Bond Module.</p>
+<h2 id="later-scoped-validation-evidence">Later scoped validation evidence</h2>
+<p>The draft-publication execution statements above describe the original publication. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-loan-resume/README.md">source integration checkpoint</a> records 48 existing methods, and the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-loan-contract-review/README.md">loan contract checkpoint</a> records 64 passing source predicates with an independent rational oracle and actual identical replay. Formal answer/lab review and an updated installed wheel remain pending. These scoped checks do not establish model, supported-platform, release or independent acceptance.</p>
+<p>The later <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-loan-review/README.md">scoped loan workflow review</a> additionally records 40 answer reviews, 12 lab-step reviews and an updated clean-consumer wheel with 129 passing predicates. Original-publication deferred-QA statements above remain historical. This scope does not confer independent, model, release or supported-platform acceptance.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.06-cash-flow-module.html">Previous · 21.6 — Cash-Flow Module</a><a href="21.08-bond-module.html">Next · 21.8 — Bond Module</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

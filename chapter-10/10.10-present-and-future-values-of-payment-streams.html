@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.10 — Present and Future Values of Payment Streams</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1010--present-and-future-values-of-payment-streams">10.10 — Present and Future Values of Payment Streams</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Value finite cash-flow streams at a common date, reconcile present and future value, distinguish annuity timing conventions, combine positive and negative payments, and build a reusable Python valuation function for irregular integer-period schedules.</p>
+<h2 id="1-a-unified-cash-flow-model">1. A unified cash-flow model</h2>
+<p>Let a stream consist of signed payments <strong>C(k)</strong> occurring at periods <strong>t(k)</strong>, with periodic effective interest rate <strong>i &gt; -1</strong>. The dates are measured in the same time unit as the rate. A payment can occur at time zero, at a repeated period, or at a later period.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Time          0         1         2         3         4
+              |---------|---------|---------|---------|
+Cash flow    -500      +200                +400</code></pre>
+<p>The example represents an initial $500 outflow followed by $200 at period 1 and $400 at period 3. The signed convention is essential: payments received are positive, and payments made are negative, from the selected perspective.</p>
+<h2 id="2-present-value-at-time-zero">2. Present value at time zero</h2>
+<p>The present value of a finite stream is the sum of individually discounted cash flows:</p>
+<p><strong>PV = sum over k of C(k)/(1+i)^(t(k)).</strong></p>
+<p>For the example at 10% periodic interest:</p>
+<p>PV = -500 + 200/1.1 + 400/1.1³.</p>
+<p>A payment at time zero is not discounted. Cash flows sharing a date can be combined, but keeping them separate can improve auditability.</p>
+<h2 id="3-future-value-at-a-selected-horizon">3. Future value at a selected horizon</h2>
+<p>Choose a valuation horizon <strong>T</strong> in the same period units. Then:</p>
+<p><strong>V(T) = sum over k of C(k) × (1+i)^(T-t(k)).</strong></p>
+<p>If T is at or after the last cash-flow date, this is commonly called the <strong>future value</strong>. The expression also works for an earlier valuation date, in which case later cash flows are discounted to T.</p>
+<p>The central reconciliation identity is:</p>
+<p><strong>V(T) = PV × (1+i)^T.</strong></p>
+<p>It holds for every finite stream under a single constant periodic rate, regardless of cash-flow signs or payment timing.</p>
+<h2 id="4-recovering-annuity-formulas-from-the-general-model">4. Recovering annuity formulas from the general model</h2>
+<p>The timeline method includes earlier special cases:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Stream</th>
+<th>Payment dates</th>
+<th>Amounts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ordinary level annuity</td>
+<td>1 through n</td>
+<td>Constant C</td>
+</tr>
+<tr class="even">
+<td>Annuity due</td>
+<td>0 through n-1</td>
+<td>Constant C</td>
+</tr>
+<tr class="odd">
+<td>Deferred ordinary annuity</td>
+<td>d+1 through d+n</td>
+<td>Constant C</td>
+</tr>
+<tr class="even">
+<td>Growing ordinary annuity</td>
+<td>1 through n</td>
+<td>C(1+g)^(k-1)</td>
+</tr>
+<tr class="odd">
+<td>Irregular stream</td>
+<td>Arbitrary discrete dates</td>
+<td>Arbitrary signed amounts</td>
+</tr>
+</tbody>
+</table>
+</div><p>For an ordinary level annuity with three $100 payments at 10%, the general PV formula gives the same result as the closed-form annuity factor. Accumulating those three payments to period 3 gives <strong>$331</strong>.</p>
+<h2 id="5-worked-example-mixed-cash-flows">5. Worked example: mixed cash flows</h2>
+<p>Consider the stream [(-$500, time 0), (+$200, time 1), (+$400, time 3)] and i = 10%.</p>
+<p>PV = -500 + 200/1.1 + 400/1.1³, approximately <strong>-$17.66</strong>.</p>
+<p>The value at period 3 is:</p>
+<p>V(3) = -500 × 1.1³ + 200 × 1.1² + 400.</p>
+<p>Both calculations must satisfy V(3) = PV × 1.1³. A negative present value indicates the discounted outflows exceed the discounted inflows under the selected assumptions; it does not alone determine whether the project should proceed.</p>
+<h2 id="6-numerical-and-modeling-safeguards">6. Numerical and modeling safeguards</h2>
+<ul>
+<li>Match the interest-rate period to the payment-date unit. Monthly dates require a monthly effective rate.</li>
+<li>Explicitly document the valuation horizon and whether it precedes or follows the final cash flow.</li>
+<li>Permit repeated dates and signed payments; sort cash flows for presentation, not because summation mathematically requires sorting.</li>
+<li>Reject nonfinite amounts, invalid periods, and rates at or below -100%.</li>
+<li>Avoid rounding intermediate discounted values. Financial systems may require decimal arithmetic and contract-specific rounding.</li>
+<li>A constant-rate integer-period model is not a substitute for dated cash flows, day-count conventions, variable forward rates, or credit-risk modeling.</li>
+</ul>
+<h2 id="7-hands-on-python-lab">7. Hands-on Python lab</h2>
+<p>The Python interface accepts <code>(period, amount)</code> pairs, including repeated periods. It validates dates and amounts even at a zero rate. Exact zero payments need no discount factor, and zero rates leave every amount unchanged. For other payments, unsupported factors or valued terms that overflow or round to zero are rejected; another evaluation order may support more of the mathematical range.</p>
+<p>Save as <code>payment_stream_values.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python payment_stream_values.py
+python -m compileall -q payment_stream_values.py</code></pre>
+<p>The standalone reference implementation contains <strong>12 tests</strong> for ordinary, due, deferred, and irregular schedules; repeated dates; empty streams; zero and negative rates; valuation-date consistency; and invalid inputs.</p>
+<p>For valuation, combine amounts with identical timing before applying their common factor. This reduces rounding error when large receipts and payments nearly cancel. The calculation assumes one currency and a representable total at each date.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Payment-stream valuation with explicit integer-period dates."""
+import math
+from collections.abc import Iterable
+import json
+import unittest
+
+def _rate(rate: float) -&gt; None:
+    if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not math.isfinite(rate):
+        raise ValueError("rate must be finite and numeric")
+    if rate &lt;= -1:
+        raise ValueError("rate must exceed -1")
+
+def _flows(flows: Iterable[tuple[int, float]]) -&gt; list[tuple[int, float]]:
+    checked = []
+    for period, amount in flows:
+        if isinstance(period, bool) or not isinstance(period, int) or period &lt; 0:
+            raise ValueError("payment period must be a nonnegative integer")
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount):
+            raise ValueError("payment must be finite")
+        checked.append((period, float(amount)))
+    return checked
+
+def value_at(flows: Iterable[tuple[int, float]], rate: float, valuation_period: int) -&gt; float:
+    _rate(rate)
+    if isinstance(valuation_period, bool) or not isinstance(valuation_period, int) or valuation_period &lt; 0:
+        raise ValueError("valuation period must be nonnegative integer")
+    data = _flows(flows)
+    try:
+        if rate == 0:
+            # The amount is unchanged; dates need not be converted to floats.
+            value = math.fsum(amount for _, amount in data)
+        else:
+            log_factor = math.log1p(rate)
+            terms = []
+            groups: dict[int, list[float]] = {}
+            for period, amount in data:
+                groups.setdefault(period, []).append(amount)
+            for period, amounts in groups.items():
+                amount = math.fsum(amounts)
+                if amount == 0:
+                    continue
+                factor = math.exp((valuation_period - period) * log_factor)
+                term = amount * factor
+                if not math.isfinite(term) or term == 0:
+                    raise ValueError("nonzero payment value outside supported range")
+                terms.append(term)
+            value = math.fsum(terms)
+    except OverflowError as exc:
+        raise ValueError("valuation overflow") from exc
+    if not math.isfinite(value):
+        raise ValueError("valuation overflow")
+    return value
+
+def pv(flows: Iterable[tuple[int, float]], rate: float) -&gt; float:
+    return value_at(flows, rate, 0)
+
+def fv(flows: Iterable[tuple[int, float]], rate: float, horizon: int) -&gt; float:
+    return value_at(flows, rate, horizon)
+
+def level_stream(payment: float, first_period: int, count: int) -&gt; list[tuple[int, float]]:
+    if isinstance(first_period, bool) or not isinstance(first_period, int) or first_period &lt; 0:
+        raise ValueError("first_period must be nonnegative integer")
+    if isinstance(count, bool) or not isinstance(count, int) or count &lt; 0:
+        raise ValueError("count must be nonnegative integer")
+    if isinstance(payment, bool) or not isinstance(payment, (int, float)) or not math.isfinite(payment):
+        raise ValueError("payment must be finite")
+    return [(first_period+k, payment) for k in range(count)]
+
+class Tests(unittest.TestCase):
+    def test_01_ordinary_pv(self) -&gt; None:
+        self.assertAlmostEqual(pv(level_stream(100,1,3),.1),
+                               sum(100/1.1**k for k in (1,2,3)))
+    def test_02_ordinary_fv(self) -&gt; None:
+        self.assertAlmostEqual(fv(level_stream(100,1,3),.1,3),331)
+    def test_03_due(self) -&gt; None:
+        self.assertAlmostEqual(pv(level_stream(100,0,3),.1),
+                               100+100/1.1+100/1.1**2)
+    def test_04_deferred(self) -&gt; None:
+        self.assertAlmostEqual(pv(level_stream(100,3,3),.1),
+                               sum(100/1.1**k for k in (3,4,5)))
+    def test_05_irregular(self) -&gt; None:
+        self.assertAlmostEqual(pv([(0,-500),(1,200),(3,400)],.1),
+                               -500+200/1.1+400/1.1**3)
+    def test_06_repeated_dates(self) -&gt; None:
+        self.assertAlmostEqual(pv([(1,50),(1,25)],.1),75/1.1)
+    def test_07_empty(self) -&gt; None:
+        self.assertEqual(pv([],.05),0)
+    def test_08_zero_rate(self) -&gt; None:
+        self.assertEqual(pv([(1,100),(4,200)],0),300)
+    def test_09_negative_rate(self) -&gt; None:
+        self.assertAlmostEqual(pv([(1,100)],-.1),100/.9)
+    def test_10_consistency(self) -&gt; None:
+        flows=[(0,-500),(2,200),(5,600)]
+        self.assertAlmostEqual(fv(flows,.07,5),pv(flows,.07)*1.07**5)
+    def test_11_prior_horizon(self) -&gt; None:
+        self.assertAlmostEqual(value_at([(5,100)],.1,3),100/1.1**2)
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): pv([(1,100)],-1)
+        with self.assertRaises(ValueError): pv([(-1,100)],.05)
+        with self.assertRaises(ValueError): fv([(1,100)],.05,json.loads("2.5"))
+        with self.assertRaises(ValueError): level_stream(100,1,-1)
+        self.assertEqual(value_at([(0,0)],.1,10000),0)
+        self.assertEqual(value_at([(10**1000,100),(0,-60)],0,10**1000),40)
+        with self.assertRaises(ValueError): pv([(10000,100)],.1)
+        with self.assertRaises(ValueError): pv([(1,5e-324)],1)
+
+if __name__ == "__main__":
+    print(f"PV = {pv([(0,-500),(1,200),(3,400)],.1):.2f}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="8-exercises-and-worked-answers">8. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>General PV:</strong> How do you value a payment at period t? <strong>Answer:</strong> Divide its signed amount by (1+i)^t.</li>
+<li><strong>General FV:</strong> How do you value a payment at horizon T? <strong>Answer:</strong> Multiply by (1+i)^(T-t).</li>
+<li><strong>Time zero:</strong> What is the PV of a $500 outflow at time zero? <strong>Answer:</strong> -$500.</li>
+<li><strong>Ordinary annuity:</strong> What are the dates of three ordinary payments? <strong>Answer:</strong> 1, 2, and 3.</li>
+<li><strong>Annuity due:</strong> What are the dates of three due payments? <strong>Answer:</strong> 0, 1, and 2.</li>
+<li><strong>Deferred annuity:</strong> For d = 2 and n = 3, what are the dates? <strong>Answer:</strong> 3, 4, and 5.</li>
+<li><strong>Repeated date:</strong> What is the PV of $50 and $25 both at period 1, with i = 10%? <strong>Answer:</strong> 75/1.1, approximately $68.18.</li>
+<li><strong>Zero rate:</strong> What is the PV of $100 at period 1 and $200 at period 4 with i = 0? <strong>Answer:</strong> $300.</li>
+<li><strong>Negative rate:</strong> What is the PV of $100 at period 1 with i = -10%? <strong>Answer:</strong> 100/0.9, approximately $111.11.</li>
+<li><strong>Mixed stream:</strong> Write PV of -$500 at time 0, +$200 at time 1, and +$400 at time 3, with i = 10%. <strong>Answer:</strong> -500 + 200/1.1 + 400/1.1³.</li>
+<li><strong>Reconciliation:</strong> How do you compare PV and value at T? <strong>Answer:</strong> Check V(T) = PV × (1+i)^T.</li>
+<li><strong>Audit:</strong> How do you test a closed-form annuity factor? <strong>Answer:</strong> Generate the corresponding individual payments and compare the discounted sum.</li>
+</ol>
+<h2 id="9-review-and-continuation">9. Review and continuation</h2>
+<p>This section integrates earlier finite-payment models into one signed cash-flow valuation interface, with twelve exercises and twelve reference tests. Independent runtime execution and editorial review remain pending.</p>
+<p><strong>Next:</strong> 10.11 — Irregular Cash Flows.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-2-annuities">OpenStax — Principles of Finance 2e, §8.2 Annuities</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.09-growing-perpetuities.html">Previous · 10.9 — Growing Perpetuities</a><a href="10.11-irregular-cash-flows.html">Next · 10.11 — Irregular Cash Flows</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

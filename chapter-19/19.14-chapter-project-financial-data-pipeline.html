@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.14 — Chapter Project — Financial Data Pipeline</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1914--chapter-project--financial-data-pipeline">19.14 — Chapter Project — Financial Data Pipeline</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="project-objectives">Project objectives</h2>
+<p>Build a small, reproducible financial data pipeline that parses synthetic input, validates a contract, checks availability at a decision time, calculates a simple return and records input/output identity. Explain rejection behavior and limitations.</p>
+<p>The project integrates source formats, parsing, schemas, missing values, timestamps, units, quality checks, reproducibility and look-ahead controls from Sections 19.1–19.13.</p>
+<h2 id="1-scenario-and-scope">1. Scenario and scope</h2>
+<p>Two synthetic, comparable unadjusted USD closes for the same instrument are supplied as decimal strings:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Observation date</th>
+<th style="text-align: right;">Close</th>
+<th>Available at</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-01-05</td>
+<td style="text-align: right;">100.00</td>
+<td>2026-01-05T22:00:00Z</td>
+</tr>
+<tr class="even">
+<td>2026-01-06</td>
+<td style="text-align: right;">101.50</td>
+<td>2026-01-06T22:00:00Z</td>
+</tr>
+</tbody>
+</table>
+</div><p>At a decision time of 2026-01-07T12:00:00Z, both records are available under the example's rule. The simple return is <strong>101.50/100−1=.015</strong>, or <strong>1.5%</strong>.</p>
+<p>These are fictional values. The example assumes the source-provided availability time is trustworthy and represents when the pipeline could use the record. It does not validate an exchange calendar, corporate actions, source authenticity or historical revision completeness.</p>
+<h2 id="2-contract">2. Contract</h2>
+<p>The input is a UTF-8 JSON array of exactly two records. Each record has exactly these string fields:</p>
+<ul>
+<li><code>instrument</code>: nonempty identifier.</li>
+<li><code>observation_date</code>: exact YYYY-MM-DD date.</li>
+<li><code>close</code>: positive finite decimal text.</li>
+<li><code>currency</code>: USD.</li>
+<li><code>price_type</code>: unadjusted_close.</li>
+<li><code>available_at</code>: offset-aware timestamp in the supported format.</li>
+</ul>
+<p>Both records must describe the same instrument and be in strictly increasing observation-date order. Both availability timestamps must be no later than the decision time. Duplicate JSON object keys and nonstandard numeric constants are rejected.</p>
+<p>Real datasets can require venue, source, revision, corporate-action policy, event and ingestion timestamps. The example rejects an unavailable input instead of selecting earlier versions; an actual as-of pipeline needs a documented revision policy.</p>
+<h2 id="3-pipeline-stages">3. Pipeline stages</h2>
+<ol type="1">
+<li>Identify raw input bytes and calculate SHA-256.</li>
+<li>Decode and parse JSON under the defined contract.</li>
+<li>Validate fields, dates, values, currency and price type.</li>
+<li>Normalize explicit offsets to UTC and apply the availability cutoff.</li>
+<li>Calculate return under a fixed decimal context.</li>
+<li>Serialize a deterministic logical output and hash its bytes.</li>
+<li>Produce a manifest and retain actual execution evidence.</li>
+</ol>
+<p>The code performs no external writes and no network calls. It fails the batch on an invalid input; it does not silently impute or publish partial output.</p>
+<h2 id="4-expected-behavior">4. Expected behavior</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Both records available by cutoff</td>
+<td>Return .015</td>
+</tr>
+<tr class="even">
+<td>Second record available after cutoff</td>
+<td>Reject batch</td>
+</tr>
+<tr class="odd">
+<td>Missing, null or nonfinite close</td>
+<td>Reject batch</td>
+</tr>
+<tr class="even">
+<td>Duplicate JSON object key</td>
+<td>Reject batch</td>
+</tr>
+<tr class="odd">
+<td>Duplicate or reversed observation date</td>
+<td>Reject batch</td>
+</tr>
+<tr class="even">
+<td>Same input, cutoff and compatible environment</td>
+<td>Same output bytes and hashes</td>
+</tr>
+</tbody>
+</table>
+</div><p>A checksum identifies bytes; it does not prove source authenticity or economic accuracy. Reproducible output is not by itself an idempotent database write or a point-in-time certification.</p>
+<h2 id="5-reference-implementation">5. Reference implementation</h2>
+<p>Save as <code>financial_data_pipeline.py</code>. It uses only Python's standard library and accepts restricted ISO timestamps with explicit offsets and up to six fractional-second digits.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import hashlib
+import json
+import platform
+import re
+from datetime import date, datetime, timezone
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    localcontext,
+    ROUND_HALF_EVEN,
+    Context,
+    DecimalException,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = {"instrument", "observation_date", "close", "currency", "price_type", "available_at"}
+TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$")
+
+from typing import TypedDict, NoReturn
+
+
+class Record(TypedDict):
+    instrument: str
+    date: date
+    available_at: datetime
+    close: Decimal
+
+
+class Manifest(TypedDict):
+    schema_version: int
+    input_sha256: str
+    output_sha256: str
+    python_version: str
+    record_count: int
+    decimal_precision: int
+    rounding: str
+    decision_utc: str
+
+
+def digest(raw: bytes) -&gt; str:
+    if not isinstance(raw, bytes):
+        raise ValueError("bytes required")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def no_duplicates(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def no_constant(value: str) -&gt; NoReturn:
+    raise ValueError("nonstandard JSON constant: " + value)
+
+
+def instant(text: str) -&gt; datetime:
+    if not isinstance(text, str) or not TS.fullmatch(text):
+        raise ValueError("offset-aware timestamp required")
+    if not text.endswith("Z"):
+        hours, minutes = map(int, text[-5:].split(":"))
+        if hours &gt; 23 or minutes &gt; 59:
+            raise ValueError("offset hours/minutes outside supported range")
+    normalized = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        return datetime.fromisoformat(normalized).astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("invalid timestamp or UTC calendar range") from exc
+
+
+def parse_record(row: object, cutoff: datetime) -&gt; Record:
+    if not isinstance(row, dict) or set(row) != FIELDS:
+        raise ValueError("schema")
+    if any(not isinstance(row[k], str) for k in FIELDS):
+        raise ValueError("string fields required")
+    instrument = row["instrument"].strip()
+    if not instrument or row["currency"] != "USD" or row["price_type"] != "unadjusted_close":
+        raise ValueError("instrument or financial semantics")
+    try:
+        day = date.fromisoformat(row["observation_date"])
+        close = Decimal(row["close"])
+    except (ValueError, InvalidOperation) as exc:
+        raise ValueError("invalid date or close") from exc
+    if day.isoformat() != row["observation_date"] or not close.is_finite() or close &lt;= 0:
+        raise ValueError("invalid date or close")
+    available = instant(row["available_at"])
+    if available &gt; cutoff:
+        raise ValueError("record unavailable at decision time")
+    return {"instrument": instrument, "date": day, "close": close, "available_at": available}
+
+
+def run_pipeline(raw: bytes, decision: str) -&gt; tuple[bytes, Manifest]:
+    if not isinstance(raw, bytes):
+        raise ValueError("raw bytes required")
+    cutoff = instant(decision)
+    try:
+        data = json.loads(
+            raw.decode("utf-8"), object_pairs_hook=no_duplicates, parse_constant=no_constant
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("invalid UTF-8 or JSON") from exc
+    if not isinstance(data, list) or len(data) != 2:
+        raise ValueError("exactly two records required")
+    records = [parse_record(row, cutoff) for row in data]
+    if (
+        records[0]["instrument"] != records[1]["instrument"]
+        or records[0]["date"] &gt;= records[1]["date"]
+    ):
+        raise ValueError("same instrument and increasing dates required")
+    exact = (Fraction(records[1]["close"]) - Fraction(records[0]["close"])) / Fraction(
+        records[0]["close"]
+    )
+    try:
+        with localcontext(
+            Context(
+                prec=28,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    output = {
+        "instrument": records[0]["instrument"],
+        "currency": "USD",
+        "price_type": "unadjusted_close",
+        "start_date": records[0]["date"].isoformat(),
+        "end_date": records[1]["date"].isoformat(),
+        "simple_return": str(result),
+    }
+    encoded = json.dumps(
+        output, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    manifest: Manifest = {
+        "schema_version": 1,
+        "input_sha256": digest(raw),
+        "output_sha256": digest(encoded),
+        "decision_utc": cutoff.isoformat(),
+        "decimal_precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "python_version": platform.python_version(),
+        "record_count": len(records),
+    }
+    return encoded, manifest
+
+
+def example() -&gt; bytes:
+    return (
+        b'[{"instrument":"EXAMPLE","observation_date":"2026-01-05",'
+        b'"close":"100.00","currency":"USD","price_type":"unadjusted_close",'
+        b'"available_at":"2026-01-05T22:00:00Z"},'
+        b'{"instrument":"EXAMPLE","observation_date":"2026-01-06",'
+        b'"close":"101.50","currency":"USD","price_type":"unadjusted_close",'
+        b'"available_at":"2026-01-06T22:00:00Z"}]'
+    )
+
+
+class PipelineTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.raw = example()
+        self.cutoff = "2026-01-07T12:00:00Z"
+
+    def test_return(self) -&gt; None:
+        output, _ = run_pipeline(self.raw, self.cutoff)
+        self.assertEqual(json.loads(output)["simple_return"], "0.015")
+
+    def test_replay(self) -&gt; None:
+        self.assertEqual(
+            run_pipeline(self.raw, self.cutoff), run_pipeline(self.raw, self.cutoff)
+        )
+
+    def test_output_hash(self) -&gt; None:
+        output, manifest = run_pipeline(self.raw, self.cutoff)
+        self.assertEqual(manifest["output_sha256"], digest(output))
+
+    def test_input_hash(self) -&gt; None:
+        self.assertNotEqual(digest(self.raw), digest(self.raw + b" "))
+
+    def test_future_availability(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_pipeline(self.raw, "2026-01-06T21:00:00Z")
+
+    def test_equal_cutoff(self) -&gt; None:
+        run_pipeline(self.raw, "2026-01-06T22:00:00Z")
+
+    def test_duplicate_key(self) -&gt; None:
+        bad = self.raw.replace(b'"close":"100.00"', b'"close":"100.00","close":"99"')
+        with self.assertRaises(ValueError):
+            run_pipeline(bad, self.cutoff)
+
+    def test_missing(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_pipeline(b"[{}]", self.cutoff)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_pipeline(self.raw.replace(b'"101.50"', b'"NaN"'), self.cutoff)
+
+    def test_bad_date_order(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_pipeline(self.raw.replace(b"2026-01-06", b"2026-01-05"), self.cutoff)
+
+    def test_naive_cutoff(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_pipeline(self.raw, "2026-01-07T12:00:00")
+
+    def test_wrong_currency(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_pipeline(self.raw.replace(b"USD", b"EUR"), self.cutoff)
+
+
+if __name__ == "__main__":
+    output, manifest = run_pipeline(example(), "2026-01-07T12:00:00Z")
+    print(output.decode("utf-8"))
+    print(json.dumps(manifest, sort_keys=True))
+    unittest.main(verbosity=2)</code></pre>
+<p>The manifest does not include source identity, code revision, retrieval time or library dependency metadata; add them under a real operational contract. Input bytes are retained in memory. The timestamp parser excludes named zones, leap-second text and precision beyond microseconds. Return arithmetic forms the complete represented-input quotient before rounding it once for the report in a fresh HALF_EVEN context with 28 significant digits (not 28 decimal places) with standard exponent bounds and traps. Caller Decimal settings do not choose the result; nonfinite or nonzero-to-zero reports reject. This does not guarantee exact arithmetic or bound arbitrary coefficient/exponent resources. For a bounded external-input exercise, see the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f32-bounded-input-2026-12-21/README.md">supplemental preflight evidence</a>; choose and enforce an explicit input-size and decimal-format policy before calling the listing. Offset hours 00–23/minutes 00–59 are enforced, and UTC conversion outside years 1–9999 raises ValueError. The manifest still does not describe a complete environment/provenance contract. A <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f32-provenance-2026-12-21/README.md">supplemental synthetic provenance exercise</a> illustrates source/release identifiers, retrieval-time policy, the exact listing digest, and replay conflicts. Its provider metadata is asserted input, not authenticated historical evidence. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f32-provenance-chain-2026-12-21/README.md">supplemental shared-input recovery exercise</a> links two validated intervals and tests atomic retention of raw, output, manifest and provenance sidecar.</p>
+<h2 id="6-evidence-and-operational-design">6. Evidence and operational design</h2>
+<p>A production design should identify source and licensing, raw data version, provider revision semantics, code revision, dependency versions, schema, availability policy, accepted/rejected counts, output destination and recovery procedure.</p>
+<p>For a sink, define transaction boundaries, key, retry behavior and conflict handling. A deterministic transformation does not by itself make an append operation idempotent. One possible retry policy accepts an existing key only when both output bytes and all recorded manifest values agree. For example, a later release with the same close can yield identical output but a different input digest. Under this policy that is a conflict for the existing key; identical output alone is insufficient. A schema version identifies a data contract; it cannot substitute for a code revision. State how reprocessing with a different runtime or code revision is handled. Protect credentials and sensitive source data; hashes alone do not provide confidentiality.</p>
+<h2 id="7-twelve-step-project-lab">7. Twelve-step project lab</h2>
+<ol type="1">
+<li>Document the fictional source, schema, currency, price type and decision time.</li>
+<li>Calculate the expected 1.5% return independently.</li>
+<li>Save the implementation and record Python version. Compare it with <code>python_version</code> in the manifest; capture OS and dependency details separately if needed.</li>
+<li>Run the example and retain output and manifest. Save the bytes returned by <code>run_pipeline</code> directly (for example, <code>Path("output.json").write_bytes(output)</code> after importing <code>Path</code> from <code>pathlib</code>). The newline added by <code>print</code> is not part of the hashed payload.</li>
+<li>Check input and output hashes against the actual bytes.</li>
+<li>Replay unchanged inputs and compare deterministic outputs.</li>
+<li>Set the cutoff before the second availability time and inspect rejection.</li>
+<li>Introduce a missing field, nonfinite price or duplicate JSON key.</li>
+<li>Reverse or duplicate the observation dates.</li>
+<li>Explain which source and revision details are still missing.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Design a sink key, failure and retry policy. For one result per instrument, currency, price type, date pair and decision cutoff, use those fields as the logical key. Explain why using the input digest as the key would instead keep separate versions. For the one-result policy, demonstrate an insert, an identical retry and a conflicting reissue; preserve the first record on conflict. Put the output and manifest in one transaction: after interruption a reader must see either neither or both. A read that found no existing key before another writer committed is stale. On a busy write, retry in a fresh transaction and compare against the committed record before deciding whether to insert. Test a retry after a rollback and another after a committed write whose acknowledgement was lost. On recovery, look up each artifact independently under the same key in one consistent snapshot. If neither exists, the key is absent. If exactly one exists, preserve it and report an incomplete publication; an inner join alone would hide this state. If both exist, parse the manifest without accepting duplicate field names. Require an integer schema version (JSON true is not version 1). Preserve and report an unsupported version before interpreting its fields using the version 1 layout. For version 1, reject malformed metadata before checking for a replay. With a valid supported manifest, recompute the digest of the stored output bytes, then compare the complete stored pair with the intended replay. A matching output digest alone cannot identify which input release was used. Retain evidence for Book 1 QA.</li>
+</ol>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_data_pipeline.py
+python -m compileall -q financial_data_pipeline.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality, point-in-time completeness, security or production readiness.</p>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>First close:</strong> Example value? <strong>Answer:</strong> 100.00 USD.</li>
+<li><strong>Second close:</strong> Example value? <strong>Answer:</strong> 101.50 USD.</li>
+<li><strong>Return:</strong> 101.50/100−1. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Observation date:</strong> Is it necessarily availability time? <strong>Answer:</strong> No.</li>
+<li><strong>Cutoff:</strong> Both available by January 7? <strong>Answer:</strong> Yes, under supplied timestamps.</li>
+<li><strong>Early cutoff:</strong> Before second availability? <strong>Answer:</strong> Reject the batch.</li>
+<li><strong>Equal cutoff:</strong> Is equality allowed? <strong>Answer:</strong> Yes.</li>
+<li><strong>Naive timestamp:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Offset:</strong> Why normalize to UTC? <strong>Answer:</strong> To compare instants consistently.</li>
+<li><strong>Duplicate JSON key:</strong> Behavior? <strong>Answer:</strong> Reject.</li>
+<li><strong>Null close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Zero close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>EUR:</strong> Accepted by this contract? <strong>Answer:</strong> No.</li>
+<li><strong>Adjusted price:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate date:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Different instrument:</strong> Accepted in the pair? <strong>Answer:</strong> No.</li>
+<li><strong>Partial result:</strong> Published on failure? <strong>Answer:</strong> No.</li>
+<li><strong>Input hash:</strong> Identifies what? <strong>Answer:</strong> Raw input bytes.</li>
+<li><strong>Output hash:</strong> Identifies what? <strong>Answer:</strong> Serialized output bytes.</li>
+<li><strong>Hash:</strong> Does it prove accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Whitespace:</strong> Can it change input hash? <strong>Answer:</strong> Yes.</li>
+<li><strong>Serialization:</strong> Why sort keys? <strong>Answer:</strong> To support deterministic representation under the chosen policy.</li>
+<li><strong>Decimal context:</strong> Precision in this example? <strong>Answer:</strong> 28.</li>
+<li><strong>Rounding:</strong> Mode used? <strong>Answer:</strong> Half-even.</li>
+<li><strong>Reproducibility:</strong> Does it prove financial correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Idempotence:</strong> Does deterministic output make database append safe to retry? <strong>Answer:</strong> No.</li>
+<li><strong>Revision:</strong> Does this code select the latest eligible version? <strong>Answer:</strong> No. It checks only the two supplied records. If two eligible releases quote different closing prices for the end date, either can yield a valid return when supplied separately with the start record. Choosing a release requires an upstream as-of policy.</li>
+<li><strong>Source:</strong> Is source identity in the manifest? <strong>Answer:</strong> No. The input digest identifies the supplied bytes; it does not name the provider or record why an upstream process selected this release.</li>
+<li><strong>Calendar:</strong> Does code validate exchange sessions? <strong>Answer:</strong> No.</li>
+<li><strong>Corporate actions:</strong> Validated? <strong>Answer:</strong> No.</li>
+<li><strong>Network:</strong> Does code call an API? <strong>Answer:</strong> No.</li>
+<li><strong>Secrets:</strong> Should they be written into the manifest? <strong>Answer:</strong> No.</li>
+<li><strong>Availability:</strong> Does parsing verify provider truth? <strong>Answer:</strong> No.</li>
+<li><strong>Data leakage:</strong> What can later corrections cause? <strong>Answer:</strong> Look-ahead if used before availability.</li>
+<li><strong>Empty input:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Memory:</strong> Is raw input streamed? <strong>Answer:</strong> No.</li>
+<li><strong>Schema change:</strong> Should a new field be silently accepted here? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Readiness:</strong> Do these checks certify a production pipeline? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Availability error</td>
+<td>Cutoff precedes supplied availability</td>
+<td>Check source time and decision convention</td>
+</tr>
+<tr class="even">
+<td>Schema error</td>
+<td>Missing or unexpected field</td>
+<td>Compare source and contract versions</td>
+</tr>
+<tr class="odd">
+<td>Return differs from 1.5%</td>
+<td>Input or decimal context changed</td>
+<td>Compare raw bytes and output</td>
+</tr>
+<tr class="even">
+<td>Duplicate key error</td>
+<td>Ambiguous JSON object</td>
+<td>Inspect source response</td>
+</tr>
+<tr class="odd">
+<td>Same data has a different hash</td>
+<td>Whitespace or encoding changed</td>
+<td>Compare raw bytes</td>
+</tr>
+<tr class="even">
+<td>Historical result changes</td>
+<td>Revised data or availability policy</td>
+<td>Review point-in-time lineage</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="10-publication-status">10. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.15 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/json.html">Python json</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.13-avoiding-look-ahead-and-data-leakage.html">Previous · 19.13 — Avoiding Look-Ahead and Data Leakage</a><a href="19.15-exercises-and-applied-problems.html">Next · 19.15 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.12 — Continuous Compounding</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="912--continuous-compounding">9.12 — Continuous Compounding</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive continuous accumulation as a limit of periodic compounding; distinguish continuously compounded rates from effective annual rates; compute future and present values; convert between rate conventions; and validate assumptions, numerical boundaries, and inverse identities with Python.</p>
+<h2 id="from-discrete-periods-to-a-continuous-model">From discrete periods to a continuous model</h2>
+<p>For principal <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>, nominal annual rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> equal compounding periods per year, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> years, discrete accumulation for a whole-year horizon (so every integer frequency gives complete periods) or the fractional-year mathematical extension is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>m</mi></msub><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">A_m=P\left(1+\frac{j}{m}\right)^{mt}.</annotation></semantics></math></span></p>
+<p>Require a positive integer frequency and a positive periodic growth factor for each discrete model used. For negative nominal quotes, this holds for sufficiently large frequencies. As the number of conversion periods grows without bound while <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> remain fixed,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 8"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>lim</mo><mrow><mi>m</mi><mo>→</mo><mi>∞</mi></mrow></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>t</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\lim_{m\to\infty}\left(1+\frac{j}{m}\right)^{mt}=e^{jt}.</annotation></semantics></math></span></p>
+<p>We denote the continuously compounded annual rate by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>c</mi></msub><annotation encoding="application/x-tex">r_c</annotation></semantics></math></span>, giving</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 10"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><mi>t</mi></mrow></msup></mrow></menclose><mo>,</mo><mspace width="2.0em"></mspace><menclose notation="box"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><mi>V</mi><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mi>c</mi></msub><mi>t</mi></mrow></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{FV=PV\,e^{r_ct}},\qquad
+\boxed{PV=FV\,e^{-r_ct}}.</annotation></semantics></math></span></p>
+<p>The rate is an annualized <strong>continuously compounded</strong> quote; <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> must be measured in years on a stated basis. The model assumes a constant rate, continuous reinvestment, and no interim cash flows, fees, taxes, or credit losses. Continuous compounding is a mathematical convention, not literal infinite transaction posting.</p>
+<h2 id="why-the-exponential-appears">Why the exponential appears</h2>
+<p>For a nonzero principal and positive accumulation factor, taking logarithms of the discrete factor gives</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 12"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mi>m</mi></msub><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>m</mi><mi>t</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>j</mi><mi>t</mi><mspace width="0.167em"></mspace><mfrac><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>j</mi><mi>/</mi><mi>m</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\log(A_m/P)=mt\log(1+j/m)
+=jt\,\frac{\log(1+j/m)}{j/m}.</annotation></semantics></math></span></p>
+<p>Since <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></msub><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lim_{x\to0}\log(1+x)/x=1</annotation></semantics></math></span>, the log growth approaches <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">jt</annotation></semantics></math></span>; exponentiating yields <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>j</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{jt}</annotation></semantics></math></span>. For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">j=0</annotation></semantics></math></span>, the result follows directly because every accumulation factor is one.</p>
+<p>Unlike a discrete quote, a real continuously compounded rate can be negative without making the exponential growth factor negative. For finite real <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>c</mi></msub><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">r_c,t</annotation></semantics></math></span>, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 18"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><mi>t</mi></mrow></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e^{r_ct}&gt;0</annotation></semantics></math></span>. A negative rate reduces a positive balance over a positive horizon; it does not create a negative accumulation factor.</p>
+<h2 id="worked-example-one-year-accumulation">Worked example: one-year accumulation</h2>
+<p>Invest an illustrative 10,000 USD at <strong>6% continuously compounded</strong> for one year:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 19"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>000</mn><msup><mi>e</mi><mn>0.06</mn></msup><mo>≈</mo><mn>10</mn><mo>,</mo><mn>618.365465</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=10{,}000e^{0.06}\approx 10{,}618.365465.</annotation></semantics></math></span></p>
+<p>The end balance is approximately <strong>10,618.37 USD</strong>. Its effective annual rate is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 20"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mi>R</mi><mo>=</mo><msup><mi>e</mi><mn>0.06</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>0.0618365465</mn><mo>=</mo><mn>6.18365465</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">EAR=e^{0.06}-1\approx 0.0618365465=6.18365465\%.</annotation></semantics></math></span></p>
+<p>For comparison, a 6% nominal quote with daily conversion (365 equal periods) yields approximately 10,618.31 USD, slightly below the continuous limit. This comparison fixes the <strong>nominal quote</strong>, principal, and horizon. It does not imply every financial product offering daily crediting has the same terms.</p>
+<h2 id="worked-example-present-value-and-time-consistency">Worked example: present value and time consistency</h2>
+<p>Suppose a payment of 15,000 USD is due in three years, with a flat continuously compounded discount rate of 4%:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 21"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>15</mn><mo>,</mo><mn>000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.04</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>≈</mo><mn>13</mn><mo>,</mo><mn>303.80655</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">PV=15{,}000e^{-0.04(3)}
+\approx 13{,}303.80655.</annotation></semantics></math></span></p>
+<p>Thus the illustrative present value is approximately <strong>13,303.81 USD</strong>. Multiplying that unrounded present value by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 22"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mn>0.12</mn></msup><annotation encoding="application/x-tex">e^{0.12}</annotation></semantics></math></span> recovers 15,000 USD. Rounding the intermediate value to cents can introduce a small reconciliation difference.</p>
+<p>Continuous factors compose across adjacent intervals when the same constant rate applies:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 23"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><msub><mi>t</mi><mn>1</mn></msub></mrow></msup><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><msub><mi>t</mi><mn>2</mn></msub></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">e^{r_ct_1}e^{r_ct_2}=e^{r_c(t_1+t_2)}.</annotation></semantics></math></span></p>
+<p>If the rate varies over time, the generalization is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 24"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi></mrow></msup><annotation encoding="application/x-tex">e^{\int_0^t r(s)\,ds}</annotation></semantics></math></span>, which requires an explicitly specified rate path; a single constant rate cannot silently represent changing market conditions.</p>
+<h2 id="converting-rate-conventions-correctly">Converting rate conventions correctly</h2>
+<p>The effective annual rate corresponding to a continuously compounded annual rate is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 25"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>E</mi><mi>A</mi><mi>R</mi><mo>=</mo><msup><mi>e</mi><msub><mi>r</mi><mi>c</mi></msub></msup><mo>−</mo><mn>1</mn></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{EAR=e^{r_c}-1}.</annotation></semantics></math></span></p>
+<p>The inverse is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 26"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>r</mi><mi>c</mi></msub><mo>=</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>E</mi><mi>A</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mi>A</mi><mi>R</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{r_c=\ln(1+EAR)},\qquad EAR&gt;-1.</annotation></semantics></math></span></p>
+<p>A nominal annual rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 27"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span> convertible <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 28"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> times a year is equivalent over one year to</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 29"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>r</mi><mi>c</mi></msub><mo>=</mo><mi>m</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mo>,</mo><mspace width="2.0em"></mspace><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{r_c=m\ln(1+j/m)},\qquad 1+j/m&gt;0.</annotation></semantics></math></span></p>
+<p>These conversions equate <strong>annual accumulation factors</strong>, not the numerical rate quotes. For instance, a 6% effective annual rate corresponds to <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 30"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.06</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>5.82689081</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ln(1.06)\approx5.82689081\%</annotation></semantics></math></span> continuously compounded, not 6% continuously compounded.</p>
+<p>For very small rates, <code>math.expm1(r)</code> and <code>math.log1p(e)</code> are more accurate than naively computing <code>math.exp(r)-1</code> and <code>math.log(1+e)</code>.</p>
+<h2 id="discounting-dated-cash-flows">Discounting dated cash flows</h2>
+<p>For cash flows <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 31"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> at year coordinates <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 32"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_i\geq0</annotation></semantics></math></span>, valued at time zero under a constant continuously compounded rate,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 33"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mtext mathvariant="normal">total</mtext></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mi>c</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">PV_{\text{total}}=\sum_i C_i e^{-r_ct_i}.</annotation></semantics></math></span></p>
+<p>Keep cash-flow signs and dates explicit. A positive inflow and a negative outflow should not be combined without recording their timing. An actual day-count convention (for example, actual days divided by a specified basis) must be chosen before converting dates into year fractions.</p>
+<h2 id="numerical-and-practical-boundaries">Numerical and practical boundaries</h2>
+<p>The exponential can overflow for large positive exponents or underflow to zero for sufficiently negative exponents in ordinary binary floating-point. Even mathematically valid inputs may therefore fall outside the teaching lab's representable range. Input validation rejects nonzero scalar inputs lost during float conversion, nonfinite values, booleans as rates, negative horizons, and underflow/overflow rather than silently returning a misleading result. Zero cash flows remain zero; negative signed cash flows are allowed.</p>
+<p>Continuous compounding is common in mathematical finance and log-return modeling. It is not interchangeable with contractual APR, APY, a yield with a different compounding convention, or a term structure of rates. No market data or investment recommendation is implied by the examples.</p>
+<h2 id="standalone-python-lab">Standalone Python lab</h2>
+<p>Save as <code>continuous_compounding.py</code>. Run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python continuous_compounding.py
+python -m compileall -q continuous_compounding.py</code></pre>
+<p>The lab uses only the Python standard library. Eight <code>unittest</code> cases cover zero rates, accumulation, discounting, conversions, limiting comparison, negative rates, zero horizons, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Continuous compounding: educational floating-point TVM model."""
+import math
+from numbers import Real
+from fractions import Fraction
+import unittest
+
+def finite(x: object, label: str) -&gt; float:
+    if isinstance(x, bool) or not isinstance(x, Real):
+        raise TypeError(f"{label} must be real")
+    try:
+        y = float(x)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside float range") from exc
+    if y == 0 and x != 0:
+        raise ValueError("nonzero input underflowed during float conversion")
+    if not math.isfinite(y):
+        raise ValueError(f"{label} must be finite")
+    return y
+
+def accumulation(rate: object, years: object) -&gt; float:
+    r, t = finite(rate, "continuous rate"), finite(years, "years")
+    if t &lt; 0:
+        raise ValueError("horizon must be nonnegative")
+    exponent = r * t
+    if not math.isfinite(exponent):
+        raise ValueError("exponent outside supported range")
+    try:
+        factor = math.exp(exponent)
+    except OverflowError as exc:
+        raise ValueError("accumulation overflow") from exc
+    if factor == 0 or not math.isfinite(factor):
+        raise ValueError("accumulation underflow or overflow")
+    return factor
+
+def future_value(principal: object, rate: object, years: object) -&gt; float:
+    p = finite(principal, "principal")
+    result = p * accumulation(rate, years)
+    if not math.isfinite(result) or (p != 0 and result == 0):
+        raise ValueError("future value outside supported float range")
+    return result
+
+def present_value(future: object, rate: object, years: object) -&gt; float:
+    f = finite(future, "future cash flow")
+    result = f * accumulation(-finite(rate, "continuous rate"), years)
+    if not math.isfinite(result) or (f != 0 and result == 0):
+        raise ValueError("present value outside supported float range")
+    return result
+
+def effective_annual(rate: object) -&gt; float:
+    r = finite(rate, "continuous rate")
+    try:
+        e = math.expm1(r)
+    except OverflowError as exc:
+        raise ValueError("effective rate overflow") from exc
+    if not math.isfinite(e) or e &lt;= -1:
+        raise ValueError("effective rate outside supported range")
+    return e
+
+def continuous_from_effective(effective: object) -&gt; float:
+    e = finite(effective, "effective annual rate")
+    if e &lt;= -1:
+        raise ValueError("effective annual growth must be positive")
+    return math.log1p(e)
+
+def continuous_from_nominal(nominal: object, frequency: object) -&gt; float:
+    j = finite(nominal, "nominal annual rate")
+    if isinstance(frequency, bool) or not isinstance(frequency, int):
+        raise TypeError("frequency must be an integer")
+    if frequency &lt;= 0:
+        raise ValueError("frequency must be positive")
+    p = j / frequency
+    if j != 0 and p == 0:
+        raise ValueError("periodic rate underflow")
+    if p &lt;= -1:
+        raise ValueError("periodic growth factor must be positive")
+    result = frequency * math.log1p(p)
+    if not math.isfinite(result):
+        raise ValueError("continuous rate outside supported range")
+    return result
+
+class ContinuousTests(unittest.TestCase):
+    def test_01_zero_rate(self) -&gt; None:
+        self.assertEqual(future_value(10000, 0, 3), 10000)
+    def test_02_one_year(self) -&gt; None:
+        self.assertAlmostEqual(future_value(10000, .06, 1), 10000 * math.exp(.06))
+    def test_03_inverse(self) -&gt; None:
+        p = 12750.25
+        self.assertAlmostEqual(present_value(future_value(p, .035, 4), .035, 4), p)
+    def test_04_effective_conversion(self) -&gt; None:
+        self.assertAlmostEqual(effective_annual(.06), math.exp(.06)-1)
+        self.assertAlmostEqual(continuous_from_effective(effective_annual(.06)), .06)
+    def test_05_nominal_equivalence(self) -&gt; None:
+        for m in (1, 2, 4, 12, 365):
+            c = continuous_from_nominal(.06, m)
+            self.assertAlmostEqual(math.exp(c), (1+.06/m)**m)
+    def test_06_continuous_limit(self) -&gt; None:
+        discrete = 10000*(1+.06/365)**365
+        self.assertLess(discrete, future_value(10000, .06, 1))
+    def test_07_negative_and_zero_time(self) -&gt; None:
+        self.assertLess(future_value(10000, -.02, 2), 10000)
+        self.assertEqual(future_value(-200, .04, 0), -200)
+    def test_08_validation(self) -&gt; None:
+        tiny = Fraction(1, 1&lt;&lt;2000)
+        for function in (effective_annual, continuous_from_effective):
+            with self.assertRaises(ValueError): function(tiny)
+        with self.assertRaises(ValueError): future_value(tiny, .06, 1)
+        with self.assertRaises(ValueError): present_value(tiny, .06, 1)
+        with self.assertRaises(ValueError): continuous_from_nominal(tiny, 12)
+        for bad in (float("nan"), float("inf"), True, "0.06"):
+            with self.assertRaises((TypeError, ValueError)):
+                effective_annual(bad)
+        for bad in (0, -1, 12.0, True):
+            with self.assertRaises((TypeError, ValueError)):
+                continuous_from_nominal(.06, bad)
+        with self.assertRaises(ValueError):
+            continuous_from_effective(-1)
+        with self.assertRaises(ValueError):
+            future_value(100, .05, -1)
+        with self.assertRaises(ValueError):
+            future_value(100, 1000, 1)
+        with self.assertRaises(ValueError):
+            present_value(100, 1000, 1)
+
+if __name__ == "__main__":
+    print(f"Continuous FV: {future_value(10000, .06, 1):,.2f}")
+    print(f"Continuous EAR: {effective_annual(.06):.8%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="exercises-with-answers">Exercises with answers</h2>
+<ol type="1">
+<li><strong>Compute</strong> the future value of 5,000 USD at 3% continuous for two years. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 34"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5000</mn><msup><mi>e</mi><mn>0.06</mn></msup><mo>≈</mo><mn>5</mn><mo>,</mo><mn>309.18</mn></mrow><annotation encoding="application/x-tex">5000e^{0.06}\approx 5{,}309.18</annotation></semantics></math></span> USD.</li>
+<li><strong>Convert</strong> 5% continuously compounded into an effective annual rate. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 35"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>0.05</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>5.12710964</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">e^{0.05}-1\approx5.12710964\%</annotation></semantics></math></span>.</li>
+<li><strong>Convert</strong> 5% effective annual into a continuous annual rate. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 36"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>4.87901642</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ln(1.05)\approx4.87901642\%</annotation></semantics></math></span>.</li>
+<li><strong>Discount</strong> 2,000 USD due in 18 months at 4% continuously compounded. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 37"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.04</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>≈</mo><mn>1</mn><mo>,</mo><mn>883.53</mn></mrow><annotation encoding="application/x-tex">2000e^{-0.04(1.5)}\approx1{,}883.53</annotation></semantics></math></span> USD, with 18 months defined as 1.5 years.</li>
+<li><strong>Explain</strong> why a 6% continuously compounded quote is not the same as 6% effective annual. <strong>Answer:</strong> The former produces <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 38"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>0.06</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>6.18365</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">e^{0.06}-1\approx6.18365\%</annotation></semantics></math></span> effective annual growth; the latter has annual growth of exactly 6%.</li>
+<li><strong>Show</strong> the interval-composition identity for a constant rate. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 39"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><msub><mi>t</mi><mn>1</mn></msub></mrow></msup><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><msub><mi>t</mi><mn>2</mn></msub></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup></mrow><annotation encoding="application/x-tex">e^{r_ct_1}e^{r_ct_2}=e^{r_c(t_1+t_2)}</annotation></semantics></math></span>, by the exponent addition rule.</li>
+</ol>
+<p><strong>Next:</strong> 9.13 — Solving for Rate.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates">OpenStax — Principles of Finance 2e, 8.4: Stated versus Effective Rates</a> — rate-convention context.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 — math</a> — <code>exp</code>, <code>expm1</code>, <code>log1p</code>, finite-number checks.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 — unittest</a> — executable reference checks.</p></li>
+<li><p><a href="https://openstax.org/books/intermediate-algebra-2e/pages/10-5-solve-exponential-and-logarithmic-equations">OpenStax — Intermediate Algebra 2e, 10.5: Solve Exponential and Logarithmic Equations</a> — discrete and continuous compound-interest formulas and logarithmic inversion; the limit derivation and examples here are original.</p></li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. Original derivation, examples, exercises, numerical safeguards, and source attributions are documented as an author review workflow, not independent certification.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.11-compounding-frequency.html">Previous · 9.11 — Compounding Frequency</a><a href="9.13-solving-for-rate.html">Next · 9.13 — Solving for Rate</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

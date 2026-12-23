@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.13 — Computational Performance</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1813--computational-performance">18.13 — Computational Performance</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Measure simulation performance; estimate time and memory needs; compare scalar, vectorized and batched approaches; use streaming statistics; understand parallel random streams; and balance computational cost with statistical accuracy and reproducibility.</p>
+<h2 id="1-performance-begins-with-the-question">1. Performance begins with the question</h2>
+<p>A simulation must be correct enough for its intended purpose and complete within available time and memory. Define the output and precision requirement before optimizing. Generating more paths reduces ordinary independent-sample standard error at approximately 1/√N, but does not remove model bias, incorrect assumptions or discretization error.</p>
+<p>Measure a baseline with representative inputs. Profile the actual workload and optimize the limiting part. A speedup claim requires recorded hardware, software, input sizes, method and measurements; it should not be inferred from code style alone.</p>
+<h2 id="2-work-and-memory">2. Work and memory</h2>
+<p>For N paths and T time steps, generating all steps generally requires work proportional to N×T. Storing a dense array of all prices also requires O(NT) elements. If only terminal prices or summary statistics are needed, storing all intermediate prices can be unnecessary.</p>
+<p>A dense binary64 array with N=100,000 and T=253 stored values per path requires 100,000×253×8=<strong>202,400,000 bytes</strong>, about <strong>193.0 MiB</strong>, for element data alone. This excludes array metadata, temporary arrays, random draws, the initial time point if stored separately, and application overhead. Python lists of float objects can use substantially more memory.</p>
+<h2 id="3-scalar-and-vectorized-computation">3. Scalar and vectorized computation</h2>
+<p>A Python loop is straightforward but may incur per-element interpreter overhead. NumPy can perform operations over arrays in compiled code; vectorization may improve throughput for suitable workloads. It can also allocate large temporary arrays. Benchmark both approaches with the same mathematical problem and precision requirements.</p>
+<p>Do not assume matching seeds across Python and NumPy produce matching draws. Compare implementations against analytical benchmarks and equivalent distributions rather than requiring identical random sequences unless the random inputs are explicitly shared.</p>
+<h2 id="4-batching">4. Batching</h2>
+<p>Batching processes a subset of paths at a time, updates the desired summary and releases temporary arrays. If batch size is B and each path has T stored values, peak working storage can be reduced toward O(BT), plus summary and implementation overhead.</p>
+<p>For 100,000 paths in batches of 10,000, there are ten batches; a final partial batch is needed when N is not divisible by B. Batched computation can change draw ordering or floating-point reduction order, so reproducibility and tolerances must be defined.</p>
+<h2 id="5-streaming-mean-and-variance">5. Streaming mean and variance</h2>
+<p>When only mean and variance are required, Welford's online algorithm updates a count, mean and sum of squared deviations M₂ without keeping every observation:</p>
+<ol type="1">
+<li>n←n+1; δ=x−mean.</li>
+<li>mean←mean+δ/n.</li>
+<li>M₂←M₂+δ(x−mean).</li>
+</ol>
+<p>For n≥2, sample variance is M₂/(n−1). This is often numerically preferable to subtracting two large nearly equal sums, but floating-point error and overflow are still possible. The sample standard error s/√n assumes independent observations or appropriate independent units.</p>
+<p>A streaming mean and variance do not retain the full distribution. Exact empirical quantiles generally require retaining or otherwise selecting from the observations; approximate sketches introduce their own accuracy and validation considerations.</p>
+<h2 id="6-precision-and-memory-tradeoffs">6. Precision and memory tradeoffs</h2>
+<p>A binary32 array uses four bytes per element and binary64 uses eight. Reduced precision can save memory and improve throughput on some hardware, but may amplify rounding, overflow, underflow or accumulation error. Validate the chosen precision against financial tolerances and independent benchmarks; do not assume the final two-decimal display makes intermediate precision unimportant.</p>
+<p>Use appropriate reduction methods and avoid unnecessary repeated rounding. Different reduction orders can yield slightly different floating-point results.</p>
+<h2 id="7-benchmarking-responsibly">7. Benchmarking responsibly</h2>
+<p>Use a monotonic high-resolution clock such as <code>time.perf_counter</code>. Separate setup from the timed operation where relevant, warm up when appropriate, repeat measurements and report a robust summary such as median and range.</p>
+<p>Record CPU, memory, operating system, Python and library versions, thread settings, path count, time steps, batch size, generator, precision, model and whether setup is included. Compare equivalent outputs and correctness criteria. Timing in a shared environment is noisy and may not generalize.</p>
+<h2 id="8-profiling-and-bottlenecks">8. Profiling and bottlenecks</h2>
+<p>A profiler can identify time spent in random generation, payoff evaluation, allocations or serialization. Memory pressure and copying can dominate even when arithmetic is fast. Profile representative cases before changing code.</p>
+<p>For reproducible benchmarks, record thread counts and library configuration. Excessive nested parallelism can oversubscribe CPUs and hurt performance. A GPU or distributed system adds transfer, scheduling and operational costs; it is not automatically faster.</p>
+<h2 id="9-parallel-random-streams">9. Parallel random streams</h2>
+<p>Parallel workers should use documented generator stream-spawning or partitioning mechanisms. Initializing every worker with the same seed can duplicate paths and understate uncertainty. Different arbitrary seeds alone do not prove independence or non-overlap.</p>
+<p>Retain generator type, parent seed, child assignments, worker count, path partition and reduction order. If scheduling or partition changes, exact output may change even though the statistical model is unchanged. Estimate uncertainty using the correct independent units.</p>
+<h2 id="10-accuracy-per-unit-cost">10. Accuracy per unit cost</h2>
+<p>For an IID sample mean with finite variance, SE≈s/√N. Four times as many paths roughly halves SE at approximately four times the sampling work if per-path cost is constant. The required path count for a desired fixed-sample normal-approximation half-width h is approximately (zσ/h)², subject to the assumptions and uncertainty in σ.</p>
+<p>Variance-reduction methods may improve accuracy per unit of computation, but they change how uncertainty is calculated. Benchmark estimator accuracy and cost together. Repeatedly stopping an ordinary fixed-N confidence interval as soon as it narrows can change coverage.</p>
+<h2 id="11-path-dependent-payoffs">11. Path-dependent payoffs</h2>
+<p>A terminal payoff may need only the current price, while an average payoff needs a running sum and a discrete barrier payoff needs a running flag. Some payoffs require more history; determine this from the payoff definition.</p>
+<p>A discrete barrier check can miss crossings between grid points. Avoid claiming continuous-monitoring accuracy solely because a simulation is fast or because GBM grid-time updates are exact.</p>
+<h2 id="12-reference-implementation">12. Reference implementation</h2>
+<p>Save as <code>simulation_performance.py</code>. The standard-library example computes streaming mean and variance of a three-state payoff and times a run. It keeps no payoff list; its model and benchmark are deliberately simple.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import time
+import unittest
+from dataclasses import dataclass
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+MAX_DEMO_PATHS = 100000
+
+
+def finite(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+
+@dataclass
+class RunningStats:
+    count: int = 0
+    mean: float = 0.0
+    m2: float = 0.0
+
+    def update(self, x: float) -&gt; None:
+        if not finite(x):
+            raise ValueError("finite observation required")
+        if self.count &gt;= MAX_DEMO_PATHS:
+            raise ValueError("observation count exceeds teaching limit")
+        count = self.count + 1
+        if type(x) is int and int(float(x)) != x:
+            raise ValueError("integer observation loses precision in binary64")
+        delta = x - self.mean
+        mean = self.mean + delta / count
+        m2 = self.m2 + delta * (x - mean)
+        if self.count and self.m2 == 0 and delta != 0 and m2 == 0:
+            raise ValueError("distinct observations collapsed to zero dispersion")
+        if not math.isfinite(mean) or not math.isfinite(m2):
+            raise ValueError("nonfinite running statistics")
+        self.count, self.mean, self.m2 = count, mean, m2
+
+    def sample_variance(self) -&gt; float:
+        if self.count &lt; 2:
+            raise ValueError("at least two observations required")
+        value = Fraction(self.m2) / (self.count - 1)
+        result = float(value)
+        if value and result == 0:
+            raise ValueError("variance not reportable")
+        return result
+
+    def standard_error(self) -&gt; float:
+        if self.count &lt; 2:
+            raise ValueError("at least two observations required")
+        squared = Fraction(self.m2) / ((self.count - 1) * self.count)
+        with localcontext(
+            Context(
+                prec=100,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = float((Decimal(squared.numerator) / Decimal(squared.denominator)).sqrt())
+        if squared and result == 0:
+            raise ValueError("standard error not reportable")
+        return result
+
+
+def streaming_run(count: int, seed: int) -&gt; RunningStats:
+    if type(count) is not int or not 2 &lt;= count &lt;= MAX_DEMO_PATHS or type(seed) is not int:
+        raise ValueError("count in 2..100000 and integer seed required")
+    rng = random.Random(seed)
+    stats = RunningStats()
+    for _ in range(count):
+        u = rng.random()
+        stats.update(80.0 if u &lt; 0.25 else (100.0 if u &lt; 0.75 else 120.0))
+    return stats
+
+
+def run_batches(count: int, batch_size: int, seed: int) -&gt; RunningStats:
+    if (
+        type(count) is not int
+        or not 2 &lt;= count &lt;= MAX_DEMO_PATHS
+        or type(batch_size) is not int
+        or batch_size &lt; 1
+    ):
+        raise ValueError("count in 2..100000 and positive integer batch size required")
+    if type(seed) is not int:
+        raise ValueError("integer seed required")
+    rng = random.Random(seed)
+    stats = RunningStats()
+    remaining = count
+    while remaining:
+        size = min(batch_size, remaining)
+        for _ in range(size):
+            u = rng.random()
+            stats.update(80.0 if u &lt; 0.25 else (100.0 if u &lt; 0.75 else 120.0))
+        remaining -= size
+    return stats
+
+
+def array_bytes(paths: int, observations_per_path: int, bytes_per_element: int) -&gt; int:
+    if any(
+        type(x) is not int or x &lt; 1 for x in (paths, observations_per_path, bytes_per_element)
+    ):
+        raise ValueError("positive integers required")
+    return paths * observations_per_path * bytes_per_element
+
+
+class PerformanceTests(unittest.TestCase):
+    def test_count_limit(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            streaming_run(100001, 42)
+        with self.assertRaises(ValueError):
+            run_batches(100001, 10, 42)
+
+    def test_mean(self) -&gt; None:
+        stats = RunningStats()
+        for x in [80, 100, 120]:
+            stats.update(x)
+        self.assertAlmostEqual(stats.mean, 100)
+
+    def test_variance(self) -&gt; None:
+        stats = RunningStats()
+        for x in [80, 100, 120]:
+            stats.update(x)
+        self.assertAlmostEqual(stats.sample_variance(), 400)
+
+    def test_standard_error(self) -&gt; None:
+        stats = RunningStats()
+        for x in [80, 100, 120]:
+            stats.update(x)
+        self.assertAlmostEqual(stats.standard_error(), 20 / math.sqrt(3))
+
+    def test_constant(self) -&gt; None:
+        stats = RunningStats()
+        for x in [100, 100]:
+            stats.update(x)
+        self.assertEqual(stats.sample_variance(), 0)
+
+    def test_replay(self) -&gt; None:
+        self.assertEqual(streaming_run(100, 42), streaming_run(100, 42))
+
+    def test_batches_match_stream_order(self) -&gt; None:
+        self.assertEqual(streaming_run(101, 42), run_batches(101, 10, 42))
+
+    def test_array_size(self) -&gt; None:
+        self.assertEqual(array_bytes(100000, 253, 8), 202400000)
+
+    def test_short_sample(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            RunningStats().sample_variance()
+
+    def test_nonfinite(self) -&gt; None:
+        stats = RunningStats()
+        stats.update(0)
+        for bad in (1e-180, 2**53 + 1):
+            with self.assertRaises(ValueError):
+                stats.update(bad)
+            self.assertEqual((stats.count, stats.mean, stats.m2), (1, 0, 0))
+        with self.assertRaises(ValueError):
+            RunningStats().update(float("nan"))
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            streaming_run(1, 42)
+
+    def test_bad_batch(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run_batches(10, 0, 42)
+
+    def test_bad_dimensions(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            array_bytes(0, 10, 8)
+
+
+if __name__ == "__main__":
+    started = time.perf_counter()
+    result = streaming_run(10000, 42)
+    elapsed = time.perf_counter() - started
+    print(
+        "count:",
+        result.count,
+        "mean:",
+        result.mean,
+        "standard error:",
+        result.standard_error(),
+        "seconds:",
+        elapsed,
+    )
+    unittest.main(verbosity=2)</code></pre>
+<p>Observations must be built-in int/float values within finite binary64 range (bool excluded). Invalid observations and nonfinite updates raise ValueError without changing the previously accepted accumulator state. Variance and standard error are reported separately from the represented running M₂: a nonzero variance that rounds to zero is rejected, but a representable standard error can still be returned. The standard error uses a 100-digit local decimal square-root calculation with explicit rounding, exponent range and traps; the caller's Decimal context does not determine this report. For example, the sequence [10¹⁶, 1, −10¹⁶] can yield mean 0 instead of 1/3, and [10¹⁶, 10¹⁶+2, 10¹⁶+4] can yield sample variance 6 instead of 4. For [0, 10⁻¹⁸⁰], the centered product underflows in binary64. The update now rejects the first distinct observation if the accumulated squared deviations would remain zero. It also rejects integers that change on conversion to float, such as 2⁵³ + 1. Later tiny increments to a positive sum can still be lost. Use the Section 18.14 report when small dispersion or large offsets matter. The exact represented-input project report in Section 18.14 uses a different accumulation policy. Agreement for the selected three-state payoff is checked with a tolerance, not bitwise equivalence of moments. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-streaming-accumulation-2026-11-29/README.md">accumulation evidence</a>. This does not remove Welford overflow/rounding limitations, and the public dataclass fields are not protected against arbitrary external mutation.</p>
+<p>The teaching runner and accumulator accept at most 100,000 observations, consistent with the Section 18.14 project; oversize counts reject before RNG construction, while direct update rejects without changing the accepted state. This does not limit arbitrary external accumulator mutation, or establish larger-workload performance. The two functions intentionally use the same generator and draw order, so they can be compared exactly in a compatible environment. This property should not be assumed for a vectorized or parallel rewrite. The timing is a single illustrative measurement, not a benchmark result.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python simulation_performance.py
+python -m compileall -q simulation_performance.py</code></pre>
+<p>The 13 reference methods have scoped candidate runtime evidence; see the QA tracker. They do not certify numerical accuracy across all magnitudes, statistical validity or production readiness.</p>
+<h2 id="13-optional-numpy-batching-pattern">13. Optional NumPy batching pattern</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import numpy as np
+
+rng = np.random.default_rng(42)
+remaining = 100_000
+batch_size = 10_000
+total = 0.0
+while remaining:
+    size = min(batch_size, remaining)
+    u = rng.random(size)
+    payoff = np.where(u &lt; 0.25, 80.0, np.where(u &lt; 0.75, 100.0, 120.0))
+    total += payoff.sum(dtype=np.float64)
+    remaining -= size
+print("mean:", total / 100_000)</code></pre>
+<p>This estimates the same model mean, but it does not compute a standard error and is not expected to reproduce the standard-library sequence. <code>np.where</code> and intermediate arrays allocate memory; measure actual peak usage. Record NumPy version and configuration.</p>
+<h2 id="14-twelve-step-hands-on-lab">14. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the payoff, target mean, path count and analytical benchmark of 100.</li>
+<li>Calculate array storage for 100,000×253 binary64 elements.</li>
+<li>Save the reference implementation and record the environment.</li>
+<li>Run the streaming calculation and retain output.</li>
+<li>Run a batch size that does not divide the count and verify the final partial batch.</li>
+<li>Compare streaming and batched results using the documented draw order.</li>
+<li>Compare the estimate with 100 and its estimated standard error.</li>
+<li>Time repeated runs and report median and range with setup clearly specified.</li>
+<li>If NumPy is available, run the optional batched pattern and record its version.</li>
+<li>Compare results statistically or using shared draws; do not assume equal seed means equal draws across generators.</li>
+<li>Run reference tests and retain actual output.</li>
+<li>Document performance, peak-memory methodology, assumptions and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="15-forty-worked-exercises">15. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Work:</strong> N paths and T steps. <strong>Answer:</strong> Typically O(NT) updates.</li>
+<li><strong>Storage:</strong> All N×T values. <strong>Answer:</strong> O(NT) elements.</li>
+<li><strong>Bytes:</strong> 100,000×253×8. <strong>Answer:</strong> 202,400,000 bytes.</li>
+<li><strong>MiB:</strong> Previous value divided by 2²⁰. <strong>Answer:</strong> Approximately 193.0 MiB.</li>
+<li><strong>Overhead:</strong> Does that include temporary arrays? <strong>Answer:</strong> No.</li>
+<li><strong>Binary32:</strong> Bytes per element? <strong>Answer:</strong> Four.</li>
+<li><strong>Binary64:</strong> Bytes per element? <strong>Answer:</strong> Eight.</li>
+<li><strong>Batching:</strong> N=100,000, B=10,000. <strong>Answer:</strong> Ten batches.</li>
+<li><strong>Partial batch:</strong> N=101, B=10. <strong>Answer:</strong> Ten batches of 10 and one of 1.</li>
+<li><strong>Terminal payoff:</strong> Must every intermediate price be stored? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Average payoff:</strong> What can be retained? <strong>Answer:</strong> A running sum and count, if sufficient for its definition.</li>
+<li><strong>Barrier:</strong> What can be retained on a discrete grid? <strong>Answer:</strong> A running hit flag.</li>
+<li><strong>Barrier:</strong> Does that detect every continuous crossing? <strong>Answer:</strong> No.</li>
+<li><strong>Mean:</strong> [80,100,120]. <strong>Answer:</strong> 100.</li>
+<li><strong>Sample variance:</strong> Same sample. <strong>Answer:</strong> 400.</li>
+<li><strong>SE:</strong> Same sample. <strong>Answer:</strong> 20/√3.</li>
+<li><strong>Fourfold N:</strong> Effect on IID SE? <strong>Answer:</strong> Approximately halves it.</li>
+<li><strong>Model bias:</strong> Does more sampling remove it? <strong>Answer:</strong> No.</li>
+<li><strong>Vectorization:</strong> Always faster? <strong>Answer:</strong> No; measure the actual workload.</li>
+<li><strong>NumPy:</strong> Can vectorization allocate temporaries? <strong>Answer:</strong> Yes.</li>
+<li><strong>Seeds:</strong> Do equal seeds across libraries imply equal sequences? <strong>Answer:</strong> No.</li>
+<li><strong>Parallel workers:</strong> Same seed risk? <strong>Answer:</strong> Duplicate streams.</li>
+<li><strong>Different seeds:</strong> Proof of independence? <strong>Answer:</strong> No.</li>
+<li><strong>Thread count:</strong> Why record it? <strong>Answer:</strong> It affects performance and sometimes reduction order.</li>
+<li><strong>Clock:</strong> Appropriate elapsed-time clock? <strong>Answer:</strong> perf_counter.</li>
+<li><strong>Single timing:</strong> Is it robust evidence? <strong>Answer:</strong> No; repeat and report variability.</li>
+<li><strong>Warm-up:</strong> Why consider it? <strong>Answer:</strong> Initialization can affect measured time.</li>
+<li><strong>Precision:</strong> Does float32 always preserve a price to required accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Streaming quantile:</strong> Does mean and variance alone recover an exact quantile? <strong>Answer:</strong> No.</li>
+<li><strong>Welford:</strong> What is M₂? <strong>Answer:</strong> The accumulated sum of squared deviations.</li>
+<li><strong>Variance:</strong> Welford's sample variance denominator? <strong>Answer:</strong> n−1.</li>
+<li><strong>N=1:</strong> Is sample variance defined by that formula? <strong>Answer:</strong> No.</li>
+<li><strong>Floating point:</strong> Can reduction order affect last digits? <strong>Answer:</strong> Yes.</li>
+<li><strong>GPU:</strong> Always faster? <strong>Answer:</strong> No; transfer and workload size matter.</li>
+<li><strong>Profiling:</strong> Why use it? <strong>Answer:</strong> To identify the actual bottleneck.</li>
+<li><strong>SE:</strong> Is it the standard deviation of individual outcomes? <strong>Answer:</strong> No.</li>
+<li><strong>Variance reduction:</strong> Must uncertainty calculations change with paired samples? <strong>Answer:</strong> Often; use the correct independent unit.</li>
+<li><strong>Optional stopping:</strong> Does fixed-N coverage automatically survive it? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> What should be compared? <strong>Answer:</strong> Equivalent outputs, accuracy, workload and environment.</li>
+<li><strong>Evidence:</strong> Are illustrative timings executed results? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Out-of-memory error</td>
+<td>Full paths and temporary arrays too large</td>
+<td>Estimate peak memory and batch</td>
+</tr>
+<tr class="even">
+<td>Vectorized code is slower</td>
+<td>Small workload or allocation overhead</td>
+<td>Profile and benchmark equivalent operations</td>
+</tr>
+<tr class="odd">
+<td>Batched results differ slightly</td>
+<td>Draw or reduction order changed</td>
+<td>Compare generator, ordering and tolerances</td>
+</tr>
+<tr class="even">
+<td>Identical worker outputs</td>
+<td>Duplicate seed or state</td>
+<td>Inspect documented stream spawning</td>
+</tr>
+<tr class="odd">
+<td>Small SE but wrong result</td>
+<td>Model or implementation bias</td>
+<td>Compare independent benchmark</td>
+</tr>
+<tr class="even">
+<td>Timing varies widely</td>
+<td>Shared resources or initialization</td>
+<td>Repeat, report range and environment</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-publication-status">17. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.14 — Chapter Project — Monte Carlo Financial Simulator.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/time.html#time.perf_counter">Python time.perf_counter</a></li>
+<li><a href="https://docs.python.org/3/library/profile.html">Python cProfile</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/parallel.html">NumPy random parallel generation</a></li>
+<li><a href="https://numpy.org/doc/stable/user/basics.types.html">NumPy array data types</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="18.12-risk-simulation.html">Previous · 18.12 — Risk Simulation</a><a href="18.14-chapter-project-monte-carlo-financial-simulator.html">Next · 18.14 — Chapter Project — Monte Carlo Financial Simulator</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.11 — Type Hints</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2011--type-hints">20.11 — Type Hints</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Read and write Python type hints; annotate financial functions and collections; distinguish static checking from runtime validation; represent optional values; and document units and financial domains that types alone cannot express.</p>
+<h2 id="1-why-type-hints">1. Why type hints?</h2>
+<p>Type hints describe expected interfaces. They help readers, editors and static analysis tools identify incompatible uses before execution. They do not automatically enforce types at runtime or prove that financial values, units or models are correct.</p>
+<p>A function accepting a <code>float</code> rate still needs a convention: decimal or percent, period, compounding and allowed domain. A typed price still needs currency, price type and time semantics.</p>
+<h2 id="2-annotating-functions">2. Annotating functions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>def simple_return(start: float, end: float) -&gt; float:
+    return end / start - 1.0</code></pre>
+<p>The annotations describe the interface; ordinary Python does not automatically reject a zero starting price or a string passed at runtime. Add explicit validation and tests.</p>
+<h2 id="3-collections-and-optional-values">3. Collections and optional values</h2>
+<p>Modern Python supports annotations such as <code>list[float]</code>, <code>tuple[float, ...]</code> and <code>dict[str, float]</code>. A value that can be absent can be annotated <code>float | None</code> on Python 3.10 or later. These examples target Python 3.10+.</p>
+<p>A missing price is not the same as zero. A type hint can show that <code>None</code> is possible, but the function contract must say whether to reject, propagate or handle it.</p>
+<h2 id="4-decimal-and-financial-units">4. Decimal and financial units</h2>
+<p><code>Decimal</code> can be annotated directly for decimal-based calculations. Constructing Decimal from text, defining precision and rounding, and validating finiteness remain separate responsibilities.</p>
+<p>A type such as <code>Decimal</code> does not distinguish USD from EUR or percent from decimal rate. Use meaningful names, documentation and, where appropriate, domain types or validated structures.</p>
+<h2 id="5-static-checking-and-runtime-validation">5. Static checking and runtime validation</h2>
+<p>A static type checker examines annotated code without executing every path. It can find mismatched interfaces, but it cannot generally establish market-data freshness, a positive price, a valid rate domain or absence of look-ahead.</p>
+<p>Runtime checks should raise documented exceptions for invalid inputs. Tests should verify both supported behavior and failure cases. Python can omit <code>assert</code> statements under optimization, so do not rely on them as the only input validation.</p>
+<h2 id="6-type-aliases-and-domain-types">6. Type aliases and domain types</h2>
+<p>A type alias can improve readability but does not automatically enforce a business rule. <code>typing.NewType</code> can help a static checker distinguish concepts such as a decimal rate from a price; it does not perform runtime validation or conversion.</p>
+<p>Data classes can group fields such as amount and currency, but their annotations alone do not guarantee a valid currency, timestamp or value. Define and test construction rules.</p>
+<h2 id="7-iterables-and-contracts">7. Iterables and contracts</h2>
+<p>An <code>Iterable[float]</code> can accept a list, tuple or generator. If a function consumes an iterable, document that behavior. Validate emptiness, supported numeric types and finite values according to its contract.</p>
+<p>Do not promise broader support in annotations or documentation than the implementation provides. Python treats <code>bool</code> as a subclass of <code>int</code>, but an application may choose to reject booleans as financial inputs.</p>
+<h2 id="8-reference-implementation">8. Reference implementation</h2>
+<p>Save as <code>type_hints_finance.py</code>. This example targets Python 3.10+ and uses a narrowly defined float contract. It uses type hints and explicit runtime checks.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import math
+from collections.abc import Iterable
+from decimal import (
+    Decimal,
+    Context,
+    DecimalException,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+from fractions import Fraction
+from typing import NewType
+import unittest
+
+DecimalRate = NewType("DecimalRate", float)
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_float(value: object) -&gt; bool:
+    return type(value) is float and math.isfinite(value)
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    flows = list(cashflows)
+    if not flows or not all(finite_float(x) for x in flows):
+        raise ValueError("nonempty finite float cash flows required")
+    if not finite_float(rate) or rate &lt;= -1:
+        raise ValueError("finite float rate &gt; -1 required")
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite NPV")
+    return result
+
+
+def decimal_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive start and nonnegative end required")
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=28,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside Decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside Decimal reporting range")
+    return result
+
+
+def require_price(value: float | None) -&gt; float:
+    if value is None or not finite_float(value) or value &lt;= 0:
+        raise ValueError("positive finite float price required")
+    return value
+
+
+class TypeHintTests(unittest.TestCase):
+    def test_known_npv(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(
+            math.isclose(npv([-100.0, 110.0], 0.1), 0.0, rel_tol=0, abs_tol=1e-10)
+        )
+
+    def test_generator(self) -&gt; None:
+        self.assertEqual(npv((x for x in [0.0, 100.0]), 0.0), 100.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(npv([0.0, 95.0], -0.05), 100.0, rel_tol=0, abs_tol=1e-10)
+        )
+
+    def test_decimal_return(self) -&gt; None:
+        self.assertEqual(decimal_return(Decimal("100"), Decimal("101.50")), Decimal(".015"))
+
+    def test_optional_price(self) -&gt; None:
+        self.assertEqual(require_price(100.0), 100.0)
+
+    def test_missing_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            require_price(None)
+
+    def test_zero_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            require_price(0.0)
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100.0], -1.0)
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([], 0.0)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([float("nan")], 0.0)
+
+    def test_boolean_runtime(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([True], 0.0)
+
+    def test_integer_runtime(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The example deliberately accepts only built-in float values in <code>npv</code> and <code>require_price</code>; integers, booleans and other numeric types are rejected at runtime. Some static type checkers allow an integer where a float is annotated, so a <code>float</code> annotation alone does not express this stricter runtime rule. Document and test that difference.</p>
+<p>decimal_return forms the complete represented Decimal difference/quotient before its28-digit ROUND_HALF_EVEN report. Its private Context prevents caller precision,rounding,exponent bounds and traps from changing that policy;caller flags are preserved. Decimal reporting failures or nonzero values rounded to zero raise ValueError. Exact Fraction conversion can require large resources for large coefficients/exponents;this example supplies no lexical,size or exponent resource limit. Selected Decimal correctness is separate from the introductory unvalidated float function,which intentionally demonstrates that annotations alone do not enforce a domain.</p>
+<p><code>DecimalRate</code> illustrates a static distinction but is not used as a runtime validator in the example. The NPV model uses annual effective rates and positional periods; it does not validate currency, dates or financial suitability. Underflow and extreme inputs remain limitations.</p>
+<h2 id="9-running-checks">9. Running checks</h2>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python type_hints_finance.py
+python -m compileall -q type_hints_finance.py</code></pre>
+<p>A static checker can also be run when installed and configured for the project's Python version. Record the checker, version and configuration; static checking is a separate activity from executing tests. Compilation checks syntax, not financial correctness.</p>
+<p>The 12 existing reference methods passed direct, module and optimized execution in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-types-review/README.md">scoped review</a>, with 46 source predicates and five separate runtime-annotation controls. Both Python fences compiled. No configured static checker was available in this run; that separate activity and supported-platform review remain open. These results do not certify model suitability or production readiness.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record Python version and the intended type-checker configuration.</li>
+<li>Annotate a simple-return interface and document its units.</li>
+<li>Explain why annotations do not reject a zero starting price at runtime.</li>
+<li>Save the reference implementation.</li>
+<li>Identify the <code>Iterable[float]</code> input and generator consumption.</li>
+<li>Calculate the known NPV benchmark independently.</li>
+<li>Compare Decimal and float return contracts.</li>
+<li>Test None, zero, NaN, boolean and integer inputs under the stated runtime policy.</li>
+<li>Explain why a static checker may treat an integer as acceptable for a float annotation.</li>
+<li>Describe what NewType adds and what it does not enforce.</li>
+<li>Run the reference tests and any configured static checker; retain actual output.</li>
+<li>Record assumptions and unsupported numeric types for later Book 1 QA.</li>
+</ol>
+<h2 id="11-forty-worked-exercises">11. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Type hint:</strong> Purpose? <strong>Answer:</strong> Describe an interface for readers and tools.</li>
+<li><strong>Runtime:</strong> Are annotations automatically enforced? <strong>Answer:</strong> No.</li>
+<li><strong>Rate:</strong> Does float specify percent versus decimal? <strong>Answer:</strong> No.</li>
+<li><strong>Price:</strong> Does float specify currency? <strong>Answer:</strong> No.</li>
+<li><strong>Optional:</strong> Meaning of float | None? <strong>Answer:</strong> Either a float or None in the annotation.</li>
+<li><strong>Missing:</strong> Is None the same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>Iterable:</strong> Can it be a generator? <strong>Answer:</strong> Yes.</li>
+<li><strong>Generator:</strong> Does list(cashflows) consume it? <strong>Answer:</strong> Yes.</li>
+<li><strong>Empty iterable:</strong> Accepted by reference NPV? <strong>Answer:</strong> No.</li>
+<li><strong>Known NPV:</strong> [−100.0,110.0] at .1. <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Negative rate:</strong> Is −.05 valid here? <strong>Answer:</strong> Yes.</li>
+<li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean:</strong> Accepted as float input? <strong>Answer:</strong> No, under the explicit runtime rule.</li>
+<li><strong>Integer:</strong> Accepted as a cash flow here? <strong>Answer:</strong> No.</li>
+<li><strong>Static checker:</strong> Might it permit int for float? <strong>Answer:</strong> Yes.</li>
+<li><strong>Decimal:</strong> Does its annotation define currency? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal return:</strong> 100→101.50. <strong>Answer:</strong> .015.</li>
+<li><strong>Decimal context:</strong> Why specify it? <strong>Answer:</strong> Precision and rounding affect arithmetic.</li>
+<li><strong>NewType:</strong> What can it help a checker distinguish? <strong>Answer:</strong> Conceptually distinct types.</li>
+<li><strong>NewType:</strong> Does it validate a rate at runtime? <strong>Answer:</strong> No.</li>
+<li><strong>Alias:</strong> Does it enforce a domain? <strong>Answer:</strong> No.</li>
+<li><strong>Data class:</strong> Do annotations alone validate fields? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Accepted here? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Accepted here? <strong>Answer:</strong> No.</li>
+<li><strong>Zero price:</strong> Accepted by require_price? <strong>Answer:</strong> No.</li>
+<li><strong>None:</strong> Accepted by require_price? <strong>Answer:</strong> No.</li>
+<li><strong>Rate units:</strong> Why document them? <strong>Answer:</strong> A number alone does not specify meaning.</li>
+<li><strong>assert:</strong> Sole production validation? <strong>Answer:</strong> No.</li>
+<li><strong>Compilation:</strong> Does it execute tests? <strong>Answer:</strong> No.</li>
+<li><strong>Static check:</strong> Does it prove financial accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Model validation:</strong> Replaced by annotations? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Checked by NPV example? <strong>Answer:</strong> No.</li>
+<li><strong>Dates:</strong> Modeled by NPV example? <strong>Answer:</strong> No.</li>
+<li><strong>Cash-flow timing:</strong> What does position zero mean? <strong>Answer:</strong> Time zero.</li>
+<li><strong>Overflow:</strong> Can finite inputs trigger it? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Fully detected? <strong>Answer:</strong> No.</li>
+<li><strong>Checker version:</strong> Why record it? <strong>Answer:</strong> Results depend on tool and configuration.</li>
+<li><strong>Unsupported type:</strong> What should contract say? <strong>Answer:</strong> Which types are accepted and how others fail.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Production readiness:</strong> Established by hints and these tests? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="12-troubleshooting">12. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Static check passes but runtime rejects an integer</td>
+<td>Narrower runtime float-only policy</td>
+<td>Align and document interface expectations</td>
+</tr>
+<tr class="even">
+<td>Annotated rate has wrong unit</td>
+<td>Unit not represented by type</td>
+<td>Use explicit naming and contract</td>
+</tr>
+<tr class="odd">
+<td>None causes a runtime error</td>
+<td>Missing handling</td>
+<td>Define and validate optional values</td>
+</tr>
+<tr class="even">
+<td>Generator is unexpectedly empty</td>
+<td>It was already consumed</td>
+<td>Document consumption or materialize once</td>
+</tr>
+<tr class="odd">
+<td>Checker reports unsupported syntax</td>
+<td>Python target version differs</td>
+<td>Align project configuration</td>
+</tr>
+<tr class="even">
+<td>Types look correct but valuation is wrong</td>
+<td>Model or data semantics incorrect</td>
+<td>Independently validate assumptions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-publication-status">13. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.12 — Documentation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/typing.html">Python typing</a></li>
+<li><a href="https://docs.python.org/3/library/collections.abc.html">Python collections.abc</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.10-logging.html">Previous · 20.10 — Logging</a><a href="20.12-documentation.html">Next · 20.12 — Documentation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

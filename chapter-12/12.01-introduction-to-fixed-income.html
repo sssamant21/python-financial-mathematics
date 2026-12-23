@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.1 — Introduction to Fixed Income</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="121--introduction-to-fixed-income">12.1 — Introduction to Fixed Income</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing this section, you should be able to distinguish debt securities from equity, identify the main terms of a bond, construct a basic contractual cash-flow timeline, explain the present-value principle, relate coupon rates and yields to premium/par/discount prices, and run a tested Python reference implementation.</p>
+<h2 id="1-what-is-fixed-income">1. What is fixed income?</h2>
+<p><strong>Fixed income</strong> is a broad category of investments built around contractual or expected debt-related cash flows. A conventional bond is a debt security issued by a government, company, or other borrower. The issuer promises payments according to the security's terms, subject to its ability and willingness to pay.</p>
+<p>The term does <strong>not</strong> imply that every fixed-income security has a fixed market price, a fixed interest payment, or zero risk. Floating-rate bonds, inflation-linked bonds, zero-coupon bonds, callable securities, and defaultable obligations behave differently.</p>
+<p>The central question in fixed-income mathematics is:</p>
+<p><strong>What is the present value of a specified stream of future cash flows under a given discounting convention?</strong></p>
+<h2 id="2-bond-terminology">2. Bond terminology</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Issuer</td>
+<td>Entity that borrows through the security</td>
+</tr>
+<tr class="even">
+<td>Face value / par</td>
+<td>Principal amount contractually due at maturity, subject to credit risk</td>
+</tr>
+<tr class="odd">
+<td>Coupon rate</td>
+<td>Contractual rate used to determine coupon payments</td>
+</tr>
+<tr class="even">
+<td>Coupon payment</td>
+<td>Periodic interest cash flow under the bond terms</td>
+</tr>
+<tr class="odd">
+<td>Maturity</td>
+<td>Date at which contractual principal is due</td>
+</tr>
+<tr class="even">
+<td>Market price</td>
+<td>Amount investors pay for the security, excluding or including accrued interest depending on quotation convention</td>
+</tr>
+<tr class="odd">
+<td>Yield</td>
+<td>Return or discount-rate measure inferred from price and cash flows under a stated convention</td>
+</tr>
+<tr class="even">
+<td>Credit risk</td>
+<td>Possibility the issuer fails to make promised payments</td>
+</tr>
+<tr class="odd">
+<td>Interest-rate risk</td>
+<td>Exposure of bond value to changes in market discount rates</td>
+</tr>
+</tbody>
+</table>
+</div><p>A coupon rate is <strong>not</strong> the same as yield to maturity. Coupon rate determines promised payments; yield is a price-linked valuation or return measure.</p>
+<h2 id="3-a-basic-fixed-coupon-bond">3. A basic fixed-coupon bond</h2>
+<p>Consider a bond with:</p>
+<ul>
+<li>Face value <strong>F = $1,000</strong>.</li>
+<li>Annual coupon rate <strong>c = 5%</strong>.</li>
+<li>Coupon frequency <strong>m = 2</strong> payments per year.</li>
+<li>Time to maturity <strong>T = 3 years</strong>.</li>
+<li>Number of coupon periods <strong>n = mT = 6</strong>.</li>
+</ul>
+<p>The coupon per period is:</p>
+<p><strong>C = F × c / m = 1000 × 0.05 / 2 = $25.</strong></p>
+<p>The issuer's promised payments are $25 at each of the first five half-year dates, followed by <strong>$1,025</strong> at maturity: the final $25 coupon plus the $1,000 principal repayment.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Period</th>
+<th style="text-align: right;">Time in years</th>
+<th style="text-align: right;">Coupon</th>
+<th style="text-align: right;">Principal</th>
+<th style="text-align: right;">Total promised cash flow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$25</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$25</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$25</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,025</td>
+</tr>
+</tbody>
+</table>
+</div><p>The undiscounted promised total is <strong>$1,150</strong>, but that is not the present market value. Future payments must be discounted, and actual realization depends on the issuer and contract.</p>
+<h2 id="4-present-value-principle">4. Present-value principle</h2>
+<p>For promised cash flows CF(k) at the end of equal periods, and a constant effective periodic discount rate i, the simple model is:</p>
+<p><strong>P = sum from k=1 to n of CF(k)/(1+i)^k.</strong></p>
+<p>For a plain fixed-coupon bond:</p>
+<p><strong>P = sum from k=1 to n of C/(1+i)^k + F/(1+i)^n.</strong></p>
+<p>When the quoted annual yield y is <strong>nominal with coupon-frequency compounding</strong>, set <strong>i=y/m</strong>. This convention is explicitly assumed here; real market quotation conventions can differ.</p>
+<p>For positive i, the equivalent annuity form is:</p>
+<p><strong>P = C[1-(1+i)^(-n)]/i + F/(1+i)^n.</strong></p>
+<p>For i=0, <strong>P=nC+F</strong>.</p>
+<p>This is a simplified promised-cash-flow model. It does not explicitly incorporate default probabilities, taxes, liquidity premiums, option features, settlement-date accrual, or a nonflat term structure.</p>
+<h2 id="5-premium-par-and-discount">5. Premium, par, and discount</h2>
+<p>For the example bond with 5% coupon rate and six semiannual periods:</p>
+<ul>
+<li>If the market yield is <strong>5%</strong> under the same nominal semiannual convention, the model price is <strong>$1,000 (par)</strong>.</li>
+<li>If the market yield is <strong>3%</strong>, the model price is <strong>above $1,000 (premium)</strong>.</li>
+<li>If the market yield is <strong>7%</strong>, the model price is <strong>below $1,000 (discount)</strong>.</li>
+</ul>
+<p>The intuition: a lower discount rate increases the present value of fixed promised cash flows, while a higher discount rate decreases it.</p>
+<p>The relationship is conditional on identical frequency conventions and a conventional positive-cash-flow bond. Later sections explore bond pricing and yield sensitivity more deeply.</p>
+<h2 id="6-major-categories-of-fixed-income-instruments">6. Major categories of fixed-income instruments</h2>
+<p><strong>Government bonds:</strong> Issued by sovereign or other government entities. Credit and currency risks depend on the issuer and denomination.</p>
+<p><strong>Corporate bonds:</strong> Issued by companies. Their valuation reflects contractual terms and issuer creditworthiness.</p>
+<p><strong>Municipal bonds:</strong> Issued by state and local governments or related entities; tax treatment can affect investor comparisons.</p>
+<p><strong>Zero-coupon bonds:</strong> Make no periodic coupon payments; their promised maturity payment is discounted to the valuation date.</p>
+<p><strong>Floating-rate notes:</strong> Coupon rates reset according to contractual reference-rate rules, often with a spread.</p>
+<p><strong>Inflation-linked securities:</strong> Principal and/or payments adjust according to an inflation index under the issue's rules.</p>
+<p><strong>Callable and putable bonds:</strong> Embedded options alter the issuer's or holder's ability to change the expected cash-flow path.</p>
+<p><strong>Asset-backed securities:</strong> Payments depend on pools of underlying assets and structural rules; prepayment and credit risks can be significant.</p>
+<h2 id="7-the-principal-risks">7. The principal risks</h2>
+<ul>
+<li><strong>Interest-rate risk:</strong> Bond prices can change when market yields change.</li>
+<li><strong>Credit/default risk:</strong> Promised payments may not be received in full or on time.</li>
+<li><strong>Reinvestment risk:</strong> Coupons may be reinvested at rates different from the original yield assumption.</li>
+<li><strong>Liquidity risk:</strong> Selling quickly may require accepting a less favorable price.</li>
+<li><strong>Inflation risk:</strong> Fixed nominal cash flows may lose purchasing power.</li>
+<li><strong>Call/prepayment risk:</strong> Contractual options or underlying borrower behavior can change expected cash flows.</li>
+<li><strong>Currency risk:</strong> Payments denominated in another currency may fluctuate in home-currency value.</li>
+</ul>
+<p>Do not confuse a predictable contractual payment schedule with a guaranteed investment return.</p>
+<h2 id="8-relationship-to-loans-and-mortgages">8. Relationship to loans and mortgages</h2>
+<p>Chapter 11 modeled loans primarily from the <strong>borrower's</strong> perspective: the borrower receives principal and makes payments.</p>
+<p>Bond analytics commonly takes the <strong>investor's</strong> perspective: the investor pays a purchase price and receives coupons and principal, subject to the security's terms and credit performance.</p>
+<p>Both use discounting, amortization, and cash-flow timing. The difference is the instrument's cash-flow structure and the direction of cash flows.</p>
+<h2 id="9-python-hands-on-lab">9. Python hands-on lab</h2>
+<p>Save as <code>introduction_to_fixed_income.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python introduction_to_fixed_income.py
+python -m compileall -q introduction_to_fixed_income.py</code></pre>
+<p>Use Python 3.9 or later and its standard library. The lab constructs coupon cash flows, prices them with the annuity formula, and classifies the result before rounding. It includes <strong>12 unit tests</strong>. The inputs use their decimal text, and years times frequency must be an exact whole number; for example, 1.5 years at two coupons per year gives three periods. It accepts nonnegative yields only, reports floats, and rejects unsupported output ranges. Exact powers are intended for teaching-sized terms.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Chapter 12.1 — fixed-income foundations, standard-library reference lab."""
+import math
+import unittest
+from typing import Callable
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or value&lt;0 or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;value&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def validate(face: float, coupon_rate: float, years: float, frequency: int, yield_rate: float) -&gt; int:
+    _number(face,"face",positive=True)
+    _number(coupon_rate,"coupon rate")
+    maturity=_number(years,"years",positive=True)
+    _number(yield_rate,"yield")
+    if type(frequency) is not int or frequency&lt;1:
+        raise ValueError("frequency must be a positive integer")
+    periods=maturity*frequency
+    if periods.denominator!=1:
+        raise ValueError("years * frequency must be a positive integer")
+    return periods.numerator
+
+def bond_cash_flows(face: float, coupon_rate: float, years: float, frequency: int = 2) -&gt; list[tuple[int, float]]:
+    n=validate(face,coupon_rate,years,frequency,0)
+    F=Fraction(str(face))
+    C=F*Fraction(str(coupon_rate))/frequency
+    maturity=_report(C+F,"maturity cash flow")
+    regular=_report(C,"coupon") if n&gt;1 else 0.0
+    return [(k,regular) for k in range(1,n)]+[(n,maturity)]
+
+def _value(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int) -&gt; Fraction:
+    n=validate(face,coupon_rate,years,frequency,yield_rate)
+    F=Fraction(str(face))
+    C=F*Fraction(str(coupon_rate))/frequency
+    i=Fraction(str(yield_rate))/frequency
+    if i==0:
+        return C*n+F
+    discount=(1+i)**-n
+    return C*(1-discount)/i+F*discount
+
+def price(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int = 2) -&gt; float:
+    return _report(_value(face,coupon_rate,years,yield_rate,frequency),"price")
+
+def classify(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int = 2) -&gt; str:
+    p=_value(face,coupon_rate,years,yield_rate,frequency)
+    _report(p,"price")
+    F=Fraction(str(face))
+    if p==F:
+        return "par"
+    return "premium" if p&gt;F else "discount"
+
+class Tests(unittest.TestCase):
+    def test_01_cash_flow_count(self) -&gt; None:
+        self.assertEqual(len(bond_cash_flows(1000,.05,3,2)),6)
+    def test_02_coupon(self) -&gt; None:
+        self.assertAlmostEqual(bond_cash_flows(1000,.05,3,2)[0][1],25)
+    def test_03_maturity_cash_flow(self) -&gt; None:
+        self.assertAlmostEqual(bond_cash_flows(1000,.05,3,2)[-1][1],1025)
+    def test_04_total_undiscounted(self) -&gt; None:
+        self.assertAlmostEqual(sum(v for _,v in bond_cash_flows(1000,.05,3,2)),1150)
+    def test_05_at_par(self) -&gt; None:
+        self.assertAlmostEqual(price(1000,.05,3,.05,2),1000,places=8)
+    def test_06_premium(self) -&gt; None:
+        self.assertGreater(price(1000,.05,3,.03,2),1000)
+    def test_07_discount(self) -&gt; None:
+        self.assertLess(price(1000,.05,3,.07,2),1000)
+    def test_08_zero_coupon(self) -&gt; None:
+        self.assertAlmostEqual(price(1000,0,3,.06,2),1000/(1+.06/2)**6)
+    def test_09_zero_yield(self) -&gt; None:
+        self.assertAlmostEqual(price(1000,.05,3,0,2),1150)
+    def test_10_price_decreases_with_yield(self) -&gt; None:
+        self.assertGreater(price(1000,.05,3,.04,2),price(1000,.05,3,.06,2))
+    def test_11_classifications(self) -&gt; None:
+        self.assertEqual(classify(1000,.05,3,.05),"par")
+        self.assertEqual(classify(1000,.05,3,.03),"premium")
+        self.assertEqual(classify(1000,.05,3,.07),"discount")
+    def test_12_invalid_inputs(self) -&gt; None:
+        for args in ((0,.05,3,.05,2),(1000,-.01,3,.05,2),
+                     (1000,.05,3,-.01,2),(1000,.05,3,.05,0),
+                     (1000,.05,3.1,.05,2)):
+            with self.assertRaises(ValueError):price(*args)
+        with self.assertRaises(ValueError): price(1000,.05,1e-12,.05,2)
+        self.assertEqual(classify(1e-10,.05,3,.07,2),"discount")
+        self.assertEqual(price(1e308,2,1,2,4),1e308)
+
+if __name__=="__main__":
+    for y in (.03,.05,.07):
+        print("Yield:",f"{100*y:.1f}%","Price:",f"{price(1000,.05,3,y,2):.2f}",
+              "Classification:",classify(1000,.05,3,y,2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="10-exercises-and-worked-answers">10. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Issuer:</strong> What is an issuer? <strong>Answer:</strong> The entity borrowing money by issuing a debt security.</li>
+<li><strong>Face value:</strong> What is the example bond's principal due at maturity? <strong>Answer:</strong> $1,000, subject to payment performance.</li>
+<li><strong>Coupon:</strong> Calculate a semiannual coupon on $1,000 at 5% annual coupon rate. <strong>Answer:</strong> $25.</li>
+<li><strong>Periods:</strong> How many coupons are scheduled over three years with semiannual payments? <strong>Answer:</strong> Six.</li>
+<li><strong>Final payment:</strong> What is due at maturity for the example bond? <strong>Answer:</strong> $1,025.</li>
+<li><strong>Undiscounted total:</strong> Sum all six promised payments. <strong>Answer:</strong> 5×25+1025=$1,150.</li>
+<li><strong>Present value:</strong> Why is $1,150 not the bond's present price? <strong>Answer:</strong> Future cash flows must be discounted and are subject to payment risk.</li>
+<li><strong>Periodic yield:</strong> Convert nominal annual 6% with semiannual compounding. <strong>Answer:</strong> 3% per half-year.</li>
+<li><strong>At par:</strong> What yield matches a 5% coupon under the same frequency convention for a plain fixed-coupon bond? <strong>Answer:</strong> 5%.</li>
+<li><strong>Premium:</strong> What happens to price when yield falls below coupon rate? <strong>Answer:</strong> The modeled price rises above par.</li>
+<li><strong>Discount:</strong> What happens when yield rises above coupon rate? <strong>Answer:</strong> The modeled price falls below par.</li>
+<li><strong>Zero coupon:</strong> How is a zero-coupon bond priced? <strong>Answer:</strong> Discount the single promised maturity payment.</li>
+<li><strong>Rate risk:</strong> Why can a fixed-coupon bond's market price change? <strong>Answer:</strong> Its cash flows are fixed, but market discount rates change.</li>
+<li><strong>Credit risk:</strong> Does a contractual payment schedule guarantee receipt? <strong>Answer:</strong> No; the issuer may default.</li>
+<li><strong>Reinvestment risk:</strong> Why does a realized return differ from an initial yield measure? <strong>Answer:</strong> Coupons may be reinvested at different rates, and sale price may change.</li>
+<li><strong>Borrower versus investor:</strong> What is the key cash-flow perspective difference? <strong>Answer:</strong> A borrower receives proceeds and repays; a bond investor pays the price and receives contractual payments.</li>
+</ol>
+<h2 id="11-applied-mini-project">11. Applied mini-project</h2>
+<p>Create a small scenario table for the $1,000, 5%-coupon, three-year semiannual bond with nominal annual yields of <strong>3%, 4%, 5%, 6%, and 7%</strong>.</p>
+<p>For each yield, calculate the price and classify it as premium, par, or discount. Confirm that prices decrease monotonically as yield increases. Then set the coupon rate to zero and verify that the price equals the discounted principal repayment.</p>
+<p><strong>Acceptance criteria:</strong> Six contractual cash-flow periods, $25 regular coupons, $1,025 final payment, $1,000 price at 5% yield, positive and finite prices, and twelve passing reference tests.</p>
+<h2 id="12-model-and-source-review-limitations">12. Model and source-review limitations</h2>
+<p>The example uses equal semiannual periods, an integer number of periods, constant yield, no accrued-interest settlement adjustment, and promised rather than probability-adjusted cash flows. Actual bond markets can use day-count conventions, clean/dirty prices, spot curves, embedded options, and credit spreads.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.2 — Bond Cash Flows.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-1-characteristics-of-bonds">OpenStax Principles of Finance 2e — §10.1, bond terms and characteristics</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/">U.S. Treasury — Treasury Securities</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-11/11.14-exercises-and-applied-problems.html">Previous · 11.14 — Exercises and Applied Problems</a><a href="12.02-bond-cash-flows.html">Next · 12.2 — Bond Cash Flows</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

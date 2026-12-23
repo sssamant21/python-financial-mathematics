@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.10 — Portfolio Weight Vectors</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="610--portfolio-weight-vectors">6.10 — Portfolio Weight Vectors</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="6101-purpose">6.10.1 Purpose</h2>
+<p>A weight vector connects position values to their share of a stated portfolio denominator. Its meaning depends on valuation time, included holdings, currency, identity order, and the treatment of cash or borrowing.</p>
+<p>This section builds long-only opening-value weights and combines aligned one-interval price returns under explicit simplifying assumptions. It does not implement portfolio optimization, rebalancing, leverage accounting, or investment recommendations.</p>
+<h2 id="6102-learning-objectives">6.10.2 Learning Objectives</h2>
+<ol type="1">
+<li>Construct weights from nonnegative opening position values.</li>
+<li>Distinguish normalization from validation of supplied weights.</li>
+<li>Align weights and returns by instrument identity, not merely length.</li>
+<li>Derive per-position contributions and verify the portfolio value bridge.</li>
+<li>State the scope of a long-only fully represented portfolio.</li>
+<li>Keep tolerance, cash, timing, and ownership decisions explicit.</li>
+</ol>
+<h2 id="6103-define-the-denominator">6.10.3 Define the Denominator</h2>
+<p>For nonnegative opening values v_i with positive total V, this experiment defines:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>v</mi><mi>i</mi></msub><mi>V</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">V=\sum_i v_i,\qquad w_i=\frac{v_i}{V}.</annotation></semantics></math></span></p>
+<p>All values must share a currency and valuation instant. The vector must include every component intended in the denominator. In the example, that includes a cash position with an explicitly supplied zero interval return.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Identifier</th>
+<th>Opening value</th>
+<th>Opening weight</th>
+<th>Interval price return</th>
+<th>Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>600</td>
+<td>0.60</td>
+<td>0.10</td>
+<td>0.060</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>300</td>
+<td>0.30</td>
+<td>-0.05</td>
+<td>-0.015</td>
+</tr>
+<tr class="odd">
+<td>CASH</td>
+<td>100</td>
+<td>0.10</td>
+<td>0.00</td>
+<td>0.000</td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td>1000</td>
+<td>1.00</td>
+<td>—</td>
+<td>0.045</td>
+</tr>
+</tbody>
+</table>
+</div><p>The cash return is an example assumption, not a claim that cash always earns zero. Omitting cash and dividing only by 900 would describe weights within the invested subset, not weights of the stated 1000 portfolio.</p>
+<p>Zero-valued positions are allowed. An all-zero vector is rejected because it provides no positive denominator. Negative values are rejected under this long-only model.</p>
+<h2 id="6104-contributions-over-one-common-interval">6.10.4 Contributions Over One Common Interval</h2>
+<p>Given beginning weights and compatible one-interval simple price returns r_i, define contributions c_i and the portfolio price return:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mi>p</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>c</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">c_i=w_i r_i,\qquad r_p=\sum_i c_i.</annotation></semantics></math></span></p>
+<p>For the example, 0.60<em>0.10 + 0.30</em>(-0.05) + 0.10*0 = 0.045. The 0.060 contribution is six percentage points of portfolio return; it is not the instrument's own ten-percent return.</p>
+<p>Under the stated no-trade/no-flow assumptions, ending values are v_i*(1+r_i). They sum to 660+285+100=1045, so 1045/1000-1=0.045. The test independently checks this value bridge.</p>
+<p>The contract excludes distributions, fees, external investor cash flows, FX, financing, and trade activity. It uses the same price-only return convention for every component. Extending to total returns or other accounting conventions requires consistent inputs and revised assumptions.</p>
+<h2 id="6105-opening-weights-are-not-closing-weights">6.10.5 Opening Weights Are Not Closing Weights</h2>
+<p>Use weights measured at the beginning of the return interval for this calculation. Closing weights already reflect price changes. Substituting them changes the arithmetic and can introduce hindsight into a historical calculation.</p>
+<p>Without rebalancing, weights generally drift across intervals. Reusing the same vector over a sequence can describe an implicitly rebalanced strategy rather than the original fixed holdings. Rebalancing timing, costs, and external cash flows need a separate path model.</p>
+<p>This kernel handles one interval only. It does not link portfolio returns across time or infer trade instructions from a target allocation.</p>
+<h2 id="6106-normalize-values-validate-weights">6.10.6 Normalize Values, Validate Weights</h2>
+<p>The two public functions serve different purposes. weights_from_values deliberately divides values by their sum. contributions accepts weights already expressed as fractions and checks that they sum near one; it never silently renormalizes them.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Supplied input</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Values [600, 300, 100]</td>
+<td>Normalize deliberately to [0.6, 0.3, 0.1]</td>
+</tr>
+<tr class="even">
+<td>Weights [0.6, 0.3, 0.1]</td>
+<td>Accept</td>
+</tr>
+<tr class="odd">
+<td>Weights [60, 30, 10]</td>
+<td>Reject; not fractional weights</td>
+</tr>
+<tr class="even">
+<td>Weights [0.5, 0.3, 0.1]</td>
+<td>Reject; incomplete under this contract</td>
+</tr>
+<tr class="odd">
+<td>Negative component</td>
+<td>Reject; long-only restriction</td>
+</tr>
+<tr class="even">
+<td>Near-one floating sum</td>
+<td>Accept within declared absolute tolerance, preserve supplied values</td>
+</tr>
+</tbody>
+</table>
+</div><p>A near-one acceptance tolerance is not a hidden correction step. The result includes the observed weight_sum so the caller can inspect the accepted vector. If exact normalization is required, make that an explicit transformation and retain its provenance.</p>
+<h2 id="6107-identity-and-alignment">6.10.7 Identity and Alignment</h2>
+<p>Both functions require exact tuples of unique nonempty unpadded instrument IDs matching vector length. contributions requires the return IDs to match the weight IDs in exactly the same order.</p>
+<p>A reordered return vector can have the correct shape yet produce the wrong portfolio result. This API rejects a different ID order rather than silently joining or sorting. Use an explicit upstream alignment operation and verify that no instruments are missing or duplicated.</p>
+<p>The kernel cannot detect returns incorrectly attached to otherwise matching labels. Nor can it establish that returns share the same interval, currency treatment, or price convention. Those are data-boundary responsibilities.</p>
+<h2 id="6108-limits-of-long-only-weights">6.10.8 Limits of Long-Only Weights</h2>
+<p>Signed exposure vectors from Section 6.5 serve a different purpose. A long-short portfolio can have net exposure different from gross exposure, and a zero or tiny net-value denominator can make naive normalization undefined or unstable.</p>
+<p>Do not normalize signed positions with this long-only helper, take absolute values to bypass its checks, or assume a sum of one alone proves that borrowing and collateral are correctly represented. Define denominator, cash, liabilities, and financing explicitly in a separate model.</p>
+<p>Likewise, values must already be comparable amounts in one currency. Share counts alone are not value weights, and mixed-currency values require a stated conversion convention before aggregation.</p>
+<h2 id="6109-numerical-policy">6.10.9 Numerical Policy</h2>
+<p>Vectors are exact one-dimensional float64 ndarrays with 1–10000 finite entries. Weights must lie in [0,1], and simple returns must be at least -1 under the nonnegative ending-value convention used here.</p>
+<p>The sum check uses np.isclose with rtol=0 and atol=1e-12 against one. This is a chosen dimensionless numerical tolerance, not a financial loss threshold. Each component must still satisfy the domain constraints.</p>
+<p>Arithmetic uses float64 and local signal handling that raises on overflow, underflow, invalid operations, and division errors. A finite-input sum can overflow, as the test demonstrates. No clipping, NaN skipping, or zero-weight exemption hides invalid return entries.</p>
+<p>Outputs remain approximate. Strict signal handling does not detect every rounding error or establish general accuracy for extreme magnitudes. The known small example and scalar/value-bridge checks support bounded claims.</p>
+<h2 id="61010-setup">6.10.10 Setup</h2>
+<p>Create weight_vectors.py and test_weight_vectors.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, and NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe weight_vectors.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python weight_vectors.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the exercised release, not the latest available version. Chapter 5 covers artifact retention and offline recreation.</p>
+<h2 id="61011-file--weight_vectorspy">6.10.11 File — weight_vectors.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Long-only beginning-value weights and one-interval price-return contributions."""
+from typing import TypedDict
+import numpy as np
+
+
+class Attribution(TypedDict):
+    contributions: np.ndarray
+    portfolio_return: float
+    weight_sum: float
+    ids: tuple[str, ...]
+
+
+
+def labels(ids: tuple[str, ...], size: int) -&gt; None:
+    if type(ids) is not tuple or len(ids) != size:
+        raise ValueError('identifier tuple must match vector length')
+    if any(type(s) is not str or not s or s.strip() != s for s in ids):
+        raise ValueError('identifiers must be nonempty unpadded text')
+    if len(set(ids)) != size:
+        raise ValueError('identifiers must be unique')
+
+
+def vector(value: np.ndarray) -&gt; None:
+    if type(value) is not np.ndarray or value.dtype != np.dtype('float64'):
+        raise TypeError('expected an exact float64 ndarray')
+    if value.ndim != 1 or not 1 &lt;= value.size &lt;= 10000:
+        raise ValueError('expected a vector with 1 to 10000 entries')
+    if not np.isfinite(value).all():
+        raise ValueError('vector must be finite')
+
+
+def weights_from_values(values: np.ndarray, ids: tuple[str, ...]) -&gt; np.ndarray:
+    """Normalize nonnegative same-currency opening values; positive total required."""
+    vector(values)
+    labels(ids,values.size)
+    if (values &lt; 0).any():
+        raise ValueError('this model requires nonnegative values')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        total = float(np.sum(values,dtype=np.float64))
+        if total &lt;= 0:
+            raise ValueError('positive total value required')
+        result = values / total
+    if not np.isfinite(result).all():
+        raise ValueError('nonfinite weights')
+    return np.asarray(result)
+
+
+def contributions(weights: np.ndarray, ids: tuple[str, ...],
+                  returns: np.ndarray, return_ids: tuple[str, ...]) -&gt; Attribution:
+    """Use opening long-only weights and aligned simple price returns &gt;= -1.
+
+    Same interval/currency convention; no trades, external flows, distributions,
+    fees, financing, or FX. Near-one weights accepted without renormalization.
+    """
+    vector(weights)
+    vector(returns)
+    labels(ids,weights.size)
+    labels(return_ids,returns.size)
+    if weights.shape != returns.shape or ids != return_ids:
+        raise ValueError('return identity/order must exactly match weights')
+    if (weights &lt; 0).any() or (weights &gt; 1).any() or (returns &lt; -1).any():
+        raise ValueError('unsupported weights or returns')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        weight_sum = float(np.sum(weights,dtype=np.float64))
+        if not np.isclose(weight_sum,1.,rtol=0.,atol=1e-12):
+            raise ValueError('weights must sum to one within absolute tolerance 1e-12')
+        parts = weights * returns
+        total = float(np.sum(parts,dtype=np.float64))
+    if not np.isfinite(parts).all() or not np.isfinite(total):
+        raise ValueError('nonfinite contributions')
+    return {'ids':ids,'contributions':parts,'portfolio_return':total,'weight_sum':weight_sum}
+
+
+def main() -&gt; None:
+    ids = ('A','B','CASH')
+    values = np.array([600.,300.,100.])
+    returns = np.array([.1,-.05,0.])
+    weights = weights_from_values(values,ids)
+    result = contributions(weights,ids,returns,ids)
+    print('IDs:',ids)
+    print('Opening weights:',[f'{x:.2%}' for x in weights])
+    print('Return contributions:',[f'{x:.2%}' for x in result['contributions']])
+    print(f'Portfolio price return: {result["portfolio_return"]:.2%}')
+    print(f'Weight sum: {result["weight_sum"]:.12f}')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The small labels/vector helpers centralize this lab's validation contracts. No source array is modified. Computed weights and contribution arrays have storage independent of their inputs.</p>
+<p>The returned record contains the aligned IDs, per-component contributions, scalar portfolio return, and observed weight sum. It does not preserve a complete valuation or research audit record.</p>
+<h2 id="61012-file--test_weight_vectorspy">6.10.12 File — test_weight_vectors.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import unittest
+import numpy as np
+from weight_vectors import weights_from_values,contributions
+
+IDS = ('A','B','CASH')
+
+class WeightTests(unittest.TestCase):
+    def test_known_weights_and_contributions(self) -&gt; None:
+        weights = weights_from_values(np.array([600.,300.,100.]),IDS)
+        np.testing.assert_allclose(weights,[.6,.3,.1],rtol=0,atol=1e-15,equal_nan=False)
+        result = contributions(weights,IDS,np.array([.1,-.05,0.]),IDS)
+        np.testing.assert_allclose(result['contributions'],[.06,-.015,0.],rtol=0,atol=1e-15,equal_nan=False)
+        self.assertAlmostEqual(result['portfolio_return'],.045)
+
+    def test_value_bridge_and_scalar_reference(self) -&gt; None:
+        values = np.array([600.,300.,100.])
+        returns = np.array([.1,-.05,0.])
+        weights = weights_from_values(values,IDS)
+        actual = contributions(weights,IDS,returns,IDS)['portfolio_return']
+        self.assertAlmostEqual(actual,sum(w*r for w,r in zip(weights.tolist(),returns.tolist())))
+        ending = sum(v*(1+r) for v,r in zip(values.tolist(),returns.tolist()))
+        self.assertAlmostEqual(actual,ending/float(values.sum())-1.)
+
+    def test_identity_not_only_length(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            contributions(np.array([.6,.3,.1]),IDS,np.array([.1,-.05,0.]),('B','A','CASH'))
+        with self.assertRaises(ValueError):
+            weights_from_values(np.array([1.,2.,3.]),('A','A','C'))
+
+    def test_value_domain(self) -&gt; None:
+        for values in ([0.,0.,0.],[-1.,2.,3.],[np.nan,2.,3.],[np.inf,2.,3.]):
+            with self.assertRaises(ValueError):
+                weights_from_values(np.array(values),IDS)
+        with self.assertRaises(TypeError):
+            weights_from_values(np.array([1,2,3]),IDS)
+
+    def test_weight_sum_without_silent_normalization(self) -&gt; None:
+        for weights in ([60.,30.,10.],[.5,.3,.1],[-.1,.6,.5]):
+            with self.assertRaises(ValueError):
+                contributions(np.array(weights),IDS,np.zeros(3),IDS)
+        supplied = np.array([.6,.3,.1+5e-13])
+        result = contributions(supplied,IDS,np.ones(3),IDS)
+        self.assertEqual(result['portfolio_return'],result['weight_sum'])
+        self.assertGreater(result['weight_sum'],1.)
+
+    def test_zero_weight_and_total_loss(self) -&gt; None:
+        result = contributions(np.array([1.,0.,0.]),IDS,np.array([-1.,0.,0.]),IDS)
+        self.assertEqual(result['portfolio_return'],-1.)
+        for returns in ([0.,np.nan,0.],[0.,-1.01,0.]):
+            with self.assertRaises(ValueError):
+                contributions(np.array([1.,0.,0.]),IDS,np.array(returns),IDS)
+
+    def test_shape_source_and_storage(self) -&gt; None:
+        values,returns = np.array([600.,300.,100.]),np.array([.1,-.05,0.])
+        weights = weights_from_values(values,IDS)
+        result = contributions(weights,IDS,returns,IDS)
+        self.assertFalse(np.shares_memory(weights,values))
+        self.assertFalse(np.shares_memory(result['contributions'],weights))
+        np.testing.assert_array_equal(values,[600.,300.,100.])
+        np.testing.assert_array_equal(returns,[.1,-.05,0.])
+        with self.assertRaises(ValueError):
+            contributions(weights,IDS,np.array([[.1,-.05,0.]]),IDS)
+
+    def test_overflow_restores_policy(self) -&gt; None:
+        before = np.geterr().copy()
+        with self.assertRaises(FloatingPointError):
+            weights_from_values(np.array([1e308,1e308]),('A','B'))
+        self.assertEqual(np.geterr(),before)
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="61013-execute-and-inspect">6.10.13 Execute and Inspect</h2>
+<p>Expected application output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>IDs: ('A', 'B', 'CASH')
+Opening weights: ['60.00%', '30.00%', '10.00%']
+Return contributions: ['6.00%', '-1.50%', '0.00%']
+Portfolio price return: 4.50%
+Weight sum: 1.000000000000</code></pre>
+<p>Eight discovered test methods should pass. They check known weights/contributions, scalar agreement and the value bridge, identifier order, denominator/domain failures, non-normalizing tolerance behavior, zero-weight validation, shape/storage behavior, and overflow-policy restoration.</p>
+<p>The all-capital-in-one-position test permits a -100% component return. Unlike the strictly positive price-path API in Section 6.9, this function accepts a supplied terminal-loss return without trying to divide by a subsequent zero price. The contracts differ deliberately.</p>
+<p>Percentage formatting is presentation. The contribution 6.00% means 0.06 of opening portfolio value in this return decomposition. It is not a currency profit amount unless multiplied by the stated portfolio denominator.</p>
+<h2 id="61014-review-before-reuse">6.10.14 Review Before Reuse</h2>
+<p>Record valuation time, included components, denominator, instrument order, return interval, cash treatment, and currency convention. Confirm whether weights are observed holdings, a target allocation, or a research assumption.</p>
+<p>For multiple portfolios, preserve a portfolio axis and align instrument columns before applying matrix operations. For multi-interval work, define drift and rebalancing. Subsequent sections introduce matrices without making those financial decisions implicit.</p>
+<h2 id="61015-troubleshooting">6.10.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sum is 100</td>
+<td>Percent values passed as fractions</td>
+<td>Convert explicitly at the input boundary</td>
+</tr>
+<tr class="even">
+<td>Weights sum below one</td>
+<td>Missing cash or holdings</td>
+<td>Complete the denominator or define a different contract</td>
+</tr>
+<tr class="odd">
+<td>Correct length, wrong return</td>
+<td>ID order or source labels</td>
+<td>Align explicitly before calculation</td>
+</tr>
+<tr class="even">
+<td>All-zero values fail</td>
+<td>No positive denominator</td>
+<td>Supply a meaningful portfolio or handle the empty-value case separately</td>
+</tr>
+<tr class="odd">
+<td>Signed values rejected</td>
+<td>Long-only policy</td>
+<td>Design gross/net/financing semantics separately</td>
+</tr>
+<tr class="even">
+<td>Repeated-period results seem too favorable</td>
+<td>Closing weights or hidden rebalancing</td>
+<td>Use correct interval-opening information</td>
+</tr>
+<tr class="odd">
+<td>Zero-weight missing return fails</td>
+<td>Full-input validation</td>
+<td>Resolve the missing input explicitly</td>
+</tr>
+<tr class="even">
+<td>Accepted sum differs slightly from one</td>
+<td>Absolute tolerance without renormalization</td>
+<td>Inspect weight_sum and choose any correction deliberately</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="61016-exercises">6.10.16 Exercises</h2>
+<ol type="1">
+<li>Change opening values to [500,400,100] and derive weights and the portfolio result for the same returns.</li>
+<li>Give cash a supplied interval return of 0.002 and derive its contribution.</li>
+<li>Reorder both IDs and values consistently; show that aligned contributions reorder while the scalar result remains the same within tolerance.</li>
+<li>Add a test for a unique instrument with zero opening value and an invalid supplied return.</li>
+<li>Derive closing weights for the example and show why substituting them for opening weights answers another question.</li>
+<li>Explain how excluding cash changes the denominator and report interpretation.</li>
+<li>Specify the extra cash, liabilities, and financing rules needed for a signed-weight model.</li>
+<li>Design a multi-interval holding/rebalancing contract before attempting to reuse this one-interval function.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="61017-key-takeaways">6.10.17 Key Takeaways</h2>
+<p>Weights require a stated denominator, valuation time, and complete aligned identity set. Normalize raw values only when intended; validate supplied weights without hiding errors through automatic correction.</p>
+<p>Beginning weights combine compatible one-interval returns under explicit assumptions. Cash, short positions, drift, and rebalancing require deliberate treatment beyond a sum-to-one check.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.sum.html">numpy.sum, version 2.3</a>. Explicit accumulation.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.isclose.html">numpy.isclose, version 2.3</a>. Relative and absolute comparison criteria.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.multiply.html">numpy.multiply, version 2.3</a>. Elementwise contributions.</li>
+</ol>
+<p>The long-only arithmetic equations define this synthetic experiment and are verified by the explicit value bridge. The contracts, examples, code, tests, explanations, and exercises are independently developed. No external market data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed denominator/weight contracts, aligned contributions, cash interpretation, value bridge, executable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed beginning-value assumptions, identity order, tolerance without renormalization, zero-weight validation, and numerical failures.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original material, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance measurement, leveraged portfolios, and multi-interval rebalancing were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.09-return-vectors.html">6.9 — Return Vectors</a><br>
+<strong>Next:</strong> 6.11 — Matrices and Financial Models</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.09-return-vectors.html">Previous · 6.9 — Return Vectors</a><a href="6.11-matrices-and-financial-models.html">Next · 6.11 — Matrices and Financial Models</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

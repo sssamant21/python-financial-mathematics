@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.11 — Mutable vs. Immutable Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="411--mutable-vs-immutable-data">4.11 — Mutable vs. Immutable Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Scoped review recorded. Independent release acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<p><strong>Input policy.</strong> The lab uses built-in lists and dictionaries with exact string field names. Container subclasses can change iteration or field access, so validation rejects them with <code>TypeError</code>. Keep the inputs stable during the call. Check for repeated field names when parsing raw data, before dictionary construction can discard an earlier value.</p>
+<h2 id="4111-purpose">4.11.1 Purpose</h2>
+<p>A scenario should not accidentally rewrite the portfolio used as its baseline. Reliable financial programs need a clear ownership rule: which values may change, which objects are shared, and which transformations return new results.</p>
+<p>This section develops that rule through assignment, nested containers, copying, and a small immutable snapshot representation. The lab captures validated holdings as tuples and constructs a new snapshot when a quantity is replaced. It performs no valuation or quantity arithmetic.</p>
+<h2 id="4112-learning-objectives">4.11.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Distinguish mutation from rebinding a name.</li>
+<li>Use equality and identity checks for their intended purposes.</li>
+<li>Explain why an immutable container may still expose mutable descendants.</li>
+<li>Choose between shallow copying, deep copying, and schema reconstruction.</li>
+<li>Construct a snapshot whose supported field types are immutable.</li>
+<li>Apply an update by returning a new validated snapshot.</li>
+<li>Verify baseline preservation and failure behavior.</li>
+</ol>
+<h2 id="4113-assignment-mutation-and-rebinding">4.11.3 Assignment, Mutation, and Rebinding</h2>
+<p>Names refer to objects. Assignment can make two names refer to one object; it does not itself copy that object. Lists, dictionaries, and sets support mutation. Strings and built-in numeric values are immutable. Tuple slots cannot be replaced, but their referents may be mutable.</p>
+<p>Run the introductory Python blocks in order in one session.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+baseline = [{"security_id": "SEC-A", "quantity": Decimal("10")}]
+alias = baseline
+assert alias is baseline
+alias[0]["quantity"] = Decimal("12")
+assert baseline[0]["quantity"] == Decimal("12")
+
+alias = []  # Rebind alias; the original list is still referenced by baseline.
+assert alias is not baseline
+assert len(baseline) == 1
+
+quantity = Decimal("10")
+original_quantity = quantity
+quantity = Decimal("12")
+assert original_quantity == Decimal("10")
+assert quantity == Decimal("12")</code></pre>
+<p>Updating a record's quantity replaces a dictionary entry; it does not mutate the Decimal object. The difference matters when several records refer to one immutable scalar.</p>
+<p>Use <code>==</code> to compare values and <code>is</code> to check shared objects. Do not use identity as a numeric comparison or depend on reuse of equal immutable objects.</p>
+<h2 id="4114-a-tuple-is-not-automatically-a-frozen-record">4.11.4 A Tuple Is Not Automatically a Frozen Record</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>wrapped = ({"security_id": "SEC-A", "quantity": Decimal("10")},)
+wrapped[0]["quantity"] = Decimal("99")
+assert wrapped[0]["quantity"] == Decimal("99")
+
+scalar_record = ("SEC-A", Decimal("10"))
+assert scalar_record == ("SEC-A", Decimal("10"))</code></pre>
+<p>The first tuple still references a mutable dictionary. The second contains supported immutable scalar values. The lab uses a tuple of such scalar records and validates those types before calling the result an immutable snapshot.</p>
+<p>Type annotations document shape; they do not freeze a list or validate runtime inputs. A caller can pass an object that does not match an annotation, so the public functions check their contracts.</p>
+<h2 id="4115-shallow-copy-deep-copy-and-reconstruction">4.11.5 Shallow Copy, Deep Copy, and Reconstruction</h2>
+<p>A shallow copy creates a new outer container and retains inner references. Deep copying recursively processes a structure, with mechanisms for cycles and custom copy behavior. It can copy more than the application intends and is not a schema validator.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from copy import deepcopy
+
+source = [{"security_id": "SEC-A", "tags": ["baseline"]}]
+shallow = list(source)
+assert shallow is not source
+assert shallow[0] is source[0]
+
+copied = deepcopy(source)
+copied[0]["tags"].append("scenario")
+assert source[0]["tags"] == ["baseline"]</code></pre>
+<p>For a narrow financial schema, reconstruction makes the ownership policy visible: validate specific fields, keep immutable scalars, and construct the required containers. Revisit that policy when adding fields. Copying alone does not establish valid quantities, currency, identity, or snapshot timing.</p>
+<h2 id="4116-beware-repeated-mutable-containers">4.11.6 Beware Repeated Mutable Containers</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>shared_rows = [[]] * 2
+shared_rows[0].append("SEC-A")
+assert shared_rows == [["SEC-A"], ["SEC-A"]]
+
+independent_rows = [[] for _ in range(2)]
+independent_rows[0].append("SEC-A")
+assert independent_rows == [["SEC-A"], []]</code></pre>
+<p>The first expression repeats references to one inner list. The second constructs an inner list for each iteration. Similar sharing can arise from mutable default function arguments. When a function needs a new collection on each call, create it inside the function or use a <code>None</code> default and initialize explicitly.</p>
+<h2 id="4117-snapshot-and-update-contracts">4.11.7 Snapshot and Update Contracts</h2>
+<p>The snapshot representation is <code>tuple[tuple[str, Decimal], ...]</code>. Each inner pair is security ID and quantity. Order is preserved; IDs are unique within one portfolio supplied by the surrounding application.</p>
+<p>This is only the holdings component. A complete persisted portfolio also needs its portfolio identity, snapshot identity, observation basis, and other relevant metadata. An immutable tuple is not an audit archive, transaction boundary, or concurrency mechanism.</p>
+<p>The replacement function treats a new quantity as a supplied value. It preserves row order, replaces exactly one existing ID, and returns a new tuple. Unknown IDs are rejected rather than inserted. Inserting or removing holdings should be separate named operations.</p>
+<h2 id="4118-lab-contract">4.11.8 Lab Contract</h2>
+<p>Save the complete block as <code>immutability_lab.py</code>. Use Python 3.10 or later; no third-party packages are required.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Capture input</td>
+<td>List of dictionaries with exactly security_id and quantity</td>
+</tr>
+<tr class="even">
+<td>security_id</td>
+<td>Exact str, nonempty, no surrounding whitespace</td>
+</tr>
+<tr class="odd">
+<td>quantity</td>
+<td>Exact Decimal, finite and nonnegative; fractional and zero allowed</td>
+</tr>
+<tr class="even">
+<td>Captured output</td>
+<td>Tuple of exact tuples containing supported scalar types</td>
+</tr>
+<tr class="odd">
+<td>Snapshot validation</td>
+<td>Checks complete shape, types, domain, and duplicate IDs</td>
+</tr>
+<tr class="even">
+<td>Replacement</td>
+<td>Existing security ID required; no insertion</td>
+</tr>
+<tr class="odd">
+<td>Empty capture</td>
+<td>Accepted; replacing an ID in an empty snapshot is rejected</td>
+</tr>
+<tr class="even">
+<td>Ownership</td>
+<td>Source dictionaries are not retained; returned representation has no supported mutable descendants</td>
+</tr>
+<tr class="odd">
+<td>Failure</td>
+<td>TypeError for wrong types; ValueError for schema/domain/identity errors</td>
+</tr>
+</tbody>
+</table>
+</div><p>Exact scalar types deliberately exclude subclasses with additional behavior or mutable attributes. This is a narrow teaching boundary rather than a general serializer or arbitrary-object freezing utility.</p>
+<p>All snapshot rows are checked before replacement. A valid target does not excuse an invalid later row. Inputs remain unchanged on success and failure.</p>
+<h2 id="4119-complete-runnable-lab">4.11.9 Complete Runnable Lab</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>"""Capture scalar holdings and replace quantities without mutating a baseline."""
+
+from decimal import Decimal
+import unittest
+
+Holding = tuple[str, Decimal]
+Snapshot = tuple[Holding, ...]
+
+
+def checked_id(value: object) -&gt; str:
+    if type(value) is not str:
+        raise TypeError("security_id must be an exact str")
+    if not value or value.strip() != value:
+        raise ValueError("security_id must be nonempty and unpadded")
+    return value
+
+
+def checked_quantity(value: object) -&gt; Decimal:
+    if type(value) is not Decimal:
+        raise TypeError("quantity must be an exact Decimal")
+    if not value.is_finite() or value &lt; 0:
+        raise ValueError("quantity must be finite and nonnegative")
+    return value
+
+
+def capture_holdings(value: object) -&gt; Snapshot:
+    """Validate records and retain only immutable ID/quantity pairs, in order."""
+    if type(value) is not list:
+        raise TypeError("holdings must be a list")
+    result: list[Holding] = []
+    seen: set[str] = set()
+    for index, row in enumerate(value):
+        if type(row) is not dict:
+            raise TypeError(f"holding {index} must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"security_id", "quantity"}:
+            raise ValueError(f"holding {index} has incorrect fields")
+        security_id = checked_id(row["security_id"])
+        quantity = checked_quantity(row["quantity"])
+        if security_id in seen:
+            raise ValueError(f"duplicate security_id: {security_id}")
+        seen.add(security_id)
+        result.append((security_id, quantity))
+    return tuple(result)
+
+
+def checked_snapshot(value: object) -&gt; Snapshot:
+    if type(value) is not tuple:
+        raise TypeError("snapshot must be an exact tuple")
+    result: list[Holding] = []
+    seen: set[str] = set()
+    for row in value:
+        if type(row) is not tuple:
+            raise TypeError("snapshot rows must be exact tuples")
+        if len(row) != 2:
+            raise ValueError("snapshot rows must have two fields")
+        security_id = checked_id(row[0])
+        quantity = checked_quantity(row[1])
+        if security_id in seen:
+            raise ValueError(f"duplicate security_id: {security_id}")
+        seen.add(security_id)
+        result.append((security_id, quantity))
+    return tuple(result)
+
+
+def replace_quantity(value: object, security_id: object, quantity: object) -&gt; Snapshot:
+    """Return a validated replacement snapshot; preserve the baseline and order."""
+    snapshot = checked_snapshot(value)
+    target = checked_id(security_id)
+    replacement = checked_quantity(quantity)
+    if target not in {row[0] for row in snapshot}:
+        raise ValueError(f"unknown security_id: {target}")
+    return tuple(
+        (sid, replacement if sid == target else old_quantity)
+        for sid, old_quantity in snapshot
+    )
+
+
+def sample_holdings() -&gt; list[dict[str, object]]:
+    return [
+        {"security_id": "SEC-B", "quantity": Decimal("0")},
+        {"security_id": "SEC-A", "quantity": Decimal("12.5")},
+    ]
+
+
+class ImmutabilityTests(unittest.TestCase):
+    def test_capture_order_values_and_empty(self) -&gt; None:
+        self.assertEqual(capture_holdings(sample_holdings()), (
+            ("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5"))
+        ))
+        self.assertEqual(capture_holdings([]), ())
+
+    def test_replacement_preserves_baseline(self) -&gt; None:
+        baseline = capture_holdings(sample_holdings())
+        changed = replace_quantity(baseline, "SEC-A", Decimal("20"))
+        self.assertEqual(changed, (("SEC-B", Decimal("0")), ("SEC-A", Decimal("20"))))
+        self.assertEqual(baseline, (("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5"))))
+        self.assertIsNot(changed, baseline)
+        self.assertEqual(replace_quantity(changed, "SEC-A", Decimal("0")),
+                         (("SEC-B", Decimal("0")), ("SEC-A", Decimal("0"))))
+
+    def test_source_isolation_and_supported_types(self) -&gt; None:
+        source = sample_holdings()
+        snapshot = capture_holdings(source)
+        self.assertEqual(source, sample_holdings())
+        source[0]["quantity"] = Decimal("99")
+        source.append({"security_id": "SEC-C", "quantity": Decimal("1")})
+        self.assertEqual(snapshot, (("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5"))))
+        self.assertIs(type(snapshot), tuple)
+        for row in snapshot:
+            self.assertIs(type(row), tuple)
+            self.assertIs(type(row[0]), str)
+            self.assertIs(type(row[1]), Decimal)
+
+    def test_quantity_and_id_validation(self) -&gt; None:
+        for quantity in (True, 1, 1.5, "1", None):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(TypeError):
+                    capture_holdings([{"security_id": "A", "quantity": quantity}])
+        for text in ("NaN", "sNaN", "Infinity", "-Infinity", "-1"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    capture_holdings([{"security_id": "A", "quantity": Decimal(text)}])
+        for sid in ("", " A", "A "):
+            with self.assertRaises(ValueError):
+                capture_holdings([{"security_id": sid, "quantity": Decimal("0")}])
+        with self.assertRaises(TypeError):
+            capture_holdings([{"security_id": 1, "quantity": Decimal("0")}])
+
+    def test_capture_schema_and_duplicates(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            capture_holdings(())
+        with self.assertRaises(TypeError):
+            capture_holdings([None])
+        for row in ({}, {"security_id": "A", "quantity": Decimal("0"), "extra": 1}):
+            with self.assertRaises(ValueError):
+                capture_holdings([row])
+        with self.assertRaises(ValueError):
+            capture_holdings([
+                {"security_id": "A", "quantity": Decimal("0")},
+                {"security_id": "A", "quantity": Decimal("1")},
+            ])
+
+    def test_snapshot_structure_and_unknown_target(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            replace_quantity([], "A", Decimal("1"))
+        with self.assertRaises(TypeError):
+            replace_quantity((["A", Decimal("1")],), "A", Decimal("2"))
+        with self.assertRaises(ValueError):
+            replace_quantity((("A",),), "A", Decimal("2"))
+        with self.assertRaises(ValueError):
+            replace_quantity((("A", Decimal("1")), ("A", Decimal("2"))), "A", Decimal("3"))
+        for snapshot in ((), (("A", Decimal("1")),)):
+            with self.assertRaises(ValueError):
+                replace_quantity(snapshot, "UNKNOWN", Decimal("2"))
+        with self.assertRaises(TypeError):
+            replace_quantity((("A", Decimal("1")),), "A", 2)
+        with self.assertRaises(ValueError):
+            replace_quantity((("A", Decimal("1")),), "A", Decimal("-1"))
+
+    def test_invalid_later_row_and_subclass(self) -&gt; None:
+        invalid = (("A", Decimal("1")), ("B", Decimal("NaN")))
+        with self.assertRaises(ValueError):
+            replace_quantity(invalid, "A", Decimal("2"))
+        self.assertEqual(invalid[0], ("A", Decimal("1")))
+        self.assertTrue(invalid[1][1].is_nan())
+
+        class CustomId(str):
+            pass
+
+        with self.assertRaises(TypeError):
+            capture_holdings([{"security_id": CustomId("A"), "quantity": Decimal("1")}])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="41110-run-and-inspect">4.11.10 Run and Inspect</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code>py -3 immutability_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="bash"><code>python3 immutability_lab.py</code></pre>
+<p>Expected result: seven test methods pass and the runner reports <code>OK</code>. Subtests exercise additional invalid quantities and identities.</p>
+<p>The captured baseline is <code>(("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5")))</code>. Replacing SEC-A with 20 produces a new snapshot; the baseline remains unchanged. Editing the original dictionaries after capture does not affect the snapshot.</p>
+<p>The tests verify types and shape rather than deliberately assigning to tuple slots. A tuple containing a dictionary would fail this lab's snapshot validation before an update could occur.</p>
+<h2 id="41111-immutability-and-reproducibility">4.11.11 Immutability and Reproducibility</h2>
+<p>Immutability reduces accidental in-process changes. Reproducing a financial result still requires the input dataset, model version, parameters, numeric context where arithmetic occurs, and observation metadata.</p>
+<p>The lab shares immutable scalars safely and creates new tuple records for updates. It does not promise any particular identity reuse for unchanged rows. Test equality for financial values and identity only where the ownership contract requires distinct mutable objects or a new result container.</p>
+<p>A frozen baseline also does not make an invalid financial assumption correct. The nonnegative-quantity policy is a declared long-only teaching choice. Extending it to short positions requires a revised domain rule rather than a different copying method.</p>
+<h2 id="41112-troubleshooting">4.11.12 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Cause to inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scenario changes baseline</td>
+<td>Two names reference one mutable object</td>
+<td>Reconstruct or capture under a schema</td>
+</tr>
+<tr class="even">
+<td>Tuple record still changes</td>
+<td>Mutable descendant retained</td>
+<td>Validate every retained field type</td>
+</tr>
+<tr class="odd">
+<td>Copy isolates list but not rows</td>
+<td>Shallow copy only</td>
+<td>Reconstruct relevant nested containers</td>
+</tr>
+<tr class="even">
+<td>Equal numbers compare inconsistently</td>
+<td>Identity used instead of equality</td>
+<td>Compare numeric values with ==</td>
+</tr>
+<tr class="odd">
+<td>Repeated rows change together</td>
+<td>Same inner container repeated</td>
+<td>Construct each mutable child separately</td>
+</tr>
+<tr class="even">
+<td>Calls accumulate previous results</td>
+<td>Mutable default argument</td>
+<td>Create a fresh collection per call</td>
+</tr>
+<tr class="odd">
+<td>Invalid later row escapes review</td>
+<td>Early update/return</td>
+<td>Validate complete snapshot before constructing result</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="41113-exercises">4.11.13 Exercises</h2>
+<ol type="1">
+<li>Demonstrate rebinding a local parameter without changing the caller's list, then contrast it with appending to that list.</li>
+<li>Add a tags list to a tuple record and demonstrate why the outer tuple alone is insufficient.</li>
+<li>Extend capture to a tags tuple of exact strings. Define validation for duplicate tags and order.</li>
+<li>Write a test rejecting a Decimal subclass under the exact-type policy.</li>
+<li>Add a test replacing a quantity with the same numeric value. Verify equality and baseline preservation without requiring scalar identity changes.</li>
+<li>Implement a separate insert operation with an explicit duplicate-ID policy.</li>
+<li>Design a wrapper that retains portfolio and snapshot identifiers together with captured holdings.</li>
+<li>Explain why deepcopy is not a validation strategy for unsupported financial fields.</li>
+<li>Describe the additional evidence needed to reproduce a valuation from an immutable holdings snapshot.</li>
+</ol>
+<p>Section 4.14 contains the chapter-wide exercises and links to the companion.</p>
+<h2 id="41114-key-takeaways">4.11.14 Key Takeaways</h2>
+<p>Mutation changes an object; rebinding changes which object a name references. An immutable outer container is useful only when its retained descendants satisfy the intended ownership contract.</p>
+<p>For a known schema, validate and reconstruct deliberately. Return a new scenario snapshot and preserve the baseline, while keeping financial validation and reproducibility requirements explicit.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/reference/datamodel.html#objects-values-and-types">Data model — Objects, values and types</a>. Verifies identity, mutability, and immutable containers with mutable referents.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/copy.html">copy — Shallow and deep copy operations</a>. Verifies assignment and copy behavior and deep-copy boundaries.</li>
+</ol>
+<p>All examples, snapshot contracts, explanations, exercises, and code are independently developed. No external financial records or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>The following record describes earlier revisions. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/README.md">current validation evidence</a> for the checks repeated here.</p>
+<ul>
+<li><strong>Draft:</strong> Developed mutation/rebinding examples, nested-sharing checks, snapshot capture, replacement lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed exact scalar types, full snapshot validation, duplicate rejection, zero preservation, and baseline ownership.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, references, and platform commands.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all four introductory blocks and seven lab test methods. Mypy 2.4.0 passed the complete lab with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Instructional object ownership and selected holdings checks; no persistence, concurrency, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.10-representing-securities-and-portfolios.html">4.10 — Representing Securities and Portfolios</a><br>
+<strong>Next:</strong> 4.12 — Choosing Appropriate Data Structures</p>
+<p><strong>4.11 — Mutable vs. Immutable Data → Validation in progress.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.10-representing-securities-and-portfolios.html">Previous · 4.10 — Representing Securities and Portfolios</a><a href="4.12-choosing-appropriate-data-structures.html">Next · 4.12 — Choosing Appropriate Data Structures</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

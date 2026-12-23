@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.14 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="814--exercises-and-applied-problems">8.14 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<p>This final section consolidates Sections 8.1–8.13 through twenty original problems. Work from financial meaning to labeled data, calculations, chart objects, and evidence. Use the <a href="8.14-solutions-and-reference-implementations.html">companion solutions</a> after attempting each problem.</p>
+<h2 id="working-assumptions-and-submission">Working assumptions and submission</h2>
+<p>All data are synthetic. Monetary figures use illustrative currency units unless USD is specified. Return inputs are fractions; .01 means 1%. Do not fill unknown observations, infer trading calendars, add financing costs, or interpret scenarios as forecasts. Use floating-point tolerances for numerical comparisons. Time-series labels identify observations or intervals explicitly; row positions alone are not identifiers.</p>
+<p>For each problem submit the calculation or small Python implementation, the requested checks, and a short interpretation. For plotting problems include a labeled figure and inspect it at its intended display size. State missing-data coverage, denominators, rate conventions, and units wherever relevant. The companion automates selected fixed-fixture checks; your visual and written work remains part of the exercise.</p>
+<h2 id="problem-1--same-endpoint-different-paths">Problem 1 — Same endpoint, different paths</h2>
+<p>Use columns A = [100, 110, 120] and B = [200, 160, 240] at three successive observations. Index each to 100 at the first observation and calculate endpoint returns. Explain what an endpoint comparison hides.</p>
+<h2 id="problem-2--figure-axes-axis-and-artist">Problem 2 — Figure, Axes, Axis, and Artist</h2>
+<p>Create two vertically stacked panels with squeeze=False. Plot [100, 105] against [0, 1] in the first panel. Identify the Figure, the first Axes, its y Axis, and the returned line Artist. Verify their ownership.</p>
+<h2 id="problem-3--coordinate-order-and-elapsed-spacing">Problem 3 — Coordinate order and elapsed spacing</h2>
+<p>Plot values [100, 101, 103] at elapsed days [0, 1, 4]. Check spacing and assess the alternative order [0, 4, 1]. Explain why category positions would change the temporal meaning.</p>
+<h2 id="problem-4--a-missing-point-and-a-dropped-point">Problem 4 — A missing point and a dropped point</h2>
+<p>Use x = [0, 1, 2, 3] and y = [100, 101, NaN, 104]. Compare retaining the unknown observation with dropping it before plotting. Inspect each line data array and explain the connecting segment.</p>
+<h2 id="problem-5--effective-position-states">Problem 5 — Effective position states</h2>
+<p>A position becomes 10 units at day 0, 12 at day 1, and 8 at day 3. Use a post-step line. Identify the held state on [0, 1) and [1, 3), and inspect the initial path vertices.</p>
+<h2 id="problem-6--repeated-local-clock-hours">Problem 6 — Repeated local clock hours</h2>
+<p>Convert 2026-11-01T05:30:00Z and 2026-11-01T06:30:00Z to plotting coordinates. Format in America/New_York with clock time, timezone abbreviation, and UTC offset. Check actual elapsed time.</p>
+<h2 id="problem-7--expected-rows-and-expected-cells">Problem 7 — Expected rows and expected cells</h2>
+<p>Use an expected daily UTC grid for January 1–3, 2026, with assets A and B. Supply January 1 values (100, 200) and January 3 values (102, NaN); supply no January 2 row. Report row presence and observed-cell counts without filling.</p>
+<h2 id="problem-8--simple-log-and-compounded-returns">Problem 8 — Simple, log, and compounded returns</h2>
+<p>For prices [100, 110, 99], calculate adjacent simple returns, their sum, compounded return, and the return recovered from summed log returns. Explain which quantity describes endpoint growth.</p>
+<h2 id="problem-9--strict-linkage-and-an-observed-zero">Problem 9 — Strict linkage and an observed zero</h2>
+<p>For [100, 110, 99, NaN, 108, 108], compute adjacent returns and a strict cumulative product anchored at the first price. Preserve unknown intervals. Compare the final endpoint ratio with the strict path.</p>
+<h2 id="problem-10--histogram-edges-and-exact-zeros">Problem 10 — Histogram edges and exact zeros</h2>
+<p>Use returns [−.08, −.04, −.02, −.01, 0, 0, .01, .02, .03, .04, .10] and edges [−.10, −.02, 0, .02, .10]. Count observations in each bin. Separately bin the five edge values themselves. State the boundary policy.</p>
+<h2 id="problem-11--density-area-and-unit-changes">Problem 11 — Density area and unit changes</h2>
+<p>Using Exercise 10, calculate sample shares and density heights for the unequal bin widths. Verify total area. Convert the horizontal unit from fractional return to percentage points and derive the corresponding density scale.</p>
+<h2 id="problem-12--scatter-alignment-by-interval-label">Problem 12 — Scatter alignment by interval label</h2>
+<p>Let x on January 1–4 be [.01, .02, 0, −.01]. Let y values [−.02, .015, NaN, 0] carry date labels January [4, 1, 2, 3], respectively. Align by label, then apply one joint complete-pair mask. Report dates, pairs, and coverage.</p>
+<h2 id="problem-13--correlation-slope-and-equality">Problem 13 — Correlation, slope, and equality</h2>
+<p>Set x = [−.02, 0, .01, .03] and y = 2x + .01. Calculate correlation and explain why it does not establish y = x. Examine whether correlation is defined when a coordinate is constant.</p>
+<h2 id="problem-14--signed-weights-and-absolute-composition">Problem 14 — Signed weights and absolute composition</h2>
+<p>Use signed position values [600, 400, −200, 200], with the last position cash. Compute net value, total absolute value, signed weights, absolute shares, and risky gross exposure divided by net value. Explain each denominator.</p>
+<h2 id="problem-15--payoff-profit-and-contract-scaling">Problem 15 — Payoff, profit, and contract scaling</h2>
+<p>At terminal prices [0, 96, 100, 106, 120], calculate long call and put payoffs for strike 100, call premium 6, put premium 4, and multiplier 100. Subtract premiums without financing or fees. Check break-even points and the payoff difference identity.</p>
+<h2 id="problem-16--equal-numeric-rates-and-equivalent-rates">Problem 16 — Equal numeric rates and equivalent rates</h2>
+<p>Invest 1,000 for 20 years at an effective annual rate of 5%. Compare monthly compounding using a nominal annual 5%, then derive a nominal monthly-compounded annual rate and continuous rate equivalent to the 5% effective annual rate.</p>
+<h2 id="problem-17--scenario-orientation-and-a-reference-case">Problem 17 — Scenario orientation and a reference case</h2>
+<p>For F = 1,000(1+r)^n, use rate rows [.01, .03, .05, .07, .09] and horizon columns [5, 10, 15, 20]. Build the grid with indexing="ij" and verify an interior cell. Compare the joint case (7%, 12 years) with reference (5%, 10 years).</p>
+<h2 id="problem-18--zero-omission-units-and-sign-cues">Problem 18 — Zero, omission, units, and sign cues</h2>
+<p>Use returns A=.025, B=−.01, C=0, D=.04, E=NaN. Sort known values descending for horizontal bars, list omitted labels, format fractional returns as percentages, and add a zero reference plus a non-color cue for the negative value.</p>
+<h2 id="problem-19--export-and-resource-checks">Problem 19 — Export and resource checks</h2>
+<p>Plot balances [100, 105, 110.25] at years [0, 1, 2] with units. Save temporary PNG and SVG exports, inspect the line data, check PNG signature and SVG parsing, and close the Figure. Separate these checks from visual inspection.</p>
+<h2 id="problem-20--dashboard-coverage-and-evidence">Problem 20 — Dashboard coverage and evidence</h2>
+<p>Create a tiny long-form CSV with A=100,110 and B=200,202,204 on January 1–3 UTC, leaving A absent on January 3. Align to the three-day, two-asset grid. Count price cells and jointly complete adjacent-return pairs; preserve A’s unknown strict final return as JSON null. Hash exact CSV bytes and test a newline change. Then rerun the complete Section 8.13 project acceptance suite as a separate integration task.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<p>Complete all twenty problems with reproducible inputs and explicit assumptions. Demonstrate that unknown and zero remain distinct, returns are compounded consistently, pairs align by label, exposure denominators are named, and plotted quantities have correct units. Include visual review for your figures and run the full Section 8.13 suite for the integration task in Problem 20. The companion’s twenty tests are an additional chapter review, not a replacement for earlier lab suites.</p>
+<p>Chapter 8 is complete. Continue with <strong>9.1 — The Time Value of Money</strong>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://matplotlib.org/3.10.8/">Matplotlib 3.10.8 documentation</a> — objects, line and step plotting, dates, percentage formatting, and saving figures.</li>
+<li><a href="https://numpy.org/doc/2.3/reference/generated/numpy.histogram.html">NumPy 2.3 histogram</a> — bin boundary and density conventions.</li>
+<li><a href="https://numpy.org/doc/2.3/reference/generated/numpy.corrcoef.html">NumPy 2.3 corrcoef</a> — Pearson product-moment correlation.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2/">pandas 2.2 documentation</a> — index alignment, reindexing, and missing-data operations.</li>
+<li><a href="https://docs.python.org/3.12/library/zoneinfo.html">Python zoneinfo</a>, <a href="https://docs.python.org/3.12/library/json.html">json</a>, and <a href="https://docs.python.org/3.12/library/hashlib.html">hashlib</a> — timezones, strict JSON output, and byte hashes.</li>
+<li>The preceding canonical Chapter 8 sections provide the derivations, financial assumptions, primary financial references, and full plotting labs underlying these review problems.</li>
+</ul>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition completed by the author. This is an author review, not independent certification. The examples and reference implementation are original, use synthetic data, and reproduce no external charts. Twenty fixed-fixture reference tests pass; compilation succeeds. Export checks in this companion are structural and do not constitute new visual inspection. Earlier chapter labs retain their own review records.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.13-chapter-project-financial-analytics-dashboard.html">Previous · 8.13 — Chapter Project — Financial Analytics Dashboard</a><a href="../chapter-09/9.01-the-time-value-of-money.html">Next · 9.1 — The Time Value of Money</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

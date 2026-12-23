@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.8 — Missing and Invalid Values</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="198--missing-and-invalid-values">19.8 — Missing and Invalid Values</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish missing, null, empty, invalid and zero values; classify financial data failures; select an explicit rejection or quarantine policy; understand imputation and stale-data risks; and retain evidence for reproducible correction.</p>
+<h2 id="1-why-missing-data-matters">1. Why missing data matters</h2>
+<p>A missing price is not a zero price. Substituting zero can produce a false −100% return, distort risk statistics or trigger an incorrect decision. A syntactically valid number may also be invalid for the field, stale, associated with the wrong instrument or unavailable at the decision time.</p>
+<p>Define the source, field meaning, units, key, availability and permitted handling before choosing a treatment. No single rule fits all financial data.</p>
+<h2 id="2-distinct-conditions">2. Distinct conditions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>Example</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Missing key</td>
+<td>No <code>close</code> field</td>
+<td>Required field absent</td>
+</tr>
+<tr class="even">
+<td>Null</td>
+<td><code>"close": null</code></td>
+<td>Explicit lack of value</td>
+</tr>
+<tr class="odd">
+<td>Empty string</td>
+<td><code>"close": ""</code></td>
+<td>Text field contains no characters</td>
+</tr>
+<tr class="even">
+<td>Source marker</td>
+<td><code>"N/A"</code></td>
+<td>Meaning depends on provider contract</td>
+</tr>
+<tr class="odd">
+<td>Zero</td>
+<td><code>"close": "0"</code></td>
+<td>A supplied numeric zero</td>
+</tr>
+<tr class="even">
+<td>Malformed</td>
+<td><code>"close": "abc"</code></td>
+<td>Cannot parse under the numeric contract</td>
+</tr>
+<tr class="odd">
+<td>Nonfinite</td>
+<td><code>"close": "NaN"</code></td>
+<td>Not a finite price</td>
+</tr>
+<tr class="even">
+<td>Domain invalid</td>
+<td>Negative price under a positive-close contract</td>
+<td>Parsed but fails the rule</td>
+</tr>
+</tbody>
+</table>
+</div><p>These states should not be collapsed silently. A zero can be meaningful in one field and invalid in another; negative yields may be valid even if a particular close price must be positive.</p>
+<h2 id="3-where-invalidity-can-occur">3. Where invalidity can occur</h2>
+<p>A record can fail decoding, syntax, schema, type conversion, domain constraints or cross-record checks. It can also be semantically wrong despite passing them: wrong currency, stale quote, incorrect venue, corporate-action mismatch or future information.</p>
+<p>Use error categories and source identifiers to support investigation. Avoid exposing sensitive payloads in logs; retain raw inputs only where permitted.</p>
+<h2 id="4-synthetic-example">4. Synthetic example</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Close text</th>
+<th>State under this section's contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-01-05</td>
+<td>100.00</td>
+<td>Valid</td>
+</tr>
+<tr class="even">
+<td>2026-01-06</td>
+<td>empty</td>
+<td>Missing</td>
+</tr>
+<tr class="odd">
+<td>2026-01-07</td>
+<td>102.00</td>
+<td>Valid</td>
+</tr>
+<tr class="even">
+<td>2026-01-08</td>
+<td>NaN</td>
+<td>Invalid nonfinite</td>
+</tr>
+</tbody>
+</table>
+</div><p>The record for January 6 does not imply a zero close. The return from the valid January 5 price to the valid January 7 price is 102/100−1=<strong>2% over the observed interval</strong>, not necessarily a one-day return. Exchange calendars and availability times are not supplied in this illustration.</p>
+<h2 id="5-fail-quarantine-or-retain">5. Fail, quarantine or retain</h2>
+<p>A <strong>fail-fast</strong> policy rejects or stops processing when a violation occurs. A <strong>quarantine</strong> policy isolates invalid records with reasons for review. A nullable field can be retained when the contract explicitly permits null and downstream consumers understand its meaning.</p>
+<p>Decide whether any rejected records make a batch incomplete and whether downstream publication is allowed. Report accepted, missing and invalid counts; do not silently discard records or present partial results as complete.</p>
+<h2 id="6-imputation-and-forward-fill">6. Imputation and forward fill</h2>
+<p>Imputation substitutes an estimate for a missing value; forward fill carries a previous observation forward. These change the data and can affect returns, volatility and risk. If used, document why, the permitted gap, source, time availability, whether the original value is retained, and a quality flag.</p>
+<p>Do not fill through unknown closures, corporate actions or instrument changes without a justified policy. Never use a later value to fill an earlier decision point in a backtest unless it was actually available then; that can introduce look-ahead bias. A calendar-aware, point-in-time rule requires appropriate calendar and availability data.</p>
+<h2 id="7-stale-values-and-duplicates">7. Stale values and duplicates</h2>
+<p>A nonmissing quote can be stale. Compare its event time and availability with the intended decision time and freshness threshold. A date alone does not establish quote freshness.</p>
+<p>Duplicates may represent retries, venues or corrections. The record key and revision policy determine whether they are invalid. Automatically keeping the latest correction can leak future information into historical analysis.</p>
+<h2 id="8-domain-checks-and-outliers">8. Domain checks and outliers</h2>
+<p>Domain checks depend on financial meaning. A positive-close rule can be appropriate for a particular equity price series, while negative interest rates may be valid. A large movement may reflect an error, corporate action or real market event. Flag and investigate it; do not silently remove it based solely on magnitude.</p>
+<h2 id="9-numeric-precision">9. Numeric precision</h2>
+<p>Parse decimal text deliberately when the data contract requires it. <code>Decimal</code> can preserve decimal representation, but does not determine currency, unit, scale, rounding or correctness. Reject NaN and infinity where finite values are required.</p>
+<p>For valid positive starting price P₀ and nonnegative ending price P₁, simple return is P₁/P₀−1. An unknown price cannot be used in the formula without an explicit and defensible treatment.</p>
+<h2 id="10-provenance-and-evidence">10. Provenance and evidence</h2>
+<p>Record source, retrieval time, input identity, schema version, record key, rejection reason, code version and any correction or imputation. A raw-byte hash helps identify the input; it does not prove data accuracy or authenticity.</p>
+<p>Data quality metrics need denominators and scope: “one missing close out of four submitted records” is clearer than an unqualified “25% missing,” especially when some rows were not parsed.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>missing_values.py</code>. It classifies the close field in already-decoded synthetic dictionaries. This is a small instructional example, not a complete ingestion system.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+from typing import Iterable, TypedDict, Optional
+
+
+class Rejection(TypedDict):
+    record_number: int
+    reason: str
+
+
+class Record(TypedDict):
+    record_number: int
+    close: Decimal
+
+
+class Batch(TypedDict):
+    accepted: list[Record]
+    rejected: list[Rejection]
+    complete: bool
+    submitted: int
+
+
+def classify_close(row: object) -&gt; tuple[str, Optional[Decimal]]:
+    if not isinstance(row, dict):
+        return "invalid_row", None
+    if "close" not in row:
+        return "missing_key", None
+    value = row["close"]
+    if value is None:
+        return "null", None
+    if not isinstance(value, str):
+        return "invalid_type", None
+    if value == "":
+        return "empty", None
+    if value == "N/A":
+        return "source_missing", None
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            close = Decimal(value)
+    except InvalidOperation:
+        return "malformed", None
+    if not close.is_finite():
+        return "nonfinite", None
+    if close &lt;= 0:
+        return "nonpositive", None
+    return "valid", close
+
+
+def classify_batch(rows: Iterable[object]) -&gt; Batch:
+    accepted: list[Record] = []
+    rejected: list[Rejection] = []
+    for index, row in enumerate(rows, 1):
+        status, value = classify_close(row)
+        if status == "valid":
+            assert value is not None
+            accepted.append({"record_number": index, "close": value})
+        else:
+            rejected.append({"record_number": index, "reason": status})
+    return {
+        "accepted": accepted,
+        "rejected": rejected,
+        "submitted": len(accepted) + len(rejected),
+        "complete": len(rejected) == 0,
+    }
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+class MissingValueTests(unittest.TestCase):
+    def test_valid(self) -&gt; None:
+        self.assertEqual(classify_close({"close": "100.00"}), ("valid", Decimal("100.00")))
+
+    def test_missing_key(self) -&gt; None:
+        self.assertEqual(classify_close({})[0], "missing_key")
+
+    def test_null(self) -&gt; None:
+        self.assertEqual(classify_close({"close": None})[0], "null")
+
+    def test_empty(self) -&gt; None:
+        self.assertEqual(classify_close({"close": ""})[0], "empty")
+
+    def test_source_marker(self) -&gt; None:
+        self.assertEqual(classify_close({"close": "N/A"})[0], "source_missing")
+
+    def test_malformed(self) -&gt; None:
+        self.assertEqual(classify_close({"close": "abc"})[0], "malformed")
+
+    def test_nonfinite(self) -&gt; None:
+        self.assertEqual(classify_close({"close": "NaN"})[0], "nonfinite")
+
+    def test_zero(self) -&gt; None:
+        self.assertEqual(classify_close({"close": "0"})[0], "nonpositive")
+
+    def test_invalid_type(self) -&gt; None:
+        self.assertEqual(classify_close({"close": True})[0], "invalid_type")
+
+    def test_batch_incomplete(self) -&gt; None:
+        result = classify_batch([{"close": "100"}, {"close": ""}])
+        self.assertEqual(result["submitted"], 2)
+        self.assertFalse(result["complete"])
+
+    def test_return(self) -&gt; None:
+        self.assertEqual(simple_return(Decimal("100"), Decimal("102")), Decimal(".02"))
+
+    def test_bad_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(Decimal("0"), Decimal("102"))
+
+
+if __name__ == "__main__":
+    rows = [{"close": "100.00"}, {"close": ""}, {"close": "102.00"}, {"close": "NaN"}]
+    print(classify_batch(rows))
+    print("observed-interval return:", simple_return(Decimal("100"), Decimal("102")))
+    unittest.main(verbosity=2)</code></pre>
+<p>The code treats exactly <code>"N/A"</code> as a source missing marker and an empty string as missing; whitespace-only text is malformed under this specific policy. It validates only the close field, stores results in memory, and treats an empty batch as complete. It does not check dates, keys, currency, stale values, revisions or point-in-time availability. A real contract should explicitly decide those cases. Numeric text follows Decimal syntax, so surrounding whitespace, scientific notation and underscores in an otherwise valid positive number are accepted; this is not Section 19.7’s narrower fixed-width price schema. Parsing uses a private context so malformed text remains malformed when a caller disables the InvalidOperation trap. The standalone return helper uses exact represented Decimal differences and a private 34-digit HALF_EVEN report; it rejects nonfinite or nonzero-to-zero results. Coefficient/exponent resource limits and currency-specific cash rounding remain outside this example.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python missing_values.py
+python -m compileall -q missing_values.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality or production readiness.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the source contract, field meaning and missing markers.</li>
+<li>Save the reference implementation and record Python version.</li>
+<li>Classify the four synthetic close values.</li>
+<li>Verify the batch counts and incomplete status.</li>
+<li>Calculate the observed-interval return from 100 to 102.</li>
+<li>Explain why it is not automatically a one-day return.</li>
+<li>Try a missing key, null, zero, malformed text and infinity.</li>
+<li>Compare empty and whitespace-only strings under the example policy.</li>
+<li>Propose a quarantine and downstream publication decision.</li>
+<li>Describe a forward-fill policy and the availability information it would require.</li>
+<li>Run reference tests and retain actual outputs.</li>
+<li>Record source identity, rejection counts and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Missing key:</strong> Is it the same as zero? <strong>Answer:</strong> No.</li>
+<li><strong>Null:</strong> Same as empty text? <strong>Answer:</strong> No.</li>
+<li><strong>Empty text:</strong> Sample classification? <strong>Answer:</strong> empty.</li>
+<li><strong>N/A:</strong> Sample classification? <strong>Answer:</strong> source_missing.</li>
+<li><strong>Whitespace:</strong> Sample classification? <strong>Answer:</strong> malformed.</li>
+<li><strong>abc:</strong> Sample classification? <strong>Answer:</strong> malformed.</li>
+<li><strong>NaN:</strong> Sample classification? <strong>Answer:</strong> nonfinite.</li>
+<li><strong>Infinity:</strong> Sample classification? <strong>Answer:</strong> nonfinite.</li>
+<li><strong>Zero close:</strong> Sample classification? <strong>Answer:</strong> nonpositive.</li>
+<li><strong>Negative yield:</strong> Always invalid? <strong>Answer:</strong> No.</li>
+<li><strong>100→102:</strong> Return? <strong>Answer:</strong> .02 or 2%.</li>
+<li><strong>Missing middle day:</strong> Is that necessarily a one-day return? <strong>Answer:</strong> No.</li>
+<li><strong>Zero substitution:</strong> Why risky? <strong>Answer:</strong> It can create a false −100% return.</li>
+<li><strong>Quarantine:</strong> Purpose? <strong>Answer:</strong> Separate invalid records for review.</li>
+<li><strong>Fail-fast:</strong> Purpose? <strong>Answer:</strong> Stop or reject according to policy on a violation.</li>
+<li><strong>Rejected row:</strong> Does sample code mark batch complete? <strong>Answer:</strong> No.</li>
+<li><strong>Empty batch:</strong> Sample behavior? <strong>Answer:</strong> The flag is true because no row failed. Section 19.11 also requires at least one submitted record.</li>
+<li><strong>Forward fill:</strong> Does it change the dataset? <strong>Answer:</strong> Yes.</li>
+<li><strong>Backward fill:</strong> Can it introduce look-ahead? <strong>Answer:</strong> Yes.</li>
+<li><strong>Stale quote:</strong> Can it be nonmissing? <strong>Answer:</strong> Yes.</li>
+<li><strong>Freshness:</strong> Does a date alone prove it? <strong>Answer:</strong> No.</li>
+<li><strong>Outlier:</strong> Automatically delete? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Split:</strong> Can it explain a large move? <strong>Answer:</strong> Yes.</li>
+<li><strong>Duplicate:</strong> Always an error? <strong>Answer:</strong> Depends on key and revision semantics.</li>
+<li><strong>Latest correction:</strong> Safe for all historical decisions? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal:</strong> Does it validate currency? <strong>Answer:</strong> No.</li>
+<li><strong>NaN:</strong> Is it finite? <strong>Answer:</strong> No.</li>
+<li><strong>Starting price zero:</strong> Valid denominator? <strong>Answer:</strong> No.</li>
+<li><strong>Ending price zero:</strong> Allowed by sample return function? <strong>Answer:</strong> Yes.</li>
+<li><strong>Negative return:</strong> Automatically invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Missing count:</strong> Why record denominator? <strong>Answer:</strong> To interpret the scope and rate.</li>
+<li><strong>Hash:</strong> Does it prove accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Source marker:</strong> Should its meaning be assumed? <strong>Answer:</strong> No; consult the contract.</li>
+<li><strong>Partial batch:</strong> Automatically complete? <strong>Answer:</strong> No.</li>
+<li><strong>Sensitive input:</strong> Log it indiscriminately? <strong>Answer:</strong> No.</li>
+<li><strong>Price type:</strong> Checked by this code? <strong>Answer:</strong> No.</li>
+<li><strong>Dates:</strong> Checked by this code? <strong>Answer:</strong> No.</li>
+<li><strong>Memory:</strong> Does sample retain results? <strong>Answer:</strong> Yes.</li>
+<li><strong>Tests:</strong> Are they executed because included? <strong>Answer:</strong> No.</li>
+<li><strong>Source quality:</strong> Do these checks certify it? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Apparent −100% return</td>
+<td>Missing price converted to zero</td>
+<td>Trace source and missing-value policy</td>
+</tr>
+<tr class="even">
+<td>Missing rate differs from expectation</td>
+<td>Different denominator or markers</td>
+<td>Compare scope and classifications</td>
+</tr>
+<tr class="odd">
+<td>Valid-looking value is stale</td>
+<td>Event or availability time omitted</td>
+<td>Check source timestamp and freshness</td>
+</tr>
+<tr class="even">
+<td>Unexpected spike</td>
+<td>Corporate action, genuine move or error</td>
+<td>Investigate rather than auto-delete</td>
+</tr>
+<tr class="odd">
+<td>Historical result changes after refresh</td>
+<td>Later correction overwrote earlier data</td>
+<td>Review version and point-in-time policy</td>
+</tr>
+<tr class="even">
+<td>Rejected rows disappear</td>
+<td>Quarantine or reporting gap</td>
+<td>Preserve counts and reasons under policy</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.9 — Date and Timestamp Normalization.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime</a></li>
+<li><a href="https://docs.python.org/3/library/csv.html">Python csv</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.07-schema-and-data-types.html">Previous · 19.7 — Schema and Data Types</a><a href="19.09-date-and-timestamp-normalization.html">Next · 19.9 — Date and Timestamp Normalization</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

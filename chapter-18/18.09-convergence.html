@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.9 — Convergence</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="189--convergence">18.9 — Convergence</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain convergence of Monte Carlo estimates; distinguish convergence in probability and almost sure convergence from a single observed run; relate independent-sample standard error to sample size; distinguish sampling error from bias and monitoring error; and design a reproducible convergence study.</p>
+<h2 id="1-what-converges">1. What converges?</h2>
+<p>A Monte Carlo estimator targets a specified model quantity, such as μ=E[X]. For independent identically distributed (IID) samples X₁,…,Xₙ with finite mean, the sample mean is:</p>
+<p><strong>X̄ₙ=(1/N)ΣᵢXᵢ.</strong></p>
+<p>The law of large numbers says that the sample mean converges to μ under its conditions. In particular, the strong law gives almost sure convergence for IID samples with finite absolute mean. Convergence in probability means that for every ε&gt;0, P(|X̄ₙ−μ|&gt;ε) tends to zero.</p>
+<p>Neither statement says every observed estimate must improve when N increases. Nor does it say the model or its inputs describe reality.</p>
+<h2 id="2-sampling-rate-and-the-central-limit-theorem">2. Sampling rate and the central limit theorem</h2>
+<p>If IID observations have finite, positive variance σ², then √N(X̄ₙ−μ)/σ approaches a standard normal distribution in distribution as N grows. This supports approximate intervals when its conditions and finite-sample behavior are suitable.</p>
+<p>The exact standard error for independent samples is <strong>σ/√N</strong>; estimate it by <strong>s/√N</strong> with sample standard deviation s. Four times as many independent samples approximately halve the standard error. The distribution of a single error is random, so the observed error need not halve.</p>
+<p>A heavy-tailed or dependent sample may need different methods; finite variance and independence must not be assumed without review.</p>
+<h2 id="3-analytical-benchmark">3. Analytical benchmark</h2>
+<p>Suppose X is 80, 100 or 120 with probabilities .25, .50 and .25. Then E[X]=100 and Var(X)=200. The theoretical standard error of the sample mean is:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Independent paths</th>
+<th style="text-align: right;">Theoretical SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1.41421</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">.70711</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">.14142</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40,000</td>
+<td style="text-align: right;">.07071</td>
+</tr>
+</tbody>
+</table>
+</div><p>These describe variation across repeated independent samples. They are not guaranteed bounds on a particular run.</p>
+<h2 id="4-nested-sample-sizes">4. Nested sample sizes</h2>
+<p>A convergence table may report the first 100, 400 and 10,000 observations of one stream. These estimates share observations and are dependent; the table shows how one running estimate evolves. It does not provide independent replications or prove coverage.</p>
+<p>Independent replications, using properly constructed independent streams, help assess variation between runs. Record how streams were created; arbitrarily different seeds alone do not establish mathematical independence.</p>
+<h2 id="5-error-sources">5. Error sources</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Example</th>
+<th>Will more paths fix it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sampling error</td>
+<td>Finite independent draws</td>
+<td>Usually reduces its scale</td>
+</tr>
+<tr class="even">
+<td>Model error</td>
+<td>Wrong return distribution</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Parameter error</td>
+<td>Uncertain volatility estimate</td>
+<td>Not by itself</td>
+</tr>
+<tr class="even">
+<td>Time discretization</td>
+<td>Approximate path dynamics</td>
+<td>Not by itself</td>
+</tr>
+<tr class="odd">
+<td>Monitoring error</td>
+<td>Barrier crossing between observation dates</td>
+<td>Not by itself</td>
+</tr>
+<tr class="even">
+<td>Implementation error</td>
+<td>Wrong payoff or units</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Floating-point error</td>
+<td>Overflow or cancellation</td>
+<td>Not necessarily</td>
+</tr>
+</tbody>
+</table>
+</div><p>A simulation can converge toward the expectation of the wrong model. Separate path count, time-step refinement and assumptions when designing experiments.</p>
+<h2 id="6-convergence-in-a-financial-payoff">6. Convergence in a financial payoff</h2>
+<p>For the three-state payoff above, discounting one year at an annual effective rate of 5% gives an exact model mean <strong>100/1.05≈95.2381</strong>. Discount each sample consistently and compare its sample mean with this analytical value.</p>
+<p>This is an expectation under the stated probabilities and discount rate. It is not automatically a market-consistent price; a risk-neutral pricing model requires appropriate measure and discounting assumptions.</p>
+<h2 id="7-rare-event-convergence">7. Rare-event convergence</h2>
+<p>For IID Bernoulli indicators of an event with probability p, the event frequency estimates p, with theoretical standard error √[p(1−p)/N]. If p=.001 and N=1,000, the expected event count is only one. An observed count of zero does not establish that p=0.</p>
+<p>The plug-in standard error is zero when the observed frequency is zero or one; it is misleading as a measure of uncertainty at the boundary. Use an appropriate binomial interval or rare-event method and assess whether the sample size is adequate.</p>
+<h2 id="8-confidence-intervals-and-stopping">8. Confidence intervals and stopping</h2>
+<p>A fixed-sample nominal 95% normal interval is <strong>X̄±1.96s/√N</strong> where the approximation is appropriate. It addresses sampling variability under assumptions and does not automatically include model error or bias. Small or skewed samples and rare events may need other methods.</p>
+<p>Repeatedly checking a fixed-N interval and stopping as soon as it becomes narrow can alter its coverage. Predefine a sample size or use a confidence sequence or other method designed for sequential stopping.</p>
+<h2 id="9-time-grid-refinement">9. Time-grid refinement</h2>
+<p>For a path-dependent payoff, compare results at different time steps while separately controlling sampling uncertainty. Exact GBM updates at grid times do not reveal a barrier crossing between those times. A finer discrete grid changes the monitoring approximation; continuous monitoring may require a bridge or other validated method.</p>
+<p>When comparing grids, paired random inputs can reduce the variance of differences if constructed consistently. Estimate uncertainty from independent paired differences. Pairing does not guarantee variance reduction.</p>
+<h2 id="10-reproducible-convergence-study">10. Reproducible convergence study</h2>
+<p>Record the estimand, model and measure, units, benchmark, sample sizes, stream design, seed, generator, software versions and stopping rules. Run multiple replications when feasible and report estimate, SE and error relative to a reference. Do not use one convenient seed as validation.</p>
+<p>Test an analytically known special case, deterministic boundaries, input domains and nonfinite outcomes. Preserve actual output and investigate discrepancies instead of adjusting tolerances to make them pass.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>monte_carlo_convergence.py</code>. It generates a nested stream for the three-state benchmark. The reported prefix estimates are dependent because they share samples.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean: float
+    estimated_se: float
+    absolute_error: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def sample_payoffs(count: int, seed: int) -&gt; list[float]:
+    if type(count) is not int or count &lt; 2 or type(seed) is not int:
+        raise ValueError("count &gt;= 2 and integer seed required")
+    rng = random.Random(seed)
+    result = []
+    for _ in range(count):
+        u = rng.random()
+        result.append(80.0 if u &lt; 0.25 else (100.0 if u &lt; 0.75 else 120.0))
+    return result
+
+
+def summary(values: Iterable[float], reference: float) -&gt; Summary:
+    exact_reference = _number(reference)
+    try:
+        raw = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable observations required") from exc
+    if len(raw) &lt; 2:
+        raise ValueError("at least two observations required")
+    vals = list(map(_number, raw))
+    n = len(vals)
+    mean = sum(vals, Fraction(0)) / n
+    variance = sum(((x - mean) ** 2 for x in vals), Fraction(0)) / (n - 1)
+    return {
+        "count": n,
+        "mean": _report(mean),
+        "estimated_se": _sqrt(variance / n),
+        "absolute_error": _report(abs(mean - exact_reference)),
+    }
+
+
+def prefix_study(
+    samples: Iterable[float], sizes: Iterable[int], reference: float
+) -&gt; list[Summary]:
+    try:
+        vals, sizes = list(samples), list(sizes)
+    except TypeError as exc:
+        raise ValueError("iterable samples and sizes required") from exc
+    if not sizes or any(type(n) is not int or n &lt; 2 or n &gt; len(vals) for n in sizes):
+        raise ValueError("sizes must be integers between 2 and sample length")
+    if sizes != sorted(set(sizes)):
+        raise ValueError("sizes must be strictly increasing")
+    return [summary(vals[:n], reference) for n in sizes]
+
+
+def theoretical_se(standard_deviation: float, count: int) -&gt; float:
+    exact_standard_deviation = _number(standard_deviation)
+    if exact_standard_deviation &lt; 0 or type(count) is not int or count &lt; 1:
+        raise ValueError("nonnegative finite SD and positive integer count required")
+    return _sqrt(exact_standard_deviation * exact_standard_deviation / count)
+
+
+class ConvergenceTests(unittest.TestCase):
+    def test_replay(self) -&gt; None:
+        self.assertEqual(sample_payoffs(20, 42), sample_payoffs(20, 42))
+
+    def test_support(self) -&gt; None:
+        self.assertTrue(all(x in (80, 100, 120) for x in sample_payoffs(100, 1)))
+
+    def test_known_mean(self) -&gt; None:
+        self.assertEqual(summary([80, 100, 120], 100)["mean"], 100)
+
+    def test_known_se(self) -&gt; None:
+        self.assertAlmostEqual(
+            summary([80, 100, 120], 100)["estimated_se"], 20 / math.sqrt(3)
+        )
+
+    def test_constant(self) -&gt; None:
+        self.assertEqual(summary([100, 100], 100)["estimated_se"], 0)
+
+    def test_error(self) -&gt; None:
+        self.assertEqual(summary([80, 80], 100)["absolute_error"], 20)
+
+    def test_prefix_counts(self) -&gt; None:
+        self.assertEqual(
+            [x["count"] for x in prefix_study([80, 100, 120, 100], [2, 4], 100)], [2, 4]
+        )
+
+    def test_fourfold(self) -&gt; None:
+        self.assertAlmostEqual(theoretical_se(10, 400), theoretical_se(10, 100) / 2)
+
+    def test_bad_sizes(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            prefix_study([1, 2, 3], [3, 2], 0)
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            sample_payoffs(1, 42)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            summary([1, float("nan")], 0)
+
+    def test_bad_sd(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            theoretical_se(-1, 100)
+
+
+if __name__ == "__main__":
+    samples = sample_payoffs(10000, 42)
+    for row in prefix_study(samples, [100, 400, 10000], 100):
+        print(row)
+    unittest.main(verbosity=2)</code></pre>
+<p>This simple implementation stores all samples and recalculates each prefix; larger production workloads may need streaming summaries and a reviewed numerical algorithm. It does not calculate a confidence sequence or certify stream independence.</p>
+<p>Numeric observations/reference/SD inputs must be finite int/float values within finite float range, excluding booleans. Integer values remain exact and floats use displayed-decimal values. Invalid inputs and nonzero unreportable outputs (overflow or underflow to zero) raise <code>ValueError</code>. Absolute error is calculated before rounding the reported mean, and SE is calculated directly from rational variance/N so an intermediate SD need not be reportable. Summary accepts finite signed observations/reference and requires at least two values.</p>
+<p><code>theoretical_se</code> accepts a nonnegative finite SD and an arbitrary positive integer count (including one); it computes the scaled result without first converting the count to float. This supports theoretical counts beyond float range when the final SE is reportable, without allocating that many samples. Such numerical count support is not a claim that the corresponding simulation was run or is feasible. Source sampler counts still require at least two actual draws.</p>
+<p>Samples/sizes may be one-pass iterables. Prefix sizes must be nonempty, strictly increasing integer values between two and the sample length. Only observations in requested prefixes are validated; unused trailing records are ignored. A prefix table is dependent, and neither numerical precision nor finite examples certify LLN/CLT conditions, independence or coverage.</p>
+<p>For deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python monte_carlo_convergence.py
+python -m compileall -q monte_carlo_convergence.py</code></pre>
+<p>The twelve existing methods, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-mc-convergence-review/README.md">Section 18.9 QA review</a>; original failures and corrected execution are retained. Their presence does not establish statistical or financial certification.</p>
+<h2 id="12-twelve-step-lab">12. Twelve-step lab</h2>
+<ol type="1">
+<li>Define the three-state distribution and calculate its mean and variance.</li>
+<li>Calculate theoretical SE for 100, 400 and 10,000 independent paths.</li>
+<li>Save the code and record Python version and seed.</li>
+<li>Run a nested-prefix study and retain the output.</li>
+<li>Compare each sample mean to 100 and note that errors need not fall monotonically.</li>
+<li>Explain why prefix estimates are dependent.</li>
+<li>Repeat with several independently constructed streams and compare variation.</li>
+<li>Discount the analytical mean at 5% and state the probability measure assumptions.</li>
+<li>Calculate expected rare-event count for p=.001 and N=1,000.</li>
+<li>Describe why zero observed events does not prove zero probability.</li>
+<li>Run invalid-input and reference tests and retain actual evidence.</li>
+<li>Record sampling, model and monitoring limitations for the later Book 1 QA phase.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Estimand:</strong> What does X̄ estimate? <strong>Answer:</strong> The specified model mean.</li>
+<li><strong>LLN:</strong> Does every larger sample improve observed error? <strong>Answer:</strong> No.</li>
+<li><strong>Convergence:</strong> Does it validate the model? <strong>Answer:</strong> No.</li>
+<li><strong>Mean:</strong> Three-state model. <strong>Answer:</strong> 100.</li>
+<li><strong>Variance:</strong> Same model. <strong>Answer:</strong> 200.</li>
+<li><strong>SD:</strong> Same model. <strong>Answer:</strong> √200≈14.1421.</li>
+<li><strong>SE:</strong> N=100. <strong>Answer:</strong> Approximately 1.4142.</li>
+<li><strong>SE:</strong> N=400. <strong>Answer:</strong> Approximately .7071.</li>
+<li><strong>SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it.</li>
+<li><strong>Half SE:</strong> Required N multiplier? <strong>Answer:</strong> Approximately four.</li>
+<li><strong>Single error:</strong> Must it halve with fourfold N? <strong>Answer:</strong> No.</li>
+<li><strong>Prefix:</strong> Are nested estimates independent? <strong>Answer:</strong> No.</li>
+<li><strong>Replication:</strong> Why use multiple streams? <strong>Answer:</strong> To assess variation across runs.</li>
+<li><strong>Seed:</strong> Do different seeds prove independence? <strong>Answer:</strong> No.</li>
+<li><strong>CLT:</strong> Is finite positive variance one standard IID condition? <strong>Answer:</strong> Yes.</li>
+<li><strong>Dependence:</strong> Can IID SE always be used? <strong>Answer:</strong> No.</li>
+<li><strong>Bias:</strong> Does increasing paths remove wrong model assumptions? <strong>Answer:</strong> No.</li>
+<li><strong>Discount:</strong> 100 at 5% for one year. <strong>Answer:</strong> Approximately 95.2381.</li>
+<li><strong>Measure:</strong> Is that automatically a market price? <strong>Answer:</strong> No.</li>
+<li><strong>Rare event:</strong> p=.001, N=1,000. Expected count? <strong>Answer:</strong> 1.</li>
+<li><strong>Zero events:</strong> Is p necessarily zero? <strong>Answer:</strong> No.</li>
+<li><strong>Plug-in SE:</strong> Why problematic with zero events? <strong>Answer:</strong> It gives zero despite uncertainty.</li>
+<li><strong>Normal CI:</strong> Does it include model error automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Stopping:</strong> Does repeated fixed-N interval checking preserve coverage automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Time grid:</strong> Do more paths alone fix monitoring error? <strong>Answer:</strong> No.</li>
+<li><strong>Barrier:</strong> Can it cross between grid points? <strong>Answer:</strong> Yes.</li>
+<li><strong>Exact GBM update:</strong> Exact at what times? <strong>Answer:</strong> The sampled grid times under constant parameters.</li>
+<li><strong>Paired grids:</strong> What uncertainty unit is appropriate? <strong>Answer:</strong> Independent paired differences.</li>
+<li><strong>Pairing:</strong> Is variance reduction guaranteed? <strong>Answer:</strong> No.</li>
+<li><strong>Sample variance:</strong> Denominator for unbiased IID estimate? <strong>Answer:</strong> N−1.</li>
+<li><strong>Constant sample:</strong> Estimated SE? <strong>Answer:</strong> Zero, without proving population variance is zero.</li>
+<li><strong>Input units:</strong> Why record them? <strong>Answer:</strong> To interpret and reproduce outputs.</li>
+<li><strong>Reference:</strong> Why use an analytical mean? <strong>Answer:</strong> It provides a benchmark.</li>
+<li><strong>N=1:</strong> Can usual sample variance be calculated? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> Is it fixed by more samples? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Strong law:</strong> Under IID finite absolute mean, what converges almost surely? <strong>Answer:</strong> The sample mean.</li>
+<li><strong>Probability convergence:</strong> What happens to P(|X̄−μ|&gt;ε)? <strong>Answer:</strong> It tends to zero for each ε&gt;0.</li>
+<li><strong>Reproducibility:</strong> Name two records beyond seed. <strong>Answer:</strong> Generator and software version.</li>
+<li><strong>Evidence:</strong> Is a supplied test an executed test? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Error rises at a larger N</td>
+<td>Ordinary sampling variation</td>
+<td>Examine repeated runs and SE</td>
+</tr>
+<tr class="even">
+<td>SE does not scale as expected</td>
+<td>Dependence or changing model</td>
+<td>Inspect independent units and inputs</td>
+</tr>
+<tr class="odd">
+<td>Estimates stabilize at wrong value</td>
+<td>Model or implementation bias</td>
+<td>Compare analytical benchmark and assumptions</td>
+</tr>
+<tr class="even">
+<td>Zero rare events</td>
+<td>Event is rare or N is small</td>
+<td>Use suitable interval and sample-size analysis</td>
+</tr>
+<tr class="odd">
+<td>Barrier estimate changes with grid</td>
+<td>Monitoring approximation</td>
+<td>Study grid and continuous-monitoring method</td>
+</tr>
+<tr class="even">
+<td>Same seed differs across environments</td>
+<td>Generator or operation order changed</td>
+<td>Compare versions and run metadata</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.10 — Confidence and Simulation Error.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages">OpenStax Introductory Statistics 2e §7.1, sampling means and standard error</a></li>
+</ul>
+<p>The Decimal report calculations use explicit local arithmetic settings preserving the original input-dependent precision. Caller rounding, exponent and trap settings do not determine these reports. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-estimation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.08-monte-carlo-estimation.html">Previous · 18.8 — Monte Carlo Estimation</a><a href="18.10-confidence-and-simulation-error.html">Next · 18.10 — Confidence and Simulation Error</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

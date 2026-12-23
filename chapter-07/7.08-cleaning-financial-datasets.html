@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.8 — Cleaning Financial Datasets</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="78--cleaning-financial-datasets">7.8 — Cleaning Financial Datasets</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="781-purpose">7.8.1 Purpose</h2>
+<p>Cleaning financial data means applying documented transformations, validating their results, and retaining evidence about records that cannot be used. It does not mean deleting inconvenient rows until a calculation runs.</p>
+<p>This section combines the preceding lessons on reading, conversion and missingness into an auditable local component. It produces accepted records, rejected records and a row-level decision log. An accepted subset is useful for inspection, but it must not be mistaken for a complete portfolio when source records remain unresolved.</p>
+<h2 id="782-learning-objectives">7.8.2 Learning Objectives</h2>
+<ol type="1">
+<li>Separate approved normalization from correction of unknown facts.</li>
+<li>Preserve original records and source-row traceability.</li>
+<li>Detect duplicate keys after normalization.</li>
+<li>Reject all ambiguous duplicate records rather than picking an arbitrary winner.</li>
+<li>Validate numeric grammar, domains and currency conventions.</li>
+<li>Reconcile accepted and rejected record counts with the input.</li>
+<li>Check repeatability and the stability of normalized accepted content.</li>
+<li>Explain what further evidence is required before valuation.</li>
+</ol>
+<h2 id="783-cleaning-policy-before-code">7.8.3 Cleaning Policy Before Code</h2>
+<p>The synthetic input is a text DataFrame with exactly four ordered columns: asset, quantity, price and currency. Each record represents one holding at the same valuation instant. The intended model is long-only, common-currency USD, with compatible per-unit prices. There are no fees, trades, distributions, FX conversions or contract multipliers.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Approved normalization</th>
+<th>Validation after normalization</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>asset</td>
+<td>Strip surrounding whitespace</td>
+<td>Nonempty; preserve case and leading zeros; unique across the batch</td>
+</tr>
+<tr class="even">
+<td>quantity</td>
+<td>Strip surrounding whitespace</td>
+<td>Unsigned ordinary decimal text; finite value</td>
+</tr>
+<tr class="odd">
+<td>price</td>
+<td>Strip surrounding whitespace</td>
+<td>Same numeric grammar; finite value</td>
+</tr>
+<tr class="even">
+<td>currency</td>
+<td>Strip surrounding whitespace, then uppercase</td>
+<td>Must equal USD</td>
+</tr>
+</tbody>
+</table>
+</div><p>Trimming is allowed here because the declared source contract says surrounding whitespace is formatting noise. Earlier strict ingestion examples rejected it. These are different explicit boundary policies, not inconsistent descriptions of a pandas requirement.</p>
+<p>Asset case remains significant. ALPHA and alpha are distinct identifiers in this lab. Uppercasing every identifier could merge different instruments in another system. Currency uppercasing standardizes spelling; it does not convert EUR values into USD.</p>
+<p>No missing price is filled. No negative value is changed to its absolute value. No invalid numeric token is coerced into a usable zero. No unexpected currency is relabeled as USD.</p>
+<h2 id="784-source-identity-and-evidence">7.8.4 Source Identity and Evidence</h2>
+<p>The component assigns each input record a zero-based source_row ordinal after resetting the DataFrame index. This ordinal locates a record within this exact input ordering, even if the original index contains duplicates. It is not a global transaction identifier or physical CSV line number.</p>
+<p>Retain the original input alongside the outputs. The rejection report preserves its original field tokens, normalized asset identifier and reason codes. The decision log records source_row, whether any field changed during normalization, acceptance status and reasons. Accepted records retain source_row and normalized typed fields.</p>
+<p>For a persisted workflow, combine this local ordinal with a source-file hash or batch identifier, such as the byte evidence from Section 7.5. Reordering the input changes local ordinals. Do not treat the same ordinal from a different file as the same source record.</p>
+<p>The row-level changed flag identifies that normalization occurred; it is not a field-by-field before/after log. The retained raw input lets a reviewer reconstruct those differences. More detailed change logging is an appropriate extension.</p>
+<h2 id="785-duplicate-keys-after-normalization">7.8.5 Duplicate Keys After Normalization</h2>
+<p>Two records named BETA and space-padded BETA become the same normalized identifier. Duplicate detection must therefore follow the approved key normalization.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>duplicate = normalized.duplicated(subset=['asset'], keep=False)</code></pre>
+<p><code>keep=False</code> flags every occurrence of the duplicated asset, including the first. The lab rejects all records for that key. One of those rows may also have another error; that does not allow a competing row to become an unreviewed winner.</p>
+<p><code>drop_duplicates(keep='last')</code> would encode an ordering-based selection policy. Input order alone does not prove that a record is newer, authoritative or corrected. A source with revision numbers or event timestamps could define a precedence rule, but the rule and conflict behavior must be tested explicitly.</p>
+<p>A real position system may legitimately have multiple lots per asset. In that case, asset alone is not the correct key. Define the record grain, such as account, instrument and lot, before deciding which records are duplicates. The one-row-per-asset rule belongs to this fixture.</p>
+<h2 id="786-accepted-rejected-and-logged-records">7.8.6 Accepted, Rejected and Logged Records</h2>
+<p>The fixture contains six records:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>source_row</th>
+<th>Source issue</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>ALPHA and USD have formatting whitespace/case differences</td>
+<td>Accepted after permitted normalization</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>First BETA record</td>
+<td>Rejected as duplicate asset</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Padded BETA collides after trimming</td>
+<td>Rejected as duplicate asset</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>CASH record is valid</td>
+<td>Accepted</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>BAD has price token oops</td>
+<td>Rejected as invalid_price</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>EURO is denominated in EUR</td>
+<td>Rejected as unsupported_currency</td>
+</tr>
+</tbody>
+</table>
+</div><p>Two rows change during normalization: 0 and 2. Accepted values are ALPHA 600 and CASH 100. Their sum, 700, is only the accepted subset's value. The executable deliberately does not publish a portfolio total, because four source records remain unresolved.</p>
+<p>The required count identity is input rows = accepted rows + rejected rows. Each input ordinal also appears exactly once in the decision log. A rejected row can have multiple reason codes, so the number of reason occurrences can exceed the number of rejected records.</p>
+<p>Even zero rejections would not prove portfolio completeness: an entire missing record cannot be identified without an independently expected population or control total. The displayed readiness flag means only that this batch has no rejected rows under these local rules. It is not an economic certification.</p>
+<h2 id="787-numerical-and-input-contract">7.8.7 Numerical and Input Contract</h2>
+<p>Input contains 1–10,000 rows. Every cell must already be a string of at most 64 characters. Wrong schema, duplicate column names, nonstring cells and structural size violations fail the entire call rather than generating per-record rejection reports. The component expects parsed text, not an arbitrary file reader.</p>
+<p>Quantity and price accept zero or an unsigned ordinary decimal without signs, grouping separators, exponent notation or redundant leading zeros. Accepted values are converted to float64. Invalid tokens receive stable reason codes. Nonfinite derived values are rejected. With the 64-character token limit, enormous exponent notation is already outside the supported source language.</p>
+<p>Float64 is approximate; tiny products can underflow and large integer conversions can lose precision. This lab does not provide exact-cent accounting or unrestricted numerical-range support. Zero is allowed, but an empty token is invalid. These are independent data states.</p>
+<p>The output tables are mutable analysis artifacts. Market_value is calculated once; later edits do not update it automatically. No changes are made to the source DataFrame. The row/cell limits are teaching workload policies, not a peak-memory guarantee.</p>
+<h2 id="788-environment-and-file-setup">7.8.8 Environment and File Setup</h2>
+<p>Continue in the Chapter 7 environment. Recorded execution used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_78</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_78</code></pre>
+<p>Python 3.12 must already be installed. Save the following complete listings as <code>cleaning.py</code> and <code>test_cleaning.py</code> inside <code>pandas_lab_78</code>. The fixture is constructed locally in code; no earlier lab module or external data source is imported. Windows instructions were not executed locally.</p>
+<h2 id="789-complete-cleaner--cleaningpy">7.8.9 Complete Cleaner — cleaning.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Audited, bounded cleaning of text holdings records."""
+import re
+import numpy as np
+import pandas as pd
+
+FIELDS=['asset','quantity','price','currency']
+DECIMAL=re.compile(r'(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z')
+
+
+def clean(raw: object) -&gt; tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Trim fields and uppercase currency under this explicit source contract.
+
+    Asset case is significant. Any normalized duplicate asset quarantines all
+    of its rows, even when one row has another error. No aggregate is returned.
+    Source_row is a zero-based ordinal within this input, not a global key.
+    """
+    if not isinstance(raw,pd.DataFrame) or not 1&lt;=len(raw)&lt;=10_000:
+        raise ValueError('DataFrame with 1..10000 rows required')
+    if not raw.columns.is_unique or raw.columns.tolist()!=FIELDS:
+        raise ValueError('exact ordered source fields required')
+    for c in FIELDS:
+        if not raw[c].map(lambda x:isinstance(x,str) and len(x)&lt;=64).all():
+            raise ValueError('source cells must be strings of at most 64 characters')
+    source=raw.reset_index(drop=True).copy(deep=True)
+    normalized=source.apply(lambda col:col.str.strip())
+    normalized['currency']=normalized['currency'].str.upper()
+    changed=(normalized!=source).any(axis=1)
+    duplicates=normalized.duplicated(subset=['asset'],keep=False)
+    accepted=[]; rejected=[]; audit=[]
+    for i,row in normalized.iterrows():
+        reasons=[]; numbers={}
+        if not row['asset']: reasons.append('empty_asset')
+        if duplicates.loc[i]: reasons.append('duplicate_asset')
+        if row['currency']!='USD': reasons.append('unsupported_currency')
+        for name in ('quantity','price'):
+            text=row[name]
+            if not DECIMAL.fullmatch(text):
+                reasons.append('invalid_'+name)
+            else:
+                number=float(text)
+                if not np.isfinite(number): reasons.append('nonfinite_'+name)
+                else: numbers[name]=number
+        if not reasons:
+            with np.errstate(over='ignore',invalid='ignore'):
+                value=np.float64(numbers['quantity'])*np.float64(numbers['price'])
+            if not np.isfinite(value): reasons.append('nonfinite_value')
+        status='rejected' if reasons else 'accepted'
+        reason=';'.join(reasons)
+        audit.append({'source_row':i,'changed':bool(changed.loc[i]),'status':status,'reason':reason})
+        if reasons:
+            rejected.append({'source_row':i,**source.loc[i].to_dict(),
+                             'normalized_asset':row['asset'],'reason':reason})
+        else:
+            accepted.append({'source_row':i,'asset':row['asset'],**numbers,
+                             'currency':row['currency'],'market_value':float(value)})
+    good=pd.DataFrame(accepted,columns=['source_row',*FIELDS,'market_value'])
+    bad=pd.DataFrame(rejected,columns=['source_row',*FIELDS,'normalized_asset','reason'])
+    log=pd.DataFrame(audit)
+    assert len(good)+len(bad)==len(source)
+    assert log['source_row'].is_unique
+    return good,bad,log
+
+
+def fixture() -&gt; pd.DataFrame:
+    return pd.DataFrame([
+        [' ALPHA ','6','100',' usd '], ['BETA','3','100','USD'],
+        [' BETA ','3','101','USD'], ['CASH','1','100','USD'],
+        ['BAD','1','oops','USD'], ['EURO','1','100','EUR'],
+    ],columns=FIELDS)
+
+if __name__=='__main__':
+    good,bad,log=clean(fixture())
+    print(f'Input={len(log)}; accepted={len(good)}; rejected={len(bad)}')
+    print('Accepted assets: '+', '.join(good['asset']))
+    print(f'Changed rows: {int(log["changed"].sum())}')
+    print('Batch valuation ready: '+str(bad.empty))</code></pre>
+<p>The two final assertions document internal accounting invariants. They are not replacements for input validation; Python can disable assertions with optimization. Source-contract violations above are handled with explicit checks or record-level reasons.</p>
+<h2 id="7810-complete-tests--test_cleaningpy">7.8.10 Complete Tests — test_cleaning.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import unittest
+import pandas as pd
+from cleaning import clean,fixture,FIELDS
+
+class CleaningTests(unittest.TestCase):
+    def test_fixture_and_conservation(self) -&gt; None:
+        good,bad,log=clean(fixture())
+        self.assertEqual((len(good),len(bad),len(log)),(2,4,6))
+        self.assertEqual(good['asset'].tolist(),['ALPHA','CASH'])
+        self.assertEqual(good['market_value'].tolist(),[600,100])
+        self.assertEqual(int(log['changed'].sum()),2)
+        self.assertEqual(sorted(good['source_row'].tolist()+bad['source_row'].tolist()),list(range(6)))
+
+    def test_all_duplicates_rejected(self) -&gt; None:
+        good,bad,_=clean(fixture())
+        duplicate=bad.loc[bad['reason'].str.contains('duplicate_asset')]
+        self.assertEqual(duplicate['source_row'].tolist(),[1,2])
+        raw=pd.DataFrame([['A','1','oops','USD'],[' A ','1','100','USD']],columns=FIELDS)
+        self.assertTrue(clean(raw)[0].empty)
+
+    def test_original_tokens_and_multiple_reasons(self) -&gt; None:
+        raw=pd.DataFrame([[' A ','-1','bad','eur']],columns=FIELDS)
+        good,bad,log=clean(raw)
+        self.assertTrue(good.empty); self.assertEqual(bad.loc[0,'asset'],' A ')
+        self.assertEqual(bad.loc[0,'normalized_asset'],'A')
+        self.assertEqual(bad.loc[0,'reason'],'unsupported_currency;invalid_quantity;invalid_price')
+
+    def test_valid_zero_fraction_and_case(self) -&gt; None:
+        raw=pd.DataFrame([['00123','0.5','100','usd'],['NA','0','0','USD'],
+                          ['alpha','1','2','USD'],['ALPHA','1','2','USD']],columns=FIELDS)
+        good,bad,_=clean(raw)
+        self.assertTrue(bad.empty); self.assertEqual(good['asset'].tolist(),raw['asset'].tolist())
+        self.assertEqual(good['market_value'].tolist(),[50,0,2,2])
+
+    def test_schema_and_cell_type(self) -&gt; None:
+        for r in [fixture().drop(columns='price'),fixture().iloc[:0],fixture().assign(extra='x')]:
+            with self.assertRaises(ValueError): clean(r)
+        r=fixture(); r['price']=[1,2,3,4,5,6]
+        with self.assertRaises(ValueError): clean(r)
+
+    def test_invalid_fields(self) -&gt; None:
+        raw=pd.DataFrame([['','1','100','USD'],['A','1e2','100','USD'],
+                          ['B','1','','USD'],['C','1','inf','USD']],columns=FIELDS)
+        good,bad,_=clean(raw)
+        self.assertTrue(good.empty); self.assertEqual(len(bad),4)
+
+    def test_source_preservation_and_local_ordinals(self) -&gt; None:
+        raw=fixture(); raw.index=pd.Index([7,7,8,8,9,9]); before=raw.copy(deep=True)
+        good,bad,log=clean(raw)
+        self.assertEqual(log['source_row'].tolist(),list(range(6)))
+        good.loc[0,'price']=0
+        pd.testing.assert_frame_equal(raw,before)
+
+    def test_repeatable_and_idempotent_normalization(self) -&gt; None:
+        raw=fixture(); a=clean(raw); b=clean(raw)
+        for x,y in zip(a,b): pd.testing.assert_frame_equal(x,y)
+        # Reprocess accepted source fields; compare content, not original ordinals.
+        good=clean(raw)[0]; reclean,bad,log=clean(good[FIELDS].astype(str))
+        self.assertTrue(bad.empty); self.assertFalse(log['changed'].any())
+        pd.testing.assert_frame_equal(good[FIELDS].reset_index(drop=True),
+                                      reclean[FIELDS].reset_index(drop=True))
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="7811-execute-and-review">7.8.11 Execute and Review</h2>
+<p>Run from the parent directory containing <code>pandas_lab_78</code>, in the activated environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python pandas_lab_78/cleaning.py
+python -m unittest discover -s pandas_lab_78 -v
+python -m compileall -q pandas_lab_78</code></pre>
+<p>These commands also work in activated PowerShell. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>Input=6; accepted=2; rejected=4
+Accepted assets: ALPHA, CASH
+Changed rows: 2
+Batch valuation ready: False</code></pre>
+<p>Recorded evidence: all eight test methods, the demonstration and compilation passed on the stated Linux runtime. Tests account for every fixture row and confirm the source remains unchanged. No external financial feed or deployment was exercised.</p>
+<h2 id="7812-verification-and-repeatability">7.8.12 Verification and Repeatability</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Checked behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixture and conservation</td>
+<td>2 accepted + 4 rejected = 6 input rows; expected accepted values</td>
+</tr>
+<tr class="even">
+<td>Duplicate policy</td>
+<td>Both normalized duplicate records rejected, including when another error is present</td>
+</tr>
+<tr class="odd">
+<td>Evidence</td>
+<td>Original tokens retained; multiple reason codes preserved</td>
+</tr>
+<tr class="even">
+<td>Valid alternatives</td>
+<td>Zero/fractional quantities, leading-zero/NA identifiers and case-sensitive assets accepted</td>
+</tr>
+<tr class="odd">
+<td>Structural contract</td>
+<td>Wrong schema, empty input and numeric source objects rejected</td>
+</tr>
+<tr class="even">
+<td>Field rejection</td>
+<td>Empty asset, exponent quantity, blank and infinite-looking prices rejected</td>
+</tr>
+<tr class="odd">
+<td>Ownership and identity</td>
+<td>Raw input preserved; local ordinals independent of duplicate source indexes</td>
+</tr>
+<tr class="even">
+<td>Stability</td>
+<td>Same input produces identical outputs; normalized accepted content survives a separate reprocessing check</td>
+</tr>
+</tbody>
+</table>
+</div><p>The reprocessing test selects accepted source fields and explicitly converts them back to text before invoking the text-boundary cleaner again. It compares normalized content, not original ordinals, because the accepted subset becomes a new local batch. This is a limited normalization-stability check, not a claim that every output table is directly accepted as input or that provenance remains identical across batches.</p>
+<h2 id="7813-troubleshooting">7.8.13 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely explanation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Valid-looking row rejected as duplicate</td>
+<td>Another row has the same normalized key</td>
+<td>Review all source records for that key</td>
+</tr>
+<tr class="even">
+<td>Changed row is still rejected</td>
+<td>Formatting normalization did not resolve a semantic error</td>
+<td>Inspect reason codes; do not confuse changed with repaired</td>
+</tr>
+<tr class="odd">
+<td>Accepted value differs from a full control total</td>
+<td>Rejected or entirely absent records remain</td>
+<td>Reconcile population and source controls before valuation</td>
+</tr>
+<tr class="even">
+<td>Entire call fails</td>
+<td>Structural contract violated</td>
+<td>Fix the parser/schema boundary before row cleaning</td>
+</tr>
+<tr class="odd">
+<td>Asset case produces separate rows</td>
+<td>Case sensitivity is explicit in this fixture</td>
+<td>Consult the identifier system before adding normalization</td>
+</tr>
+<tr class="even">
+<td>Reprocessing has different source_row values</td>
+<td>A subset became a new local input</td>
+<td>Preserve original batch identity and ordinal separately</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="7814-exercises">7.8.14 Exercises</h2>
+<ol type="1">
+<li>Inspect all three output tables and identify the source records behind each rejection.</li>
+<li>Add a valid record with leading-zero identifier 00007 and confirm spelling is preserved.</li>
+<li>Add a third BETA record with an invalid price and confirm all BETA rows remain rejected.</li>
+<li>Propose a lot-level composite key and explain why the current asset-level duplicate rule would be wrong for it.</li>
+<li>Add field-level before/after change records without modifying original input.</li>
+<li>Explain why relabeling EUR as USD without conversion is not cleaning.</li>
+<li>Design an expected-asset-set check that runs after rejection handling and before valuation.</li>
+<li>Extend the audit with a source batch hash and policy version; distinguish those fields from the local row ordinal.</li>
+</ol>
+<h2 id="7815-primary-references">7.8.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.Series.str.strip.html">pandas 2.2.3: Series.str.strip</a>, for surrounding-whitespace removal.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.duplicated.html">pandas 2.2.3: DataFrame.duplicated</a>, for key-subset duplicate detection and keep=False behavior.</li>
+</ul>
+<p>Versioned official references were checked. Financial policies, fixtures, explanations and test implementations are original instructional material.</p>
+<h2 id="7816-editorial-record">7.8.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined normalization, duplicate rejection and source-row evidence policies.</li>
+<li><strong>Technical + Source Review:</strong> checked official API behavior, row conservation, eight tests and demonstration output.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, run commands, partial-batch interpretation and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> eight tests, demonstration and compilation passed in the stated Linux environment. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.9 — Date and Time Indexes.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.07-missing-financial-data.html">Previous · 7.7 — Missing Financial Data</a><a href="7.09-date-and-time-indexes.html">Next · 7.9 — Date and Time Indexes</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

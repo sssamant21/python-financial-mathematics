@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.13 — Solutions and Reference Implementations</title><link rel="stylesheet" href="../../book.css"></head><body><nav aria-label="Book navigation"><a href="../../index.html">Book contents</a> <a href="../README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="213--solutions-and-reference-implementations">2.13 — Solutions and Reference Implementations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models<br>
+<strong>Companion To:</strong> 2.13 — Exercises and Applied Problems</p></details>
+<h2 id="purpose">Purpose</h2>
+<p>This companion provides reference solutions for the 60 exercises in Section 2.13. The implementations are reference solutions rather than the only acceptable solutions. Equivalent implementations are valid when they preserve the same Python behavior, financial assumptions, period conventions, numerical policy, and reconciliation rules.</p>
+<p>A strong solution demonstrates correct Python control flow, correct financial interpretation, explicit assumptions, appropriate validation, independent scenario state, correct period boundaries, deliberate stopping and skipping rules, appropriate numerical policy, reconciliation where applicable, and explainable outcomes.</p>
+<p>Unless otherwise stated, <code>from decimal import Decimal</code> is assumed where <code>Decimal</code> values are used.</p>
+<blockquote>
+<p><strong>Correct financial control flow requires both correct Python logic and correct financial interpretation.</strong></p>
+</blockquote>
+<hr>
+<h2 id="solutions-213121313--conditions-and-decisions">Solutions 2.13.1–2.13.13 — Conditions and Decisions</h2>
+<h3 id="2131--target-test">2.13.1 — Target Test</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>balance = Decimal("87500")
+target = Decimal("100000")
+target_reached = balance &gt;= target
+print(target_reached)</code></pre>
+<p>Expected: <code>False</code>. The financial rule is target reached iff <code>B &gt;= T</code>.</p>
+<h3 id="2132--positive-negative-and-zero-cash-flow">2.13.2 — Positive, Negative, and Zero Cash Flow</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>cash_flow = Decimal("-2500")
+is_positive = cash_flow &gt; 0
+is_negative = cash_flow &lt; 0
+is_zero = cash_flow == 0</code></pre>
+<p>Expected classification: negative. Zero is an observed value and should not automatically be interpreted as missing.</p>
+<h3 id="2133--valid-discount-rate">2.13.3 — Valid Discount Rate</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>discount_rate = Decimal("0.08")
+is_valid = Decimal("0") &lt;= discount_rate &lt;= Decimal("0.25")</code></pre>
+<p>Expected: <code>True</code>. The 0%–25% interval is an exercise-defined rule, not a universal standard.</p>
+<h3 id="2134--compound-financial-condition">2.13.4 — Compound Financial Condition</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>investment = Decimal("50000")
+expected_return = Decimal("0.07")
+years = 8
+passes_screen = investment &gt; 0 and expected_return &gt; 0 and years &gt;= 5</code></pre>
+<p>Expected: <code>True</code>.</p>
+<h3 id="2135--none-versus-zero">2.13.5 — <code>None</code> Versus Zero</h3>
+<p>Use <code>cash_flow is None</code> to detect missing data. Do not use <code>if not cash_flow</code> when zero and missing have different meanings.</p>
+<h3 id="2136--stable-growth-relationship">2.13.6 — Stable-Growth Relationship</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>discount_rate = Decimal("0.09")
+growth_rate = Decimal("0.03")
+valid_relationship = discount_rate &gt; growth_rate</code></pre>
+<p>Expected: <code>True</code>. At <code>r = g = 0.03</code> the strict condition is false; at <code>r = 0.02</code>, <code>g = 0.03</code> it is also false. The strict <code>r &gt; g</code> relationship is the selected exercise condition; a complete stable-growth valuation needs its own cash-flow, rate, and convergence assumptions.</p>
+<h3 id="2137--supported-loan-amount">2.13.7 — Supported Loan Amount</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>loan_amount = Decimal("250000")
+supported = Decimal("1000") &lt;= loan_amount &lt;= Decimal("500000")</code></pre>
+<p>Expected: <code>True</code> at 250,000; the logical equivalent is <code>loan_amount &gt;= Decimal("1000") and loan_amount &lt;= Decimal("500000")</code>. Both endpoints pass; 999.99 and 500000.01 fail. See the complete executable example for 2.13.7 at the end of this companion.</p>
+<h3 id="2138--dependency-aware-short-circuit-reasoning">2.13.8 — Dependency-Aware Short-Circuit Reasoning</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>if (
+    annual_return is not None
+    and isinstance(annual_return, Decimal)
+    and annual_return.is_finite()
+):
+    print("Usable Decimal rate.")</code></pre>
+<p>Dependency: presence → representation → dependent operation → finiteness. A non-None string, float or bool does not support the required Decimal method. The <code>isinstance</code> test also permits subclasses, so this illustration assumes ordinary Decimal behavior; a strict external-input contract may require exact representation and additional validation, as in Section 2.11.</p>
+<h3 id="2139--investment-outcome-classification">2.13.9 — Investment Outcome Classification</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>annual_return = Decimal("0.06")
+if annual_return &lt; 0:
+    classification = "negative"
+elif annual_return == 0:
+    classification = "zero"
+else:
+    classification = "positive"</code></pre>
+<p>Expected: positive.</p>
+<h3 id="21310--educational-liquidity-classification">2.13.10 — Educational Liquidity Classification</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>cash_ratio = Decimal("0.75")
+if cash_ratio &lt; Decimal("0.5"):
+    classification = "Low liquidity"
+elif cash_ratio &lt; Decimal("1.0"):
+    classification = "Moderate liquidity"
+else:
+    classification = "High liquidity"</code></pre>
+<p>Expected: Moderate liquidity. Thresholds are educational boundaries.</p>
+<h3 id="21311--target-classification">2.13.11 — Target Classification</h3>
+<p>For <code>balance=102500</code> and <code>target=100000</code>, the result is <code>Above target</code>. The other two states are below and exactly at target; see complete executable example 2.13.11 below.</p>
+<h3 id="21312--educational-investment-screen">2.13.12 — Educational Investment Screen</h3>
+<p>The screen requires all three conditions: positive investment, positive expected return and at least five years. See complete executable example 2.13.12 below. A programmed screen evaluates only its explicit rules. Passing a programmed screen does not establish suitability and is not an investment recommendation.</p>
+<h3 id="21313--contribution-rule">2.13.13 — Contribution Rule</h3>
+<p>Under the exercise rule, balance below target means Contribution required, and equality or above means Target already funded. See complete executable example 2.13.13 below. Real planning can require liquidity, taxes, liabilities, income, risk, time horizon, contribution limits, and other objectives.</p>
+<hr>
+<h2 id="solutions-2131421319--iteration">Solutions 2.13.14–2.13.19 — Iteration</h2>
+<h3 id="21314--annual-contributions">2.13.14 — Annual Contributions</h3>
+<p>Starting at 10,000 and adding 2,500 annually for five years produces: 12,500; 15,000; 17,500; 20,000; 22,500. See the complete printing loop below.</p>
+<h3 id="21315--compound-investment">2.13.15 — Compound Investment</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>for year in range(1, 11):
+    balance *= Decimal("1") + annual_return</code></pre>
+<p>implements <code>B_t = B_(t-1)(1+r)</code>. The complete implementation below initializes the model and prints every labeled ending balance.</p>
+<h3 id="21316--contributions-and-return">2.13.16 — Contributions and Return</h3>
+<p>End-of-year contribution:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>balance *= Decimal("1") + annual_return
+balance += annual_contribution</code></pre>
+<p>implements <code>B_t = B_(t-1)(1+r) + C</code>.</p>
+<p>Beginning-of-year contribution reverses those operations and implements <code>B_t = (B_(t-1)+C)(1+r)</code>. Each contribution then earns one extra year's return relative to the end-of-year convention. See the five-period implementation below.</p>
+<h3 id="21317--reach-a-savings-target">2.13.17 — Reach a Savings Target</h3>
+<p>Starting at 20,000 with annual contributions of 5,000 reaches 50,000 in year 6. The bounded implementation below checks period 0 before making any contribution, checks attainment after each update, includes year 20, and reports failure if the horizon ends first.</p>
+<h3 id="21318--target-with-compound-growth">2.13.18 — Target with Compound Growth</h3>
+<p>Starting at 25,000, compounding at 5%, and targeting 75,000 produces a verified first crossing in <strong>year 23</strong>. Internal balance: <code>76788.09389794523393896448224</code>; displayed: <code>$76,788.09</code>. This assumes the default 28-digit Decimal arithmetic context. The bounded implementation below checks period 0 first and then attainment after each completed year, including year 30; it reports failure if the target remains unmet.</p>
+<h3 id="21319--why-a-while-boundary-matters">2.13.19 — Why a <code>while</code> Boundary Matters</h3>
+<p>With a finite positive starting balance and a target above it, the ideal exact recurrence at 5% grows toward the target. A zero balance stays zero; a negative balance moves farther down when multiplied by 1.05, so neither reaches a positive target. Rounding under insufficient working precision can cause stagnation even with positive growth. A zero rate yields no progress; a negative rate between -100% and zero reduces a positive balance. Use validated inputs, a finite horizon and an explicit success/failure result. Distinguish a financial projection horizon from an execution safety limit; reaching either limit does not establish financial success.</p>
+<hr>
+<h2 id="solutions-2132021325--cash-flows-and-periods">Solutions 2.13.20–2.13.25 — Cash Flows and Periods</h2>
+<h3 id="21320--total-cash-flow">2.13.20 — Total Cash Flow</h3>
+<p><code>-10000 + 3000 + 3500 + 4000 = 500</code>. This arithmetic total ignores timing and is not a present value or an investment-return calculation. The iteration below adds the amounts without discounting.</p>
+<h3 id="21321--positive-and-negative-cash-flows">2.13.21 — Positive and Negative Cash Flows</h3>
+<p>For the preceding cash-flow list, positive=3, negative=1, zero=0, and the classifications reconcile to four observations. The sum of counts must equal the observation count, not the monetary sum of 500. See the counting loop below.</p>
+<h3 id="21322--discounted-cash-flows">2.13.22 — Discounted Cash Flows</h3>
+<p>For cash flows 5,000, 6,000, and 7,000 at end-of-year periods 1–3 with an effective annual discount rate of 8%:</p>
+<ul>
+<li>Period 1 PV: <code>4629.629629629629629629629630</code></li>
+<li>Period 2 PV: <code>5144.032921810699588477366255</code></li>
+<li>Period 3 PV: <code>5556.825687141187827058883300</code></li>
+<li>Total: <code>15330.48823858151704516587918</code></li>
+<li>Displayed total: <code>$15,330.49</code></li>
+</ul>
+<p>The effective annual rate matches the annual periods; using a monthly rate with annual exponents would not represent this model. Period 1 is the first year-end cash flow. Sum the unquantized present values under the 28-digit context and round only for display. See the complete implementation below.</p>
+<h3 id="21323--generate-financial-years">2.13.23 — Generate Financial Years</h3>
+<p><code>range(1, 16)</code> generates years 1–15 because the stop boundary is exclusive. The complete printing loop below explicitly includes year 15.</p>
+<h3 id="21324--period-0-and-future-periods">2.13.24 — Period 0 and Future Periods</h3>
+<p>Period 0 is initial state; periods 1–10 are future modeled periods. Print the initial state separately so it does not cause an additional growth, payment or other future-period transition.</p>
+<h3 id="21325--quarterly-period-numbers">2.13.25 — Quarterly Period Numbers</h3>
+<p>Five years × four quarters produces 20 ordinal periods. These are not calendar dates. The runnable solution below generates all 20 labels.</p>
+<hr>
+<h2 id="solutions-2132621332--nested-and-loop-control">Solutions 2.13.26–2.13.32 — Nested and Loop Control</h2>
+<h3 id="21326--scenario--year-projection">2.13.26 — Scenario × Year Projection</h3>
+<p>Reset <code>balance = initial_investment</code> inside the outer scenario loop so every scenario receives independent state. The complete projection below reports each of the five balances for all three rates.</p>
+<h3 id="21327--year--quarter-model">2.13.27 — Year × Quarter Model</h3>
+<p>For three years and four quarters, the final observation is Year 3, Quarter 4, Period 12. The complete nested loop below calculates every ordinal with t = (year − 1) × 4 + quarter.</p>
+<h3 id="21328--scenario-contamination">2.13.28 — Scenario Contamination</h3>
+<p>The defect is carrying the ending state of one scenario into the next scenario's opening balance. Move initialization inside the scenario loop, before the inner period loop, as demonstrated below. Scenario-specific mutable state belongs inside scenario iteration unless deliberate state sharing is part of the model.</p>
+<h3 id="21329--first-target-crossing">2.13.29 — First Target Crossing</h3>
+<p>Starting at 20,000, compounding at 6%, and targeting 50,000 produces a verified first crossing in <strong>year 16</strong>. Internal balance: <code>50807.03369371342399599899208</code>; displayed: <code>$50,807.03</code>. Check period 0 before applying any return, stop at the first crossing and report failure when the horizon is exhausted. The primary bounded implementation below retains the 28-digit Decimal recurrence.</p>
+<h3 id="21330--skip-missing-observations">2.13.30 — Skip Missing Observations</h3>
+<p>For the supplied list, processed=3 and missing=2, with arithmetic total 6000. Verify <code>processed + missing == len(cash_flows)</code>. Zero is an observed amount, not missing. The complete counting loop follows below.</p>
+<h3 id="21331--reject-invalid-scenarios">2.13.31 — Reject Invalid Scenarios</h3>
+<p>For 5%, NaN, -110%, and 8%, evaluated=2 and rejected=2. Validate finiteness before the project domain <code>r &gt; -1</code>. With untrusted data, first check representation (e.g. a Decimal instance rather than raw text, Boolean or None); only then call Decimal methods. The complete implementation below counts both dispositions.</p>
+<h3 id="21332--loop-else">2.13.32 — Loop <code>else</code></h3>
+<p>A loop <code>else</code> suite executes when the loop terminates normally without executing <code>break</code>. The 25-year bounded search below uses the exercise 29 starting balance, target and effective annual rate, handles period 0 separately and reports failure via the loop's else suite.</p>
+<hr>
+<h2 id="solutions-2133321338--defensive-validation">Solutions 2.13.33–2.13.38 — Defensive Validation</h2>
+<h3 id="21333--validate-investment-amount">2.13.33 — Validate Investment Amount</h3>
+<p>Require a finite value greater than zero.</p>
+<h3 id="21334--validate-a-contribution">2.13.34 — Validate a Contribution</h3>
+<p>Require a finite value greater than or equal to zero. Zero is valid under this model. Truthiness would reject it as falsy, confusing a permitted zero contribution with an absent or invalid amount.</p>
+<h3 id="21335--validate-a-financial-period">2.13.35 — Validate a Financial Period</h3>
+<p>Require an integer, explicitly reject <code>bool</code>, require a positive value, and enforce the model's supported horizon.</p>
+<h3 id="21336--validate-finite-rates">2.13.36 — Validate Finite Rates</h3>
+<p><code>Decimal("0.05")</code> is finite. <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code> are non-finite.</p>
+<h3 id="21337--cross-field-validation">2.13.37 — Cross-Field Validation</h3>
+<p>For the simplified stable-growth relationship, require <code>discount_rate &gt; growth_rate</code>. Passing the mathematical relationship does not establish financial plausibility.</p>
+<h3 id="21338--validation-order">2.13.38 — Validation Order</h3>
+<p>Dependency order: presence → conversion/representation → finite-value validation → domain validation → relationship validation → financial plausibility. Compare related fields only after each is known to have the required type, a finite value and an acceptable individual domain.</p>
+<hr>
+<h2 id="solutions-2133921345--applied-financial-problems">Solutions 2.13.39–2.13.45 — Applied Financial Problems</h2>
+<h3 id="21339--savings-goal-analyzer">2.13.39 — Savings Goal Analyzer</h3>
+<p>For initial balance 15,000, annual contribution 6,000, annual return 4%, target 75,000, and end-of-year contributions, the verified first crossing is <strong>year 8</strong>. Exact internal balance: <code>75813.8933168701440000</code>; displayed: <code>$75,813.89</code>.</p>
+<h3 id="21340--multi-scenario-savings-goal">2.13.40 — Multi-Scenario Savings Goal</h3>
+<p>Validate finiteness and the project return domain <code>r &gt; -1</code>, reset state per scenario, handle period 0, and reconcile evaluated/rejected and reached/not-reached counts.</p>
+<p>Verified results:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Return</th>
+<th style="text-align: right;">Target Year</th>
+<th style="text-align: right;">Ending Balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">$76,454.16</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">$75,813.89</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">$83,292.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">$79,244.18</td>
+</tr>
+</tbody>
+</table>
+</div><p>All four supplied scenarios are accepted and reach the target.</p>
+<h3 id="21341--cash-flow-quality-review">2.13.41 — Cash-Flow Quality Review</h3>
+<p>Verified: processed=4, missing=2, rejected=1; positive=2, negative=1, zero=1. Reconcile both levels.</p>
+<h3 id="21342--discount-rate-scenario-grid">2.13.42 — Discount-Rate Scenario Grid</h3>
+<p>For this educational model require <code>r &gt; -1</code> before discounting; this is a project-specific supported domain. Verified total PVs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Discount Rate</th>
+<th style="text-align: right;">Total Present Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">$34,045.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">$32,708.21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">$31,454.81</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="21343--contribution-timing-comparison">2.13.43 — Contribution Timing Comparison</h3>
+<p>Verified after five years from 10,000 with 2,000 annual contributions and 5% return:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Timing</th>
+<th style="text-align: right;">Ending Balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>End-of-year</td>
+<td style="text-align: right;">$23,814.08</td>
+</tr>
+<tr class="even">
+<td>Beginning-of-year</td>
+<td style="text-align: right;">$24,366.64</td>
+</tr>
+</tbody>
+</table>
+</div><p>Under beginning-of-year timing, each modeled contribution receives the return for the period in which it is contributed.</p>
+<h3 id="21344--internal-precision-and-target-crossing">2.13.44 — Internal Precision and Target Crossing</h3>
+<p>For <code>balance=Decimal("99999.996")</code> and <code>target=Decimal("100000.00")</code>, the internal comparison is <code>False</code>, while two-decimal display is <code>100,000.00</code>. Internal arithmetic, business quantization, and display formatting are distinct layers. Under an explicitly specified half-even cent-quantized business policy, the cent balance is 100,000.00 and the comparison is True; mere formatting does not change the stored model balance.</p>
+<h3 id="21345--earliest-target-reaching-scenarios">2.13.45 — Earliest Target-Reaching Scenarios</h3>
+<p>Track <code>earliest_year</code> and a list of <code>earliest_scenarios</code>; replace the list only when an earlier year appears and append on ties. Earliest target attainment does not establish investment superiority.</p>
+<hr>
+<h2 id="solutions-2134621352--debugging-and-code-review">Solutions 2.13.46–2.13.52 — Debugging and Code Review</h2>
+<h3 id="21346--off-by-one-error">2.13.46 — Off-by-One Error</h3>
+<p>Use <code>range(1, maximum_years + 1)</code> when the maximum year must be included.</p>
+<h3 id="21347--state-reset-error">2.13.47 — State-Reset Error</h3>
+<p>Reset scenario-specific mutable state inside the outer scenario loop.</p>
+<h3 id="21348--validation-error">2.13.48 — Validation Error</h3>
+<p>Use <code>isinstance(years, int) and not isinstance(years, bool)</code> before domain checks.</p>
+<h3 id="21349--non-finite-error">2.13.49 — Non-Finite Error</h3>
+<p>Validate representation → finiteness → domain. Do not rely on incidental comparison behavior of non-finite values.</p>
+<h3 id="21350--rounding-error">2.13.50 — Rounding Error</h3>
+<p>Use the internal balance for target comparison; use formatting only for presentation unless the business model explicitly requires quantization before comparison.</p>
+<h3 id="21351--silent-exclusion">2.13.51 — Silent Exclusion</h3>
+<p>Count skipped/missing observations and reconcile them with processed observations.</p>
+<h3 id="21352--financial-timing-defect">2.13.52 — Financial Timing Defect</h3>
+<p>For end-of-year contributions, apply return first and contribution second. Operation order changes the recurrence.</p>
+<hr>
+<h2 id="solutions-2135321358--conceptual-review">Solutions 2.13.53–2.13.58 — Conceptual Review</h2>
+<h3 id="21353--control-flow-as-model-logic">2.13.53 — Control Flow as Model Logic</h3>
+<p>Checking a target before a period update evaluates beginning-of-period state; checking after return and contribution evaluates end-of-period state.</p>
+<h3 id="21354--validation-versus-defaulting">2.13.54 — Validation Versus Defaulting</h3>
+<p>Validation is not defaulting. Replacing invalid input with a default changes the model input and is a policy decision.</p>
+<h3 id="21355--validation-versus-clamping">2.13.55 — Validation Versus Clamping</h3>
+<p>Validation is not clamping. Silently replacing 30% with 25% changes the assumption and can harm reproducibility and auditability.</p>
+<h3 id="21356--scenario-versus-forecast">2.13.56 — Scenario Versus Forecast</h3>
+<p>Scenario ≠ probability ≠ forecast. Probabilistic interpretation requires justified probabilities or a calibrated return distribution, including relevant dependence and time-horizon assumptions; scenario labels alone provide none of these.</p>
+<h3 id="21357--mathematical-validity-versus-financial-plausibility">2.13.57 — Mathematical Validity Versus Financial Plausibility</h3>
+<p><code>r=20%</code> and <code>g=19%</code> satisfy <code>r &gt; g</code>, but that alone does not establish economic plausibility. The one-percentage-point spread magnifies terminal value and sensitivity; 19% perpetual growth needs evidence of sustainable long-run growth, and 20% needs a discount-rate basis consistent with the cash flows and risk.</p>
+<h3 id="21358--explainable-rejection">2.13.58 — Explainable Rejection</h3>
+<p>Record explicit rejection reasons to support debugging, auditability, reconciliation, governance, reproducibility, and review.</p>
+<hr>
+<h2 id="solution-21359--investment-scenario-analyzer-from-scratch">Solution 2.13.59 — Investment Scenario Analyzer from Scratch</h2>
+<p>Inputs:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>initial_investment = Decimal("30000.00")
+annual_contribution = Decimal("6000.00")
+target_balance = Decimal("150000.00")
+maximum_years = 25
+return_scenarios = [
+    Decimal("0.02"), Decimal("0.04"), Decimal("0.06"),
+    Decimal("0.08"), Decimal("NaN"), Decimal("-1.10"),
+]</code></pre>
+<p>Use the <a href="../2.12-chapter-project-investment-scenario-analyzer.html">Section 2.12 implementation</a>, replacing its five input assignments with the above and retaining the other settings and validation/projection/report logic. Run the tie-report extension below after a successful execution. The implementation validates shared inputs; validates each scenario by representation, finiteness, and project domain; resets state for every accepted scenario; handles period 0; applies the end-of-year recurrence <code>B_t = B_(t-1)(1+r)+6000</code>; uses a finite horizon; stops at first target crossing; stores accepted results and rejected scenarios with reasons; preserves internal <code>Decimal</code> precision; and reconciles all scenario counts.</p>
+<p>Verified results:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Return</th>
+<th>Validation</th>
+<th>Target Status</th>
+<th style="text-align: right;">First Target Year</th>
+<th style="text-align: right;">Ending Balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2%</td>
+<td>Accepted</td>
+<td>Reached</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">$153,019.28</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4%</td>
+<td>Accepted</td>
+<td>Reached</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">$161,701.76</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6%</td>
+<td>Accepted</td>
+<td>Reached</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">$161,585.54</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8%</td>
+<td>Accepted</td>
+<td>Reached</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">$151,687.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">NaN</td>
+<td>Rejected</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-110%</td>
+<td>Rejected</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+</div><p>Rejections: NaN is non-finite; -110% violates the project's <code>r &gt; -1</code> return domain.</p>
+<p>Reconciliation: total=6, evaluated=4, rejected=2, reached=4, not reached=0. Thus <code>4+2=6</code> and <code>4+0=4</code>.</p>
+<p>The earliest target-reaching year is <strong>year 10</strong>, produced by the 8% scenario. There is no tie. This means only that the 8% deterministic scenario reaches this target earliest under the supplied assumptions; it is not an investment recommendation.</p>
+<hr>
+<h2 id="solution-21360--review-an-investment-model">Solution 2.13.60 — Review an Investment Model</h2>
+<p>A production-style review should cover seven categories:</p>
+<ol type="1">
+<li><strong>Financial Assumptions</strong> — return convention, contribution timing, target definition, nominal/real treatment, rate periodicity, projection horizon.</li>
+<li><strong>Validation</strong> — presence, conversion/representation, finite, domain, relationship, financial plausibility.</li>
+<li><strong>Control Flow</strong> — condition ordering, target-check placement, loop boundaries, <code>break</code>, <code>continue</code>, period 0, stopping conditions.</li>
+<li><strong>State Management</strong> — initialization, scenario reset, mutation order, accidental shared state.</li>
+<li><strong>Numerical Policy</strong> — representation, <code>Decimal</code>, internal precision, quantization, rounding, comparison precision, display precision.</li>
+<li><strong>Reconciliation</strong> — verify evaluated+rejected=total, reached+not-reached=evaluated, and observation-level reconciliations where applicable.</li>
+<li><strong>Auditability</strong> — assumptions, rejections, stopping reasons, classifications, stored results, and policies must remain explainable.</li>
+</ol>
+<p>Failure consequences: ambiguous timing or units can misprice projected balances; missing or invalid inputs can silently reach arithmetic; misplaced stopping tests can miss final-year or initial attainment; unreset state can contaminate later scenarios; cent formatting can change decisions if reused in arithmetic; unreconciled counters can hide dropped records; absent assumptions and reasons prevent reproducible investigation. Check each category against the stated requirements, source code, controlled boundary cases and actual report; record exceptions and unresolved dependencies rather than marking them passed by inspection alone.</p>
+<p>The production question is not merely "Does the code run?" It is whether the program implements the intended financial model correctly, transparently, reproducibly, and auditably.</p>
+<hr>
+<h2 id="reference-solution-principles">Reference-Solution Principles</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>The Chapter 2 reasoning architecture is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="text"><code>input
+    ↓
+validation
+    ↓
+financial state
+    ↓
+control-flow decision
+    ↓
+state transition
+    ↓
+stopping / skipping
+    ↓
+classification
+    ↓
+reconciliation
+    ↓
+output</code></pre>
+<p>Later abstractions should improve implementation without hiding the underlying financial logic.</p>
+<h2 id="source-basis">Source Basis</h2>
+<p>Python behavior is grounded primarily in the official Python Language Reference, Built-in Types, Built-in Functions, the <code>decimal</code> module documentation, and the Python Tutorial's control-flow material. These sources support Boolean expressions, comparisons, short-circuiting, <code>if</code>, <code>for</code>, <code>while</code>, loop <code>else</code>, <code>break</code>, <code>continue</code>, <code>range</code>, <code>enumerate</code>, <code>isinstance</code>, Boolean/integer relationships, assertions, and <code>Decimal.is_finite()</code>.</p>
+<p>Financial-mathematics claims rely on established concepts of compound accumulation, present value and discounting, effective-rate/period consistency, cash-flow timing, beginning/end payment conventions, and stable-growth relationships. Explanations, examples, implementations, debugging cases, numerical scenarios, and review material are presented as instructional material; external sources verify technical facts. Author provenance and distribution rights remain subject to separate review.</p>
+<h2 id="canonical-completion-criteria">Canonical Completion Criteria</h2>
+<p>The reader should be able to explain why conditions represent financial rules; why loops begin and end where they do; why period 0 matters; why scenario state resets; why observations are rejected or skipped; why target attainment occurs in a particular period; why contribution timing changes results; why rate periodicity must match periods; why internal arithmetic differs from display formatting; why quantization requires policy; why scenarios are not automatically forecasts; why earliest target attainment does not imply investment superiority; and why outcomes must reconcile.</p>
+<h2 id="closing-principle">Closing Principle</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="text"><code>write the logic
+      ↓
+execute the model
+      ↓
+verify the numerical result
+      ↓
+reconcile the outcome
+      ↓
+explain the financial meaning
+      ↓
+review the model</code></pre>
+<p>A reference solution is not complete merely because its Python code executes. It should be possible to explain why the code implements the intended financial rule, why the numbers follow from those assumptions, and why every modeled outcome can be accounted for.</p>
+<blockquote>
+<p><strong>Correct financial control flow requires both correct Python logic and correct financial interpretation.</strong></p>
+</blockquote>
+<p><strong>2.13 — Solutions and Reference Implementations → REVISED FINAL / CANONICAL EDITION — COMPLETE.</strong></p>
+<p>This historical internal manuscript workflow label does not establish independent review, supported-platform validation, copyright clearance or public-release approval.</p>
+<h2 id="conditions-and-decisions-validation-supplement">Conditions and Decisions Validation Supplement</h2>
+<p>Exercises 2.13.1–2.13.13 have a <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-02-conditions-review/README.md">prompt-aligned answer supplement and boundary-check evidence</a>, including the logical loan rule, three-way target classification, screen and contribution implementations. This is scoped QA evidence; broader chapter and independent acceptance remain open.</p>
+<h2 id="iteration-and-loop-control-validation-supplement">Iteration and Loop-Control Validation Supplement</h2>
+<p>Exercises 2.13.14–2.13.32 have <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-02-iteration-review/README.md">runnable loop/report supplements, independent first-crossing/PV checks and boundary evidence</a>. Earlier companion snippets and numeric answers are retained, and the complete implementations below extend the primary answers; these finite checks do not establish complete chapter or independent model acceptance.</p>
+<h2 id="applied-and-integrated-validation-supplement">Applied and Integrated Validation Supplement</h2>
+<p>Exercises 2.13.33–2.13.60 have <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-02-applied-review/README.md">supplemental implementations, independent numerical checks and a model-review failure checklist</a>. The integrated input fence remains unchanged. The primary solutions below reuse the Section 2.12 analyzer and retain the supplemental independent QA implementation separately. All Section 2.13 exercises have historical scoped review records; broader integration and independent acceptance remain open.</p>
+<h2 id="complete-implementations-for-exercises-2137-and-2131113">Complete implementations for exercises 2.13.7 and 2.13.11–13</h2>
+<p>These examples integrate the earlier prompt-aligned QA supplement into the companion. They assume finite compatible Decimal amounts or rates and a valid integer horizon; they are not external-input parsers or investment recommendations.</p>
+<h3 id="2137--both-loan-range-expressions">2.13.7 — Both loan-range expressions</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>loan_amount = Decimal("250000")
+lower = Decimal("1000")
+upper = Decimal("500000")
+supported_logical = loan_amount &gt;= lower and loan_amount &lt;= upper
+supported_chained = lower &lt;= loan_amount &lt;= upper</code></pre>
+<p>Both results are True for the stated loan.</p>
+<h3 id="21311--three-way-target-classification">2.13.11 — Three-way target classification</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>balance = Decimal("102500")
+target = Decimal("100000")
+if balance &lt; target:
+    classification = "Below target"
+elif balance == target:
+    classification = "Exactly at target"
+else:
+    classification = "Above target"</code></pre>
+<p>Expected: Above target.</p>
+<h3 id="21312--all-three-educational-screening-conditions">2.13.12 — All three educational screening conditions</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>investment = Decimal("50000")
+expected_return = Decimal("0.07")
+years = 5
+passes_screen = investment &gt; 0 and expected_return &gt; 0 and years &gt;= 5</code></pre>
+<p>Expected: True. Five years is included; a failed individual condition means the screen fails.</p>
+<h3 id="21313--contribution-state">2.13.13 — Contribution state</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>balance = Decimal("102500")
+target = Decimal("100000")
+if balance &lt; target:
+    status = "Contribution required"
+else:
+    status = "Target already funded"</code></pre>
+<p>Expected: Target already funded. Equality also belongs to that state.</p>
+<h2 id="complete-implementations-for-exercises-2131418-and-2132022">Complete implementations for exercises 2.13.14–18 and 2.13.20–22</h2>
+<p>The following independently runnable teaching listings assume the companion's Decimal import, 28-digit context, finite compatible inputs, valid integer horizons and the stated deterministic model. They are not external-input parsers. The historical original fragments above retain their positions; the linked QA supplements include more generalized cases.</p>
+<h3 id="21314--print-every-annual-contribution-balance">2.13.14 — Print every annual contribution balance</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>balance = Decimal("10000")
+annual_contribution = Decimal("2500")
+for year in range(1, 6):
+    balance += annual_contribution
+    print(year, balance)</code></pre>
+<h3 id="21315--print-the-ten-compound-balances">2.13.15 — Print the ten compound balances</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>balance = Decimal("10000")
+annual_return = Decimal("0.05")
+for year in range(1, 11):
+    balance *= Decimal("1") + annual_return
+    print(year, balance)</code></pre>
+<h3 id="21316--compare-contribution-timing-over-five-years">2.13.16 — Compare contribution timing over five years</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>end_balance = Decimal("10000")
+begin_balance = Decimal("10000")
+annual_return = Decimal("0.05")
+annual_contribution = Decimal("2000")
+for year in range(1, 6):
+    end_balance = end_balance * (Decimal("1") + annual_return) + annual_contribution
+    begin_balance = (begin_balance + annual_contribution) * (Decimal("1") + annual_return)
+    print(year, end_balance, begin_balance)</code></pre>
+<p>The final displayed amounts are 23,814.08 and 24,366.64 respectively.</p>
+<h3 id="21317--bounded-contribution-target">2.13.17 — Bounded contribution target</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>balance = Decimal("20000")
+target = Decimal("50000")
+annual_contribution = Decimal("5000")
+maximum_years = 20
+years = 0
+while balance &lt; target and years &lt; maximum_years:
+    balance += annual_contribution
+    years += 1
+
+first_year = years if balance &gt;= target else None
+if first_year is None:
+    print("Target not reached")
+else:
+    print(f"First target year: {first_year}")</code></pre>
+<h3 id="21318--bounded-compound-target">2.13.18 — Bounded compound target</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>balance = Decimal("25000")
+target = Decimal("75000")
+annual_return = Decimal("0.05")
+maximum_years = 30
+years = 0
+while balance &lt; target and years &lt; maximum_years:
+    balance *= Decimal("1") + annual_return
+    years += 1
+
+first_year = years if balance &gt;= target else None
+if first_year is None:
+    print("Target not reached")
+else:
+    print(f"First target year: {first_year}")</code></pre>
+<p>Both loops check the initial balance before an update. A horizon of zero allows no future transition; attainment at the last permitted year is included.</p>
+<h3 id="21320--undiscounted-cash-flow-total">2.13.20 — Undiscounted cash-flow total</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>cash_flows = [Decimal("-10000"), Decimal("3000"), Decimal("3500"), Decimal("4000")]
+total = Decimal("0")
+for cash_flow in cash_flows:
+    total += cash_flow
+print(total)</code></pre>
+<h3 id="21321--reconcile-sign-counts">2.13.21 — Reconcile sign counts</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>cash_flows = [Decimal("-10000"), Decimal("3000"), Decimal("3500"), Decimal("4000")]
+positive = negative = zero = 0
+for cash_flow in cash_flows:
+    if cash_flow &gt; 0:
+        positive += 1
+    elif cash_flow &lt; 0:
+        negative += 1
+    else:
+        zero += 1
+total = len(cash_flows)
+assert positive + negative + zero == total
+print(positive, negative, zero, total)</code></pre>
+<p>The finite-input prerequisite is important: an exceptional numeric value cannot safely be classified merely by falling through to the last branch.</p>
+<h3 id="21322--discount-annual-cash-flows">2.13.22 — Discount annual cash flows</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>cash_flows = [Decimal("5000"), Decimal("6000"), Decimal("7000")]
+annual_rate = Decimal("0.08")
+present_values = []
+for year, cash_flow in enumerate(cash_flows, start=1):
+    pv = cash_flow / (Decimal("1") + annual_rate) ** year
+    present_values.append(pv)
+    print(year, pv)
+total_pv = sum(present_values, Decimal("0"))
+print(f"Total PV: {total_pv:.2f}")</code></pre>
+<p>See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch02-05-07/README.md">detailed iteration and answer validation</a> for the exact-source fixtures, independent Fraction calculations, initial failures and limits.</p>
+<h2 id="complete-implementations-for-exercises-2132332">Complete implementations for exercises 2.13.23–32</h2>
+<p>The snippets use the companion's Decimal import and the same finite, validated teaching inputs and 28-digit arithmetic context. Horizons are nonnegative integers; the examples are not external-input parsers.</p>
+<h3 id="21323--include-all-fifteen-years">2.13.23 — Include all fifteen years</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="python"><code>for year in range(1, 16):
+    print(year)</code></pre>
+<h3 id="21324--separate-the-initial-state">2.13.24 — Separate the initial state</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>print("Period 0")
+for period in range(1, 11):
+    print(f"Period {period}")</code></pre>
+<h3 id="21325--twenty-quarterly-ordinal-periods">2.13.25 — Twenty quarterly ordinal periods</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>for period in range(1, 5 * 4 + 1):
+    print(period)</code></pre>
+<h3 id="21326--independent-five-year-scenarios">2.13.26 — Independent five-year scenarios</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>initial_investment = Decimal("10000")
+return_scenarios = [Decimal("0.03"), Decimal("0.05"), Decimal("0.07")]
+for annual_return in return_scenarios:
+    balance = initial_investment
+    for year in range(1, 6):
+        balance *= Decimal("1") + annual_return
+        print(annual_return, year, balance)</code></pre>
+<h3 id="21327--nested-year-and-quarter-labels">2.13.27 — Nested year and quarter labels</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="python"><code>for year in range(1, 4):
+    for quarter in range(1, 5):
+        period = (year - 1) * 4 + quarter
+        print(year, quarter, period)</code></pre>
+<h3 id="21328--correct-scenario-initialization">2.13.28 — Correct scenario initialization</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="python"><code>initial_investment = Decimal("10000")
+return_scenarios = [Decimal("0.03"), Decimal("0.05"), Decimal("0.07")]
+for annual_return in return_scenarios:
+    balance = initial_investment  # reset for every scenario
+    for year in range(1, 6):
+        balance *= Decimal("1") + annual_return
+        print(annual_return, year, balance)</code></pre>
+<h3 id="21329--first-target-crossing-with-break">2.13.29 — First target crossing with break</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 33" class="python"><code>balance = Decimal("20000")
+annual_return = Decimal("0.06")
+target = Decimal("50000")
+maximum_years = 30
+target_year = None
+if balance &gt;= target:
+    target_year = 0
+else:
+    for year in range(1, maximum_years + 1):
+        balance *= Decimal("1") + annual_return
+        if balance &gt;= target:
+            target_year = year
+            break
+if target_year is None:
+    print("Target not reached within model horizon.")
+else:
+    print(f"Target reached in Year {target_year}.")</code></pre>
+<h3 id="21330--count-missing-observations-without-losing-zero">2.13.30 — Count missing observations without losing zero</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 34" class="python"><code>cash_flows = [Decimal("5000"), None, Decimal("-2000"), Decimal("3000"), None]
+processed = missing = 0
+total = Decimal("0")
+for cash_flow in cash_flows:
+    if cash_flow is None:
+        missing += 1
+        continue
+    total += cash_flow
+    processed += 1
+assert processed + missing == len(cash_flows)
+print(processed, missing, total)</code></pre>
+<h3 id="21331--count-finite-supported-scenarios-and-rejections">2.13.31 — Count finite, supported scenarios and rejections</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 35" class="python"><code>scenarios = [Decimal("0.05"), Decimal("NaN"), Decimal("-1.10"), Decimal("0.08")]
+evaluated = rejected = 0
+for rate in scenarios:
+    if not isinstance(rate, Decimal) or not rate.is_finite() or rate &lt;= -1:
+        rejected += 1
+        continue
+    evaluated += 1
+assert evaluated + rejected == len(scenarios)
+print(evaluated, rejected)</code></pre>
+<h3 id="21332--exhaustive-target-search-with-loop-else">2.13.32 — Exhaustive target search with loop else</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 36" class="python"><code>balance = Decimal("20000")
+annual_return = Decimal("0.06")
+target = Decimal("50000")
+maximum_years = 25
+target_year = None
+if balance &gt;= target:
+    target_year = 0
+else:
+    for year in range(1, maximum_years + 1):
+        balance *= Decimal("1") + annual_return
+        if balance &gt;= target:
+            target_year = year
+            break
+    else:
+        print("Target not reached within model horizon.")
+if target_year is not None:
+    print(f"Target reached in Year {target_year}.")</code></pre>
+<p>See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch02-08-10/README.md">detailed period and loop-control validation</a> for independent numerical checks, scenario-order tests, boundary fixtures and retained initial failures.</p>
+<h2 id="complete-implementations-for-exercises-2133352-and-59">Complete implementations for exercises 2.13.33–52 and 59</h2>
+<p>For these finite teaching fixtures, use the documented Decimal policy. The Section 2.12 analyzer fixes a local 28-digit context; short independent examples below assume an ordinary 28-digit, half-even context unless they explicitly choose a rounding mode. External parsing, source validation and arbitrary-range arithmetic are outside this scope.</p>
+<h3 id="2133337-4849--validate-before-comparing">2.13.33–37, 48–49 — Validate before comparing</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 37" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("25000")
+contribution = Decimal("0")
+years = 20
+rates = [Decimal("0.05"), Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")]
+discount_rate = Decimal("0.09")
+growth_rate = Decimal("0.04")
+annual_return = Decimal("NaN")
+
+investment_valid = (type(initial_investment) is Decimal
+                    and initial_investment.is_finite()
+                    and initial_investment &gt; 0)
+contribution_valid = (type(contribution) is Decimal
+                      and contribution.is_finite() and contribution &gt;= 0)
+period_valid = type(years) is int and 0 &lt; years &lt;= 100
+finite_rates = [type(rate) is Decimal and rate.is_finite() for rate in rates]
+stable_growth_valid = (type(discount_rate) is Decimal and discount_rate.is_finite()
+                       and type(growth_rate) is Decimal and growth_rate.is_finite()
+                       and growth_rate &gt; -1 and discount_rate &gt; growth_rate)
+return_valid = (type(annual_return) is Decimal and annual_return.is_finite()
+                and annual_return &gt; -1)
+print(investment_valid, contribution_valid, period_valid)
+print(finite_rates, stable_growth_valid, return_valid)</code></pre>
+<p>For the given fixtures, the first three guards pass; the finite-rate flags are True, False, False, False; the stable-growth relationship passes and the NaN return fails. Changing years to True makes the period guard False. This uses exact native types, excluding subclasses as in the chapter project.</p>
+<h3 id="2133940--savings-goal-and-scenario-extension">2.13.39–40 — Savings goal and scenario extension</h3>
+<p>Run the complete <a href="../2.12-chapter-project-investment-scenario-analyzer.html">Section 2.12 analyzer</a> with the following five replacement input assignments, retaining its other settings and all validation, recurrence, reporting and reconciliation logic.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 38" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("15000")
+annual_contribution = Decimal("6000")
+target_balance = Decimal("75000")
+maximum_years = 20
+return_scenarios = [Decimal("0.04")]</code></pre>
+<p>For Exercise 40, replace only the final assignment with the following (after importing Decimal). The analyzer starts from the initial balance for every row and stops on the first modeled crossing.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 39" class="python"><code>return_scenarios = [Decimal("0.02"), Decimal("0.04"), Decimal("0.06"), Decimal("0.08")]</code></pre>
+<p>For Exercise 39, the one scenario is evaluated, reaches the target in year 8 and ends at 75,813.893316870144 internally. For Exercise 40, total=4, evaluated=4, rejected=0, reached=4, not reached=0. See the table above for individual years and balances. These are constant effective annual return assumptions with contributions after annual return.</p>
+<h3 id="21341-and-51--quality-classification-and-reconciliation">2.13.41 and 51 — Quality classification and reconciliation</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 40" class="python"><code>from decimal import Decimal
+
+cash_flows = [Decimal("5000"), None, Decimal("-2500"), Decimal("NaN"),
+              Decimal("0"), Decimal("4200"), None]
+processed = missing = rejected = positive = negative = zero = 0
+rejections = []
+for index, cash_flow in enumerate(cash_flows):
+    if cash_flow is None:
+        missing += 1
+        continue
+    if type(cash_flow) is not Decimal or not cash_flow.is_finite():
+        rejected += 1
+        rejections.append((index, "finite Decimal required"))
+        continue
+    processed += 1
+    if cash_flow &gt; 0:
+        positive += 1
+    elif cash_flow &lt; 0:
+        negative += 1
+    else:
+        zero += 1
+assert processed + missing + rejected == len(cash_flows)
+assert positive + negative + zero == processed
+print(processed, missing, rejected, positive, negative, zero)</code></pre>
+<h3 id="21342--discount-rate-grid">2.13.42 — Discount rate grid</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 41" class="python"><code>from decimal import Decimal
+
+cash_flows = [Decimal("10000"), Decimal("12000"), Decimal("15000")]
+rates = [Decimal("0.04"), Decimal("0.06"), Decimal("0.08")]
+results = []
+rejections = []
+for index, rate in enumerate(rates):
+    if type(rate) is not Decimal or not rate.is_finite() or rate &lt;= -1:
+        rejections.append((index, "finite Decimal rate above -1 required"))
+        continue
+    present_value = Decimal("0")
+    for period, cash_flow in enumerate(cash_flows, start=1):
+        present_value += cash_flow / (1 + rate) ** period
+    results.append((rate, present_value))
+    print(f"{rate:.1%}: {present_value:,.2f}")
+assert len(results) + len(rejections) == len(rates)</code></pre>
+<p>This fixture has known finite annual cash flows; the effective annual rates match the year-end payment periods. Each rate gets its own present-value total, measured at time zero.</p>
+<h3 id="21343-and-52--compare-contribution-timing">2.13.43 and 52 — Compare contribution timing</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 42" class="python"><code>from decimal import Decimal
+
+initial = Decimal("10000")
+contribution = Decimal("2000")
+rate = Decimal("0.05")
+end_balance = beginning_balance = initial
+for year in range(1, 6):
+    end_balance = end_balance * (1 + rate) + contribution
+    beginning_balance = (beginning_balance + contribution) * (1 + rate)
+print(f"{end_balance:,.2f}", f"{beginning_balance:,.2f}")</code></pre>
+<p>The first recurrence is the correction for Exercise 52. The second is a distinct beginning-of-year model.</p>
+<h3 id="21344-and-50--keep-presentation-separate">2.13.44 and 50 — Keep presentation separate</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 43" class="python"><code>from decimal import Decimal, ROUND_HALF_EVEN
+
+balance = Decimal("99999.996")
+target = Decimal("100000.00")
+internal_reached = balance &gt;= target
+business_balance = balance.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+business_reached = business_balance &gt;= target
+display = f"{balance:,.2f}"
+print(internal_reached, business_reached, display)</code></pre>
+<p>The Chapter 2 rule is internal_reached. The separately calculated business_reached is only appropriate if the model specifies cent quantization before comparison.</p>
+<h3 id="2134647--inclusive-years-and-independent-balances">2.13.46–47 — Inclusive years and independent balances</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 44" class="python"><code>from decimal import Decimal
+
+maximum_years = 5
+initial = Decimal("10000")
+rates = [Decimal("0.02"), Decimal("0.04")]
+results = []
+for rate in rates:
+    balance = initial
+    for year in range(1, maximum_years + 1):
+        balance *= 1 + rate
+    results.append((rate, year, balance))
+print(results)</code></pre>
+<p>This example assumes a positive validated maximum_years and known finite rates. Both scenarios include year 5 and start from the same principal.</p>
+<h3 id="21345-and-59--tie-aware-result-reporting">2.13.45 and 59 — Tie-aware result reporting</h3>
+<p>For Exercise 45 use the results of Exercise 40 or another validated scenario run; for Exercise 59 use the full Section 2.12 analyzer with the inputs in Solution 59. Run the extension immediately after the Section 2.12 analyzer in the same namespace. It needs that run’s <code>errors</code> and <code>results</code>. Other examples above reuse <code>results</code> for different data structures.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 45" class="python"><code>earliest_year = None
+earliest_scenarios = []
+if errors:
+    raise ValueError("Resolve shared validation errors before ranking scenarios.")
+for result in results:
+    year = result["target_year"]
+    if year is None:
+        continue
+    if earliest_year is None or year &lt; earliest_year:
+        earliest_year = year
+        earliest_scenarios = [result["scenario_number"]]
+    elif year == earliest_year:
+        earliest_scenarios.append(result["scenario_number"])
+print("Earliest target year:", earliest_year)
+print("Every earliest scenario position:", earliest_scenarios)</code></pre>
+<p>If no accepted scenario reaches the target, the report shows <code>None</code> and an empty list. A year-zero hit is valid. All earliest ties retain their original one-based scenario positions. For the Exercise 40 inputs the earliest year is 7, position 4. For Exercise 59 the earliest year is 10, position 4. A separate tie fixture can use two equal 8% scenarios; both positions must be retained. The earliest modeled crossing is not evidence of investment superiority.</p>
+</main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

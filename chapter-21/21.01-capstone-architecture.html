@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.1 — Capstone Architecture</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="211--capstone-architecture">21.1 — Capstone Architecture</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Describe the toolkit's intended use, layers, data flow and module boundaries; define financial and software contracts; identify dependencies and cross-cutting numerical policies; and trace a simple valuation through an executable architectural slice. Distinguish the intended design from features actually implemented.</p>
+<h2 id="1-the-capstone">1. The capstone</h2>
+<p>This chapter brings Book 1 together into an educational toolkit for financial calculations and analysis. It integrates time value, cash flows, loans, bonds, returns, portfolios, statistics, simulation, data validation and visualization. Later sections specify and build these components incrementally; this opening section defines their boundaries and provides a small valuation slice.</p>
+<p>The toolkit is a learning system, not a certified financial product. Intended use, instruments, assumptions, tolerances, data rights, security, operational controls and independent review must be established before any real-world use. A passing example is not evidence that a model or a complete application is suitable for a decision.</p>
+<h2 id="2-architecture-at-a-glance">2. Architecture at a glance</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="mermaid"><code>flowchart TD
+    A["Inputs and configuration"] --&gt; B["Validation and normalization"]
+    B --&gt; C["Financial calculation modules"]
+    C --&gt; D["Results and provenance"]
+    D --&gt; E["Presentation and export"]</code></pre>
+<p>An application or notebook supplies inputs and configuration. Validation establishes type, finiteness, units, timing and permitted ranges; calculations operate on validated values. Results carry enough context to interpret the number. Presentation formats results or creates plots without changing the mathematical meaning. Tests, numerical policy, documentation, logging and reproducibility apply across these boundaries.</p>
+<p>The diagram shows a logical dependency direction, not a deployment diagram. There is no live market feed, service, database, persistent evidence store or plotting implementation in this section.</p>
+<h2 id="3-proposed-module-responsibilities">3. Proposed module responsibilities</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Responsibility</th>
+<th>Boundary and example assumptions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Configuration and contracts</td>
+<td>Specify supported use, conventions, limits and versions</td>
+<td>Explicit settings; no hidden market or environment defaults</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td>Check shape, type, domain, units and missingness; normalize only under a documented policy</td>
+<td>Invalid values cause a clear error; no silent imputation</td>
+</tr>
+<tr class="odd">
+<td>Time value and cash flows</td>
+<td>Discount or compound, compute periodic NPV</td>
+<td>Timing and effective rate period must match</td>
+</tr>
+<tr class="even">
+<td>Loans</td>
+<td>Payment and balance calculations</td>
+<td>State payment timing, rate, fees and rounding</td>
+</tr>
+<tr class="odd">
+<td>Bonds</td>
+<td>Cash-flow valuation and sensitivity</td>
+<td>State dates, yield/curve and price conventions</td>
+</tr>
+<tr class="even">
+<td>Returns and performance</td>
+<td>Compute and aggregate returns</td>
+<td>Define price adjustments, cash flows and periods</td>
+</tr>
+<tr class="odd">
+<td>Portfolio</td>
+<td>Combine exposures, returns and risk inputs</td>
+<td>Align asset identifiers, weights and covariance units</td>
+</tr>
+<tr class="even">
+<td>Statistics</td>
+<td>Summaries and estimators</td>
+<td>Specify observations, missingness and degrees of freedom</td>
+</tr>
+<tr class="odd">
+<td>Simulation</td>
+<td>Generate scenarios and estimate outcomes</td>
+<td>Record model, generator, seed, parameters and uncertainty</td>
+</tr>
+<tr class="even">
+<td>Visualization</td>
+<td>Present results and assumptions</td>
+<td>Label units and dates; do not silently transform data</td>
+</tr>
+<tr class="odd">
+<td>Evidence and testing</td>
+<td>Record versions, checks and findings</td>
+<td>Actual execution evidence is distinct from test definitions</td>
+</tr>
+</tbody>
+</table>
+</div><p>A dependency should point toward a stable contract. For example, a bond module may call a documented cash-flow valuation function; the cash-flow module should not import the plotting layer. Keep raw data acquisition at a boundary and keep financial functions deterministic where practical. The precise APIs remain to be developed in later sections.</p>
+<h2 id="4-example-flow-and-financial-contract">4. Example flow and financial contract</h2>
+<p>An illustrative request contains a payment of 110 currency units due one period ahead at an effective rate of 10%. The one-period model is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mfrac><mi>C</mi><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">PV=\frac{C}{1+r},\qquad r&gt;-1.</annotation></semantics></math></span></p>
+<p>Here <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">110/1.1=100</annotation></semantics></math></span> in exact arithmetic. A boundary validates the input and associates a caller-supplied currency label; a pure calculation returns the amount; a result object retains the inputs, convention and model identifier. A consumer can display the amount but should not infer that the model includes credit, taxes, liquidity, day-count conventions, exchange rates or uncertainty. A currency label is metadata, not an FX conversion or proof that an amount is valid for a particular currency.</p>
+<p>At zero rate the result is 110. For a positive payment, increasing the rate decreases the one-period present value, all else equal. A payment can be negative when it is an outflow. The rate must be effective for the same period as the payment. Values are unrounded binary floats; financial rounding belongs to an explicitly specified downstream policy. The reference slice accepts only finite built-in floats and a nonblank currency label. Its computations can round, underflow or overflow; overflow is rejected. An accepted rate is not necessarily economically appropriate.</p>
+<h2 id="5-proposed-project-organization">5. Proposed project organization</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>financial-toolkit/
+  README.md
+  src/financial_toolkit/
+    validation.py
+    time_value.py
+    cashflows.py
+    loans.py
+    bonds.py
+    returns.py
+    portfolio.py
+    statistics.py
+    simulation.py
+    visualization.py
+  tests/
+  docs/</code></pre>
+<p>This is a proposed layout, not a set of files created by this section. Package metadata, versioning, dependency pinning, supported Python versions and installation tests must be specified in subsequent work. Keep independent benchmarks and actual test evidence alongside, but separate from, test source. Avoid a dependency from financial calculations to a particular UI or visualization framework.</p>
+<h2 id="6-cross-cutting-design-decisions">6. Cross-cutting design decisions</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Concern</th>
+<th>Architectural decision and open work</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Units and timing</td>
+<td>Make currency, rate convention, valuation date and cash-flow timing explicit where applicable; never silently mix them.</td>
+</tr>
+<tr class="even">
+<td>Numeric policy</td>
+<td>Specify where floats or Decimal are used, precision, rounding and tolerances. Decimal does not itself define a business rounding policy.</td>
+</tr>
+<tr class="odd">
+<td>Errors</td>
+<td>Validate at boundaries, raise documented errors, and distinguish an invalid result from a valid zero.</td>
+</tr>
+<tr class="even">
+<td>Data</td>
+<td>Track source, availability time, revisions, missingness and transformations; avoid look-ahead.</td>
+</tr>
+<tr class="odd">
+<td>Reproducibility</td>
+<td>Record source revision, inputs or secure input references, configuration, versions and random-generator details where relevant.</td>
+</tr>
+<tr class="even">
+<td>Security and privacy</td>
+<td>Minimize sensitive data in logs and artifacts; define access, retention and dependency controls for actual use.</td>
+</tr>
+<tr class="odd">
+<td>Testing</td>
+<td>Combine known-value, boundary, property, regression, integration and installed-package checks as appropriate.</td>
+</tr>
+<tr class="even">
+<td>Model governance</td>
+<td>Document purpose, assumptions, owner, limitations, independent challenge and unresolved findings.</td>
+</tr>
+</tbody>
+</table>
+</div><p>A tolerance must have a rationale and units. Test results are evidence for specified cases; they do not establish coverage of every input or model suitability. Do not confuse a formatted number with a validated result.</p>
+<h2 id="7-reference-architectural-slice">7. Reference architectural slice</h2>
+<p>Save the following as <code>capstone_architecture.py</code>. It implements only one-period present value and a small orchestration boundary. It does not implement the proposed modules above or persist provenance. Python 3.10 or newer is required for the annotations.</p>
+<p>The calculation uses the exact ratios of the supplied floats and rounds once for reporting. A nonzero present value that rounds to zero raises <code>ValueError</code>, consistent with Section 21.5. This cannot recover precision lost before the inputs reached the function.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from dataclasses import dataclass
+import math
+from fractions import Fraction
+
+
+@dataclass(frozen=True)
+class ValuationRequest:
+    payment: float
+    rate: float
+    currency: str
+
+
+@dataclass(frozen=True)
+class ValuationResult:
+    amount: float
+    currency: str
+    payment: float
+    rate: float
+    convention: str
+    model: str
+
+
+def validate_request(request: ValuationRequest) -&gt; None:
+    """Check this slice's narrow, explicit input contract."""
+    if not isinstance(request, ValuationRequest):
+        raise ValueError("request must be a ValuationRequest")
+    if type(request.payment) is not float or not math.isfinite(request.payment):
+        raise ValueError("payment must be a finite float")
+    if (
+        type(request.rate) is not float
+        or not math.isfinite(request.rate)
+        or request.rate &lt;= -1.0
+    ):
+        raise ValueError("rate must be a finite float greater than -1")
+    if type(request.currency) is not str or not request.currency.strip():
+        raise ValueError("currency must be a nonblank string")
+
+
+def present_value_one_period(payment: float, rate: float) -&gt; float:
+    """Discount one finite float payment by one effective period.
+
+    The rate must exceed -1. Return an unrounded float; reject a nonfinite
+    result or a nonzero amount rounded to zero.
+    """
+    # This public calculation also validates its inputs when used directly.
+    if type(payment) is not float or not math.isfinite(payment):
+        raise ValueError("payment must be a finite float")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1.0:
+        raise ValueError("rate must be a finite float greater than -1")
+    try:
+        value = float(Fraction(payment) / (1 + Fraction(rate)))
+    except OverflowError as exc:
+        raise ValueError("present value outside float range") from exc
+    if not math.isfinite(value) or (payment and value == 0):
+        raise ValueError("present value outside reportable float range")
+    return value
+
+
+def evaluate(request: ValuationRequest) -&gt; ValuationResult:
+    """Validate, calculate and attach interpretation metadata."""
+    validate_request(request)
+    amount = present_value_one_period(request.payment, request.rate)
+    return ValuationResult(
+        amount,
+        request.currency,
+        request.payment,
+        request.rate,
+        "one effective period",
+        "pv-one-v1",
+    )
+
+
+if __name__ == "__main__":
+    result = evaluate(ValuationRequest(110.0, 0.10, "USD"))
+    print(f"PV: {result.amount:.2f} {result.currency}; model={result.model}")</code></pre>
+<p>The output is expected to display <code>PV: 100.00 USD; model=pv-one-v1</code>. The two-decimal display is illustrative, not a currency rounding policy. <code>frozen=True</code> prevents normal field reassignment; it does not create a durable audit record. The label is preserved exactly as supplied; the slice neither validates ISO codes nor converts currencies. In a larger package, a shared validator could avoid duplicated checks while preserving safe public boundaries.</p>
+<h2 id="8-twelve-python-reference-tests">8. Twelve Python reference tests</h2>
+<p>Save the following as <code>test_capstone_architecture.py</code> beside the reference slice. These are test definitions, not evidence of an executed run. The tolerances are illustrative in payment units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import math
+import unittest
+from dataclasses import FrozenInstanceError
+from capstone_architecture import ValuationRequest, evaluate, present_value_one_period
+
+
+class ArchitectureTests(unittest.TestCase):
+    def test_known_value(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            present_value_one_period(5e-324, 1.0)
+        self.assertTrue(
+            math.isclose(
+                evaluate(ValuationRequest(110.0, 0.1, "USD")).amount,
+                100.0,
+                rel_tol=0.0,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(present_value_one_period(110.0, 0.0), 110.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                present_value_one_period(95.0, -0.05), 100.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_negative_payment(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                present_value_one_period(-110.0, 0.1), -100.0, rel_tol=0.0, abs_tol=1e-10
+            )
+        )
+
+    def test_rate_monotonicity(self) -&gt; None:
+        self.assertGreater(
+            present_value_one_period(100.0, 0.05), present_value_one_period(100.0, 0.10)
+        )
+
+    def test_rate_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            evaluate(ValuationRequest(100.0, -1.0, "USD"))
+
+    def test_nonfinite_payment(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            evaluate(ValuationRequest(float("nan"), 0.1, "USD"))
+
+    def test_nonfinite_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            evaluate(ValuationRequest(100.0, float("inf"), "USD"))
+
+    def test_boolean_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            evaluate(ValuationRequest(100.0, True, "USD"))
+
+    def test_blank_currency(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            evaluate(ValuationRequest(100.0, 0.1, "  "))
+
+    def test_metadata(self) -&gt; None:
+        result = evaluate(ValuationRequest(110.0, 0.1, "USD"))
+        self.assertEqual(
+            (result.currency, result.payment, result.rate, result.convention, result.model),
+            ("USD", 110.0, 0.1, "one effective period", "pv-one-v1"),
+        )
+
+    def test_result_is_frozen(self) -&gt; None:
+        result = evaluate(ValuationRequest(110.0, 0.1, "USD"))
+        with self.assertRaises(FrozenInstanceError):
+            setattr(result, "amount", 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, from the directory containing both files:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python capstone_architecture.py
+python -m unittest -v test_capstone_architecture
+python -m compileall -q capstone_architecture.py test_capstone_architecture.py</code></pre>
+<p>Record the actual commands and output, source revision, Python version and platform. The12 reference methods have scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-architecture-review/README.md">architecture execution and review evidence</a>,including a reused source-identical checkpoint. Tests of the complete toolkit,installed artifacts,model suitability and independent acceptance remain future work.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Identify an intended educational use and a decision the toolkit is not yet suitable to support.</li>
+<li>Sketch the input, validation, calculation, result and presentation boundaries.</li>
+<li>Describe the payment's unit, sign, timing and rate convention for the 110 example.</li>
+<li>Derive the 100 benchmark independently.</li>
+<li>Save both reference files in an isolated directory.</li>
+<li>Trace the request from validation to result metadata.</li>
+<li>Identify which inputs are rejected and which accepted inputs could still be financially unsuitable.</li>
+<li>Explain how a currency label differs from currency conversion.</li>
+<li>Compare rate sensitivities for a positive and a negative payment.</li>
+<li>Identify missing model assumptions, numerical policies and evidence needed for actual use.</li>
+<li>During deferred QA, run the commands above and retain actual environment and results.</li>
+<li>Propose an integration test and an independent model review for a future module; assign a finding and owner.</li>
+</ol>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Purpose:</strong> What is the capstone? <strong>Answer:</strong> An educational integrated financial mathematics toolkit built incrementally.</li>
+<li><strong>Status:</strong> Are all listed modules implemented here? <strong>Answer:</strong> No; only the one-period architectural slice is provided.</li>
+<li><strong>Layers:</strong> What precedes calculation? <strong>Answer:</strong> Validation and any documented normalization.</li>
+<li><strong>Presentation:</strong> Should a plotting layer define financial formulas? <strong>Answer:</strong> No; use calculation results and clearly label transformations.</li>
+<li><strong>Dependency:</strong> May a bond module use a cash-flow function? <strong>Answer:</strong> Yes, through a documented contract.</li>
+<li><strong>Direction:</strong> Should cash-flow valuation require a plotting package? <strong>Answer:</strong> No; keep presentation outside the calculation core.</li>
+<li><strong>Known value:</strong> PV of 110 in one period at 10%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Zero rate:</strong> PV of 110 at zero? <strong>Answer:</strong> 110.</li>
+<li><strong>Negative rate:</strong> PV of 95 at −5%? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>Boundary:</strong> Why reject rate −1? <strong>Answer:</strong> Its denominator is zero.</li>
+<li><strong>Rate units:</strong> Is 10.0 equivalent to 10%? <strong>Answer:</strong> No; 10% is 0.10.</li>
+<li><strong>Period:</strong> Can an annual rate be applied unconverted to a monthly payment? <strong>Answer:</strong> Not under this contract; periods must match.</li>
+<li><strong>Signs:</strong> Can a payment be negative? <strong>Answer:</strong> Yes; document the perspective.</li>
+<li><strong>Currency:</strong> Does <code>USD</code> convert the amount? <strong>Answer:</strong> No; it is a label only.</li>
+<li><strong>Code:</strong> Does the example verify ISO currency codes? <strong>Answer:</strong> No; it checks only a nonblank string.</li>
+<li><strong>Rounding:</strong> Is the internal result rounded to cents? <strong>Answer:</strong> No; display formatting is separate.</li>
+<li><strong>Overflow:</strong> Can finite inputs create infinity? <strong>Answer:</strong> Yes; the slice rejects a nonfinite result.</li>
+<li><strong>Underflow:</strong> Does a finite result guarantee accuracy? <strong>Answer:</strong> No; underflow and rounding can occur.</li>
+<li><strong>Type:</strong> Is an integer payment accepted by the slice? <strong>Answer:</strong> No; it requires a built-in float.</li>
+<li><strong>Boolean:</strong> Is <code>True</code> a valid rate? <strong>Answer:</strong> No, despite Boolean being an integer subtype in Python.</li>
+<li><strong>Result:</strong> Why keep the rate alongside the amount? <strong>Answer:</strong> To make the result interpretable and support traceability.</li>
+<li><strong>Provenance:</strong> Does an in-memory result constitute an audit trail? <strong>Answer:</strong> No; durable, controlled evidence needs additional design.</li>
+<li><strong>Immutability:</strong> What does a frozen dataclass prevent? <strong>Answer:</strong> Normal reassignment of its fields.</li>
+<li><strong>Error:</strong> Why raise an exception for invalid input? <strong>Answer:</strong> To distinguish failure from a valid numerical result.</li>
+<li><strong>Tolerance:</strong> Why give a tolerance units? <strong>Answer:</strong> An amount tolerance differs from a rate tolerance.</li>
+<li><strong>Benchmark:</strong> Why independently derive 110/1.1? <strong>Answer:</strong> To reduce the risk of reproducing a code defect in the expected value.</li>
+<li><strong>Monotonicity:</strong> Does positive-payment PV fall as the rate rises? <strong>Answer:</strong> Yes, for this one-period model above −1.</li>
+<li><strong>Mixed signs:</strong> Must a mixed-sign cash-flow NPV always fall as rate rises? <strong>Answer:</strong> No.</li>
+<li><strong>Model scope:</strong> Does the slice model default? <strong>Answer:</strong> No.</li>
+<li><strong>Suitability:</strong> Does passing a software test prove the model fits a risky instrument? <strong>Answer:</strong> No; assumptions require independent review.</li>
+<li><strong>Data:</strong> Why record availability time? <strong>Answer:</strong> To avoid using information before it was available.</li>
+<li><strong>Simulation:</strong> Is the seed alone always sufficient for reproduction? <strong>Answer:</strong> No; record generator, version, environment and configuration too.</li>
+<li><strong>Portfolio:</strong> Why align identifiers and weights? <strong>Answer:</strong> Misalignment can associate exposures with the wrong assets.</li>
+<li><strong>Statistics:</strong> Why specify degrees of freedom? <strong>Answer:</strong> It affects estimators such as sample variance.</li>
+<li><strong>Logging:</strong> Should sensitive cash flows be logged by default? <strong>Answer:</strong> No; minimize and protect sensitive information.</li>
+<li><strong>Integration:</strong> What should an integration test exercise? <strong>Answer:</strong> The interaction of components across their documented boundaries.</li>
+<li><strong>Installation:</strong> Does running from a source folder verify an installed package? <strong>Answer:</strong> No.</li>
+<li><strong>Release:</strong> Is this slice production certified? <strong>Answer:</strong> No; it is a draft educational example.</li>
+<li><strong>Evidence:</strong> What belongs in a test record? <strong>Answer:</strong> Revision, commands, versions, environment and actual results.</li>
+<li><strong>Next:</strong> What follows architecture in the locked TOC? <strong>Answer:</strong> 21.2 — Requirements and Assumptions.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ModuleNotFoundError</code></td>
+<td>Files are not in the same working directory</td>
+<td>Check filenames and run from that directory</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid input type, rate, finiteness or label</td>
+<td>Inspect the contract and sanitized input</td>
+</tr>
+<tr class="odd">
+<td>Small numerical discrepancy</td>
+<td>Binary floating-point rounding</td>
+<td>Reconcile assumptions and choose a justified tolerance</td>
+</tr>
+<tr class="even">
+<td>Result is reproducible but unsuitable</td>
+<td>Model assumptions do not match the use</td>
+<td>Perform independent model review</td>
+</tr>
+<tr class="odd">
+<td>A module is missing</td>
+<td>The layout is proposed, not fully implemented</td>
+<td>Continue with the subsequent capstone sections</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/dataclasses.html">Python documentation: dataclasses</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python documentation: unittest</a></li>
+<li><a href="../chapter-20/20.15-chapter-project-production-quality-financial-library.html">Chapter 20 project</a></li>
+</ul>
+<p><strong>Next:</strong> 21.2 — Requirements and Assumptions.</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-20/20.16-exercises-and-applied-problems.html">Previous · 20.16 — Exercises and Applied Problems</a><a href="21.02-requirements-and-assumptions.html">Next · 21.2 — Requirements and Assumptions</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

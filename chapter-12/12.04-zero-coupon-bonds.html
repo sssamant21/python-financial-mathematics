@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.4 — Zero-Coupon Bonds</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="124--zero-coupon-bonds">12.4 — Zero-Coupon Bonds</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain zero-coupon bond cash flows, derive their price from present value, solve for implied yield, distinguish compounding conventions, interpret discount factors and interest-rate sensitivity, and validate calculations with a standalone Python lab.</p>
+<h2 id="1-what-is-a-zero-coupon-bond">1. What is a zero-coupon bond?</h2>
+<p>A <strong>zero-coupon bond</strong> makes no periodic coupon payments. Under its contract, the investor is entitled to receive a specified principal amount at maturity, subject to the issuer's payment performance. The investor typically purchases the security at a discount to face value when yields are positive.</p>
+<p>For a conventional fixed-coupon bond, the investor receives coupons along the way. For a zero-coupon bond, all promised cash flow arrives at maturity. This makes it a fundamental building block for present-value calculations and yield-curve construction.</p>
+<p>A zero-coupon bond can trade <strong>above</strong> face value if its yield is negative under the chosen convention; the word “zero” refers to its coupon rate, not to its market price or risk.</p>
+<h2 id="2-cash-flow-timeline">2. Cash-flow timeline</h2>
+<p>Consider a three-year zero-coupon bond with face value <strong>F=$1,000</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Today          0.5y      1.0y      1.5y      2.0y      2.5y      3.0y
+  |-------------|---------|---------|---------|---------|---------|
+ -P             0         0         0         0         0       +1000
+                                                                  maturity</code></pre>
+<p>The investor pays <strong>P</strong> today and expects a single promised payment of <strong>$1,000</strong> at maturity. There are no interim coupons.</p>
+<h2 id="3-zero-coupon-pricing-formula">3. Zero-coupon pricing formula</h2>
+<p>Let F be face value, y a <strong>nominal annual yield compounded m times per year</strong>, T the years to maturity, and n=mT the number of periods.</p>
+<p>The periodic yield is <strong>i=y/m</strong>. The price is:</p>
+<p><strong>P = F/(1+i)^n = F/(1+y/m)^(mT).</strong></p>
+<p>For a three-year $1,000 zero-coupon bond at a nominal annual yield of 6%, compounded semiannually:</p>
+<p><strong>P = 1000/(1+0.06/2)^6 = 1000/(1.03)^6 ≈ $837.48.</strong></p>
+<p>The difference <strong>F-P ≈ $162.52</strong> is the discount to face value. It is not a periodic cash payment.</p>
+<h2 id="4-implied-yield-from-a-market-price">4. Implied yield from a market price</h2>
+<p>Rearrange the price equation:</p>
+<p><strong>P/F = (1+y/m)^(-mT).</strong></p>
+<p>Taking the reciprocal and the power 1/(mT):</p>
+<p><strong>1+y/m = (F/P)^(1/(mT)).</strong></p>
+<p>Therefore:</p>
+<p><strong>y = m[(F/P)^(1/(mT))-1].</strong></p>
+<p>This is the <strong>nominal annual yield with m-times-per-year compounding</strong>. It is not automatically an effective annual rate or a regulatory disclosure yield.</p>
+<p>Using the unrounded theoretical price in the inverse formula recovers the original 6% yield within numerical precision. If the actual input price is $837.48, use that price; its implied yield differs slightly from 6%.</p>
+<h2 id="5-effective-annual-and-continuously-compounded-yields">5. Effective annual and continuously compounded yields</h2>
+<p>The effective annual rate corresponding to nominal annual yield y with frequency m is:</p>
+<p><strong>EAR = (1+y/m)^m-1.</strong></p>
+<p>For y=6% and m=2:</p>
+<p><strong>EAR = (1.03)^2-1 = 6.09%.</strong></p>
+<p>For a continuously compounded annual yield z:</p>
+<p><strong>P=F exp(-zT)</strong>, and <strong>z=ln(F/P)/T</strong>.</p>
+<p>To equate the semiannual-compounding and continuous conventions:</p>
+<p><strong>z=m ln(1+y/m).</strong></p>
+<p>For y=6% with m=2, <strong>z=2 ln(1.03)</strong>, approximately <strong>5.9118%</strong>.</p>
+<p>These conventions produce the same price only when the yields are converted consistently.</p>
+<h2 id="6-discount-factors">6. Discount factors</h2>
+<p>A <strong>discount factor</strong> D(T) converts a single unit of promised payment at maturity T into its present value:</p>
+<p><strong>D(T)=P/F=(1+y/m)^(-mT).</strong></p>
+<p>For the worked example:</p>
+<p><strong>D(3)=(1.03)^(-6)≈0.83748.</strong></p>
+<p>A promised $1,000 payment in three years has a modeled present value of about $837.48 under the stated constant yield.</p>
+<p>Discount factors are central to pricing coupon bonds: each coupon and the maturity principal can be multiplied by a discount factor corresponding to its payment date. A market yield curve may require <strong>different</strong> discount factors at different maturities.</p>
+<h2 id="7-yield-maturity-and-price-sensitivity">7. Yield, maturity, and price sensitivity</h2>
+<p>Holding F and T fixed, the price falls as yield increases because the promised maturity cash flow is discounted more heavily.</p>
+<p>Holding F and a <strong>positive</strong> yield fixed, a longer maturity reduces the present price of a zero-coupon bond. With negative yields, the direction can reverse.</p>
+<p>For the discrete-compounding model, the derivative with respect to nominal annual yield y is:</p>
+<p><strong>dP/dy = -T P/(1+y/m).</strong></p>
+<p>Hence the <strong>modified duration</strong> is:</p>
+<p><strong>D_modified = -(1/P)(dP/dy)=T/(1+y/m).</strong></p>
+<p>The <strong>Macaulay duration</strong> of a single-payment zero-coupon bond is exactly its time to maturity, <strong>T years</strong>, under this convention.</p>
+<p>The second derivative gives <strong>convexity</strong>:</p>
+<p><strong>Convexity = (1/P)(d²P/dy²) = n(n+1)/[m²(1+y/m)²].</strong></p>
+<p>Duration and convexity are developed in detail later in Chapter 12. Here they provide an early sensitivity interpretation.</p>
+<h2 id="8-zero-coupon-versus-coupon-bond">8. Zero-coupon versus coupon bond</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Zero-coupon bond</th>
+<th>Fixed-coupon bullet bond</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Interim coupons</td>
+<td>None</td>
+<td>Periodic payments</td>
+</tr>
+<tr class="even">
+<td>Principal</td>
+<td>Due at maturity</td>
+<td>Generally due at maturity</td>
+</tr>
+<tr class="odd">
+<td>Cash-flow dates</td>
+<td>One payment</td>
+<td>Multiple payments</td>
+</tr>
+<tr class="even">
+<td>Reinvestment of coupons</td>
+<td>None</td>
+<td>Coupon reinvestment may matter</td>
+</tr>
+<tr class="odd">
+<td>Macaulay duration</td>
+<td>Equals maturity</td>
+<td>Typically less than maturity for positive coupons and yields</td>
+</tr>
+<tr class="even">
+<td>Pricing</td>
+<td>Single discount factor</td>
+<td>Sum of discounted coupons and principal</td>
+</tr>
+</tbody>
+</table>
+</div><p>A zero-coupon bond is not necessarily risk-free. Credit, liquidity, inflation, currency, and market-rate risks can still be material.</p>
+<h2 id="9-real-world-conventions-and-limitations">9. Real-world conventions and limitations</h2>
+<p>Some zero-coupon securities are issued at a discount; others are created by stripping principal and interest components from coupon-bearing securities. Actual instruments can follow specialized settlement, quotation, day-count, tax, and market conventions.</p>
+<p>For example, U.S. Treasury bills are commonly quoted using bill-specific discount and investment-rate conventions. Do <strong>not</strong> automatically apply the nominal semiannual-compounding formula in this section to interpret a Treasury bill's published quotation.</p>
+<p>The mathematical reference model assumes a single promised maturity payment, deterministic maturity, a constant yield, and no default adjustment.</p>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save the following program as <code>zero_coupon_bonds.py</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python zero_coupon_bonds.py
+python -m compileall -q zero_coupon_bonds.py</code></pre>
+<p>The implementation calculates zero-coupon prices, implied yields, discount factors, modified duration, and convexity. Use Python 3.9 or later and its standard library; no input file is required. The lab uses a local high-precision decimal context to preserve intermediate range and reports finite floats. It accepts positive fractional maturities under the single-payment power convention; this is not a market day-count rule. It contains <strong>12 unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Zero-coupon bonds: valuation, implied yield, and duration."""
+import math
+import unittest
+from typing import Callable
+from decimal import Context, Decimal, DecimalException, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def _number(value: float, label: str, positive: bool = False) -&gt; Decimal:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"{label} must be finite")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (positive and value&lt;=0):
+        raise ValueError(f"invalid {label}")
+    return Decimal(str(value))
+
+def check(face: float, years: float, frequency: int) -&gt; None:
+    _number(face,"face",positive=True)
+    _number(years,"years",positive=True)
+    if type(frequency) is not int or frequency&lt;1:
+        raise ValueError("frequency must be a positive integer")
+
+def _periodic(annual_yield: float, frequency: int) -&gt; Decimal:
+    i=_number(annual_yield,"yield")/frequency
+    if i&lt;=-1:
+        raise ValueError("periodic yield must exceed -100%")
+    return i
+
+def _evaluate(operation: Callable[[], Decimal], label: str, positive: bool = False) -&gt; float:
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+            exact=operation()
+            result=float(exact)
+    except (DecimalException,OverflowError) as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result) or (result==0 and (positive or exact!=0)):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def price(face: float, annual_yield: float, years: float, frequency: int = 2) -&gt; float:
+    check(face,years,frequency)
+    def calculate() -&gt; Decimal:
+        i=_periodic(annual_yield,frequency)
+        n=Decimal(str(years))*frequency
+        # Scale the face inside the exponential, before float conversion.
+        return (Decimal(str(face)).ln()-n*(1+i).ln()).exp()
+    return _evaluate(calculate,"price",positive=True)
+
+def implied_yield(face: float, market_price: float, years: float, frequency: int = 2) -&gt; float:
+    check(face,years,frequency)
+    market=_number(market_price,"price",positive=True)
+    def calculate() -&gt; Decimal:
+        n=Decimal(str(years))*frequency
+        log_ratio=(Decimal(str(face))/market).ln()
+        return frequency*((log_ratio/n).exp()-1)
+    result=_evaluate(calculate,"implied yield")
+    if result&lt;=-frequency:
+        raise ValueError("implied yield rounds to or below the periodic lower bound")
+    return result
+
+def discount_factor(annual_yield: float, years: float, frequency: int = 2) -&gt; float:
+    return price(1.0,annual_yield,years,frequency)
+
+def modified_duration(annual_yield: float, years: float, frequency: int = 2) -&gt; float:
+    check(1,years,frequency)
+    return _evaluate(lambda:Decimal(str(years))/(1+_periodic(annual_yield,frequency)),
+                     "duration",positive=True)
+
+def convexity(annual_yield: float, years: float, frequency: int = 2) -&gt; float:
+    check(1,years,frequency)
+    def calculate() -&gt; Decimal:
+        t=Decimal(str(years))
+        base=1+_periodic(annual_yield,frequency)
+        return (t/base)*((t+Decimal(1)/frequency)/base)
+    return _evaluate(calculate,"convexity",positive=True)
+
+class Tests(unittest.TestCase):
+    def test_01_zero_yield(self) -&gt; None:self.assertEqual(price(1000,0,3),1000)
+    def test_02_discount(self) -&gt; None:self.assertAlmostEqual(price(1000,.06,3),1000/1.03**6)
+    def test_03_inverse(self) -&gt; None:self.assertAlmostEqual(implied_yield(1000,price(1000,.06,3),3),.06)
+    def test_04_par_yield(self) -&gt; None:self.assertAlmostEqual(implied_yield(1000,1000,3),0)
+    def test_05_negative_yield(self) -&gt; None:self.assertGreater(price(1000,-.01,3),1000)
+    def test_06_higher_yield(self) -&gt; None:self.assertLess(price(1000,.08,3),price(1000,.04,3))
+    def test_07_longer_maturity(self) -&gt; None:self.assertLess(price(1000,.06,5),price(1000,.06,3))
+    def test_08_discount_factor(self) -&gt; None:self.assertAlmostEqual(discount_factor(.06,3),price(1000,.06,3)/1000)
+    def test_09_duration(self) -&gt; None:self.assertAlmostEqual(modified_duration(.06,3),3/1.03)
+    def test_10_convexity(self) -&gt; None:self.assertAlmostEqual(convexity(.06,3),6*7/(4*1.03**2))
+    def test_11_annual_frequency(self) -&gt; None:self.assertAlmostEqual(price(1000,.06,3,1),1000/1.06**3)
+    def test_12_invalid(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:price(0,.06,3),lambda:price(1000,-2,3,2),
+                     lambda:price(1000,.06,0),lambda:implied_yield(1000,0,3),
+                     lambda:price(1000,.06,3,0))
+        for call in cases:
+            with self.assertRaises(ValueError):call()
+        with self.assertRaises(ValueError): modified_duration(True,3)
+        self.assertAlmostEqual(implied_yield(1e308,1e-308,4,1)/1e154,1)
+
+if __name__=="__main__":
+    F,y,T=1000,.06,3
+    p=price(F,y,T)
+    print("Price:",round(p,2))
+    print("Implied nominal annual yield:",round(implied_yield(F,p,T),6))
+    print("Discount factor:",round(discount_factor(y,T),8))
+    print("Modified duration:",round(modified_duration(y,T),6))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-with-worked-answers">11. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What distinguishes a zero-coupon bond? <strong>Answer:</strong> It promises no periodic coupon payments.</li>
+<li><strong>Cash-flow count:</strong> How many positive promised payments does a simple zero-coupon bond have? <strong>Answer:</strong> One, at maturity.</li>
+<li><strong>Price formula:</strong> State the nominal m-compounded pricing equation. <strong>Answer:</strong> P=F/(1+y/m)^(mT).</li>
+<li><strong>Periodic rate:</strong> Convert nominal annual 6% with semiannual compounding. <strong>Answer:</strong> 3% per half-year.</li>
+<li><strong>Period count:</strong> How many semiannual periods in three years? <strong>Answer:</strong> Six.</li>
+<li><strong>Price:</strong> Find the price of $1,000 due in three years at 6% nominal semiannual yield. <strong>Answer:</strong> 1000/(1.03)^6≈$837.48.</li>
+<li><strong>Discount to face:</strong> Calculate face minus price in Exercise 6. <strong>Answer:</strong> Approximately $162.52.</li>
+<li><strong>Yield inversion:</strong> State the implied-yield formula. <strong>Answer:</strong> y=m[(F/P)^(1/(mT))-1].</li>
+<li><strong>Effective annual rate:</strong> Convert 6% nominal with semiannual compounding. <strong>Answer:</strong> (1.03)^2-1=6.09%.</li>
+<li><strong>Continuous yield:</strong> Give the equivalent continuously compounded annual rate. <strong>Answer:</strong> z=2 ln(1.03)≈5.9118%.</li>
+<li><strong>Discount factor:</strong> What is D(3) in the example? <strong>Answer:</strong> (1.03)^(-6)≈0.83748.</li>
+<li><strong>Zero yield:</strong> What is price if the yield is zero? <strong>Answer:</strong> Face value.</li>
+<li><strong>Negative yield:</strong> Can a zero-coupon bond price exceed face value? <strong>Answer:</strong> Yes, under negative yields.</li>
+<li><strong>Rate sensitivity:</strong> What happens to price when yield increases? <strong>Answer:</strong> Price falls, holding terms fixed.</li>
+<li><strong>Macaulay duration:</strong> What is duration for a three-year zero-coupon bond? <strong>Answer:</strong> Three years.</li>
+<li><strong>Modified duration:</strong> State the formula for nominal m-compounded yield. <strong>Answer:</strong> T/(1+y/m).</li>
+<li><strong>Convexity:</strong> State the formula for this model. <strong>Answer:</strong> n(n+1)/[m²(1+y/m)²].</li>
+<li><strong>Treasury bill conventions:</strong> Why might this formula not match a published bill quote? <strong>Answer:</strong> Bill quotation and day-count conventions may differ.</li>
+</ol>
+<h2 id="12-applied-mini-project--zero-coupon-sensitivity-table">12. Applied mini-project — Zero-coupon sensitivity table</h2>
+<p>For face value $1,000, calculate prices for maturities of <strong>1, 3, 5, and 10 years</strong> at nominal annual yields of <strong>2%, 4%, 6%, and 8%</strong>, with semiannual compounding.</p>
+<p>Create a table with price, discount factor, modified duration, and implied yield recovered from price. Confirm that prices decrease as yield increases. For each positive yield, confirm that longer maturities have lower prices.</p>
+<p><strong>Acceptance criteria:</strong> Price is positive and finite; zero-yield price equals face; implied-yield inversion reproduces input within tolerance; discount factor equals price divided by face; and all 12 reference tests pass.</p>
+<h2 id="13-chapter-continuity">13. Chapter continuity</h2>
+<p>Section 12.3 introduced fixed-coupon bond pricing. Section 12.4 isolates the single maturity cash flow and establishes discount-factor mathematics. Section 12.5 recombines these ideas into a systematic bond-pricing framework.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.5 — Bond Pricing.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/strips/">TreasuryDirect — STRIPS (single-payment securities)</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/">U.S. Treasury — Treasury Securities</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.03-coupon-bonds.html">Previous · 12.3 — Coupon Bonds</a><a href="12.05-bond-pricing.html">Next · 12.5 — Bond Pricing</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

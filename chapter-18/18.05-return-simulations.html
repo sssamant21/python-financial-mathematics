@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.5 — Return Simulations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="185--return-simulations">18.5 — Return Simulations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish simple and log returns; simulate a stated return distribution; convert returns to terminal values; interpret mean, volatility and loss frequency; calculate analytical benchmarks and sampling uncertainty; and document model assumptions and limitations.</p>
+<h2 id="1-why-simulate-returns">1. Why simulate returns?</h2>
+<p>A return model describes possible changes in asset value over a specified period. Simulating many returns can help estimate a model's expected terminal value, probability of loss or payoff distribution. The result is conditional on the assumed distribution, parameters, dependence and horizon; it is not a guarantee of future performance.</p>
+<p>Always specify whether the target is a simple return, log return, terminal price, profit or discounted payoff. These quantities have different units and interpretations.</p>
+<h2 id="2-simple-return">2. Simple return</h2>
+<p>For positive starting value V₀ and ending value V₁:</p>
+<p><strong>R = (V₁−V₀)/V₀</strong>, and <strong>V₁=V₀(1+R)</strong>.</p>
+<p>An increase from 100 to 110 produces R=.10, or 10%. A fall from 100 to 90 produces R=−.10. If a nonnegative asset has limited liability, a simple return cannot be less than −1. At exactly −1, the terminal value is zero.</p>
+<p>Returns of +10% and then −10% produce 100×1.1×.9=99, a cumulative simple return of −1%. Adding the two returns would incorrectly suggest no change.</p>
+<h2 id="3-log-return">3. Log return</h2>
+<p>For positive starting and ending values, the log return is <strong>L=ln(V₁/V₀)=ln(1+R)</strong>. Conversely, <strong>R=exp(L)−1</strong>. Log returns add over periods; simple returns compound multiplicatively.</p>
+<p>For a simple return of .10, L=ln(1.1)≈.0953102. For small R, <code>math.log1p(R)</code> avoids loss of precision; <code>math.expm1(L)</code> computes exp(L)−1 accurately near zero. A terminal value of zero corresponds to R=−1, but its finite log return is undefined.</p>
+<h2 id="4-discrete-return-model">4. Discrete return model</h2>
+<p>Assume R is −.10 with probability .5 and +.10 with probability .5. Then:</p>
+<ul>
+<li>E[R]=0.</li>
+<li>Var(R)=.01 and standard deviation=.10.</li>
+<li>For V₀=100, terminal values are 90 and 110 and E[V₁]=100.</li>
+<li>Probability of a strictly negative return is .5.</li>
+</ul>
+<p>A simulation should approximate these benchmarks within sampling uncertainty. The two-state model is educational and omits most market behavior.</p>
+<h2 id="5-normal-simple-returns">5. Normal simple returns</h2>
+<p>One possible assumption is R~Normal(μ,σ²), with μ and σ describing a specified period. This distribution is unbounded below: it can generate R&lt;−1 and hence negative terminal values under V₁=V₀(1+R). Do not silently clip or discard such values: either changes the modeled distribution. Choose a model consistent with the asset and the question.</p>
+<p>Annualizing or scaling μ and σ requires additional assumptions about time, independence and the model. Multiplying a monthly standard deviation by √12, for example, is not universally valid.</p>
+<h2 id="6-normal-log-returns">6. Normal log returns</h2>
+<p>For a one-period illustration, suppose <strong>L~Normal(m,s²)</strong>. Then terminal value is V₁=V₀exp(L), and simple return is exp(L)−1. In exact arithmetic V₁ is positive, though finite floating-point calculations may overflow or underflow.</p>
+<p>The model implies:</p>
+<p><strong>E[V₁]=V₀ exp(m+s²/2)</strong> and <strong>E[R]=exp(m+s²/2)−1</strong>.</p>
+<p>Thus m is the mean log return, not the mean simple return. When s&gt;0, the probability V₁&lt;V₀ is Φ(−m/s), where Φ is the standard normal CDF. At s=0 the outcome is deterministic and must be handled separately.</p>
+<p>These formulas hold for the stated distribution, not for every real asset. Jumps, fat tails, volatility changes and dependence can make a normal log-return model inappropriate.</p>
+<h2 id="7-worked-benchmark">7. Worked benchmark</h2>
+<p>Let V₀=100, m=.04 and s=.20 for one year. The model's expected terminal value is:</p>
+<p><strong>100 exp(.04+.20²/2)=100 exp(.06)≈106.18365.</strong></p>
+<p>Expected simple return is approximately 6.18365%. Median terminal value is <strong>100 exp(.04)≈104.08108</strong>. The mean exceeds the median because the lognormal distribution is right-skewed. The loss probability is Φ(−.2)≈<strong>.42074</strong>.</p>
+<p>The parameters above are mean and standard deviation of the one-year <strong>log return</strong>, not a forecast or investment recommendation.</p>
+<h2 id="8-estimation-and-uncertainty">8. Estimation and uncertainty</h2>
+<p>For N independent draws, estimate E[R] by the sample mean. Estimate its standard error using sample standard deviation / √N when independent, finite-variance assumptions apply. The sample loss frequency estimates the model loss probability; its uncertainty should use a suitable binomial method.</p>
+<p>More paths reduce sampling error, typically at the rate 1/√N, but do not remove model error, parameter uncertainty or implementation bias. One larger simulation need not be closer to the benchmark than every smaller one.</p>
+<h2 id="9-measure-and-discounting">9. Measure and discounting</h2>
+<p>For an expected one-year payoff under a specified probability model and constant effective rate r&gt;−1, its arithmetic discounted expectation is E[V₁]/(1+r). A real-world return distribution does not automatically produce a market-consistent price. Risk-neutral valuation requires appropriate risk-neutral dynamics and discounting; specify the intended use and measure.</p>
+<h2 id="10-reproducibility-and-validation">10. Reproducibility and validation</h2>
+<p>Record the generator, seed, code revision, Python and library versions, count, horizon, return type, parameters and units. Check input domains, finite results and analytical benchmarks. Test deterministic cases such as s=0 and compare simulations over independent replications, interpreting sampling variation.</p>
+<p>A fixed seed supports replay in a compatible environment but does not prove the model or generator is correct. A normal distribution's tail can trigger extreme values; handle overflow and underflow explicitly rather than reporting misleading results.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>return_simulations.py</code>. The code uses Python's standard-library generator and simulates one-period normal <strong>log</strong> returns under an IID model assumption; a seeded stream is not evidence of independence. It is instructional and is not a production pricing or risk engine.</p>
+<p><strong>Rounding at the loss threshold.</strong> Starting at 100, a return of −10⁻¹⁸ produces a loss even though the terminal value rounds to 100. A strict comparison of that rounded value with 100 would miss the loss. The terminal-value helper rejects a change of direction, including a move rounded to zero. For finer moves, retain the original returns when counting gains and losses.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean_terminal: float
+    mean_simple_return: float
+    standard_error_terminal: float
+    loss_frequency: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def _scaled_exp(initial: Fraction, log_return: Fraction) -&gt; float:
+    if log_return == 0:
+        return _report(initial)
+    # With a positive finite-float-range initial, these exponents cannot report.
+    if abs(log_return) &gt; 2000:
+        raise ValueError("unreportable scaled exponential")
+    with localcontext(
+        Context(
+            prec=100
+            + len(str(abs(initial.numerator)))
+            + len(str(initial.denominator))
+            + len(str(abs(log_return.numerator)))
+            + len(str(log_return.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        log_value = Decimal(log_return.numerator) / Decimal(log_return.denominator)
+        initial_value = Decimal(initial.numerator) / Decimal(initial.denominator)
+        return _float(initial_value * log_value.exp())
+
+
+def simulate_log_returns(
+    mean_log: float, sd_log: float, count: int, seed: int
+) -&gt; list[float]:
+    exact_mean_log, exact_sd_log = map(_number, (mean_log, sd_log))
+    if exact_sd_log &lt; 0:
+        raise ValueError("nonnegative standard deviation required")
+    if type(count) is not int or count &lt; 2 or type(seed) is not int:
+        raise ValueError("count &gt;= 2 and integer seed required")
+    rng = random.Random(seed)
+    return [
+        _report(exact_mean_log + exact_sd_log * Fraction.from_float(rng.normalvariate(0, 1)))
+        for _ in range(count)
+    ]
+
+
+def _terminal(initial: Fraction, move: Fraction) -&gt; float:
+    result = _scaled_exp(initial, move)
+    change = _number(result) - initial
+    if (move &lt; 0) != (change &lt; 0) or (move &gt; 0) != (change &gt; 0):
+        raise ValueError("terminal rounding changes the direction of the return")
+    return result
+
+
+def terminal_values(initial: float, log_returns: Iterable[float]) -&gt; list[float]:
+    exact_initial = _number(initial)
+    if exact_initial &lt;= 0:
+        raise ValueError("positive initial value required")
+    try:
+        log_returns = list(log_returns)
+    except TypeError as exc:
+        raise ValueError("iterable log returns required") from exc
+    return [_terminal(exact_initial, _number(x)) for x in log_returns]
+
+
+def summarize(values: Iterable[float], initial: float) -&gt; Summary:
+    exact_initial = _number(initial)
+    if exact_initial &lt;= 0:
+        raise ValueError("positive initial value required")
+    try:
+        values = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable terminal values required") from exc
+    if len(values) &lt; 2:
+        raise ValueError("at least two values required")
+    exact_values = list(map(_number, values))
+    if any(v &lt;= 0 for v in exact_values):
+        raise ValueError("positive terminal values required")
+    n = len(exact_values)
+    mean = sum(exact_values, Fraction(0)) / n
+    variance = sum(((v - mean) ** 2 for v in exact_values), Fraction(0)) / (n - 1)
+    return {
+        "count": n,
+        "mean_terminal": _report(mean),
+        "mean_simple_return": _report((mean - exact_initial) / exact_initial),
+        "standard_error_terminal": _sqrt(variance / n),
+        "loss_frequency": _float(Fraction(sum(v &lt; exact_initial for v in exact_values), n)),
+    }
+
+
+def expected_terminal(initial: float, mean_log: float, sd_log: float) -&gt; float:
+    exact_initial, exact_mean_log, exact_sd_log = map(_number, (initial, mean_log, sd_log))
+    if exact_initial &lt;= 0 or exact_sd_log &lt; 0:
+        raise ValueError("invalid model inputs")
+    return _scaled_exp(exact_initial, exact_mean_log + exact_sd_log * exact_sd_log / 2)
+
+
+class ReturnTests(unittest.TestCase):
+    def test_seed_replay(self) -&gt; None:
+        self.assertEqual(
+            simulate_log_returns(0.04, 0.2, 10, 42), simulate_log_returns(0.04, 0.2, 10, 42)
+        )
+
+    def test_zero_volatility(self) -&gt; None:
+        self.assertEqual(simulate_log_returns(0.04, 0, 3, 42), [0.04] * 3)
+
+    def test_terminal_zero_return(self) -&gt; None:
+        self.assertEqual(terminal_values(100, [0, 0]), [100, 100])
+
+    def test_terminal_known(self) -&gt; None:
+        self.assertAlmostEqual(terminal_values(100, [math.log(1.1)])[0], 110)
+
+    def test_expectation(self) -&gt; None:
+        self.assertAlmostEqual(expected_terminal(100, 0.04, 0.2), 100 * math.exp(0.06))
+
+    def test_constant_summary(self) -&gt; None:
+        result = summarize([100, 100], 100)
+        self.assertEqual(result["mean_simple_return"], 0)
+        self.assertEqual(result["loss_frequency"], 0)
+        self.assertEqual(result["standard_error_terminal"], 0)
+
+    def test_loss_threshold(self) -&gt; None:
+        for move in (-1e-18, 1e-18):
+            with self.assertRaises(ValueError):
+                terminal_values(100, [move, move])
+        self.assertEqual(summarize([90, 100, 110], 100)["loss_frequency"], 1 / 3)
+
+    def test_bad_volatility(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_log_returns(0, -0.1, 10, 1)
+
+    def test_bad_initial(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            terminal_values(0, [0])
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate_log_returns(0, 0.1, 1, 1)
+
+
+if __name__ == "__main__":
+    draws = simulate_log_returns(0.04, 0.2, 10000, 42)
+    print("simulation:", summarize(terminal_values(100, draws), 100))
+    print("analytical mean:", expected_terminal(100, 0.04, 0.2))
+    unittest.main(verbosity=2)</code></pre>
+<p>The implementation accepts finite int/float inputs within finite float range, excluding booleans. Numeric floats use displayed-decimal values and integers stay exact. Invalid inputs and unreportable nonzero results (overflow or underflow to zero) raise <code>ValueError</code>. Whole-number summaries and zero-log terminal values preserve integer identity. Summary simple return is calculated before rounding its terminal mean.</p>
+<p>Normal draws use a guarded affine map of standard-normal samples, which can alter last-bit results relative to direct normalvariate(mean, sd). Scaled exponentials use Decimal intermediates and check the final value rather than requiring exp(L) itself to fit float; for example, a small initial value can offset a large exponential. This extends the earlier explicit numerical support limit, rather than establishing that every rejected parameter combination was a defect. With positive initial inputs in finite float range, exponents outside [−2000,2000] cannot yield reportable terminal values and are rejected early. Remaining precision, extreme-tail and platform limitations persist; no claim to model market behavior or provide certified arbitrary-precision numerics.</p>
+<p>During scoped QA or any later independent review:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python return_simulations.py
+python -m compileall -q return_simulations.py</code></pre>
+<p>The ten existing tests, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-returns-review/README.md">Section 18.5 QA review</a>; original failures and corrected results are retained. Passing them would not certify the model or establish production suitability.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record the Python version, generator, seed and one-year horizon.</li>
+<li>Calculate simple and log returns for 100→110.</li>
+<li>Calculate the discrete model's expectation and volatility.</li>
+<li>Save the reference implementation and run 10,000 log-return samples.</li>
+<li>Calculate the analytical mean terminal value for m=.04, s=.20.</li>
+<li>Compare simulated mean with the analytical value, considering its estimated standard error.</li>
+<li>Calculate the analytical median and explain why it differs from the mean.</li>
+<li>Inspect the frequency of terminal values below 100 and compare with approximately .42074.</li>
+<li>Repeat with a different seed; record sampling variation.</li>
+<li>Set s=0 and interpret the deterministic result.</li>
+<li>Try invalid inputs and run the reference tests; retain actual output.</li>
+<li>Document assumptions, numerical limitations and evidence for the later Book 1 QA phase.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Simple return:</strong> 100→110. <strong>Answer:</strong> .10.</li>
+<li><strong>Simple return:</strong> 100→90. <strong>Answer:</strong> −.10.</li>
+<li><strong>Terminal value:</strong> 100 with R=.05. <strong>Answer:</strong> 105.</li>
+<li><strong>Profit:</strong> 100→105. <strong>Answer:</strong> 5.</li>
+<li><strong>Zero price:</strong> Simple return from 100 to 0. <strong>Answer:</strong> −1.</li>
+<li><strong>Log return:</strong> 100→0. <strong>Answer:</strong> No finite log return.</li>
+<li><strong>Log return:</strong> 100→110. <strong>Answer:</strong> ln(1.1)≈.0953102.</li>
+<li><strong>Convert:</strong> L=0. <strong>Answer:</strong> R=0.</li>
+<li><strong>Two periods:</strong> +10%, then −10%. <strong>Answer:</strong> Cumulative return −1%.</li>
+<li><strong>Discrete mean:</strong> Equal ±10% returns. <strong>Answer:</strong> 0.</li>
+<li><strong>Discrete variance:</strong> Equal ±10% returns. <strong>Answer:</strong> .01.</li>
+<li><strong>Discrete SD:</strong> Same model. <strong>Answer:</strong> .10.</li>
+<li><strong>Discrete loss probability:</strong> Same model. <strong>Answer:</strong> .5.</li>
+<li><strong>Normal simple return:</strong> Can it be below −1? <strong>Answer:</strong> Yes.</li>
+<li><strong>Clipping:</strong> Does clipping preserve the distribution? <strong>Answer:</strong> No.</li>
+<li><strong>Lognormal positivity:</strong> Is exp(L)&gt;0 in exact arithmetic? <strong>Answer:</strong> Yes.</li>
+<li><strong>Floating point:</strong> Can exp(L) overflow or underflow? <strong>Answer:</strong> Yes.</li>
+<li><strong>Mean log:</strong> m=.04, s=.20. Mean simple return? <strong>Answer:</strong> exp(.06)−1≈.0618365.</li>
+<li><strong>Mean terminal:</strong> Initial 100, same parameters. <strong>Answer:</strong> Approximately 106.18365.</li>
+<li><strong>Median terminal:</strong> Same parameters. <strong>Answer:</strong> 100exp(.04)≈104.08108.</li>
+<li><strong>Loss probability:</strong> m=.04, s=.20. <strong>Answer:</strong> Φ(−.2)≈.42074.</li>
+<li><strong>Zero volatility:</strong> m=.04, s=0. <strong>Answer:</strong> Terminal value is deterministically 100exp(.04).</li>
+<li><strong>Zero drift and volatility:</strong> m=0, s=0. <strong>Answer:</strong> Terminal value 100.</li>
+<li><strong>Strict loss:</strong> Terminal value exactly 100. <strong>Answer:</strong> Not a loss under V₁&lt;100.</li>
+<li><strong>Monte Carlo mean:</strong> Does it equal analytical mean exactly? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>SE:</strong> Sample SD 20, N=10,000 independent draws. <strong>Answer:</strong> .2.</li>
+<li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it under the assumptions.</li>
+<li><strong>Model bias:</strong> Do more draws remove it? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> Purpose? <strong>Answer:</strong> Reproducibility in a compatible environment.</li>
+<li><strong>Different seeds:</strong> Are results expected to be identical? <strong>Answer:</strong> No.</li>
+<li><strong>Annualization:</strong> Is √12 scaling always valid? <strong>Answer:</strong> No; assumptions matter.</li>
+<li><strong>Measure:</strong> Are real-world probabilities automatically risk-neutral? <strong>Answer:</strong> No.</li>
+<li><strong>Discounting:</strong> Expected payoff 100, rate .05. <strong>Answer:</strong> 100/1.05≈95.2381 under the stated model.</li>
+<li><strong>Small R:</strong> Preferred log computation? <strong>Answer:</strong> log1p(R).</li>
+<li><strong>Small L:</strong> Preferred simple-return computation? <strong>Answer:</strong> expm1(L).</li>
+<li><strong>Volatility input:</strong> Is negative s valid? <strong>Answer:</strong> No.</li>
+<li><strong>Initial value:</strong> Is zero valid for simple-return division? <strong>Answer:</strong> No.</li>
+<li><strong>Correlation:</strong> Do independent draws describe correlated assets automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> Why compare with an analytical expectation? <strong>Answer:</strong> It can detect implementation or sampling issues.</li>
+<li><strong>Prediction:</strong> Is a simulated return guaranteed? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Negative terminal value under normal simple returns</td>
+<td>Distribution permits R&lt;−1</td>
+<td>Reconsider the return model</td>
+</tr>
+<tr class="even">
+<td>Mean differs from median</td>
+<td>Right-skewed terminal distribution</td>
+<td>Compare each with the correct analytical quantity</td>
+</tr>
+<tr class="odd">
+<td>Sample mean differs from benchmark</td>
+<td>Sampling variation or implementation error</td>
+<td>Inspect standard error and repeat independent runs</td>
+</tr>
+<tr class="even">
+<td>Overflow or zero terminal value</td>
+<td>Extreme log return or finite precision</td>
+<td>Review parameters and numerical representation</td>
+</tr>
+<tr class="odd">
+<td>Same seed produces different outputs</td>
+<td>Generator, environment or draw order changed</td>
+<td>Record and compare run metadata</td>
+</tr>
+<tr class="even">
+<td>Accurate benchmark but implausible forecast</td>
+<td>Model assumptions unsuitable</td>
+<td>Assess parameters, dependence and tails</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.6 — Price-Path Simulation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/6-key-terms">OpenStax Introductory Statistics 2e Ch. 6, normal model and standardization</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+</ul>
+<p>The Decimal root and scaled exponential reports use an explicit local arithmetic context with the original input-dependent precision and fixed rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.04-simulating-financial-outcomes.html">Previous · 18.4 — Simulating Financial Outcomes</a><a href="18.06-price-path-simulation.html">Next · 18.6 — Price-Path Simulation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

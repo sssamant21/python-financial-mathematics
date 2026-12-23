@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.18 — Solutions and Reference Implementations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="718--solutions-and-reference-implementations">7.18 — Solutions and Reference Implementations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<p>This companion answers the <a href="7.18-exercises-and-applied-problems.html">twenty chapter-wide problems</a>. It is supplementary material within Section 7.18, not another canonical numbered section. Read each explanation as well as its check: numerical assertions alone do not capture every data or financial requirement.</p>
+<h2 id="answers">Answers</h2>
+<h3 id="solution-01--label-alignment">Solution 01 — Label alignment</h3>
+<p>Contributions are .06, -.015, 0 and return .045. Positional pairing would give .025. Require unique complete matching identities before using alignment in an application.</p>
+<h3 id="solution-02--series-metadata-and-access">Solution 02 — Series metadata and access</h3>
+<p>Construct A=600.0 and B=300.0 as a Series with name opening_value, index name asset and explicit dtype float64. loc addresses identity, iloc addresses position. With index [1,0], loc[0] is the second value while iloc[0] is the first.</p>
+<h3 id="solution-03--table-dimensions-and-units">Solution 03 — Table dimensions and units</h3>
+<p>Values are 600 and 300, total 900 currency units. Single brackets produce a Series; a one-column list preserves a DataFrame. Do not sum quantity, price and value across each row.</p>
+<h3 id="solution-04--selection-and-ownership">Solution 04 — Selection and ownership</h3>
+<p>Label endpoints on this ordered unique index include A and B; positional stop excludes position 1. The requested C,A subset contains C=100 and A=600 in that order. Copy it before separate edits.</p>
+<h3 id="solution-05--csv-identifier-policy">Solution 05 — CSV identifier policy</h3>
+<p>Read as text with missing-token interpretation disabled, then validate and convert price. The literal identifiers are [00123, NA] and the parsed prices are [100, 80]. Identifier NA and a numeric-looking key must not be globally converted to missing or numeric values.</p>
+<h3 id="solution-06--nullable-whole-counts">Solution 06 — Nullable whole counts</h3>
+<p>Use pd.NA and explicit Int64. The unknown count remains missing while zero is observed. astype int64 truncates the tested floating fraction; validate whole-count syntax and range first.</p>
+<h3 id="solution-07--conversion-audit">Solution 07 — Conversion audit</h3>
+<p>One nonmissing source token becomes missing; two output cells are missing in total. bool(false-text) is true for a nonempty string, so use an explicit documented Boolean-token mapping.</p>
+<h3 id="solution-08--incomplete-aggregation">Solution 08 — Incomplete aggregation</h3>
+<p>Default and min_count=1 give .06, while skipna=False remains missing. None of these validates an independently expected asset population. A partial observed contribution is not full portfolio return.</p>
+<h3 id="solution-09--audited-duplicate-normalization">Solution 09 — Audited duplicate normalization</h3>
+<p>The first two rows are ambiguous duplicates and must both be reviewed under the one-record-per-asset policy. Preserve original tokens, row/batch identity and change/rejection reasons. Case normalization needs its own contract.</p>
+<h3 id="solution-10--utc-identity">Solution 10 — UTC identity</h3>
+<p>Both encode 15:00 UTC. The normalized instants duplicate one another, so distinct source strings do not establish distinct events. Multi-event feeds need a richer key.</p>
+<h3 id="solution-11--localization-and-interval-closure">Solution 11 — Localization and interval closure</h3>
+<p>Localization attaches source-zone meaning; conversion preserves the instant. The fixture becomes 14:30 UTC. Inclusive label selection retains both endpoints; a half-open mask retains only the first.</p>
+<h3 id="solution-12--deterministic-screening">Solution 12 — Deterministic screening</h3>
+<p>Filter first, sort value descending and asset ascending, then limit. A and B are selected in that order, both with value 600. The mask (market_value &gt;= 300) &amp; (sector == equity) and fixed query <code>market_value &gt;= @floor and sector == @sector</code> (floor=300, sector=equity) select the same three eligible records before sorting and limiting. Keep query text authored and pass values through local variables; do not accept arbitrary expressions.</p>
+<h3 id="solution-13--sector-return-denominators">Solution 13 — Sector return denominators</h3>
+<p>Equity P&amp;L is 45 on 900, so its return is .05. Simple asset mean is .025. Equity contributes .045 to the 1000-value portfolio. Contributions sum to portfolio return; sector returns do not generally sum.</p>
+<h3 id="solution-14--merge-cardinality">Solution 14 — Merge cardinality</h3>
+<p>The unvalidated merge yields four pairs. many_to_one requires a unique right reference key and raises MergeError here. Cardinality alone would still not establish coverage.</p>
+<h3 id="solution-15--merge-coverage">Solution 15 — Merge coverage</h3>
+<p>A is both, B is left_only, C is right_only. An inner join retains only A and can hide an unpriced holding. Decide explicitly whether extra reference quotes are allowed before valuation.</p>
+<h3 id="solution-16--observed-event-bars">Solution 16 — Observed-event bars</h3>
+<p>The 14:30 bin has OHLC [100,102,100,102] and volume 30. The 15:00 bin has no supplied events: all OHLC fields and volume are NaN (volume uses min_count=1). The event at 15:00 belongs to the bin labeled 15:30, with OHLC [101,101,101,101] and volume 5. This does not certify no trading.</p>
+<h3 id="solution-17--rolling-and-expanding">Solution 17 — Rolling and expanding</h3>
+<p>Rolling means [NaN,NaN,102,104]; expanding [100,101,102,103]; prior rolling [NaN,NaN,NaN,102]. Row lag does not prove historical information availability or a fixed elapsed delay.</p>
+<h3 id="solution-18--price-return-linking">Solution 18 — Price return linking</h3>
+<p>Simple returns [.1,-.1] sum to zero but link to -.01, matching 99/100-1. The first return is undefined. This is price-only return under consistent conventions with no distributions or FX.</p>
+<h3 id="solution-19--expected-multi-asset-grid">Solution 19 — Expected multi-asset grid</h3>
+<p>In time order, the wide price columns are A=[100,110,99] and B=[200,NaN,220]. A returns are [NaN,.1,-.1]; B returns are [NaN,NaN,NaN]. B own observed-endpoint change is .1 over two steps, not the missing final single-step return. There are no complete aligned intervals.</p>
+<h3 id="solution-20--analyzer-evidence-and-release-decision">Solution 20 — Analyzer evidence and release decision</h3>
+<p>There are five source records on an expected grid of three times and two assets (six cells). A has 3/3 prices, complete path true, endpoint -.01 and linked -.01; B has 2/3 prices, complete path false, endpoint .10 and linked unknown. Preserve source bytes/hash, versions, expected grid and policy. A hash identifies bytes, not vendor authenticity; no linked B path is released until every required price is observed and validated.</p>
+<h2 id="complete-runnable-reference-suite">Complete Runnable Reference Suite</h2>
+<p>Save the following listing as pandas_lab_718/chapter07_solutions.py. It imports no earlier lab modules and uses only pandas, NumPy and Python's standard library. It checks the supplied fixtures and is not a reusable financial API for arbitrary inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Standalone reference checks for twenty Chapter 7 problems."""
+import hashlib
+from io import StringIO
+import unittest
+import numpy as np
+import pandas as pd
+
+
+class ChapterSevenSolutions(unittest.TestCase):
+    def test_problem_01(self) -&gt; None:
+        w=pd.Series([.6,.3,.1],index=['A','B','C']); r=pd.Series([0,.1,-.05],index=['C','A','B'])
+        self.assertAlmostEqual((w*r).sum(),.045)
+        self.assertAlmostEqual(w.to_numpy()@r.to_numpy(),.025)
+
+    def test_problem_02(self) -&gt; None:
+        s=pd.Series([600.,300.],index=pd.Index(['A','B'],name='asset'),name='opening_value')
+        self.assertEqual(s.loc['B'],s.iloc[1]); self.assertEqual(s.index.name,'asset')
+        t=pd.Series([10.,20.],index=[1,0]); self.assertEqual(t.loc[0],20); self.assertEqual(t.iloc[0],10)
+
+    def test_problem_03(self) -&gt; None:
+        t=pd.DataFrame({'quantity':[6.,3.],'price':[100.,100.]},index=['A','B'])
+        t=t.assign(value=t['quantity']*t['price'])
+        self.assertEqual(t['value'].sum(),900)
+        self.assertIsInstance(t['price'],pd.Series); self.assertEqual(t[['price']].shape,(2,1))
+
+    def test_problem_04(self) -&gt; None:
+        t=pd.DataFrame({'value':[600.,300.,100.]},index=['A','B','C'])
+        self.assertEqual(len(t.loc['A':'B']),2); self.assertEqual(len(t.iloc[0:1]),1)
+        s=t.loc[['C','A'], :].copy(deep=True); s.at['A','value']=0
+        self.assertEqual(s.index.tolist(),['C','A']); self.assertEqual(t.at['A','value'],600)
+
+    def test_problem_05(self) -&gt; None:
+        text='asset,price\n00123,100\nNA,80\n'
+        t=pd.read_csv(StringIO(text),dtype=str,keep_default_na=False,na_filter=False)
+        self.assertEqual(t['asset'].tolist(),['00123','NA'])
+        self.assertEqual(pd.to_numeric(t['price'],errors='raise').sum(),180)
+
+    def test_problem_06(self) -&gt; None:
+        s=pd.Series([6,pd.NA,0],dtype='Int64')
+        self.assertTrue(s.isna().iloc[1]); self.assertEqual(s.iloc[2],0)
+        self.assertEqual(str(s.dtype),'Int64')
+        self.assertEqual(pd.Series([1.75]).astype('int64').iloc[0],1)
+
+    def test_problem_07(self) -&gt; None:
+        raw=pd.Series(['100','BAD',None]); parsed=pd.to_numeric(raw,errors='coerce')
+        self.assertEqual(int((raw.notna()&amp;parsed.isna()).sum()),1)
+        self.assertEqual(int(parsed.isna().sum()),2); self.assertTrue(bool('false'))
+
+    def test_problem_08(self) -&gt; None:
+        s=pd.Series([.06,np.nan,0.])
+        self.assertAlmostEqual(s.sum(),.06); self.assertAlmostEqual(s.sum(min_count=1),.06)
+        self.assertTrue(pd.isna(s.sum(skipna=False)))
+        self.assertEqual(pd.Series([np.nan,np.nan]).sum(),0)
+
+    def test_problem_09(self) -&gt; None:
+        raw=pd.DataFrame({'asset':[' BETA ','BETA','CASH']})
+        normalized=raw['asset'].str.strip(); duplicates=normalized.duplicated(keep=False)
+        self.assertEqual(duplicates.tolist(),[True,True,False])
+        self.assertEqual(raw.loc[0,'asset'],' BETA ')
+
+    def test_problem_10(self) -&gt; None:
+        t=pd.to_datetime(['2026-01-30T10:00:00-05:00','2026-01-30T16:00:00+01:00'],utc=True)
+        self.assertEqual(t[0],t[1]); self.assertFalse(t.is_unique)
+
+    def test_problem_11(self) -&gt; None:
+        local=pd.DatetimeIndex(['2026-01-30 09:30:00']).tz_localize('America/New_York')
+        self.assertEqual(local.tz_convert('UTC')[0],pd.Timestamp('2026-01-30T14:30:00Z'))
+        idx=pd.date_range('2026-01-30T14:30:00Z',periods=2,freq='30min'); s=pd.Series([1,2],index=idx)
+        self.assertEqual(len(s.loc[idx[0]:idx[1]]),2)
+        self.assertEqual(len(s.loc[(s.index&gt;=idx[0])&amp;(s.index&lt;idx[1])]),1)
+
+    def test_problem_12(self) -&gt; None:
+        t=pd.DataFrame({'asset':['B','A','C','D'],'sector':['equity']*3+['bond'],'value':[600.,600.,300.,800.]})
+        floor=300.; sector='equity'
+        a=t.loc[(t['value']&gt;=floor)&amp;t['sector'].eq(sector)]
+        b=t.query('value &gt;= @floor and sector == @sector',engine='python')
+        pd.testing.assert_frame_equal(a,b)
+        self.assertEqual(a.sort_values(['value','asset'],ascending=[False,True]).head(2)['asset'].tolist(),['A','B'])
+
+    def test_problem_13(self) -&gt; None:
+        t=pd.DataFrame({'sector':['equity','equity','cash'],'value':[600.,300.,100.],'r':[.1,-.05,0.]})
+        t['pnl']=t['value']*t['r']; g=t.groupby('sector').agg(value=('value','sum'),pnl=('pnl','sum'))
+        self.assertAlmostEqual(g.at['equity','pnl']/g.at['equity','value'],.05)
+        self.assertAlmostEqual(t.loc[:1,'r'].mean(),.025)
+        self.assertAlmostEqual(g.at['equity','pnl']/t['value'].sum(),.045)
+
+    def test_problem_14(self) -&gt; None:
+        a=pd.DataFrame({'asset':['A','A'],'quantity':[1,2]}); b=pd.DataFrame({'asset':['A','A'],'price':[10,11]})
+        self.assertEqual(len(a.merge(b,on='asset')),4)
+        with self.assertRaises(pd.errors.MergeError):
+            a.merge(b,on='asset',validate='many_to_one')
+
+    def test_problem_15(self) -&gt; None:
+        a=pd.DataFrame({'asset':['A','B'],'quantity':[1,2]}); b=pd.DataFrame({'asset':['A','C'],'price':[10,30]})
+        r=a.merge(b,on='asset',how='outer',validate='one_to_one',indicator=True).set_index('asset')
+        self.assertEqual(r['_merge'].astype(str).to_dict(),{'A':'both','B':'left_only','C':'right_only'})
+
+    def test_problem_16(self) -&gt; None:
+        idx=pd.to_datetime(['2026-01-30T14:00:00Z','2026-01-30T14:29:00Z','2026-01-30T15:00:00Z'])
+        t=pd.DataFrame({'price':[100.,102.,101.],'volume':[10.,20.,5.]},index=idx)
+        g=t.resample('30min',closed='left',label='right',origin='epoch')
+        self.assertEqual(g['price'].ohlc().iloc[0].tolist(),[100,102,100,102])
+        self.assertEqual(g['volume'].sum(min_count=1).iloc[0],30)
+        self.assertTrue(pd.isna(g['volume'].sum(min_count=1).iloc[1]))
+        self.assertEqual(g.size().tolist(),[2,0,1])
+
+    def test_problem_17(self) -&gt; None:
+        p=pd.Series([100.,102.,104.,106.]); m=p.rolling(3,min_periods=3).mean()
+        self.assertTrue(m.iloc[:2].isna().all()); self.assertEqual(m.iloc[2:].tolist(),[102,104])
+        self.assertEqual(p.expanding(min_periods=1).mean().tolist(),[100,101,102,103])
+        self.assertTrue(m.shift(1).iloc[:3].isna().all()); self.assertEqual(m.shift(1).iloc[3],102)
+
+    def test_problem_18(self) -&gt; None:
+        p=pd.Series([100.,110.,99.]); r=p.pct_change(fill_method=None)
+        self.assertTrue(pd.isna(r.iloc[0])); self.assertAlmostEqual(r.iloc[1:].sum(),0)
+        linked=float(np.prod(1+r.iloc[1:])-1)
+        self.assertAlmostEqual(linked,-.01); self.assertAlmostEqual(linked,p.iloc[-1]/p.iloc[0]-1)
+
+    def test_problem_19(self) -&gt; None:
+        times=pd.date_range('2026-01-30T16:00:00Z',periods=3,freq='D')
+        raw=pd.DataFrame({'time':[times[0],times[1],times[2],times[0],times[2]],'asset':['A','A','A','B','B'],'price':[100.,110.,99.,200.,220.]})
+        w=raw.pivot(index='time',columns='asset',values='price').reindex(index=times,columns=['A','B'])
+        r=w.pct_change(fill_method=None)
+        self.assertTrue(r['B'].isna().all()); self.assertFalse((w.notna()&amp;w.shift(1).notna()).all(axis=1).any())
+        self.assertAlmostEqual(w['B'].iloc[-1]/w['B'].iloc[0]-1,.1)
+
+    def test_problem_20(self) -&gt; None:
+        payload=b'time,asset,price\nT0,A,100\n'
+        self.assertEqual(len(hashlib.sha256(payload).hexdigest()),64)
+        prices=pd.DataFrame({'A':[100.,110.,99.],'B':[200.,np.nan,220.]})
+        complete=prices.notna().all(); self.assertEqual(complete.to_dict(),{'A':True,'B':False})
+        linked={}
+        for asset in prices:
+            if not isinstance(asset, str): self.fail('string asset required')
+            linked[asset]=float(np.prod(1+prices[asset].pct_change(fill_method=None).iloc[1:])-1) if complete[asset] else None
+        if linked['A'] is None: self.fail('missing complete return')
+        self.assertAlmostEqual(linked['A'],-.01); self.assertIsNone(linked['B'])
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<h2 id="environment-and-execution">Environment and Execution</h2>
+<p>Continue in the Chapter 7 environment. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_718</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_718</code></pre>
+<p>Python 3.12 must already be installed. After saving the listing, run from the parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python -m unittest discover -s pandas_lab_718 -p chapter07_solutions.py -v
+python -m compileall -q pandas_lab_718</code></pre>
+<p>The same test commands work in activated PowerShell. Retain the explicit discovery pattern because the filename does not begin with test. Expected result: Ran 20 tests followed by OK, and compilation without errors.</p>
+<p>Recorded evidence: Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux; all twenty methods and compilation passed. The suite also passed with FutureWarning treated as an error. Windows setup and external sources were not exercised.</p>
+<h2 id="interpreting-the-checks">Interpreting the Checks</h2>
+<p>Checks use exact fixture results or explicit tolerances where appropriate. Small decimal return tolerances do not define universal financial thresholds. Source-file hashes establish byte identity rather than authenticity. Group/matrix shape agreement does not establish label identity. Missingness, partial-population totals, stale or future observations, and unsupported adjustment conventions need explicit policies beyond a numeric comparison.</p>
+<p>Problem20 is a compact release-policy illustration. Section 7.17 retains the complete CSV parser, coverage report, numerical validation and end-to-end suite. Passing these reference checks does not mean that every possible malformed input has been tested or that the full chapter has received independent audit.</p>
+<h2 id="primary-references">Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/merging.html">pandas 2.2.3: Merge, join, concatenate and compare</a>, for keyed combination and cardinality context.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/missing_data.html">pandas 2.2.3: Working with missing data</a>, for missing-value representation and policy mechanics.</li>
+</ul>
+<p>Versioned official references were checked. Earlier chapter sections retain additional API-specific references for each topic. Questions, explanations and executable fixtures are original instructional material.</p>
+<h2 id="editorial-record">Editorial Record</h2>
+<p>Draft: wrote twenty matching answers and checks. Technical + Source Review: verified source behavior, independent arithmetic, fixture alignment and local execution. Production + Copyright Review: checked complete listing, cross-links, commands and original wording. Revised Final / Canonical Edition: twenty reference methods and compilation passed. These are author review stages, not independent external review.</p>
+<p><strong>Next:</strong> 8.1 — Why Visualization Matters.</p>
+</main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

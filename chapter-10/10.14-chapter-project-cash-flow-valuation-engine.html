@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.14 — Chapter Project — Cash-Flow Valuation Engine</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1014--chapter-project--cash-flow-valuation-engine">10.14 — Chapter Project — Cash-Flow Valuation Engine</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="project-brief">Project brief</h2>
+<p>Build a reusable, auditable <strong>finite, integer-period cash-flow valuation engine</strong> in Python using only the standard library. The engine will represent signed cash flows, generate ordinary, due, deferred, and growing payment schedules, calculate values at any integer-period date, compute net present value (NPV), and solve for an internal rate of return (IRR) using a bracketed numerical method.</p>
+<p>The engine deliberately <strong>does not implement infinite perpetuities</strong>: these are valued analytically in Sections 10.8–10.9. It also does not implement irregular calendar dates, which require a documented day-count convention as discussed in Section 10.11. This explicit scope avoids mixing periodic and dated models.</p>
+<h2 id="learning-outcomes-and-acceptance-criteria">Learning outcomes and acceptance criteria</h2>
+<p>By the end of the project, the reader should be able to:</p>
+<ol type="1">
+<li>Define a typed cash-flow record with a nonnegative integer period and signed amount.</li>
+<li>Generate ordinary, due, deferred, and growing finite annuities without off-by-one timing errors.</li>
+<li>Discount or accumulate all cash flows to a specified valuation period.</li>
+<li>Reconcile NPV and future value using the identity V(T) = PV × (1+r)^T.</li>
+<li>Solve an IRR within a specified bracket and report when no sign change is present.</li>
+<li>Run a repeatable set of unit tests and explain the financial assumptions and numerical limitations.</li>
+</ol>
+<h2 id="1-architecture-and-data-contract">1. Architecture and data contract</h2>
+<p>A <code>CashFlow</code> object has two fields: <code>period</code> and <code>amount</code>. Period 0 is the valuation origin, period 1 is the first complete period, and negative amounts represent outflows. The discount rate is effective <strong>per period</strong>, and must exceed -100%.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Signed CashFlow records
+        |
+        +--&gt; ordinary / due / deferred / growing schedule builders
+        |
+        +--&gt; value_at(flows, rate, period)
+                    |
+                    +--&gt; NPV: value_at(..., period=0)
+                    +--&gt; FV:  value_at(..., period=T)
+                    +--&gt; IRR: root of value_at(..., period=0)</code></pre>
+<p>This design separates <strong>cash-flow construction</strong> from <strong>valuation</strong>. It makes the model easier to test and prevents an annuity formula from hiding payment timing.</p>
+<h2 id="2-core-valuation-equation">2. Core valuation equation</h2>
+<p>For cash flows Ck at integer periods tk and a constant effective periodic rate r &gt; -1, the value at period T is:</p>
+<p><strong>V(T) = sum over k of Ck × (1+r)^(T-tk).</strong></p>
+<p>At T = 0, this is present value (or NPV when the stream represents all project cash flows). At a later horizon, the same function produces future value. For a fixed rate:</p>
+<p><strong>V(T) = V(0) × (1+r)^T.</strong></p>
+<p>The engine uses <code>math.log1p</code>, <code>math.exp</code>, and <code>math.fsum</code> for reasonably stable evaluation of finite cash-flow sums. The engine validates inputs before skipping exact zero amounts or using a zero-rate sum. Nonzero discounted terms outside the supported range are rejected. This bounded evaluation can reject factors another scaling order might represent; production implementations need scale-specific controls.</p>
+<h2 id="3-schedule-generation">3. Schedule generation</h2>
+<p>The <code>ordinary</code> function creates a level stream with default payment dates 1 through n. Setting <code>start=0</code> produces an annuity due. Setting <code>start=d+1</code> produces a deferred ordinary annuity whose first payment occurs at period d+1.</p>
+<p>The <code>growing</code> function creates payments C, C(1+g), C(1+g)^2, ... at successive periods, where the first payment is <strong>C</strong> and g &gt; -1. Both builders validate the payment even for an empty schedule and return explicit records. The growing builder multiplies the previous payment by the growth factor, avoiding a standalone power that can overflow even when the next amount is finite. This recurrence accumulates float rounding and rejects unsupported nonzero payments.</p>
+<h2 id="4-npv-and-irr-workflow">4. NPV and IRR workflow</h2>
+<p>NPV is the value of the complete signed project stream at time zero. IRR is a rate that makes this NPV zero.</p>
+<p>The <code>irr</code> function uses bisection on an explicitly supplied bracket. It requires opposite endpoint signs or a computed endpoint zero. It uses a rate half-width tolerance, not an absolute currency residual cutoff; inspect the residual separately. A stream that nets to zero at every period has indeterminate IRR and is rejected. This is a <strong>single-bracket solver</strong>, not a comprehensive root enumerator. For nonconventional cash flows, multiple IRRs may exist, so scan plausible brackets and analyze NPV directly rather than relying on a single IRR.</p>
+<h2 id="5-worked-project-scenario">5. Worked project scenario</h2>
+<p>A project requires $100 at time zero and produces $60 at periods 1 and 2. At a 10% periodic required return:</p>
+<p>NPV = -100 + 60/1.1 + 60/1.1² ≈ <strong>+$4.13</strong>.</p>
+<p>The project IRR is approximately <strong>13.07%</strong>. The Python example prints both quantities. Compare them with an independent spreadsheet or calculator, and inspect the cash-flow dates before accepting the result.</p>
+<h2 id="6-complete-python-implementation">6. Complete Python implementation</h2>
+<p>Save the following as <code>cash_flow_engine.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python cash_flow_engine.py
+python -m compileall -q cash_flow_engine.py</code></pre>
+<p>The lab includes <strong>12 unit tests</strong> covering initial cash flows, ordinary/due/deferred/growing schedules, PV–FV reconciliation, mixed flows, IRR, multiple-root brackets, empty streams, invalid inputs, and absent root brackets.</p>
+<p>For payments in the same currency and period, sum the signed amounts before discounting. For example, 10¹⁶ and −10¹⁶ + 110 together pay 110. Discounting them separately can lose part of that difference through rounding. With an initial cost of 100 and the net payment one period later, the IRR is 10%. The example assumes the period total is representable as a finite float.</p>
+<p><strong>Why scale small cash flows?</strong> For payments −a today and +2a next period, the NPV at 75% is a/7. The only IRR is 100%. If a is the smallest positive binary64 value, rounding can make that positive NPV look like zero. The solver scales small streams upward by a common power of two before evaluating the bracket. This preserves the roots without changing the monetary values returned by the separate valuation functions. Large differences in magnitude, long horizons and cancellation can still reduce accuracy. Check the residual at a suitable scale.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Chapter 10 capstone: finite periodic cash-flow valuation engine."""
+from dataclasses import dataclass
+from fractions import Fraction
+from math import exp, fsum, isfinite, log1p
+from collections.abc import Iterable
+from collections.abc import Callable
+from math import frexp, ldexp
+import unittest
+
+def _finite_number(value: object) -&gt; bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
+
+def _count(value: float, label: str) -&gt; None:
+    if isinstance(value, bool) or not isinstance(value, int) or value &lt; 0:
+        raise ValueError(f"{label} must be a nonnegative integer")
+
+def _amount(value: float) -&gt; None:
+    if not _finite_number(value):
+        raise ValueError("amount must be finite numeric")
+
+@dataclass(frozen=True)
+class CashFlow:
+    period: int
+    amount: float
+
+    def __post_init__(self) -&gt; None:
+        _count(self.period, "period")
+        _amount(self.amount)
+
+def check_rate(rate: float) -&gt; None:
+    if not _finite_number(rate) or rate &lt;= -1:
+        raise ValueError("periodic rate must be finite and &gt; -1")
+
+def _records(flows: Iterable[object]) -&gt; list[CashFlow]:
+    data: list[CashFlow] = []
+    for flow in flows:
+        if not isinstance(flow, CashFlow):
+            raise TypeError("flows must contain CashFlow objects")
+        data.append(flow)
+    return data
+
+def value_at(flows: Iterable[object], rate: float, period: int = 0) -&gt; float:
+    check_rate(rate)
+    _count(period, "valuation period")
+    data = _records(flows)
+    try:
+        if rate == 0:
+            result = fsum(x.amount for x in data)
+        else:
+            log_rate = log1p(rate)
+            terms = []
+            groups: dict[int, list[float]] = {}
+            for flow in data:
+                groups.setdefault(flow.period, []).append(flow.amount)
+            for t, amounts in groups.items():
+                amount = fsum(amounts)
+                if amount == 0:
+                    continue
+                value = amount * exp((period-t)*log_rate)
+                if not isfinite(value) or value == 0:
+                    raise ValueError("nonzero cash-flow value outside supported range")
+                terms.append(value)
+            result = fsum(terms)
+    except OverflowError as exc:
+        raise ValueError("valuation overflow") from exc
+    if not isfinite(result):
+        raise ValueError("valuation overflow")
+    return result
+
+def ordinary(payment: float, count: int, start: int = 1) -&gt; list[CashFlow]:
+    _count(count, "count")
+    _count(start, "start")
+    _amount(payment)
+    return [CashFlow(start+k, payment) for k in range(count)]
+
+def growing(first: float, growth: float, count: int, start: int = 1) -&gt; list[CashFlow]:
+    if not _finite_number(growth) or growth &lt;= -1:
+        raise ValueError("growth must be finite and &gt; -1")
+    _count(count, "count")
+    _count(start, "start")
+    _amount(first)
+    amount, factor = first, 1.0 + growth
+    result = []
+    for k in range(count):
+        if not isfinite(amount) or (first != 0 and amount == 0):
+            raise ValueError("growing payment outside supported range")
+        result.append(CashFlow(start+k, amount))
+        if k+1 &lt; count:
+            amount *= factor
+    return result
+
+def irr(flows: Iterable[object], low: float = 0.0, high: float = 1.0, tolerance: float = 1e-10, iterations: int = 300) -&gt; float:
+    data = _records(flows)
+    if not any(x.amount &gt; 0 for x in data) or not any(x.amount &lt; 0 for x in data):
+        raise ValueError("IRR requires both cash-flow signs")
+    if (not all(_finite_number(x) for x in (low, high, tolerance))
+            or not (-1 &lt; low &lt; high) or tolerance &lt;= 0
+            or isinstance(iterations, bool) or not isinstance(iterations, int) or iterations &lt;= 0):
+        raise ValueError("invalid root bracket or solver settings")
+    # Detect a zero polynomial exactly for the represented input amounts.
+    net: dict[int, Fraction] = {}
+    for flow in data:
+        net[flow.period] = net.get(flow.period, 0) + Fraction(flow.amount)
+    if not any(net.values()):
+        raise ValueError("IRR indeterminate: net payments are zero at every period")
+    # A common positive power of two preserves roots and signs.
+    peak = max(abs(x.amount) for x in data)
+    shift = -frexp(peak)[1]
+    if shift &gt; 0:
+        data = [CashFlow(x.period, ldexp(x.amount, shift)) for x in data]
+    a, b = low, high
+    fa, fb = value_at(data,a), value_at(data,b)
+    if fa == 0: return a
+    if fb == 0: return b
+    if (fa &gt; 0) == (fb &gt; 0):
+        raise ValueError("no sign change within bracket")
+    for _ in range(iterations):
+        half_width = (b-a)/2
+        mid = a + half_width
+        fm = value_at(data,mid)
+        if fm == 0 or half_width &lt;= tolerance:
+            return mid
+        if mid == a or mid == b:
+            raise RuntimeError("floating-point bracket cannot narrow further")
+        if (fa &gt; 0) != (fm &gt; 0):
+            b = mid
+        else:
+            a, fa = mid, fm
+    raise RuntimeError("IRR did not converge")
+
+class EngineTests(unittest.TestCase):
+    def test_01_initial(self) -&gt; None:
+        self.assertEqual(value_at([CashFlow(0,-100)],.1),-100)
+    def test_02_ordinary(self) -&gt; None:
+        self.assertAlmostEqual(value_at(ordinary(100,3),.1),sum(100/1.1**k for k in (1,2,3)))
+    def test_03_due(self) -&gt; None:
+        self.assertAlmostEqual(value_at(ordinary(100,3,0),.1),100+100/1.1+100/1.1**2)
+    def test_04_deferred(self) -&gt; None:
+        self.assertAlmostEqual(value_at(ordinary(100,3,3),.1),sum(100/1.1**k for k in (3,4,5)))
+    def test_05_growing(self) -&gt; None:
+        self.assertAlmostEqual(value_at(growing(100,.05,3),.1),100/1.1+105/1.1**2+110.25/1.1**3)
+    def test_06_fv_identity(self) -&gt; None:
+        a=ordinary(100,3)
+        self.assertAlmostEqual(value_at(a,.1,3),value_at(a,.1)*1.1**3)
+    def test_07_mixed(self) -&gt; None:
+        a=[CashFlow(0,-100),CashFlow(1,60),CashFlow(2,60)]
+        self.assertAlmostEqual(value_at(a,.1),-100+60/1.1+60/1.1**2)
+    def test_08_irr(self) -&gt; None:
+        tiny = float.fromhex("0x1p-1074")
+        with self.assertRaises(ValueError):
+            irr([CashFlow(0, -tiny), CashFlow(1, 2*tiny)], 0.0, 0.75)
+        self.assertAlmostEqual(irr([CashFlow(0, -tiny), CashFlow(1, 2*tiny)], 0.0, 1.5), 1.0)
+        offset = [CashFlow(0,-100), CashFlow(1,1e16), CashFlow(1,-1e16+110)]
+        self.assertAlmostEqual(value_at(offset, .1), 0)
+        self.assertAlmostEqual(irr(offset), .1, places=8)
+        a=[CashFlow(0,-100),CashFlow(1,110)]
+        self.assertAlmostEqual(irr(a),.1,places=8)
+    def test_09_multiple_irr(self) -&gt; None:
+        a=[CashFlow(0,-100),CashFlow(1,230),CashFlow(2,-132)]
+        self.assertAlmostEqual(irr(a,.05,.15),.1,places=7)
+        self.assertAlmostEqual(irr(a,.15,.3),.2,places=7)
+    def test_10_zero(self) -&gt; None:
+        self.assertEqual(value_at([],.1),0)
+    def test_11_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): CashFlow(-1,100)
+        with self.assertRaises(ValueError): value_at([], -1)
+        with self.assertRaises(ValueError): growing(100,-1,3)
+        self.assertAlmostEqual(irr([CashFlow(0,-1e-200),CashFlow(1,1.1e-200)]),.1)
+        huge = irr([CashFlow(0,-7e-309),CashFlow(1,1)],1e308,1.7e308,1e296)
+        self.assertAlmostEqual(huge/(1/7e-309),1)
+        self.assertEqual(value_at([CashFlow(0,0)],.1,10000),0)
+        self.assertEqual(value_at([CashFlow(10**1000,40),CashFlow(0,-10)],0),30)
+        self.assertAlmostEqual(growing(1e-308,1e308,3)[-1].amount/1e308,1)
+        with self.assertRaises(TypeError): irr([("not",100)])
+        cases: tuple[Callable[[], object], ...] = (lambda: value_at([CashFlow(1,5e-324)],1),
+                     lambda: growing(5e-324,-.5,2),
+                     lambda: irr([CashFlow(0,-1e-200),CashFlow(1,5e-201)]),
+                     lambda: irr([CashFlow(0,-100),CashFlow(1,60)],tolerance=float("inf")),
+                     lambda: irr([CashFlow(0,-100),CashFlow(1,200)],iterations=True),
+                     lambda: irr([CashFlow(0,-100),CashFlow(0,100)]),
+                     lambda: ordinary(float("nan"),0),
+                     lambda: growing(float("nan"),.05,0),
+                     lambda: growing(True,.05,2))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+    def test_12_no_bracket(self) -&gt; None:
+        a=[CashFlow(0,-100),CashFlow(1,40)]
+        with self.assertRaises(ValueError): irr(a,.1,.5)
+
+if __name__ == "__main__":
+    example=[CashFlow(0,-100),CashFlow(1,60),CashFlow(2,60)]
+    print("NPV at 10%:", round(value_at(example,.1),2))
+    print("IRR:", round(irr(example),6))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="7-acceptance-checklist">7. Acceptance checklist</h2>
+<p>Before promoting this code beyond an educational prototype, check that:</p>
+<ul>
+<li>The cash-flow schedule is complete, with the intended sign convention and payment dates.</li>
+<li>Every rate is expressed per payment period, and the valuation horizon is documented.</li>
+<li>Ordinary and due schedules differ by exactly one period.</li>
+<li>Deferred schedules start at the intended period, not one period early or late.</li>
+<li>NPV and future value reconcile under the constant-rate assumption.</li>
+<li>IRR output is checked against the residual NPV and alternative roots are considered.</li>
+<li>Edge cases, nonfinite inputs, and numeric overflow are handled according to application requirements.</li>
+<li>Independent runtime tests and editorial review have been completed.</li>
+</ul>
+<h2 id="8-troubleshooting-and-extension-ideas">8. Troubleshooting and extension ideas</h2>
+<p><strong>Incorrect NPV:</strong> Check whether the initial outflow is entered at period 0 and whether cash flows are signed consistently.</p>
+<p><strong>Annuity off by one period:</strong> Print the generated records and compare them against a timeline before evaluating.</p>
+<p><strong>IRR solver rejects a bracket:</strong> Evaluate NPV at both endpoints, try economically plausible alternative intervals, and investigate possible multiple or absent roots.</p>
+<p><strong>Monthly versus annual mismatch:</strong> Convert rates and payment periods consistently before valuation.</p>
+<p><strong>Extension:</strong> Add date-aware cash flows using Actual/365 Fixed, Decimal-based monetary rounding, scenario analysis, structured CSV input, and automated reconciliation reports. Each extension should have independent tests and clearly stated conventions.</p>
+<h2 id="9-exercises-with-worked-answers">9. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Data model:</strong> What does <code>CashFlow(0,-100)</code> represent? <strong>Answer:</strong> A $100 outflow at time zero.</li>
+<li><strong>Ordinary stream:</strong> What periods result from <code>ordinary(50,3)</code>? <strong>Answer:</strong> 1, 2, 3.</li>
+<li><strong>Due stream:</strong> What periods result from <code>ordinary(50,3,0)</code>? <strong>Answer:</strong> 0, 1, 2.</li>
+<li><strong>Deferral:</strong> How do you start three payments at period 4? <strong>Answer:</strong> <code>ordinary(50,3,4)</code>.</li>
+<li><strong>Growth:</strong> What are three payments from <code>growing(100,.05,3)</code>? <strong>Answer:</strong> $100, $105, $110.25.</li>
+<li><strong>Present value:</strong> Which function call gives NPV at 10%? <strong>Answer:</strong> <code>value_at(flows,.1)</code>.</li>
+<li><strong>Future value:</strong> Which call gives value at period 5? <strong>Answer:</strong> <code>value_at(flows,.1,5)</code>.</li>
+<li><strong>Reconciliation:</strong> What identity should hold? <strong>Answer:</strong> V(5) = V(0) × 1.1^5.</li>
+<li><strong>Investment:</strong> What is NPV of [-100,60,60] at 10%? <strong>Answer:</strong> Approximately +$4.13.</li>
+<li><strong>IRR:</strong> What is IRR of [-100,110]? <strong>Answer:</strong> 10%.</li>
+<li><strong>Multiple roots:</strong> What are the IRRs of [-100,230,-132]? <strong>Answer:</strong> 10% and 20%.</li>
+<li><strong>Scope:</strong> Can the integer-period engine directly value cash flows on arbitrary calendar dates? <strong>Answer:</strong> No; it needs a date-aware discounting convention.</li>
+</ol>
+<h2 id="10-completion-status-and-next-section">10. Completion status and next section</h2>
+<p>The capstone manuscript and twelve-test reference implementation are included. <strong>Independent runtime execution, cross-version compatibility checks, and editorial acceptance remain pending.</strong> Do not treat publication as production certification.</p>
+<p><strong>Next:</strong> 10.15 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/16-3-internal-rate-of-return-irr-method">OpenStax — Principles of Finance 2e, §16.3 IRR Method</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/16-2-net-present-value-npv-method">OpenStax — Principles of Finance 2e, §16.2 Net Present Value Method</a></li>
+<li><a href="https://docs.python.org/3/library/dataclasses.html">Python dataclasses</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational capstone manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.13-irr-and-numerical-root-finding.html">Previous · 10.13 — IRR and Numerical Root Finding</a><a href="10.15-exercises-and-applied-problems.html">Next · 10.15 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

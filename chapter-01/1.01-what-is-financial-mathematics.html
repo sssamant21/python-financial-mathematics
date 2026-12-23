@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.1 — What Is Financial Mathematics?</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="11--what-is-financial-mathematics">1.1 — What Is Financial Mathematics?</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> <em>Python Foundations for Financial Mathematics</em><br>
+<strong>Chapter 1:</strong> Introduction to Python for Financial Mathematics<br>
+<strong>Edition:</strong> Canonical Reconstruction + Source Verification<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition.</p></details>
+<blockquote>
+<p>Recovery note: the original byte-for-byte canonical body was not recoverable from accessible history. This manuscript is a controlled reconstruction from the established section scope, with substantive claims re-verified against authoritative sources.</p>
+</blockquote>
+<h2 id="111-financial-mathematics-the-core-idea">1.1.1 Financial Mathematics: The Core Idea</h2>
+<p>Financial mathematics applies mathematical reasoning to problems involving money, time, cash flows, interest rates, uncertainty, valuation, and financial decisions.</p>
+<p>Typical questions include what an investment will be worth in the future, what a future payment is worth today, how cash flows should be valued, how loans and bonds are analyzed, and how financial returns and risks can be measured.</p>
+<p>The basic workflow is:</p>
+<p><strong>Financial Problem → Mathematical Model → Calculation → Financial Interpretation</strong></p>
+<h2 id="112-money-has-a-time-dimension">1.1.2 Money Has a Time Dimension</h2>
+<p>One of the foundational ideas in finance is the time value of money. A dollar available today and a dollar available later are generally not economically equivalent when money can earn a return over time.</p>
+<p>Suppose <code>PV = 1000</code> and money earns an effective annual rate <code>r = 0.05</code> for one year. Then:</p>
+<p><code>FV = PV(1 + r) = 1000(1.05) = 1050</code></p>
+<p>This introduces three essential dimensions: <strong>money + time + rate</strong>.</p>
+<h2 id="113-present-value-and-future-value">1.1.3 Present Value and Future Value</h2>
+<p>For a single amount compounded at a constant effective rate per period (with <code>r &gt; -1</code> and a nonnegative number of whole periods):</p>
+<p><code>FV = PV(1 + r)^n</code></p>
+<p>where <code>PV</code> is present value, <code>FV</code> is future value, <code>r</code> is the effective rate per compounding period, and <code>n</code> is the number of those periods.</p>
+<p>Solving for present value:</p>
+<p><code>PV = FV / (1 + r)^n</code></p>
+<p>Compounding moves value forward through time; discounting moves future value back toward a valuation date.</p>
+<h2 id="114-compounding">1.1.4 Compounding</h2>
+<p>With <code>PV = 1000</code>, <code>r = 0.05</code>, and <code>n = 3</code>:</p>
+<p><code>FV = 1000(1.05)^3 = 1157.625</code></p>
+<p>Period by period:</p>
+<p><code>1000 → 1050 → 1102.50 → 1157.625</code></p>
+<p>The accumulated value becomes the base for subsequent growth.</p>
+<h2 id="115-discounting">1.1.5 Discounting</h2>
+<p>If <code>FV = 10000</code> five years from now and the effective annual discount rate is <code>0.06</code>:</p>
+<p><code>PV = 10000 / (1.06)^5 ≈ 7472.58</code></p>
+<p>Discounting allows amounts occurring at different times to be compared on a common valuation date.</p>
+<h2 id="116-cash-flows">1.1.6 Cash Flows</h2>
+<p>A cash flow is an amount associated with a point or interval in time. A simplified timeline might contain an initial investment of <code>-1000</code> followed by inflows of <code>300</code>, <code>400</code>, and <code>500</code>.</p>
+<p>Under a simplified constant-rate discrete-compounding model, a general present-value structure is:</p>
+<p><code>PV = Σ[t=0,…,n] CF_t / (1 + r)^t</code></p>
+<p>The first cash flow is at time zero and receives no discount. In the example, at 5% per period, the net present value is <code>−1000 + 300/1.05 + 400/1.05² + 500/1.05³</code>, or about 80.44. Moving the initial payment to period one would change the answer.</p>
+<p>This idea leads naturally to net present value, bond valuation, annuities, project valuation, and discounted cash-flow analysis.</p>
+<h2 id="117-interest-rates-are-part-of-the-model">1.1.7 Interest Rates Are Part of the Model</h2>
+<p>A number such as <code>0.05</code> is incomplete without context. It could represent an annual effective rate, monthly effective rate, nominal quoted rate, continuously compounded rate, discount rate, yield, or another convention.</p>
+<p><strong>Rate = numerical value + time basis + convention + financial meaning.</strong></p>
+<h2 id="118-simple-and-compound-interest">1.1.8 Simple and Compound Interest</h2>
+<p>Under a simplified simple-interest model:</p>
+<p><code>FV = PV(1 + rn)</code></p>
+<p>Under periodic compound interest:</p>
+<p><code>FV = PV(1 + r)^n</code></p>
+<p>For <code>PV = 1000</code>, <code>r = 0.05</code>, and <code>n = 10</code>, simple interest gives <code>1500</code>, while annual compounding gives approximately <code>1628.89</code>.</p>
+<h2 id="119-annuities">1.1.9 Annuities</h2>
+<p>Many financial contracts contain repeated cash flows, including loans, mortgages, pensions, savings contributions, and coupon-like payment streams.</p>
+<p>For an ordinary annuity with payment <code>C</code> at the end of each of <code>n</code> periods and a constant effective rate <code>r &gt; -1</code> per period, a common present-value formula is:</p>
+<p><code>PV = C(1 - (1 + r)^(-n)) / r</code>, for <code>r != 0</code>.</p>
+<p>At a zero rate, the present value is simply <code>nC</code>. Later sections derive this from discounted cash flows rather than treating it as a formula to memorize.</p>
+<h2 id="1110-loans-and-amortization">1.1.10 Loans and Amortization</h2>
+<p>A loan can be viewed as an initial cash flow plus future repayment cash flows. Mathematical models can determine periodic payments, outstanding balances, interest portions, principal portions, and amortization schedules.</p>
+<h2 id="1111-bonds">1.1.11 Bonds</h2>
+<p>A basic fixed-coupon bond can be modeled as coupons plus principal repayment. A simplified valuation framework is:</p>
+<p><code>P = Σ[t=1,…,n] C_t/(1 + y)^t + F/(1 + y)^n</code></p>
+<p>Assume valuation on a coupon date just after payment, equally spaced periods, one effective yield per period above −100%, and full payment of all promised amounts. The last period includes both its coupon and principal. For a two-period bond paying 5 each period and 100 at redemption, a yield of 5% gives <code>5 / 1.05 + 105 / 1.05² = 100</code>. A yield above the coupon rate reduces the price below par under these assumptions.</p>
+<p>where <code>P</code> is bond value, <code>C_t</code> is coupon cash flow, <code>F</code> is face/redemption value, <code>y</code> is the appropriate yield or discount rate per modeled period, and <code>n</code> is the number of periods.</p>
+<p>The underlying idea is that value is the present value of future cash flows under the chosen model.</p>
+<h2 id="1112-investment-returns">1.1.12 Investment Returns</h2>
+<p>For a nonzero positive starting investment value and no external or intermediate cash flows, a simple holding-period return is:</p>
+<p><code>R = (V1 - V0) / V0</code></p>
+<p>If <code>V0 = 100</code> and <code>V1 = 108</code>, then <code>R = 0.08 = 8%</code>.</p>
+<p>In practice, return calculations become more involved when dividends, deposits, withdrawals, timing differences, and multiple periods are introduced.</p>
+<h2 id="1113-risk-and-uncertainty">1.1.13 Risk and Uncertainty</h2>
+<p>Future prices, returns, defaults, and rates may be uncertain. Financial mathematics therefore extends into probability and statistics.</p>
+<p>If a payoff <code>X</code> can take values <code>x_i</code> with probabilities <code>p_i</code>, then:</p>
+<p><code>E[X] = Σ p_i x_i</code>, with <code>p_i &gt;= 0</code> and <code>Σ p_i = 1</code>.</p>
+<p>A 50% chance of 90 and a 50% chance of 110 give an expected payoff of 100. Neither outcome pays 100. An expectation alone does not determine today’s price. Valuation also requires timing and an appropriate way to account for risk.</p>
+<h2 id="1114-probability-and-statistics">1.1.14 Probability and Statistics</h2>
+<p>Later sections use random variables, distributions, expected returns, variance, standard deviation, covariance, correlation, estimation, simulation, and risk measures.</p>
+<p>For a random return <code>R</code>, variance is:</p>
+<p><code>Var(R) = E[(R - E[R])^2]</code>.</p>
+<h2 id="1115-portfolio-mathematics">1.1.15 Portfolio Mathematics</h2>
+<p>For beginning-of-period portfolio weights <code>w_i</code> and asset returns <code>R_i</code> over the same period, without external cash flows or intraperiod rebalancing:</p>
+<p><code>R_p = Σ w_i R_i</code>.</p>
+<p>Under a simple fully invested formulation, <code>Σ w_i = 1</code>. Portfolio risk also depends on how asset returns move together, leading to covariance matrices, diversification, portfolio variance, and optimization.</p>
+<h2 id="1116-derivatives-and-contingent-claims">1.1.16 Derivatives and Contingent Claims</h2>
+<p>Options, forwards, futures, and swaps derive value from other assets or financial variables. For example, a European call option payoff at maturity is:</p>
+<p><code>max(S_T - K, 0)</code>.</p>
+<p>Here <code>S_T</code> is the underlying price at maturity and <code>K</code> is the strike; this payoff excludes the premium paid for the option. This introduces state-dependent payoffs, uncertainty, valuation, probability, and discounting.</p>
+<h2 id="1117-financial-mathematics-is-not-formula-memorization">1.1.17 Financial Mathematics Is Not Formula Memorization</h2>
+<p>A disciplined calculation asks what the financial question is, which quantities are known and unknown, what units and rate conventions apply, when cash flows occur, what assumptions the model makes, whether uncertainty is involved, which numerical method is appropriate, and how results will be validated.</p>
+<p><strong>Financial mathematics is not formula substitution alone.</strong></p>
+<h2 id="1118-mathematical-models-are-simplifications">1.1.18 Mathematical Models Are Simplifications</h2>
+<p>A future-value model may assume a constant rate, known compounding periods, no fees, no taxes, no defaults, and no intermediate withdrawals. Mathematical correctness must therefore be combined with appropriate assumptions.</p>
+<h2 id="1119-why-computation-becomes-necessary">1.1.19 Why Computation Becomes Necessary</h2>
+<p>Manual calculation works for small examples. Realistic problems may contain many assets, thousands of cash flows, or millions of simulation paths.</p>
+<p><strong>Financial mathematics + programming = scalable quantitative analysis.</strong></p>
+<h2 id="1120-where-python-fits">1.1.20 Where Python Fits</h2>
+<p>Python provides built-in numeric types and standard-library numerical facilities. A simple implementation might be:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>principal = 1_000.0
+rate_per_period = 0.05
+periods = 3
+
+future_value = principal * (1 + rate_per_period) ** periods
+print(future_value)</code></pre>
+<p>The key translation is <strong>financial concept → mathematical model → computational representation</strong>.</p>
+<h2 id="1121-financial-mathematics-and-numerical-precision">1.1.21 Financial Mathematics and Numerical Precision</h2>
+<p>Computer representations do not encode every mathematical number exactly in every numeric format. Financial applications may require careful choices involving binary floating point, decimal arithmetic, rounding, tolerances, currency precision, and numerical stability.</p>
+<p>We therefore distinguish mathematical value, computer representation, displayed value, and financial rounding policy.</p>
+<h2 id="1122-workflow-used-throughout-this-series">1.1.22 Workflow Used Throughout This Series</h2>
+<p>The standard workflow is:</p>
+<ol type="1">
+<li>Define the financial problem.</li>
+<li>Define variables and units.</li>
+<li>Select the mathematical model.</li>
+<li>State assumptions.</li>
+<li>Implement the model in Python.</li>
+<li>Validate the implementation.</li>
+<li>Interpret the result financially.</li>
+</ol>
+<p><strong>Problem → Variables → Model → Assumptions → Python → Validation → Interpretation</strong></p>
+<h2 id="1123-example--from-financial-question-to-model">1.1.23 Example — From Financial Question to Model</h2>
+<p>Suppose an investor places <code>$5,000</code> into an account earning an effective annual rate of <code>4%</code> for five years with annual compounding and no intermediate cash flows.</p>
+<p><code>PV = 5000</code>, <code>r = 0.04</code>, <code>n = 5</code>.</p>
+<p><code>FV = 5000(1.04)^5 ≈ 6083.26</code>.</p>
+<p>Under the stated assumptions, the investment grows to approximately <code>$6,083.26</code> after five years. The assumptions are part of the answer; the number alone is incomplete.</p>
+<h2 id="1124-key-takeaways">1.1.24 Key Takeaways</h2>
+<p>Financial mathematics applies mathematical reasoning to financial quantities, cash flows, time, rates, uncertainty, valuation, and decisions. Time value of money, present/future value, compounding, discounting, cash-flow timing, rate conventions, probability, portfolio mathematics, and model assumptions form the foundation for later material. Programming becomes valuable as calculations scale, and numerical representation must be handled deliberately.</p>
+<p>The central workflow is:</p>
+<p><strong>Financial Problem → Mathematical Model → Computational Model → Validation → Financial Interpretation</strong></p>
+<h2 id="verified-references">Verified References</h2>
+<ol type="1">
+<li><p>OpenStax, <em>Principles of Finance 2e</em>, §7.1, “Now versus Later Concepts”: <a href="https://openstax.org/books/principles-finance-2e/pages/7-1-now-versus-later-concepts">OpenStax — 7.1 Now versus Later Concepts</a></p></li>
+<li><p>OpenStax, <em>Principles of Finance 2e</em>, §7.2, “Time Value of Money (TVM) Basics”: <a href="https://openstax.org/books/principles-finance-2e/pages/7-2-time-value-of-money-tvm-basics">OpenStax — 7.2 Time Value of Money (TVM) Basics</a></p></li>
+<li><p>OpenStax, <em>Principles of Finance 2e</em>, §7.3, “Methods for Solving Time Value of Money Problems”: <a href="https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax — 7.3 Methods for Solving Time Value of Money Problems</a></p></li>
+<li><p>OpenStax, <em>Principles of Finance 2e</em>, §7.4, “Applications of TVM in Finance”: <a href="https://openstax.org/books/principles-finance-2e/pages/7-4-applications-of-tvm-in-finance">OpenStax — 7.4 Applications of TVM in Finance</a></p></li>
+<li><p>Python Software Foundation, “Built-in Types”: <a href="https://docs.python.org/3/library/stdtypes.html">Python 3 — Built-in Types</a></p></li>
+<li><p>Python Software Foundation, “Numeric and Mathematical Modules”: <a href="https://docs.python.org/3/library/numeric.html">Python 3 — Numeric and Mathematical Modules</a></p></li>
+<li><p>Python Software Foundation, “Python Language Reference”: <a href="https://docs.python.org/3/reference/">Python 3 — The Python Language Reference</a></p></li>
+<li><p>OpenStax, <em>Principles of Finance 2e</em>, <a href="https://openstax.org/details/books/principles-finance-2e">book details</a>, §§<a href="https://openstax.org/books/principles-finance-2e/pages/8-2-annuities">8.2 Annuities</a>, <a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">8.3 Loan Amortization</a>, <a href="https://openstax.org/books/principles-finance-2e/pages/9-1-timing-of-cash-flows">9.1 Timing of Cash Flows</a>, <a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">10.2 Bond Valuation</a>, <a href="https://openstax.org/books/principles-finance-2e/pages/15-1-risk-and-return-to-an-individual-asset">15.1 Risk and Return</a>, <a href="https://openstax.org/books/principles-finance-2e/pages/15-5-using-excel-to-make-investment-decisions">15.5 Portfolio Return</a>.</p></li>
+<li><p>OpenStax, <em>Introductory Statistics 2e</em>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation">§4.2 Mean or Expected Value and Standard Deviation</a>.</p></li>
+<li><p>University of Texas at Austin, Milica Čudina, <a href="https://web.ma.utexas.edu/users/mcudina/m339d-lecture-six-European-calls.pdf">Intro to Financial Math, Lecture 6: European calls</a>, p. 1, payoff.</p></li>
+</ol>
+<h2 id="source-and-copyright-verification">Source and Copyright Verification</h2>
+<p>Scope: this is an internal manuscript/source assessment. Authorship, commercial reuse rights, exhaustive similarity review and publication acceptance are not established by this record.</p>
+<ul>
+<li>Finance theory claims were checked against the cited OpenStax material where applicable.</li>
+<li>Python technical claims use official Python documentation.</li>
+<li>Mathematical and financial examples are independently constructed instructional examples.</li>
+<li>No external figures, tables, datasets, long quotations, or third-party source code are reproduced.</li>
+<li>The manuscript uses independent synthesis with references rather than copied source prose.</li>
+</ul>
+<p><strong>Canonical recovery/source-verification status: PASS.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="1.02-why-python-for-financial-mathematics.html">Next · 1.2 — Why Python for Financial Mathematics?</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

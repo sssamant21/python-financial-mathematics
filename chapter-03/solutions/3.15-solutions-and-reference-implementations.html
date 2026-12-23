@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.15 — Solutions and Reference Implementations</title><link rel="stylesheet" href="../../book.css"></head><body><nav aria-label="Book navigation"><a href="../../index.html">Book contents</a> <a href="../README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="315--solutions-and-reference-implementations">3.15 — Solutions and Reference Implementations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> All 20 chapter-wide answers have detailed scoped review; independent acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Companion to:</strong> <a href="../3.15-exercises-and-applied-problems.html">3.15 — Exercises and Applied Problems</a></p></details>
+<p>These answers cover all 20 chapter-wide exercises. The executable module below depends on financial_functions.py from Section 3.14. It supplements the project's existing 12-test acceptance suite.</p>
+<h2 id="solutions-15--inputs-and-outputs">Solutions 1–5 — Inputs and Outputs</h2>
+<p><strong>1.</strong> principal, periodic_rate, and periods are parameter names. Decimal("1000"), Decimal("0.05"), and 2 are arguments. The project call is <code>future_value(Decimal("1000"), periodic_rate=Decimal("0.05"), periods=2)</code>. Independently, 1000 × 1.05 × 1.05 = 1102.50 at the end of period 2, in the principal's currency. The returned Decimal is numeric, not formatted currency text. Annual interpretation requires the supplied rate and periods to represent years.</p>
+<p><strong>2.</strong> A print-only function reaches its end without returning the calculated amount, so the ordinary call returns None. Return the Decimal from the calculation and print the returned value at a reporting boundary. For example, assign the above project call to amount, then use print(amount); assigning a print-only call would bind None.</p>
+<p><strong>3.</strong> Call future_value(Decimal("1000"), periodic_rate=Decimal("0.05"), periods=2). The star in the project signature makes the following parameters keyword-only. A positional rate or horizon produces TypeError during binding, before the financial function body runs. The principal remains a positional-or-keyword parameter.</p>
+<p><strong>4.</strong> The incomplete function returns None for equal or lower ending values. For signed gain with no intermediate cash flows, return ending_amount - starting_amount. Zero and negative gains are valid numeric results. With Decimal amounts 100 and 120, 100 and 100, and 100 and 80, the signed results are 20, 0, and -20 respectively, in the same currency. See <a href="../3.04-return-values.html">the return-value example</a>.</p>
+<p><strong>5.</strong> Omission selects 1. Explicit zero supplies zero. Explicit None supplies None; it does not request the default. Defaults do not validate types, finite values, or domains. The exact selected_periods example in <a href="../3.05-default-and-keyword-arguments.html">Section 3.5</a> returns 1, 0 and None for those three calls. A guarded financial horizon should reject None.</p>
+<h2 id="solutions-610--scope-types-and-contracts">Solutions 6–10 — Scope, Types, and Contracts</h2>
+<p><strong>6.</strong> The default list is created when the definition executes and is shared by calls that omit the argument. A None default can request a fresh list inside the body. The reference append_flow below follows this contract. An explicitly supplied list is still mutated and returned; the fix does not promise purity. For example, with an empty list named flows, append_flow(Decimal("100"), flows) returns the same list object containing Decimal("100"); separate omitted or None calls create fresh lists.</p>
+<p><strong>7.</strong> Assignment makes rate local throughout that function body unless a declaration changes the binding rule. Reading it before the local assignment completes raises UnboundLocalError. The <a href="../3.06-variable-scope.html">scope example</a> demonstrates the failure; prefer adjusted_rate(rate, spread) returning their sum. At rate 0.05 and spread 0.01, the result is 0.06 under the stated compatible periodic-rate conventions and suitable precision. The caller’s rate binding stays at 0.05.</p>
+<p><strong>8.</strong> An ordinary annotation does not automatically enforce (1) the runtime representation, (2) finiteness, (3) the permitted rate domain, (4) rate-period compatibility, (5) exclusion of bool or other int subclasses, or (6) a nonnegative bounded horizon. Decimal does not encode currency, amount scale or annual/monthly meaning. The <a href="../3.07-type-hints-for-financial-functions.html">typed lab</a> demonstrates runtime guards; a valid static type is insufficient evidence for any of these financial conditions.</p>
+<p><strong>9.</strong> A suitable contract for the <a href="../3.14-chapter-project-financial-mathematics-function-library.html">Section 3.14 project</a> is: discount one finite nonnegative exact Decimal amount at period n to period 0 using a finite exact Decimal effective rate greater than -1 per matching period; require exact int n from 0 through 1000 (excluding bool and other subclasses). Divide by the accumulated growth factor, returning a Decimal in the same currency without sign reversal or explicit quantization. The number of fractional digits can change. Validate even at zero horizon, then return the original amount. Exclude intermediate cash flows, fees, taxes, inflation and currency/rate conversion. Apply the project’s fresh precision-40, half-even context (Emin -999999, Emax 999999, clamp 0, capitals 1, clear flags, InvalidOperation/DivisionByZero/Overflow traps); preserve caller context. Raise TypeError for unsupported representations, ValueError for unsupported input values, propagate trapped Decimal exceptions, and raise ArithmeticError for unusable factors, a nonzero rate lost in growth over a positive horizon, a non-finite result or a positive amount rounded to zero. Other finite precision losses remain possible. This fixed policy is distinct from the active-context examples in <a href="../3.08-docstrings-and-financial-assumptions.html">Section 3.8</a>.</p>
+<p><strong>10.</strong> Rebinding changes a local name, not the caller's binding. A list parameter can refer to the same mutable object held by the caller, so append changes that object. Local scope does not imply independent object ownership. In <a href="../3.06-variable-scope.html">Section 3.6</a>, replace_local_balance returns 0 while the caller’s Decimal binding remains 1000 until explicitly reassigned; append_observation instead changes the supplied list and returns None.</p>
+<h2 id="solutions-1115--calculations">Solutions 11–15 — Calculations</h2>
+<p><strong>11.</strong> 2000 × 1.04 × 1.04 × 1.04 = <strong>2249.728</strong> at the end of the third annual period. With the Section 3.14 project imported as finance and Decimal imported, call <code>finance.future_value(Decimal("2000"), periodic_rate=Decimal("0.04"), periods=3)</code>. The numeric result is 2249.728; displayed to two decimal places: 2249.73. The returned amount is not automatically quantized to cents.</p>
+<p><strong>12.</strong> 144 / (1.2 × 1.2) = <strong>100</strong> at period 0. Verify with <code>finance.present_value(Decimal("144"), periodic_rate=Decimal("0.20"), periods=2)</code>. Multiplying gives 207.36, an accumulation of a period-0 144 over two periods, rather than the requested discounting.</p>
+<p><strong>13.</strong> Quarterly rate = 0.08/4 = <strong>0.02</strong>. Set <code>quarterly = finance.periodic_rate_from_nominal(Decimal("0.08"), periods_per_year=4)</code>. Effective annual rate = 1.02^4 - 1 = <strong>0.08243216</strong>, or 8.243216%; verify with <code>finance.effective_annual_rate(quarterly, periods_per_year=4)</code>. These equal periods use a constant effective quarterly rate, with no fees or disclosure adjustment.</p>
+<p><strong>14.</strong> 104.04 / 1.02^2 = <strong>100</strong>. With finance imported from Section 3.14 and Decimal imported, set <code>rate = finance.periodic_rate_from_nominal(Decimal("0.08"), periods_per_year=4)</code>, then <code>factor = finance.discount_factor(rate, periods=2)</code>. In an explicitly isolated context matching the project's 40-digit half-even policy, calculate <code>staged = Decimal("104.04") * factor</code>. Compare with <code>wrapped = finance.present_value_from_nominal(Decimal("104.04"), nominal_annual_rate=Decimal("0.08"), periods_per_year=4, periods=2)</code>. The wrapper divides directly by the growth factor while the staged path multiplies by a rounded reciprocal; use the selected-case tolerance <code>abs(staged - wrapped) &lt;= Decimal("1e-30")</code> inside the controlled context and separately verify wrapped equals 100. The test below specifies all caller-side multiplication settings; it does not assume the project helper controls arithmetic performed outside it.</p>
+<p><strong>15.</strong> FV = 1000 × 0.9 = <strong>900</strong>. PV = 900/0.9 = <strong>1000</strong>. The one-period discount factor is 10/9, which exceeds one. A negative supported rate reduces a positive amount over the forward period in exact arithmetic. Verify the two project calls using rate Decimal("-0.10") and periods=1; finite-precision output remains subject to its fixed numerical policy.</p>
+<h2 id="solutions-1620--reliability-and-integration">Solutions 16–20 — Reliability and Integration</h2>
+<p><strong>16.</strong> For project present_value with otherwise valid inputs (144, .20 per period, two periods represented as Decimal, Decimal, int), replace only the item under test: amount "144" → TypeError; rate Decimal("NaN") at zero horizon → ValueError; periods=True → TypeError; periods=1001 → ValueError. The native reference tests cover these rejection categories, and the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-09-10/README.md">scoped Section 3.9–3.10 evidence</a> directly probes these four specified substitutions.</p>
+<p><strong>17.</strong> Use <code>finance.present_value(Decimal("1000"), periodic_rate=Decimal("0.037"), periods=17)</code> as the reference call. In a temporary local caller context, set precision to 6, rounding to ROUND_DOWN, Inexact trap=True and pre-existing Inexact flag=True. Snapshot precision, rounding, exponent limits, capitals, clamp, the complete flag mapping and trap mapping. Repeat the same call; compare the returned Decimal to the reference, and the full snapshot to the original. Confirm the active context object is restored. The executable solution below checks settings, flags and traps; the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-11-12/README.md">scoped review</a> additionally checks identity, hostile caller settings and failure restoration. The project creates a fixed local context; the exact rational oracle independently checks value correctness.</p>
+<p><strong>18.</strong> In a temporary copy of Section 3.14 financial_functions.py, replace division in present_value with multiplication. Run TestFunctionLibrary.test_known_valuations: it expects PV(121, 10%, two periods) = 100 because 100 × 1.1 × 1.1 = 121. The defect gives 146.41. Observe the assertion failure, restore the original module, and rerun. A pair of mutually inverse wrong functions could pass a round trip; the independent known value matters. See the current mutation evidence below.</p>
+<p><strong>19.</strong> Retain authorized exact input strings, declared rate/period/sign conventions, valuation date and timeline, currency and amount scale, data identity/version, retrieval or as-of cutoff and relevant transformations, code revision, complete numerical policy (precision, rounding, exponent limits, clamp, flags/traps), runtime/dependency versions, quantization/reporting rules, expected numeric result and tolerance. For randomness also retain the generator algorithm and reproducible seed/state/call sequence when applicable. Do not persist secrets or sensitive raw records merely for reproducibility; use authorized identifiers and retention controls. Repeatable wrong models remain wrong: independently verify financial assumptions and known values.</p>
+<p><strong>20.</strong> Call periodic_rate_from_nominal with Decimal("0.12") and periods_per_year=12: 0.12/12 = <strong>0.01</strong>. Call effective_annual_rate with that monthly rate and periods_per_year=12: (101/100)^12 − 1 = <strong>0.126825030131969720661201</strong>, or 12.6825030131969720661201%. Call future_value with Decimal("1000"), periodic_rate=monthly, periods=12: 1000 × (101/100)^12 = <strong>1126.825030131969720661201</strong>. Call present_value_from_nominal with that future amount, nominal_annual_rate=Decimal("0.12"), periods_per_year=12, periods=12. Independently divide by (101/100)^12 to recover <strong>1000</strong>; use the selected 1e-30 absolute tolerance for this finite-policy comparison. The project demo reports 1.00%, 12.682503%, 1126.83 and 1000.00 with explicit half-even formatting. The executable integration test below checks numeric results, zero horizon preservation, and rejection of zero frequency even at zero horizon.</p>
+<h3 id="additional-numerical-boundary-for-exercise-16">Additional numerical boundary for Exercise 16</h3>
+<p>Use the smallest positive subnormal in the project context, <code>Decimal("1e-1000038")</code>. Its exponent is <code>Emin − precision + 1</code>. Discounting by a factor of 10 would require the next smaller exponent. Half-even rounding produces zero, so the project raises <code>ArithmeticError</code>. A genuine input of zero still discounts to zero. Compare these cases separately.</p>
+<h2 id="executable-reference-checks">Executable Reference Checks</h2>
+<p>Save as chapter03_solutions.py beside financial_functions.py. The list helper is an exercise-specific implementation; it does not change the project library's numerical policy or public functions.</p>
+<p>The exercise helper requires an exact <code>Decimal</code> amount. Explicitly supplied lists retain their documented mutation behavior.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Selected executable solutions for Chapter 3's 20 exercises."""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow,
+    ROUND_DOWN, ROUND_HALF_EVEN, localcontext,
+)
+import unittest
+
+import financial_functions as finance
+
+
+def append_flow(
+    amount: Decimal,
+    flows: list[Decimal] | None = None,
+) -&gt; list[Decimal]:
+    """Append a finite Decimal flow to a supplied or fresh list.
+
+    Signed flows are supported here. Omitted or None flows requests a
+    fresh list. A supplied list is mutated and returned unchanged in
+    identity. Existing entries are assumed validated.
+    """
+    if type(amount) is not Decimal:
+        raise TypeError("amount must be Decimal")
+    if not amount.is_finite():
+        raise ValueError("amount must be finite")
+    if flows is None:
+        flows = []
+    flows.append(amount)
+    return flows
+
+
+class TestChapter03Solutions(unittest.TestCase):
+    """Verify selected implementations and applied exercise results."""
+
+    def test_mutable_default_repair(self) -&gt; None:
+        first = append_flow(Decimal("100"))
+        second = append_flow(Decimal("200"))
+        self.assertEqual(first, [Decimal("100")])
+        self.assertEqual(second, [Decimal("200")])
+        self.assertIsNot(first, second)
+        supplied: list[Decimal] = []
+        self.assertIs(append_flow(Decimal("-20"), supplied), supplied)
+        self.assertEqual(supplied, [Decimal("-20")])
+
+    def test_independent_valuations(self) -&gt; None:
+        self.assertEqual(
+            finance.future_value(
+                Decimal("2000"), periodic_rate=Decimal("0.04"), periods=3
+            ), Decimal("2249.728"),
+        )
+        self.assertEqual(
+            finance.present_value(
+                Decimal("144"), periodic_rate=Decimal("0.20"), periods=2
+            ), Decimal("100"),
+        )
+
+    def test_quarterly_conversion_and_composition(self) -&gt; None:
+        rate = finance.periodic_rate_from_nominal(
+            Decimal("0.08"), periods_per_year=4
+        )
+        self.assertEqual(rate, Decimal("0.02"))
+        self.assertEqual(
+            finance.effective_annual_rate(rate, periods_per_year=4),
+            Decimal("0.08243216"),
+        )
+        wrapped = finance.present_value_from_nominal(
+            Decimal("104.04"), nominal_annual_rate=Decimal("0.08"),
+            periods_per_year=4, periods=2,
+        )
+        staged_policy = Context(
+            prec=40, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(staged_policy):
+            staged = Decimal("104.04") * finance.discount_factor(rate, periods=2)
+            self.assertLessEqual(abs(staged - wrapped), Decimal("1e-30"))
+        self.assertEqual(wrapped, Decimal("100"))
+
+    def test_negative_rate(self) -&gt; None:
+        future = finance.future_value(
+            Decimal("1000"), periodic_rate=Decimal("-0.10"), periods=1
+        )
+        self.assertEqual(future, Decimal("900"))
+        self.assertEqual(
+            finance.present_value(
+                future, periodic_rate=Decimal("-0.10"), periods=1
+            ), Decimal("1000"),
+        )
+
+    def test_validation_matrix(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            finance.present_value(
+                "100", periodic_rate=Decimal("0.05"), periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(ValueError):
+            finance.present_value(
+                Decimal("100"), periodic_rate=Decimal("NaN"), periods=0
+            )
+        with self.assertRaises(TypeError):
+            finance.present_value(
+                Decimal("100"), periodic_rate=Decimal("0.05"), periods=True
+            )
+        with self.assertRaises(ValueError):
+            finance.present_value(
+                Decimal("100"), periodic_rate=Decimal("0.05"), periods=1001
+            )
+
+    def test_context_preservation(self) -&gt; None:
+        expected = finance.present_value(
+            Decimal("1000"), periodic_rate=Decimal("0.037"), periods=17
+        )
+        with localcontext() as caller:
+            caller.prec = 6
+            caller.rounding = ROUND_DOWN
+            caller.traps[Inexact] = True
+            caller.flags[Inexact] = True
+            flags = dict(caller.flags)
+            traps = dict(caller.traps)
+            settings = (
+                caller.prec, caller.rounding, caller.Emin, caller.Emax,
+                caller.capitals, caller.clamp,
+            )
+            result = finance.present_value(
+                Decimal("1000"), periodic_rate=Decimal("0.037"), periods=17
+            )
+            self.assertEqual(result, expected)
+            self.assertEqual(dict(caller.flags), flags)
+            self.assertEqual(dict(caller.traps), traps)
+            self.assertEqual(
+                (
+                    caller.prec, caller.rounding, caller.Emin, caller.Emax,
+                    caller.capitals, caller.clamp,
+                ), settings,
+            )
+
+    def test_final_integration(self) -&gt; None:
+        monthly = finance.periodic_rate_from_nominal(
+            Decimal("0.12"), periods_per_year=12
+        )
+        annual = finance.effective_annual_rate(monthly, periods_per_year=12)
+        future = finance.future_value(
+            Decimal("1000"), periodic_rate=monthly, periods=12
+        )
+        recovered = finance.present_value_from_nominal(
+            future, nominal_annual_rate=Decimal("0.12"),
+            periods_per_year=12, periods=12,
+        )
+        self.assertEqual(monthly, Decimal("0.01"))
+        self.assertEqual(annual, Decimal("0.126825030131969720661201"))
+        self.assertEqual(future, Decimal("1126.825030131969720661201"))
+        reference_policy = Context(
+            prec=60, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(reference_policy):
+            self.assertLessEqual(abs(recovered - Decimal("1000")), Decimal("1e-30"))
+        self.assertEqual(
+            finance.present_value_from_nominal(
+                Decimal("1000"), nominal_annual_rate=Decimal("0.12"),
+                periods_per_year=12, periods=0,
+            ), Decimal("1000"),
+        )
+        with self.assertRaises(ValueError):
+            finance.present_value_from_nominal(
+                Decimal("1000"), nominal_annual_rate=Decimal("0.12"),
+                periods_per_year=0, periods=0,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -m unittest -v test_function_library chapter03_solutions</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 -m unittest -v test_function_library chapter03_solutions</code></pre>
+<p>Expected summary: <strong>19 tests, OK</strong> — 12 project test methods plus seven solution test methods. This is a count of methods, not every subcase or assertion.</p>
+<p>If mypy is installed, check financial_functions.py and chapter03_solutions.py with --strict. The one arg-type ignore identifies an intentionally invalid runtime input.</p>
+<h2 id="review-notes">Review Notes</h2>
+<p>The answers preserve the project's nonnegative monetary contract. The exercise list helper separately permits signed flows and documents mutation explicitly.</p>
+<p>The solutions do not implement every extension proposed in earlier sections. They provide complete answers to the 20 exercises in Section 3.15, while earlier open-ended extension tasks remain optional learning work.</p>
+<h2 id="references">References</h2>
+<p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
+<ul>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions">Defining Functions</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a>.</li>
+</ul>
+<p>Financial results follow the stated periodic-factor and nominal-rate relationships. The examples are presented as instructional synthesis; no external dataset or figure is used here. Author provenance, originality and distribution rights remain subject to review.</p>
+<p><strong>Earlier scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-13-15/README.md">3.13–3.15 evidence</a> records numerical isolation, exact-source verification and the earlier strict-check limitations. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch03_review.md">revised checks</a>.</p>
+<h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed numbered answers and executable checks with the exercise manuscript.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed all 20 mappings, arithmetic, validation, mutation policy, context preservation, and selected integration checks.</li>
+<li><strong>Production + Copyright Review:</strong> Checked complete code, commands, prerequisite names, links, and original content.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed the combined 19-test project and solution suite. Mypy 2.4.0 passed the implementation and solution modules with --strict.</li>
+<li><strong>Scope:</strong> Selected reference verification; not exhaustive numerical certification.</li>
+</ul>
+<p><strong>Chapter 3 solutions — revised manuscript.</strong> See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/AUTHENTICITY-TRACKER.md">the detailed authenticity tracker</a> for scoped coverage and evidence limits.</p>
+</main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

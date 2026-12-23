@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.9 — Expected Value</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="149--expected-value">14.9 — Expected Value</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Compute expected values from discrete distributions and continuous densities; apply linearity of expectation; evaluate transformed payoffs; calculate expected credit losses and discounted expected cash flows; distinguish expectation from realized outcomes and risk; and validate calculations with Python.</p>
+<h2 id="1-why-expected-value-matters-in-finance">1. Why expected value matters in finance</h2>
+<p>A future financial payoff is uncertain. <strong>Expected value</strong> summarizes its probability-weighted center. It supports credit loss estimates, scenario analysis, insurance pricing, investment decision analysis, and portfolio return forecasts.</p>
+<p>An expected value is not a promise, a median, or necessarily an outcome that can actually occur. It also does not capture the full risk of the distribution.</p>
+<h2 id="2-definition-for-discrete-random-variables">2. Definition for discrete random variables</h2>
+<p>For a discrete random variable X with probability mass function p_X:</p>
+<p><strong>E[X]=Σ_x x p_X(x)</strong>,</p>
+<p>provided the absolute-weighted sum is finite, or the expectation is otherwise well-defined in the extended sense.</p>
+<h3 id="worked-example-a--investment-payoff">Worked example A — Investment payoff</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Net payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bear</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">−$20</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">+$5</td>
+</tr>
+<tr class="odd">
+<td>Bull</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">+$30</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>E[X]=.25(−20)+.50(5)+.25(30)=−5+2.5+7.5=$5.</strong></p>
+<p>No scenario produces exactly $5 by necessity; it is a weighted average of uncertain outcomes.</p>
+<h2 id="3-expected-value-for-continuous-random-variables">3. Expected value for continuous random variables</h2>
+<p>For a random variable with density f_X and an integrable payoff:</p>
+<p><strong>E[X]=∫₋∞^∞ x f_X(x) dx.</strong></p>
+<p>For an exponential waiting-time variable with rate λ&gt;0:</p>
+<p><strong>E[X]=1/λ.</strong></p>
+<p>If λ=.5 per hour, the expected waiting time is 2 hours.</p>
+<p>The continuous integral and discrete weighted sum represent the same underlying idea: averaging numerical outcomes according to their probability distribution.</p>
+<h2 id="4-expected-value-of-a-transformed-payoff">4. Expected value of a transformed payoff</h2>
+<p>For a measurable transformation g and an integrable g(X):</p>
+<p><strong>E[g(X)]=Σ_x g(x)p_X(x)</strong> for discrete X,</p>
+<p>or <strong>E[g(X)]=∫g(x)f_X(x)dx</strong> when X has a density.</p>
+<p>This is sometimes called the law of the unconscious statistician.</p>
+<h3 id="worked-example-b--nonlinear-payoff">Worked example B — Nonlinear payoff</h3>
+<p>For the three-state investment:</p>
+<p><strong>E[X²]=.25(400)+.50(25)+.25(900)=337.5.</strong></p>
+<p>But:</p>
+<p><strong>(E[X])²=25.</strong></p>
+<p>Therefore <strong>E[X²]≠(E[X])²</strong> in general. This distinction becomes central to variance calculations.</p>
+<h2 id="5-linearity-of-expectation">5. Linearity of expectation</h2>
+<p>For integrable random variables X and Y and constants a,b:</p>
+<p><strong>E[aX+bY]=aE[X]+bE[Y].</strong></p>
+<p><strong>Independence is not required.</strong></p>
+<p>If two investment components have expected payoffs of $4 and $7, the expected combined payoff is $11, even if their outcomes are correlated.</p>
+<h3 id="worked-example-c--portfolio-expected-return">Worked example C — Portfolio expected return</h3>
+<p>For portfolio weights w₁=.6 and w₂=.4 and expected asset returns of 5% and 10%:</p>
+<p><strong>E[R_p]=.6(.05)+.4(.10)=.07=7%.</strong></p>
+<p>This is an expected one-period return under the specified weights and return definition, not a guaranteed portfolio performance figure.</p>
+<h2 id="6-expected-value-of-indicators">6. Expected value of indicators</h2>
+<p>For an event A, define indicator I_A=1 if A occurs and zero otherwise.</p>
+<p>Then:</p>
+<p><strong>E[I_A]=P(A).</strong></p>
+<p>If a default event has probability 2%, the expected default indicator is .02.</p>
+<p>Indicators are useful for modeling counts and converting event probabilities into expected financial losses.</p>
+<h2 id="7-expected-credit-loss">7. Expected credit loss</h2>
+<p>Under a simplified fixed-exposure, fixed-loss-given-default model:</p>
+<p><strong>Expected loss = EAD × LGD × PD.</strong></p>
+<p>Where:</p>
+<ul>
+<li><strong>EAD:</strong> exposure at default, expressed in currency.</li>
+<li><strong>LGD:</strong> loss given default as a fraction.</li>
+<li><strong>PD:</strong> probability of default over a specified horizon.</li>
+</ul>
+<p>For EAD=$10,000, LGD=40%, and PD=2%:</p>
+<p><strong>EL=10,000×.40×.02=$80.</strong></p>
+<p>In real portfolios, EAD, LGD, and default may be random and dependent. In that case the exact expectation is <strong>E[EAD×LGD×I_default]</strong>; multiplying separate averages without justified assumptions can be incorrect.</p>
+<h2 id="8-expected-insurance-claim">8. Expected insurance claim</h2>
+<p>Suppose a claim pays $1,000 with probability 5% and $0 otherwise.</p>
+<p><strong>E[claim]=.05($1,000)+.95($0)=$50.</strong></p>
+<p>A premium of $50 is a simplified actuarially fair expected-claim amount before administration, capital, profit, taxes, and other pricing considerations. It is not necessarily a commercially sufficient premium.</p>
+<h2 id="9-discounted-expected-cash-flows">9. Discounted expected cash flows</h2>
+<p>For a random cash flow C received in n periods and a <strong>deterministic</strong> discount rate r&gt;−1:</p>
+<p><strong>E[PV(C)]=E[C]/(1+r)^n.</strong></p>
+<p>For a guaranteed $110 cash flow one year from now and r=10%:</p>
+<p><strong>PV=$110/1.10=$100.</strong></p>
+<p>If discount factors are stochastic and correlated with cash flows, <strong>E[DC]</strong> cannot generally be replaced by <strong>E[D]E[C]</strong>.</p>
+<p>In asset pricing, the appropriate discounting method depends on risk, cash-flow characteristics, and the valuation framework. A simple expected-cash-flow discount at an arbitrary rate is not automatically a market-consistent price.</p>
+<h2 id="10-conditional-expected-value">10. Conditional expected value</h2>
+<p>Conditional expectation incorporates new information. For a discrete random variable:</p>
+<p><strong>E[X|B]=Σ_x x P(X=x|B)</strong> for P(B)&gt;0.</p>
+<p>Suppose a $100 payoff occurs with conditional probability 40% given a recession signal and $0 otherwise:</p>
+<p><strong>E[X|signal]=.40($100)+.60($0)=$40.</strong></p>
+<p>Conditional expectations can be aggregated using the law of total expectation:</p>
+<p><strong>E[X]=Σ_i E[X|B_i]P(B_i)</strong>,</p>
+<p>where the events B_i form a partition and integrability conditions hold.</p>
+<h2 id="11-expectation-and-decision-risk">11. Expectation and decision risk</h2>
+<p>Two investments can have equal expected returns but very different probabilities of large losses. A high expected payoff does not automatically mean an investment is suitable.</p>
+<p>Expected value should be paired with downside probabilities, dispersion, liquidity needs, capital constraints, and the decision-maker's risk preferences.</p>
+<p>For a concave utility function u, Jensen's inequality implies <strong>E[u(X)]≤u(E[X])</strong>, when the expectations exist. This helps explain why a risk-averse investor may prefer a less variable payoff even at the same expected value.</p>
+<h2 id="12-common-numerical-and-modeling-issues">12. Common numerical and modeling issues</h2>
+<ul>
+<li>Probability weights must be nonnegative and sum to one.</li>
+<li>Payoff units must be consistent; do not mix percentages and dollars without conversion.</li>
+<li>Distinguish gross cash flows from net payoffs.</li>
+<li>Use a common observation horizon for scenarios.</li>
+<li>Do not assume independence to calculate E[X+Y]; it is unnecessary.</li>
+<li>Do not assume E[XY]=E[X]E[Y] without a valid independence or other sufficient condition.</li>
+<li>Validate expected losses against observed outcomes over an appropriate calibration horizon.</li>
+<li>Report the underlying scenario assumptions and uncertainties.</li>
+</ul>
+<h2 id="13-python-hands-on-lab">13. Python hands-on lab</h2>
+<p>Save as <strong>expected_value.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python expected_value.py
+python -m compileall -q expected_value.py</code></pre>
+<p>The standard-library reference implementation validates probability masses, calculates expected and transformed payoffs, evaluates simplified expected credit losses, and discounts expected cash flows under a deterministic rate. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Use finite numeric payoffs in consistent units, paired scenario sequences of equal length, and an integer number of periods at a deterministic rate above −100%. Weight totals within 1e−12 of one are normalized. Float inputs use their decimal text, and the lab retains exact fractions until the final result is converted to float.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Iterable, Mapping, Sequence, Union
+from fractions import Fraction
+from math import isfinite
+import unittest
+from typing import TypeVar
+Outcome = TypeVar("Outcome", bound=float)
+
+def _number(x: Union[float, Fraction]) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float, Fraction)):
+        raise ValueError("finite numeric input required")
+    if isinstance(x, float) and not isfinite(x):
+        raise ValueError("finite numeric input required")
+    return Fraction(str(x)) if isinstance(x, float) else Fraction(x)
+
+def _unit(x: Union[float, Fraction]) -&gt; Fraction:
+    p = _number(x)
+    if not 0 &lt;= p &lt;= 1:
+        raise ValueError("invalid probability")
+    return p
+
+def _normalize(probs: Iterable[Union[float, Fraction]]) -&gt; list[Fraction]:
+    weights = [_unit(p) for p in probs]
+    total = sum(weights, Fraction(0))
+    if abs(total - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("probabilities must sum to one within 1e-12")
+    return [p / total for p in weights]
+
+def _report(value: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds float range") from exc
+    if not isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def validate(pmf: Mapping[Outcome, Union[float, Fraction]]) -&gt; dict[float, Fraction]:
+    for value in pmf:
+        _number(value)
+    return dict(zip(pmf, _normalize(pmf.values())))
+
+def _weighted(values: Iterable[float], weights: Iterable[Fraction]) -&gt; Fraction:
+    return sum((_number(x) * p for x, p in zip(values, weights)), Fraction(0))
+
+def expected(pmf: Mapping[Outcome, Union[float, Fraction]]) -&gt; float:
+    d = validate(pmf)
+    return _report(_weighted(d, d.values()))
+
+def transformed_expected(pmf: Mapping[Outcome, Union[float, Fraction]], transform: Callable[[float], float]) -&gt; float:
+    d = validate(pmf)
+    return _report(_weighted((transform(x) for x in d), d.values()))
+
+def expected_loss(exposure: float, lgd: float, pd: float) -&gt; float:
+    exact_exposure = _number(exposure)
+    if exact_exposure &lt; 0:
+        raise ValueError("exposure must be nonnegative")
+    return _report(exact_exposure * _unit(lgd) * _unit(pd))
+
+def discounted_expected(pmf: Mapping[Outcome, Union[float, Fraction]], rate: float, periods: int) -&gt; float:
+    exact_rate = _number(rate)
+    if exact_rate &lt;= -1:
+        raise ValueError("invalid discount rate")
+    if type(periods) is not int or periods &lt; 0:
+        raise ValueError("invalid periods")
+    d = validate(pmf)
+    return _report(_weighted(d, d.values()) / (1 + exact_rate)**periods)
+
+def scenario_expected(probs: Sequence[float], payoffs: Sequence[float]) -&gt; float:
+    if len(probs) != len(payoffs) or not probs:
+        raise ValueError("scenario lengths differ or empty")
+    return _report(_weighted(payoffs, _normalize(probs)))
+
+class ExpectedValueTests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.d={-20:.25,5:.5,30:.25}
+    def test_01_payoff(self) -&gt; None: self.assertAlmostEqual(expected(self.d),5)
+    def test_02_constant(self) -&gt; None: self.assertAlmostEqual(expected({7:1}),7)
+    def test_03_bernoulli(self) -&gt; None: self.assertAlmostEqual(expected({0:.98,1:.02}),.02)
+    def test_04_linear(self) -&gt; None: self.assertAlmostEqual(transformed_expected(self.d,lambda x:2*x+1),11)
+    def test_05_square(self) -&gt; None: self.assertAlmostEqual(transformed_expected(self.d,lambda x:x*x),337.5)
+    def test_06_expected_loss(self) -&gt; None: self.assertAlmostEqual(expected_loss(10000,.4,.02),80)
+    def test_07_zero_default(self) -&gt; None: self.assertEqual(expected_loss(10000,.4,0),0)
+    def test_08_discount(self) -&gt; None: self.assertAlmostEqual(discounted_expected({110:1},.1,1),100)
+    def test_09_scenarios(self) -&gt; None: self.assertAlmostEqual(scenario_expected([.25,.5,.25],[-20,5,30]),5)
+    def test_10_negative_expected(self) -&gt; None: self.assertAlmostEqual(expected({-10:.8,10:.2}),-6)
+    def test_11_invariance(self) -&gt; None: self.assertAlmostEqual(transformed_expected(self.d,lambda x:x),expected(self.d))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:expected({0:.4,1:.4}),
+                   lambda:expected_loss(100,-.1,.2),
+                   lambda:discounted_expected(self.d,-1,1),
+                   lambda:scenario_expected([.5,.5],[1]),
+                   lambda:transformed_expected(self.d,lambda x:float("nan")))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__=="__main__":
+    result=unittest.TextTestRunner(verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromTestCase(ExpectedValueTests))
+    if not result.wasSuccessful(): raise SystemExit(1)</code></pre>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Weighted payoff:</strong> Payoffs −20,5,30; probabilities .25,.5,.25. <strong>Solution:</strong> E[X]=5.</p></li>
+<li><p><strong>Certain payoff:</strong> X=7 with probability 1. <strong>Solution:</strong> E[X]=7.</p></li>
+<li><p><strong>Bernoulli expectation:</strong> Default indicator with p=.02. <strong>Solution:</strong> E[D]=.02.</p></li>
+<li><p><strong>Expected credit loss:</strong> Exposure $10,000, LGD 40%, PD 2%. <strong>Solution:</strong> EL=$80.</p></li>
+<li><p><strong>Loss-free loan:</strong> PD=0. <strong>Solution:</strong> EL=0.</p></li>
+<li><p><strong>Full loss:</strong> Exposure $500, LGD=1, PD=1. <strong>Solution:</strong> EL=$500.</p></li>
+<li><p><strong>Negative expectation:</strong> −$10 with .8, +$10 with .2. <strong>Solution:</strong> E[X]=−$6.</p></li>
+<li><p><strong>Linear scaling:</strong> E[X]=5, Y=2X+1. <strong>Solution:</strong> E[Y]=11.</p></li>
+<li><p><strong>Shift:</strong> E[X]=5, Y=X−3. <strong>Solution:</strong> E[Y]=2.</p></li>
+<li><p><strong>Squared payoff:</strong> X=−20,5,30 with .25,.5,.25. <strong>Solution:</strong> E[X²]=337.5.</p></li>
+<li><p><strong>Nonlinear warning:</strong> E[X]=5, E[X²]=337.5. <strong>Solution:</strong> E[X²]≠(E[X])²=25.</p></li>
+<li><p><strong>Discounting:</strong> Guaranteed $110 in one year, rate 10%. <strong>Solution:</strong> PV=$100.</p></li>
+<li><p><strong>Expected PV:</strong> Expected cash flow $110 in one year, deterministic rate 10%. <strong>Solution:</strong> Discounted expected amount=$100 under stated assumptions.</p></li>
+<li><p><strong>Insurance payout:</strong> $1,000 claim with probability .05, otherwise $0. <strong>Solution:</strong> Expected claim=$50.</p></li>
+<li><p><strong>Fair premium baseline:</strong> Expected claim $50. <strong>Solution:</strong> At the same valuation date, ignoring discounting, expenses and risk loading, the expected-claim premium is $50.</p></li>
+<li><p><strong>Scenario weighted:</strong> Bear −$100 with .2, base $20 with .5, bull $80 with .3. <strong>Solution:</strong> E[X]=−20+10+24=$14.</p></li>
+<li><p><strong>Expected return:</strong> Returns −10% and 20% with equal probabilities. <strong>Solution:</strong> E[R]=5%.</p></li>
+<li><p><strong>Sum of expectations:</strong> E[X]=4, E[Y]=7. <strong>Solution:</strong> E[X+Y]=11 even without independence.</p></li>
+<li><p><strong>Portfolio expectation:</strong> Weights .6 and .4; expected returns 5% and 10%. <strong>Solution:</strong> Expected portfolio return=7%.</p></li>
+<li><p><strong>Indicator identity:</strong> P(A)=.3. <strong>Solution:</strong> E[1_A]=.3.</p></li>
+<li><p><strong>Conditional expectation:</strong> Payoff $0 or $100; conditional success probability .4. <strong>Solution:</strong> E[X|condition]=$40.</p></li>
+<li><p><strong>Jensen illustration:</strong> X=0 or 2 equally likely. <strong>Solution:</strong> E[X²]=2, while (E[X])²=1.</p></li>
+<li><p><strong>Expectation versus risk:</strong> Two investments have the same expected payoff. <strong>Solution:</strong> They may have very different downside distributions.</p></li>
+<li><p><strong>Model validation:</strong> Scenario probabilities do not sum to 1. <strong>Solution:</strong> Do not calculate an authoritative expected value until the inputs are corrected.</p></li>
+</ol>
+<h2 id="15-applied-mini-project--expected-loss-and-investment-scenario-engine">15. Applied mini-project — Expected loss and investment scenario engine</h2>
+<p>Build a small finance analytics report containing two independent <strong>analyses</strong> (not necessarily independent underlying economic outcomes):</p>
+<p><strong>Investment scenario analysis:</strong> use the bear/base/bull payoff distribution of −$20, +$5, +$30 with probabilities 25%, 50%, 25%.</p>
+<p><strong>Credit loss analysis:</strong> use a $10,000 exposure, 40% LGD, and 2% one-year PD.</p>
+<h3 id="requirements">Requirements</h3>
+<ol type="1">
+<li>Validate investment scenario probabilities and payoff values.</li>
+<li>Calculate expected investment payoff.</li>
+<li>Calculate expected squared payoff and explain why it differs from squared expectation.</li>
+<li>Calculate expected credit loss.</li>
+<li>Evaluate credit loss under PDs of 1%, 2%, and 5%.</li>
+<li>Discount a guaranteed $110 cash flow one year at 10%.</li>
+<li>Test expectation linearity using a transformed payoff Y=2X+1.</li>
+<li>Explain which calculations do and do not require independence.</li>
+<li>Reject nonfinite inputs, invalid PD/LGD, and inconsistent scenario weights.</li>
+<li>Record the observation horizon, assumptions, units, and validation evidence.</li>
+</ol>
+<h3 id="acceptance-checkpoints">Acceptance checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Investment E[X]</td>
+<td style="text-align: right;">$5</td>
+</tr>
+<tr class="even">
+<td>Investment E[X²]</td>
+<td style="text-align: right;">337.5 dollars²</td>
+</tr>
+<tr class="odd">
+<td>E[2X+1]</td>
+<td style="text-align: right;">$11</td>
+</tr>
+<tr class="even">
+<td>Credit EL at PD 1%</td>
+<td style="text-align: right;">$40</td>
+</tr>
+<tr class="odd">
+<td>Credit EL at PD 2%</td>
+<td style="text-align: right;">$80</td>
+</tr>
+<tr class="even">
+<td>Credit EL at PD 5%</td>
+<td style="text-align: right;">$200</td>
+</tr>
+<tr class="odd">
+<td>PV of $110 at 10% for one year</td>
+<td style="text-align: right;">$100</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="acceptance-gate">Acceptance gate</h3>
+<p>The model must reconcile exact calculations with independent checks; reject invalid inputs; document discounting and dependence assumptions; and pass all 12 reference tests when executed. No result should be presented as an empirical forecast without calibration.</p>
+<h2 id="16-troubleshooting-and-operational-runbook">16. Troubleshooting and operational runbook</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Expected payoff differs from manual total</td>
+<td>Incorrect scenario weights</td>
+<td>Reconcile weights and payoffs</td>
+</tr>
+<tr class="even">
+<td>Expected loss unexpectedly high</td>
+<td>PD or LGD entered as whole percentage</td>
+<td>Normalize percentage conventions</td>
+</tr>
+<tr class="odd">
+<td>Expected present value inconsistent</td>
+<td>Wrong horizon or discount rate</td>
+<td>Confirm rate compounding and timing</td>
+</tr>
+<tr class="even">
+<td>Portfolio expectation calculation blocked by correlation</td>
+<td>Misunderstood linearity</td>
+<td>Independence is not needed for E[X+Y]</td>
+</tr>
+<tr class="odd">
+<td>Expected product is miscalculated</td>
+<td>Assumed E[XY]=E[X]E[Y]</td>
+<td>Model joint dependence</td>
+</tr>
+<tr class="even">
+<td>Backtest drift</td>
+<td>Scenario probabilities no longer calibrated</td>
+<td>Refresh estimates and review model</td>
+</tr>
+<tr class="odd">
+<td>Outputs mix currencies</td>
+<td>Missing unit controls</td>
+<td>Normalize and label currency</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-completion-and-next-section">17. Completion and next section</h2>
+<p>Expected value is the foundation for probabilistic financial forecasting and expected loss analysis. The next section introduces variance and standard deviation as complementary measures of uncertainty.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.10 — Variance and Standard Deviation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.08-continuous-random-variables.html">Previous · 14.8 — Continuous Random Variables</a><a href="14.10-variance-and-standard-deviation.html">Next · 14.10 — Variance and Standard Deviation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

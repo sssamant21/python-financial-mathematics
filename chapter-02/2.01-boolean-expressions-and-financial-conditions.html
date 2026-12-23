@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.1 — Boolean Expressions and Financial Conditions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="21--boolean-expressions-and-financial-conditions">2.1 — Boolean Expressions and Financial Conditions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<h2 id="from-financial-calculation-to-financial-decision">From Financial Calculation to Financial Decision</h2>
+<p>Chapter 1 focused primarily on calculating financial values such as interest, future value, percentage change, profit and loss, transaction fees, and reconciliation differences. Chapter 2 begins the transition from calculation to decision-making.</p>
+<p>A calculation may answer, “What is the account balance?” A financial condition asks, “Does the account balance satisfy a particular requirement?” The result of that condition is normally <code>True</code> or <code>False</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>financial values
+      ↓
+calculation
+      ↓
+numerical result
+      ↓
+financial condition
+      ↓
+True / False
+      ↓
+later control-flow decision</code></pre>
+<h2 id="boolean-values--true-and-false">Boolean Values — <code>True</code> and <code>False</code></h2>
+<p>Python provides the Boolean type <code>bool</code> with the Boolean values <code>True</code> and <code>False</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>is_reconciled = True
+is_profitable = False</code></pre>
+<p>These differ from strings such as <code>"True"</code> and <code>"False"</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>print(type(True))
+print(type("True"))</code></pre>
+<p>The first is <code>bool</code>; the second is <code>str</code>.</p>
+<h2 id="boolean-expressions">Boolean Expressions</h2>
+<p>For the financial comparisons developed here, a Boolean expression is an expression whose result is <code>True</code> or <code>False</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>account_balance = 12500
+minimum_balance = 10000
+
+has_sufficient_balance = (
+    account_balance &gt;= minimum_balance
+)</code></pre>
+<p>The expression asks whether the balance is at least the minimum. Python also supports broader truth-value testing, in which non-Boolean objects can be interpreted as true or false in Boolean contexts. Section 2.2 develops that behavior further.</p>
+<h2 id="financial-conditions">Financial Conditions</h2>
+<p>A financial condition represents a financial question, rule, or boundary, such as whether an investment is profitable, an account satisfies a threshold, a reconciliation difference is within tolerance, or a rate lies within a model's permitted range.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>balance = 12500
+required_balance = 10000
+
+meets_requirement = (
+    balance &gt;= required_balance
+)</code></pre>
+<p>The ordinary numeric comparisons used throughout this book produce <code>True</code> or <code>False</code>. Section 2.2 examines the comparison operators systematically.</p>
+<h2 id="decimal-values-and-boolean-results">Decimal Values and Boolean Results</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
+
+account_balance = Decimal("12500.00")
+required_balance = Decimal("10000.00")
+
+meets_requirement = (
+    account_balance &gt;= required_balance
+)</code></pre>
+<p>The financial quantities are <code>Decimal</code> values while <code>meets_requirement</code> is a <code>bool</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>financial quantity → Decimal
+financial condition result → bool</code></pre>
+<h2 id="calculation-versus-condition">Calculation Versus Condition</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>purchase_value = Decimal("8000.00")
+sale_value = Decimal("9200.00")
+
+profit_loss = sale_value - purchase_value
+is_profitable = profit_loss &gt; 0</code></pre>
+<p>These answer different questions:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>profit_loss   → How much profit or loss?
+is_profitable → Was the result profitable?</code></pre>
+<p>A financial program may need both.</p>
+<h2 id="reading-conditions-as-questions">Reading Conditions as Questions</h2>
+<p>Read a condition as a plain-language financial question.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>is_profitable = profit_loss &gt; 0</code></pre>
+<p>means: Is profit/loss greater than zero?</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>is_reconciled = difference &lt;= tolerance</code></pre>
+<p>means: Is the reconciliation difference less than or equal to the permitted tolerance?</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="text"><code>financial requirement
+       ↓
+plain-language question
+       ↓
+Boolean condition
+       ↓
+True / False</code></pre>
+<h2 id="profitability-and-break-even-boundaries">Profitability and Break-Even Boundaries</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>purchase_value = Decimal("5000.00")
+sale_value = Decimal("5750.00")
+profit_loss = sale_value - purchase_value
+is_profitable = profit_loss &gt; 0</code></pre>
+<p>The profit/loss is <code>750.00</code>, so <code>is_profitable</code> is <code>True</code>.</p>
+<p>At break-even, <code>profit_loss</code> is zero. Under the rule <code>profit_loss &gt; 0</code>, <code>is_profitable</code> is therefore <code>False</code>. That does not imply a loss; it means the profitability condition is not satisfied.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>is_profitable = profit_loss &gt; 0
+is_loss = profit_loss &lt; 0
+is_break_even = profit_loss == 0</code></pre>
+<p>Section 2.3 will show how conditions like these can determine which code block executes.</p>
+<h2 id="boolean-conditions-encode-boundaries">Boolean Conditions Encode Boundaries</h2>
+<p><code>balance &gt; minimum_balance</code> and <code>balance &gt;= minimum_balance</code> differ at equality. “Must exceed $10,000” and “must be at least $10,000” are different financial rules.</p>
+<p>Python can implement either condition, but the governing specification must determine which boundary is correct.</p>
+<h2 id="reconciliation-condition">Reconciliation Condition</h2>
+<p>For a simplified reconciliation model:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>i</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mi>y</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>m</mi><mi>A</mi><mo>−</mo><mi>S</mi><mi>y</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>m</mi><mi>B</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">Difference=|SystemA-SystemB|</annotation></semantics></math></span></p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>system_a = Decimal("1000.000")
+system_b = Decimal("1000.006")
+tolerance = Decimal("0.010")
+
+difference = abs(system_a - system_b)
+is_reconciled = difference &lt;= tolerance</code></pre>
+<p>The difference is <code>0.006</code>, so the condition is <code>True</code>. These fixed inputs are compatible finite amounts, the tolerance is nonnegative, and the active decimal context has sufficient working precision for an exact difference. For other inputs, subtraction and absolute value may round under the active context before comparison; avoiding display rounding alone does not guarantee an exact decision. Choose and verify the arithmetic precision and accepted amount range required by the rule.</p>
+<h3 id="boundary-testing">Boundary testing</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Difference</th>
+<th style="text-align: right;">Tolerance</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.010</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.010</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.010</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Important financial conditions should normally be tested below, at, and above their boundaries.</p>
+<h2 id="do-not-round-away-the-decision">Do Not Round Away the Decision</h2>
+<p>Suppose the raw reconciliation difference is <code>0.011</code> and the tolerance is <code>0.010</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="text"><code>0.011 &lt;= 0.010 → False</code></pre>
+<p>If <code>0.011</code> is first rounded to <code>0.01</code> for display and that display-rounded value is then compared, the result could become <code>True</code>.</p>
+<p>Unless the specification explicitly requires a rounded or posted value to control the decision, prefer:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>computational value
+       ↓
+financial condition
+       ↓
+required presentation</code></pre>
+<p>The rounding stage is part of the financial model.</p>
+<h2 id="threshold-and-rate-examples">Threshold and Rate Examples</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>account_balance = Decimal("27500.00")
+required_balance = Decimal("25000.00")
+meets_requirement = account_balance &gt;= required_balance</code></pre>
+<p>This evaluates to <code>True</code>.</p>
+<p>For a model-specific rate boundary:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>rate = Decimal("0.075")
+maximum_rate = Decimal("0.10")
+is_within_limit = rate &lt;= maximum_rate</code></pre>
+<p>This also evaluates to <code>True</code>. The 10% boundary is an instructional model rule, not a universal financial limit.</p>
+<h2 id="descriptive-boolean-variables">Descriptive Boolean Variables</h2>
+<p>Prefer names that communicate what <code>True</code> means:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>is_profitable
+is_reconciled
+is_break_even
+has_sufficient_balance
+meets_minimum_balance
+is_within_limit</code></pre>
+<p>A name such as <code>is_reconciled</code> communicates more financial meaning than a generic name such as <code>result</code> or <code>flag</code>.</p>
+<h2 id="truth-values-and-bool">Truth Values and <code>bool()</code></h2>
+<p>Python's <code>bool()</code> converts values according to truth-value rules.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>print(bool(0))          # False
+print(bool(1))          # True
+print(bool(""))         # False
+print(bool("Finance"))  # True</code></pre>
+<p>Numeric zero values are generally false in Boolean contexts, while nonzero numeric values are generally true. Non-finite Decimal values can also be truthy, so truthiness is not a finiteness test.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>print(bool(Decimal("0")))       # False
+print(bool(Decimal("100.00")))  # True</code></pre>
+<p>An explicit financial condition is often clearer than implicit truthiness. <code>account_balance &gt; 0</code>, for example, communicates a more precise financial question than <code>bool(account_balance)</code>.</p>
+<p>Python's <code>bool</code> type is a subclass of <code>int</code>, but financial programs should normally keep Boolean state conceptually separate from financial numeric quantities.</p>
+<h2 id="non-finite-decimal-values">Non-Finite Decimal Values</h2>
+<p><code>Decimal</code> can represent special values including quiet <code>NaN</code>, signaling <code>sNaN</code>, <code>Infinity</code>, and <code>-Infinity</code>. Financial quantities expected to be ordinary finite amounts should normally be validated before ordering comparisons are relied upon.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>balance = Decimal("NaN")
+is_valid_balance = balance.is_finite()</code></pre>
+<p><code>is_valid_balance</code> is <code>False</code>.</p>
+<p>Ordering comparisons involving a <code>Decimal</code> NaN can signal <code>InvalidOperation</code> rather than behaving like ordinary finite comparisons. A disciplined sequence is therefore:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="text"><code>parse value
+    ↓
+validate numerical domain
+    ↓
+evaluate financial condition</code></pre>
+<p>Defensive branching is developed later in Chapter 2.</p>
+<h2 id="mathematical-condition-versus-financial-rule">Mathematical Condition Versus Financial Rule</h2>
+<p>Python can evaluate:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>account_balance &gt;= Decimal("10000")</code></pre>
+<p>but it cannot determine whether $10,000 is the correct threshold. That threshold must come from the model, requirement, contract, policy, or another authoritative specification.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="text"><code>financial specification
+       ↓
+financial rule
+       ↓
+Boolean expression
+       ↓
+Python evaluation</code></pre>
+<p>A condition can therefore be syntactically valid and executable while still implementing the wrong financial rule.</p>
+<p>For example, if reconciliation succeeds when the difference is less than or equal to the tolerance, <code>difference &lt; tolerance</code> is incorrect at the equality boundary even though it is valid Python.</p>
+<h2 id="scenario-tables-before-code">Scenario Tables Before Code</h2>
+<p>Write expected scenarios before implementing important conditions.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Difference</th>
+<th style="text-align: right;">Tolerance</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.010</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.010</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.010</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.010</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Then implement the condition and compare its behavior with the independently stated expectations.</p>
+<h2 id="financial-condition-design-pattern">Financial Condition Design Pattern</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>1. Define the financial rule
+           ↓
+2. Identify required inputs
+           ↓
+3. Validate the numerical domain
+           ↓
+4. Calculate derived values
+           ↓
+5. Translate the rule into a condition
+           ↓
+6. Test below the boundary
+           ↓
+7. Test at the boundary
+           ↓
+8. Test above the boundary
+           ↓
+9. Verify the financial interpretation</code></pre>
+<p>This pattern helps separate Python syntax from financial correctness.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<p>Common errors include using strings such as <code>"False"</code> instead of Boolean values, hiding financial meaning behind generic variable names, selecting the wrong equality boundary, comparing display-rounded values instead of computational values, confusing an amount with the condition derived from it, and assuming every representable <code>Decimal</code> is an ordinary finite financial amount.</p>
+<h2 id="testing-financial-conditions">Testing Financial Conditions</h2>
+<p>For a minimum-balance requirement of <code>$10,000.00</code>, test values such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="text"><code>9999.99  → False
+10000.00 → True
+10000.01 → True</code></pre>
+<p>For profitability under the rule <code>profit_loss &gt; 0</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Profit/Loss</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">100.00</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.01</td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.00</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-0.01</td>
+<td><code>False</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-100.00</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Tests should reflect the financial meaning of the boundary rather than merely exercising Python syntax.</p>
+<h2 id="from-conditions-to-control-flow">From Conditions to Control Flow</h2>
+<p>This section stops at the condition itself. Chapter 2 proceeds deliberately:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="text"><code>2.1 Boolean expressions and financial conditions
+       ↓
+2.2 Comparison and logical operators
+       ↓
+2.3 if / elif / else
+       ↓
+2.4 Modeling financial decision rules</code></pre>
+<p>The next stages will show how Boolean results can control program behavior.</p>
+<h2 id="production-minded-perspective">Production-Minded Perspective</h2>
+<p>Boolean conditions may eventually influence consequential behavior such as identifying reconciliation exceptions, detecting threshold breaches, classifying financial results, or selecting calculation paths. Important conditions should come from explicit requirements, use appropriate computational values, validate relevant numerical domains, communicate their meaning through descriptive names, and be tested at important boundaries.</p>
+<p>These examples demonstrate disciplined foundations; they are not complete production financial policy engines.</p>
+<h2 id="section-summary">Section Summary</h2>
+<p>The central pattern is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="text"><code>financial data
+      ↓
+calculation
+      ↓
+financial condition
+      ↓
+Boolean result</code></pre>
+<p>A Boolean condition implements a boundary defined by a financial model or business rule. Reliable financial conditions therefore require attention to numerical representation, domain validation, boundary definition, financial meaning, and verification.</p>
+<h2 id="worked-check">Worked check</h2>
+<p>For a reconciliation tolerance of $0.01, differences of $0.009, $0.010 and $0.011 give pass, pass and fail. Displaying all three to cents hides the distinction. This rule uses the original difference, as in the Chapter 1 console.</p>
+<h2 id="authoritative-references">Authoritative References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing">Python built-in types and truth values</a>, <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, and <a href="https://docs.python.org/3.12/reference/expressions.html">Python expression semantics</a>.</p>
+<p>Technical behavior in this section should be validated against the official Python documentation, particularly the Standard Library documentation for built-in types and truth-value testing, the Python Language Reference for expressions and comparisons, and the <code>decimal</code> documentation for <code>Decimal</code>, special values, <code>is_finite()</code>, comparison behavior, signals, and <code>InvalidOperation</code>.</p>
+<p>The financial thresholds, tolerances, profitability tests, and rate limits are independently developed instructional examples and are not universal contractual, accounting, regulatory, investment, risk-management, or institutional rules.</p>
+<h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
+<p>These labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<p><strong>Section:</strong> 2.1 — Boolean Expressions and Financial Conditions<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Draft:</strong> COMPLETE<br>
+<strong>Technical + Source Review:</strong> PASS WITH TECHNICAL REVISIONS<br>
+<strong>Production + Copyright Review:</strong> PASS WITH EDITORIAL REVISIONS<br>
+<strong>Technical revisions incorporated:</strong> YES<br>
+<strong>Editorial revisions incorporated:</strong> YES<br>
+<strong>Source strategy:</strong> APPROVED<br>
+<strong>Copyright/originality:</strong> PASS<br>
+<strong>Copyright risk:</strong> LOW<br>
+<strong>Publication blockers:</strong> None recorded at the manuscript stage; rights-holder and final release decisions remain open.<br>
+<strong>Canonical status:</strong> COMPLETE</p>
+<p><strong>Final Disposition:</strong> 2.1 — BOOLEAN EXPRESSIONS AND FINANCIAL CONDITIONS — REVISED FINAL / CANONICAL EDITION — APPROVED</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-01/1.13-exercises-and-applied-problems.html">Previous · 1.13 — Exercises and Applied Problems</a><a href="2.02-comparison-and-logical-operators.html">Next · 2.2 — Comparison and Logical Operators</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

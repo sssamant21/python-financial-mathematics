@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.17 — Final Integrated Case Study</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2117--final-integrated-case-study">21.17 — Final Integrated Case Study</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Trace synthetic data through validation, returns, portfolio calculation, descriptive statistics, valuation and simulation; derive independent benchmarks; state the timing, units and model assumptions; and prepare evidence and review criteria without treating a draft case or unrun tests as certification.</p>
+<h2 id="1-case-brief">1. Case brief</h2>
+<p>A learner analyzes a synthetic, long-only two-asset portfolio for one observation period. Asset A moves from 100 to 110 and asset B from 100 to 95, in the same currency. Beginning weights are 60% and 40%, respectively. Prices are synthetic, positive, unadjusted price observations available by the specified decision cutoff. The task is to validate the price pairs, calculate each price return and the one-period weighted return, and record assumptions.</p>
+<p>The case also illustrates independent examples using the capstone's time-value, cash-flow, loan, bond, statistics and simulation modules. These additional examples share the educational scenario's currency units but are <strong>separate illustrations</strong>, not components of the two-asset portfolio. A two-outcome simulation is applied to a hypothetical 100-unit amount; it is not calibrated to the observed portfolio or used to forecast its actual performance.</p>
+<p>This case excludes dividends, distributions, fees, taxes, external flows, FX, real-market data, actual loan dates, bond accrual and credit risk. The results are not recommendations or production-certified valuations. The package modules are provided as reference code in earlier manuscript sections; readers must assemble them locally before running this case.</p>
+<h2 id="2-inputs-and-timeline">2. Inputs and timeline</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th style="text-align: right;">Synthetic value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Asset A prices</td>
+<td style="text-align: right;">100 → 110</td>
+<td>Same instrument and currency, two observation times</td>
+</tr>
+<tr class="even">
+<td>Asset B prices</td>
+<td style="text-align: right;">100 → 95</td>
+<td>Same period and price convention as A</td>
+</tr>
+<tr class="odd">
+<td>Beginning weights</td>
+<td style="text-align: right;">0.6 A, 0.4 B</td>
+<td>Long-only and sum to one</td>
+</tr>
+<tr class="even">
+<td>Event times</td>
+<td style="text-align: right;">2025-01-02 16:00 UTC → 2025-01-03 16:00 UTC</td>
+<td>Synthetic observation instants</td>
+</tr>
+<tr class="odd">
+<td>Availability</td>
+<td style="text-align: right;">At each event instant</td>
+<td>Simplifying assumption for this example</td>
+</tr>
+<tr class="even">
+<td>Decision cutoff</td>
+<td style="text-align: right;">2025-01-03 18:00 UTC</td>
+<td>Both observations are available by this time</td>
+</tr>
+<tr class="odd">
+<td>One-period rate</td>
+<td style="text-align: right;">0.10</td>
+<td>Effective rate for separate TVM and loan examples</td>
+</tr>
+<tr class="even">
+<td>Bond</td>
+<td style="text-align: right;">Face 100, coupon 0.05, yield 0.05, two periods</td>
+<td>Simplified coupon-date model</td>
+</tr>
+<tr class="odd">
+<td>Simulation</td>
+<td style="text-align: right;">Initial 100, returns +0.10 and −0.10, probability 0.5, 20 draws, seed 42</td>
+<td>Independent one-period scenarios under a toy model</td>
+</tr>
+</tbody>
+</table>
+</div><p>The synthetic source label and availability assumptions do not establish real-world source quality, point-in-time revision history or a valid valuation policy. The validation layer checks a narrow schema and ordering; it does not verify adjusted-price consistency, source authenticity, currency membership or freshness.</p>
+<h2 id="3-independent-calculations">3. Independent calculations</h2>
+<ol type="1">
+<li>Asset A price return: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mi>/</mi><mn>100</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">110/100-1=0.10</annotation></semantics></math></span>, or 10%.</li>
+<li>Asset B price return: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>/</mi><mn>100</mn><mo>−</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>0.05</mn></mrow><annotation encoding="application/x-tex">95/100-1=-0.05</annotation></semantics></math></span>, or −5%.</li>
+<li>Portfolio price return: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">0.6(0.10)+0.4(-0.05)=0.04</annotation></semantics></math></span>, or 4%, in exact arithmetic.</li>
+<li>Arithmetic sample mean of the <strong>two cross-sectional asset returns</strong>: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.10</mn><mo>−</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">(0.10-0.05)/2=0.025</annotation></semantics></math></span>, or 2.5%. It is unweighted and is not the portfolio return or a time-series volatility estimate.</li>
+<li>Sample variance of those two returns: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.10</mn><mo>−</mo><mn>0.025</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.05</mn><mo>−</mo><mn>0.025</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.01125</mn></mrow><annotation encoding="application/x-tex">[(0.10-0.025)^2+(-0.05-0.025)^2]/(2-1)=0.01125</annotation></semantics></math></span>. Sample standard deviation is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>0.01125</mn></msqrt><mo>≈</mo><mn>0.106066</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.01125}\approx0.106066</annotation></semantics></math></span>, or 10.6066 percentage points. With only two assets this is a cross-sectional descriptive statistic, not portfolio risk.</li>
+<li>One-period present value of 110 at 10%: 100. NPV of <code>[-100, 110]</code> at 10%: zero. One-period loan payment on principal 1,000 at 10%: 1,100. All are exact mathematical values under the stated conventions.</li>
+<li>Two-period par bond: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>/</mi><mn>1.05</mn><mo>+</mo><mn>105</mn><mi>/</mi><msup><mn>1.05</mn><mn>2</mn></msup><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">5/1.05+105/1.05^2=100</annotation></semantics></math></span> in exact arithmetic.</li>
+<li>Toy simulation: possible terminal amounts are 90 and 110; its analytical mean is 100 at probability 0.5. A finite sample's mean need not be 100.</li>
+</ol>
+<p>The decimal model uses exactly 1/10. The float written as <code>0.10</code> is slightly larger. The toolkit preserves that input exactly until the final rounding, so the NPV is approximately −5.05 × 10⁻¹⁶ in payment units. Compare the result with zero using an absolute tolerance. For the seeded sample in the recorded Python run, 11 of 20 outcomes were 110 and nine were 90. Their mean was 101, while the equal-probability model expectation is 100.</p>
+<p>These are independently stated mathematical benchmarks. The actual float outputs may differ slightly. Illustrative tolerances below are in output units and are not universal financial acceptance thresholds.</p>
+<h2 id="4-case-flow-and-reference-script">4. Case flow and reference script</h2>
+<p>After assembling the Section 21.3 teaching project and applying package updates through 21.14, save the following as <code>examples/integrated_case.py</code>. It uses synthetic data and returns an in-memory result; it does not retrieve data, write a report, create a plot or record actual QA evidence.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Synthetic integrated case; educational draft, not investment advice."""
+
+from datetime import datetime, timezone
+from financial_toolkit import (
+    fixed_coupon_bond_price,
+    level_payment,
+    net_present_value,
+    portfolio_return,
+    present_value,
+    simulate_two_outcome,
+    summarize_sample,
+    validated_price_return,
+)
+
+
+def build_case() -&gt; dict[str, float | tuple[float, ...]]:
+    utc = timezone.utc
+    first_time = datetime(2025, 1, 2, 16, tzinfo=utc)
+    second_time = datetime(2025, 1, 3, 16, tzinfo=utc)
+    cutoff = datetime(2025, 1, 3, 18, tzinfo=utc)
+
+    def price(instrument: str, amount: float, when: datetime) -&gt; dict[str, object]:
+        return {
+            "instrument": instrument,
+            "currency": "USD",
+            "price": amount,
+            "observed_at": when,
+            "available_at": when,
+            "source": "synthetic",
+        }
+
+    a_return = validated_price_return(
+        price("A", 100.0, first_time), price("A", 110.0, second_time), cutoff
+    )
+    b_return = validated_price_return(
+        price("B", 100.0, first_time), price("B", 95.0, second_time), cutoff
+    )
+    weighted = portfolio_return([0.6, 0.4], [a_return, b_return])
+    cross_section = summarize_sample([a_return, b_return])
+
+    run = simulate_two_outcome(100.0, 0.10, -0.10, 0.5, 20, 42)
+    simulated_summary = summarize_sample(run.terminal_values)
+    return {
+        "asset_a_return": a_return,
+        "asset_b_return": b_return,
+        "portfolio_return": weighted,
+        "cross_section_mean": cross_section.mean,
+        "cross_section_variance": cross_section.sample_variance,
+        "cross_section_stddev": cross_section.sample_stddev,
+        "present_value": present_value(110.0, 0.10, 1),
+        "cashflow_npv": net_present_value([-100.0, 110.0], 0.10),
+        "loan_payment": level_payment(1000.0, 0.10, 1),
+        "bond_price": fixed_coupon_bond_price(100.0, 0.05, 0.05, 2),
+        "simulation_mean": simulated_summary.mean,
+        "simulation_values": run.terminal_values,
+        "simulation_seed": run.seed,
+        "simulation_count": run.scenarios,
+    }
+
+
+if __name__ == "__main__":
+    result = build_case()
+    for key, value in result.items():
+        print(f"{key}: {value}")</code></pre>
+<p><code>build_case()</code> passes validated returns to the portfolio and statistics modules. The underlying validator verifies matching labels and time ordering for each pair, but this script and its fixed order are responsible for aligning A and B with the corresponding weights. The simulation uses a local pseudorandom generator; its sample mean is not asserted to equal the theoretical mean. A real evidence record would additionally identify revision, dependencies, actual inputs or controlled references, environment, commands, output and review.</p>
+<p>The <code>examples</code> directory is not necessarily an importable package. The reference tests below load the script by its path, so they work from the project root without adding <code>examples/__init__.py</code>. They require the teaching package to be installed in the same interpreter; the script is not itself a separately published repository code file.</p>
+<h2 id="5-visualization-and-evidence-plan">5. Visualization and evidence plan</h2>
+<p>To visualize asset A, the caller may pass its reviewed timestamps and prices to Section 21.14's <code>plot_price_series</code>, using the price basis and currency labels. The plot connects observations; it does not validate the source, calculate portfolio risk, or prove prices between the observations. Matplotlib is an optional dependency and figure ownership remains with the caller. No chart is generated or visually inspected during this publication.</p>
+<p>Before using a comparable real case, record the source, identifier mapping, price basis, event and availability timestamps, revisions, timezone, currency, weights and external flows. Document the financial models, input ranges, numeric tolerances, package revision or wheel hash, environment and actual results. Obtain independent data, mathematical, model and editorial review as appropriate. The test suite's presence and an in-memory result do not constitute that evidence.</p>
+<h2 id="6-thirteen-python-reference-tests">6. Thirteen Python reference tests</h2>
+<p>Save as <code>tests/test_integrated_case.py</code>. Run from the teaching project root after assembling the package and saving <code>examples/integrated_case.py</code>. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open. The checks use synthetic values and illustrative absolute tolerances in the corresponding output units.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import importlib.util
+import math
+from pathlib import Path
+import unittest
+
+CASE_PATH = Path(__file__).resolve().parents[1] / "examples" / "integrated_case.py"
+spec = importlib.util.spec_from_file_location("integrated_case", CASE_PATH)
+if spec is None or spec.loader is None:
+    raise ImportError("cannot load integrated case script")
+case_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(case_module)
+
+
+class IntegratedCaseTests(unittest.TestCase):
+    result: dict[str, float | tuple[float, ...]]
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.result = case_module.build_case()
+
+    def assert_close(
+        self, actual: float | tuple[float, ...], expected: float, tol: float = 1e-10
+    ) -&gt; None:
+        if isinstance(actual, tuple):
+            self.fail("expected scalar")
+        self.assertTrue(math.isclose(actual, expected, rel_tol=0.0, abs_tol=tol))
+
+    def test_asset_a_return(self) -&gt; None:
+        self.assert_close(self.result["asset_a_return"], 0.10, 1e-12)
+
+    def test_asset_b_return(self) -&gt; None:
+        self.assert_close(self.result["asset_b_return"], -0.05, 1e-12)
+
+    def test_weighted_return(self) -&gt; None:
+        self.assert_close(self.result["portfolio_return"], 0.04, 1e-12)
+
+    def test_cross_section_mean(self) -&gt; None:
+        self.assert_close(self.result["cross_section_mean"], 0.025, 1e-12)
+
+    def test_cross_section_variance(self) -&gt; None:
+        self.assert_close(self.result["cross_section_variance"], 0.01125, 1e-12)
+
+    def test_cross_section_stddev(self) -&gt; None:
+        self.assert_close(self.result["cross_section_stddev"], math.sqrt(0.01125), 1e-12)
+
+    def test_present_value(self) -&gt; None:
+        self.assert_close(self.result["present_value"], 100.0)
+
+    def test_cashflow_npv(self) -&gt; None:
+        self.assert_close(self.result["cashflow_npv"], 0.0)
+
+    def test_loan_payment(self) -&gt; None:
+        self.assert_close(self.result["loan_payment"], 1100.0, 1e-9)
+
+    def test_bond_price(self) -&gt; None:
+        self.assert_close(self.result["bond_price"], 100.0)
+
+    def test_simulation_shape_and_outcomes(self) -&gt; None:
+        values = self.result["simulation_values"]
+        self.assertEqual(
+            (self.result["simulation_count"], self.result["simulation_seed"]), (20, 42)
+        )
+        if not isinstance(values, tuple):
+            self.fail("expected a tuple")
+        self.assertEqual(len(values), 20)
+        for value in values:
+            self.assertTrue(
+                any(math.isclose(value, x, rel_tol=0.0, abs_tol=1e-10) for x in (90.0, 110.0))
+            )
+
+    def test_reported_mean_matches_scenarios(self) -&gt; None:
+        values = self.result["simulation_values"]
+        if not isinstance(values, tuple):
+            self.fail("expected a tuple")
+        self.assert_close(self.result["simulation_mean"], math.fsum(values) / len(values))
+
+    def test_simulation_repeats_in_same_environment(self) -&gt; None:
+        other = case_module.build_case()
+        self.assertEqual(self.result["simulation_values"], other["simulation_values"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The mean check recomputes the sample mean from the returned scenarios. It catches a report that substitutes the theoretical expectation of 100 for the realized sample mean. The reproducibility check is restricted to repeated runs in the same environment; it does not guarantee cross-version random sequences. It does not assert that 20 random draws split evenly or that the sample mean equals the theoretical mean. The tests also do not verify currency identity, source authenticity, completeness, model suitability, a chart or an installed wheel. Add boundary, failure, numerical-range and independent review checks during comprehensive QA.</p>
+<h2 id="7-deferred-execution-and-acceptance">7. Deferred execution and acceptance</h2>
+<p>After Book 1 manuscript completion, assemble the teaching project and install the updated package in an isolated environment. From the project root:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python examples/integrated_case.py
+python -m unittest discover -s tests -v
+python -m compileall -q src tests examples</code></pre>
+<p>Discovery also runs other tests in <code>tests/</code>. Section 21.14's plotting tests require an approved Matplotlib installation and a headless backend configured before the process starts. Record actual commands, exit statuses and output, Python and dependency versions, platform, backend, source revision and whether the installation is editable or artifact-based. Capture simulation generator, seed and parameters.</p>
+<p>During comprehensive QA, independently recalculate the benchmarks, review conventions and extreme cases, run the complete suite, build a wheel and test it in a clean environment outside the checkout, and visually inspect a representative chart. Record the artifact hash, findings, reviewer and disposition under appropriate data-protection rules. None of these actions or approvals is asserted by the present draft.</p>
+<h2 id="8-twelve-step-hands-on-lab">8. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Assemble the Section 21.3 scaffold and package updates through Section 21.14.</li>
+<li>Save <code>examples/integrated_case.py</code> and the test file above.</li>
+<li>Draw the event, availability and decision timeline for each synthetic asset.</li>
+<li>Independently calculate the 10% and −5% price returns.</li>
+<li>Match A and B to their beginning weights and derive the 4% portfolio return.</li>
+<li>Derive the cross-sectional mean and sample variance, and explain why they are not portfolio volatility.</li>
+<li>Independently derive the separate TVM, NPV, loan and bond benchmarks.</li>
+<li>Derive the simulation's possible values and theoretical mean without expecting an exact sample split.</li>
+<li>Identify excluded dividends, fees, external flows, credit, dates and FX.</li>
+<li>Design a point-in-time revision check and a numerical boundary test not implemented by this case.</li>
+<li>After manuscript completion, run the commands and capture actual output, versions and revision.</li>
+<li>Review discrepancies, visually inspect any generated chart separately, and record unresolved findings and ownership.</li>
+</ol>
+<h2 id="9-forty-worked-exercises">9. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Asset A:</strong> Return from 100 to 110? <strong>Answer:</strong> 10%.</li>
+<li><strong>Asset B:</strong> Return from 100 to 95? <strong>Answer:</strong> −5%.</li>
+<li><strong>Weights:</strong> What are the beginning weights? <strong>Answer:</strong> 60% A and 40% B.</li>
+<li><strong>Portfolio:</strong> What is the weighted return? <strong>Answer:</strong> 4% in exact arithmetic.</li>
+<li><strong>Alignment:</strong> Why must A's return match A's weight? <strong>Answer:</strong> Swapping inputs changes the economic meaning and may change the result.</li>
+<li><strong>Timing:</strong> Are weights beginning or ending weights? <strong>Answer:</strong> Beginning weights for the observation period.</li>
+<li><strong>Price basis:</strong> Does the example include dividends? <strong>Answer:</strong> No; it uses price returns.</li>
+<li><strong>Currency:</strong> Does the example perform FX conversion? <strong>Answer:</strong> No.</li>
+<li><strong>Cutoff:</strong> Are both observations available before the decision cutoff? <strong>Answer:</strong> Yes, under the synthetic timestamps.</li>
+<li><strong>Provenance:</strong> Do those timestamps prove real source accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Revision:</strong> Does the validator establish historical revision correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Average:</strong> What is the unweighted mean of the two asset returns? <strong>Answer:</strong> 2.5%.</li>
+<li><strong>Portfolio versus mean:</strong> Why are 4% and 2.5% different? <strong>Answer:</strong> The portfolio uses unequal weights; the mean is unweighted.</li>
+<li><strong>Variance:</strong> What is their sample variance? <strong>Answer:</strong> 0.01125 in squared decimal-return units.</li>
+<li><strong>Standard deviation:</strong> What is its square root? <strong>Answer:</strong> Approximately 0.106066, or 10.6066 percentage points.</li>
+<li><strong>Risk:</strong> Is that cross-sectional statistic portfolio volatility? <strong>Answer:</strong> No.</li>
+<li><strong>Sample:</strong> Is two observations a strong basis for inference? <strong>Answer:</strong> No; uncertainty and sample design matter.</li>
+<li><strong>PV:</strong> PV of 110 at 10% for one period? <strong>Answer:</strong> 100 in exact arithmetic.</li>
+<li><strong>NPV:</strong> NPV of <code>[-100, 110]</code> at 10%? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Time zero:</strong> Is the initial −100 discounted? <strong>Answer:</strong> No.</li>
+<li><strong>Loan:</strong> One-period payment on 1,000 at 10%? <strong>Answer:</strong> 1,100 in exact arithmetic.</li>
+<li><strong>Loan scope:</strong> Does that amount include fees or insurance? <strong>Answer:</strong> No.</li>
+<li><strong>Bond:</strong> Two-period face 100, coupon 5%, yield 5% price? <strong>Answer:</strong> 100 under the stated model.</li>
+<li><strong>Bond timing:</strong> When is the bond valued in the model? <strong>Answer:</strong> On a coupon date immediately after the current payment.</li>
+<li><strong>Accrued:</strong> Does it calculate accrued interest? <strong>Answer:</strong> No.</li>
+<li><strong>Simulation:</strong> What are the possible terminal values? <strong>Answer:</strong> 90 and 110.</li>
+<li><strong>Expectation:</strong> What is their equal-probability model mean? <strong>Answer:</strong> 100.</li>
+<li><strong>Sample mean:</strong> Must 20 random scenarios average exactly 100? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> Does 42 guarantee identical sequences in every environment? <strong>Answer:</strong> No.</li>
+<li><strong>Model:</strong> Is the toy simulation calibrated to the portfolio? <strong>Answer:</strong> No.</li>
+<li><strong>Plot:</strong> Does this script generate a chart? <strong>Answer:</strong> No.</li>
+<li><strong>Visual review:</strong> Has a chart been inspected for this draft? <strong>Answer:</strong> No.</li>
+<li><strong>Tolerance:</strong> Why use an absolute tolerance for near-zero NPV? <strong>Answer:</strong> Relative tolerance alone cannot allow a nonzero difference from zero.</li>
+<li><strong>Integration:</strong> Does a cross-module check prove all modules correct? <strong>Answer:</strong> No; boundaries, independent benchmarks and domains need further checks.</li>
+<li><strong>Data:</strong> Does matching instrument labels prove identifiers are globally correct? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> Does the returned dictionary persist an audit record? <strong>Answer:</strong> No.</li>
+<li><strong>Security:</strong> Should real sensitive inputs be printed to public logs? <strong>Answer:</strong> No; use appropriate controls.</li>
+<li><strong>Tests:</strong> Have these reference tests been run? <strong>Answer:</strong> Scoped source, editable and installed-toolkit case QA records execution; broader input, model, platform and independent acceptance remain pending.</li>
+<li><strong>Approval:</strong> Is the case a production certification? <strong>Answer:</strong> No.</li>
+<li><strong>Next:</strong> What is the final locked section? <strong>Answer:</strong> 21.18 — Further Study and Transition to Book 2.</li>
+</ol>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import error</td>
+<td>Teaching package is not assembled or installed in the selected interpreter</td>
+<td>Check preceding section files, exports and installation</td>
+</tr>
+<tr class="even">
+<td>Validation rejects a record</td>
+<td>Schema, timestamps, types or labels violate the contract</td>
+<td>Inspect the synthetic record and documented rules</td>
+</tr>
+<tr class="odd">
+<td>Portfolio result differs</td>
+<td>Weights and asset returns are misaligned or timing differs</td>
+<td>Reconcile identities, weights and periods</td>
+</tr>
+<tr class="even">
+<td>Simulation mean is not exactly 100</td>
+<td>Finite sample outcome frequencies differ from the model probabilities</td>
+<td>Compare with analytical expectation and sampling uncertainty</td>
+</tr>
+<tr class="odd">
+<td>Result looks correct but use is unsuitable</td>
+<td>Data or model assumptions omit material factors</td>
+<td>Obtain independent financial and data review</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="21.09-return-and-performance-module.html">Section 21.9 — Return and Performance Module</a></li>
+<li><a href="21.10-portfolio-module.html">Section 21.10 — Portfolio Module</a></li>
+<li><a href="21.12-simulation-module.html">Section 21.12 — Simulation Module</a></li>
+<li><a href="21.13-data-validation-layer.html">Section 21.13 — Data Validation Layer</a></li>
+<li><a href="21.15-testing-and-verification.html">Section 21.15 — Testing and Verification</a></li>
+</ul>
+<p><strong>Next:</strong> 21.18 — Further Study and Transition to Book 2.</p>
+<h2 id="scoped-integrated-case-evidence">Scoped integrated-case evidence</h2>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-integrated-case-review/README.md">Integrated-case review</a> records answer/lab alignment, actual case/test execution, independent benchmarks and controlled boundary checks. The external example consumes the installed toolkit but is not itself a wheel member. Its fixed synthetic alignment and toy simulation do not establish broad real-data integration, vintage correctness, portfolio risk or model/release approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.16-documentation-and-reproducibility.html">Previous · 21.16 — Documentation and Reproducibility</a><a href="21.18-further-study-and-transition-to-book-2.html">Next · 21.18 — Further Study and Transition to Book 2</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

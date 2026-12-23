@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.6 — Correlation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="156--correlation">15.6 — Correlation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate Pearson and Spearman correlations, distinguish correlation from covariance and causality, interpret direction and magnitude, understand nonlinear dependence and outlier sensitivity, create rolling correlations and correlation matrices, and implement defensive Python routines with reference tests.</p>
+<h2 id="1-why-correlation-matters-in-finance">1. Why correlation matters in finance</h2>
+<p>Correlation is a dimensionless measure of statistical association. In financial mathematics, it supports portfolio diversification analysis, factor exposure studies, hedging, and multi-asset risk monitoring.</p>
+<p>A historical correlation is not a causal relationship or a promise about future co-movement. Correlations can change during market stress and can be distorted by data errors, nonstationarity, overlapping observations, or unaligned timestamps.</p>
+<h2 id="2-pearson-correlation">2. Pearson correlation</h2>
+<p>For aligned observations xᵢ and yᵢ, Pearson's sample correlation is:</p>
+<p><strong>r = Σ(xᵢ−x̄)(yᵢ−ȳ) / √[Σ(xᵢ−x̄)² Σ(yᵢ−ȳ)²].</strong></p>
+<p>Equivalently, using a consistent sample covariance and sample standard deviations:</p>
+<p><strong>r = sₓᵧ / (sₓ sᵧ).</strong></p>
+<p>The denominator convention cancels when used consistently. Pearson correlation is defined only when both series have nonzero variance and there are at least two aligned observations.</p>
+<p>The value lies in <strong>[−1,1]</strong>:</p>
+<ul>
+<li><strong>+1:</strong> perfect positive linear association.</li>
+<li><strong>−1:</strong> perfect negative linear association.</li>
+<li><strong>0:</strong> zero linear correlation, which does not imply independence.</li>
+</ul>
+<h2 id="3-worked-example">3. Worked example</h2>
+<p>Suppose two hypothetical assets have returns on three aligned dates:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th style="text-align: right;">Asset A</th>
+<th style="text-align: right;">Asset B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">4%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">6%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Means are <strong>2%</strong> and <strong>4%</strong>. In decimal units, the centered cross-product sum is <strong>.0004</strong>. The centered square sums are <strong>.0002</strong> and <strong>.0008</strong>.</p>
+<p>Thus:</p>
+<p><strong>r=.0004/√(.0002×.0008)=1</strong>.</p>
+<p>This perfect sample correlation arises because B is exactly twice A in the constructed observations. It does not predict that the relationship will continue.</p>
+<h2 id="4-covariance-versus-correlation">4. Covariance versus correlation</h2>
+<p>Covariance is measured in the product of the input units. Correlation standardizes covariance by both standard deviations, making it dimensionless.</p>
+<p>For constants a,c ≠0 and arbitrary shifts b,d:</p>
+<p><strong>Corr(aX+b,cY+d)=sign(ac)Corr(X,Y)</strong>.</p>
+<p>Positive changes of units leave correlation unchanged; multiplying one variable by −1 reverses its sign. Correlation is symmetric: <strong>Corr(X,Y)=Corr(Y,X)</strong>.</p>
+<h2 id="5-pearson-versus-spearman">5. Pearson versus Spearman</h2>
+<p><strong>Pearson correlation</strong> measures linear association in the original numeric values.</p>
+<p><strong>Spearman rank correlation</strong> measures linear association between the ranked values and therefore detects monotonic relationships, including some nonlinear ones.</p>
+<p>Spearman's rho is computed as Pearson correlation of ranks. When observations tie, the implementation below assigns <strong>average ranks</strong>. The familiar shortcut <strong>1−6Σdᵢ²/[n(n²−1)]</strong> applies only without ties; it is not used here.</p>
+<p>For X=[1,2,3,4] and Y=[1,4,9,16], Spearman rho is <strong>1</strong>, because Y strictly increases with X. Pearson r is positive but less than 1, because the relationship is nonlinear.</p>
+<h2 id="6-zero-correlation-does-not-imply-independence">6. Zero correlation does not imply independence</h2>
+<p>Consider <strong>X=[−2,−1,0,1,2]</strong> and <strong>Y=[4,1,0,1,4]</strong>. The centered cross-product sum is zero, so Pearson correlation is zero.</p>
+<p>Yet Y=X² is completely determined by X. This example demonstrates why linear correlation alone cannot characterize nonlinear dependence.</p>
+<p>Independence implies zero covariance when the required moments exist, but zero covariance does not generally imply independence. Special assumptions, such as a jointly normal distribution, can change this relationship.</p>
+<h2 id="7-financial-portfolio-interpretation">7. Financial portfolio interpretation</h2>
+<p>For two assets with weights w_A and w_B, standard deviations σ_A and σ_B, and correlation ρ:</p>
+<p><strong>Var(Rₚ)=w_A²σ_A²+w_B²σ_B²+2w_Aw_Bρσ_Aσ_B.</strong></p>
+<p>For fixed nonnegative weights and volatilities, reducing correlation reduces portfolio variance. However, diversification is not guaranteed in every regime, and correlations may rise during crises.</p>
+<p>For hedging, negative correlation may be useful, but the hedge's practical value also depends on basis risk, liquidity, financing, and changing exposure.</p>
+<h2 id="8-correlation-matrices">8. Correlation matrices</h2>
+<p>For n assets, the correlation matrix R has entries Rᵢⱼ=Corr(Rᵢ,Rⱼ). A valid correlation matrix is symmetric, has diagonal entries equal to 1 for nonconstant variables, and is positive semidefinite.</p>
+<p>A pairwise-estimated matrix assembled using different missing-data subsets can violate positive semidefiniteness. For production portfolio modeling, use a consistent observation matrix and inspect numerical stability.</p>
+<h2 id="9-rolling-correlation">9. Rolling correlation</h2>
+<p>A rolling correlation computes the association over successive fixed-length windows:</p>
+<p><strong>rₜ = Corr(Xₜ₋w₊₁,…,Xₜ; Yₜ₋w₊₁,…,Yₜ)</strong>.</p>
+<p>For n observations and a window of length w, the number of complete windows is <strong>n−w+1</strong>.</p>
+<p>Rolling correlations can reveal changing co-movement, but short windows are noisy. A window containing a constant series has undefined Pearson correlation; the reference implementation reports an error rather than silently inventing a value.</p>
+<h2 id="10-financial-data-and-operational-pitfalls">10. Financial data and operational pitfalls</h2>
+<ul>
+<li><strong>Timestamp misalignment:</strong> join on shared trading dates before computing returns or correlations.</li>
+<li><strong>Price-level spurious correlation:</strong> trending price levels can correlate even without meaningful return association.</li>
+<li><strong>Missing-value policy:</strong> avoid silently converting missing returns to zero.</li>
+<li><strong>Outliers:</strong> a few extreme observations can dominate Pearson correlation.</li>
+<li><strong>Regime changes:</strong> correlations estimated in calm markets may not persist during stress.</li>
+<li><strong>Small samples:</strong> a high observed correlation is not strong evidence of a stable relationship.</li>
+<li><strong>Causality:</strong> correlation alone does not identify causal effects.</li>
+</ul>
+<h2 id="11-python-reference-implementation">11. Python reference implementation</h2>
+<p>Save as <code>correlation.py</code>. The standard-library implementation computes Pearson and Spearman correlations, handles tied ranks, generates rolling estimates, and builds correlation matrices. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def paired(x: Sequence[float], y: Sequence[float]) -&gt; tuple[list[float], list[float]]:
+    if not isinstance(x, (list, tuple)) or not isinstance(y, (list, tuple)):
+        raise ValueError("sequences required")
+    if not x or len(x) != len(y):
+        raise ValueError("aligned nonempty equal-length observations required")
+    if any(not finite_number(v) for v in list(x)+list(y)):
+        raise ValueError("finite numeric values required")
+    # Length checks do not verify timestamp alignment.
+    return list(x),list(y)
+
+def pearson(x: Sequence[float], y: Sequence[float]) -&gt; float:
+    raw_a,raw_b=paired(x,y)
+    if len(raw_a)&lt;2:
+        raise ValueError("at least two pairs required")
+    a=list(map(exact,raw_a));b=list(map(exact,raw_b))
+    mx=sum(a, Fraction(0))/len(a);my=sum(b, Fraction(0))/len(b)
+    dx=[v-mx for v in a];dy=[v-my for v in b]
+    xx=sum((v*v for v in dx), Fraction(0));yy=sum((v*v for v in dy), Fraction(0))
+    if xx==0 or yy==0:
+        raise ValueError("correlation undefined for constant series")
+    cross=sum((u*v for u,v in zip(dx,dy)), Fraction(0))
+    ratio=cross**2/(xx*yy)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        magnitude=(Decimal(ratio.numerator)/Decimal(ratio.denominator)).sqrt()
+        result=float(magnitude)
+        if not math.isfinite(result) or (magnitude and result==0):
+            raise ValueError("result outside float range")
+        return result*(1 if cross&gt;=0 else -1)
+
+def average_tie_ranks(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(v) for v in values):
+        raise ValueError("finite values required")
+    result=[0.0]*len(values)
+    keys=list(map(exact,values))
+    order=sorted(range(len(values)),key=lambda i:keys[i])
+    i=0
+    while i&lt;len(order):
+        j=i+1
+        while j&lt;len(order) and keys[order[j]]==keys[order[i]]:
+            j+=1
+        avg=(i+1+j)/2.0
+        for k in range(i,j):
+            result[order[k]]=avg
+        i=j
+    return result
+
+def spearman(x: Sequence[float], y: Sequence[float]) -&gt; float:
+    a,b=paired(x,y)
+    return pearson(average_tie_ranks(a),average_tie_ranks(b))
+
+def rolling_pearson(x: Sequence[float], y: Sequence[float], window: int) -&gt; list[float]:
+    a,b=paired(x,y)
+    if type(window) is not int or window&lt;2 or window&gt;len(a):
+        raise ValueError("invalid rolling window")
+    return [pearson(a[i-window:i],b[i-window:i])
+            for i in range(window,len(a)+1)]
+
+def correlation_matrix(series: Sequence[Sequence[float]]) -&gt; list[list[float]]:
+    if not isinstance(series,(list,tuple)) or not series:
+        raise ValueError("nonempty collection required")
+    arrays=[paired(s,s)[0] for s in series]
+    if len({len(s) for s in arrays})!=1:
+        raise ValueError("series lengths must match")
+    return [[pearson(a,b) for b in arrays] for a in arrays]
+
+class CorrelationTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.x=[1,2,3,4]
+        self.y=[2,4,6,8]
+    def test_01_perfect_positive(self) -&gt; None: self.assertAlmostEqual(pearson(self.x,self.y),1)
+    def test_02_perfect_negative(self) -&gt; None: self.assertAlmostEqual(pearson(self.x,[-v for v in self.y]),-1)
+    def test_03_symmetry(self) -&gt; None: self.assertAlmostEqual(pearson(self.x,self.y),pearson(self.y,self.x))
+    def test_04_shift(self) -&gt; None: self.assertAlmostEqual(pearson(self.x,self.y),pearson([v+100 for v in self.x],self.y))
+    def test_05_scale(self) -&gt; None: self.assertAlmostEqual(pearson(self.x,self.y),pearson(self.x,[v*3 for v in self.y]))
+    def test_06_rank_positive(self) -&gt; None: self.assertAlmostEqual(spearman(self.x,[1,4,9,16]),1)
+    def test_07_rank_negative(self) -&gt; None: self.assertAlmostEqual(spearman(self.x,[16,9,4,1]),-1)
+    def test_08_tie_ranks(self) -&gt; None: self.assertEqual(average_tie_ranks([5,2,5,1]),[3.5,2,3.5,1])
+    def test_09_rolling(self) -&gt; None: self.assertEqual(len(rolling_pearson(self.x,self.y,3)),2)
+    def test_10_matrix(self) -&gt; None:
+        m=correlation_matrix([self.x,self.y])
+        self.assertAlmostEqual(m[0][1],m[1][0])
+        self.assertAlmostEqual(m[0][0],1)
+    def test_11_nonlinear(self) -&gt; None: self.assertAlmostEqual(pearson([-2,-1,0,1,2],[4,1,0,1,4]),0)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:pearson([],[]),lambda:pearson([1],[2]),
+                   lambda:pearson([1,2],[1]),lambda:pearson([1,1,1],[1,2,3]),
+                   lambda:spearman([1,1,1],[1,2,3]),lambda:rolling_pearson(self.x,self.y,1),
+                   lambda:pearson([1,float("nan")],[1,2]))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    print("Pearson:",pearson([1,2,3,4],[2,4,6,8]))
+    print("Spearman:",spearman([1,2,3,4],[1,4,9,16]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Positional-pair validation checks lengths and finite numeric values; timestamp alignment must be enforced upstream. Integer inputs retain their precision through pairing and rank assignment. Pearson uses rational intermediate arithmetic with displayed-decimal float inputs and an 80-digit Decimal square root after scale cancellation. Nonzero results that would underflow to zero raise <code>ValueError</code>. Exact zero variance is rejected, and results are not clipped to hide invalid arithmetic. These educational conventions are not a binary-float compatibility or throughput guarantee.</p>
+<p>Suggested local commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python correlation.py
+python -m compileall -q correlation.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-correlation-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="12-hands-on-mini-project--asset-correlation-diagnostics">12. Hands-on mini-project — Asset correlation diagnostics</h2>
+<p><strong>Scenario:</strong> Evaluate historical co-movement of two fictional assets.</p>
+<ol type="1">
+<li>Use synthetic daily simple returns A=[.01,.02,.03,.04,.05,.06] and B=[.02,.01,.04,.03,.06,.05], aligned to synthetic period labels 1–6. Real dates are unspecified.</li>
+<li>Calculate Pearson correlation and compare it with the covariance/SD ratio.</li>
+<li>Calculate Spearman correlation and explain why it may differ.</li>
+<li>For a separate numeric diagnostic fixture X=[1,2,3,4], set Y=X² and compare Pearson and Spearman. These transformed values illustrate association, not a new return definition.</li>
+<li>For a separate symmetric numeric fixture X=[−2,−1,0,1,2], set Y=X² and demonstrate zero Pearson correlation despite dependence.</li>
+<li>Compute rolling Pearson correlations of the six paired returns using windows 3 and 4; expect four and three complete windows.</li>
+<li>Construct a correlation matrix and check symmetry and diagonal entries.</li>
+<li>Explain how the result enters a two-asset portfolio variance formula.</li>
+<li>Document date alignment, missing data, units, window sizes, and estimation methods.</li>
+<li>Retain outputs and assumptions for later comprehensive manuscript QA.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> Pearson=1 for X=[1,2,3,4], Y=[2,4,6,8]; Spearman=1 for X=[1,2,3,4], Y=[1,4,9,16]; Pearson=0 for X=[−2,−1,0,1,2], Y=X².</p>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Positive correlation:</strong> X=[1,2,3], Y=[2,4,6]. <strong>Worked solution:</strong> Pearson r=1.</p></li>
+<li><p><strong>Negative correlation:</strong> X=[1,2,3], Y=[−2,−4,−6]. <strong>Worked solution:</strong> Pearson r=−1.</p></li>
+<li><p><strong>Zero correlation:</strong> X=[−1,0,1], Y=[1,0,1]. <strong>Worked solution:</strong> Pearson r=0; dependence remains.</p></li>
+<li><p><strong>Correlation units:</strong> Decimal versus percentage returns. <strong>Worked solution:</strong> Pearson correlation unchanged by positive scaling.</p></li>
+<li><p><strong>Mean X:</strong> X=[1,2,3,4]. <strong>Worked solution:</strong> 2.5.</p></li>
+<li><p><strong>Mean Y:</strong> Y=[2,4,6,8]. <strong>Worked solution:</strong> 5.</p></li>
+<li><p><strong>Covariance numerator:</strong> X=[1,2,3], Y=[2,4,6]. <strong>Worked solution:</strong> Sum of centered cross products=4.</p></li>
+<li><p><strong>Variance numerators:</strong> Same three points. <strong>Worked solution:</strong> X=2; Y=8.</p></li>
+<li><p><strong>Correlation ratio:</strong> Cross products=4, sums=2 and 8. <strong>Worked solution:</strong> 4/√16=1.</p></li>
+<li><p><strong>Translation:</strong> Add 10 to X. <strong>Worked solution:</strong> Pearson r unchanged.</p></li>
+<li><p><strong>Sign reversal:</strong> Multiply Y by −1. <strong>Worked solution:</strong> Pearson r changes sign.</p></li>
+<li><p><strong>Symmetry:</strong> Exchange X and Y. <strong>Worked solution:</strong> r(X,Y)=r(Y,X).</p></li>
+<li><p><strong>Bound:</strong> Any nonconstant finite pair. <strong>Worked solution:</strong> −1≤r≤1.</p></li>
+<li><p><strong>Constant series:</strong> X=[1,1,1]. <strong>Worked solution:</strong> Pearson r undefined.</p></li>
+<li><p><strong>Spearman monotonic:</strong> X=[1,2,3,4], Y=[1,4,9,16]. <strong>Worked solution:</strong> Spearman ρ=1; Pearson generally less than 1.</p></li>
+<li><p><strong>Spearman inverse:</strong> X=[1,2,3,4], Y=[16,9,4,1]. <strong>Worked solution:</strong> Spearman ρ=−1.</p></li>
+<li><p><strong>Tie ranks:</strong> Values [5,2,5,1]. <strong>Worked solution:</strong> Ranks [3.5,2,3.5,1].</p></li>
+<li><p><strong>Rank correlation:</strong> Spearman calculation. <strong>Worked solution:</strong> Compute Pearson correlation of average-tie ranks.</p></li>
+<li><p><strong>Window count:</strong> Six observations, rolling window 3. <strong>Worked solution:</strong> Six−three+one=four rolling values.</p></li>
+<li><p><strong>Portfolio diversification:</strong> Two positive-weight assets. <strong>Worked solution:</strong> Lower correlation reduces variance holding weights and volatilities fixed.</p></li>
+<li><p><strong>Correlation matrix:</strong> Two assets. <strong>Worked solution:</strong> Diagonal 1 and symmetric off-diagonal entries if both variances nonzero.</p></li>
+<li><p><strong>Nonlinear dependence:</strong> X=[−2,−1,0,1,2], Y=X². <strong>Worked solution:</strong> Pearson r=0 although Y is determined by X.</p></li>
+<li><p><strong>Spurious correlation:</strong> Two trending price levels. <strong>Worked solution:</strong> Use appropriately defined returns and inspect time trends before inference.</p></li>
+<li><p><strong>Small sample:</strong> Four paired returns. <strong>Worked solution:</strong> Correlation is descriptive and unstable; no causal or forecast claim.</p></li>
+</ol>
+<h2 id="14-troubleshooting-and-checks">14. Troubleshooting and checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correlation undefined</td>
+<td>Constant input or too few pairs</td>
+<td>Check sample size and variance</td>
+</tr>
+<tr class="even">
+<td>Pearson and Spearman disagree</td>
+<td>Nonlinear monotonic relation or outliers</td>
+<td>Inspect scatterplot and ranks</td>
+</tr>
+<tr class="odd">
+<td>Correlation outside [−1,1]</td>
+<td>Inconsistent moments or numeric error</td>
+<td>Recompute from aligned pairs</td>
+</tr>
+<tr class="even">
+<td>Rolling window fails intermittently</td>
+<td>Zero variance in one window</td>
+<td>Report undefined window explicitly</td>
+</tr>
+<tr class="odd">
+<td>Matrix is not symmetric</td>
+<td>Inconsistent samples or computation</td>
+<td>Align and recompute</td>
+</tr>
+<tr class="even">
+<td>Strong correlation in prices</td>
+<td>Shared trend or nonstationarity</td>
+<td>Analyze appropriate returns</td>
+</tr>
+<tr class="odd">
+<td>Correlation changes abruptly</td>
+<td>Market regime or data issue</td>
+<td>Audit data and compare windows</td>
+</tr>
+<tr class="even">
+<td>High correlation interpreted as causality</td>
+<td>Incorrect inference</td>
+<td>State observational limitations</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next:</strong> 15.7 — Sampling and Estimation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html">SciPy pearsonr</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html">SciPy spearmanr</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal root/power reporting calculations use an explicit local context, preserving the stated precision while fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-descriptive-correlation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.05-covariance.html">Previous · 15.5 — Covariance</a><a href="15.07-sampling-and-estimation.html">Next · 15.7 — Sampling and Estimation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

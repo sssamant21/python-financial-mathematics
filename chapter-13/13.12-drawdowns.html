@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.12 — Drawdowns</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1312--drawdowns">13.12 — Drawdowns</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate drawdowns from a consistent wealth index; identify peaks, troughs, recovery points, maximum drawdown, and underwater duration; explain why losses require disproportionate recovery gains; distinguish drawdown risk from return volatility; implement an auditable Python drawdown monitor.</p>
+<h2 id="1-what-is-a-drawdown">1. What is a drawdown?</h2>
+<p>A <strong>drawdown</strong> measures how far an investment's current wealth has fallen below its previous high-water mark. Unlike standard deviation, drawdown measures an actual decline relative to a historical peak, not dispersion around the average return.</p>
+<p>For portfolio wealth W_t and running peak H_t:</p>
+<p><strong>H_t = max(W_0, W_1, ..., W_t)</strong></p>
+<p><strong>DD_t = W_t/H_t − 1.</strong></p>
+<p>For nonnegative wealth, drawdown lies in <strong>[−100%, 0%]</strong>. A value of 0% indicates that wealth equals its historical peak; a negative value indicates that wealth remains below that peak.</p>
+<p>The <strong>maximum drawdown (MDD)</strong> over a specified observation window is:</p>
+<p><strong>MDD = min_t DD_t.</strong></p>
+<p>This convention reports maximum drawdown as a <strong>negative return</strong>; some dashboards report its positive magnitude instead. Always label the sign convention.</p>
+<h2 id="2-build-a-wealth-index-before-calculating-drawdowns">2. Build a wealth index before calculating drawdowns</h2>
+<p>A drawdown calculation should use a consistent investment wealth series. For period simple returns R_t and starting wealth W_0:</p>
+<p><strong>W_t = W_(t−1)(1+R_t).</strong></p>
+<p>If dividends, distributions, fees, and external flows are relevant, select and disclose a consistent return/wealth methodology. A raw account-balance series with investor contributions and withdrawals can create artificial peaks or troughs.</p>
+<h3 id="worked-example-a--wealth-path">Worked example A — Wealth path</h3>
+<p>Start at $100 and earn +20%, then −25%, then +10%.</p>
+<p><strong>W_1 = 100×1.20 = 120.</strong></p>
+<p><strong>W_2 = 120×0.75 = 90.</strong></p>
+<p><strong>W_3 = 90×1.10 = 99.</strong></p>
+<p>The running peak is 100, 120, 120, 120.</p>
+<p>Drawdowns are 0%, 0%, <strong>−25%</strong>, and <strong>−17.5%</strong>.</p>
+<p>The maximum drawdown is <strong>−25%</strong>.</p>
+<h2 id="3-peak-trough-and-recovery">3. Peak, trough, and recovery</h2>
+<p>A <strong>peak</strong> is the wealth high preceding a drawdown. A <strong>trough</strong> is the lowest point reached during the drawdown episode. <strong>Recovery</strong> occurs when the wealth series returns to or exceeds the previous peak.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th style="text-align: right;">Wealth</th>
+<th style="text-align: right;">Running peak</th>
+<th style="text-align: right;">Drawdown</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">$100</td>
+<td style="text-align: right;">$100</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">$120</td>
+<td style="text-align: right;">$120</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">$90</td>
+<td style="text-align: right;">$120</td>
+<td style="text-align: right;">−25%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">$105</td>
+<td style="text-align: right;">$120</td>
+<td style="text-align: right;">−12.5%</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td style="text-align: right;">$120</td>
+<td style="text-align: right;">$120</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The peak is observation 1, the trough is observation 2, and recovery is observation 4. The maximum drawdown is −25%.</p>
+<p>A recovery to the old peak does not necessarily represent a new all-time high, but it ends the underwater episode.</p>
+<h2 id="4-recovery-gains-are-asymmetric">4. Recovery gains are asymmetric</h2>
+<p>If wealth falls from P to P(1−L), with fractional loss L, the gain needed to return to P is:</p>
+<p><strong>Required gain = 1/(1−L) − 1.</strong></p>
+<p>Equivalently, for negative drawdown d:</p>
+<p><strong>Required gain = 1/(1+d) − 1.</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Loss from peak</th>
+<th style="text-align: right;">Gain required to recover</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">11.11%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−20%</td>
+<td style="text-align: right;">25.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">−25%</td>
+<td style="text-align: right;">33.33%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−50%</td>
+<td style="text-align: right;">100.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">−80%</td>
+<td style="text-align: right;">400.00%</td>
+</tr>
+</tbody>
+</table>
+</div><p>A −100% loss cannot be recovered through compounding of the remaining zero wealth without new capital or a different economic event.</p>
+<h3 id="worked-example-b--why-50-and-50-do-not-cancel">Worked example B — Why −50% and +50% do not cancel</h3>
+<p>Start with $100. After −50%, wealth is $50. A subsequent +50% produces $75, not $100.</p>
+<p>The gain needed to recover from $50 to $100 is <strong>100%</strong>.</p>
+<h2 id="5-maximum-drawdown-versus-volatility">5. Maximum drawdown versus volatility</h2>
+<p>Volatility and drawdown answer different questions:</p>
+<ul>
+<li><strong>Volatility:</strong> How widely do period returns fluctuate around their mean?</li>
+<li><strong>Drawdown:</strong> How far has cumulative wealth fallen from its previous peak?</li>
+</ul>
+<p>A strategy can exhibit modest average daily volatility yet experience a prolonged decline. Another strategy may show high short-term volatility without a deep sustained drawdown. Both measures are useful and neither substitutes for the other.</p>
+<p>Maximum drawdown is <strong>path-dependent</strong>: reordering a fixed set of returns leaves the final compounded wealth unchanged but can change the maximum drawdown and the duration of underwater periods.</p>
+<h2 id="6-drawdown-duration-and-underwater-periods">6. Drawdown duration and underwater periods</h2>
+<p>An investment is <strong>underwater</strong> whenever DD_t &lt; 0.</p>
+<p>A simple discrete duration metric counts consecutive observations below the running peak. If the series is sampled daily, that count measures observed days; if monthly, it measures observed months. It is not necessarily the number of calendar days.</p>
+<p>For wealth [100, 120, 90, 100, 120]:</p>
+<ul>
+<li>Drawdowns are [0, 0, −25%, −16.67%, 0].</li>
+<li>The underwater run spans observations 2 and 3.</li>
+<li>Longest completed underwater run = <strong>2 observations</strong>.</li>
+</ul>
+<p>For an unfinished drawdown, the duration is <strong>ongoing</strong>, not a completed peak-to-recovery interval. Reports should distinguish recovered and unrecovered episodes.</p>
+<h2 id="7-drawdown-frequency-and-observation-bias">7. Drawdown frequency and observation bias</h2>
+<p>Maximum drawdown depends on how often valuations are observed. Intraday prices can reveal a deeper decline than end-of-day prices, and daily data can reveal a deeper decline than monthly marks.</p>
+<p>For a fair comparison, use comparable valuation frequencies, time windows, and total-return methodologies. Missing prices, stale marks, and different trading calendars can distort both depth and duration.</p>
+<h2 id="8-total-return-versus-price-only-drawdown">8. Total-return versus price-only drawdown</h2>
+<p>A price-only index excludes distributions, while a total-return index reflects them under a defined reinvestment convention. For dividend-paying securities, price-only drawdown can overstate the economic decline experienced by an investor who receives and reinvests distributions.</p>
+<p>Do not add dividends again to a series already adjusted for reinvestment. The wealth index used for drawdowns must be reconciled with the return methodology in Sections 13.7–13.9.</p>
+<h2 id="9-external-cash-flows-and-portfolio-drawdown">9. External cash flows and portfolio drawdown</h2>
+<p>Suppose a portfolio is worth $100 and an investor deposits $100. The account balance jumps to $200 without any investment gain. If the investor later withdraws $100, the balance falls to $100 without any investment loss.</p>
+<p>A drawdown calculated directly from these account balances could incorrectly show a <strong>−50% drawdown</strong>. Instead, construct a <strong>unitized or time-weighted wealth index</strong> that removes external contributions and withdrawals before calculating performance drawdowns.</p>
+<h2 id="10-maximum-drawdown-limitations">10. Maximum drawdown limitations</h2>
+<p>Maximum drawdown is sensitive to a single extreme peak-to-trough episode. It does not capture every dimension of risk:</p>
+<ul>
+<li>It does not measure how frequently smaller drawdowns occur.</li>
+<li>It may not distinguish a short sharp decline from a long underwater period.</li>
+<li>It depends on the observation horizon and sampling frequency.</li>
+<li>It is historical and does not guarantee a future loss bound.</li>
+<li>It can be distorted by missing or illiquid asset valuations.</li>
+</ul>
+<p>Complement MDD with underwater duration, volatility, downside deviation, and appropriate scenario analysis.</p>
+<h2 id="11-operational-drawdown-alerts">11. Operational drawdown alerts</h2>
+<p>A production monitor may implement threshold levels, such as a warning when drawdown falls below −10% and a critical review below −20%. These are <strong>illustrative</strong>, not universal trading or risk limits.</p>
+<p>An operationally useful alert includes:</p>
+<ul>
+<li>Strategy or portfolio identifier.</li>
+<li>Current wealth index and prior high-water mark.</li>
+<li>Current drawdown and maximum drawdown over the stated horizon.</li>
+<li>Peak and trough timestamps.</li>
+<li>Current underwater duration.</li>
+<li>Return source, calculation version, and valuation timestamp.</li>
+</ul>
+<p>Alerts should be evaluated with risk policy, liquidity, and data-quality context rather than treated as automatic trade instructions.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>drawdowns.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python drawdowns.py
+python -m compileall -q drawdowns.py</code></pre>
+<p>The reference lab constructs a wealth path from returns, calculates running drawdowns and maximum drawdown, identifies the worst peak-to-trough episode, measures underwater runs, and calculates recovery gains. Use Python 3.8 or later with only the standard library. The first command prints the illustration and runs <strong>12 reference unit tests</strong>; the second compiles the file without running it. The episode uses the most recent matching peak before the decline, and the first trough if depths tie. Indices are zero-based. A flat or rising path returns depth zero and indices (0, 0).</p>
+<p>The listing uses exact fractions internally (floats are interpreted via decimal text). It rejects results that would overflow, erase a nonzero result, or report complete loss while wealth remains positive. A genuine total loss has no finite recovery gain and returns infinity from <code>recovery_gain</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+
+def _number(value: float) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("finite numeric input required")
+    return Fraction(value) if isinstance(value, int) else Fraction(str(value))
+
+def _report(value: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds finite float range") from exc
+    if result == 0 and value != 0:
+        raise ValueError("nonzero result rounds to zero")
+    return result
+
+def _report_drawdown(value: Union[Fraction, float]) -&gt; float:
+    result = _report(value)
+    if result == -1 and value != -1:
+        raise ValueError("positive wealth rounds to complete loss")
+    return result
+
+def validated_wealth(values: Sequence[float]) -&gt; list[Fraction]:
+    out = [_number(v) for v in values]
+    if not out or out[0] &lt;= 0 or any(v &lt; 0 for v in out):
+        raise ValueError("require positive initial and nonnegative subsequent wealth")
+    return out
+
+def wealth_from_returns(initial: float, returns: Sequence[float]) -&gt; list[float]:
+    wealth = _number(initial)
+    if wealth &lt;= 0:
+        raise ValueError("positive initial wealth required")
+    path = [_report(wealth)]
+    for raw in returns:
+        r = _number(raw)
+        if r &lt; -1:
+            raise ValueError("simple return must be at least -100%")
+        wealth *= 1 + r
+        path.append(_report(wealth))
+    return path
+
+def drawdown_series(values: Sequence[float]) -&gt; list[float]:
+    wealth = validated_wealth(values)
+    peak = wealth[0]
+    result = []
+    for value in wealth:
+        peak = max(peak, value)
+        result.append(_report_drawdown((value - peak) / peak))
+    return result
+
+def max_drawdown(values: Sequence[float]) -&gt; float:
+    return min(drawdown_series(values))
+
+def longest_underwater_run(values: Sequence[float]) -&gt; int:
+    drawdowns = drawdown_series(values)
+    longest = current = 0
+    for dd in drawdowns:
+        current = current + 1 if dd &lt; 0 else 0
+        longest = max(longest, current)
+    return longest
+
+def worst_drawdown_episode(values: Sequence[float]) -&gt; dict[str, float]:
+    wealth = validated_wealth(values)
+    peak = wealth[0]
+    peak_index = 0
+    worst = Fraction(0)
+    best_pair = (0, 0)
+    for i, value in enumerate(wealth):
+        if value &gt;= peak:
+            peak, peak_index = value, i
+        dd = (value - peak) / peak
+        if dd &lt; worst:
+            worst, best_pair = dd, (peak_index, i)
+    return {"depth": _report_drawdown(worst),
+            "peak_index": best_pair[0], "trough_index": best_pair[1]}
+
+def recovery_gain(drawdown: float) -&gt; float:
+    d = _number(drawdown)
+    if not -1 &lt;= d &lt;= 0:
+        raise ValueError("drawdown must be in [-1, 0]")
+    return math.inf if d == -1 else _report(-d / (1 + d))
+
+class DrawdownTests(unittest.TestCase):
+    def test_01_flat(self) -&gt; None: self.assertEqual(drawdown_series([100,100]),[0,0])
+    def test_02_peak(self) -&gt; None: self.assertEqual(drawdown_series([100,120]),[0,0])
+    def test_03_decline(self) -&gt; None: self.assertAlmostEqual(drawdown_series([100,120,90])[-1],-.25)
+    def test_04_max(self) -&gt; None: self.assertAlmostEqual(max_drawdown([100,120,90,105]),-.25)
+    def test_05_recovery(self) -&gt; None: self.assertAlmostEqual(recovery_gain(-.2),.25)
+    def test_06_total_loss(self) -&gt; None: self.assertTrue(math.isinf(recovery_gain(-1)))
+    def test_07_returns(self) -&gt; None: self.assertEqual(wealth_from_returns(100,[.2,-.25]),[100,120,90])
+    def test_08_episode(self) -&gt; None: self.assertEqual(worst_drawdown_episode([100,120,90,110])["trough_index"],2)
+    def test_09_peak_index(self) -&gt; None: self.assertEqual(worst_drawdown_episode([100,120,90])["peak_index"],1)
+    def test_10_underwater(self) -&gt; None: self.assertEqual(longest_underwater_run([100,120,90,100,120]),2)
+    def test_11_recovered(self) -&gt; None: self.assertEqual(drawdown_series([100,120,90,120])[-1],0)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:drawdown_series([]),
+                   lambda:max_drawdown([0,10]),
+                   lambda:wealth_from_returns(100,[-1.1]),
+                   lambda:drawdown_series([100,float("nan")]),
+                   lambda:recovery_gain(.1))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    wealth = wealth_from_returns(100,[.20,-.25,.10,.10])
+    print("Wealth:",wealth)
+    print("Drawdowns:",[round(x,4) for x in drawdown_series(wealth)])
+    print("Maximum drawdown:",f"{max_drawdown(wealth):.2%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-solutions">13. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>Running peak:</strong> Wealth [100, 120, 90]. <strong>Answer:</strong> [100, 120, 120].</li>
+<li><strong>Current drawdown:</strong> Wealth $90, running peak $120. <strong>Answer:</strong> 90/120−1=−25%.</li>
+<li><strong>Maximum drawdown:</strong> Wealth [100, 120, 90, 105]. <strong>Answer:</strong> −25%.</li>
+<li><strong>Partial recovery:</strong> Wealth $105, prior peak $120. <strong>Answer:</strong> −12.5%.</li>
+<li><strong>Full recovery:</strong> Wealth $120, prior peak $120. <strong>Answer:</strong> 0% drawdown.</li>
+<li><strong>Required recovery gain:</strong> Drawdown −10%. <strong>Answer:</strong> 1/0.9−1≈11.11%.</li>
+<li><strong>Required recovery gain:</strong> Drawdown −20%. <strong>Answer:</strong> 25%.</li>
+<li><strong>Required recovery gain:</strong> Drawdown −25%. <strong>Answer:</strong> 33.33%.</li>
+<li><strong>Required recovery gain:</strong> Drawdown −50%. <strong>Answer:</strong> 100%.</li>
+<li><strong>Required recovery gain:</strong> Drawdown −80%. <strong>Answer:</strong> 400%.</li>
+<li><strong>Total loss:</strong> Drawdown −100%. <strong>Answer:</strong> No finite percentage gain on zero remaining wealth restores the original capital.</li>
+<li><strong>Compounding:</strong> $100, +20%, −25%. <strong>Answer:</strong> $90 ending wealth.</li>
+<li><strong>Return after trough:</strong> $90 increases by 10%. <strong>Answer:</strong> $99, still −17.5% below $120 peak.</li>
+<li><strong>Underwater run:</strong> Wealth [100,120,90,100,120]. <strong>Answer:</strong> 2 observations below peak.</li>
+<li><strong>Peak index:</strong> Wealth [100,120,90]. <strong>Answer:</strong> Peak occurs at observation 1.</li>
+<li><strong>Trough index:</strong> Same series. <strong>Answer:</strong> Trough occurs at observation 2.</li>
+<li><strong>External cash flow:</strong> Deposit doubles account balance without market gain. <strong>Answer:</strong> Do not treat the deposit as investment return; use a flow-adjusted wealth index.</li>
+<li><strong>Path dependence:</strong> Does reordering returns change maximum drawdown? <strong>Answer:</strong> It can, even if final compounded wealth is unchanged.</li>
+</ol>
+<h2 id="14-applied-mini-project--drawdown-incident-dashboard">14. Applied mini-project — Drawdown incident dashboard</h2>
+<p>A portfolio's flow-adjusted wealth index is:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Observation</th>
+<th style="text-align: right;">Wealth index</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">108</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">104</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">112</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td style="text-align: right;">98</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td style="text-align: right;">91</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td style="text-align: right;">112</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td style="text-align: right;">118</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Calculate running peak and drawdown at each observation.</li>
+<li>Identify maximum drawdown and its peak and trough observations.</li>
+<li>Identify the recovery observation.</li>
+<li>Count the observations strictly below the peak in the worst episode, excluding the recovery observation.</li>
+<li>Calculate the gain required from the trough to regain the prior peak.</li>
+<li>Create an alert report: critical at or below −15%, warning at or below −10% otherwise, and OK above −10%.</li>
+<li>Replace observation 5 with a missing value and verify that the original calculation rejects it. Separately, illustrate the bias from silently forward-filling with the previous valuation.</li>
+<li>Produce a CSV-ready table with observation, wealth, running peak, drawdown, and alert state.</li>
+</ol>
+<p><strong>Worked checks:</strong> The relevant peak is <strong>112 at observation 3</strong>, and the trough is <strong>91 at observation 5</strong>. Maximum drawdown is <strong>91/112−1=−18.75%</strong>. Recovery occurs at observation 7 when the index returns to 112. Required gain from trough to old peak is <strong>112/91−1≈23.0769%</strong>. Observations 4–6 make up the three-observation underwater run. Alerts are warnings at 4 and 6 and critical at 5. A missing observation 5 prevents reporting the original result; carrying forward 98 would hide the trough and report only <strong>−12.50%</strong>.</p>
+<p><strong>Acceptance criteria:</strong> Running peak never decreases; every drawdown lies between −100% and 0%; maximum drawdown is −18.75%; recovery is identified correctly; missing data is flagged; all 12 reference unit tests pass.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Use total-return or flow-adjusted indices with a documented methodology.</li>
+<li>Validate that the wealth index and running peak are nonnegative and finite.</li>
+<li>Detect stale and missing valuations before calculating drawdown.</li>
+<li>Keep a stable timestamp and sampling frequency.</li>
+<li>Record the lookback horizon and whether a drawdown episode is ongoing.</li>
+<li>Reconcile maximum drawdown against the minimum drawdown-series observation.</li>
+<li>Treat late-arriving price corrections as recomputation triggers.</li>
+<li>Preserve alert threshold versions and audit logs.</li>
+<li>Distinguish market decline from capital withdrawals.</li>
+<li>Pair depth with duration and recovery statistics.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Drawdown measures realized peak-to-trough declines in investment wealth. It complements volatility by showing how far an investment has fallen from its historical peak and how long recovery takes.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.13 — Risk-Adjusted Performance Concepts.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/2009/rf-v2009-n5-18-pdf.pdf">Research Foundation of CFA Institute — Asset Pricing and Returns (2009), p. 161, equations A.4–A.6 (peak-to-trough loss)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.11-volatility.html">Previous · 13.11 — Volatility</a><a href="13.13-risk-adjusted-performance-concepts.html">Next · 13.13 — Risk-Adjusted Performance Concepts</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

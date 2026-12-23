@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.9 — Hypothesis Testing Foundations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="159--hypothesis-testing-foundations">15.9 — Hypothesis Testing Foundations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Formulate null and alternative hypotheses; understand significance levels, p-values, Type I and II errors, power, and effect sizes; compute a one-sample t statistic and exact sign-test p-value; distinguish normal and Student-t reference distributions; and recognize financial-data inference pitfalls.</p>
+<h2 id="1-why-hypothesis-tests-matter">1. Why hypothesis tests matter</h2>
+<p>A financial analyst may ask whether a strategy's average return differs from zero, whether a trading signal has predictive value, or whether an operational change affects execution slippage. Hypothesis testing supplies a decision framework for assessing evidence against a precisely stated <strong>null hypothesis</strong>.</p>
+<p>A test does not prove a hypothesis, guarantee a future effect, or replace economic judgment. Financial returns frequently violate simple independent, identically distributed (iid) assumptions.</p>
+<h2 id="2-null-and-alternative-hypotheses">2. Null and alternative hypotheses</h2>
+<p>For a population mean return μ:</p>
+<ul>
+<li><strong>H₀: μ=0</strong> — the null hypothesis.</li>
+<li><strong>H₁: μ≠0</strong> — a two-sided alternative.</li>
+<li><strong>H₁: μ&gt;0</strong> — a one-sided positive alternative.</li>
+<li><strong>H₁: μ&lt;0</strong> — a one-sided negative alternative.</li>
+</ul>
+<p>The alternative and direction must be chosen <strong>before</strong> examining the same dataset. Switching from two-sided to one-sided after seeing the sign of the result invalidates nominal inference.</p>
+<h2 id="3-test-statistics-and-reference-distributions">3. Test statistics and reference distributions</h2>
+<p>A test statistic measures the discrepancy between data and a null model. Its distribution under H₀ provides the reference for assessing extremeness.</p>
+<p>For n observations, with sample mean x̄ and sample standard deviation s:</p>
+<p><strong>t = (x̄−μ₀)/(s/√n)</strong>, for n≥2 and s&gt;0.</p>
+<p>Under independent normal observations with unknown variance, the statistic has a Student's t distribution with <strong>n−1 degrees of freedom</strong> under H₀.</p>
+<p>For larger samples, asymptotic approximations may be available under appropriate conditions. Do not substitute a normal p-value for a small-sample t p-value without justification.</p>
+<h2 id="4-worked-one-sample-t-statistic">4. Worked one-sample t statistic</h2>
+<p>Suppose the hypothetical daily returns are <strong>[.01,.02,.03]</strong> and H₀: μ=0.</p>
+<ul>
+<li>Sample mean x̄=.02.</li>
+<li>Sample SD s=.01.</li>
+<li>Estimated standard error s/√3≈.00577350.</li>
+<li>Test statistic <strong>t=.02/(.01/√3)=2√3≈3.4641</strong>.</li>
+<li>Degrees of freedom <strong>df=2</strong>.</li>
+</ul>
+<p>The statistic is not itself a p-value. For this example, a valid t test uses the Student's t distribution with 2 degrees of freedom, <strong>not</strong> a standard normal reference distribution.</p>
+<p>With n=3, the test has limited evidential strength and depends heavily on the normal iid model.</p>
+<h2 id="5-p-values-correct-interpretation">5. p-values: correct interpretation</h2>
+<p>For a specified test and null model, a <strong>p-value</strong> is the probability, <strong>assuming H₀ and the test assumptions hold</strong>, of obtaining a test statistic at least as extreme as the observed statistic under the chosen alternative.</p>
+<p>A p-value is <strong>not</strong>:</p>
+<ul>
+<li>The probability that H₀ is true.</li>
+<li>The probability the result occurred by chance.</li>
+<li>A measure of economic importance.</li>
+<li>The probability a trading strategy will remain profitable.</li>
+<li>Proof that an alternative is correct.</li>
+</ul>
+<p>For a standard normal Z, a two-sided p-value is:</p>
+<p><strong>p = 2[1−Φ(|z|)] = erfc(|z|/√2)</strong>.</p>
+<p>At z≈1.96, p≈.05. This formula is for a <strong>normal-reference</strong> test, not a generic Student-t statistic.</p>
+<h2 id="6-significance-level-and-decisions">6. Significance level and decisions</h2>
+<p>The significance level α is a predeclared Type I error rate for a valid testing procedure. Common examples include α=.05 and α=.01.</p>
+<p>With the rule <strong>reject H₀ if p≤α</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">p-value</th>
+<th style="text-align: right;">α</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">.01</td>
+<td style="text-align: right;">.05</td>
+<td>Reject H₀</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">.05</td>
+<td>Do not reject H₀</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">.05</td>
+<td style="text-align: right;">.05</td>
+<td>Reject H₀ under the specified boundary rule</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Do not reject</strong> is not equivalent to <strong>accept H₀</strong> or prove no effect. It may reflect low power or noisy data.</p>
+<h2 id="7-type-i-error-type-ii-error-and-power">7. Type I error, Type II error, and power</h2>
+<ul>
+<li><strong>Type I error:</strong> Reject a true null hypothesis (false positive).</li>
+<li><strong>Type II error:</strong> Fail to reject a false null hypothesis (false negative).</li>
+<li><strong>Power:</strong> Probability of rejecting H₀ when a specified alternative is true; power=1−β.</li>
+</ul>
+<p>Power depends on effect size, variability, sample size, test design, and assumptions. A test with low power can miss an economically important effect.</p>
+<h2 id="8-statistical-versus-economic-significance">8. Statistical versus economic significance</h2>
+<p>A tiny but statistically detectable return difference may be erased by fees, slippage, financing costs, taxes, or risk. Conversely, a large estimated effect with a very wide confidence interval may be too uncertain for deployment.</p>
+<p>Report the <strong>estimated effect</strong>, <strong>units</strong>, <strong>uncertainty interval</strong>, <strong>p-value</strong>, <strong>sample size</strong>, <strong>model assumptions</strong>, and <strong>economic decision threshold</strong> together.</p>
+<h2 id="9-exact-two-sided-sign-test">9. Exact two-sided sign test</h2>
+<p>The sign test assesses whether positive and negative deviations relative to a hypothesized median occur with equal probability under a suitable independent, continuous null model.</p>
+<p>Procedure:</p>
+<ol type="1">
+<li>Compute differences xᵢ−m₀.</li>
+<li>Discard exact zero differences.</li>
+<li>Count n nonzero differences and k positive differences.</li>
+<li>Under H₀, K follows Binomial(n,.5).</li>
+<li>A common exact two-sided p-value is <strong>min(1, 2P[K≤min(k,n−k)])</strong>.</li>
+</ol>
+<p>For five strictly positive differences:</p>
+<p><strong>p=2×(1/2⁵)=.0625</strong>.</p>
+<p>At α=.05, this does not reject H₀, despite all five signs being positive. The sign test ignores magnitude and still requires an appropriate independence assumption.</p>
+<h2 id="10-confidence-intervals-and-tests">10. Confidence intervals and tests</h2>
+<p>For compatible two-sided tests and confidence intervals built from the same model, rejecting H₀: μ=μ₀ at level α corresponds to μ₀ lying outside the matching 100(1−α)% confidence interval.</p>
+<p>This equivalence is <strong>not</strong> automatic when mixing methods, such as a t test with a naive normal interval or a bootstrap percentile interval.</p>
+<h2 id="11-multiple-comparisons-and-research-selection">11. Multiple comparisons and research selection</h2>
+<p>Searching hundreds of strategies, time windows, and thresholds increases the risk of false discoveries. If 20 true-null tests each have actual false-rejection probability .05, the expected number of false rejections is <strong>20×.05=1</strong>. If each test only guarantees a false-rejection probability at most .05, the expectation is at most 1 and may be lower for conservative discrete tests. Independence is not required for this expectation, but it affects the probability distribution of the count and the probability of any false rejection.</p>
+<p>Possible safeguards include prespecified hypotheses, holdout samples, out-of-sample testing, family-wise error controls, false-discovery-rate procedures, and transparent reporting of all attempted analyses.</p>
+<h2 id="12-financial-time-series-limitations">12. Financial time-series limitations</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Risk</th>
+<th>Consequence</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Serial correlation</td>
+<td>Miscalibrated iid standard errors</td>
+<td>Use dependence-aware inference</td>
+</tr>
+<tr class="even">
+<td>Volatility clustering</td>
+<td>Incorrect test reference distribution</td>
+<td>Examine conditional heteroskedasticity</td>
+</tr>
+<tr class="odd">
+<td>Heavy tails</td>
+<td>Poor small-sample approximation</td>
+<td>Robust methods and stress tests</td>
+</tr>
+<tr class="even">
+<td>Nonstationarity</td>
+<td>Inference changes across regimes</td>
+<td>Assess stability and windows</td>
+</tr>
+<tr class="odd">
+<td>Survivorship bias</td>
+<td>Biased estimate and p-value</td>
+<td>Reconstruct point-in-time universe</td>
+</tr>
+<tr class="even">
+<td>Look-ahead bias</td>
+<td>Artificial predictability</td>
+<td>Enforce as-of timestamps</td>
+</tr>
+<tr class="odd">
+<td>Data snooping</td>
+<td>Inflated false discoveries</td>
+<td>Track trials and use holdouts</td>
+</tr>
+<tr class="even">
+<td>Overlapping returns</td>
+<td>Induced dependence</td>
+<td>Adjust standard errors</td>
+</tr>
+</tbody>
+</table>
+</div><p>A small p-value does not validate a flawed dataset or test design.</p>
+<h2 id="13-python-reference-implementation">13. Python reference implementation</h2>
+<p>Save as <code>hypothesis_testing.py</code>. The code computes a one-sample t statistic, a standard-normal two-sided p-value, an exact sign-test p-value, and an explicit decision rule. It includes <strong>12 reference unit tests</strong>.</p>
+<p><strong>Important:</strong> The normal p-value function is intentionally separate from the t statistic. A Student-t p-value requires the appropriate t-distribution CDF; do not pass a small-sample t statistic to the normal function and call the result a t-test p-value.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import unittest
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def finite_sample(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError("nonempty sequence required")
+    if any(not finite_number(x) for x in values):
+        raise ValueError("finite numeric values required")
+    return list(values)
+
+def one_sample_t_statistic(values: Sequence[float], null_mean: float = 0.0) -&gt; float:
+    xs=list(map(exact,finite_sample(values)))
+    n=len(xs)
+    if n&lt;2 or not finite_number(null_mean):
+        raise ValueError("n &gt;= 2 and finite null mean required")
+    mean=sum(xs, Fraction(0))/n
+    ss=sum(((x-mean)**2 for x in xs), Fraction(0))
+    if ss==0:
+        raise ValueError("t statistic undefined for zero sample variance")
+    effect=mean-exact(null_mean)
+    square=effect**2*n*(n-1)/ss
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        magnitude=(Decimal(square.numerator)/Decimal(square.denominator)).sqrt()
+        return report(magnitude)*(1 if effect&gt;=0 else -1)
+
+def normal_cdf(z: float) -&gt; float:
+    if not finite_number(z):
+        raise ValueError("finite z required")
+    return .5*math.erfc(-z/math.sqrt(2))
+
+def normal_two_sided_p(z: float) -&gt; float:
+    if not finite_number(z):
+        raise ValueError("finite z required")
+    value=math.erfc(abs(z)/math.sqrt(2))
+    if value==0:
+        raise ValueError("positive normal tail is below float range")
+    return value
+
+def exact_sign_test_p(values: Sequence[float], null_median: float = 0.0) -&gt; float:
+    xs=list(map(exact,finite_sample(values)))
+    if not finite_number(null_median):
+        raise ValueError("finite null median required")
+    median=exact(null_median)
+    positives=sum(x&gt;median for x in xs)
+    negatives=sum(x&lt;median for x in xs)
+    n=positives+negatives
+    if n==0:
+        raise ValueError("no nonzero differences")
+    k=min(positives,negatives)
+    probability=min(Fraction(1),Fraction(2*sum(math.comb(n,j) for j in range(k+1)),2**n))
+    return report(probability)
+
+def decision(p_value: float, alpha: float = .05) -&gt; str:
+    if not finite_number(p_value) or not 0&lt;=p_value&lt;=1:
+        raise ValueError("p-value in [0,1] required")
+    if not finite_number(alpha) or not 0&lt;alpha&lt;1:
+        raise ValueError("alpha in (0,1) required")
+    return "reject H0" if p_value&lt;=alpha else "do not reject H0"
+
+class HypothesisTestingTests(unittest.TestCase):
+    def test_01_t_statistic(self) -&gt; None:
+        self.assertAlmostEqual(one_sample_t_statistic([.01,.02,.03]),2*math.sqrt(3))
+    def test_02_t_zero(self) -&gt; None:
+        self.assertAlmostEqual(one_sample_t_statistic([.01,.02,.03],.02),0)
+    def test_03_normal_cdf_zero(self) -&gt; None: self.assertAlmostEqual(normal_cdf(0),.5)
+    def test_04_normal_p_zero(self) -&gt; None: self.assertAlmostEqual(normal_two_sided_p(0),1)
+    def test_05_normal_p_196(self) -&gt; None: self.assertAlmostEqual(normal_two_sided_p(1.95996398454),.05,places=8)
+    def test_06_normal_symmetry(self) -&gt; None: self.assertAlmostEqual(normal_two_sided_p(-2),normal_two_sided_p(2))
+    def test_07_sign_all_positive(self) -&gt; None: self.assertAlmostEqual(exact_sign_test_p([1,2,3,4,5]),.0625)
+    def test_08_sign_balanced(self) -&gt; None: self.assertAlmostEqual(exact_sign_test_p([-1,-2,1,2]),1)
+    def test_09_sign_ties_removed(self) -&gt; None: self.assertAlmostEqual(exact_sign_test_p([0,1,2,3]),.25)
+    def test_10_reject(self) -&gt; None: self.assertEqual(decision(.01,.05),"reject H0")
+    def test_11_do_not_reject(self) -&gt; None: self.assertEqual(decision(.2,.05),"do not reject H0")
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:one_sample_t_statistic([1]),
+                  lambda:one_sample_t_statistic([1,1,1]),
+                  lambda:normal_two_sided_p(float("nan")),
+                  lambda:exact_sign_test_p([0,0]),
+                  lambda:decision(-.1),
+                  lambda:decision(.1,0))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    returns=[.01,.02,.03]
+    print("One-sample t statistic:",one_sample_t_statistic(returns))
+    print("Illustrative normal two-sided p at z=1.96:",normal_two_sided_p(1.96))
+    print("Exact sign-test p:",exact_sign_test_p([1,2,3,4,5]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integer observations retain their precision. T-statistic arithmetic and sign probabilities use exact fractions of integers or displayed decimal float values; t ratios cancel scale before an 80-digit Decimal square root and final float reporting. Constant samples are rejected exactly. Nonzero results outside float range raise <code>ValueError</code>; a positive normal p-value that underflows is also rejected. The ordinary CDF may round to 0 or 1 at extreme arguments and should not be subtracted to recover tail p-values. These educational conventions do not promise binary-float compatibility or performance suitability.</p>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python hypothesis_testing.py
+python -m compileall -q hypothesis_testing.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-hypothesis-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="14-hands-on-project--trading-strategy-significance-review">14. Hands-on project — Trading strategy significance review</h2>
+<p><strong>Scenario:</strong> Assess a fictional trading strategy's historical mean daily return without overstating statistical evidence.</p>
+<ol type="1">
+<li>Use synthetic daily simple returns [.01,.02,.03], synthetic period labels 1–3, and H0: population mean=0. Real dates/calendar are unspecified; define the hypothetical iid generating population rather than imply a real market sample.</li>
+<li>Prespecify a two-sided alternative and alpha=.05 before analysis.</li>
+<li>Compute x̄, s, SE, t, and degrees of freedom for [.01,.02,.03].</li>
+<li>Obtain the proper Student-t p-value. For this df=2 diagnostic, the documented closed-form CDF is F₂(t)=1/2+t/[2√(t²+2)], so the two-sided p-value at t=2√3 is 1−√(6/7)≈.07418. Record this as a supplemental distribution calculation; the source listing supplies no general t CDF.</li>
+<li>Compare with the matching Section 15.8 95% t interval, approximately [−.00484,.04484]. Both methods do not reject zero at alpha=.05 under the same iid normal model.</li>
+<li>Apply an exact sign test to five nonzero observations and interpret p=.0625.</li>
+<li>Explain Type I error, Type II error, and statistical power.</li>
+<li>As a hypothetical sensitivity, use a .005 per-period return cost hurdle: estimated mean excess over that hurdle is .015. Record the cost assumption and distinguish economic relevance from statistical inference; do not imply these are measured trading costs.</li>
+<li>Identify data-snooping, survivorship, and serial-correlation risks.</li>
+<li>Retain assumptions, inputs, code revision, and test specifications for deferred QA.</li>
+</ol>
+<p><strong>Reference acceptance:</strong> t=2√3 for [.01,.02,.03] against zero; df=2; normal two-sided p at z=0 equals 1; sign-test two-sided p for five positive signs equals .0625.</p>
+<h2 id="15-twenty-four-worked-exercises">15. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Null hypothesis:</strong> Claim mean daily return is zero. <strong>Worked solution:</strong> H0: μ=0.</p></li>
+<li><p><strong>Two-sided alternative:</strong> Test whether mean differs from zero. <strong>Worked solution:</strong> H1: μ≠0.</p></li>
+<li><p><strong>One-sided alternative:</strong> Test positive mean return. <strong>Worked solution:</strong> H1: μ&gt;0, chosen before data inspection.</p></li>
+<li><p><strong>Significance level:</strong> α=.05. <strong>Worked solution:</strong> Nominal Type I error probability 5% under a valid test.</p></li>
+<li><p><strong>Sample mean:</strong> 1%,2%,3%. <strong>Worked solution:</strong> x̄=.02.</p></li>
+<li><p><strong>Sample SD:</strong> Same sample. <strong>Worked solution:</strong> s=.01.</p></li>
+<li><p><strong>Mean standard error:</strong> Same sample. <strong>Worked solution:</strong> s/√3=.01/√3.</p></li>
+<li><p><strong>t statistic:</strong> H0: μ=0, same sample. <strong>Worked solution:</strong> t=.02/(.01/√3)=2√3≈3.4641.</p></li>
+<li><p><strong>Degrees of freedom:</strong> One-sample t, n=3. <strong>Worked solution:</strong> df=2.</p></li>
+<li><p><strong>t versus z:</strong> n=3, unknown variance. <strong>Worked solution:</strong> Use t distribution only if model assumptions hold; normal z p-value is not the t p-value.</p></li>
+<li><p><strong>Normal p at zero:</strong> z=0, two-sided. <strong>Worked solution:</strong> p=1.</p></li>
+<li><p><strong>Normal p at 1.96:</strong> z=1.96, two-sided. <strong>Worked solution:</strong> p≈.049996.</p></li>
+<li><p><strong>Decision reject:</strong> p=.01, α=.05. <strong>Worked solution:</strong> Reject H0.</p></li>
+<li><p><strong>Decision not reject:</strong> p=.20, α=.05. <strong>Worked solution:</strong> Do not reject H0; do not assert H0 is true.</p></li>
+<li><p><strong>Boundary decision:</strong> p=.05, α=.05. <strong>Worked solution:</strong> Reject under the predeclared p≤α rule.</p></li>
+<li><p><strong>Type I error:</strong> H0 true, reject H0. <strong>Worked solution:</strong> False positive.</p></li>
+<li><p><strong>Type II error:</strong> H1 true, fail to reject H0. <strong>Worked solution:</strong> False negative.</p></li>
+<li><p><strong>Power:</strong> Probability of rejecting false H0. <strong>Worked solution:</strong> Power=1−β under a specified alternative.</p></li>
+<li><p><strong>Effect size:</strong> Estimated mean .02. <strong>Worked solution:</strong> Economic significance requires costs, risk, and units, not p-value alone.</p></li>
+<li><p><strong>Sign test:</strong> Five strictly positive differences. <strong>Worked solution:</strong> Two-sided exact p=2/2⁵=.0625.</p></li>
+<li><p><strong>Sign test ties:</strong> [0,1,2,3] against zero. <strong>Worked solution:</strong> Discard zero; three positive, two-sided p=.25.</p></li>
+<li><p><strong>Multiple tests:</strong> 20 true-null tests, each with actual false-rejection probability .05. <strong>Worked solution:</strong> Expected false rejections=20×.05=1 by linearity of expectation; independence is not required for this expectation, although dependence affects the count distribution and family-wise probability. If each test guarantees only a false-rejection probability at most .05, the expectation is at most 1 and can be lower for conservative discrete tests.</p></li>
+<li><p><strong>Post-selection bias:</strong> Select test after seeing return signs. <strong>Worked solution:</strong> Data-dependent test selection invalidates nominal inference unless selection is accounted for; this is distinct from using future information in historical inputs.</p></li>
+<li><p><strong>Time dependence:</strong> Autocorrelated daily returns. <strong>Worked solution:</strong> Naive iid t-test p-values may have wrong calibration.</p></li>
+</ol>
+<h2 id="16-troubleshooting-and-operational-checks">16. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tiny p-value with tiny effect</td>
+<td>Large sample or weak economic relevance</td>
+<td>Report effect and costs</td>
+</tr>
+<tr class="even">
+<td>Normal and t p-values differ</td>
+<td>Different null reference distributions</td>
+<td>Match test to assumptions</td>
+</tr>
+<tr class="odd">
+<td>p-value treated as P(H₀ true)</td>
+<td>Interpretation error</td>
+<td>Explain conditioning on H₀</td>
+</tr>
+<tr class="even">
+<td>Failure to reject called proof of no effect</td>
+<td>Low-power misinterpretation</td>
+<td>Evaluate power and interval</td>
+</tr>
+<tr class="odd">
+<td>Repeated strategy testing yields many winners</td>
+<td>Multiple-comparison problem</td>
+<td>Control selection and holdout leakage</td>
+</tr>
+<tr class="even">
+<td>Test statistic undefined</td>
+<td>Zero variance or too few observations</td>
+<td>Validate data and model</td>
+</tr>
+<tr class="odd">
+<td>Strong result disappears out of sample</td>
+<td>Overfitting or regime change</td>
+<td>Validate prospectively</td>
+</tr>
+<tr class="even">
+<td>Returns overlap or autocorrelate</td>
+<td>Incorrect iid calibration</td>
+<td>Use dependence-aware methods</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-publication-status">17. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.10 — Linear Regression.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html">SciPy t distribution</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html">SciPy binomial test</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/9-formula-review">OpenStax Introductory Statistics 2e Ch. 9, testing error probabilities</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The square-root reports use an explicit local 80-digit Decimal context rather than inheriting caller traps, rounding and exponent range. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-sampling-test-context-2026-11-29/README.md">scoped numerical context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.08-confidence-intervals.html">Previous · 15.8 — Confidence Intervals</a><a href="15.10-linear-regression.html">Next · 15.10 — Linear Regression</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

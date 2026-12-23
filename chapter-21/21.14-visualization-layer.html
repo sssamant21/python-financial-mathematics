@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>21.14 — Visualization Layer</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2114--visualization-layer">21.14 — Visualization Layer</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 21 — Integrated Capstone: Financial Mathematics Toolkit<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch21_review.md">Chapter 21 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Design a visualization boundary that consumes reviewed data, show units and timing without changing financial meaning, build a small price-series plot, manage optional plotting dependencies and figure ownership, and distinguish automated plot checks from visual and financial review.</p>
+<h2 id="1-purpose-and-scope">1. Purpose and scope</h2>
+<p>A visualization helps a reader inspect a financial result; it does not validate the underlying model or data. The plotting layer should make the instrument, price definition, currency, timestamps and limitations visible. It should consume data that has already passed the relevant source, point-in-time and financial checks. A chart can look plausible while displaying stale, revised, misaligned or incorrect data.</p>
+<p>This section adds an educational line chart for a <strong>single synthetic price series</strong>. It does not load market data, establish data provenance, calculate returns, adjust corporate actions, perform FX conversion, choose an investment or produce a production dashboard. Section 21.13's pair validator checks a narrow record contract; the plotting function below accepts plain sequences and does not automatically invoke it. Callers must perform the appropriate validation before plotting.</p>
+<h2 id="2-chart-contract-and-design">2. Chart contract and design</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Concern</th>
+<th>Teaching decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Timeline</td>
+<td>At least two strictly increasing timezone-aware timestamps at whole-second UTC resolution, with selected observed instants labeled through seconds.</td>
+</tr>
+<tr class="even">
+<td>Values</td>
+<td>Equal-length finite positive built-in floats, interpreted as one consistent price series.</td>
+</tr>
+<tr class="odd">
+<td>Labels</td>
+<td>Nonblank trimmed instrument and price-basis labels; three uppercase ASCII letters as a currency label.</td>
+</tr>
+<tr class="even">
+<td>Financial meaning</td>
+<td>No conversion, adjustment, resampling, filling, smoothing or interpolation of input values is performed. The line visually connects observations.</td>
+</tr>
+<tr class="odd">
+<td>Presentation</td>
+<td>Title identifies instrument and price basis; axes identify UTC time and price currency. Points are marked and a grid is shown. Selected time labels use the original UTC instants, including first and last observations.</td>
+</tr>
+<tr class="even">
+<td>Ownership</td>
+<td>Return a Matplotlib figure and axes to the caller; the caller decides whether to show, save and close them.</td>
+</tr>
+<tr class="odd">
+<td>Limit</td>
+<td>At most 10,000 observations; this is an educational resource limit, not a performance guarantee.</td>
+</tr>
+</tbody>
+</table>
+</div><p>A line segment is a visual connection, not proof of observed prices between timestamps. A continuous axis may hide missing observations; apply a separately specified calendar and gap policy before plotting. Do not relabel a raw price as adjusted, claim total return from price alone, or mix currencies. The currency format check does not establish ISO membership. The function does not establish whether timestamps were available at a decision time or whether records share a valid source and price basis.</p>
+<p>Charts may omit zero from a price axis to show variation, but should make the scale clear; a truncated axis can visually exaggerate a change. Label units, time zone, return convention and transformations. Use accessible colors and markers, avoid implying precision beyond the data, and inspect the actual output. Consider an accompanying data table and source/as-of details for decisions.</p>
+<h2 id="3-dependency-and-project-boundary">3. Dependency and project boundary</h2>
+<p>The plotting function uses Matplotlib and its NumPy dependency. Section 21.3's teaching package has no declared third-party runtime dependency; this section uses a <strong>lazy import</strong> so importing the core package does not require Matplotlib. To use the chart, install an approved Matplotlib version in the selected environment and record both versions and their provenance. For a real distributable package, declare and control an optional visualization dependency or otherwise document the environment; this manuscript does not change <code>pyproject.toml</code> or pin a version.</p>
+<p>The function does not select a global backend, write files, call <code>show()</code>, configure the root logger or close the figure. A caller may configure a suitable backend before importing <code>matplotlib.pyplot</code>. For headless testing, set <code>MPLBACKEND=Agg</code> before the process starts. Saving an image creates a file, so select a controlled output path and avoid putting sensitive financial data into an unprotected artifact.</p>
+<h2 id="4-reference-implementation">4. Reference implementation</h2>
+<p>In the Section 21.3 teaching project, apply the capstone package updates through Section 21.13. Create <code>src/financial_toolkit/visualization.py</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import TYPE_CHECKING, Callable, cast
+
+if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+    from matplotlib.axes import Axes
+"""Educational single-series price visualization."""
+from datetime import datetime, timezone
+import math
+
+MAX_PLOT_POINTS = 10_000
+
+
+def _valid_label(value: object) -&gt; bool:
+    return type(value) is str and bool(value) and value == value.strip()
+
+
+def plot_price_series(
+    times: list[datetime] | tuple[datetime, ...],
+    prices: list[float] | tuple[float, ...],
+    instrument: str,
+    currency: str,
+    price_basis: str,
+) -&gt; tuple[Figure, Axes]:
+    """Return (figure, axes) for a labeled, already-reviewed price series.
+
+    Require 2–10000 increasing aware datetimes on whole UTC seconds and equal-length positive finite
+    built-in float prices. Labels must satisfy the documented contract.
+    This does not validate source, availability, currency membership, price
+    basis or financial suitability. It does not show, save or close a figure.
+    Missing Matplotlib raises ImportError; invalid inputs raise ValueError.
+    """
+    if type(times) not in (list, tuple) or type(prices) not in (list, tuple):
+        raise ValueError("times and prices must be lists or tuples")
+    if not 2 &lt;= len(times) &lt;= MAX_PLOT_POINTS or len(times) != len(prices):
+        raise ValueError("series must have equal length from 2 to 10000")
+    if any(
+        type(t) is not datetime or t.tzinfo is None or t.utcoffset() is None for t in times
+    ):
+        raise ValueError("timestamps must be timezone-aware datetimes")
+    # Normalize to UTC for ordering and plotting; do not mutate caller inputs.
+    try:
+        utc_times = [t.astimezone(timezone.utc) for t in times]
+    except (OverflowError, ValueError) as exc:
+        raise ValueError("timestamps outside supported UTC plotting range") from exc
+    if any(a &gt;= b for a, b in zip(utc_times, utc_times[1:])):
+        raise ValueError("timestamps must be strictly increasing instants")
+    if any(t.microsecond != 0 for t in utc_times):
+        raise ValueError("whole-second UTC timestamps required for this teaching chart")
+    if any(type(p) is not float or not math.isfinite(p) or p &lt;= 0.0 for p in prices):
+        raise ValueError("prices must be positive finite floats")
+    if not _valid_label(instrument) or not _valid_label(price_basis):
+        raise ValueError("instrument and price basis must be nonblank trimmed labels")
+    if (
+        type(currency) is not str
+        or len(currency) != 3
+        or any(ch &lt; "A" or ch &gt; "Z" for ch in currency)
+    ):
+        raise ValueError("currency must be three uppercase ASCII letters")
+
+    import numpy as np
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
+    # Keep actual observation instants as labels; do not round plot coordinates
+    # into time strings or display several different ticks with one minute label.
+    coordinates = np.asarray(
+        cast(Callable[[object], object], mdates.date2num)(utc_times), dtype=float
+    )
+    if any(a &gt;= b for a, b in zip(coordinates, coordinates[1:])):
+        raise ValueError("timestamps collapse at plotting precision")
+    span = coordinates[-1] - coordinates[0]
+    selected = [0]
+    for i in range(1, len(coordinates) - 1):
+        if (
+            coordinates[i] - coordinates[selected[-1]] &gt;= span / 4
+            and coordinates[-1] - coordinates[i] &gt;= span / 4
+        ):
+            selected.append(i)
+    selected.append(len(coordinates) - 1)
+    labels = [
+        utc_times[i].isoformat(timespec="seconds").replace("T", "\n").removesuffix("+00:00")
+        for i in selected
+    ]
+
+    fig, ax = plt.subplots()
+    try:
+        ax.plot(coordinates, prices, marker="o", label=instrument)
+        ax.set_title(f"{instrument} — {price_basis} price")
+        ax.set_xlabel("Observation time (UTC)")
+        ax.set_ylabel(f"Price ({currency})")
+        ax.set_xticks([coordinates[i] for i in selected], labels=labels)
+        ax.set_xlim(coordinates[0] - span / 20, coordinates[-1] + span / 20)
+        ax.grid(True, alpha=0.3)
+        fig.tight_layout()
+    except Exception:
+        plt.close(fig)
+        raise
+    return fig, ax</code></pre>
+<p>Aware timestamps that cannot convert within Python's supported UTC datetime range are rejected with <code>ValueError</code>, retaining the conversion exception as its cause. UTC conversion occurs only after the caller provides aware datetimes; it does not resolve incorrectly assigned or ambiguous local times. The function checks strictly increasing instants after conversion, rejecting duplicates even if different offsets describe the same instant. The teaching chart accepts only whole UTC seconds: subsecond observations need a separately designed high-resolution plotting policy. Selected actual observations label the numeric date axis through seconds; tick text comes from the original UTC datetime rather than a rounded float coordinate. Labels are spaced by at least a quarter of the observed span where possible; all points remain plotted. This avoids repeated minute-only labels and preserves endpoint labels. It is not a guarantee of readability under arbitrary display settings. It keeps the caller's sequences unchanged. The code is embedded in this manuscript; no separate installed package or chart file is created by publication.</p>
+<p>Update <code>src/financial_toolkit/__init__.py</code> while preserving earlier exports:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Public interface for the educational toolkit scaffold."""
+
+from .time_value import future_value, present_value, present_value_one_period
+from .cashflows import net_present_value
+from .loans import level_payment
+from .bonds import fixed_coupon_bond_price
+from .returns import simple_price_return, linked_return
+from .portfolio import portfolio_return
+from .statistics import SampleSummary, summarize_sample
+from .simulation import ScenarioResult, simulate_two_outcome
+from .validation import PriceObservation, validate_price_record, validated_price_return
+from .visualization import plot_price_series
+
+__all__ = [
+    "future_value",
+    "present_value",
+    "present_value_one_period",
+    "net_present_value",
+    "level_payment",
+    "fixed_coupon_bond_price",
+    "simple_price_return",
+    "linked_return",
+    "portfolio_return",
+    "SampleSummary",
+    "summarize_sample",
+    "ScenarioResult",
+    "simulate_two_outcome",
+    "PriceObservation",
+    "validate_price_record",
+    "validated_price_return",
+    "plot_price_series",
+]</code></pre>
+<h2 id="5-example-use-and-lifecycle">5. Example use and lifecycle</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from datetime import datetime, timezone
+import matplotlib.pyplot as plt
+from financial_toolkit import plot_price_series
+
+utc = timezone.utc
+times = [datetime(2025, 1, 2, 16, tzinfo=utc), datetime(2025, 1, 3, 16, tzinfo=utc)]
+prices = [100.0, 110.0]  # synthetic price observations
+fig, ax = plot_price_series(times, prices, "EXAMPLE", "USD", "Unadjusted")
+try:
+    fig.savefig("synthetic_price.png", dpi=150)
+finally:
+    plt.close(fig)</code></pre>
+<p>The output filename is illustrative and is relative to the process's working directory. The user chooses and protects the destination. The <code>finally</code> block closes the figure even if saving fails. In an interactive workflow, a caller may instead display the figure and close it when finished. This original example is synthetic. The equivalent text/table alternative below identifies the series and its actual observations; the line between them does not supply additional observed prices. Later <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-v11-final-review-2026-12-21/README.md">scoped V11 review</a> records actual rendered outputs and measured label checks.</p>
+<p><strong>EXAMPLE — Unadjusted price (USD), synthetic observations (UTC)</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Observation time (UTC)</th>
+<th style="text-align: right;">Price (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2025-01-02 16:00:00</td>
+<td style="text-align: right;">100.00</td>
+</tr>
+<tr class="even">
+<td>2025-01-03 16:00:00</td>
+<td style="text-align: right;">110.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>The ending price is 10% above the starting price; no intervening observations or total-return adjustment is implied.</p>
+<h2 id="6-twelve-python-reference-tests">6. Twelve Python reference tests</h2>
+<p>Save as <code>tests/test_visualization.py</code> in the teaching project. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/capstone.log">scoped test log</a> records execution in one environment. Release review remains open. Install an approved Matplotlib in the test environment first. <code>MPLBACKEND=Agg</code> must be set before the test process starts; the tests create and close figures without opening a window. They inspect chart structure, not visual appearance or data truth.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from __future__ import annotations
+from typing import TYPE_CHECKING, Callable, cast
+import numpy as np
+
+if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+    from matplotlib.axes import Axes
+from datetime import datetime, timedelta, timezone
+import unittest
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+from financial_toolkit import plot_price_series
+
+UTC = timezone.utc
+T1 = datetime(2025, 1, 2, 16, tzinfo=UTC)
+T2 = datetime(2025, 1, 3, 16, tzinfo=UTC)
+
+
+class VisualizationTests(unittest.TestCase):
+    def make_plot(
+        self,
+        times: list[datetime] | None = None,
+        prices: list[float] | None = None,
+        instrument: str = "EXAMPLE",
+        currency: str = "USD",
+        basis: str = "Unadjusted",
+    ) -&gt; tuple[Figure, Axes]:
+        if times is None:
+            times = [T1, T2]
+        if prices is None:
+            prices = [100.0, 110.0]
+        fig, ax = plot_price_series(times, prices, instrument, currency, basis)
+        self.addCleanup(plt.close, fig)
+        return fig, ax
+
+    def test_labels(self) -&gt; None:
+        _, ax = self.make_plot()
+        self.assertEqual(ax.get_title(), "EXAMPLE — Unadjusted price")
+        self.assertEqual(ax.get_xlabel(), "Observation time (UTC)")
+        self.assertEqual(ax.get_ylabel(), "Price (USD)")
+
+    def test_values_and_marker(self) -&gt; None:
+        _, ax = self.make_plot()
+        line = ax.lines[0]
+        self.assertEqual(np.asarray(line.get_ydata()).tolist(), [100.0, 110.0])
+        self.assertEqual(line.get_marker(), "o")
+
+    def test_timestamps(self) -&gt; None:
+        _, ax = self.make_plot()
+        actual = np.asarray(ax.lines[0].get_xdata(), dtype=float)
+        expected = np.asarray(
+            cast(Callable[[object], object], mdates.date2num)([T1, T2]), dtype=float
+        )
+        for a, b in zip(actual, expected):
+            self.assertAlmostEqual(a, b, places=10)
+
+    def test_different_offsets_order_by_instant(self) -&gt; None:
+        offset = timezone(timedelta(hours=2))
+        _, ax = self.make_plot(times=[T1.astimezone(offset), T2])
+        self.assertEqual(len(np.asarray(ax.lines[0].get_ydata())), 2)
+
+    def test_input_not_mutated(self) -&gt; None:
+        times, prices = [T1, T2], [100.0, 110.0]
+        self.make_plot(times, prices)
+        self.assertEqual(times, [T1, T2])
+        self.assertEqual(prices, [100.0, 110.0])
+
+    def test_bad_lengths(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            plot_price_series([T1], [100.0], "X", "USD", "Raw")
+
+    def test_mismatched_lengths(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            plot_price_series([T1, T2], [100.0], "X", "USD", "Raw")
+
+    def test_naive_time(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            plot_price_series([datetime(2025, 1, 2), T2], [1.0, 2.0], "X", "USD", "Raw")
+
+    def test_duplicate_instant(self) -&gt; None:
+        same = T1.astimezone(timezone(timedelta(hours=2)))
+        with self.assertRaises(ValueError):
+            plot_price_series([T1, same], [1.0, 2.0], "X", "USD", "Raw")
+
+    def test_invalid_prices(self) -&gt; None:
+        for bad in (0.0, -1.0, 1, True, float("nan")):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    plot_price_series([T1, T2], [1.0, bad], "X", "USD", "Raw")
+
+    def test_invalid_labels(self) -&gt; None:
+        for instrument, currency, basis in (
+            (" ", "USD", "Raw"),
+            ("X", "usd", "Raw"),
+            ("X", "USD", ""),
+        ):
+            with self.subTest(instrument=instrument, currency=currency, basis=basis):
+                with self.assertRaises(ValueError):
+                    plot_price_series([T1, T2], [1.0, 2.0], instrument, currency, basis)
+
+    def test_too_many_points(self) -&gt; None:
+        times = [T1 + timedelta(seconds=i) for i in range(10001)]
+        with self.assertRaises(ValueError):
+            plot_price_series(times, [1.0] * len(times), "X", "USD", "Raw")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, install the updated teaching package and an approved Matplotlib version in the selected environment. From the project root, set the backend <strong>before</strong> launching Python and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code># macOS/Linux
+MPLBACKEND=Agg python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code># Windows PowerShell
+$env:MPLBACKEND = 'Agg'
+python -m unittest discover -s tests -v
+python -m compileall -q src tests</code></pre>
+<p>Discovery runs all tests in <code>tests/</code>. A missing Matplotlib dependency causes these tests to fail to import; this is not a passing visualization check. Capture actual commands, outputs, Python and Matplotlib versions, backend, platform, source revision and installation mode. During comprehensive QA, save and visually inspect a representative figure at its intended size, checking labels, data, time zone, scaling, readability and accessibility. Automated property checks do not replace visual inspection or financial review. Test a newly built wheel in a separate clean environment outside the checkout for release acceptance.</p>
+<h2 id="7-twelve-step-hands-on-lab">7. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create the Section 21.3 teaching scaffold and apply package updates through Section 21.13.</li>
+<li>Add <code>visualization.py</code> and update public exports.</li>
+<li>Save the reference tests in <code>tests/</code> and identify an approved Matplotlib dependency source.</li>
+<li>Define a synthetic instrument, currency, price basis and observation times.</li>
+<li>Validate source and point-in-time assumptions separately before plotting.</li>
+<li>Draw the two observations 100 and 110 and calculate the 10% price return independently.</li>
+<li>Explain why connecting points does not prove the prices between them.</li>
+<li>Specify how missing observations and currency conversion would be handled; neither is implemented here.</li>
+<li>Select a backend and a controlled output destination without exposing sensitive data.</li>
+<li>Describe how the caller closes a figure and what visual properties require inspection.</li>
+<li>During deferred QA, run the tests and capture actual output, versions, backend and revision.</li>
+<li>Save and visually inspect a representative chart during comprehensive QA; record findings and reviewer.</li>
+</ol>
+<h2 id="8-forty-worked-exercises">8. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Purpose:</strong> What does the chart show? <strong>Answer:</strong> A single labeled price series.</li>
+<li><strong>Data truth:</strong> Does a plotted point prove its price is correct? <strong>Answer:</strong> No.</li>
+<li><strong>Validation:</strong> Does this plotting function invoke Section 21.13's validator? <strong>Answer:</strong> No; the caller must validate separately.</li>
+<li><strong>Instrument:</strong> Why label it? <strong>Answer:</strong> So readers know which series they are viewing.</li>
+<li><strong>Currency:</strong> What does the y-axis label identify? <strong>Answer:</strong> The supplied currency label.</li>
+<li><strong>Currency code:</strong> Does the format check establish ISO membership? <strong>Answer:</strong> No.</li>
+<li><strong>Price basis:</strong> Why state whether prices are adjusted? <strong>Answer:</strong> Different bases can represent different financial information.</li>
+<li><strong>Return:</strong> What is the price return from 100 to 110? <strong>Answer:</strong> 10% in exact arithmetic.</li>
+<li><strong>Dividends:</strong> Does this chart automatically include them? <strong>Answer:</strong> No.</li>
+<li><strong>Time zone:</strong> What timezone is used for plotted tick labels? <strong>Answer:</strong> UTC.</li>
+<li><strong>Naive time:</strong> Is a timezone-naive timestamp accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Ordering:</strong> Must timestamps be strictly increasing instants? <strong>Answer:</strong> Yes.</li>
+<li><strong>Duplicate:</strong> Are equal instants with different offsets accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Local ambiguity:</strong> Does UTC conversion fix an incorrectly assigned local offset? <strong>Answer:</strong> No.</li>
+<li><strong>Interpolation:</strong> Does the line prove intermediate prices were observed? <strong>Answer:</strong> No; it visually connects observations.</li>
+<li><strong>Gaps:</strong> Does the function enforce a market calendar? <strong>Answer:</strong> No.</li>
+<li><strong>Missing data:</strong> Does it fill missing observations? <strong>Answer:</strong> No.</li>
+<li><strong>Smoothing:</strong> Does it smooth values? <strong>Answer:</strong> No.</li>
+<li><strong>FX:</strong> Does it convert currencies? <strong>Answer:</strong> No.</li>
+<li><strong>Start price:</strong> Is a zero price accepted? <strong>Answer:</strong> No; this chart's teaching contract requires positive prices.</li>
+<li><strong>NaN:</strong> Is NaN accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Type:</strong> Is integer <code>100</code> accepted as a price? <strong>Answer:</strong> No; use <code>100.0</code>.</li>
+<li><strong>Length:</strong> What is the minimum point count? <strong>Answer:</strong> Two.</li>
+<li><strong>Maximum:</strong> What is the maximum point count? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Length mismatch:</strong> Are unequal timestamp and price lengths accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Input mutation:</strong> Are the supplied sequences changed? <strong>Answer:</strong> No.</li>
+<li><strong>Dependency:</strong> Is Matplotlib a Python standard-library module? <strong>Answer:</strong> No.</li>
+<li><strong>Core import:</strong> Why use a lazy Matplotlib import? <strong>Answer:</strong> The core package can import without it until the plotting function is called.</li>
+<li><strong>Backend:</strong> Who selects the backend? <strong>Answer:</strong> The calling environment or application.</li>
+<li><strong>Headless:</strong> What backend is suggested for the deferred tests? <strong>Answer:</strong> Agg.</li>
+<li><strong>Ownership:</strong> Who closes the figure? <strong>Answer:</strong> The caller.</li>
+<li><strong>Saving:</strong> Does the function write a file? <strong>Answer:</strong> No; the caller may save one.</li>
+<li><strong>Privacy:</strong> Can an image contain sensitive financial information? <strong>Answer:</strong> Yes; protect the output location and access.</li>
+<li><strong>Axis:</strong> Can a truncated y-axis exaggerate apparent movement? <strong>Answer:</strong> Yes.</li>
+<li><strong>Precision:</strong> Does a smooth line prove continuous data? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Do structural plot tests prove the chart is readable? <strong>Answer:</strong> No; visual inspection is needed.</li>
+<li><strong>Evidence:</strong> Has a representative figure been visually reviewed here? <strong>Answer:</strong> One synthetic Agg figure has a scoped visual inspection record; broader accessibility, platform and independent financial review remain pending.</li>
+<li><strong>Model:</strong> Does a clear chart validate a model's assumptions? <strong>Answer:</strong> No.</li>
+<li><strong>Test status:</strong> Have the reference tests run? <strong>Answer:</strong> Scoped source and installed-package QA records execution in the recorded Linux environment; supported-platform, model and independent acceptance remain pending.</li>
+<li><strong>Next:</strong> What follows this section? <strong>Answer:</strong> 21.15 — Testing and Verification.</li>
+</ol>
+<h2 id="9-troubleshooting">9. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ImportError</code> when plotting</td>
+<td>Matplotlib is absent in the selected environment</td>
+<td>Install an approved version and record the dependency</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>Invalid labels, times, prices or lengths</td>
+<td>Check the documented contract and sanitized input</td>
+</tr>
+<tr class="odd">
+<td>A GUI window appears during automation</td>
+<td>Backend was not configured before Python started</td>
+<td>Set an appropriate headless backend before running tests</td>
+</tr>
+<tr class="even">
+<td>Labels overlap or are unreadable</td>
+<td>Figure size, formatting or data density</td>
+<td>Inspect the saved figure and revise presentation for its intended size</td>
+</tr>
+<tr class="odd">
+<td>Chart looks valid but data is wrong</td>
+<td>Source, timing or price basis was not properly reviewed</td>
+<td>Reconcile provenance and financial semantics separately</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://matplotlib.org/stable/tutorials/pyplot.html">Matplotlib documentation: Pyplot tutorial</a></li>
+<li><a href="https://matplotlib.org/stable/api/dates_api.html">Matplotlib documentation: date tick labels</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python documentation: datetime</a></li>
+<li><a href="21.13-data-validation-layer.html">Section 21.13 — Data Validation Layer</a></li>
+</ul>
+<p><strong>Next:</strong> 21.15 — Testing and Verification.</p>
+<h2 id="scoped-validation-evidence">Scoped validation evidence</h2>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-visualization-review/README.md">Formal plotting review and installed artifact evidence</a> records answer/lab alignment,offline dependency snapshots and scoped package checks. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-21-visualization-contract-review/README.md">earlier F215 contract batch</a> retains initial UTC failures/replay and the inspected synthetic PNG. These results do not establish approved dependency provenance,all supported platforms,financial suitability or independent release acceptance.</p>
+<nav class="reading" aria-label="Section navigation"><a href="21.13-data-validation-layer.html">Previous · 21.13 — Data Validation Layer</a><a href="21.15-testing-and-verification.html">Next · 21.15 — Testing and Verification</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

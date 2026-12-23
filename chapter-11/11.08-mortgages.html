@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.8 — Mortgages</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="118--mortgages">11.8 — Mortgages</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain a mortgage as a secured loan; distinguish property price, down payment, financed principal, and loan-to-value ratio; calculate fixed-rate mortgage principal-and-interest payments; separate the loan payment from total housing cost; and implement reproducible Python calculations.</p>
+<h2 id="1-what-is-a-mortgage">1. What is a mortgage?</h2>
+<p>A <strong>mortgage</strong> is a loan secured by real property. The borrower promises scheduled payments, and the property serves as collateral under the loan agreement and applicable law. A mortgage differs from an unsecured loan because collateral, property valuation, insurance, title, and foreclosure rules matter.</p>
+<p>This section focuses on the mathematics of a conventional fixed-rate, fully amortizing mortgage. Real mortgage products may use adjustable rates, interest-only periods, balloon payments, lender credits, points, or special repayment rules.</p>
+<h2 id="2-purchase-price-down-payment-and-principal">2. Purchase price, down payment, and principal</h2>
+<p>The loan principal is generally not the same as the home's purchase price.</p>
+<p><strong>Loan principal = Purchase price - Down payment + Financed fees.</strong></p>
+<p>For a $300,000 property, a $60,000 down payment, and no financed fees:</p>
+<p><strong>L = 300000 - 60000 = $240,000.</strong></p>
+<p>If $2,000 of eligible fees is financed, the starting principal becomes $242,000, subject to the lender's terms.</p>
+<p>The down payment is the borrower's initial equity contribution. Closing costs may be paid separately, financed where permitted, or offset by credits; do not assume they are all part of the principal.</p>
+<h2 id="3-loan-to-value-ratio">3. Loan-to-value ratio</h2>
+<p><strong>LTV = Loan amount / Property value.</strong></p>
+<p>Using a $240,000 loan and a $300,000 property valuation:</p>
+<p><strong>LTV = 240000/300000 = 80%.</strong></p>
+<p>LTV helps describe the size of the loan relative to collateral value. Actual underwriting can use a lender-defined valuation and may distinguish original LTV, current LTV, and combined LTV for multiple liens.</p>
+<p>A larger down payment generally reduces principal and LTV, all else equal.</p>
+<h2 id="4-mortgage-payment-mathematics">4. Mortgage payment mathematics</h2>
+<p>Let L be the mortgage principal, j the nominal annual interest rate compounded monthly, y the loan term in years, r=j/12 the monthly periodic rate, and n=12y the number of payments.</p>
+<p>For a fixed-rate, fully amortizing mortgage with end-of-month payments:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)]</strong>, when r &gt; 0.</p>
+<p>At r=0, <strong>A=L/n</strong>.</p>
+<p>The scheduled payment A here includes only <strong>principal and interest</strong>. It does not include taxes, homeowners insurance, mortgage insurance, association dues, or escrow adjustments.</p>
+<h2 id="5-worked-example-30-year-fixed-rate-mortgage">5. Worked example: 30-year fixed-rate mortgage</h2>
+<p>Assume a $300,000 purchase, $60,000 down payment, a 30-year term, and a nominal 6% annual rate with monthly compounding.</p>
+<ul>
+<li>Principal L = $240,000.</li>
+<li>Monthly rate r = 0.06/12 = 0.005.</li>
+<li>Payment count n = 30 × 12 = 360.</li>
+</ul>
+<p><strong>A = 240000 × 0.005/[1-(1.005)^(-360)] ≈ $1,438.92 per month.</strong></p>
+<p>The first month's interest is <strong>$1,200.00</strong>; the remainder of the unrounded payment reduces principal. Later installments contain less interest and more principal.</p>
+<p>The total scheduled principal-and-interest paid over the term is 360A; scheduled interest is <strong>360A - L</strong>. A mortgage's total financing cost can exceed this amount because fees and other charges may apply.</p>
+<h2 id="6-principal-and-interest-versus-total-housing-payment">6. Principal and interest versus total housing payment</h2>
+<p>A household's recurring housing cost can include:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Included in mathematical A?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mortgage principal</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Mortgage interest</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Property taxes</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Homeowners insurance</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Mortgage insurance, if applicable</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>HOA or condominium dues</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Maintenance and utilities</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div><p>For an illustrative property with annual property taxes of $3,600 and annual homeowners insurance of $1,200, the monthly tax and insurance allowance is <strong>$400</strong>. Added to the example's approximately $1,438.92 principal-and-interest payment, the estimated monthly amount is <strong>$1,838.92</strong>, excluding other charges.</p>
+<p>Escrow amounts can change even when a fixed-rate mortgage's principal-and-interest payment stays constant.</p>
+<h2 id="7-fixed-rate-and-adjustable-rate-mortgages">7. Fixed-rate and adjustable-rate mortgages</h2>
+<p>A <strong>fixed-rate mortgage</strong> uses a constant contractual interest rate over the fixed-rate term, so the scheduled principal-and-interest installment is generally level under standard amortization.</p>
+<p>An <strong>adjustable-rate mortgage (ARM)</strong> can reset its interest rate at specified dates. For a conventional index-plus-margin ARM, the reset rate depends on the index value and contractual margin, subject to applicable caps and other contract rules. Its payment calculation must be revisited after resets, and a single fixed-rate annuity formula cannot model every future payment without assumptions about future rates.</p>
+<p>This chapter's reference code does not forecast ARM rates.</p>
+<h2 id="8-comparing-mortgage-terms">8. Comparing mortgage terms</h2>
+<p>For the same principal and positive interest rate, a shorter amortization term means a larger monthly payment but less total scheduled interest in this model. At a zero rate, both terms have zero scheduled interest. A longer term can improve monthly cash flow while increasing lifetime interest.</p>
+<p>When comparing actual loan offers, consider rates, APR disclosures, lender fees, points, prepayment terms, and the timing of cash flows. A payment-only comparison can be misleading.</p>
+<h2 id="9-mortgage-risks-and-model-limitations">9. Mortgage risks and model limitations</h2>
+<p>The mathematical payment formula assumes timely payments, constant rate, equal intervals, and no additional charges. Real mortgages can include delinquency fees, escrow changes, mortgage insurance, rate resets, special assessments, and prepayment. The lender's official documents govern.</p>
+<p>A lower LTV does not guarantee approval or a particular rate. Loan qualification also depends on income, credit, debt obligations, and lender criteria.</p>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save as <code>mortgages.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python mortgages.py
+python -m compileall -q mortgages.py</code></pre>
+<p>Use Python 3 with its standard library; no earlier lab or input file is required. The standard-library lab calculates principal from purchase inputs, LTV, fixed-rate mortgage payment, and illustrative monthly housing cost. It includes <strong>12 unit tests</strong> for rate/term sensitivity, payment formulas, principal and financed fees, LTV, cost components, and invalid inputs. The term in years, as entered in decimal notation, times the payment frequency must be a whole number. For example, 0.25 years at 12 payments per year gives three payments. Compounding and payments use the same frequency; the housing allowance remains monthly. Unsupported float ranges raise an error rather than returning zero or infinity for a positive quantity.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Mortgage principal, payment, LTV and housing-cost lab."""
+from __future__ import annotations
+import math
+import unittest
+from fractions import Fraction
+
+def _finite(value: float) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("finite numeric input required")
+    try:
+        if math.isfinite(value):
+            return value
+    except OverflowError:
+        pass
+    raise ValueError("numeric input outside supported range")
+
+def _positive_result(value: float, label: str) -&gt; float:
+    if _finite(value) &lt;= 0:
+        raise ValueError(f"{label} must be positive in the supported range")
+    return value
+
+def mortgage_payment(principal: float, annual_nominal_rate: float, years: float, frequency: int = 12) -&gt; float:
+    for value in (principal, annual_nominal_rate, years):
+        _finite(value)
+    if principal &lt;= 0 or annual_nominal_rate &lt; 0 or years &lt;= 0:
+        raise ValueError("principal and years must be positive; rate nonnegative")
+    if isinstance(frequency, bool) or not isinstance(frequency, int) or frequency &lt; 1:
+        raise ValueError("frequency must be a positive integer")
+    periods = Fraction(str(years))*frequency
+    if periods.denominator != 1:
+        raise ValueError("years and frequency must give whole periods")
+    n = periods.numerator
+    try:
+        if annual_nominal_rate == 0:
+            amount = principal/n
+        else:
+            r = _positive_result(annual_nominal_rate/frequency, "periodic rate")
+            if n == 1:
+                amount = principal*(1+r)
+            else:
+                loss = -math.expm1(-n*math.log1p(r))
+                amount = principal*(r/_positive_result(loss, "discount loss"))
+    except OverflowError as exc:
+        raise ValueError("payment outside supported range") from exc
+    return _positive_result(amount, "payment")
+
+def loan_to_value(principal: float, property_value: float) -&gt; float:
+    _positive_result(principal, "principal")
+    _positive_result(property_value, "property value")
+    return _positive_result(principal/property_value, "loan-to-value ratio")
+
+def loan_from_purchase(price: float, down_payment: float, financed_fees: float = 0) -&gt; float:
+    for value in (price, down_payment, financed_fees):
+        _finite(value)
+    if price &lt;= 0 or down_payment &lt; 0 or financed_fees &lt; 0 or down_payment &gt; price:
+        raise ValueError("invalid purchase inputs")
+    return _positive_result(price-down_payment+financed_fees, "loan principal")
+
+def monthly_housing_cost(pi: float, annual_tax: float, annual_insurance: float, monthly_hoa: float = 0, monthly_mi: float = 0) -&gt; float:
+    values = (pi, annual_tax, annual_insurance, monthly_hoa, monthly_mi)
+    if any(_finite(value) &lt; 0 for value in values):
+        raise ValueError("costs must be nonnegative")
+    if not any(values):
+        return 0.0
+    try:
+        amount = math.fsum((pi, annual_tax/12, annual_insurance/12, monthly_hoa, monthly_mi))
+    except OverflowError as exc:
+        raise ValueError("housing cost outside supported range") from exc
+    return _positive_result(amount, "housing cost")
+
+class Tests(unittest.TestCase):
+    def test_01_zero_rate(self) -&gt; None: self.assertEqual(mortgage_payment(1200,0,1),100)
+    def test_02_one_year(self) -&gt; None:
+        self.assertEqual(mortgage_payment(600,0,.5),100)
+        self.assertAlmostEqual(mortgage_payment(1200,.12,1),1200*.01/(1-1.01**-12))
+    def test_03_thirty_year(self) -&gt; None:
+        self.assertAlmostEqual(mortgage_payment(250000,.06,30),250000*.005/(1-1.005**-360))
+    def test_04_principal(self) -&gt; None: self.assertEqual(loan_from_purchase(300000,60000),240000)
+    def test_05_fees(self) -&gt; None: self.assertEqual(loan_from_purchase(300000,60000,2000),242000)
+    def test_06_ltv(self) -&gt; None: self.assertAlmostEqual(loan_to_value(240000,300000),.8)
+    def test_07_housing_cost(self) -&gt; None:
+        self.assertEqual(monthly_housing_cost(1500,3600,1200,100,50),2050)
+    def test_08_term_sensitivity(self) -&gt; None:
+        self.assertLess(mortgage_payment(250000,.06,30),mortgage_payment(250000,.06,15))
+    def test_09_rate_sensitivity(self) -&gt; None:
+        self.assertGreater(mortgage_payment(250000,.07,30),mortgage_payment(250000,.06,30))
+    def test_10_frequency(self) -&gt; None:
+        self.assertAlmostEqual(mortgage_payment(1000,.12,1,4),1000*.03/(1-1.03**-4))
+    def test_11_zero_down(self) -&gt; None: self.assertEqual(loan_from_purchase(100000,0),100000)
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): mortgage_payment(0,.06,30)
+        with self.assertRaises(ValueError): loan_from_purchase(100000,120000)
+        with self.assertRaises(ValueError): loan_to_value(1000,0)
+        with self.assertRaises(ValueError): monthly_housing_cost(1000,-100,0)
+        with self.assertRaises(ValueError): mortgage_payment(100,.06,.3333333333333333,3)
+        with self.assertRaises(ValueError): mortgage_payment(1e308,1,1,1)
+        with self.assertRaises(ValueError): loan_to_value(5e-324,1e308)
+        with self.assertRaises(ValueError): loan_from_purchase(1e308,0,1e308)
+        with self.assertRaises(ValueError): monthly_housing_cost(1e308,0,0,1e308)
+
+if __name__=="__main__":
+    principal=loan_from_purchase(300000,60000)
+    pi=mortgage_payment(principal,.06,30)
+    print("Principal:",principal,"LTV:",round(loan_to_value(principal,300000),4))
+    print("Principal and interest:",round(pi,2))
+    print("Illustrative housing cost:",round(monthly_housing_cost(pi,3600,1200),2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-with-worked-answers">11. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Principal:</strong> A $300,000 home has a $60,000 down payment and no financed fees. What is the loan? <strong>Answer:</strong> $240,000.</li>
+<li><strong>Financed fees:</strong> Add $2,000 financed fees to Exercise 1. <strong>Answer:</strong> $242,000.</li>
+<li><strong>LTV:</strong> Find LTV for $240,000 borrowed against $300,000 property value. <strong>Answer:</strong> 80%.</li>
+<li><strong>Payment count:</strong> How many monthly payments are in a 30-year loan? <strong>Answer:</strong> 360.</li>
+<li><strong>Periodic rate:</strong> What monthly rate corresponds to nominal annual 6% compounded monthly? <strong>Answer:</strong> 0.5%.</li>
+<li><strong>Monthly payment:</strong> Estimate principal-and-interest payment on $240,000 at 6% nominal over 30 years. <strong>Answer:</strong> Approximately $1,438.92.</li>
+<li><strong>First interest:</strong> Find the first month's interest on $240,000 at 0.5%. <strong>Answer:</strong> $1,200.</li>
+<li><strong>First principal:</strong> Approximate the first month's principal reduction. <strong>Answer:</strong> $1,438.92 - $1,200 ≈ $238.92.</li>
+<li><strong>Taxes:</strong> Convert $3,600 annual property taxes to monthly allowance. <strong>Answer:</strong> $300.</li>
+<li><strong>Insurance:</strong> Convert $1,200 annual insurance to monthly allowance. <strong>Answer:</strong> $100.</li>
+<li><strong>Total housing allowance:</strong> Add Exercises 9 and 10 to the modeled principal-and-interest payment. <strong>Answer:</strong> Approximately $1,838.92 per month, before other costs.</li>
+<li><strong>Fixed versus ARM:</strong> Which mortgage can change its interest rate at reset dates? <strong>Answer:</strong> An adjustable-rate mortgage.</li>
+<li><strong>Term trade-off:</strong> What happens with a longer term at the same principal and positive rate? <strong>Answer:</strong> Lower monthly payment and higher total scheduled interest under the model. At zero interest, the scheduled interest is zero for both terms.</li>
+<li><strong>Scope:</strong> Does the fixed-rate payment formula include escrow or HOA dues? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="12-validation-checklist">12. Validation checklist</h2>
+<p>Confirm loan principal and down payment, property valuation basis, interest-rate convention, compounding and payment frequency, amortization term, fixed versus adjustable structure, financed fees, escrow and insurance, and any prepayment or balloon conditions.</p>
+<h2 id="13-publication-status-and-next-section">13. Publication status and next section</h2>
+<p>The section includes mortgage terminology, payment and LTV derivations, housing-cost distinctions, fourteen worked exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.9 — Extra Payments and Prepayment.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/for-an-adjustable-rate-mortgage-arm-what-are-the-index-and-margin-and-how-do-they-work-en-1949/">CFPB — ARM index and margin</a></li>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/">CFPB — Principal and interest versus total mortgage payment</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">Consumer Financial Protection Bureau — Owning a Home</a></li>
+<li><a href="https://www.consumerfinance.gov/consumer-tools/mortgages/answers/key-terms/">Consumer Financial Protection Bureau — Mortgage glossary</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.07-amortization-schedules.html">Previous · 11.7 — Amortization Schedules</a><a href="11.09-extra-payments-and-prepayment.html">Next · 11.9 — Extra Payments and Prepayment</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

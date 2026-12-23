@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.10 — Sorting, Filtering, and Querying</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="710--sorting-filtering-and-querying">7.10 — Sorting, Filtering, and Querying</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="7101-purpose">7.10.1 Purpose</h2>
+<p>Sorting changes presentation order; filtering changes the population retained for analysis. Query expressions offer another way to express row conditions. Each operation needs an explicit contract so that a plausible report does not conceal dropped records, arbitrary tie resolution, or a changed financial question.</p>
+<p>This section creates a deterministic reporting screen for a synthetic common-currency holdings snapshot. It validates all source rows, selects a sector and inclusive minimum market value, orders eligible rows by market value and asset, and limits the displayed result. It verifies equivalent selection through a Boolean mask and a fixed query expression.</p>
+<h2 id="7102-learning-objectives">7.10.2 Learning Objectives</h2>
+<ol type="1">
+<li>Distinguish sorting labels from sorting field values.</li>
+<li>Define sort direction and deterministic tie-breaking.</li>
+<li>Combine Boolean conditions with deliberate boundary rules.</li>
+<li>Express an equivalent fixed query using local variables.</li>
+<li>Distinguish row predicates from DataFrame.filter label selection.</li>
+<li>Apply eligibility before limiting report rows.</li>
+<li>Preserve source identifiers and report population counts.</li>
+<li>Test order independence, empty results and full-input validation.</li>
+</ol>
+<h2 id="7103-financial-snapshot-and-screen-contract">7.10.3 Financial Snapshot and Screen Contract</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th>Sector</th>
+<th style="text-align: right;">Market value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BETA</td>
+<td>equity</td>
+<td style="text-align: right;">600</td>
+</tr>
+<tr class="even">
+<td>ALPHA</td>
+<td>equity</td>
+<td style="text-align: right;">600</td>
+</tr>
+<tr class="odd">
+<td>CASH</td>
+<td>cash</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>GAMMA</td>
+<td>equity</td>
+<td style="text-align: right;">300</td>
+</tr>
+<tr class="odd">
+<td>DELTA</td>
+<td>bond</td>
+<td style="text-align: right;">800</td>
+</tr>
+</tbody>
+</table>
+</div><p>These supplied synthetic market values represent nonnegative exposures at one valuation instant, with one common currency and compatible valuation conventions. The component does not calculate holdings value, convert currencies, validate price provenance or measure return. Sector labels are exact source categories, not a verified security classification system.</p>
+<p>The default reporting rule is sector equal to equity and market_value greater than or equal to 300. Eligible assets are BETA, ALPHA and GAMMA. Sort by market_value descending, then asset ascending, and return at most two records: ALPHA and BETA.</p>
+<p>This subset is a report, not the whole portfolio or an investment recommendation. Selecting large positions does not make their sum a full-portfolio control total. A future trading screen would additionally need decision-time availability, universe definition and a separate economic rationale.</p>
+<h2 id="7104-sort-labels-or-sort-values">7.10.4 Sort Labels or Sort Values?</h2>
+<p><code>sort_index()</code> orders axis labels. A default integer index may simply reflect original row positions; sorting it does not rank exposures.</p>
+<p><code>sort_values()</code> orders by one or more fields:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>ranked = eligible.sort_values(
+    ['market_value', 'asset'], ascending=[False, True]
+)</code></pre>
+<p>Descending market value puts the largest exposure first. Ascending asset order provides an explicit secondary key for equal values. Assets are unique under the input contract, so the complete key determines a unique row order independently of source ordering.</p>
+<p>A stable single-key sort retains input order among ties, which can be useful, but stability alone does not make a result independent of input order. Use an explicit final unique tie-breaker when that is the report requirement. Do not assume a sort algorithm option controls all multi-column behavior identically.</p>
+<p>String ordering is not a financial ranking. This lab uses case-sensitive identifier spelling under pandas ordering, not locale-aware display collation. Numeric-looking text also sorts differently from numeric values; validate dtypes before ranking.</p>
+<h2 id="7105-boolean-filtering-and-boundary-rules">7.10.5 Boolean Filtering and Boundary Rules</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>mask = (table['market_value'] &gt;= floor) &amp; table['sector'].eq(sector)
+eligible = table.loc[mask]</code></pre>
+<p>The floor is inclusive, so GAMMA at exactly 300 qualifies. Use <code>&gt;</code> instead only if exclusion of the boundary is intentional. Parentheses keep elementwise conditions clear; use <code>&amp;</code>, <code>|</code> and <code>~</code> for conjunction, disjunction and negation of Boolean conditions.</p>
+<p>A condition derived from this same table carries its corresponding index. An externally supplied mask needs the identity and alignment checks developed in Section 7.4. Missing inputs can also produce false or unknown comparisons. This component rejects missing market values and invalid category text before filtering, rather than silently excluding incomplete records.</p>
+<p>For membership, a Series method such as <code>table['sector'].isin(['equity','bond'])</code> expresses a category list. The complete function below deliberately accepts one exact sector so its input and evidence remain simple.</p>
+<h2 id="7106-query-expressions-and-local-values">7.10.6 Query Expressions and Local Values</h2>
+<p>The equivalent fixed expression is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>eligible_query = table.query(
+    'market_value &gt;= @floor and sector == @sector',
+    local_dict={'floor': floor, 'sector': sector},
+    engine='python',
+)</code></pre>
+<p>The @ prefix references supplied local values rather than a column with that name. The code keeps the expression authored and fixed, validates parameter types, and never interpolates input into expression text. Query is an expression-evaluation facility, not a sandbox for arbitrary user-provided expressions. Do not expose free-form query text as an untrusted reporting parameter.</p>
+<p>For a column containing spaces, backticks can identify it in an authored expression, such as <code>`market value` &gt;= @cutoff</code>. The test demonstrates that syntax. Ordinary bracket selection is often clearer when names or conditions are complex.</p>
+<p>The lab specifies engine='python' to avoid depending on optional numeric expression acceleration. It asserts frame equality between the mask and query results before ranking. This demonstrates semantic agreement for validated fixtures, not a universal claim that every pandas query parser expression has identical Python operator rules or that one method is faster.</p>
+<h2 id="7107-dataframefilter-is-label-selection">7.10.7 DataFrame.filter Is Label Selection</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>columns_only = table.filter(items=['asset'])</code></pre>
+<p>This selects a named column; it does not apply a row predicate such as market_value &gt;= 300. The word filter in the method name can obscure this distinction. Use <code>.loc[mask]</code> or a fixed <code>.query(...)</code> for the row conditions in this section.</p>
+<p>Selecting columns is still useful after a row screen, for example to produce an asset/value report. Preserve keys needed to identify records and avoid discarding lineage merely to make a table compact.</p>
+<h2 id="7108-filter-rank-then-limit">7.10.8 Filter, Rank, Then Limit</h2>
+<p>For this report, the operation order is validate → filter eligible population → rank eligible rows → limit output. Taking head first can exclude eligible assets that appeared later in the source. Selecting the largest values globally and then filtering can omit a qualifying lower-ranked sector member because other sectors consumed the initial slots.</p>
+<p>The evidence reports input_rows, eligible_rows and returned_rows, plus the floor, sector and limit. The default fixture has 5 input rows, 3 eligible rows and 2 returned rows. These counts distinguish the screen's eligibility rule from display truncation.</p>
+<p>The limit is a maximum, not a promise to return that many records. A no-match screen returns an empty DataFrame with the same columns. It does not pad the report with zero-valued records or treat an empty report as a zero-valued portfolio.</p>
+<p>At the cutoff, the unique asset tie-breaker determines which tied row appears first. A rule that includes every tie at a rank boundary would be a different report contract and might return more than the requested maximum.</p>
+<h2 id="7109-validation-and-environment">7.10.9 Validation and Environment</h2>
+<p>The component accepts 1–10,000 rows with exactly the ordered columns asset, sector and market_value. Asset and sector fields must be trimmed nonempty strings of at most 64 characters; asset identifiers must be unique. The source index is retained for traceability but is not the financial key. Duplicate source index labels are not prohibited; do not use them as unique record identities.</p>
+<p>Market values must have an ordinary NumPy-backed real numeric dtype, be finite and nonnegative. This input boundary rejects nullable extension types, numeric strings and Boolean columns. The floor must be a finite nonnegative real number, the sector a validated text value, and the limit an integer from 1 to 10,000. Boolean floor/limit values are rejected explicitly.</p>
+<p>All source rows are validated before eligibility filtering, including rows from sectors that will not be selected. Invalid records must not disappear simply because a reporting condition hides them. Row limits are teaching workload policies, not peak-memory guarantees. The copied report remains approximate numeric analysis data, not exact-decimal accounting.</p>
+<p>Continue in the dedicated Chapter 7 environment. Recorded execution used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_710</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_710</code></pre>
+<p>Python 3.12 must already be installed. Save the following complete listings inside <code>pandas_lab_710</code>. No previous lab module is imported. Windows instructions were not executed locally.</p>
+<h2 id="71010-complete-screen--screenpy">7.10.10 Complete Screen — screen.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>"""Deterministic reporting screen for one common-currency snapshot."""
+import numbers
+import numpy as np
+import pandas as pd
+
+
+def screen(raw: object, *, floor: object = 300., sector: object = 'equity', limit: object = 2) -&gt; tuple[pd.DataFrame, dict[str, object]]:
+    """Validate all rows, filter eligibility, sort value descending/asset ascending.
+
+    This is a reporting subset, not portfolio performance or a trading strategy.
+    Market values are supplied observations; no holdings valuation is performed.
+    """
+    if not isinstance(raw,pd.DataFrame) or not 1&lt;=len(raw)&lt;=10_000:
+        raise ValueError('DataFrame with 1..10000 rows required')
+    if not raw.columns.is_unique or raw.columns.tolist()!=['asset','sector','market_value']:
+        raise ValueError('exact ordered schema required')
+    for col in ('asset','sector'):
+        if not raw[col].map(lambda x:isinstance(x,str) and 0&lt;len(x)&lt;=64 and x==x.strip()).all():
+            raise ValueError('trimmed nonempty text required')
+    if raw['asset'].duplicated().any(): raise ValueError('duplicate asset')
+    value=raw['market_value']
+    if not isinstance(value.dtype,np.dtype) or value.dtype.kind not in 'iuf':
+        raise ValueError('ordinary real numeric market values required')
+    if not np.isfinite(value.to_numpy()).all() or (value&lt;0).any():
+        raise ValueError('finite nonnegative market values required')
+    if isinstance(floor,bool) or not isinstance(floor,numbers.Real):
+        raise ValueError('finite nonnegative floor required')
+    try:
+        floor=float(floor)
+    except OverflowError as exc:
+        raise ValueError('floor exceeds float64 range') from exc
+    if not np.isfinite(floor) or floor&lt;0:
+        raise ValueError('finite nonnegative floor required')
+    if not isinstance(sector,str) or not sector or len(sector)&gt;64 or sector!=sector.strip():
+        raise ValueError('trimmed sector string required')
+    if isinstance(limit,bool) or not isinstance(limit,numbers.Integral) or not 1&lt;=int(limit)&lt;=10_000:
+        raise ValueError('limit must be an integer from 1 to 10000')
+    table=raw.copy(deep=True)
+    mask=(table['market_value']&gt;=floor)&amp;table['sector'].eq(sector)
+    selected=table.loc[mask]
+    # Fixed authored expression; only validated values enter local variables.
+    equivalent=table.query('market_value &gt;= @floor and sector == @sector',
+                           local_dict={'floor':floor,'sector':sector},engine='python')
+    pd.testing.assert_frame_equal(selected,equivalent)
+    ranked=selected.sort_values(['market_value','asset'],ascending=[False,True])
+    result=ranked.head(int(limit)).copy(deep=True)
+    evidence={'input_rows':len(table),'eligible_rows':len(selected),'returned_rows':len(result),
+              'floor':float(floor),'sector':sector,'limit':int(limit)}
+    return result,evidence
+
+
+def fixture() -&gt; pd.DataFrame:
+    return pd.DataFrame({'asset':['BETA','ALPHA','CASH','GAMMA','DELTA'],
+                         'sector':['equity','equity','cash','equity','bond'],
+                         'market_value':[600.,600.,100.,300.,800.]})
+
+if __name__=='__main__':
+    result,evidence=screen(fixture())
+    print(result.to_string(index=False,float_format=lambda x:f'{x:.2f}'))
+    print(f'Eligible={evidence["eligible_rows"]}; returned={evidence["returned_rows"]}')</code></pre>
+<h2 id="71011-complete-tests--test_screenpy">7.10.11 Complete Tests — test_screen.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>import unittest
+import numpy as np
+import pandas as pd
+from screen import screen,fixture
+
+class ScreenTests(unittest.TestCase):
+    def test_known_answer_and_counts(self) -&gt; None:
+        r,e=screen(fixture())
+        self.assertEqual(r['asset'].tolist(),['ALPHA','BETA'])
+        self.assertEqual((e['input_rows'],e['eligible_rows'],e['returned_rows']),(5,3,2))
+
+    def test_permutation_and_tie_break(self) -&gt; None:
+        a,_=screen(fixture()); b,_=screen(fixture().iloc[::-1])
+        pd.testing.assert_frame_equal(a.reset_index(drop=True),b.reset_index(drop=True))
+        self.assertEqual(screen(fixture(),limit=1)[0]['asset'].tolist(),['ALPHA'])
+
+    def test_inclusive_floor_and_filter_before_head(self) -&gt; None:
+        r,_=screen(fixture(),floor=300,limit=10)
+        self.assertEqual(r['asset'].tolist(),['ALPHA','BETA','GAMMA'])
+        self.assertEqual(screen(fixture(),sector='bond',limit=1)[0]['asset'].tolist(),['DELTA'])
+
+    def test_no_match_preserves_schema(self) -&gt; None:
+        r,e=screen(fixture(),sector='unknown')
+        self.assertTrue(r.empty); self.assertEqual(e['eligible_rows'],0)
+        self.assertEqual(r.columns.tolist(),fixture().columns.tolist())
+
+    def test_parameter_rejections(self) -&gt; None:
+        cases: list[dict[str, object]] = [dict(floor=10**400),dict(floor=np.nan),dict(floor=-1),dict(floor=True),dict(floor='300'),
+                       dict(limit=0),dict(limit=1.5),dict(limit=True),dict(sector=' equity')]
+        for change in cases:
+            with self.subTest(change=change),self.assertRaises(ValueError): screen(fixture(),**change)
+
+    def test_full_input_validation(self) -&gt; None:
+        for values in [[600,600,100,300,np.inf],[600,600,100,300,-1]]:
+            raw=fixture(); raw['market_value']=values
+            with self.assertRaises(ValueError): screen(raw)
+        raw=fixture(); raw.loc[1,'asset']='BETA'
+        with self.assertRaises(ValueError): screen(raw)
+        with self.assertRaises(ValueError): screen(fixture().assign(extra=1))
+
+    def test_input_copy_and_index(self) -&gt; None:
+        raw=fixture(); before=raw.copy(deep=True); r,_=screen(raw)
+        self.assertEqual(r.index.tolist(),[1,0])
+        r.loc[1,'market_value']=0; pd.testing.assert_frame_equal(raw,before)
+
+    def test_sort_and_query_mechanics(self) -&gt; None:
+        raw=fixture()
+        self.assertEqual(raw.sort_index().index.tolist(),[0,1,2,3,4])
+        # DataFrame.filter selects column labels here, not rows by a numeric condition.
+        self.assertEqual(raw.filter(items=['asset']).shape,(5,1))
+        spaced=raw.rename(columns={'market_value':'market value'}); cutoff=600
+        q=spaced.query('`market value` &gt;= @cutoff',engine='python')
+        self.assertEqual(q['asset'].tolist(),['BETA','ALPHA','DELTA'])
+        s=pd.Series([2.,np.nan,1.]).sort_values(na_position='last')
+        self.assertTrue(pd.isna(s.iloc[-1]))
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="71012-run-and-expected-results">7.10.12 Run and Expected Results</h2>
+<p>From the parent directory containing <code>pandas_lab_710</code>, run in the activated environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="bash"><code>python pandas_lab_710/screen.py
+python -m unittest discover -s pandas_lab_710 -v
+python -m compileall -q pandas_lab_710</code></pre>
+<p>The same commands work in activated PowerShell. Expected output, apart from spacing:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="text"><code>asset sector  market_value
+ALPHA equity        600.00
+ BETA equity        600.00
+Eligible=3; returned=2</code></pre>
+<p>Recorded evidence: eight test methods, the demonstration and compilation passed on the stated Linux runtime. No performance benchmark, external data source or live investment workflow was exercised.</p>
+<h2 id="71013-verification-and-troubleshooting">7.10.13 Verification and Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Checked behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Known fixture</td>
+<td>ALPHA/BETA output; 5 input, 3 eligible, 2 returned</td>
+</tr>
+<tr class="even">
+<td>Ties</td>
+<td>Reversing source order preserves output content/order; limit one returns ALPHA</td>
+</tr>
+<tr class="odd">
+<td>Boundaries</td>
+<td>Floor includes GAMMA at 300; bond selection finds DELTA before limiting</td>
+</tr>
+<tr class="even">
+<td>Empty result</td>
+<td>Unknown sector yields an empty report with preserved schema</td>
+</tr>
+<tr class="odd">
+<td>Parameters</td>
+<td>Invalid floor, limit and sector values rejected</td>
+</tr>
+<tr class="even">
+<td>Full source</td>
+<td>Invalid unselected value, duplicate asset and extra field rejected</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>Source index retained; report mutation does not alter input</td>
+</tr>
+<tr class="even">
+<td>API mechanics</td>
+<td>Label filtering, spaced-column query and missing-last sort demonstrated</td>
+</tr>
+</tbody>
+</table>
+</div><p><code>na_position='last'</code> controls where missing sort values appear; it does not make those values valid. The public component rejects them before sorting. The separate mechanical test illustrates the option without weakening the report's source contract.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Equal-value rows change order between files</td>
+<td>No deterministic final key</td>
+<td>Add an explicit unique tie-breaker</td>
+</tr>
+<tr class="even">
+<td>Eligible records disappear</td>
+<td>Limit applied before eligibility</td>
+<td>Filter the full validated population first</td>
+</tr>
+<tr class="odd">
+<td>Numeric-looking values rank strangely</td>
+<td>Values still stored as text</td>
+<td>Parse and validate upstream</td>
+</tr>
+<tr class="even">
+<td>filter returns a column subset</td>
+<td>Used label-selection method for a predicate</td>
+<td>Use loc with a Boolean mask or fixed query</td>
+</tr>
+<tr class="odd">
+<td>Empty report interpreted as zero holdings</td>
+<td>Screen result confused with full population</td>
+<td>Retain criteria and counts; report no matches</td>
+</tr>
+<tr class="even">
+<td>Query input behaves unexpectedly</td>
+<td>Expression text assembled dynamically</td>
+<td>Keep expressions authored and validate value parameters</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="71014-exercises">7.10.14 Exercises</h2>
+<ol type="1">
+<li>Request all eligible equity rows and verify the order ALPHA, BETA, GAMMA.</li>
+<li>Set floor to 600 and explain which boundary values remain.</li>
+<li>Reverse the source records and verify that a limit-one report still returns ALPHA.</li>
+<li>Compare filtering before head with taking head before filtering for the bond criterion.</li>
+<li>Add a second eligible value tied at the cutoff and specify whether to preserve the maximum-row rule or include all ties.</li>
+<li>Write an equivalent fixed query for an authored two-sector screen and compare it with isin-based filtering.</li>
+<li>Explain why a missing unselected market value still causes validation to fail.</li>
+<li>Design evidence fields that would let a reviewer distinguish no matches, rejected input and output truncation.</li>
+</ol>
+<h2 id="71015-primary-references">7.10.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.sort_values.html">pandas 2.2.3: DataFrame.sort_values</a>, for sort keys, directions, stability and missing-value placement.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.DataFrame.query.html">pandas 2.2.3: DataFrame.query</a>, for expression syntax, local values and execution considerations.</li>
+</ul>
+<p>Versioned official references were checked. Financial fixture, reporting policy, implementation and tests are original instructional material.</p>
+<h2 id="71016-editorial-record">7.10.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined eligibility, deterministic ranking and report limits.</li>
+<li><strong>Technical + Source Review:</strong> checked official APIs, equivalent selectors, eight tests and fixture output.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, setup commands, subset interpretation and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> eight tests, demonstration and compilation passed on the stated Linux runtime. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.11 — Grouping and Aggregation.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.09-date-and-time-indexes.html">Previous · 7.9 — Date and Time Indexes</a><a href="7.11-grouping-and-aggregation.html">Next · 7.11 — Grouping and Aggregation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.8 — Numerical Integration</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="178--numerical-integration">17.8 — Numerical Integration</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Interpret definite integrals as accumulated value and expectation; derive midpoint, trapezoidal, and Simpson quadrature; understand convergence, smoothness, and truncation errors; price continuously paid cash flows; calculate distribution probabilities and payoff expectations; use SciPy quadrature; and validate numerical results against analytic benchmarks.</p>
+<h2 id="1-why-numerical-integration-matters-in-finance">1. Why numerical integration matters in finance</h2>
+<p>Financial calculations frequently aggregate a continuously varying quantity or average a payoff over a probability distribution. Applications include continuously paid cash flows, expected loss, option payoff expectations, probability calculations, and risk measures.</p>
+<p>A definite integral is an accumulation:</p>
+<p><strong>I=∫ₐᵇf(x)dx</strong>.</p>
+<p>When a closed-form antiderivative is unavailable or inconvenient, numerical integration approximates I using finite evaluations of f.</p>
+<h2 id="2-integral-as-accumulated-value">2. Integral as accumulated value</h2>
+<p>If f(t) is a cash-flow rate in dollars per year, then</p>
+<p><strong>∫₀ᵀ f(t)dt</strong></p>
+<p>is the undiscounted amount paid over T years.</p>
+<p>If f(x) is a probability density, then</p>
+<p><strong>∫ₐᵇ f(x)dx</strong></p>
+<p>is the probability of a random variable falling in [a,b], subject to the model.</p>
+<p>The units and interpretation of the integrand determine what the integral means economically.</p>
+<h2 id="3-riemann-sums-and-discretization">3. Riemann sums and discretization</h2>
+<p>Partition [a,b] into n equal subintervals of width:</p>
+<p><strong>h=(b−a)/n</strong>.</p>
+<p>A Riemann sum approximates the area by weighted rectangles. Refining n generally improves accuracy for well-behaved functions, but costs more evaluations.</p>
+<p>Numerical integration is a balance between truncation error, floating-point error, and computational expense.</p>
+<h2 id="4-composite-midpoint-rule">4. Composite midpoint rule</h2>
+<p>The midpoint approximation is:</p>
+<p><strong>I_mid≈h Σᵢ₌₀ⁿ⁻¹ f(a+(i+1/2)h)</strong>.</p>
+<p>For f(x)=x on [0,1], the one-panel midpoint is x=.5, yielding the exact integral .5.</p>
+<p>For sufficiently smooth functions, composite midpoint error is generally O(h²).</p>
+<h2 id="5-composite-trapezoidal-rule">5. Composite trapezoidal rule</h2>
+<p>The trapezoidal approximation is:</p>
+<p><strong>I_trap≈h[f(a)/2+Σᵢ₌₁ⁿ⁻¹ f(a+ih)+f(b)/2]</strong>.</p>
+<p>For f(x)=x on [0,1], one trapezoid gives (0+1)/2=.5, the exact result.</p>
+<p>For sufficiently smooth functions, composite trapezoidal error is generally O(h²).</p>
+<h2 id="6-composite-simpsons-rule">6. Composite Simpson's rule</h2>
+<p>Composite Simpson quadrature uses piecewise quadratic interpolation and requires an even number of panels:</p>
+<p><strong>I_S≈(h/3)[f(x₀)+4f(x₁)+2f(x₂)+⋯+4f(xₙ₋₁)+f(xₙ)]</strong>.</p>
+<p>For f(x)=x² over [0,1] with n=2:</p>
+<p><strong>I_S=(1/6)[0+4(.25)+1]=1/3</strong>.</p>
+<p>For sufficiently smooth functions, composite Simpson error is generally O(h⁴). It integrates polynomials of degree at most three exactly in exact arithmetic.</p>
+<h2 id="7-error-orders-and-smoothness">7. Error orders and smoothness</h2>
+<p>The usual O(h²) and O(h⁴) error statements rely on sufficient differentiability and bounded derivatives.</p>
+<p>Discontinuities, kinks, endpoint singularities, rapidly oscillating functions, and heavy tails can degrade performance. When known discontinuities exist, splitting the integral into smooth pieces often improves reliability.</p>
+<p>A small difference between successive refinements is useful evidence but does not prove the true error is small.</p>
+<h2 id="8-worked-integration-benchmark">8. Worked integration benchmark</h2>
+<p>Consider:</p>
+<p><strong>I=∫₀¹x²dx=1/3</strong>.</p>
+<p>Use midpoint, trapezoid, and Simpson methods with progressively refined grids. Compare each approximation against 1/3 and record absolute error:</p>
+<p><strong>error=|I_approx−1/3|</strong>.</p>
+<p>This is an essential acceptance test for a numerical quadrature implementation.</p>
+<h2 id="9-probability-density-and-cumulative-distribution">9. Probability density and cumulative distribution</h2>
+<p>For a random variable X with density p(x), the cumulative distribution function is:</p>
+<p><strong>F(z)=∫₋∞ᶻp(x)dx</strong>.</p>
+<p>For the standard normal distribution:</p>
+<p><strong>φ(x)=exp(−x²/2)/√(2π)</strong>.</p>
+<p>Using symmetry:</p>
+<p><strong>Φ(z)=.5+∫₀ᶻφ(x)dx</strong>, interpreted as a signed integral for negative z.</p>
+<p>Numerical integration can approximate Φ, although specialized library functions are generally more efficient and accurate.</p>
+<h2 id="10-expected-value-as-an-integral">10. Expected value as an integral</h2>
+<p>For a continuous random variable with density p(x):</p>
+<p><strong>E[g(X)]=∫g(x)p(x)dx</strong>.</p>
+<p>If X is uniform on [0,1]:</p>
+<p><strong>E[X]=∫₀¹x dx=.5</strong>.</p>
+<p><strong>E[X²]=∫₀¹x²dx=1/3</strong>.</p>
+<p>Thus:</p>
+<p><strong>Var(X)=E[X²]−E[X]²=1/3−1/4=1/12</strong>.</p>
+<p>This connection between integration and moments underpins financial risk analytics.</p>
+<h2 id="11-expected-payoff-example">11. Expected payoff example</h2>
+<p>Suppose X is uniform on [0,1] and a payoff is:</p>
+<p><strong>H(X)=max(X−.5,0)</strong>.</p>
+<p>Then:</p>
+<p><strong>E[H]=∫.5¹(x−.5)dx=.125</strong>.</p>
+<p>If the payoff is received at time T and discounted continuously at rate r under an appropriate valuation model, its present value is:</p>
+<p><strong>PV=e^(−rT)×.125</strong>.</p>
+<p>This is an illustrative payoff expectation, not a claim that the uniform model is a realistic market model.</p>
+<h2 id="12-continuous-cash-flow-present-value">12. Continuous cash-flow present value</h2>
+<p>For continuous cash-flow intensity c(t) and continuously compounded rate r:</p>
+<p><strong>PV=∫₀ᵀc(t)e^(−rt)dt</strong>.</p>
+<p>If c(t)=C is constant and r≠0:</p>
+<p><strong>PV=C(1−e^(−rT))/r</strong>.</p>
+<p>At r=0, the limiting value is <strong>PV=CT</strong>.</p>
+<p>For C=100, T=2, r=.05:</p>
+<p><strong>PV=100(1−e^(−.1))/.05≈190.325</strong>.</p>
+<p>The expression <strong>−expm1(−rT)</strong> improves numerical stability when rT is small.</p>
+<h2 id="13-risk-neutral-expectation-and-pricing">13. Risk-neutral expectation and pricing</h2>
+<p>Under suitable no-arbitrage assumptions and a risk-neutral measure Q, a terminal payoff H(S_T) can be valued as:</p>
+<p><strong>V₀=e^(−rT)E_Q[H(S_T)]</strong>,</p>
+<p>for constant continuously compounded r and the corresponding market model.</p>
+<p>If the terminal asset price has density p_Q(s):</p>
+<p><strong>V₀=e^(−rT)∫H(s)p_Q(s)ds</strong>.</p>
+<p>In practice, the integration domain may be infinite, the density may be nontrivial, and the model may require more advanced numerical methods.</p>
+<h2 id="14-tail-truncation-and-infinite-intervals">14. Tail truncation and infinite intervals</h2>
+<p>Normal and lognormal distributions have unbounded support. Replacing an infinite integral with a finite interval introduces truncation error.</p>
+<p>For a normal distribution, integrating only over [−3,3] excludes nonzero tail probability. The amount excluded should be quantified if it matters to risk or pricing.</p>
+<p>Tail-sensitive payoffs may require much wider bounds or specialized quadrature.</p>
+<p>For the standard normal distribution, the upper tail at a nonnegative threshold z equals its lower tail at −z:</p>
+<p><strong>P(Z&gt;z)=P(Z&lt;−z)=erfc(z/√2)/2</strong>.</p>
+<p>Here erfc is the complementary error function. Evaluate the small probability directly; subtracting a rounded CDF from one can give zero even when the tail is positive. For example, at z=9 the tail is approximately 1.12859×10⁻¹⁹. The reference below includes a separate bounded normal-tail helper for z in [0,20]. It is not a quadrature error estimator; use a specialized log-CDF/log-survival implementation for more extreme tails and verify precision for the intended use.</p>
+<h2 id="15-scipy-adaptive-quadrature">15. SciPy adaptive quadrature</h2>
+<p>SciPy's <code>quad</code> uses adaptive numerical integration and can handle many finite and infinite intervals.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from math import exp
+from scipy.integrate import quad
+
+value, estimated_error = quad(lambda x: x * x, 0.0, 1.0)
+assert abs(value - 1.0 / 3.0) &lt; 1e-10
+
+rate, horizon, cashflow = 0.05, 2.0, 100.0
+pv, err = quad(lambda t: cashflow * exp(-rate * t), 0.0, horizon)
+analytic = cashflow * (-__import__("math").expm1(-rate * horizon)) / rate
+assert abs(pv - analytic) &lt; 1e-8</code></pre>
+<p>The estimated error is an algorithmic diagnostic, not a universal proof of correctness. Review SciPy warnings and validate against independent benchmarks when possible.</p>
+<h2 id="16-quadrature-versus-monte-carlo">16. Quadrature versus Monte Carlo</h2>
+<p>Deterministic quadrature is often effective in one or a few dimensions for smooth functions.</p>
+<p>For d-dimensional tensor-product integration with m grid points per dimension, evaluation count scales as <strong>m^d</strong>, which becomes prohibitive as d grows.</p>
+<p>Monte Carlo methods have sampling error typically proportional to <strong>1/√N</strong> under standard assumptions and may be more practical in high dimensions. Monte Carlo methods are introduced in Chapter 18.</p>
+<h2 id="17-complete-standard-library-reference-implementation">17. Complete standard-library reference implementation</h2>
+<p>Save as <code>numerical_integration.py</code>. This implementation includes midpoint, trapezoid, Simpson, normal CDF approximation, direct normal-tail probability, continuous annuity valuation, and payoff expectation, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.8: fixed-grid quadrature with explicit domain and finite-report rules."""
+
+import math
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Callable, Union
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def _panels(n: int, even: bool = False) -&gt; None:
+    if type(n) is not int or n &lt; 1 or (even and n % 2):
+        raise ValueError("positive panel count required; Simpson needs even panels")
+
+
+def _nodes(a: float, b: float, n: int, kind: str) -&gt; tuple[list[float], Fraction]:
+    a = _coordinate(a)
+    b = _coordinate(b)
+    _panels(n, kind == "simpson")
+    if a &gt;= b:
+        raise ValueError("strictly increasing bounds required")
+    left = Fraction.from_float(a)
+    right = Fraction.from_float(b)
+    h = (right - left) / n
+    if kind == "midpoint":
+        points = [float(left + (Fraction(i) + Fraction(1, 2)) * h) for i in range(n)]
+        if not all(a &lt; x &lt; b for x in points):
+            raise ValueError("midpoints must be representable inside panels")
+    else:
+        points = [float(left + i * h) for i in range(n + 1)]
+    if any(points[i] &gt;= points[i + 1] for i in range(len(points) - 1)):
+        raise ValueError("grid requires distinct representable coordinates")
+    return points, h
+
+
+def check(f: Callable[[float], float], a: float, b: float, n: int) -&gt; None:
+    if not callable(f):
+        raise ValueError("callable required")
+    _nodes(a, b, n, "trapezoid")
+
+
+def evaluate(f: Callable[[float], float], x: float) -&gt; float:
+    return _call(f, x)
+
+
+def _quad_exact(
+    f: Callable[[float], Union[float, Fraction]],
+    a: float,
+    b: float,
+    n: int,
+    kind: str,
+    internal: bool = False,
+) -&gt; Fraction:
+    if not callable(f):
+        raise ValueError("callable required")
+    points, h = _nodes(a, b, n, kind)
+    total = Fraction(0)
+    for i, x in enumerate(points):
+        raw = f(x)
+        value = raw if internal and isinstance(raw, Fraction) else _number(raw)
+        if kind == "midpoint":
+            weight = Fraction(1)
+        elif kind == "trapezoid":
+            weight = Fraction(1, 2) if i in (0, n) else Fraction(1)
+        else:
+            weight = Fraction(1) if i in (0, n) else Fraction(4 if i % 2 else 2)
+        total += weight * value
+    return total * h / (3 if kind == "simpson" else 1)
+
+
+def midpoint(f: Callable[[float], float], a: float, b: float, n: int = 1000) -&gt; float:
+    return _float(_quad_exact(f, a, b, n, "midpoint"))
+
+
+def trapezoid(f: Callable[[float], float], a: float, b: float, n: int = 1000) -&gt; float:
+    return _float(_quad_exact(f, a, b, n, "trapezoid"))
+
+
+def simpson(f: Callable[[float], float], a: float, b: float, n: int = 1000) -&gt; float:
+    return _float(_quad_exact(f, a, b, n, "simpson"))
+
+
+def normal_pdf(x: float) -&gt; float:
+    x = _float(_number(x))
+    value = math.exp(-x * x / 2) / math.sqrt(2 * math.pi)
+    if value == 0:
+        raise ValueError("normal density outside nonzero float reporting range")
+    return value
+
+
+def normal_cdf_integrated(z: float, n: int = 2000) -&gt; float:
+    z = _float(_number(z))
+    _panels(n, True)
+    if abs(z) &gt; 6:
+        raise ValueError(
+            "educational integrated CDF restricted to |z|&lt;=6; use specialized tails"
+        )
+    if z == 0:
+        return 0.5
+    area = simpson(normal_pdf, 0, abs(z), n)
+    value = 0.5 + area if z &gt; 0 else 0.5 - area
+    if not 0 &lt;= value &lt;= 1:
+        raise ValueError("quadrature probability outside [0,1]; refine panels")
+    return value
+
+
+def normal_tail_probability(z: float) -&gt; float:
+    """Return P(Z&gt;z)=P(Z&lt;-z) for standard normal and 0 &lt;= z &lt;= 20."""
+    exact_z = _number(z)
+    if not 0 &lt;= exact_z &lt;= 20:
+        raise ValueError("normal-tail teaching helper requires 0 &lt;= z &lt;= 20")
+    result = math.erfc(_float(exact_z) / math.sqrt(2)) / 2
+    if not 0 &lt; result &lt;= 0.5:
+        raise ValueError("normal-tail probability outside reporting range")
+    return result
+
+
+def _decimal(q: Fraction) -&gt; Decimal:
+    return Decimal(q.numerator) / Decimal(q.denominator)
+
+
+def _discount(value: Fraction, rate: Fraction, horizon: Fraction) -&gt; Fraction:
+    if value == 0 or rate == 0 or horizon == 0:
+        return value
+    try:
+        with localcontext(
+            Context(
+                prec=100,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            discounted = _decimal(value) * (-_decimal(rate * horizon)).exp()
+            if discounted == 0:
+                raise ValueError("nonzero discounted amount below Decimal range")
+            return Fraction(discounted)
+    except DecimalException as exc:
+        raise ValueError("discount calculation outside Decimal range") from exc
+
+
+def discounted_continuous_cashflow(
+    rate: float, horizon: float, annual_cashflow: float, n: int = 1000
+) -&gt; float:
+    endpoint = _coordinate(horizon)
+    exact_rate = _number(rate)
+    exact_horizon = _number(horizon)
+    amount = _number(annual_cashflow)
+    if exact_horizon &lt;= 0:
+        raise ValueError("positive horizon required")
+    result = _quad_exact(
+        lambda t: _discount(amount, exact_rate, _number(t)), 0, endpoint, n, "simpson", True
+    )
+    return _float(result)
+
+
+def discounted_payoff_expectation(
+    payoff: Callable[[float], float],
+    pdf: Callable[[float], float],
+    a: float,
+    b: float,
+    n: int = 1000,
+    rate: float = 0,
+    horizon: float = 0,
+) -&gt; float:
+    exact_rate = _number(rate)
+    exact_horizon = _number(horizon)
+    if exact_horizon &lt; 0:
+        raise ValueError("nonnegative payoff horizon required")
+
+    def integrand(x: float) -&gt; Fraction:
+        amount = _number(_call(payoff, x))
+        density = _number(_call(pdf, x))
+        if density &lt; 0:
+            raise ValueError("nonnegative density required")
+        return amount * density
+
+    expectation = _quad_exact(integrand, a, b, n, "simpson", True)
+    return _float(_discount(expectation, exact_rate, exact_horizon))
+
+
+class IntegrationTests(unittest.TestCase):
+    def test_01_midpoint(self) -&gt; None:
+        self.assertAlmostEqual(midpoint(lambda x: x, 0, 1, 10), 0.5)
+
+    def test_02_trapezoid(self) -&gt; None:
+        self.assertAlmostEqual(trapezoid(lambda x: x, 0, 1, 10), 0.5)
+
+    def test_03_simpson_quadratic(self) -&gt; None:
+        self.assertAlmostEqual(simpson(lambda x: x * x, 0, 1, 10), 1 / 3)
+
+    def test_04_simpson_cubic(self) -&gt; None:
+        self.assertAlmostEqual(simpson(lambda x: x**3, 0, 1, 10), 0.25)
+
+    def test_05_normal_half(self) -&gt; None:
+        self.assertEqual(normal_cdf_integrated(0), 0.5)
+        self.assertEqual(normal_tail_probability(0), 0.5)
+        self.assertTrue(
+            math.isclose(normal_tail_probability(9), 1.12858840595384e-19, rel_tol=1e-13)
+        )
+        with self.assertRaises(ValueError):
+            normal_tail_probability(21)
+
+    def test_06_normal_symmetry(self) -&gt; None:
+        self.assertAlmostEqual(normal_cdf_integrated(-1) + normal_cdf_integrated(1), 1)
+
+    def test_07_cashflow_zero_rate(self) -&gt; None:
+        self.assertAlmostEqual(discounted_continuous_cashflow(0, 2, 100), 200)
+
+    def test_08_cashflow_positive_rate(self) -&gt; None:
+        self.assertAlmostEqual(
+            discounted_continuous_cashflow(0.05, 2, 100),
+            100 * (-math.expm1(-0.1)) / 0.05,
+            places=8,
+        )
+
+    def test_09_constant(self) -&gt; None:
+        self.assertAlmostEqual(simpson(lambda x: 3, 0, 2, 10), 6)
+
+    def test_10_odd_panels(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simpson(lambda x: x, 0, 1, 3)
+
+    def test_11_invalid_bounds(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            midpoint(lambda x: x, 1, 0)
+
+    def test_12_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            trapezoid(lambda x: float("nan"), 0, 1, 2)
+
+
+if __name__ == "__main__":
+    print("Integral x^2 on [0,1]:", simpson(lambda x: x * x, 0, 1))
+    print("Normal CDF(1):", normal_cdf_integrated(1))
+    print("Continuous annuity:", discounted_continuous_cashflow(0.05, 2, 100))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python numerical_integration.py
+python -m compileall -q numerical_integration.py</code></pre>
+<p><strong>Scope limits:</strong> This is educational fixed-grid quadrature. It does not automatically detect singularities, certify error bounds, integrate infinite domains directly, or perform adaptive refinement. The normal CDF approximation still integrates from zero and loses relative accuracy toward the tails; its educational domain is now restricted to|z|≤6 rather than reporting arbitrary extreme values. Use specialized CDF/survival functions outside that domain or for relative-tail accuracy. Scoped source runs and independent numerical expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-integration-review/README.md">Section 17.8 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<p><strong>Numeric/domain contract:</strong> Finite Python int/float inputs and callback values only, booleans excluded. Float nodes use rational binary endpoint coordinates before rounding and reject repeated or unrepresentable midpoint coordinates. Bounds must strictly increase; reverse orientation explicitly by negating a supported swapped-bound integral. Panel counts are positive integers; Simpson requires even panels, including CDF(0) validation. Integer/displayed-decimal callback quantities are accumulated and weighted rationally before float reporting. This preserves supplied values but cannot undo rounding already performed inside a callback. Required nonzero final outputs must remain finite/nonzero or raise ValueError. No error bound or stopping tolerance is implemented by these fixed-grid APIs.</p>
+<p>Financial wrappers combine cashflow/density, quadrature weights and100-digit Decimal continuous discounting before final float reporting, avoiding avoidable intermediate overflow/underflow. Callback densities must be nonnegative; normalization, truncation and valuation measure remain caller responsibilities. <code>discounted_payoff_expectation</code> now accepts explicit <code>rate</code> and <code>horizon</code>; defaults0/0 preserve its former undiscounted expectation. A nonzero horizon with nonzero rate applies exp(−rate*horizon). It is not an automatic risk-neutral or market pricing engine. Zero cashflow avoids irrelevant exponentiation. Normal probabilities outside[0,1] reject rather than clip; remaining quadrature/relative-tail error within the disclosed CDF domain is not certified. The separate normal-tail helper evaluates erfc directly, with a selected bounded-domain comparison against independent high-precision positive-integral expectations; see <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f165-f185-model-boundaries-2026-12-21/README.md">model-boundary evidence</a>. Its selected relative-error observations are not a uniform error certificate for libm or arbitrary integrals.</p>
+<h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the reference implementation and record Python version.</li>
+<li>Integrate x² on[0,1] using midpoint quadrature with n=2,10,100.</li>
+<li>Repeat at the same n using trapezoidal quadrature.</li>
+<li>Repeat at the same even n using Simpson quadrature.</li>
+<li>Compare all three results with 1/3.</li>
+<li>Increase panel counts and record error trends.</li>
+<li>Verify Simpson's exactness for a cubic polynomial.</li>
+<li>Approximate Φ(1) and check symmetry with Φ(−1).</li>
+<li>Price a constant continuously paid cash flow.</li>
+<li>Compare numerical cash-flow PV with the analytic formula.</li>
+<li>Evaluate uniform[0,1] payoff max(x−.5,0): undiscounted expectation.125; separately set rate=.05,horizon=2 to obtain exp(−.1)/8. Split at the kink when needed; do not conflate expectation and discounted PV.</li>
+<li>Run reference tests locally and retain outputs for deferred Book 1 QA.</li>
+</ol>
+<h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
+<h3 id="exercise-01--definite-integral">Exercise 01 — Definite integral</h3>
+<p><strong>Problem:</strong> Integrate 1 over [0,3].</p>
+<p><strong>Worked solution:</strong> Area=3.</p>
+<h3 id="exercise-02--linear-integrand">Exercise 02 — Linear integrand</h3>
+<p><strong>Problem:</strong> Integrate x over [0,1].</p>
+<p><strong>Worked solution:</strong> Result=1/2.</p>
+<h3 id="exercise-03--quadratic-integrand">Exercise 03 — Quadratic integrand</h3>
+<p><strong>Problem:</strong> Integrate x² over [0,1].</p>
+<p><strong>Worked solution:</strong> Result=1/3.</p>
+<h3 id="exercise-04--cubic-integrand">Exercise 04 — Cubic integrand</h3>
+<p><strong>Problem:</strong> Integrate x³ over [0,1].</p>
+<p><strong>Worked solution:</strong> Result=1/4.</p>
+<h3 id="exercise-05--interval-orientation">Exercise 05 — Interval orientation</h3>
+<p><strong>Problem:</strong> Integrate f from b to a.</p>
+<p><strong>Worked solution:</strong> Reversing limits changes the sign.</p>
+<h3 id="exercise-06--midpoint-rule">Exercise 06 — Midpoint rule</h3>
+<p><strong>Problem:</strong> f(x)=x, interval [0,1], one panel.</p>
+<p><strong>Worked solution:</strong> Midpoint=.5; approximation=.5.</p>
+<h3 id="exercise-07--trapezoid-rule">Exercise 07 — Trapezoid rule</h3>
+<p><strong>Problem:</strong> f(x)=x, interval [0,1], one panel.</p>
+<p><strong>Worked solution:</strong> (.5)(f(0)+f(1))=.5.</p>
+<h3 id="exercise-08--simpson-rule">Exercise 08 — Simpson rule</h3>
+<p><strong>Problem:</strong> f(x)=x², interval [0,1], two panels.</p>
+<p><strong>Worked solution:</strong> (1/6)[0+4(.25)+1]=1/3.</p>
+<h3 id="exercise-09--panel-count">Exercise 09 — Panel count</h3>
+<p><strong>Problem:</strong> Composite Simpson with n=7.</p>
+<p><strong>Worked solution:</strong> Invalid; use an even number of panels.</p>
+<h3 id="exercise-10--grid-spacing">Exercise 10 — Grid spacing</h3>
+<p><strong>Problem:</strong> Interval [0,2], n=10.</p>
+<p><strong>Worked solution:</strong> h=.2.</p>
+<h3 id="exercise-11--midpoint-nodes">Exercise 11 — Midpoint nodes</h3>
+<p><strong>Problem:</strong> [0,1], n=2.</p>
+<p><strong>Worked solution:</strong> Nodes .25 and .75.</p>
+<h3 id="exercise-12--trapezoid-nodes">Exercise 12 — Trapezoid nodes</h3>
+<p><strong>Problem:</strong> [0,1], n=2.</p>
+<p><strong>Worked solution:</strong> Nodes 0,.5,1.</p>
+<h3 id="exercise-13--simpson-weights">Exercise 13 — Simpson weights</h3>
+<p><strong>Problem:</strong> n=4 panels.</p>
+<p><strong>Worked solution:</strong> Weights 1,4,2,4,1.</p>
+<h3 id="exercise-14--error-behavior">Exercise 14 — Error behavior</h3>
+<p><strong>Problem:</strong> Smooth f, trapezoid with h halved.</p>
+<p><strong>Worked solution:</strong> Leading error often decreases by factor about 4.</p>
+<h3 id="exercise-15--simpson-error">Exercise 15 — Simpson error</h3>
+<p><strong>Problem:</strong> Smooth f, h halved.</p>
+<p><strong>Worked solution:</strong> Leading error often decreases by factor about 16.</p>
+<h3 id="exercise-16--exact-polynomial">Exercise 16 — Exact polynomial</h3>
+<p><strong>Problem:</strong> Simpson applied to cubic.</p>
+<p><strong>Worked solution:</strong> Exact in exact arithmetic on uniform panels.</p>
+<h3 id="exercise-17--discontinuity">Exercise 17 — Discontinuity</h3>
+<p><strong>Problem:</strong> Payoff with jump.</p>
+<p><strong>Worked solution:</strong> Split integration at discontinuity if possible.</p>
+<h3 id="exercise-18--improper-integral">Exercise 18 — Improper integral</h3>
+<p><strong>Problem:</strong> Integrand singular at endpoint.</p>
+<p><strong>Worked solution:</strong> Use suitable transforms or specialized quadrature.</p>
+<h3 id="exercise-19--infinite-interval">Exercise 19 — Infinite interval</h3>
+<p><strong>Problem:</strong> Normal density over all real numbers.</p>
+<p><strong>Worked solution:</strong> Total probability=1.</p>
+<h3 id="exercise-20--normal-symmetry">Exercise 20 — Normal symmetry</h3>
+<p><strong>Problem:</strong> Φ(0).</p>
+<p><strong>Worked solution:</strong> Value=.5.</p>
+<h3 id="exercise-21--normal-symmetry-2">Exercise 21 — Normal symmetry 2</h3>
+<p><strong>Problem:</strong> Φ(−z)+Φ(z).</p>
+<p><strong>Worked solution:</strong> Sum=1.</p>
+<h3 id="exercise-22--normal-density">Exercise 22 — Normal density</h3>
+<p><strong>Problem:</strong> φ(x).</p>
+<p><strong>Worked solution:</strong> exp(−x²/2)/√(2π).</p>
+<h3 id="exercise-23--expected-value">Exercise 23 — Expected value</h3>
+<p><strong>Problem:</strong> X uniform on [0,1].</p>
+<p><strong>Worked solution:</strong> E[X]=∫₀¹x dx=.5.</p>
+<h3 id="exercise-24--second-moment">Exercise 24 — Second moment</h3>
+<p><strong>Problem:</strong> X uniform on [0,1].</p>
+<p><strong>Worked solution:</strong> E[X²]=1/3.</p>
+<h3 id="exercise-25--variance">Exercise 25 — Variance</h3>
+<p><strong>Problem:</strong> Uniform [0,1].</p>
+<p><strong>Worked solution:</strong> Var(X)=1/3−1/4=1/12.</p>
+<h3 id="exercise-26--payoff-expectation">Exercise 26 — Payoff expectation</h3>
+<p><strong>Problem:</strong> X uniform [0,1], payoff max(X−.5,0).</p>
+<p><strong>Worked solution:</strong> Expected payoff=∫.5¹(x−.5)dx=.125.</p>
+<h3 id="exercise-27--discounting">Exercise 27 — Discounting</h3>
+<p><strong>Problem:</strong> Continuous rate r, payoff at T.</p>
+<p><strong>Worked solution:</strong> PV=e^(−rT)×expected payoff.</p>
+<h3 id="exercise-28--continuous-annuity">Exercise 28 — Continuous annuity</h3>
+<p><strong>Problem:</strong> Constant payment intensity C, r=0.</p>
+<p><strong>Worked solution:</strong> PV=CT.</p>
+<h3 id="exercise-29--continuous-annuity-positive-rate">Exercise 29 — Continuous annuity positive rate</h3>
+<p><strong>Problem:</strong> C constant, r&gt;0.</p>
+<p><strong>Worked solution:</strong> PV=C(1−e^(−rT))/r.</p>
+<h3 id="exercise-30--small-rate-stability">Exercise 30 — Small-rate stability</h3>
+<p><strong>Problem:</strong> 1−exp(−x) for small x.</p>
+<p><strong>Worked solution:</strong> Compute as −expm1(−x).</p>
+<h3 id="exercise-31--continuous-annuity-example">Exercise 31 — Continuous annuity example</h3>
+<p><strong>Problem:</strong> C=100, T=2, r=.05.</p>
+<p><strong>Worked solution:</strong> PV=100(1−e^(−.1))/.05≈190.325.</p>
+<h3 id="exercise-32--continuous-cashflow">Exercise 32 — Continuous cashflow</h3>
+<p><strong>Problem:</strong> c(t) variable.</p>
+<p><strong>Worked solution:</strong> PV=∫₀ᵀc(t)e^(−rt)dt.</p>
+<h3 id="exercise-33--risk-neutral-pricing">Exercise 33 — Risk-neutral pricing</h3>
+<p><strong>Problem:</strong> Terminal payoff H(S_T).</p>
+<p><strong>Worked solution:</strong> Price=e^(−rT)E_Q[H(S_T)] under stated assumptions.</p>
+<h3 id="exercise-34--density-pricing">Exercise 34 — Density pricing</h3>
+<p><strong>Problem:</strong> Terminal density p(s).</p>
+<p><strong>Worked solution:</strong> E[H]=∫H(s)p(s)ds.</p>
+<h3 id="exercise-35--density-normalization">Exercise 35 — Density normalization</h3>
+<p><strong>Problem:</strong> Numerical pdf integrates to .98.</p>
+<p><strong>Worked solution:</strong> Check truncation or model error before pricing.</p>
+<h3 id="exercise-36--tail-truncation">Exercise 36 — Tail truncation</h3>
+<p><strong>Problem:</strong> Integrate normal only on [−3,3].</p>
+<p><strong>Worked solution:</strong> Missing tail mass; quantify error.</p>
+<h3 id="exercise-37--monte-carlo-comparison">Exercise 37 — Monte Carlo comparison</h3>
+<p><strong>Problem:</strong> Integration versus simulation.</p>
+<p><strong>Worked solution:</strong> Deterministic quadrature can be efficient in low dimensions.</p>
+<h3 id="exercise-38--curse-of-dimensionality">Exercise 38 — Curse of dimensionality</h3>
+<p><strong>Problem:</strong> Tensor grid with m points per dimension, d dimensions.</p>
+<p><strong>Worked solution:</strong> Evaluation count grows as m^d.</p>
+<h3 id="exercise-39--tolerance">Exercise 39 — Tolerance</h3>
+<p><strong>Problem:</strong> Two successive approximations differ by 1e−6.</p>
+<p><strong>Worked solution:</strong> Difference is a convergence diagnostic, not an absolute error proof.</p>
+<h3 id="exercise-40--audit">Exercise 40 — Audit</h3>
+<p><strong>Problem:</strong> Numerical integration result.</p>
+<p><strong>Worked solution:</strong> Record domain, units, method, panels, tolerances, tail treatment, and benchmark.</p>
+<h2 id="20-troubleshooting">20. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simpson rejects n</td>
+<td>Odd panel count</td>
+<td>Use even n</td>
+</tr>
+<tr class="even">
+<td>Integrand becomes nonfinite</td>
+<td>Singular point or invalid model</td>
+<td>Check domain or split interval</td>
+</tr>
+<tr class="odd">
+<td>Numerical PV differs from analytic</td>
+<td>Discount convention mismatch</td>
+<td>Align compounding and payment units</td>
+</tr>
+<tr class="even">
+<td>Normal probability does not sum to one</td>
+<td>Truncated tails or poor resolution</td>
+<td>Extend bounds and quantify tail mass</td>
+</tr>
+<tr class="odd">
+<td>Error stops decreasing</td>
+<td>Floating-point limitations</td>
+<td>Use adaptive method or higher precision</td>
+</tr>
+<tr class="even">
+<td>Integration is very slow</td>
+<td>Too many grid points</td>
+<td>Use adaptive quadrature</td>
+</tr>
+<tr class="odd">
+<td>Payoff has a kink</td>
+<td>Nonsmooth integrand</td>
+<td>Split at strike or kink</td>
+</tr>
+<tr class="even">
+<td>Extreme-tail CDF inaccurate</td>
+<td>Cancellation</td>
+<td>Use specialized survival/CDF functions</td>
+</tr>
+<tr class="odd">
+<td>Test results unavailable</td>
+<td>QA intentionally deferred</td>
+<td>Execute and retain evidence later</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="21-publication-status">21. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.9 — Interpolation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html">SciPy integrate.quad</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a> — for the direct-tail implementation, see also the <a href="https://docs.python.org/3.12/library/math.html#math.erfc">Python 3.12 erfc contract</a>.</li>
+<li><a href="https://dlmf.nist.gov/7.1">NIST Digital Library of Mathematical Functions, §7.1 (normal probability notation)</a>.</li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://fncbook.com/integration/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical integration</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/6-key-terms">OpenStax Introductory Statistics 2e Ch. 6, normal model and standardization</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings preserving their original precision policy independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-integration-interpolation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.07-portfolio-optimization.html">Previous · 17.7 — Portfolio Optimization</a><a href="17.09-interpolation.html">Next · 17.9 — Interpolation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

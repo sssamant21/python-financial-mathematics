@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.2 — Principal, Rate, Term, and Payment</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="112--principal-rate-term-and-payment">11.2 — Principal, Rate, Term, and Payment</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define the four core variables of a level-payment loan; convert rate conventions consistently; derive payment and principal relationships; distinguish payment affordability from total borrowing cost; and build a validated Python reference model.</p>
+<h2 id="1-four-loan-variables">1. Four loan variables</h2>
+<p>A fully amortizing level-payment loan is characterized by four core quantities:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Typical unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L</td>
+<td>Initial loan principal</td>
+<td>Currency</td>
+</tr>
+<tr class="even">
+<td>i</td>
+<td>Effective interest rate per payment period</td>
+<td>Decimal per period</td>
+</tr>
+<tr class="odd">
+<td>n</td>
+<td>Number of scheduled payments</td>
+<td>Positive integer</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>Level payment at the end of each period</td>
+<td>Currency per period</td>
+</tr>
+</tbody>
+</table>
+</div><p>When three variables are specified, the fourth may be determined if the inputs describe a feasible loan under the assumed model. In particular, solving for the payment count requires a positive integer term; solving for a nonnegative rate requires a payment of at least L/n. Real contracts may require additional variables for fees, escrow, variable rates, balloon payments, and rounding.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Time 0        Period 1      Period 2                  Period n
+  |--------------|-------------|-------------------------|
+ +L             -A            -A                        -A</code></pre>
+<p>From the borrower's perspective, the initial advance is positive and repayments are negative.</p>
+<h2 id="2-loan-principal">2. Loan principal</h2>
+<p><strong>Principal</strong> is the amount initially borrowed, not necessarily the purchase price of the asset being financed. A down payment reduces the principal, while financed fees may increase it. For a $300,000 purchase with a $50,000 down payment and no financed fees, principal is $250,000.</p>
+<p>The original principal and outstanding balance differ after repayments begin. Chapter 11.6 studies the outstanding balance in detail.</p>
+<h2 id="3-interest-rate-use-matching-units">3. Interest rate: use matching units</h2>
+<p>A rate must be expressed for the same period as the payment schedule.</p>
+<p>For a quoted nominal annual rate with monthly compounding, the periodic rate is typically:</p>
+<p><strong>i_month = j_nominal / 12.</strong></p>
+<p>For an effective annual rate EAR, the equivalent monthly effective rate is:</p>
+<p><strong>i_month = (1 + EAR)^(1/12) - 1.</strong></p>
+<p>These conversions are not interchangeable. For example, a nominal annual 12% rate compounded monthly implies 1% per month and an effective annual rate of (1.01)^12 - 1, about 12.68%. By contrast, a 12% effective annual rate implies a monthly rate of (1.12)^(1/12) - 1, about 0.949%.</p>
+<p>An advertised APR may be a regulated disclosure measure that includes or reflects fees and jurisdiction-specific rules. Do not assume every disclosed APR can simply be divided by 12 without checking the contract and applicable convention. The lab helper named <code>monthly_rate_from_nominal_apr</code> assumes its input is the nominal annual interest rate compounded monthly; it is not a regulatory APR conversion.</p>
+<h2 id="4-loan-term-and-payment-count">4. Loan term and payment count</h2>
+<p>The loan term specifies how long repayment lasts. If payments occur monthly for 30 years, the count is:</p>
+<p><strong>n = 30 × 12 = 360 payments.</strong></p>
+<p>If payments occur quarterly for five years, n = 20. The payment count is distinct from the number of calendar years, and a missed or extra payment can change the actual repayment path.</p>
+<h2 id="5-derive-the-payment-equation">5. Derive the payment equation</h2>
+<p>For n equal end-of-period payments and a constant periodic rate i &gt; 0, the present value of repayments must equal the amount advanced:</p>
+<p><strong>L = A × [1 - (1+i)^(-n)] / i.</strong></p>
+<p>Solving for A gives:</p>
+<p><strong>A = L × i / [1 - (1+i)^(-n)].</strong></p>
+<p>When i = 0, use the continuous limiting case <strong>A = L/n</strong>. For positive i and finite n, A is greater than L/n because the borrower pays interest as well as principal.</p>
+<h2 id="6-worked-example--mortgage-style-loan">6. Worked example — mortgage-style loan</h2>
+<p>Suppose a borrower finances $250,000 for 30 years at a nominal 6% annual rate with monthly compounding and monthly end-of-period payments.</p>
+<ul>
+<li>Principal L = $250,000.</li>
+<li>Periodic rate i = 0.06/12 = 0.005.</li>
+<li>Payment count n = 30 × 12 = 360.</li>
+</ul>
+<p>The scheduled principal-and-interest payment is:</p>
+<p><strong>A = 250000 × 0.005 / [1 - (1.005)^(-360)] ≈ $1,498.88.</strong></p>
+<p>This excludes taxes, insurance, fees, and escrow. The model's unrounded total scheduled interest is <strong>360A - 250000</strong>. Actual loan statements may differ because lenders typically round payments and interest to cents under their contractual rules.</p>
+<h2 id="7-principal-payment-relationship">7. Principal-payment relationship</h2>
+<p>For fixed i and n, the payment scales linearly with principal. Doubling L doubles A.</p>
+<p>Conversely, the affordable principal implied by a known payment A is:</p>
+<p><strong>L = A × [1 - (1+i)^(-n)] / i</strong>, for i &gt; 0.</p>
+<p>For i = 0, <strong>L = A × n</strong>.</p>
+<p>This inverse calculation estimates the principal supported by a payment limit under the simple model; it is not a credit approval or underwriting decision.</p>
+<h2 id="8-sensitivity-and-trade-offs">8. Sensitivity and trade-offs</h2>
+<p>Holding principal and rate fixed, increasing the term usually lowers the periodic payment but increases total interest over the full schedule. Holding principal and term fixed, a higher rate raises the payment. A lower monthly payment therefore does not necessarily mean cheaper financing.</p>
+<p>A practical comparison should report payment, total scheduled interest, and other financing costs, using consistent rate and timing conventions.</p>
+<h2 id="9-hands-on-python-lab">9. Hands-on Python lab</h2>
+<p>Save as <code>loan_variables.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python loan_variables.py
+python -m compileall -q loan_variables.py</code></pre>
+<p>The lab evaluates the payment factor before scaling principal. It uses a local higher-precision Decimal calculation for total interest to avoid subtracting nearly equal float amounts or requiring a representable float payment. Inputs and returned values still follow a bounded float contract; nonzero values rounded to zero and nonfinite results are rejected.</p>
+<p>The standard-library lab includes <strong>12 reference tests</strong> for zero-rate and one-period loans, the payment equation, rate and term sensitivity, nominal-versus-effective rate conversion, total interest, inverse principal, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Loan inputs and payment: standard-library reference implementation."""
+from __future__ import annotations
+from decimal import Decimal, DecimalException, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import math
+from collections.abc import Callable
+import unittest
+
+def validate(principal: float, periodic_rate: float, periods: int) -&gt; None:
+    for value in (principal, periodic_rate):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError("principal and rate must be finite numeric")
+    if principal &lt;= 0 or periodic_rate &lt; 0:
+        raise ValueError("principal must be positive and rate nonnegative")
+    if isinstance(periods, bool) or not isinstance(periods, int) or periods &lt;= 0:
+        raise ValueError("periods must be a positive integer")
+
+def _checked(value: float, label: str, nonzero: bool = True) -&gt; float:
+    if not math.isfinite(value) or (nonzero and value &lt;= 0):
+        raise ValueError(f"{label} outside supported range")
+    return value
+
+def _payment_factor(rate: float, periods: int) -&gt; float:
+    if periods == 1:
+        return 1 + rate
+    try:
+        loss = -math.expm1(-periods * math.log1p(rate))
+    except OverflowError as exc:
+        raise ValueError("payment factor outside supported range") from exc
+    return _checked(rate / loss, "payment factor")
+
+def payment(principal: float, periodic_rate: float, periods: int) -&gt; float:
+    validate(principal, periodic_rate, periods)
+    amount = (principal / periods if periodic_rate == 0
+              else principal * _payment_factor(periodic_rate, periods))
+    return _checked(amount, "payment")
+
+def monthly_rate_from_annual_effective(annual_effective: float) -&gt; float:
+    if isinstance(annual_effective, bool) or not isinstance(annual_effective, (int, float)) or not math.isfinite(annual_effective) or annual_effective &lt; 0:
+        raise ValueError("annual effective rate must be finite and nonnegative")
+    result = math.expm1(math.log1p(annual_effective) / 12)
+    return _checked(result, "monthly rate", nonzero=(annual_effective != 0))
+
+def monthly_rate_from_nominal_apr(apr: float) -&gt; float:
+    if isinstance(apr, bool) or not isinstance(apr, (int, float)) or not math.isfinite(apr) or apr &lt; 0:
+        raise ValueError("APR must be finite and nonnegative")
+    return _checked(apr / 12, "monthly rate", nonzero=(apr != 0))
+
+def interest_total(principal: float, rate: float, periods: int) -&gt; float:
+    validate(principal, rate, periods)
+    if rate == 0:
+        return 0.0
+    # Keep the difference between total payments and principal in higher precision.
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])) as ctx:
+            r = Decimal(rate)
+            loss = 1 - (1 + r)**(-periods)
+            interest = Decimal(principal) * (periods * r / loss - 1)
+            result = float(interest)
+    except (DecimalException, OverflowError) as exc:
+        raise ValueError("total interest outside supported range") from exc
+    return _checked(result, "total interest")
+
+def principal_from_payment(amount: float, rate: float, periods: int) -&gt; float:
+    validate(amount, rate, periods)
+    try:
+        result = (amount * periods if rate == 0
+                  else amount / _payment_factor(rate, periods))
+    except OverflowError as exc:
+        raise ValueError("principal outside supported range") from exc
+    return _checked(result, "principal")
+
+class Tests(unittest.TestCase):
+    def test_01_zero_rate(self) -&gt; None:
+        self.assertEqual(payment(1200, 0, 12), 100)
+    def test_02_one_period(self) -&gt; None:
+        self.assertAlmostEqual(payment(100, .1, 1), 110)
+    def test_03_level_payment(self) -&gt; None:
+        self.assertAlmostEqual(payment(10000, .005, 24), 10000*.005/(1-1.005**-24))
+    def test_04_payment_increases_with_principal(self) -&gt; None:
+        self.assertAlmostEqual(payment(2000,.01,12),2*payment(1000,.01,12))
+    def test_05_payment_decreases_with_term(self) -&gt; None:
+        self.assertLess(payment(1000,.01,24),payment(1000,.01,12))
+    def test_06_payment_increases_with_rate(self) -&gt; None:
+        self.assertGreater(payment(1000,.02,12),payment(1000,.01,12))
+    def test_07_annual_effective(self) -&gt; None:
+        m=monthly_rate_from_annual_effective(.12)
+        self.assertAlmostEqual((1+m)**12-1,.12)
+    def test_08_nominal_apr(self) -&gt; None:
+        self.assertAlmostEqual(monthly_rate_from_nominal_apr(.12),.01)
+    def test_09_rate_conventions_differ(self) -&gt; None:
+        self.assertNotAlmostEqual(monthly_rate_from_nominal_apr(.12),monthly_rate_from_annual_effective(.12))
+    def test_10_interest_total(self) -&gt; None:
+        self.assertAlmostEqual(interest_total(1200,0,12),0)
+        self.assertGreater(interest_total(1000,.01,12),0)
+    def test_11_inverse_principal(self) -&gt; None:
+        p=payment(1000,.01,12)
+        self.assertAlmostEqual(principal_from_payment(p,.01,12),1000)
+    def test_12_validation(self) -&gt; None:
+        for args in ((0,.01,12),(100,-.01,12),(100,.01,0),(100,float("nan"),12)):
+            with self.assertRaises(ValueError): payment(*args)
+        with self.assertRaises(ValueError): monthly_rate_from_nominal_apr(-.1)
+        self.assertAlmostEqual(payment(.1,5e-324,1),.1)
+        self.assertTrue(math.isclose(interest_total(1000,1e-18,12),6.5e-15))
+        self.assertGreater(interest_total(1e100,5e-324,2),0)
+        self.assertEqual(interest_total(1e308,1,1),1e308)
+        cases: tuple[Callable[[], object], ...] = (lambda: payment(5e-324,0,2),
+                     lambda: monthly_rate_from_nominal_apr(5e-324),
+                     lambda: monthly_rate_from_annual_effective(5e-324),
+                     lambda: principal_from_payment(5e-324,1,1),
+                     lambda: principal_from_payment(1e308,0,2),
+                     lambda: interest_total(1e308,1,10))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__ == "__main__":
+    L, apr, n = 250000, .06, 360
+    r=monthly_rate_from_nominal_apr(apr)
+    print("Monthly payment:",round(payment(L,r,n),2))
+    print("Total scheduled interest:",round(interest_total(L,r,n),2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="10-exercises-with-worked-answers">10. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Principal:</strong> A $300,000 purchase has a $50,000 down payment and no financed fees. What is L? <strong>Answer:</strong> $250,000.</li>
+<li><strong>Monthly count:</strong> How many monthly payments occur in a 15-year loan? <strong>Answer:</strong> 180.</li>
+<li><strong>Quarterly count:</strong> How many quarterly payments occur in five years? <strong>Answer:</strong> 20.</li>
+<li><strong>Nominal conversion:</strong> What monthly periodic rate follows from a nominal annual 6% rate compounded monthly? <strong>Answer:</strong> 0.5%.</li>
+<li><strong>Effective conversion:</strong> What is the monthly effective rate equivalent to 12% EAR? <strong>Answer:</strong> (1.12)^(1/12) - 1, approximately 0.949%.</li>
+<li><strong>Zero-rate loan:</strong> What is the payment on $1,200 for 12 periods at 0%? <strong>Answer:</strong> $100.</li>
+<li><strong>One-period loan:</strong> What is the payment on $100 at 10% for one period? <strong>Answer:</strong> $110.</li>
+<li><strong>Payment equation:</strong> Express A in terms of L, i, and n. <strong>Answer:</strong> A = Li/[1-(1+i)^(-n)] for i &gt; 0, or A = L/n for i = 0.</li>
+<li><strong>Principal equation:</strong> Express L in terms of A, i, and n. <strong>Answer:</strong> L = A[1-(1+i)^(-n)]/i for i &gt; 0, or L = An for i = 0.</li>
+<li><strong>Principal scaling:</strong> If principal doubles and i and n are unchanged, what happens to A? <strong>Answer:</strong> It doubles.</li>
+<li><strong>Term trade-off:</strong> What usually happens when the term increases with L and i fixed? <strong>Answer:</strong> Payment decreases. With a positive rate, total scheduled interest increases; at a zero rate it remains zero.</li>
+<li><strong>Model limitations:</strong> Why might a real mortgage bill exceed the modeled payment? <strong>Answer:</strong> Taxes, insurance, escrow, fees, and contractual adjustments may be additional.</li>
+</ol>
+<h2 id="11-publication-and-next-section">11. Publication and next section</h2>
+<p>This section establishes principal, rate, term, and payment conventions and includes a twelve-test Python lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.3 — Level-Payment Loans.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/">CFPB — Mortgage interest rate versus APR</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">CFPB — Mortgage terminology</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<p>The high-precision Decimal report uses an explicit local 750-digit context, fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-loan-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="11.01-loan-mathematics.html">Previous · 11.1 — Loan Mathematics</a><a href="11.03-level-payment-loans.html">Next · 11.3 — Level-Payment Loans</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

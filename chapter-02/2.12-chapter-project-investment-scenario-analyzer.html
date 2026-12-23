@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.12 — Chapter Project — Investment Scenario Analyzer</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="212--chapter-project--investment-scenario-analyzer">2.12 — Chapter Project — Investment Scenario Analyzer</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<h2 id="project-objective">Project Objective</h2>
+<p>Build an Investment Scenario Analyzer that projects an investment under several annual-return assumptions and determines whether each scenario reaches a specified target within a finite time horizon.</p>
+<p>The project integrates Boolean expressions, comparisons, <code>if</code>/<code>elif</code>/<code>else</code>, financial decision rules, <code>for</code> loops, stopping-condition reasoning, <code>range()</code>, nested control flow, <code>break</code>, <code>continue</code>, defensive validation, <code>Decimal</code>, financial state management, scenario classification, structured results, reconciliation, and explainable reporting.</p>
+<blockquote>
+<p><strong>A financial model should make its assumptions, state transitions, stopping rules, validation rules, and outcomes explicit.</strong></p>
+</blockquote>
+<h2 id="business-question">Business Question</h2>
+<p>Under several constant annual-return assumptions, how long would it take the modeled investment balance to reach a specified target?</p>
+<p>For every supplied return scenario, the analyzer determines whether the scenario is supported, whether the target is reached, the first modeled year in which it is reached, and the balance when scenario processing ends.</p>
+<h2 id="financial-model">Financial Model</h2>
+<p>Let <code>B_t</code> be the investment balance at the end of year <code>t</code>, <code>B_0</code> the initial investment, <code>r</code> the constant annual return for one scenario, and <code>C</code> the fixed annual contribution.</p>
+<p>The project uses the end-of-year contribution convention:</p>
+<p><code>B_t = B_(t-1) * (1 + r) + C</code></p>
+<p>The modeled sequence is beginning-of-year balance → apply annual return → add end-of-year contribution → ending balance. A beginning-of-period contribution would require a different recurrence.</p>
+<h2 id="model-assumptions">Model Assumptions</h2>
+<p>The educational model assumes one initial investment, one fixed annual contribution, annual compounding, end-of-year contributions, one constant annual return within each scenario, multiple return scenarios, one nominal target balance, and a finite projection horizon. Taxes, fees, withdrawals, inflation adjustment, intra-year cash flows, stochastic returns, and changing contribution schedules are excluded.</p>
+<p>A 7% scenario means 7% is applied in every modeled year for that scenario. It is a sensitivity assumption, not a forecast of realized annual returns. All balances, contributions, and the target are nominal amounts.</p>
+<h2 id="numerical-and-rounding-policy">Numerical and Rounding Policy</h2>
+<p>The model uses <code>Decimal</code> and does not quantize the balance to cents after each annual update. The projection uses a local 28-digit Decimal context with round-half-even, independent of the caller context; two-decimal formatting is used only for reporting. It does not quantize balances during projection. The teaching resource envelope accepts at most 100 coefficient digits and Decimal tuple exponents from -100 through 100, and at most 1,000 scenarios in a list or tuple. This is a scoped resource policy, not an arbitrary-range accuracy guarantee or an external currency/conversion policy.</p>
+<p>Target attainment is determined using the internal Decimal balance, not the formatted display balance. A production implementation may instead require quantization at period or transaction boundaries; if target attainment is defined using rounded balances, quantization must occur before comparison.</p>
+<h2 id="canonical-implementation">Canonical Implementation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+initial_investment = Decimal("25000.00")
+annual_contribution = Decimal("5000.00")
+target_balance = Decimal("100000.00")
+
+maximum_years = 20
+maximum_supported_years = 100
+early_target_threshold_years = 10
+
+return_scenarios = [
+    Decimal("0.03"),
+    Decimal("0.05"),
+    Decimal("0.07"),
+    Decimal("0.09"),
+]
+
+
+# Illustrative resource envelope for this teaching listing.
+def bounded_decimal(value: Decimal) -&gt; bool:
+    parts = value.as_tuple()
+    return (
+        isinstance(parts.exponent, int)
+        and len(parts.digits) &lt;= 100
+        and -100 &lt;= parts.exponent &lt;= 100
+    )
+
+
+# Clear the report even when a notebook rerun fails shared validation.
+results = []
+rejections = []
+
+total_scenarios = 0
+evaluated_scenarios = 0
+rejected_scenarios = 0
+target_reached_scenarios = 0
+target_not_reached_scenarios = 0
+
+errors = []
+
+if type(initial_investment) is not Decimal:
+    errors.append("Initial investment must be Decimal.")
+elif not initial_investment.is_finite():
+    errors.append("Initial investment must be finite.")
+elif not bounded_decimal(initial_investment):
+    errors.append("Initial investment exceeds the teaching Decimal resource envelope.")
+elif initial_investment &lt;= 0:
+    errors.append("Initial investment must be greater than zero.")
+
+if type(annual_contribution) is not Decimal:
+    errors.append("Annual contribution must be Decimal.")
+elif not annual_contribution.is_finite():
+    errors.append("Annual contribution must be finite.")
+elif not bounded_decimal(annual_contribution):
+    errors.append("Annual contribution exceeds the teaching Decimal resource envelope.")
+elif annual_contribution &lt; 0:
+    errors.append("Annual contribution cannot be negative.")
+
+if type(target_balance) is not Decimal:
+    errors.append("Target balance must be Decimal.")
+elif not target_balance.is_finite():
+    errors.append("Target balance must be finite.")
+elif not bounded_decimal(target_balance):
+    errors.append("Target balance exceeds the teaching Decimal resource envelope.")
+elif target_balance &lt;= 0:
+    errors.append("Target balance must be greater than zero.")
+
+if type(maximum_years) is not int:
+    errors.append("Maximum years must be an integer.")
+elif maximum_years &lt;= 0:
+    errors.append("Maximum years must be greater than zero.")
+elif maximum_years &gt; maximum_supported_years:
+    errors.append("Maximum years exceeds the supported model horizon.")
+
+if type(return_scenarios) not in (list, tuple):
+    errors.append("Return scenarios must be a list or tuple.")
+elif len(return_scenarios) &gt; 1000:
+    errors.append("Return scenarios exceed the supported count.")
+
+# Fix the teaching arithmetic policy without changing the caller context.
+with localcontext(
+    Context(
+        prec=28,
+        rounding=ROUND_HALF_EVEN,
+        Emin=-999999,
+        Emax=999999,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+):
+    if errors:
+        print("Input Validation Errors")
+        print("-" * 60)
+        for error in errors:
+            print(f"- {error}")
+    else:
+        total_scenarios = len(return_scenarios)
+
+        for scenario_number, annual_return in enumerate(return_scenarios, start=1):
+            if type(annual_return) is not Decimal:
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        "scenario_number": scenario_number,
+                        "annual_return": "&lt;unsupported representation&gt;",
+                        "reason": "Return must be Decimal.",
+                    }
+                )
+                continue
+
+            if not annual_return.is_finite():
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        "scenario_number": scenario_number,
+                        "annual_return": (
+                            annual_return
+                            if len(annual_return.as_tuple().digits) &lt;= 100
+                            else "&lt;non-finite Decimal&gt;"
+                        ),
+                        "reason": "Return must be finite.",
+                    }
+                )
+                continue
+
+            if not bounded_decimal(annual_return):
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        "scenario_number": scenario_number,
+                        "annual_return": "&lt;outside resource envelope&gt;",
+                        "reason": "Return exceeds the teaching Decimal resource envelope.",
+                    }
+                )
+                continue
+
+            if annual_return &lt;= Decimal("-1"):
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        "scenario_number": scenario_number,
+                        "annual_return": annual_return,
+                        "reason": "Return must exceed -100% for this model.",
+                    }
+                )
+                continue
+
+            evaluated_scenarios += 1
+            balance = initial_investment
+            target_year = None
+
+            if balance &gt;= target_balance:
+                target_year = 0
+            else:
+                for year in range(1, maximum_years + 1):
+                    balance *= Decimal("1") + annual_return
+                    balance += annual_contribution
+
+                    # Target attainment uses the internal Decimal balance.
+                    if balance &gt;= target_balance:
+                        target_year = year
+                        break
+
+            if target_year is None:
+                target_not_reached_scenarios += 1
+                outcome = "Target not reached"
+            else:
+                target_reached_scenarios += 1
+
+                if target_year == 0:
+                    outcome = "Target already reached"
+                elif target_year &lt;= early_target_threshold_years:
+                    outcome = (
+                        "Target reached within " f"{early_target_threshold_years} years"
+                    )
+                else:
+                    outcome = (
+                        "Target reached after " f"{early_target_threshold_years} years"
+                    )
+
+            results.append(
+                {
+                    "scenario_number": scenario_number,
+                    "annual_return": annual_return,
+                    "target_year": target_year,
+                    "ending_balance": balance,
+                    "outcome": outcome,
+                }
+            )
+
+        assert evaluated_scenarios + rejected_scenarios == total_scenarios
+        assert (
+            target_reached_scenarios + target_not_reached_scenarios
+            == evaluated_scenarios
+        )
+        assert len(results) == evaluated_scenarios
+        assert len(rejections) == rejected_scenarios
+
+        print()
+        print("Investment Scenario Results")
+        print("-" * 60)
+
+        for result in results:
+            print(f"Scenario: {result['scenario_number']}")
+            print(
+                f"Return: {result['annual_return']:.1%} (exact decimal rate: {result['annual_return']})"
+            )
+            print(f"Outcome: {result['outcome']}")
+
+            if result["target_year"] is not None:
+                print(f"Target year: {result['target_year']}")
+
+            print(f"Balance: ${result['ending_balance']:,.2f}")
+            print()
+
+        if rejections:
+            print("Rejected Scenarios")
+            print("-" * 60)
+
+            for rejection in rejections:
+                print(f"Scenario: {rejection['scenario_number']}")
+                print(f"Return: {rejection['annual_return']}")
+                print(f"Reason: {rejection['reason']}")
+                print()
+
+        print("Scenario Summary")
+        print("-" * 60)
+        print(f"Total scenarios: {total_scenarios}")
+        print(f"Evaluated: {evaluated_scenarios}")
+        print(f"Rejected: {rejected_scenarios}")
+        print(f"Target reached: {target_reached_scenarios}")
+        print(f"Target not reached: {target_not_reached_scenarios}")</code></pre>
+<p><code>ending_balance</code> means the balance at the point where scenario processing ends—either the first target-crossing year or the final modeled year when the target is not reached.</p>
+<h2 id="checking-the-first-crossing">Checking the first crossing</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Annual return</th>
+<th style="text-align: right;">First year at or above 100,000</th>
+<th style="text-align: right;">Balance at that year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3%</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">$106,604.17</td>
+</tr>
+<tr class="even">
+<td>5%</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">$103,611.83</td>
+</tr>
+<tr class="odd">
+<td>7%</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">$105,851.42</td>
+</tr>
+<tr class="even">
+<td>9%</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">$104,956.44</td>
+</tr>
+</tbody>
+</table>
+</div><p>For a separate check, let <code>q = 1 + r</code>. The initial investment earns a return for all <code>t</code> years. The last deposit earns none. Summing the geometric series gives <code>B_t = B_0 q^t + C (q^t − 1) / r</code> for nonzero rates and <code>B_t = B_0 + t C</code> at zero. Check every earlier year as well as the reported crossing. These balances refer to different dates, so ranking them as final wealth at one common horizon would be misleading.</p>
+<p>A failed shared validation leaves empty report lists and zero counters. Check <code>errors</code> before interpreting them. An empty scenario list with valid shared inputs also produces zero counts, but no validation error. In a notebook, use only the current report lists and counters. Temporary loop variables may survive from earlier cells.</p>
+<p>The 28-digit policy can change a borderline decision even without cent rounding. Start with 1, contribute 0, set the target to 2 and use a return of <code>1 − 10**−29</code> represented by 29 nines after the decimal point. The exact year-one value is just below 2, while the internal growth factor rounds to 2. This example uses the internal decision. A contract requiring exact threshold comparisons would need a different arithmetic policy.</p>
+<h2 id="shared-monetary-input-contract">Shared monetary-input contract</h2>
+<p>The three shared monetary inputs must already have exact type <code>Decimal</code>. Scenario returns must also be exact <code>Decimal</code>; the horizon must have exact type <code>int</code>. These guards reject user-defined scalar subclasses and Boolean counts. Other representations are rejected with validation diagnostics before any scenario is evaluated; this teaching script does not parse or silently coerce strings, floats, integers or booleans. External text parsing, currency/unit checks, broader resource governance and financial source validation require a separate integration policy. The listing bounds native Decimal coefficient/exponent and scenario count; out-of-envelope rates are rejected with a bounded diagnostic. Accepted and rejected records retain the original one-based scenario position. The accepted report shows both a rounded percentage and the exact supplied decimal fraction so closely spaced or duplicate assumptions remain distinguishable. Rejection records identify the reason; unsupported representations are reported with a fixed marker instead of formatting the supplied object. Oversized non-finite payloads are also replaced by a bounded marker. These rules do not provide a general external-input parser or object sandbox. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/shared-input-f32-review/README.md">F32 scoped evidence</a> retains the original exceptions and corrected reruns; broader integration and independent acceptance remain open.</p>
+<h2 id="control-flow-architecture">Control-Flow Architecture</h2>
+<p>The example uses a single dollar currency for all three amounts. A dollar sign alone cannot establish that two amounts share a currency. For an external feed, first bound the input size, require matching currency codes, and check whether a return is expressed as a fraction or as percentage points. For instance, <code>0.05</code> as a fraction means 5%. Passing <code>5</code> directly would model 500%. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/input_boundary.py">bounded input examples</a> show a USD-only teaching adapter. The script below the input assignments still expects validated Python representations.</p>
+<p>Shared assumptions are validated before scenario processing. Each scenario is then validated for representation, finite value, and model domain. Rejected scenarios are recorded before <code>continue</code>. Accepted scenarios reset independent state, check period 0, and then project years <code>1</code> through <code>maximum_years</code>. The balance receives the constant annual return and end-of-year contribution before the internal balance is compared with the target. The first target crossing records the year and executes <code>break</code>. Results are classified, stored, reconciled, and reported.</p>
+<h2 id="scenario-analysis-versus-forecasting">Scenario Analysis Versus Forecasting</h2>
+<p>The project varies <code>r</code> while holding the other assumptions constant. This is a simple one-factor scenario or sensitivity analysis. Scenario assumptions do not establish probabilities, expected market returns, or forecast confidence.</p>
+<p>An earliest target-reaching scenario should not be described as the "best investment." It only reaches the modeled target earliest under the supplied assumptions. If multiple scenarios reach the target in the same year, tie behavior should be explicitly defined rather than silently determined by iteration order.</p>
+<h2 id="testing-and-boundary-cases">Testing and Boundary Cases</h2>
+<p>Important tests include typical inputs, a target already reached at period 0, zero contribution, zero return, supported negative returns, returns at or below -100%, <code>NaN</code>, positive and negative infinity, invalid horizons, target not reached, target reached in the final year, an empty scenario collection, and a case where display rounding differs from the internal target comparison.</p>
+<p>Important boundaries include initial investment zero, contribution zero, target equal to the initial investment, return exactly -1, return just above -1, one-year horizon, maximum supported horizon, target reached in year 1, target reached in the final year, and target missed by a very small internal amount.</p>
+<h2 id="reconciliation">Reconciliation</h2>
+<p>The model verifies these internal invariants:</p>
+<ul>
+<li>evaluated scenarios + rejected scenarios = total scenarios;</li>
+<li>target reached + target not reached = evaluated scenarios;</li>
+<li>number of stored results = evaluated scenarios;</li>
+<li>number of stored rejections = rejected scenarios.</li>
+</ul>
+<p>Python can omit assertions in optimized mode. These assertions verify internal program consistency and are not substitutes for external-input validation.</p>
+<h2 id="common-failure-patterns">Common Failure Patterns</h2>
+<p>Common failures include calculating before validation, failing to reset scenario state, applying contributions at the wrong time, undocumented rounding, comparing formatted values, off-by-one period errors, ignoring period 0, continuing after the first target crossing, silent scenario rejection, treating zero return as missing, accepting non-finite rates, shared mutable scenario state, magic classification boundaries, describing the highest-return assumption as the best investment, ignoring ties, missing reconciliation, treating scenarios as forecast probabilities, and ignoring the nominal/inflation distinction.</p>
+<h2 id="key-takeaways">Key Takeaways</h2>
+<p>Financial timing, rounding, validation, state initialization, loop boundaries, stopping conditions, and classification rules are all part of the model specification. Scenario returns are assumptions rather than forecasts. Each scenario requires independent state. Period 0 is meaningful. <code>continue</code> can represent explicit scenario rejection, while <code>break</code> can represent a financial stopping rule. Structured results and reconciliation make the model easier to audit and extend.</p>
+<blockquote>
+<p><strong>A financial model should make its assumptions, state transitions, stopping rules, validation rules, and outcomes explicit.</strong></p>
+</blockquote>
+<h2 id="references">References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>; <a href="https://docs.python.org/3.12/library/functions.html#type">built-in functions and exact type checks</a>.</p>
+<ul>
+<li>Python Software Foundation. <em>Python Language Reference — Compound Statements</em>: conditional statements, <code>for</code>, <code>while</code>, and loop <code>else</code>.</li>
+<li>Python Software Foundation. <em>Python Language Reference — Simple Statements</em>: <code>break</code>, <code>continue</code>, and <code>assert</code>.</li>
+<li>Python Software Foundation. <em>Built-in Types — Ranges</em>: <code>range()</code> behavior and stop-boundary semantics.</li>
+<li>Python Software Foundation. <em>Built-in Functions</em>: <code>isinstance()</code> and <code>len()</code>.</li>
+<li>Python Software Foundation. <em><code>decimal</code> — Decimal Fixed-Point and Floating-Point Arithmetic</em>: decimal construction, arithmetic, special values, and finite-value testing.</li>
+<li>Python Software Foundation. <em>Python Tutorial — More Control Flow Tools</em>: secondary instructional reference for loops and control flow.</li>
+<li><a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">OpenStax Principles of Finance: annuities</a> and other financial-mathematics references covering compound accumulation and annuity timing conventions support the distinction between end-of-period and beginning-of-period contributions. The recurrence used here is independently derived from the stated end-of-year contribution assumption.</li>
+</ul>
+<hr>
+<p><strong>2.12 — Chapter Project — Investment Scenario Analyzer → REVISED FINAL / CANONICAL EDITION — COMPLETE.</strong></p>
+<p>This historical internal manuscript workflow label does not establish independent review, supported-platform validation, copyright clearance or public-release approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="2.11-defensive-input-validation.html">Previous · 2.11 — Defensive Input Validation</a><a href="2.13-exercises-and-applied-problems.html">Next · 2.13 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

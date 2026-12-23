@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.2 — Series</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="72--series">7.2 — <code>Series</code></h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="721-purpose">7.2.1 Purpose</h2>
+<p>A Series associates a one-dimensional collection of values with an index. For financial work, that index can preserve the identity of each asset while calculations, selection, and inspection operate on the values.</p>
+<p>Section 7.1 motivated labels through a portfolio alignment problem. This section develops the Series itself: construction, metadata, explicit access, filtering, arithmetic, missingness, and copies. The examples use opening holding values at one valuation instant. They do not infer returns from a sequence of dates.</p>
+<h2 id="722-learning-objectives">7.2.2 Learning Objectives</h2>
+<ol type="1">
+<li>Construct a Series with explicit labels, numeric dtype, and names.</li>
+<li>Distinguish values, index, Series name, and index name.</li>
+<li>Select by label with <code>.loc</code> and by position with <code>.iloc</code>.</li>
+<li>Filter using a Boolean condition derived from the same Series.</li>
+<li>Explain scalar arithmetic and Series-to-Series alignment.</li>
+<li>Recognize missing observations introduced by reindexing.</li>
+<li>Make explicit copies at ownership boundaries.</li>
+<li>Validate a small financial Series constructor and reproduce its tests.</li>
+</ol>
+<h2 id="723-anatomy-of-a-financial-series">7.2.3 Anatomy of a Financial Series</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import pandas as pd
+s = pd.Series(
+    [600., 300., 100.],
+    index=pd.Index(['ALPHA', 'BETA', 'CASH'], name='asset'),
+    dtype='float64',
+    name='opening_value',
+)</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Value in this fixture</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Values</td>
+<td>600, 300, 100</td>
+<td>Opening market values in one common currency</td>
+</tr>
+<tr class="even">
+<td>Index</td>
+<td>ALPHA, BETA, CASH</td>
+<td>Ordered asset identifiers</td>
+</tr>
+<tr class="odd">
+<td>dtype</td>
+<td>float64</td>
+<td>Approximate floating-point numeric representation</td>
+</tr>
+<tr class="even">
+<td>Series name</td>
+<td>opening_value</td>
+<td>Name of the measured field</td>
+</tr>
+<tr class="odd">
+<td>Index name</td>
+<td>asset</td>
+<td>Name of the label axis</td>
+</tr>
+<tr class="even">
+<td>shape / ndim</td>
+<td>(3,) / 1</td>
+<td>Three observations on one axis</td>
+</tr>
+</tbody>
+</table>
+</div><p>Names describe the data, but do not enforce a financial schema. Nothing in <code>name='opening_value'</code> proves that the numbers share currency, valuation time, price conventions, or provenance. Retain those facts in the application contract.</p>
+<p>A Series has a single dtype. That dtype can be a NumPy numeric dtype, a pandas nullable dtype, or another supported representation. An object dtype can contain heterogeneous Python objects; it does not guarantee a usable numeric column. The complete constructor below intentionally accepts a narrower subset.</p>
+<h2 id="724-construction-choices">7.2.4 Construction Choices</h2>
+<p>A list plus an explicit index pairs values and labels by position. The lengths must match. Without an explicit index, a normal list-based construction receives a default integer index, which does not encode asset identity.</p>
+<p>A dictionary instead supplies key/value relationships:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from_mapping = pd.Series({'ALPHA': 600., 'BETA': 300., 'CASH': 100.},
+                         name='opening_value', dtype='float64')
+requested = pd.Series({'ALPHA': 600., 'BETA': 300.},
+                      index=['BETA', 'DELTA'], dtype='float64')
+# requested: BETA is 300; DELTA is missing.</code></pre>
+<p>An explicit index with mapping input selects by key; it does not merely relabel the dictionary's values in positional order. A Python dictionary also cannot retain two entries with the same key as two distinct observations. Validate duplicate source records before converting them to a mapping.</p>
+<p>A scalar can be repeated across an explicit index, for example <code>pd.Series(0.0, index=['ALPHA','BETA'])</code>. This is useful only when repeating that value is an intended assumption. It is not a repair for unknown prices or returns.</p>
+<h2 id="725-labels-and-positions-are-different-questions">7.2.5 Labels and Positions Are Different Questions</h2>
+<p>For the fixture, <code>s.loc['BETA']</code> returns 300 by asset identity. <code>s.iloc[1]</code> returns 300 by its second position. They coincide here because BETA occupies that position; reordering can change the positional answer.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Expression</th>
+<th>Meaning</th>
+<th>Fixture result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>s.loc['ALPHA']</code></td>
+<td>Value under one label</td>
+<td>600.0</td>
+</tr>
+<tr class="even">
+<td><code>s.loc[['CASH','ALPHA']]</code></td>
+<td>Requested label order</td>
+<td>Series with CASH then ALPHA</td>
+</tr>
+<tr class="odd">
+<td><code>s.iloc[0]</code></td>
+<td>First position</td>
+<td>600.0</td>
+</tr>
+<tr class="even">
+<td><code>s.iloc[:2]</code></td>
+<td>First two positions</td>
+<td>ALPHA and BETA</td>
+</tr>
+<tr class="odd">
+<td><code>s.loc['ALPHA':'BETA']</code></td>
+<td>Label slice on this ordered unique index</td>
+<td>ALPHA and BETA, including both endpoints</td>
+</tr>
+</tbody>
+</table>
+</div><p>Label slices use the index's organization; they are not a general promise to alphabetically sort labels. Complicated or duplicate indexes require additional care. Section 7.4 develops selection in more detail.</p>
+<p>Integer labels make the distinction especially clear:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>integer_labels = pd.Series([10., 20.], index=[1, 0])
+# integer_labels.loc[0] == 20.0  (label 0)
+# integer_labels.iloc[0] == 10.0 (first position)</code></pre>
+<p>Use explicit accessors rather than relying on ambiguous integer bracket access. A missing label requested with scalar <code>.loc</code> raises KeyError; an out-of-bounds scalar <code>.iloc</code> raises IndexError. Reindexing serves a different purpose: it can create absent labels with missing values.</p>
+<h2 id="726-filtering-arithmetic-and-aggregation">7.2.6 Filtering, Arithmetic, and Aggregation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>large = s.loc[s &gt;= 300]   # ALPHA and BETA
+scaled = s * 2           # same asset labels, values doubled
+complete_total = s.sum(skipna=False)</code></pre>
+<p>The mask is derived from the same Series so its labels correspond directly to the data being filtered. A mask imported from another source requires an alignment contract of its own.</p>
+<p>Scalar multiplication changes each numeric value and keeps the index. Multiplication by two is a mathematical operation, not a currency conversion unless the scalar and contract actually represent an exchange rate.</p>
+<p>Series arithmetic aligns labels. For <code>r = pd.Series([1.,2.,3.], index=['CASH','BETA','ALPHA'])</code>, <code>(s+r).loc['ALPHA']</code> is 603. This synthetic arithmetic illustrates alignment; adding unrelated financial measures would still be dimensionally invalid. A Series does not check units for you.</p>
+<p>The opening-value total is 1,000 in common currency units. Summing prices across different assets would generally not have the same portfolio-value meaning. Operations must be chosen using the measured quantity, not just its dtype.</p>
+<h2 id="727-reindexing-and-missing-observations">7.2.7 Reindexing and Missing Observations</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>subset = s.reindex(['CASH', 'DELTA'])
+# CASH = 100.0; DELTA = NaN
+missing = subset.isna()</code></pre>
+<p>Reindexing establishes a requested axis. It can reorder, omit, or introduce labels. It does not prove that a newly introduced label had a zero value.</p>
+<p>For this subset, <code>.size</code> is two, while <code>.count()</code> is one because count excludes missing observations. The default sum returns 100 by skipping the missing value. <code>sum(skipna=False)</code> returns a missing result. As in Section 7.1, validate coverage before accepting a financial total.</p>
+<p>Use <code>.isna()</code> to detect missingness rather than comparing values with NaN. A floating Series commonly represents missingness with NaN. A nullable integer example is <code>pd.Series([1,pd.NA], dtype='Int64')</code>; the capitalized dtype name is intentional. Missing-data and conversion policies receive dedicated treatment in Sections 7.6–7.8.</p>
+<h2 id="728-mutation-and-explicit-ownership">7.2.8 Mutation and Explicit Ownership</h2>
+<p>For an intentional update to a Series you own, use one explicit assignment such as <code>s.loc['ALPHA'] = 650.0</code>. Avoid chained assignment. Selection and storage-sharing behavior can depend on context, pandas version, dtype, and Copy-on-Write settings.</p>
+<p>For a separate working copy of this numeric Series, use <code>s.copy(deep=True)</code>. For an exported independent numeric array, use <code>s.to_numpy(copy=True)</code>. Neither array export nor a copy preserves an automatic connection to external financial metadata. Keep the labels alongside any NumPy result.</p>
+<p>A deep pandas copy is not recursive copying of arbitrary nested Python objects in object-dtype data. This section's component avoids that ambiguity by constructing owned float64 data. It also avoids any claim that all slices are independent or all slices share storage.</p>
+<h2 id="729-financial-lab-contract-and-setup">7.2.9 Financial Lab Contract and Setup</h2>
+<p>The lab constructs nonnegative opening market values indexed by asset. Values share one currency and one valuation instant. Zero is allowed, including an entirely zero-valued holdings set: this constructor does not calculate weights or require a positive investment total. Later operations may impose stronger requirements.</p>
+<p>Labels must be a tuple of 1–10,000 unique, trimmed, nonempty strings. Supply finite nonnegative values in asset order using a plain list, tuple or one-dimensional numeric ndarray. Align a labeled Series explicitly before exporting its values. Resolve masks upstream. Converting a mixed Boolean and numeric list first can turn True into 1 and erase the original type. Numeric strings, Boolean arrays, complex arrays, and object dtype are rejected. NumPy inference can erase Boolean identity in mixed numeric sequences; callers must validate such source records before conversion.</p>
+<p>Values are copied to float64. This is approximate analysis data, not an exact-decimal ledger. Very large integers may lose precision on conversion, and a finite per-asset check does not guarantee every future aggregate will stay finite. The 10,000-item limit is an educational workload policy, not a peak-memory guarantee.</p>
+<p>Use the dedicated environment from Section 7.1. Tested versions are Python 3.12.14, pandas 2.2.3, and NumPy 2.3.5 on Linux. For a fresh environment on PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_72</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_72</code></pre>
+<p>Python 3.12 must already be installed. Save the two complete listings below inside <code>pandas_lab_72</code>. They do not import any earlier lab. Windows instructions were not executed during this validation session.</p>
+<h2 id="7210-complete-lab--series_labpy">7.2.10 Complete Lab — series_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>"""Labeled opening holding values in one common currency."""
+import numpy as np
+import pandas as pd
+
+
+def holding_values(assets: object, values: object) -&gt; 'pd.Series[float]':
+    """Construct owned float64 Series from explicit ordered labels and values.
+
+    Nonnegative opening market values, common currency, one valuation instant.
+    No pricing, FX conversion, or exact-decimal ledger accounting is performed.
+    """
+    if not isinstance(assets, tuple) or not 1 &lt;= len(assets) &lt;= 10_000:
+        raise ValueError('assets: tuple with 1..10000 labels required')
+    if any(not isinstance(x,str) or not x or x != x.strip() for x in assets):
+        raise ValueError('trimmed nonempty string labels required')
+    if len(set(assets)) != len(assets):
+        raise ValueError('duplicate assets')
+    # Reject masks, implicit relabeling and Boolean promotion before conversion.
+    if type(values) is list or type(values) is tuple:
+        if len(values) != len(assets) or any(
+            type(x) not in (int, float) and not isinstance(x, (np.integer, np.floating))
+            for x in values
+        ):
+            raise ValueError('one real number per asset required')
+    elif type(values) is not np.ndarray:
+        raise ValueError('use a plain positional list, tuple or ndarray')
+    try:
+        raw = np.asarray(values)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('rectangular numeric vector required') from exc
+    if raw.shape != (len(assets),) or raw.dtype.kind not in 'iuf':
+        raise ValueError('one real numeric value per asset required')
+    array = np.array(raw,dtype=np.float64,copy=True)
+    if not np.isfinite(array).all() or np.any(array &lt; 0):
+        raise ValueError('finite nonnegative opening values required')
+    return pd.Series(array,index=pd.Index(assets,name='asset'),name='opening_value')
+
+
+def demo() -&gt; None:
+    s=holding_values(('ALPHA','BETA','CASH'),[600,300,100])
+    print(s.to_string(float_format=lambda x:f'{x:.2f}'))
+    print(f'ALPHA by label: {s.loc["ALPHA"]:.2f}')
+    print(f'First by position: {s.iloc[0]:.2f}')
+    print('At least 300: '+', '.join(s.loc[s &gt;= 300].index))
+    print(f'Complete total: {s.sum(skipna=False):.2f}')
+    print('Reindex adds missing: '+str(pd.isna(s.reindex(['ALPHA','DELTA']).loc['DELTA'])))
+
+if __name__=='__main__': demo()</code></pre>
+<h2 id="7211-complete-tests--test_series_labpy">7.2.11 Complete Tests — test_series_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>import unittest
+import numpy as np
+import pandas as pd
+from series_lab import holding_values
+
+class SeriesTests(unittest.TestCase):
+    def fixture(self) -&gt; 'pd.Series[float]':
+        return holding_values(('ALPHA','BETA','CASH'),[600,300,100])
+
+    def test_constructor_and_metadata(self) -&gt; None:
+        s=self.fixture()
+        self.assertEqual(s.shape,(3,)); self.assertEqual(s.ndim,1)
+        self.assertEqual(s.dtype,np.dtype('float64'))
+        self.assertEqual(s.name,'opening_value'); self.assertEqual(s.index.name,'asset')
+        self.assertEqual(s.index.tolist(),['ALPHA','BETA','CASH'])
+
+    def test_loc_iloc_and_slices(self) -&gt; None:
+        s=self.fixture()
+        self.assertEqual(s.loc['BETA'],300); self.assertEqual(s.iloc[1],300)
+        self.assertEqual(s.loc['ALPHA':'BETA'].index.tolist(),['ALPHA','BETA'])
+        self.assertEqual(s.iloc[0:1].index.tolist(),['ALPHA'])
+        with self.assertRaises(KeyError): s.loc['DELTA']
+        with self.assertRaises(IndexError): s.iloc[3]
+
+    def test_integer_labels(self) -&gt; None:
+        s=pd.Series([10.,20.],index=[1,0])
+        self.assertEqual(s.loc[0],20); self.assertEqual(s.iloc[0],10)
+
+    def test_mask_and_arithmetic(self) -&gt; None:
+        s=self.fixture()
+        self.assertEqual(s.loc[s&gt;=300].index.tolist(),['ALPHA','BETA'])
+        pd.testing.assert_index_equal((s*2).index,s.index)
+        self.assertEqual((s*2).loc['ALPHA'],1200)
+        r=pd.Series([1.,2.,3.],index=['CASH','BETA','ALPHA'])
+        self.assertEqual((s+r).loc['ALPHA'],603)
+        self.assertEqual(s.sum(skipna=False),1000)
+
+    def test_reindex_and_missing(self) -&gt; None:
+        s=self.fixture().reindex(['CASH','DELTA'])
+        self.assertEqual(s.loc['CASH'],100); self.assertTrue(s.isna().loc['DELTA'])
+        self.assertEqual(s.size,2); self.assertEqual(s.count(),1)
+        self.assertTrue(pd.isna(s.sum(skipna=False)))
+        self.assertEqual(s.sum(),100)
+        nullable=pd.Series([1,pd.NA],dtype='Int64')
+        self.assertEqual(str(nullable.dtype),'Int64')
+        self.assertTrue(nullable.isna().iloc[1])
+
+    def test_invalid_labels(self) -&gt; None:
+        for a in [(),('A','A'),(' A','B'),('A',1),['A','B']]:
+            with self.subTest(a=a),self.assertRaises(ValueError): holding_values(a,[1,2])
+
+    def test_invalid_values(self) -&gt; None:
+        masked = np.array([500., 2.]).view(np.ma.MaskedArray)
+        masked[0] = np.ma.masked
+        for v in [[True, 2], [np.bool_(False), 1], masked,
+                  pd.Series([4., 8.], index=['B', 'A']), [1],[[1,2]],[1,-2],[1,np.nan],[np.inf,2],['1','2'],[True,False],[1j,2]]:
+            with self.subTest(v=v),self.assertRaises(ValueError): holding_values(('A','B'),v)
+        self.assertEqual(holding_values(('A',),[0]).iloc[0],0)
+
+    def test_owned_copy_and_explicit_update(self) -&gt; None:
+        a=np.array([600.,300.,100.]); s=holding_values(('ALPHA','BETA','CASH'),a)
+        a[0]=0; self.assertEqual(s.loc['ALPHA'],600)
+        other=s.copy(deep=True); other.loc['ALPHA']=650
+        self.assertEqual(s.loc['ALPHA'],600)
+        exported=s.to_numpy(copy=True); exported[0]=99
+        self.assertEqual(s.loc['ALPHA'],600)
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="7212-run-and-expected-results">7.2.12 Run and Expected Results</h2>
+<p>From the parent directory containing <code>pandas_lab_72</code>, run in the activated environment:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="bash"><code>python pandas_lab_72/series_lab.py
+python -m unittest discover -s pandas_lab_72 -v
+python -m compileall -q pandas_lab_72</code></pre>
+<p>The commands also work in activated PowerShell. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="text"><code>asset
+ALPHA   600.00
+BETA    300.00
+CASH    100.00
+ALPHA by label: 600.00
+First by position: 600.00
+At least 300: ALPHA, BETA
+Complete total: 1000.00
+Reindex adds missing: True</code></pre>
+<p>Recorded evidence: eight test methods passed, the demonstration produced the stated output, and compilation passed on the stated Linux runtime. Checks cover constructor metadata, explicit selectors and errors, integer labels, filtering and aligned arithmetic, reindexing and nullable missingness, invalid labels and values, zero-value acceptance, and copy isolation.</p>
+<p>Tests verify these synthetic fixtures; they do not validate market data, timestamp comparability, or an external integration. The constructor's input validation does not make every possible downstream calculation valid.</p>
+<h2 id="7213-troubleshooting">7.2.13 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Explanation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Label lookup raises KeyError</td>
+<td>Identifier is absent</td>
+<td>Inspect the index and source coverage</td>
+</tr>
+<tr class="even">
+<td>First item differs from label 0</td>
+<td>Integer label and position differ</td>
+<td>Use <code>.loc</code> and <code>.iloc</code> explicitly</td>
+</tr>
+<tr class="odd">
+<td>New NaN after reindex</td>
+<td>Requested identifier was absent</td>
+<td>Check expected asset coverage</td>
+</tr>
+<tr class="even">
+<td>Size differs from count</td>
+<td>Missing observations occupy slots</td>
+<td>Inspect <code>.isna()</code> before aggregating</td>
+</tr>
+<tr class="odd">
+<td>Numeric constructor rejects strings</td>
+<td>Parsing is outside this contract</td>
+<td>Validate and convert at ingestion</td>
+</tr>
+<tr class="even">
+<td>Updating a copy has no effect on the original</td>
+<td>Explicit copy owns its working data</td>
+<td>Return the intended result rather than assuming propagation</td>
+</tr>
+<tr class="odd">
+<td>Total looks plausible despite gaps</td>
+<td>Default aggregation skipped missing values</td>
+<td>Require completeness and choose aggregation policy explicitly</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="7214-exercises">7.2.14 Exercises</h2>
+<ol type="1">
+<li>Construct the fixture from a dictionary and compare its values, dtype, names, and index with the lab result.</li>
+<li>Reorder assets to CASH, ALPHA, BETA. Explain how <code>.iloc[0]</code> changes while <code>.loc['ALPHA']</code> retains its meaning.</li>
+<li>Select CASH and ALPHA in that order using <code>.loc</code> and explain why the result remains a Series.</li>
+<li>Compare <code>.loc['ALPHA':'BETA']</code> with <code>.iloc[0:1]</code> on the supplied index.</li>
+<li>Reindex to ALPHA and DELTA. Report size, count, the missing mask, and both sum policies.</li>
+<li>Attempt duplicate labels, negative values, and numeric strings through the validated constructor. Explain each rejection.</li>
+<li>Change ALPHA in an explicit deep copy. Verify the original float64 Series remains unchanged.</li>
+<li>Describe the units and valuation metadata required before summing another source's opening values with this Series.</li>
+</ol>
+<h2 id="7215-primary-references">7.2.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.Series.html">pandas 2.2.3: Series</a>, for construction, axis labels, dtype and names.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/indexing.html">pandas 2.2.3: Indexing and selecting data</a>, for explicit label/position access and assignment guidance.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.Series.copy.html">pandas 2.2.3: Series.copy</a>, for copy depth and object-data limits.</li>
+</ul>
+<p>Versioned official references were checked for this section. Financial fixtures, explanation, implementation, and tests are original instructional material.</p>
+<h2 id="7216-editorial-record">7.2.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> developed a Series anatomy lesson and opening-value construction contract.</li>
+<li><strong>Technical + Source Review:</strong> checked official API behavior, explicit index examples, and eight local tests.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, run instructions, units, limitations, and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> demonstration, eight tests, and compilation passed on the stated Linux runtime. These are author review stages, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.3 — <code>DataFrame</code>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="7.01-why-pandas.html">Previous · 7.1 — Why pandas?</a><a href="7.03-dataframe.html">Next · 7.3 — DataFrame</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

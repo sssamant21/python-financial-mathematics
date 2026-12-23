@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.12 — Risk Simulation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1812--risk-simulation">18.12 — Risk Simulation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define loss consistently; estimate loss probability, Value at Risk (VaR) and Expected Shortfall (ES) from simulated outcomes; explain empirical quantile and tail conventions; distinguish model and sampling uncertainty; and validate risk calculations against transparent examples.</p>
+<h2 id="1-define-the-risk-question">1. Define the risk question</h2>
+<p>Risk simulation generates possible future outcomes under a stated model and summarizes their consequences. Define the position, valuation date, horizon, units, currency, probability measure, cash flows, costs and the specific risk measure before running it.</p>
+<p>This section defines <strong>loss L=V₀−V₁</strong> for a one-period position with no external cash flows. A positive L is a loss; a negative L is a gain. If cash flows or fees occur, incorporate them consistently. A simulated distribution is conditional on assumptions; it is not a guarantee about future losses.</p>
+<h2 id="2-loss-probability">2. Loss probability</h2>
+<p>Estimate P(L&gt;0) by the fraction of independent simulated losses strictly greater than zero. Zero loss is excluded by this definition. State the threshold and inequality: P(L≥0) can differ, especially with discrete outcomes.</p>
+<p>If N=1,000 and 250 paths have L&gt;0, the estimate is .25. Its uncertainty depends on sampling design; zero observed losses do not prove loss probability is zero.</p>
+<h2 id="3-value-at-risk">3. Value at Risk</h2>
+<p>For loss L and confidence level α in (0,1), define the lower quantile:</p>
+<p><strong>VaRα = inf{x: P(L≤x)≥α}.</strong></p>
+<p>Under a continuous distribution, the model probability of exceeding this quantile is generally 1−α. For discrete distributions, probability mass at the quantile means P(L&gt;VaRα) can be smaller than 1−α. VaR is a threshold, not the maximum possible loss and not the average severity of losses beyond it. Depending on the loss distribution, VaR may be negative.</p>
+<p>Always report confidence level, horizon, currency, position and quantile convention.</p>
+<h2 id="4-expected-shortfall">4. Expected Shortfall</h2>
+<p>Define ES at level α as the average of upper loss quantiles:</p>
+<p><strong>ESα = (1/(1−α)) ∫α¹ VaRᵤ du.</strong></p>
+<p>For a continuous distribution with suitable integrability, this corresponds to the conditional mean loss in the upper tail. For distributions with mass at VaR, simply averaging observations strictly above VaR or at/above VaR can give a different answer; boundary mass must be handled consistently.</p>
+<p>ES averages the upper tail. It equals the largest loss if that loss fills the entire tail. Both VaR and ES depend on the distribution, horizon, valuation and position.</p>
+<h2 id="5-a-transparent-discrete-example">5. A transparent discrete example</h2>
+<p>Consider losses −10, 0, 20 and 40 with probabilities .25 each. Their mean is 12.5. Using the lower quantile definition:</p>
+<ul>
+<li>VaR at α=.75 is <strong>20</strong> because P(L≤20)=.75.</li>
+<li>ES at α=.75 is <strong>40</strong>, the average of the highest 25% of the distribution.</li>
+<li>P(L&gt;0)=.5 and P(L&gt;20)=.25.</li>
+</ul>
+<p>At α=.80, VaR is 40 and ES is also 40. Here P(L&gt;VaR)=0 because of the mass at 40. This illustrates why continuous-distribution intuition can fail for discrete outcomes.</p>
+<h2 id="6-empirical-conventions">6. Empirical conventions</h2>
+<p>For sorted observed losses L₍₁₎≤…≤L₍ₙ₎ and equally weighted observations, this chapter uses nearest-rank VaR with <strong>k=ceil(αN)</strong> and VaR=L₍ₖ₎ (one-based indexing).</p>
+<p>For empirical ES, integrate the empirical quantile function over [α,1]. Equivalently, average exactly the highest <strong>N(1−α)</strong> observation-equivalents, using a fractional weight on the boundary observation when that number is not an integer.</p>
+<p>For sorted [−10,0,20,40], α=.75 gives k=3, VaR=20 and ES=40. At α=.625 the upper tail contains 1.5 observation-equivalents: 40 plus half of 20, divided by 1.5, giving <strong>ES≈33.3333</strong>. Other software may use interpolation or different tail conventions; document the chosen method before comparing outputs.</p>
+<h3 id="comparing-the-same-observations-with-section-1511">Comparing the same observations with Section 15.11</h3>
+<p>Start with 100 and simple returns [10%, 0%, −20%, −40%]. The corresponding losses in currency units are [−10, 0, 20, 40]. Here α denotes confidence. In Section 15.11 the argument named <code>alpha</code> denotes <strong>tail probability</strong>, so pass 1 − α and multiply the return-based estimates by 100.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Confidence</th>
+<th>Section 15.11</th>
+<th>Section 18.12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>75%</td>
+<td>VaR = 40 from the lowest return</td>
+<td>VaR = 20 from the third smallest loss</td>
+</tr>
+<tr class="even">
+<td>62.5%</td>
+<td>ES = (40 + 20) / 2 = 30</td>
+<td>ES = (40 + 0.5 × 20) / 1.5 ≈ 33.33</td>
+</tr>
+</tbody>
+</table>
+</div><p>The VaR difference occurs at an exact cumulative probability boundary. The ES difference arises because Section 15.11 rounds the tail size up to two whole observations, while this section uses exactly 1.5. State the ranking rule and boundary weight alongside the confidence level.</p>
+<h2 id="7-simulation-workflow">7. Simulation workflow</h2>
+<ol type="1">
+<li>Define exposures, horizon, loss sign, risk factors and valuation.</li>
+<li>Specify probability measure, joint distribution, dependence and parameters.</li>
+<li>Simulate paths or scenarios and calculate P&amp;L including defined costs.</li>
+<li>Convert P&amp;L to losses with a consistent sign.</li>
+<li>Calculate risk measures using documented empirical conventions.</li>
+<li>Quantify Monte Carlo uncertainty with an appropriate method.</li>
+<li>Compare with analytical or independently constructed benchmarks.</li>
+<li>Test stresses, assumptions and sensitivity; retain evidence and limitations.</li>
+</ol>
+<p>Do not assign an implied probability to a deterministic stress unless a probabilistic model supports it. A Monte Carlo frequency estimates a probability under its modeled distribution.</p>
+<h2 id="8-tail-sampling-and-uncertainty">8. Tail sampling and uncertainty</h2>
+<p>Tail estimates may be noisy because relatively few observations lie in the tail. At α=.99 with 10,000 independent paths, roughly 100 observation-equivalents contribute to empirical ES under the convention above. This is not a guarantee of accuracy.</p>
+<p>Quantile and ES uncertainty is not generally the same as s/√N for a sample mean. Use a method appropriate to the estimator and sampling design, such as independent replications or a carefully designed bootstrap, and investigate stability. Rare-event methods can help but require correct weights and validation.</p>
+<p>Zero observed exceedances do not prove the true probability is zero. A plug-in Bernoulli standard error of zero at the boundary is not a complete uncertainty statement.</p>
+<h2 id="9-dependence-and-model-risk">9. Dependence and model risk</h2>
+<p>Joint asset behavior, correlations, tails, volatility and liquidity can change under stress. An incorrectly specified joint distribution can give misleading VaR or ES even with millions of paths. Validate exposures, model calibration and assumptions; complement simulation with transparent stress scenarios.</p>
+<p>A normal simple-return model may produce returns below −100% for limited-liability assets. Clipping changes the distribution; choose and document an appropriate model rather than hiding invalid outcomes.</p>
+<h2 id="10-horizon-and-scaling">10. Horizon and scaling</h2>
+<p>A one-day VaR and a ten-day VaR are different estimands. Square-root-of-time scaling requires restrictive assumptions and is not universal, particularly with changing positions, dependence, jumps or illiquidity. Prefer modeling the desired horizon with documented assumptions.</p>
+<p>Include fees, funding and cash-flow timing as appropriate. Report whether P&amp;L is marked to market and whether rebalancing or liquidation is modeled.</p>
+<h2 id="11-validation-and-evidence">11. Validation and evidence</h2>
+<p>Check loss signs and units, quantile level, sorting, boundary cases, fractional tail mass and probability weights. Test against independently calculated discrete examples and compare with a separate implementation using the same definition.</p>
+<p>Record code and model versions, positions, data timestamps, assumptions, generator, seed, path count, confidence level, quantile method and results. Backtesting and model review are separate activities; passing a few examples does not establish production suitability.</p>
+<h2 id="12-reference-implementation">12. Reference implementation</h2>
+<p>Save as <code>risk_simulation.py</code>. It calculates nearest-rank empirical VaR and fractional-tail empirical ES from equally weighted losses. It does not simulate market dynamics, calculate confidence intervals or support unequal scenario weights. The loss converter defaults to strictly nonnegative terminal inputs. For the explicitly signed one-period normal simple-return model in Section 18.11, callers may pass allow_negative_terminal=True to preserve every terminal observation and calculate L=initial−terminal, including losses exceeding initial value. This is a mathematical model-loss conversion, not approval of negative long-only asset values or a claim of unlimited liability. Do not clip, discard, or renormalize paths. The caller must reconcile model, position, currency, horizon and cash-flow semantics; the flag does not perform that review.</p>
+<p>When inputs are already one-period simple portfolio returns, use <code>losses_from_returns</code>: the identity L=V₀−V₀(1+r)=−V₀r avoids rounding the terminal value before subtracting it. For V₀=100 and r=−10⁻¹⁸ the loss is 10⁻¹⁶ even if the reported terminal value rounds to 100. The default rejects r below −1; explicitly set <code>allow_signed_model=True</code> only to retain the signed normal-model results. The function checks loss reportability, not separate terminal reportability, and is restricted to one period with no external cash flows or fees. It does not apply FX, calibrate probabilities or authenticate metadata. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f165-f185-model-boundaries-2026-12-21/README.md">Scoped handoff and tail evidence</a> demonstrates explicit metadata agreement and distinguishes modeled losses from economic valuations.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from collections.abc import Mapping, Set
+from itertools import islice
+
+from typing import Iterable, Union
+from decimal import Decimal
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def finite(x: object) -&gt; bool:
+    try:
+        _number(x)
+    except ValueError:
+        return False
+    return True
+
+
+def _observations(values: Iterable[float]) -&gt; list[float]:
+    if isinstance(values, (Mapping, Set, str, bytes, bytearray, memoryview)):
+        raise ValueError("ordered observation iterable required")
+    try:
+        iterator = iter(values)
+    except TypeError as exc:
+        raise ValueError("iterable observations required") from exc
+    records = list(islice(iterator, 100001))
+    if not records or len(records) &gt; 100000:
+        raise ValueError("observation count must be in 1..100000")
+    return records
+
+
+def validate_losses(losses: Iterable[float], alpha: float) -&gt; list[float]:
+    values = _observations(losses)
+    for value in values:
+        _number(value)
+    exact_alpha = _number(alpha)
+    if not 0 &lt; exact_alpha &lt; 1:
+        raise ValueError("alpha must lie in (0,1)")
+    return sorted(values, key=_number)
+
+
+def nearest_rank_var(losses: Iterable[float], alpha: float) -&gt; float:
+    values = validate_losses(losses, alpha)
+    rank = math.ceil(_number(alpha) * len(values))
+    return values[rank - 1]
+
+
+def empirical_es(losses: Iterable[float], alpha: float) -&gt; float:
+    values = list(map(_number, validate_losses(losses, alpha)))
+    exact_alpha = _number(alpha)
+    tail_count = (1 - exact_alpha) * len(values)
+    full = math.floor(tail_count)
+    fraction = tail_count - full
+    tail_sum = sum(values[-full:], Fraction(0)) if full else Fraction(0)
+    if fraction:
+        tail_sum += fraction * values[-full - 1]
+    return _report(tail_sum / tail_count)
+
+
+def loss_frequency(losses: Iterable[float]) -&gt; float:
+    values = list(map(_number, _observations(losses)))
+    return _float(Fraction(sum(x &gt; 0 for x in values), len(values)))
+
+
+def _boolean(flag: object) -&gt; bool:
+    if type(flag) is not bool:
+        raise ValueError("boolean policy flag required")
+    return flag
+
+
+def losses_from_values(
+    initial: float, terminal_values: Iterable[float], *, allow_negative_terminal: bool = False
+) -&gt; list[float]:
+    allow_negative_terminal = _boolean(allow_negative_terminal)
+    exact_initial = _number(initial)
+    if exact_initial &lt;= 0:
+        raise ValueError("positive initial value required")
+    values = list(map(_number, _observations(terminal_values)))
+    if not allow_negative_terminal and any(v &lt; 0 for v in values):
+        raise ValueError(
+            "nonnegative terminal values required unless signed model explicitly selected"
+        )
+    return [_report(exact_initial - v) for v in values]
+
+
+def losses_from_returns(
+    initial: float, portfolio_returns: Iterable[float], *, allow_signed_model: bool = False
+) -&gt; list[float]:
+    """Convert one-period simple returns to losses before terminal reporting."""
+    if type(allow_signed_model) is not bool:
+        raise ValueError("boolean allow_signed_model required")
+    exact_initial = _number(initial)
+    if exact_initial &lt;= 0:
+        raise ValueError("positive initial value required")
+    returns = list(map(_number, _observations(portfolio_returns)))
+    if not allow_signed_model and any(r &lt; -1 for r in returns):
+        raise ValueError(
+            "nonnegative modeled terminals required unless signed model explicitly selected"
+        )
+    return [_report(-exact_initial * r) for r in returns]
+
+
+class RiskTests(unittest.TestCase):
+    def test_observation_collection(self) -&gt; None:
+        for invalid in ({1: 100}, {1, 2}, b"ab"):
+            with self.assertRaises(ValueError):
+                loss_frequency(invalid)
+        with self.assertRaises(ValueError):
+            empirical_es(iter(range(100001)), 0.95)
+        self.assertEqual(loss_frequency([0, 1, 1, 1]), 0.75)
+
+    def test_loss_sign(self) -&gt; None:
+        self.assertEqual(losses_from_values(100, [90, 100, 110]), [10, 0, -10])
+        self.assertEqual(losses_from_returns(100, [-0.1, 0, 0.1]), [10, 0, -10])
+        self.assertEqual(losses_from_returns(100, [-1e-18, 1e-18]), [1e-16, -1e-16])
+        with self.assertRaises(ValueError):
+            losses_from_returns(100, [-1.2])
+        self.assertEqual(losses_from_returns(100, [-1.2], allow_signed_model=True), [120])
+
+    def test_loss_frequency(self) -&gt; None:
+        self.assertEqual(loss_frequency([-10, 0, 20, 40]), 0.5)
+
+    def test_var(self) -&gt; None:
+        self.assertEqual(nearest_rank_var([-10, 0, 20, 40], 0.75), 20)
+
+    def test_es(self) -&gt; None:
+        self.assertEqual(empirical_es([-10, 0, 20, 40], 0.75), 40)
+
+    def test_fractional_es(self) -&gt; None:
+        self.assertAlmostEqual(empirical_es([-10, 0, 20, 40], 0.625), 100 / 3)
+
+    def test_boundary_mass(self) -&gt; None:
+        self.assertEqual(nearest_rank_var([-10, 0, 20, 40], 0.8), 40)
+        self.assertAlmostEqual(empirical_es([-10, 0, 20, 40], 0.8), 40)
+
+    def test_sorting(self) -&gt; None:
+        self.assertEqual(nearest_rank_var([40, -10, 20, 0], 0.75), 20)
+
+    def test_constant(self) -&gt; None:
+        self.assertEqual(empirical_es([5, 5, 5], 0.9), 5)
+
+    def test_bad_alpha(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            nearest_rank_var([1, 2], 1)
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            empirical_es([], 0.95)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            loss_frequency([float("nan")])
+
+    def test_negative_terminal(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            losses_from_values(100, [-1])
+        self.assertEqual(
+            losses_from_values(100, [-1, 0, 110], allow_negative_terminal=True),
+            [101, 100, -10],
+        )
+        with self.assertRaises(ValueError):
+            _boolean(1)
+
+
+if __name__ == "__main__":
+    losses = [-10, 0, 20, 40]
+    print("loss probability:", loss_frequency(losses))
+    print("VaR 75%:", nearest_rank_var(losses, 0.75))
+    print("ES 75%:", empirical_es(losses, 0.75))
+    unittest.main(verbosity=2)</code></pre>
+<p>The functions accept finite int/float inputs within finite float range, excluding booleans. Integers remain exact and float inputs use their displayed decimal values. Loss ordering, nearest rank and fractional tail mass use exact rational arithmetic under that convention, avoiding a binary multiplication artifact at boundaries (e.g. alpha=.14,N=50 has rank 7). This explicitly extends the earlier boundary-rounding limitation. ES combines complete signed weighted tail sums before a guarded report, so intermediate sum overflow does not invalidate a finite average. Exact whole-number ES/loss reports remain integers. Invalid inputs and unreportable nonzero results (overflow or underflow to zero) raise ValueError; the finite predicate returns False for oversized inputs. Iterables are consumed once; one observation is permitted for these empirical summaries, but no sampling-uncertainty inference follows. Negative ES is possible when the entire relevant tail consists of gains. The examples use equal weights, not a weighted scenario distribution.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python risk_simulation.py
+python -m compileall -q risk_simulation.py</code></pre>
+<p>The twelve existing methods, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-risk-review/README.md">Section 18.12 QA review</a>; baseline failures and corrected execution are retained. They do not certify financial models, coverage or production readiness.</p>
+<h2 id="13-twelve-step-hands-on-lab">13. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the position, loss sign, horizon and confidence level.</li>
+<li>Convert initial value 100 and terminal values [110,100,80,60] to losses.</li>
+<li>Sort the losses and calculate their mean.</li>
+<li>Calculate loss frequency using L&gt;0.</li>
+<li>Calculate nearest-rank VaR at 75%.</li>
+<li>Calculate ES at 75% using the empirical quantile convention.</li>
+<li>Repeat at 62.5% and explain the fractional boundary weight.</li>
+<li>Repeat at 80% and explain the mass at the VaR threshold.</li>
+<li>Estimate the number of observation-equivalents in a 99% tail with 10,000 paths.</li>
+<li>Explain why zero observed exceedances does not prove zero probability.</li>
+<li>Save and run the reference tests, retaining actual output and version.</li>
+<li>Record model, dependence, quantile convention and limitations for the later Book 1 QA phase.</li>
+</ol>
+<h2 id="14-forty-worked-exercises">14. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Loss:</strong> V₀=100, V₁=90. <strong>Answer:</strong> 10.</li>
+<li><strong>Gain:</strong> V₀=100, V₁=110. <strong>Answer:</strong> Loss −10.</li>
+<li><strong>Zero:</strong> V₁=100. <strong>Answer:</strong> Loss 0.</li>
+<li><strong>Loss probability:</strong> [−10,0,20,40] using L&gt;0. <strong>Answer:</strong> .5.</li>
+<li><strong>Mean loss:</strong> Same sample. <strong>Answer:</strong> 12.5.</li>
+<li><strong>VaR 75%:</strong> Same equal-weight sample. <strong>Answer:</strong> 20.</li>
+<li><strong>ES 75%:</strong> Same sample. <strong>Answer:</strong> 40.</li>
+<li><strong>Rank:</strong> N=4, α=.75. <strong>Answer:</strong> ceil(3)=3.</li>
+<li><strong>VaR 80%:</strong> Same sample. <strong>Answer:</strong> 40.</li>
+<li><strong>P(L&gt;VaR80):</strong> Same distribution. <strong>Answer:</strong> 0.</li>
+<li><strong>Discrete mass:</strong> Is P(L&gt;VaRα) always 1−α? <strong>Answer:</strong> No.</li>
+<li><strong>Tail count:</strong> N=4, α=.625. <strong>Answer:</strong> 1.5 observation-equivalents.</li>
+<li><strong>ES 62.5%:</strong> Same sample. <strong>Answer:</strong> (40+.5×20)/1.5≈33.3333.</li>
+<li><strong>VaR:</strong> Is it maximum loss? <strong>Answer:</strong> No.</li>
+<li><strong>ES:</strong> Is it a guaranteed maximum? <strong>Answer:</strong> No.</li>
+<li><strong>Tail count:</strong> N=10,000, α=.99. <strong>Answer:</strong> 100 observation-equivalents.</li>
+<li><strong>Rare event:</strong> Zero observed exceedances proves zero probability? <strong>Answer:</strong> No.</li>
+<li><strong>Model:</strong> Does more sampling remove misspecification? <strong>Answer:</strong> No.</li>
+<li><strong>Sign:</strong> What is loss in terms of P&amp;L? <strong>Answer:</strong> −P&amp;L under the stated convention.</li>
+<li><strong>Horizon:</strong> Is one-day VaR automatically ten-day VaR? <strong>Answer:</strong> No.</li>
+<li><strong>Scaling:</strong> Is √time always valid? <strong>Answer:</strong> No.</li>
+<li><strong>Stress:</strong> Does a deterministic stress have a probability automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Correlation:</strong> Can stress dependence differ from normal conditions? <strong>Answer:</strong> Yes.</li>
+<li><strong>Liquidity:</strong> Does this sample code model it? <strong>Answer:</strong> No.</li>
+<li><strong>Weights:</strong> Does this implementation handle unequal scenario probabilities? <strong>Answer:</strong> No.</li>
+<li><strong>Threshold:</strong> Does L=0 count under L&gt;0? <strong>Answer:</strong> No.</li>
+<li><strong>Confidence level:</strong> Is α=1 accepted by the code? <strong>Answer:</strong> No.</li>
+<li><strong>Empty sample:</strong> What happens? <strong>Answer:</strong> A ValueError.</li>
+<li><strong>Nonfinite loss:</strong> What happens? <strong>Answer:</strong> A ValueError.</li>
+<li><strong>Sorting:</strong> Does input order affect empirical VaR? <strong>Answer:</strong> No.</li>
+<li><strong>Constant losses:</strong> ES for [5,5,5]. <strong>Answer:</strong> 5.</li>
+<li><strong>Negative VaR:</strong> Can it occur? <strong>Answer:</strong> Yes, if the relevant quantile is a gain.</li>
+<li><strong>Negative ES:</strong> Can it occur? <strong>Answer:</strong> Yes, if even the upper tail consists of gains.</li>
+<li><strong>Tail SE:</strong> Is s/√N automatically the SE of a quantile? <strong>Answer:</strong> No.</li>
+<li><strong>Backtesting:</strong> Is one passing example enough for model certification? <strong>Answer:</strong> No.</li>
+<li><strong>Normal simple return:</strong> Can it fall below −100%? <strong>Answer:</strong> Yes.</li>
+<li><strong>Clipping:</strong> Does it leave the modeled distribution unchanged? <strong>Answer:</strong> No.</li>
+<li><strong>Model measure:</strong> Why document it? <strong>Answer:</strong> It defines the meaning of probabilities and valuation.</li>
+<li><strong>Fractional tail:</strong> Why weight the boundary? <strong>Answer:</strong> To average exactly the specified empirical tail mass.</li>
+<li><strong>Evidence:</strong> What should be retained? <strong>Answer:</strong> Positions, model, horizon, seed, paths, confidence level, convention, outputs and limitations.</li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VaR sign is reversed</td>
+<td>P&amp;L treated as loss</td>
+<td>Verify loss=−P&amp;L</td>
+</tr>
+<tr class="even">
+<td>ES differs across tools</td>
+<td>Different quantile or boundary convention</td>
+<td>Align definitions and sample weights</td>
+</tr>
+<tr class="odd">
+<td>No tail events</td>
+<td>Event is rare or sample too small</td>
+<td>Assess uncertainty and sample design</td>
+</tr>
+<tr class="even">
+<td>Stable estimate but implausible tail</td>
+<td>Model misspecification</td>
+<td>Review dependence and stress scenarios</td>
+</tr>
+<tr class="odd">
+<td>VaR changes with horizon</td>
+<td>Different risk period or scaling assumptions</td>
+<td>Model and document the target horizon</td>
+</tr>
+<tr class="even">
+<td>Repeated paths</td>
+<td>Duplicate random streams</td>
+<td>Review seed and worker assignments</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-status">16. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.13 — Computational Performance.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html">NumPy quantile</a> — available software conventions; the teaching nearest-rank rule is specified separately above.</li>
+<li><a href="https://arxiv.org/abs/cond-mat/0104295">Acerbi and Tasche, On the coherence of Expected Shortfall (2002), Proposition 3.2 and equation 3.3</a> — treatment of probability mass at quantiles; the article uses lower-tail profit/loss signs, corresponding to the upper tail of positive losses here.</li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+</ul>
+<h2 id="observation-collection-contract">Observation collection contract</h2>
+<p>The reference listing accepts an ordered iterable of 1–100,000 observations, retaining duplicates. Mappings, sets, text and byte buffers are rejected; at most 100,001 items are read to detect an exceeded count. Later iterator exceptions propagate. This teaching bound does not authenticate sampling, timing, source provenance or bound blocking within an iterator.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.11-portfolio-simulation.html">Previous · 18.11 — Portfolio Simulation</a><a href="18.13-computational-performance.html">Next · 18.13 — Computational Performance</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

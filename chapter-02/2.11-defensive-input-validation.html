@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.11 — Defensive Input Validation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="211--defensive-input-validation">2.11 — Defensive Input Validation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<hr>
+<h2 id="2111-why-input-validation-matters-in-financial-models">2.11.1 Why Input Validation Matters in Financial Models</h2>
+<p>Financial calculations depend on assumptions and data supplied to the model. Examples include principal amounts, investment balances, interest rates, discount rates, growth rates, cash flows, payment amounts, contribution amounts, time periods, scenario assumptions, and model horizons.</p>
+<p>A financial formula can be mathematically correct and its Python implementation can execute successfully while the resulting answer is still inappropriate because the inputs violate the assumptions of the model.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+principal = Decimal("-10000.00")
+years = -5</code></pre>
+<p>Python can represent both values. Whether they are acceptable depends on the financial model.</p>
+<p>The complete validation pipeline used in this chapter is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>raw input
+    ↓
+presence
+    ↓
+conversion / representation
+    ↓
+finite-value validation
+    ↓
+domain validation
+    ↓
+relationship validation
+    ↓
+financial plausibility
+    ↓
+accepted model state
+    ↓
+financial calculation</code></pre>
+<blockquote>
+<p><strong>Validate financial assumptions before allowing them to become model state.</strong></p>
+</blockquote>
+<h2 id="2112-validation-is-more-than-type-checking">2.11.2 Validation Is More Than Type Checking</h2>
+<p>Financial models generally need to ask whether an input is present, representable, finite, inside the permitted domain, compatible with other assumptions, and financially plausible.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>discount_rate = Decimal("-2.50")</code></pre>
+<p>This is a valid <code>Decimal</code> object, but that does not establish that a discount rate of -250% is appropriate for a particular model. A valid Python representation and a valid financial assumption are different concepts.</p>
+<h2 id="2113-the-validation-layers">2.11.3 The Validation Layers</h2>
+<p>A useful financial-validation framework contains several layers: presence, conversion/representation, finite-value validation, domain validation, relationship validation, and financial plausibility. These layers address different failure modes and should generally be evaluated in dependency order.</p>
+<h2 id="2114-validation-dependencies-matter">2.11.4 Validation Dependencies Matter</h2>
+<p>For external input, dependent validation should execute only after its prerequisites succeed:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="text"><code>presence
+    ↓
+conversion
+    ↓
+finite check
+    ↓
+range/domain check
+    ↓
+relationship check</code></pre>
+<p>Do not attempt a numeric comparison such as <code>annual_rate &lt;= Decimal("-1")</code> until the program knows that <code>annual_rate</code> has the expected numeric representation and is finite.</p>
+<blockquote>
+<p><strong>Validation itself should not fail because prerequisite validation was skipped.</strong></p>
+</blockquote>
+<h2 id="2115-validate-before-calculating">2.11.5 Validate Before Calculating</h2>
+<p>Before a calculation such as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>future_value = principal * (Decimal("1") + annual_rate) ** years</code></pre>
+<p>the model should know whether the principal, rate, period count, and related assumptions belong to the supported model domain. The correct sequence is validate → accept → calculate.</p>
+<h2 id="2116-required-values-and-none">2.11.6 Required Values and <code>None</code></h2>
+<p>Python commonly uses <code>None</code> to represent absence of a value.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>if annual_rate is None:
+    print("Annual rate is required.")</code></pre>
+<p>When specifically testing for Python's <code>None</code> singleton, use <code>is None</code> rather than relying on a generic truthiness check.</p>
+<h2 id="2117-missing-and-zero-are-different-states">2.11.7 Missing and Zero Are Different States</h2>
+<p>A generic test such as <code>if not annual_rate:</code> can reject a legitimate zero rate because numeric zero is falsy. A precise missing-value test is <code>if annual_rate is None:</code>.</p>
+<p>Zero can legitimately represent zero growth, return, fee, contribution, inflation, or balance.</p>
+<blockquote>
+<p><strong>Missing and zero are not interchangeable financial states.</strong></p>
+</blockquote>
+<h2 id="2118-validating-finite-decimal-values">2.11.8 Validating Finite <code>Decimal</code> Values</h2>
+<p>A value being a <code>Decimal</code> does not guarantee that it is an ordinary finite number. Python's <code>Decimal</code> supports special values, including quiet and signaling NaNs and signed infinities:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>Decimal("NaN")
+Decimal("sNaN")
+Decimal("Infinity")
+Decimal("-Infinity")</code></pre>
+<p>For most ordinary financial inputs, these should not enter the model as accepted assumptions.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>if not annual_rate.is_finite():
+    print("Annual rate must be finite.")</code></pre>
+<p>Finite-value validation should occur before ordinary range and relationship comparisons.</p>
+<h2 id="2119-type-validation-alone-is-insufficient">2.11.9 Type Validation Alone Is Insufficient</h2>
+<p><code>isinstance(annual_rate, Decimal)</code> can return <code>True</code> even for <code>Decimal("NaN")</code>. Correct representation does not by itself establish a valid financial value.</p>
+<h2 id="21110-validating-positive-amounts">2.11.10 Validating Positive Amounts</h2>
+<p>If an investment model requires <code>I₀ &gt; 0</code>, a check such as <code>if initial_investment &lt;= 0:</code> is appropriate for that model. Do not generalize this rule to every financial amount. Negative values may legitimately represent cash outflows, withdrawals, losses, liabilities, or other signed quantities.</p>
+<h2 id="21111-validating-nonnegative-values">2.11.11 Validating Nonnegative Values</h2>
+<p>Some values may permit zero but prohibit negative values:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>if annual_contribution &lt; 0:
+    print("Annual contribution cannot be negative.")</code></pre>
+<p>The distinction between <code>x &gt; 0</code> and <code>x &gt;= 0</code> is part of the financial specification.</p>
+<h2 id="21112-validating-rates">2.11.12 Validating Rates</h2>
+<p>Suppose a simplified compounding model defines its supported annual-return domain as <code>r &gt; -1</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>if annual_return &lt;= Decimal("-1"):
+    print("Annual return must exceed -100% for this model.")</code></pre>
+<p>This is a model-domain rule, not a universal restriction imposed by Python or <code>Decimal</code>. The example assumes a positive post-return growth factor <code>1 + r &gt; 0</code>.</p>
+<h2 id="21113-percentage-representation-must-be-explicit">2.11.13 Percentage Representation Must Be Explicit</h2>
+<p>If rates are stored internally as decimal fractions, 8% is <code>0.08</code>, 5.5% is <code>0.055</code>, and -2% is <code>-0.02</code>. <code>Decimal("8")</code> has numeric value 8 and corresponds to 800% when interpreted as a rate.</p>
+<blockquote>
+<p><strong>All internal rates should use one documented representation convention.</strong></p>
+</blockquote>
+<h2 id="21114-validating-time-periods">2.11.14 Validating Time Periods</h2>
+<p>A period count may need to be present, integer-valued, non-Boolean, positive, and within the model horizon. Checking only <code>years &lt;= 0</code> is insufficient when <code>years</code> has not already been validated as the expected integer type.</p>
+<h2 id="21115-boolean-values-require-special-attention">2.11.15 Boolean Values Require Special Attention</h2>
+<p>In Python, <code>bool</code> is a subclass of <code>int</code>, so <code>isinstance(True, int)</code> returns <code>True</code>. For financial period counts, a stricter check is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>if not isinstance(years, int) or isinstance(years, bool):
+    print("Years must be an integer.")</code></pre>
+<h2 id="21116-validate-model-horizons">2.11.16 Validate Model Horizons</h2>
+<p>A positive integer can still fall outside the intended model domain.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>maximum_projection_years = 100
+
+if years &gt; maximum_projection_years:
+    print("Projection exceeds the supported model horizon.")</code></pre>
+<p>The model horizon is both a financial-model constraint and a defensive computational boundary.</p>
+<h2 id="21117-cross-field-validation">2.11.17 Cross-Field Validation</h2>
+<p>Some assumptions are acceptable individually but invalid together. For the simplified stable-growth terminal-value formulation:</p>
+<p><code>TV_n = CF_(n+1) / (r - g)</code></p>
+<p>this implementation requires <code>r &gt; g</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>if discount_rate &lt;= growth_rate:
+    print("Discount rate must exceed growth rate for this model.")</code></pre>
+<p>This is relationship validation.</p>
+<h2 id="21118-mathematical-validity-versus-financial-plausibility">2.11.18 Mathematical Validity Versus Financial Plausibility</h2>
+<p>If <code>discount_rate = Decimal("0.051")</code> and <code>growth_rate = Decimal("0.050")</code>, then <code>r &gt; g</code> is satisfied, but <code>r - g = 0.001</code> creates a very small denominator. The calculation is mathematically executable, but the result may be extremely sensitive to small assumption changes.</p>
+<blockquote>
+<p><strong>Mathematical validity does not guarantee financial plausibility.</strong></p>
+</blockquote>
+<h2 id="21119-compound-validation-conditions">2.11.19 Compound Validation Conditions</h2>
+<p>Several requirements can be combined when prerequisites are already guaranteed, but compound conditions may lose information about which rule failed. User-facing, educational, and production models often benefit from more specific validation.</p>
+<h2 id="21120-prefer-specific-validation-messages">2.11.20 Prefer Specific Validation Messages</h2>
+<p>Specific messages such as <code>Initial investment must be greater than zero.</code> are more useful than <code>Invalid input.</code> because they improve debugging, user feedback, testing, auditability, model review, and operational support.</p>
+<h2 id="21121-fail-fast-versus-collect-multiple-errors">2.11.21 Fail Fast Versus Collect Multiple Errors</h2>
+<p>Fail-fast validation stops at the first relevant failure. Error collection can report several independent failures at once. However, collecting errors does not mean executing dependent validations blindly. If representation validation fails, dependent numeric range checks should not run.</p>
+<h2 id="21122-dependency-aware-error-collection">2.11.22 Dependency-Aware Error Collection</h2>
+<p>A safe sequence is: present → convertible → finite → within domain → cross-field validation. Once a value has been confirmed as a finite <code>Decimal</code>, ordinary range validation becomes appropriate.</p>
+<h2 id="21123-validate-before-mutating-financial-state">2.11.23 Validate Before Mutating Financial State</h2>
+<p>Financial state should not change before assumptions are accepted. Prefer validate assumption → accept assumption → initialize state → mutate state. This reduces partially processed or contaminated model state.</p>
+<h2 id="21124-validation-inside-loops">2.11.24 Validation Inside Loops</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>cash_flows = [Decimal("1000.00"), None, Decimal("1200.00")]
+
+for cash_flow in cash_flows:
+    if cash_flow is None:
+        print("Missing cash flow.")
+        continue
+    # process accepted cash flow</code></pre>
+<p>This small example checks presence only; representation and finiteness still need checking for external data. <code>continue</code> controls program flow; validation policy determines whether missing cash flow should be skipped, rejected, replaced, reported, or cause execution to stop.</p>
+<h2 id="21125-validate-before-continue">2.11.25 Validate Before <code>continue</code></h2>
+<p>If invalid observations are excluded, record the reason before skipping them. This supports reconciliation such as <code>input observations = processed observations + excluded observations + rejected observations</code> when those categories are exhaustive.</p>
+<h2 id="21126-validating-scenario-grids">2.11.26 Validating Scenario Grids</h2>
+<p>Scenario combinations can be counted as evaluated or skipped, then reconciled against the total Cartesian combinations. This combines validation, loop control, and auditability.</p>
+<h2 id="21127-assertions-and-runtime-input-validation">2.11.27 Assertions and Runtime Input Validation</h2>
+<p>Assertions are useful for internal invariants and programmer expectations, for example an exhaustive reconciliation check. They should not be the sole mechanism for validating external or business input because Python can run with optimization that removes assertion statements.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="text"><code>external / business input → explicit runtime validation
+internal invariant → assertion may be appropriate</code></pre>
+<h2 id="21128-input-conversion-is-part-of-the-boundary">2.11.28 Input Conversion Is Part of the Boundary</h2>
+<p>Conversion answers whether an input can become the required representation. Validation answers whether the converted value is acceptable to the model. Invalid decimal text can cause decimal conversion to signal an invalid operation; detailed exception-handling mechanics are introduced later in the book.</p>
+<h2 id="21129-constructing-decimal-from-intended-decimal-text">2.11.29 Constructing <code>Decimal</code> from Intended Decimal Text</h2>
+<p><code>Decimal("0.1")</code> directly represents the intended decimal value 0.1. <code>Decimal(0.1)</code> constructs a <code>Decimal</code> from the binary floating-point value already represented by the Python <code>float</code>. Unless the FloatOperation trap is enabled, that conversion is exact with respect to the supplied binary value, but the binary value itself is generally not exactly the human-entered decimal fraction 0.1.</p>
+<p>For controlled financial inputs, prefer <code>Decimal("0.1")</code> or <code>Decimal(validated_text)</code> when preserving intended decimal representation matters.</p>
+<h2 id="21130-text-normalization">2.11.30 Text Normalization</h2>
+<p>Text input may contain surrounding whitespace. <code>raw_rate.strip()</code> can normalize it before conversion. Normalization should be deliberate; removing harmless whitespace differs from silently changing financial meaning.</p>
+<h2 id="21131-do-not-silently-correct-invalid-inputs">2.11.31 Do Not Silently Correct Invalid Inputs</h2>
+<p>Unless explicitly part of the model specification, do not silently replace an invalid assumption with a boundary value. Prefer detect → report → reject/request correction.</p>
+<h2 id="21132-validation-versus-defaulting">2.11.32 Validation Versus Defaulting</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>if annual_contribution is None:
+    annual_contribution = Decimal("0")</code></pre>
+<p>This applies a defaulting policy; it does not merely validate. Validation asks whether input is acceptable. Defaulting asks what should replace an absent input.</p>
+<h2 id="21133-validation-versus-clamping">2.11.33 Validation Versus Clamping</h2>
+<p>Clamping forces a value into a permitted interval. It is not equivalent to validation. Financial assumptions should not be silently clamped unless that behavior is explicitly part of the methodology.</p>
+<h2 id="21134-practical-example--investment-projection-validation">2.11.34 Practical Example — Investment Projection Validation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("50000.00")
+annual_return = Decimal("0.07")
+years = 20
+maximum_projection_years = 100
+errors = []
+balance = None
+
+if type(initial_investment) is not Decimal:
+    errors.append("Initial investment must be Decimal.")
+elif not initial_investment.is_finite():
+    errors.append("Initial investment must be finite.")
+elif initial_investment &lt;= 0:
+    errors.append("Initial investment must be greater than zero.")
+
+years_valid = True
+if type(years) is not int:
+    errors.append("Years must be an integer.")
+    years_valid = False
+
+if years_valid:
+    if years &lt;= 0:
+        errors.append("Years must be greater than zero.")
+    elif years &gt; maximum_projection_years:
+        errors.append("Years exceeds the supported model horizon.")
+
+if type(annual_return) is not Decimal:
+    errors.append("Annual return must be Decimal.")
+elif not annual_return.is_finite():
+    errors.append("Annual return must be finite.")
+elif annual_return &lt;= Decimal("-1"):
+    errors.append("Annual return must exceed -100% for this model.")
+
+if errors:
+    for error in errors:
+        print(error)
+else:
+    balance = initial_investment
+    for year in range(1, years + 1):
+        balance *= Decimal("1") + annual_return
+    print(f"Projected balance: ${balance:,.2f}")</code></pre>
+<p>The complete example requires exact Decimal amounts and rates and an exact integer horizon; representation checks precede dependent method calls. The output starts as None and is only assigned a projected balance after required validation succeeds, preventing a previous result from being mistaken for a fresh one in an interactive session. Passing these input-domain checks does not guarantee arithmetic feasibility at arbitrary magnitudes or contexts. This small listing uses the active Decimal context; the project in Section 2.12 additionally bounds inputs and fixes its arithmetic policy.</p>
+<h2 id="21135-practical-example--terminal-value-validation">2.11.35 Practical Example — Terminal-Value Validation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import Decimal
+
+terminal_year_cash_flow = Decimal("100000.00")
+growth_rate = Decimal("0.03")
+discount_rate = Decimal("0.08")
+errors = []
+terminal_value = None
+next_period_cash_flow = None
+
+for name, value in (
+    ("Terminal-year cash flow", terminal_year_cash_flow),
+    ("Growth rate", growth_rate),
+    ("Discount rate", discount_rate),
+):
+    if type(value) is not Decimal:
+        errors.append(f"{name} must be Decimal.")
+    elif not value.is_finite():
+        errors.append(f"{name} must be finite.")
+
+cash_flow_valid = (
+    type(terminal_year_cash_flow) is Decimal
+    and terminal_year_cash_flow.is_finite()
+)
+rates_valid = (
+    type(growth_rate) is Decimal and growth_rate.is_finite()
+    and type(discount_rate) is Decimal and discount_rate.is_finite()
+)
+
+if cash_flow_valid and terminal_year_cash_flow &lt;= 0:
+    errors.append("Terminal-year cash flow must be positive for this example.")
+if rates_valid:
+    if growth_rate &lt;= Decimal("-1"):
+        errors.append("Growth rate must exceed -100% for this example.")
+    if discount_rate &lt;= growth_rate:
+        errors.append("Discount rate must exceed growth rate.")
+
+if errors:
+    for error in errors:
+        print(error)
+else:
+    next_period_cash_flow = terminal_year_cash_flow * (Decimal("1") + growth_rate)
+    terminal_value = next_period_cash_flow / (discount_rate - growth_rate)
+    print(f"Terminal value: ${terminal_value:,.2f}")</code></pre>
+<p>This example assumes a positive current cash flow and a positive subsequent growth factor (g &gt; -1), and requires r &gt; g. Together these imply 1+r &gt; 0 and 0 &lt; (1+g)/(1+r) &lt; 1, the convergent positive geometric series used by this formulation. The arithmetic uses the active Decimal context; rounding and arithmetic signals remain possible. Passing the input checks establishes only that the assumptions satisfy this simplified implementation's input domain. It does not prove that the perpetual-growth assumptions are economically credible.</p>
+<h2 id="21136-practical-example--cash-flow-dataset-validation">2.11.36 Practical Example — Cash-Flow Dataset Validation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>from decimal import Decimal
+
+cash_flows = [
+    Decimal("-10000.00"),
+    Decimal("2500.00"),
+    None,
+    Decimal("3000.00"),
+    Decimal("3500.00"),
+]
+
+processed = 0
+missing = 0
+non_finite = 0
+wrong_representation = 0
+
+if type(cash_flows) not in (list, tuple):
+    print("Cash flows must be a list or tuple.")
+else:
+    for period, cash_flow in enumerate(cash_flows):
+        if cash_flow is None:
+            missing += 1
+            print(f"Missing cash flow at period {period}.")
+            continue
+
+        if type(cash_flow) is not Decimal:
+            wrong_representation += 1
+            print(f"Unsupported cash flow representation at period {period}.")
+            continue
+
+        if not cash_flow.is_finite():
+            non_finite += 1
+            print(f"Non-finite cash flow at period {period}.")
+            continue
+
+        processed += 1
+
+    assert (
+        processed + missing + non_finite + wrong_representation
+        == len(cash_flows)
+    )</code></pre>
+<p>Negative cash flow is not automatically invalid because it may represent an outflow. For a supplied list or tuple, the four reconciliation categories are exhaustive for the validation rules used here: processed finite Decimal, missing, non-finite Decimal, and unsupported representation. This example does not parse external values or establish resource limits.</p>
+<h2 id="21137-practical-example--user-supplied-rate-boundary">2.11.37 Practical Example — User-Supplied Rate Boundary</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>from decimal import Decimal
+
+raw_rate = " 0.075 "
+normalized_rate = raw_rate.strip()
+annual_rate = Decimal(normalized_rate)
+
+if not annual_rate.is_finite():
+    print("Annual rate must be finite.")
+elif annual_rate &lt;= Decimal("-1"):
+    print("Rate is outside the permitted domain for this model.")
+else:
+    print(f"Accepted annual rate: {annual_rate:.2%}")</code></pre>
+<p>This listing starts with known text, not arbitrary external objects. Malformed decimal text signals InvalidOperation: with the trap enabled, conversion raises; with it disabled, conversion can yield NaN, which the finite check rejects. Detailed exception handling and resource-aware parsing are intentionally deferred. The formatted percentage is for display only.</p>
+<h2 id="21138-financial-state-integrity">2.11.38 Financial State Integrity</h2>
+<p>A strong architecture is receive assumptions → normalize → convert → validate → accept assumptions → initialize financial state → calculate. This reduces the chance that invalid assumptions contaminate downstream calculations.</p>
+<h2 id="21139-validation-and-auditability">2.11.39 Validation and Auditability</h2>
+<p>Important validation decisions should be observable when they can materially affect financial results. Useful information may include input received, validation rule, result, rejection reason, default applied, observation excluded, scenario skipped, and execution stopped.</p>
+<blockquote>
+<p><strong>A financially material validation decision should be explainable after the calculation has run.</strong></p>
+</blockquote>
+<h2 id="21140-name-complex-validation-rules">2.11.40 Name Complex Validation Rules</h2>
+<p>Complex rules can benefit from descriptive Boolean names such as <code>within_supported_horizon</code> or <code>discount_rate_exceeds_growth</code>. Named expressions can improve readability, reviewability, testing, and maintenance.</p>
+<h2 id="21141-avoid-magic-validation-numbers">2.11.41 Avoid Magic Validation Numbers</h2>
+<p>Prefer a named boundary such as <code>maximum_projection_years = 100</code> over embedding unexplained values directly in conditions. Named boundaries communicate intent and make model specifications easier to maintain.</p>
+<h2 id="21142-validation-is-part-of-the-model-specification">2.11.42 Validation Is Part of the Model Specification</h2>
+<p>Rules such as projection years between 1 and 100, internal rates stored as decimal fractions, or discount rate exceeding perpetual growth rate for a particular formulation define the supported domain of the model. Validation rules belong alongside the assumptions they enforce.</p>
+<h2 id="21143-common-failure-patterns">2.11.43 Common Failure Patterns</h2>
+<ol type="1">
+<li>Validating too late.</li>
+<li>Treating zero as missing.</li>
+<li>Type-only validation.</li>
+<li>Ignoring non-finite values.</li>
+<li>Performing dependent checks too early.</li>
+<li>Ignoring cross-field relationships.</li>
+<li>Accepting <code>bool</code> as an integer period.</li>
+<li>Mixing percent and decimal representations.</li>
+<li>Silent defaulting.</li>
+<li>Silent clamping.</li>
+<li>Using <code>assert</code> for required external validation.</li>
+<li>Silent exclusion.</li>
+<li>Confusing mathematical validity with financial plausibility.</li>
+<li>Magic validation boundaries.</li>
+<li>Partial state mutation.</li>
+<li>Vague validation messages.</li>
+</ol>
+<h2 id="21144-testing-validation-logic">2.11.44 Testing Validation Logic</h2>
+<p>Validation tests should cover missing and present values; negative, zero, and positive amounts; finite, NaN, positive-infinity, and negative-infinity numeric values; Boolean and integer period cases; model-horizon boundaries; rate boundaries; <code>r &gt; g</code>, <code>r = g</code>, and <code>r &lt; g</code>; missing-data patterns; and reconciliation identities where categories are exhaustive.</p>
+<p>Boundary tests are especially important around <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code> transitions.</p>
+<h2 id="21145-production-validation-checklist">2.11.45 Production Validation Checklist</h2>
+<p>Before accepting financial inputs, verify presence semantics, missing versus zero behavior, representation and normalization rules, successful conversion, finite-value requirements, rate representation, Python type expectations, Boolean exclusion where needed, mathematical domains, model horizons, cross-field constraints, financial plausibility, validation dependency ordering, documented defaults, clamping policy, state-mutation ordering, exclusion/rejection counts, reconciliation, specific messages, named complex rules, named boundaries, appropriate assertion use, boundary tests, and reviewer explainability.</p>
+<h2 id="21146-key-takeaways">2.11.46 Key Takeaways</h2>
+<ol type="1">
+<li>Financial assumptions should be validated before becoming model state.</li>
+<li>Correct Python types do not guarantee valid financial inputs.</li>
+<li>Validation should follow dependency order.</li>
+<li>Presence, conversion, finite-value, domain, relationship, and plausibility checks address different risks.</li>
+<li>Missing and zero are distinct financial states.</li>
+<li>Positive and nonnegative constraints represent different domains.</li>
+<li>Rate constraints belong to specific financial models and are not universal Python restrictions.</li>
+<li>Internal percentage representation should be explicit and consistent.</li>
+<li><code>bool</code> requires special attention when validating integer-valued financial periods.</li>
+<li>Positive period counts can still exceed the supported model horizon.</li>
+<li>A <code>Decimal</code> can represent <code>NaN</code> or infinity, so type validation alone is insufficient.</li>
+<li>Cross-field validation is essential when assumptions depend on one another.</li>
+<li>Mathematical validity does not guarantee financial plausibility.</li>
+<li>Error collection must respect validation dependencies.</li>
+<li>Specific validation messages improve testing and auditability.</li>
+<li>Financial state should not be mutated until required validation succeeds.</li>
+<li>Skipped observations should remain auditable when financially material.</li>
+<li>Assertions are useful for appropriate internal invariants, not as the sole validation of external business input.</li>
+<li>Conversion and validation are separate boundary operations.</li>
+<li>Constructing <code>Decimal</code> from intended decimal text avoids inheriting an unintended binary floating-point approximation.</li>
+<li>Normalization, validation, defaulting, and clamping are different operations.</li>
+<li>Validation boundaries should be named and documented.</li>
+<li>Validation rules form part of the financial model specification.</li>
+<li>Boundary and non-finite cases require explicit testing.</li>
+<li>Financially material validation decisions should remain explainable and reconcilable.</li>
+</ol>
+<blockquote>
+<p><strong>Validate financial assumptions before allowing them to become model state.</strong></p>
+</blockquote>
+<p>Defensive validation does more than prevent Python errors. It protects the financial meaning, numerical integrity, state consistency, auditability, and reliability of the model.</p>
+<h2 id="worked-check">Worked check</h2>
+<p>With a next-period cash flow of 103,000, narrowing the discount-minus-growth spread from 5 to 4 percentage points increases terminal value from 2,060,000 to 2,575,000. Both inputs pass the ordering test. A one-point change still increases this estimate by 25%, which is why the economic assumptions need separate review.</p>
+<h2 id="references">References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>; <a href="https://docs.python.org/3.12/library/functions.html#type">built-in functions and exact type checks</a>.</p>
+<ul>
+<li>Python Software Foundation. <em>Python Language Reference — Data Model</em>: numeric types and the relationship between Boolean and integer types.</li>
+<li>Python Software Foundation. <em>Python Language Reference — Expressions</em>: comparisons, Boolean operations, and identity comparisons.</li>
+<li>Python Software Foundation. <em>Python Language Reference — Simple Statements</em>: the <code>assert</code> statement.</li>
+<li>Python Software Foundation. <em>Built-in Functions</em>: <code>isinstance()</code>.</li>
+<li>Python Software Foundation. <em><code>decimal</code> — Decimal Fixed-Point and Floating-Point Arithmetic</em>: construction, arithmetic, special values, finite-value testing, and decimal behavior.</li>
+<li>Python Software Foundation. <em>Built-in Exceptions</em>: supporting reference for conversion and validation failures.</li>
+<li><a href="https://pages.stern.nyu.edu/adamodar/pdfiles/eqnotes/dcfval.pdf#page=128">Aswath Damodaran, DCF Valuation, printed p. 128</a>: next-period cash flow, stable-growth denominator and economic sustainability.</li>
+<li>Python Software Foundation. <em>Python Tutorial — Errors and Exceptions</em>: supporting context for exception-handling material introduced later in the book.</li>
+</ul>
+<hr>
+<p><strong>2.11 — Revised Final / Canonical Edition → COMPLETE.</strong></p>
+<p>This historical internal manuscript workflow label does not establish independent review, supported-platform validation, copyright clearance or public-release approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="2.10-break-continue-and-loop-control.html">Previous · 2.10 — break, continue, and Loop Control</a><a href="2.12-chapter-project-investment-scenario-analyzer.html">Next · 2.12 — Chapter Project — Investment Scenario Analyzer</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

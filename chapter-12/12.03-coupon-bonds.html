@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.3 — Coupon Bonds</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="123--coupon-bonds">12.3 — Coupon Bonds</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain fixed-coupon bond contracts, calculate periodic coupon payments, distinguish coupon rate from yield, value coupon and principal cash flows, classify premium/par/discount prices, reconcile two valuation methods, and implement automated reference checks.</p>
+<h2 id="1-what-is-a-coupon-bond">1. What is a coupon bond?</h2>
+<p>A <strong>coupon bond</strong> promises periodic interest payments determined by its terms and a repayment of principal according to its contract. A conventional fixed-rate bullet bond pays a fixed coupon each period and returns face value at maturity. Unlike an amortizing loan, its principal usually remains outstanding until the final payment.</p>
+<p>A fixed coupon does not mean a fixed <strong>market price</strong>. The market value of the promised cash flows changes when discount rates and other valuation inputs change.</p>
+<h2 id="2-notation-and-assumptions">2. Notation and assumptions</h2>
+<p>Let F denote face value, c the annual contractual coupon rate, m the number of coupon periods per year, T years remaining, n=mT the number of periods, y the nominal annual yield under matching frequency compounding, and i=y/m the periodic yield.</p>
+<p>The contractual coupon is:</p>
+<p><strong>C = Fc/m.</strong></p>
+<p>For the simple fixed-rate bullet bond:</p>
+<p><strong>CF(k) = C</strong>, for periods k=1 through n-1.</p>
+<p><strong>CF(n) = C+F</strong>, at maturity.</p>
+<p>Assume n is a whole number, the valuation date coincides with a coupon date, coupons are paid at the end of each period, and no credit losses or embedded options alter promised cash flows.</p>
+<h2 id="3-worked-example--semiannual-coupon-bond">3. Worked example — Semiannual coupon bond</h2>
+<p>Consider a bond with face value $1,000, annual coupon rate 6%, semiannual payments, and three years to maturity.</p>
+<p><strong>C = 1000×0.06/2 = $30.</strong></p>
+<p><strong>n = 3×2 = 6.</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Period</th>
+<th style="text-align: right;">Coupon</th>
+<th style="text-align: right;">Principal</th>
+<th style="text-align: right;">Total payment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,030</td>
+</tr>
+</tbody>
+</table>
+</div><p>The promised lifetime coupon income is <strong>6×$30=$180</strong>. The total undiscounted cash flow is <strong>$1,180</strong>. Neither is the bond's present market value.</p>
+<h2 id="4-pricing-from-individual-cash-flows">4. Pricing from individual cash flows</h2>
+<p>The price of the promised payments at a constant periodic yield i is:</p>
+<p><strong>P = sum from k=1 to n of C/(1+i)^k + F/(1+i)^n.</strong></p>
+<p>Equivalently, discount the first five $30 coupons and the final $1,030 cash flow directly.</p>
+<p>At a nominal annual yield of 6% compounded semiannually, <strong>i=0.03</strong>:</p>
+<p><strong>P = 30/(1.03)+30/(1.03)^2+...+1030/(1.03)^6 = $1,000.</strong></p>
+<p>This is the <strong>par</strong> case: coupon rate equals yield under the same annualization and compounding convention.</p>
+<h2 id="5-pricing-with-the-annuity-formula">5. Pricing with the annuity formula</h2>
+<p>The coupons form an ordinary annuity and the principal is a single maturity payment:</p>
+<p><strong>P = C[1-(1+i)^(-n)]/i + F/(1+i)^n</strong>, for i&gt;0.</p>
+<p>When i=0:</p>
+<p><strong>P = nC+F.</strong></p>
+<p>The annuity formula and the direct cash-flow sum must agree. A disagreement usually signals incorrect frequency conversion, a missing final coupon, or inconsistent timing.</p>
+<p>For small i, the numerical expression <strong>-expm1(-n log1p(i))/i</strong> helps avoid loss of precision in the annuity factor.</p>
+<h2 id="6-premium-par-and-discount">6. Premium, par, and discount</h2>
+<p>For the worked example:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Nominal annual yield</th>
+<th style="text-align: right;">Periodic yield</th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">2%</td>
+<td>Premium (price above $1,000)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">3%</td>
+<td>Par (price $1,000)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">4%</td>
+<td>Discount (price below $1,000)</td>
+</tr>
+</tbody>
+</table>
+</div><p>A lower market yield increases the present value of the fixed promised coupons. A higher market yield decreases it.</p>
+<p><strong>Important:</strong> A premium or discount describes the relation between price and face value, not the likelihood of default or whether the investment is attractive after adjusting for risk.</p>
+<h2 id="7-coupon-rate-current-yield-and-yield-to-maturity">7. Coupon rate, current yield, and yield to maturity</h2>
+<p>The <strong>coupon rate</strong> is contractual: annual coupon amount divided by face value.</p>
+<p>The <strong>current yield</strong> is a simple income ratio:</p>
+<p><strong>Current yield = annual coupon / market price.</strong></p>
+<p>For the example, annual coupon income is $60. If the bond trades at $1,050, current yield is <strong>60/1050≈5.7143%</strong>.</p>
+<p><strong>Yield to maturity</strong> is the discount rate that equates the bond's price to its promised cash flows under a stated compounding convention. It incorporates both coupons and the difference between purchase price and principal repayment. Current yield and yield to maturity are not interchangeable.</p>
+<p>A detailed yield solver appears in Section 12.6.</p>
+<h2 id="8-coupon-frequency-matters">8. Coupon frequency matters</h2>
+<p>A $1,000 bond with an annual coupon rate of 8% pays:</p>
+<ul>
+<li><strong>Annual (m=1):</strong> $80 once per year.</li>
+<li><strong>Semiannual (m=2):</strong> $40 twice per year.</li>
+<li><strong>Quarterly (m=4):</strong> $20 four times per year.</li>
+</ul>
+<p>These schedules promise the same $80 coupon total per full year, but their timing differs. Consequently, their present values at a stated yield convention can differ.</p>
+<h2 id="9-coupon-bonds-versus-zero-coupon-bonds">9. Coupon bonds versus zero-coupon bonds</h2>
+<p>A fixed-coupon bond has multiple interest payments plus principal at maturity. A zero-coupon bond promises no periodic coupons, so the basic valuation is only the discounted maturity principal:</p>
+<p><strong>P_zero = F/(1+i)^n.</strong></p>
+<p>The next section treats zero-coupon bonds in detail.</p>
+<h2 id="10-financial-risks-and-contract-details">10. Financial risks and contract details</h2>
+<p>Coupon bond valuation is exposed to market interest rates, issuer creditworthiness, reinvestment opportunities, liquidity, inflation, currency, and embedded call or put features.</p>
+<p>Real market instruments may use settlement dates between coupons, accrued interest, clean/dirty price conventions, day-count rules, irregular coupons, and a yield curve rather than a single flat discount rate. These are deliberately outside the simplified reference model.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save as <code>coupon_bonds.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python coupon_bonds.py
+python -m compileall -q coupon_bonds.py</code></pre>
+<p>Use Python 3.9 or later with its standard library; no other file is required. Input decimal text determines the exact whole period count and the model values. Both pricing routes use rational arithmetic before reporting floats, and classify before rounding. This implementation is for teaching-sized terms and nonnegative yields. It creates coupon cash flows, values the bond by both direct discounting and an annuity formula, classifies prices, and provides <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Chapter 12.3 coupon bond valuation, standard-library reference."""
+import math
+import unittest
+from typing import Iterator
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or value&lt;0 or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;value&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def terms(face: float, coupon_rate: float, years: float, frequency: int, yield_rate: float) -&gt; int:
+    _number(face,"face",positive=True)
+    _number(coupon_rate,"coupon rate")
+    maturity=_number(years,"years",positive=True)
+    _number(yield_rate,"yield")
+    if type(frequency) is not int or frequency&lt;1:
+        raise ValueError("frequency must be a positive integer")
+    periods=maturity*frequency
+    if periods.denominator!=1:
+        raise ValueError("years * frequency must be a positive integer")
+    return periods.numerator
+
+def _inputs(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int) -&gt; tuple[Fraction, Fraction, int, Fraction]:
+    n=terms(face,coupon_rate,years,frequency,yield_rate)
+    F=Fraction(str(face))
+    return F,F*Fraction(str(coupon_rate))/frequency,n,Fraction(str(yield_rate))/frequency
+
+def _flows(F: Fraction, C: Fraction, n: int) -&gt; Iterator[tuple[int, Fraction]]:
+    return ((k,C+(F if k==n else 0)) for k in range(1,n+1))
+
+def cashflows(face: float, coupon_rate: float, years: float, frequency: int = 2) -&gt; list[tuple[int, float]]:
+    F,C,n,_=_inputs(face,coupon_rate,years,0,frequency)
+    return [(k,_report(value,"cash flow")) for k,value in _flows(F,C,n)]
+
+def _direct(F: Fraction, C: Fraction, n: int, i: Fraction) -&gt; Fraction:
+    discount=1/(1+i)
+    return sum((value*discount**k for k,value in _flows(F,C,n)), Fraction(0))
+
+def price(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int = 2) -&gt; float:
+    return _report(_direct(*_inputs(face,coupon_rate,years,yield_rate,frequency)),"price")
+
+def annuity_price(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int = 2) -&gt; float:
+    F,C,n,i=_inputs(face,coupon_rate,years,yield_rate,frequency)
+    if i==0:
+        return _report(F+n*C,"price")
+    discount=(1+i)**-n
+    return _report(C*(1-discount)/i+F*discount,"price")
+
+def coupon_income(face: float, coupon_rate: float, years: float, frequency: int = 2) -&gt; float:
+    _,C,n,_=_inputs(face,coupon_rate,years,0,frequency)
+    return _report(n*C,"coupon income")
+
+def label(face: float, coupon_rate: float, years: float, yield_rate: float, frequency: int = 2) -&gt; str:
+    inputs=_inputs(face,coupon_rate,years,yield_rate,frequency)
+    p=_direct(*inputs)
+    _report(p,"price")
+    F=inputs[0]
+    return "par" if p==F else "premium" if p&gt;F else "discount"
+
+class Tests(unittest.TestCase):
+    def test_01_coupon_amount(self) -&gt; None:self.assertEqual(cashflows(1000,.06,3,2)[0][1],30)
+    def test_02_periods(self) -&gt; None:self.assertEqual(len(cashflows(1000,.06,3,2)),6)
+    def test_03_maturity(self) -&gt; None:self.assertEqual(cashflows(1000,.06,3,2)[-1][1],1030)
+    def test_04_coupon_income(self) -&gt; None:self.assertAlmostEqual(coupon_income(1000,.06,3,2),180)
+    def test_05_par(self) -&gt; None:self.assertAlmostEqual(price(1000,.06,3,.06,2),1000)
+    def test_06_premium(self) -&gt; None:self.assertGreater(price(1000,.06,3,.04,2),1000)
+    def test_07_discount(self) -&gt; None:self.assertLess(price(1000,.06,3,.08,2),1000)
+    def test_08_annuity_equivalence(self) -&gt; None:
+        self.assertAlmostEqual(price(1000,.06,3,.04,2),annuity_price(1000,.06,3,.04,2))
+    def test_09_zero_yield(self) -&gt; None:self.assertAlmostEqual(price(1000,.06,3,0,2),1180)
+    def test_10_zero_coupon(self) -&gt; None:self.assertAlmostEqual(price(1000,0,3,.06,2),1000/1.03**6)
+    def test_11_monotonic(self) -&gt; None:
+        self.assertGreater(price(1000,.06,3,.03,2),price(1000,.06,3,.07,2))
+        self.assertEqual(label(1000,.06,3,.06,2),"par")
+    def test_12_invalid(self) -&gt; None:
+        for args in ((0,.06,3,.06,2),(1000,-.01,3,.06,2),
+                     (1000,.06,3,-.01,2),(1000,.06,3,.06,0),
+                     (1000,.06,3.1,.06,2)):
+            with self.assertRaises(ValueError):price(*args)
+        with self.assertRaises(ValueError): price(1000,.06,1e-12,.06)
+        self.assertEqual(coupon_income(1e100,1e-100,1,1),1)
+
+if __name__=="__main__":
+    for y in (.04,.06,.08):
+        print(f"Yield {y:.1%}: price={price(1000,.06,3,y,2):.2f};",
+              label(1000,.06,3,y,2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="12-exercises-with-worked-answers">12. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What does a conventional fixed-coupon bond promise? <strong>Answer:</strong> Periodic fixed coupons and repayment of contractual principal at maturity.</li>
+<li><strong>Coupon formula:</strong> Express periodic coupon C. <strong>Answer:</strong> C=Fc/m.</li>
+<li><strong>Semiannual coupon:</strong> Find C on $1,000 at 6% annually. <strong>Answer:</strong> $30.</li>
+<li><strong>Number of periods:</strong> Three years semiannual means how many coupons? <strong>Answer:</strong> Six.</li>
+<li><strong>Final payment:</strong> What is the final payment for the worked example? <strong>Answer:</strong> $1,030.</li>
+<li><strong>Coupon total:</strong> What is the total contractual coupon income? <strong>Answer:</strong> $180.</li>
+<li><strong>Undiscounted total:</strong> What is total promised cash flow? <strong>Answer:</strong> $1,180.</li>
+<li><strong>Periodic yield:</strong> Convert 6% nominal annual semiannual yield. <strong>Answer:</strong> 3%.</li>
+<li><strong>Par:</strong> Why is price equal to face at a 6% yield? <strong>Answer:</strong> Coupon and yield rates match under the same compounding convention.</li>
+<li><strong>Premium:</strong> What happens when yield falls to 4%? <strong>Answer:</strong> Price rises above $1,000.</li>
+<li><strong>Discount:</strong> What happens when yield rises to 8%? <strong>Answer:</strong> Price falls below $1,000.</li>
+<li><strong>Annual coupon:</strong> What is annual coupon income on $1,000 at 6%? <strong>Answer:</strong> $60.</li>
+<li><strong>Current yield:</strong> Calculate current yield if price is $1,050. <strong>Answer:</strong> 60/1050≈5.7143%.</li>
+<li><strong>Annuity factor:</strong> Give the coupon present-value factor. <strong>Answer:</strong> [1-(1+i)^(-n)]/i for i&gt;0, or n at i=0.</li>
+<li><strong>Zero yield:</strong> What is price at zero discount rate? <strong>Answer:</strong> $1,180.</li>
+<li><strong>Zero coupon:</strong> What changes if coupon rate is zero? <strong>Answer:</strong> Only the discounted maturity principal remains.</li>
+<li><strong>Quarterly coupon:</strong> Find each payment on $2,000 at 8% annually, quarterly. <strong>Answer:</strong> $40.</li>
+<li><strong>Reconciliation:</strong> How can direct and annuity pricing validate each other? <strong>Answer:</strong> Both methods must produce the same price within a numerical tolerance.</li>
+</ol>
+<h2 id="13-applied-mini-project--coupon-bond-price-matrix">13. Applied mini-project — Coupon bond price matrix</h2>
+<p>Create a price table for a $1,000 face-value, 6%-coupon, three-year semiannual bond using nominal annual yields of 3%, 4%, 5%, 6%, 7%, and 8%.</p>
+<p>For each yield, report periodic yield, direct-cash-flow price, annuity-formula price, premium/par/discount classification, and the difference between the two pricing methods.</p>
+<p><strong>Acceptance criteria:</strong> Six coupon periods, $30 coupons, $1,030 final cash flow, $1,000 par price at 6% yield, monotonic price decrease as yield rises, both methods agreeing within tolerance, and 12 passing reference tests.</p>
+<h2 id="14-completion-and-next-section">14. Completion and next section</h2>
+<p>This manuscript covers coupon bond contracts, cash-flow construction, valuation methods, yield distinctions, 18 worked exercises, and a Python reference lab.</p>
+<p><strong>Next:</strong> 12.4 — Zero-Coupon Bonds.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/">U.S. Treasury — Marketable Securities</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.02-bond-cash-flows.html">Previous · 12.2 — Bond Cash Flows</a><a href="12.04-zero-coupon-bonds.html">Next · 12.4 — Zero-Coupon Bonds</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

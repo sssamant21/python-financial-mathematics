@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.8 — Confidence Intervals</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="158--confidence-intervals">15.8 — Confidence Intervals</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Construct and interpret confidence intervals for financial statistics; distinguish standard errors from standard deviations; compare normal-approximation, Student's t, bootstrap percentile, and Wilson proportion intervals; explain confidence level and coverage; and identify dependence, heavy tails, and selection biases that invalidate naive intervals.</p>
+<h2 id="1-why-interval-estimates-matter">1. Why interval estimates matter</h2>
+<p>A point estimate such as a historical mean return conceals estimation uncertainty. A <strong>confidence interval (CI)</strong> is a data-dependent interval constructed by a procedure designed to cover a fixed population parameter at a specified long-run frequency under its assumptions.</p>
+<p>For example, a 95% confidence procedure has 95% coverage across hypothetical repeated samples when its model assumptions hold. It does <strong>not</strong> mean a fixed unknown parameter has a 95% frequentist probability of being inside a particular realized interval.</p>
+<p>In financial data, short histories, changing regimes, serial dependence, and non-normal returns can make textbook coverage inaccurate.</p>
+<h2 id="2-from-sampling-error-to-confidence-interval">2. From sampling error to confidence interval</h2>
+<p>Let X₁,…,Xₙ be observations, x̄ their mean, and s their sample standard deviation.</p>
+<p>For iid observations with finite variance, the conventional estimated standard error is:</p>
+<p><strong>SE(x̄)=s/√n.</strong></p>
+<p>The standard deviation s describes dispersion of individual observations. The standard error describes estimated uncertainty in the sample mean.</p>
+<p>A generic symmetric interval has the form:</p>
+<p><strong>estimate ± critical value × estimated standard error</strong>.</p>
+<p>The critical value and validity depend on the sampling distribution and assumptions.</p>
+<h2 id="3-normal-approximation-interval-for-a-mean">3. Normal-approximation interval for a mean</h2>
+<p>Under a justified large-sample normal approximation, a nominal two-sided 100(1−α)% interval is:</p>
+<p><strong>x̄ ± z₁₋α/₂ × s/√n.</strong></p>
+<p>For a nominal 95% interval, z₀.₉₇₅≈1.9599639845.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Consider hypothetical simple returns <strong>[.01,.02,.03]</strong>.</p>
+<ul>
+<li>Mean: x̄=.02.</li>
+<li>Sample SD: s=.01.</li>
+<li>Estimated standard error: .01/√3≈.00577350.</li>
+<li>Normal 95% half-width: 1.959964×.00577350≈.011316.</li>
+<li>Normal-approximation interval: approximately <strong>[.008684,.031316]</strong>, or <strong>[0.8684%,3.1316%]</strong>.</li>
+</ul>
+<p><strong>Warning:</strong> n=3 is far too small to justify a generic normal approximation. This calculation illustrates the formula; it is not a recommended inference procedure for three arbitrary financial returns.</p>
+<h2 id="4-students-t-interval-for-a-mean">4. Student's t interval for a mean</h2>
+<p>If observations are independent draws from a normal population with unknown variance, the exact classical two-sided interval is:</p>
+<p><strong>x̄ ± t₁₋α/₂,ₙ₋₁ × s/√n</strong>.</p>
+<p>For n=3, the degrees of freedom are 2, and the two-sided 95% t critical value is approximately <strong>4.30265273</strong>.</p>
+<p>Using the same sample:</p>
+<p><strong>.02 ± 4.30265273(.01/√3)</strong></p>
+<p>gives approximately <strong>[−.00484,.04484]</strong>, or <strong>[−0.484%,4.484%]</strong>.</p>
+<p>The t interval is wider than the z interval because the standard deviation is estimated from only three observations.</p>
+<p><strong>Important:</strong> Student's t does not magically correct non-normality, autocorrelation, or volatility clustering. The exact finite-sample t result requires its assumptions.</p>
+<h2 id="5-choosing-a-confidence-level">5. Choosing a confidence level</h2>
+<p>For a fixed standard error and symmetric normal procedure:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Nominal confidence level</th>
+<th style="text-align: right;">Approximate two-sided z critical</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>90%</td>
+<td style="text-align: right;">1.644854</td>
+</tr>
+<tr class="even">
+<td>95%</td>
+<td style="text-align: right;">1.959964</td>
+</tr>
+<tr class="odd">
+<td>99%</td>
+<td style="text-align: right;">2.575829</td>
+</tr>
+</tbody>
+</table>
+</div><p>Higher confidence generally produces wider intervals. The choice should reflect the decision context, not be selected after looking at results to obtain a desired conclusion.</p>
+<h2 id="6-bootstrap-percentile-confidence-interval">6. Bootstrap percentile confidence interval</h2>
+<p>The ordinary nonparametric iid bootstrap approximates estimator variability by repeatedly resampling observations <strong>with replacement</strong>.</p>
+<ol type="1">
+<li>Begin with n observed returns.</li>
+<li>Draw n returns with replacement to form one bootstrap sample.</li>
+<li>Calculate the statistic, such as its mean.</li>
+<li>Repeat B times.</li>
+<li>Sort the B bootstrap statistics.</li>
+<li>Use the empirical α/2 and 1−α/2 quantiles as interval endpoints.</li>
+</ol>
+<p>For a 95% percentile interval, use the 2.5th and 97.5th percentiles. The reference implementation uses <strong>linear interpolation at index (B−1)p</strong>, commonly called type-7 quantiles.</p>
+<p>Bootstrap percentile intervals are not universally accurate: bias, skewness, small samples, discrete statistics, dependence, and boundary parameters can cause poor coverage. More advanced alternatives include studentized and BCa intervals, but these require their own validity checks.</p>
+<p>For financial time series, resampling isolated daily returns generally destroys serial dependence. A justified block bootstrap or dependence-aware analytical method may be preferable.</p>
+<h2 id="7-confidence-intervals-for-proportions">7. Confidence intervals for proportions</h2>
+<p>A financial operations example might estimate the fraction of trading sessions with a breach of a predefined risk limit.</p>
+<p>For x successes in n independent Bernoulli trials, the naive Wald interval:</p>
+<p><strong>p̂ ± z√[p̂(1−p̂)/n]</strong></p>
+<p>can behave badly, especially near p̂=0 or 1 or with small n.</p>
+<p>A more reliable common alternative is the <strong>Wilson score interval</strong>:</p>
+<p>Let p̂=x/n, z=z₁₋α/₂, and D=1+z²/n.</p>
+<p><strong>Center = [p̂+z²/(2n)]/D</strong>.</p>
+<p><strong>Half-width = z√[p̂(1−p̂)/n+z²/(4n²)]/D</strong>.</p>
+<p>The Wilson interval is center ± half-width.</p>
+<p>For <strong>0 breaches in 10 sessions</strong>, the 95% Wilson upper bound is still positive; observing zero events does not establish a zero underlying breach probability. The iid Bernoulli assumptions remain important.</p>
+<h2 id="8-confidence-interval-versus-prediction-interval">8. Confidence interval versus prediction interval</h2>
+<p>A <strong>confidence interval for a mean</strong> quantifies uncertainty in an estimated population mean.</p>
+<p>A <strong>prediction interval</strong> targets a future observation (or a future aggregate), incorporating both estimation uncertainty and observation-level variability under a predictive model.</p>
+<p>A 95% CI for mean return is not a range containing 95% of next-day returns. This distinction is especially important when market returns have fat tails or time-varying volatility.</p>
+<h2 id="9-financial-assumptions-and-limitations">9. Financial assumptions and limitations</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Issue</th>
+<th>Why it matters</th>
+<th>Better practice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Autocorrelation</td>
+<td>iid standard error may misstate uncertainty</td>
+<td>Consider HAC/Newey–West or justified block bootstrap</td>
+</tr>
+<tr class="even">
+<td>Volatility clustering</td>
+<td>Return variance changes through time</td>
+<td>Diagnose regimes and conditional volatility</td>
+</tr>
+<tr class="odd">
+<td>Heavy tails</td>
+<td>Normal approximations can be poor</td>
+<td>Use robust diagnostics and stress analysis</td>
+</tr>
+<tr class="even">
+<td>Very small n</td>
+<td>Estimated uncertainty is unstable</td>
+<td>Report limitations and seek more data</td>
+</tr>
+<tr class="odd">
+<td>Selection bias</td>
+<td>Interval centers on wrong population</td>
+<td>Correct data universe and inclusion rules</td>
+</tr>
+<tr class="even">
+<td>Look-ahead bias</td>
+<td>Future information contaminates history</td>
+<td>Enforce point-in-time datasets</td>
+</tr>
+<tr class="odd">
+<td>Multiple comparisons</td>
+<td>Repeated searches inflate false discoveries</td>
+<td>Plan analyses and adjust inference</td>
+</tr>
+<tr class="even">
+<td>Missing values</td>
+<td>Sample selection may be nonrandom</td>
+<td>Document missingness and sensitivity</td>
+</tr>
+</tbody>
+</table>
+</div><p>A confidence interval cannot repair an invalid sampling frame, data leakage, or a misspecified estimand.</p>
+<h2 id="10-python-reference-implementation">10. Python reference implementation</h2>
+<p>Save as <code>confidence_intervals.py</code>. The code uses only Python's standard library and includes <strong>12 reference unit tests</strong>. For t intervals, the critical value is passed explicitly to avoid implying that the standard library provides a Student-t quantile function.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import random
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import unittest
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def decimal(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator)/Decimal(x.denominator)
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def finite_sample(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values, (list, tuple)) or not values:
+        raise ValueError("nonempty sequence required")
+    if any(not finite_number(x) for x in values):
+        raise ValueError("finite numeric observations required")
+    return list(values)
+
+def mean_se_exact(values: Sequence[float]) -&gt; tuple[Fraction, Fraction]:
+    xs=list(map(exact,finite_sample(values)))
+    n=len(xs)
+    if n&lt;2:
+        raise ValueError("at least two observations required")
+    mean=sum(xs, Fraction(0))/n
+    se2=sum(((x-mean)**2 for x in xs), Fraction(0))/(n*(n-1))
+    return mean,se2
+
+def sample_mean_se(values: Sequence[float]) -&gt; tuple[float, float]:
+    mean,se2=mean_se_exact(values)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report(mean),report(decimal(se2).sqrt())
+
+def mean_ci(values: Sequence[float], critical: float) -&gt; tuple[float, float]:
+    if not finite_number(critical) or critical&lt;=0:
+        raise ValueError("positive finite critical value required")
+    mean,se2=mean_se_exact(values)
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        half=decimal(exact(critical)).copy_abs()*decimal(se2).sqrt()
+        center=decimal(mean)
+        lo,hi=report(center-half),report(center+half)
+    if se2 and not lo&lt;hi:
+        raise ValueError("positive interval width lost in float reporting")
+    return lo,hi
+
+def normal_approx_mean_ci(values: Sequence[float], z: float = 1.959963984540054) -&gt; tuple[float, float]:
+    return mean_ci(values,z)
+
+def t_mean_ci(values: Sequence[float], t_critical: float) -&gt; tuple[float, float]:
+    return mean_ci(values,t_critical)
+
+def percentile_exact(xs: Sequence[Fraction], p: Fraction) -&gt; Fraction:
+    h=(len(xs)-1)*p
+    lo=math.floor(h);hi=math.ceil(h)
+    return xs[lo] if lo==hi else (1-(h-lo))*xs[lo]+(h-lo)*xs[hi]
+
+def percentile(sorted_values: Sequence[float], probability: float) -&gt; float:
+    xs=finite_sample(sorted_values)
+    if xs!=sorted(xs) or not finite_number(probability) or not 0&lt;=probability&lt;=1:
+        raise ValueError("sorted data and probability in [0,1] required")
+    return report(percentile_exact(list(map(exact,xs)),exact(probability)))
+
+def bootstrap_percentile_ci(values: Sequence[float], replicates: int = 2000, alpha: float = .05, seed: int = 42) -&gt; tuple[float, float]:
+    xs=finite_sample(values)
+    if len(xs)&lt;2 or type(replicates) is not int or replicates&lt;2:
+        raise ValueError("at least two observations and replicates required")
+    if not finite_number(alpha) or not 0&lt;alpha&lt;1:
+        raise ValueError("alpha must be between zero and one")
+    rng=random.Random(seed);n=len(xs)
+    estimates=sorted(sum((exact(v) for v in rng.choices(xs,k=n)), Fraction(0))/n for _ in range(replicates))
+    tail=exact(alpha)/2
+    return report(percentile_exact(estimates,tail)),report(percentile_exact(estimates,1-tail))
+
+def wilson_proportion_ci(successes: int, trials: int, z: float = 1.959963984540054) -&gt; tuple[float, float]:
+    if type(successes) is not int or type(trials) is not int or trials&lt;1 or not 0&lt;=successes&lt;=trials:
+        raise ValueError("require integer 0 &lt;= successes &lt;= trials")
+    if not finite_number(z) or z&lt;=0:
+        raise ValueError("positive finite z required")
+    # Invert the score inequality a*p^2-b*p+c &lt;= 0.
+    z2=exact(z)**2
+    a=trials+z2;b=2*successes+z2;c=Fraction(successes*successes,trials)
+    disc=b*b-4*a*c
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        upper_numerator=decimal(b)+decimal(disc).sqrt()
+        # Rationalize the lower root to avoid cancellation near zero.
+        lo=2*decimal(c)/upper_numerator
+        hi=upper_numerator/(2*decimal(a))
+        return report(lo),report(hi)
+
+class ConfidenceIntervalTests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.x=[.01,.02,.03]
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(sample_mean_se(self.x)[0],.02)
+    def test_02_se(self) -&gt; None: self.assertAlmostEqual(sample_mean_se(self.x)[1],.01/math.sqrt(3))
+    def test_03_normal_center(self) -&gt; None:
+        lo,hi=normal_approx_mean_ci(self.x)
+        self.assertAlmostEqual((lo+hi)/2,.02)
+    def test_04_normal_halfwidth(self) -&gt; None:
+        lo,hi=normal_approx_mean_ci(self.x)
+        self.assertAlmostEqual((hi-lo)/2,1.959963984540054*.01/math.sqrt(3))
+    def test_05_t_critical(self) -&gt; None:
+        lo,hi=t_mean_ci(self.x,4.302652729911275)
+        self.assertAlmostEqual((hi-lo)/2,4.302652729911275*.01/math.sqrt(3))
+    def test_06_percentile_endpoints(self) -&gt; None:
+        self.assertEqual(percentile([1,2,3],0),1)
+        self.assertEqual(percentile([1,2,3],1),3)
+    def test_07_percentile_mid(self) -&gt; None: self.assertEqual(percentile([1,2,3],.5),2)
+    def test_08_bootstrap_order(self) -&gt; None:
+        lo,hi=bootstrap_percentile_ci(self.x,200,seed=11)
+        self.assertLessEqual(lo,hi)
+    def test_09_bootstrap_reproducibility(self) -&gt; None:
+        self.assertEqual(bootstrap_percentile_ci(self.x,200,seed=11),
+                         bootstrap_percentile_ci(self.x,200,seed=11))
+    def test_10_wilson_zero(self) -&gt; None:
+        lo,hi=wilson_proportion_ci(0,10)
+        self.assertGreaterEqual(lo,-1e-14)
+        self.assertGreater(hi,0)
+    def test_11_wilson_full(self) -&gt; None:
+        lo,hi=wilson_proportion_ci(10,10)
+        self.assertLess(lo,1)
+        self.assertLessEqual(hi,1+1e-14)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:sample_mean_se([1]),
+                  lambda:normal_approx_mean_ci(self.x,-1),
+                  lambda:t_mean_ci(self.x,0),
+                  lambda:bootstrap_percentile_ci(self.x,1),
+                  lambda:bootstrap_percentile_ci(self.x,200,1),
+                  lambda:wilson_proportion_ci(11,10),
+                  lambda:sample_mean_se([1,float("nan")]))
+        for f in cases:
+            with self.assertRaises(ValueError): f()
+
+if __name__=="__main__":
+    x=[.01,.02,.03]
+    print("Normal approximation:",normal_approx_mean_ci(x))
+    print("Student t (df=2):",t_mean_ci(x,4.302652729911275))
+    print("Bootstrap percentile:",bootstrap_percentile_ci(x))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integers retain their precision; intermediate means, variances, quantiles and Wilson coefficients use exact fractions of integers or displayed decimal float values. Square roots and interval endpoint arithmetic use an 80-digit Decimal context before float reporting. Nonzero unreportable outputs and positive-width mean intervals that collapse to a single float raise <code>ValueError</code>. Wilson uses a rationalized lower quadratic root to avoid cancellation near zero. These educational conventions do not promise binary-float compatibility or performance suitability.</p>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python confidence_intervals.py
+python -m compileall -q confidence_intervals.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-confidence-review/README.md">QA evidence</a>. Broader book-wide validation and independent acceptance remain open.</p>
+<h2 id="11-hands-on-project--uncertainty-report-for-a-fictional-strategy">11. Hands-on project — Uncertainty report for a fictional strategy</h2>
+<p><strong>Scenario:</strong> A portfolio analyst needs an auditable interval estimate for average daily returns, with assumptions clearly documented.</p>
+<ol type="1">
+<li>Use the supplied synthetic daily simple returns [.01,.02,.03], synthetic period labels 1–3, and target the hypothetical iid population mean. Real dates/calendar are unspecified; retain the manuscript revision.</li>
+<li>Calculate mean, sample SD, and iid standard error for [.01,.02,.03].</li>
+<li>Calculate a 95% normal-approximation interval, marking it as pedagogical rather than reliable for n=3.</li>
+<li>Calculate a 95% Student's t interval with df=2 and the stated normality assumption.</li>
+<li>Generate a type-7 bootstrap percentile interval with B=2,000 replicates, alpha=.05 and seed=42.</li>
+<li>Explain differences in interval width and endpoint interpretation.</li>
+<li>Construct a Wilson interval for zero breaches in 10 independent sessions.</li>
+<li>Explain how autocorrelation would affect coverage and propose a dependence-aware alternative.</li>
+<li>Distinguish the CI for a mean from a prediction interval for the next return.</li>
+<li>Retain formulas, critical values, seeds, dataset hashes, code revision, and results for deferred QA.</li>
+</ol>
+<p><strong>Acceptance references:</strong> x̄=.02; s=.01; SE=.01/√3; normal 95% interval approximately [.008684,.031316]; t interval approximately [−.00484,.04484].</p>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Point estimate:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> Mean=2%.</p></li>
+<li><p><strong>Sample SD:</strong> Same returns. <strong>Worked solution:</strong> s=1 percentage point.</p></li>
+<li><p><strong>Standard error:</strong> Same returns. <strong>Worked solution:</strong> SE=1%/√3≈0.57735 percentage points.</p></li>
+<li><p><strong>Normal 95% half-width:</strong> SE=.00577350. <strong>Worked solution:</strong> 1.959964×SE≈.011316.</p></li>
+<li><p><strong>Normal 95% interval:</strong> Mean=.02, SE=.00577350. <strong>Worked solution:</strong> Approximately [.008684,.031316].</p></li>
+<li><p><strong>t degrees of freedom:</strong> n=3. <strong>Worked solution:</strong> df=n−1=2.</p></li>
+<li><p><strong>t critical:</strong> 95% two-sided, df=2. <strong>Worked solution:</strong> t≈4.302653.</p></li>
+<li><p><strong>t half-width:</strong> SE=.00577350, t≈4.302653. <strong>Worked solution:</strong> Half-width≈.02484.</p></li>
+<li><p><strong>t interval:</strong> Mean=.02, n=3. <strong>Worked solution:</strong> Approximately [−.00484,.04484].</p></li>
+<li><p><strong>Width comparison:</strong> Same n=3 sample. <strong>Worked solution:</strong> The t interval is wider than the z interval.</p></li>
+<li><p><strong>Coverage:</strong> Nominal 95% confidence procedure. <strong>Worked solution:</strong> Under assumptions, approximately 95% of intervals across repetitions cover the fixed target.</p></li>
+<li><p><strong>Interpretation:</strong> Observed interval [a,b]. <strong>Worked solution:</strong> Do not assign 95% frequentist probability to a fixed parameter being inside this realized interval.</p></li>
+<li><p><strong>Alpha:</strong> 95% confidence. <strong>Worked solution:</strong> α=.05, each equal-tail probability=.025.</p></li>
+<li><p><strong>99% critical:</strong> Standard normal. <strong>Worked solution:</strong> z≈2.575829; wider than a 95% interval at fixed SE.</p></li>
+<li><p><strong>Sample-size effect:</strong> iid n increases by 4. <strong>Worked solution:</strong> Estimated SE approximately halves if s stays constant.</p></li>
+<li><p><strong>Bootstrap resampling:</strong> n=3 original observations. <strong>Worked solution:</strong> Each bootstrap replicate draws 3 values with replacement.</p></li>
+<li><p><strong>Percentile interval:</strong> Sorted estimates [1,2,3]. <strong>Worked solution:</strong> Type-7 50th percentile=2.</p></li>
+<li><p><strong>Wilson zero success:</strong> 0 successes out of 10. <strong>Worked solution:</strong> Wilson upper bound is positive; avoid zero-width Wald interval.</p></li>
+<li><p><strong>Wilson full success:</strong> 10 successes out of 10. <strong>Worked solution:</strong> Wilson lower bound is less than one.</p></li>
+<li><p><strong>Dependence:</strong> Autocorrelated daily returns. <strong>Worked solution:</strong> Naive iid CI may have incorrect coverage.</p></li>
+<li><p><strong>Heavy tails:</strong> Short sample with extreme returns. <strong>Worked solution:</strong> Normal/t assumptions may be inappropriate; inspect diagnostics.</p></li>
+<li><p><strong>Selection bias:</strong> Survivors-only stock universe. <strong>Worked solution:</strong> Confidence intervals cannot repair a biased sampling frame.</p></li>
+<li><p><strong>Prediction versus confidence:</strong> Mean-return CI. <strong>Worked solution:</strong> A confidence interval for a mean is not a prediction interval for the next return.</p></li>
+<li><p><strong>Reproducibility:</strong> Bootstrap random seed 42. <strong>Worked solution:</strong> Document seed, B, method, and data version.</p></li>
+</ol>
+<h2 id="13-troubleshooting-and-operational-checks">13. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Narrow interval with n=3</td>
+<td>Inappropriate z approximation</td>
+<td>Evaluate t assumptions and sample limitations</td>
+</tr>
+<tr class="even">
+<td>Two tools return different bootstrap endpoints</td>
+<td>Quantile interpolation or seed</td>
+<td>Document quantile type, seed, B</td>
+</tr>
+<tr class="odd">
+<td>Zero-width proportion interval at x=0</td>
+<td>Naive Wald method</td>
+<td>Use Wilson or another suitable interval</td>
+</tr>
+<tr class="even">
+<td>Bootstrap interval changes across runs</td>
+<td>Uncontrolled randomness</td>
+<td>Fix seed and record implementation</td>
+</tr>
+<tr class="odd">
+<td>Apparent 95% probability assigned to fixed parameter</td>
+<td>Incorrect frequentist interpretation</td>
+<td>Explain long-run coverage</td>
+</tr>
+<tr class="even">
+<td>CI mistaken for next-return range</td>
+<td>Confusion with prediction intervals</td>
+<td>State target quantity</td>
+</tr>
+<tr class="odd">
+<td>Unexpectedly narrow financial CI</td>
+<td>Serial dependence or regime changes</td>
+<td>Diagnose time-series structure</td>
+</tr>
+<tr class="even">
+<td>Missing or infinite returns</td>
+<td>Data-quality problem</td>
+<td>Validate inputs and source data</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.9 — Hypothesis Testing Foundations.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html">SciPy bootstrap</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html">SciPy t distribution</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm">NIST Engineering Statistics Handbook §7.1.4, interval interpretation</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm">NIST Engineering Statistics Handbook §7.2.4.1, Wilson proportion intervals</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The sample standard error, mean interval and Wilson score interval computations use an explicit local 80-digit Decimal context. The rounding, exponent range and exceptional-operation policy do not inherit caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-confidence-context-2026-11-29/README.md">scoped context evidence</a>; this concerns numerical reports, not statistical coverage calibration.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.07-sampling-and-estimation.html">Previous · 15.7 — Sampling and Estimation</a><a href="15.09-hypothesis-testing-foundations.html">Next · 15.9 — Hypothesis Testing Foundations</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

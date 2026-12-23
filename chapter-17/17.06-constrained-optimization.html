@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.6 — Constrained Optimization</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="176--constrained-optimization">17.6 — Constrained Optimization</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Formulate financial optimization problems with equality and inequality constraints, test feasibility, derive the Lagrangian and Karush–Kuhn–Tucker (KKT) conditions, distinguish active and inactive bounds, solve a two-asset minimum-variance portfolio with caps, and validate solver output independently.</p>
+<h2 id="1-why-constraints-matter">1. Why constraints matter</h2>
+<p>An unconstrained mathematical optimum is often not an investable decision. Portfolio mandates can impose long-only holdings, position caps, sector limits, liquidity restrictions, target returns, turnover budgets, and leverage limits.</p>
+<p>Constrained optimization finds the best decision <strong>among feasible decisions</strong>. A candidate with a better objective value but a violated risk limit is not an acceptable solution.</p>
+<h2 id="2-general-mathematical-formulation">2. General mathematical formulation</h2>
+<p>The standard constrained minimization problem is:</p>
+<p><strong>minimize f(x)</strong></p>
+<p>subject to</p>
+<p><strong>hⱼ(x)=0</strong>, for equality constraints,</p>
+<p><strong>gᵢ(x)≤0</strong>, for inequality constraints,</p>
+<p>and optional variable bounds <strong>l≤x≤u</strong>.</p>
+<p>The feasible set is the collection of all x satisfying every constraint. If that set is empty, no optimizer can produce a valid solution.</p>
+<h2 id="3-equality-constraints">3. Equality constraints</h2>
+<p>An equality constraint requires an exact relationship, within a documented numerical tolerance.</p>
+<p>For a fully invested portfolio:</p>
+<p><strong>Σᵢwᵢ=1</strong>.</p>
+<p>For two assets, <strong>wB=1−wA</strong>, allowing the problem to be reduced to one variable.</p>
+<p>Other examples include cash-flow balance, liability matching, and prescribed hedge exposure.</p>
+<h2 id="4-inequality-constraints">4. Inequality constraints</h2>
+<p>An inequality restricts the allowed region without requiring equality.</p>
+<p>For long-only weights:</p>
+<p><strong>wᵢ≥0</strong>, equivalently <strong>−wᵢ≤0</strong>.</p>
+<p>For an asset cap:</p>
+<p><strong>wA≤.4</strong>, equivalently <strong>wA−.4≤0</strong>.</p>
+<p>For a sector cap:</p>
+<p><strong>Σᵢ∈sector wᵢ≤.3</strong>.</p>
+<p>The sign convention matters when interpreting Lagrange multipliers and KKT conditions.</p>
+<h2 id="5-feasible-sets-and-infeasibility">5. Feasible sets and infeasibility</h2>
+<p>Suppose two assets must sum to 1, and each has a maximum weight of .4.</p>
+<p>Then <strong>wA+wB≤.8</strong>, which contradicts <strong>wA+wB=1</strong>. The problem is infeasible.</p>
+<p>A well-engineered optimization workflow checks simple feasibility conditions before calling a numerical solver, and reports infeasibility rather than silently relaxing policy.</p>
+<h2 id="6-bound-reduction-for-two-assets">6. Bound reduction for two assets</h2>
+<p>Let w denote the weight in asset A, so B has weight 1−w.</p>
+<p>Suppose</p>
+<p><strong>minA≤w≤maxA</strong></p>
+<p>and</p>
+<p><strong>minB≤1−w≤maxB</strong>.</p>
+<p>Combining bounds gives:</p>
+<p><strong>lower=max(minA,1−maxB)</strong>,</p>
+<p><strong>upper=min(maxA,1−minB)</strong>.</p>
+<p>The feasible interval exists only if <strong>lower≤upper</strong>.</p>
+<p>This reduction provides a transparent, independently checkable benchmark for a general constrained optimizer.</p>
+<h2 id="7-portfolio-variance-objective">7. Portfolio variance objective</h2>
+<p>For two assets with variances A=σA², B=σB², and covariance C:</p>
+<p><strong>V(w)=Aw²+B(1−w)²+2Cw(1−w)</strong>.</p>
+<p>Its derivative is</p>
+<p><strong>V′(w)=2(A+B−2C)w−2(B−C)</strong>.</p>
+<p>When <strong>A+B−2C&gt;0</strong>, the unconstrained minimum occurs at</p>
+<p><em><em>w</em>=(B−C)/(A+B−2C)</em>*.</p>
+<p>With interval constraints, the constrained optimum is the projection of w* onto the feasible interval.</p>
+<p>If the covariance matrix is PSD and the denominator is zero, the portfolio variance is constant over budget-feasible weights, so the minimum is nonunique.</p>
+<h2 id="8-worked-example--position-cap-changes-the-optimum">8. Worked example — position cap changes the optimum</h2>
+<p>Let <strong>A=.04</strong>, <strong>B=.09</strong>, and <strong>C=0</strong>.</p>
+<p>The unconstrained minimum-variance weight in A is:</p>
+<p><em><em>w</em>=.09/(.04+.09)=9/13≈.6923077</em>*.</p>
+<p>Suppose policy imposes <strong>wA≤.4</strong> and both weights must be nonnegative.</p>
+<p>The feasible interval is [0,.4]. Since the unconstrained minimum is outside the interval, the constrained optimum is:</p>
+<p><strong>wA=.4, wB=.6</strong>.</p>
+<p>The variance becomes:</p>
+<p><strong>V=.04(.4)²+.09(.6)²=.0064+.0324=.0388</strong>.</p>
+<p>The uncapped minimum variance is approximately .0276923. The increase in variance is the cost, under this model, of the binding concentration limit.</p>
+<h2 id="9-active-constraints-and-slack">9. Active constraints and slack</h2>
+<p>For an inequality <strong>g(x)≤0</strong>, define slack <strong>s=−g(x)</strong>.</p>
+<ul>
+<li><strong>Active constraint:</strong> s=0.</li>
+<li><strong>Inactive constraint:</strong> s&gt;0.</li>
+<li><strong>Violation:</strong> s&lt;0.</li>
+</ul>
+<p>At wA=.4 with a cap of .4, the upper-bound slack is zero: the cap is active.</p>
+<p>At wA=.3, slack is .1: the cap is inactive.</p>
+<p>Checking slacks independently is a simple and effective solver validation technique.</p>
+<h2 id="10-lagrange-multipliers">10. Lagrange multipliers</h2>
+<p>For an equality-constrained problem:</p>
+<p><strong>minimize f(x) subject to h(x)=0</strong>,</p>
+<p>define the Lagrangian:</p>
+<p><strong>L(x,λ)=f(x)+λh(x)</strong>.</p>
+<p>Under appropriate differentiability and regularity assumptions, an interior constrained optimum satisfies:</p>
+<p><strong>∇ₓL(x,λ)=0</strong>, together with <strong>h(x)=0</strong>.</p>
+<p>The multiplier λ often has a sensitivity interpretation: it describes how the optimal objective changes when the associated constraint's right-hand side changes, subject to sign convention and regularity assumptions.</p>
+<h2 id="11-karushkuhntucker-conditions">11. Karush–Kuhn–Tucker conditions</h2>
+<p>For differentiable inequalities written as <strong>gᵢ(x)≤0</strong>, the Lagrangian is:</p>
+<p><strong>L(x,λ,μ)=f(x)+Σⱼλⱼhⱼ(x)+Σᵢμᵢgᵢ(x)</strong>.</p>
+<p>KKT conditions include:</p>
+<ol type="1">
+<li><strong>Primal feasibility:</strong> hⱼ(x)=0 and gᵢ(x)≤0.</li>
+<li><strong>Dual feasibility:</strong> μᵢ≥0.</li>
+<li><strong>Stationarity:</strong> ∇f+Σλⱼ∇hⱼ+Σμᵢ∇gᵢ=0.</li>
+<li><strong>Complementary slackness:</strong> μᵢgᵢ(x)=0.</li>
+</ol>
+<p>KKT conditions are necessary for many local optima under constraint qualifications. In convex problems with suitable conditions, they also characterize global optimality.</p>
+<h2 id="12-complementary-slackness-intuition">12. Complementary slackness intuition</h2>
+<p>If a constraint is strictly inactive, gᵢ(x)&lt;0, complementary slackness requires <strong>μᵢ=0</strong>.</p>
+<p>A positive multiplier requires the corresponding constraint to be active.</p>
+<p>An active constraint may nevertheless have a zero multiplier in a degenerate case. Therefore, <strong>active does not always imply a strictly positive multiplier</strong>.</p>
+<h2 id="13-convex-versus-nonconvex-constrained-problems">13. Convex versus nonconvex constrained problems</h2>
+<p>If Σ is PSD, portfolio variance <strong>wᵀΣw</strong> is convex. Linear budget and box constraints form a convex feasible region.</p>
+<p>Thus a local optimum of the long-only minimum-variance problem is global.</p>
+<p>Constraints involving cardinality, discrete lots, and certain nonlinear transaction rules can make the feasible set nonconvex. Numerical solvers may then find only local solutions.</p>
+<h2 id="14-return-targets-and-exposure-limits">14. Return targets and exposure limits</h2>
+<p>A target expected return may be written:</p>
+<p><strong>μᵀw≥R_target</strong>.</p>
+<p>A sector cap can be written:</p>
+<p><strong>Aw≤b</strong>,</p>
+<p>where A selects and sums sector exposures.</p>
+<p>These are linear constraints when μ and A are fixed. Their feasibility depends on the available assets and other restrictions.</p>
+<p>For example, if every asset in a fully invested finite long-only universe has expected return strictly below 8%, a required expected return of at least 8% is infeasible.</p>
+<h2 id="15-turnover-costs-and-leverage">15. Turnover, costs, and leverage</h2>
+<p>A turnover constraint can take the form:</p>
+<p><strong>Σᵢ|w_new,i−w_old,i|≤T_max</strong>.</p>
+<p>A gross leverage constraint can take the form:</p>
+<p><strong>Σᵢ|wᵢ|≤L_max</strong>.</p>
+<p>Net budget <strong>Σw=1</strong> does not itself prevent leveraged long-short portfolios. For example, weights [1.2,−.2] have net exposure 1 but gross exposure 1.4.</p>
+<p>Costs and turnover limits should be specified in compatible units and checked against the actual trade list.</p>
+<h2 id="16-penalty-methods-versus-hard-constraints">16. Penalty methods versus hard constraints</h2>
+<p>A penalty approach adds a cost for violations:</p>
+<p><strong>minimize f(x)+ρ×penalty(x)</strong>.</p>
+<p>Finite penalties do not automatically guarantee exact feasibility. For risk mandates, hard constraints are often more appropriate.</p>
+<p>When soft constraints are used, clearly distinguish acceptable policy tradeoffs from non-negotiable limits.</p>
+<h2 id="17-scipy-slsqp-example">17. SciPy SLSQP example</h2>
+<p>SciPy provides constrained numerical optimization through <code>scipy.optimize.minimize</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from scipy.optimize import LinearConstraint
+import numpy as np
+from scipy.optimize import minimize
+
+cov = np.array([[0.04, 0.0], [0.0, 0.09]])
+
+
+def objective(w: np.typing.NDArray[np.float64]) -&gt; float:
+    return float(w @ cov @ w)
+
+
+result = minimize(
+    objective,
+    x0=np.array([0.4, 0.6]),
+    method="SLSQP",
+    bounds=[(0.0, 0.4), (0.0, 1.0)],
+    constraints=LinearConstraint([[1.0, 1.0]], 1.0, 1.0),
+    options={"ftol": 1e-12, "maxiter": 500},
+)
+if not result.success:
+    raise RuntimeError(result.message)
+assert abs(float(np.sum(result.x)) - 1.0) &lt; 1e-8
+assert -1e-8 &lt;= result.x[0] &lt;= 0.4 + 1e-8
+assert abs(objective(result.x) - 0.0388) &lt; 1e-7</code></pre>
+<p>This example requires NumPy and SciPy. The exact numerical output depends on solver tolerances and version; independent feasibility and objective checks are mandatory.</p>
+<h2 id="18-complete-standard-library-reference-implementation">18. Complete standard-library reference implementation</h2>
+<p>Save as <code>constrained_optimization.py</code>. This reference solves the two-asset long-only minimum-variance problem analytically with box constraints, supplies a grid-search benchmark, calculates slacks, and includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.6: exact box feasibility and two-asset covariance arithmetic."""
+
+import math
+import unittest
+from fractions import Fraction
+
+from typing import Callable, TypedDict, Union
+from decimal import Decimal
+
+
+class Allocation(TypedDict):
+    weight_a: float
+    weight_b: float
+    variance: float
+    feasible_interval: tuple[float, float]
+    nonunique: bool
+    reported_budget_residual: float
+    method: str
+    status: str
+
+
+class GridResult(TypedDict):
+    x: float
+    value: float
+    grid_spacing: float
+    evaluations: int
+    method: str
+    termination: str
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def _bounds(
+    cap_a: float, cap_b: float, min_a: float, min_b: float
+) -&gt; tuple[Fraction, Fraction, tuple[Fraction, Fraction, Fraction, Fraction]]:
+    ca, cb, ma, mb = map(_number, (cap_a, cap_b, min_a, min_b))
+    if any(x &lt; 0 or x &gt; 1 for x in (ca, cb, ma, mb)) or ma &gt; ca or mb &gt; cb:
+        raise ValueError("invalid long-only asset bounds")
+    lo = max(ma, 1 - cb)
+    hi = min(ca, 1 - mb)
+    if lo &gt; hi:
+        raise ValueError("infeasible portfolio; policy is not relaxed")
+    return lo, hi, (ca, cb, ma, mb)
+
+
+def _reported_interval(lo: Fraction, hi: Fraction) -&gt; tuple[float, float]:
+    a, b = _float(lo), _float(hi)
+    if _number(a) &lt; lo or _number(b) &gt; hi or a &gt; b:
+        raise ValueError("interval reporting would relax an exact bound")
+    return a, b
+
+
+def feasible_interval(
+    cap_a: float = 1.0, cap_b: float = 1.0, min_a: float = 0.0, min_b: float = 0.0
+) -&gt; tuple[float, float]:
+    lo, hi, _ = _bounds(cap_a, cap_b, min_a, min_b)
+    return _reported_interval(lo, hi)
+
+
+def _covariance(
+    var_a: float, var_b: float, cov_ab: float
+) -&gt; tuple[Fraction, Fraction, Fraction]:
+    a, b, c = map(_number, (var_a, var_b, cov_ab))
+    if a &lt; 0 or b &lt; 0 or c * c &gt; a * b:
+        raise ValueError("invalid two-asset PSD covariance")
+    return a, b, c
+
+
+def _variance(w: Fraction, a: Fraction, b: Fraction, c: Fraction) -&gt; Fraction:
+    return w * w * a + (1 - w) * (1 - w) * b + 2 * w * (1 - w) * c
+
+
+def variance(weight_a: float, var_a: float, var_b: float, cov_ab: float) -&gt; float:
+    w = _number(weight_a)
+    a, b, c = _covariance(var_a, var_b, cov_ab)
+    if w &lt; 0 or w &gt; 1:
+        raise ValueError("long-only weight required")
+    return _float(_variance(w, a, b, c))
+
+
+def constrained_two_asset_gmv(
+    var_a: float,
+    var_b: float,
+    cov_ab: float,
+    cap_a: float = 1.0,
+    cap_b: float = 1.0,
+    min_a: float = 0.0,
+    min_b: float = 0.0,
+) -&gt; Allocation:
+    a, b, c = _covariance(var_a, var_b, cov_ab)
+    lo, hi, bounds = _bounds(cap_a, cap_b, min_a, min_b)
+    ca, cb, ma, mb = bounds
+    den = a + b - 2 * c
+    wa = (lo + hi) / 2 if den == 0 else min(hi, max(lo, (b - c) / den))
+    wb = 1 - wa
+    reported_a, reported_b = _float(wa), _float(wb)
+    if not (ma &lt;= _number(reported_a) &lt;= ca and mb &lt;= _number(reported_b) &lt;= cb):
+        raise ValueError("weight reporting would violate a hard bound")
+    return {
+        "weight_a": reported_a,
+        "weight_b": reported_b,
+        "variance": _float(_variance(wa, a, b, c)),
+        "feasible_interval": _reported_interval(lo, hi),
+        "nonunique": den == 0 and lo &lt; hi,
+        "reported_budget_residual": _float(_number(reported_a) + _number(reported_b) - 1),
+        "method": "analytic_convex_projection",
+        "status": "feasible_analytic_solution",
+    }
+
+
+def grid_solve(
+    objective: Callable[[float], float], lo: float, hi: float, steps: int = 1000
+) -&gt; GridResult:
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if lo &gt; hi or type(steps) is not int or steps &lt; 1:
+        raise ValueError("invalid grid")
+    left = Fraction.from_float(lo)
+    right = Fraction.from_float(hi)
+    spacing = (right - left) / steps
+    points = [lo] if lo == hi else [float(left + i * spacing) for i in range(steps + 1)]
+    if any(points[i] &gt;= points[i + 1] for i in range(len(points) - 1)):
+        raise ValueError("grid requires distinct float coordinates")
+    best = None
+    for x in points:
+        value = _call(objective, x)
+        if best is None or value &lt; best[1]:
+            best = (x, value)
+    assert best is not None
+    return {
+        "x": best[0],
+        "value": best[1],
+        "grid_spacing": _float(spacing),
+        "evaluations": len(points),
+        "method": "grid",
+        "termination": "all_grid_points_evaluated",
+    }
+
+
+def constraint_residuals(
+    w_a: float, cap_a: float, cap_b: float, min_a: float = 0, min_b: float = 0
+) -&gt; dict[str, float]:
+    wa = _number(w_a)
+    wb = 1 - wa
+    _, _, (ca, cb, ma, mb) = _bounds(cap_a, cap_b, min_a, min_b)
+    # wB is derived, not an independently observed holding. Negative slacks
+    # diagnose violations; the weight itself need not be feasible here.
+    return {
+        "budget": 0.0,
+        "a_min_slack": _float(wa - ma),
+        "a_max_slack": _float(ca - wa),
+        "b_min_slack": _float(wb - mb),
+        "b_max_slack": _float(cb - wb),
+    }
+
+
+class ConstrainedTests(unittest.TestCase):
+    def test_01_interval(self) -&gt; None:
+        self.assertEqual(feasible_interval(0.4, 1), (0, 0.4))
+
+    def test_02_gmv(self) -&gt; None:
+        self.assertAlmostEqual(constrained_two_asset_gmv(0.04, 0.09, 0)["weight_a"], 9 / 13)
+
+    def test_03_cap(self) -&gt; None:
+        self.assertAlmostEqual(
+            constrained_two_asset_gmv(0.04, 0.09, 0, cap_a=0.4)["weight_a"], 0.4
+        )
+
+    def test_04_b_cap(self) -&gt; None:
+        self.assertAlmostEqual(
+            constrained_two_asset_gmv(0.04, 0.09, 0, cap_b=0.5)["weight_a"], 9 / 13
+        )
+
+    def test_05_min_a(self) -&gt; None:
+        self.assertAlmostEqual(
+            constrained_two_asset_gmv(0.04, 0.09, 0, min_a=0.8)["weight_a"], 0.8
+        )
+
+    def test_06_infeasible(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            feasible_interval(0.4, 0.4)
+
+    def test_07_inverted(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            feasible_interval(0.3, 1, min_a=0.5)
+
+    def test_08_nonpsd(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            constrained_two_asset_gmv(0.04, 0.09, 0.1)
+
+    def test_09_nonunique(self) -&gt; None:
+        self.assertTrue(constrained_two_asset_gmv(0.04, 0.04, 0.04)["nonunique"])
+
+    def test_10_grid(self) -&gt; None:
+        self.assertAlmostEqual(grid_solve(lambda x: (x - 0.3) ** 2, 0.5, 1, 10)["x"], 0.5)
+
+    def test_11_slacks(self) -&gt; None:
+        sl = constraint_residuals(0.4, 0.4, 1)
+        self.assertAlmostEqual(sl["budget"], 0)
+        self.assertAlmostEqual(sl["a_max_slack"], 0)
+
+    def test_12_variance(self) -&gt; None:
+        self.assertAlmostEqual(variance(0.5, 0.04, 0.09, 0), 0.0325)
+
+
+if __name__ == "__main__":
+    print("Unconstrained:", constrained_two_asset_gmv(0.04, 0.09, 0))
+    print("Capped:", constrained_two_asset_gmv(0.04, 0.09, 0, cap_a=0.4))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python constrained_optimization.py
+python -m compileall -q constrained_optimization.py</code></pre>
+<p><strong>Scope limits:</strong> The reference solver handles two assets, a full-investment budget, long-only bounds, and a valid two-asset covariance matrix. It does not solve general multivariate nonlinear programs or certify KKT multipliers. Scoped exact-source runs, independent analytic KKT expectations and limits are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-constrained-review/README.md">Section 17.6 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<p><strong>Numeric, policy and reporting contract:</strong> Finite Python int/float quantities only, excluding booleans. Integer/displayed-decimal arithmetic is rational through bound reduction, PSD screening, variance and analytic projection. No tolerance relaxes hard asset bounds, infeasibility, PSD or nonuniqueness. A constant objective is nonunique only when the feasible interval contains more than one point; a singleton remains unique. Public <code>variance</code> validates long-only weight and two-asset PSD inputs.</p>
+<p>Reported floats must remain finite and required nonzero results must remain nonzero or raise ValueError. Reported weights and interval endpoints are checked against hard bounds; if rounding would relax them, reporting rejects rather than claiming a feasible decision. The exact analytic solution has budget one; <code>reported_budget_residual</code> discloses displayed-weight roundoff after conversion. Variance is evaluated at the exact analytic weights, not a claim that rounded holdings have identical risk. <code>constraint_residuals</code> derives B=1−A and reports negative slacks for violations; its budget zero is an algebraic identity, not an independent reconciliation of two supplied holdings. It validates policy bounds but is not a general mandate engine.</p>
+<p>Grid coordinates use rational binary endpoints before float rounding, reject repeated coordinates, and evaluate a singleton once. Objective ordering preserves supplied int/float values. A grid winner only minimizes the supplied finite grid. None of these routines accepts return/sector/turnover/leverage constraints or estimates covariance.</p>
+<h2 id="19-twelve-step-hands-on-lab">19. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the Python reference implementation.</li>
+<li>Derive the feasible interval from asset bounds.</li>
+<li>Demonstrate that two 40% caps are infeasible.</li>
+<li>Calculate the unconstrained two-asset minimum-variance portfolio.</li>
+<li>Add a 40% cap on asset A.</li>
+<li>Calculate the constrained weights and variance.</li>
+<li>Compare constrained and unconstrained objective values.</li>
+<li>Evaluate constraint slacks and identify the active cap.</li>
+<li>Cross-check the capped objective with a 1000-subinterval grid on its feasible interval [0,.4]; compare the boundary winner.4 and variance.0388, and retain grid spacing/evaluation count.</li>
+<li>Trigger an invalid covariance matrix and record the rejection.</li>
+<li>Run the SciPy SLSQP example if dependencies are available.</li>
+<li>Execute reference tests locally and retain actual outputs for deferred Book 1 QA.</li>
+</ol>
+<h2 id="20-forty-worked-exercises">20. Forty worked exercises</h2>
+<h3 id="exercise-01--feasible-set">Exercise 01 — Feasible set</h3>
+<p><strong>Problem:</strong> 0≤w≤1.</p>
+<p><strong>Worked solution:</strong> Feasible interval is [0,1].</p>
+<h3 id="exercise-02--budget">Exercise 02 — Budget</h3>
+<p><strong>Problem:</strong> wA+wB=1.</p>
+<p><strong>Worked solution:</strong> wB=1−wA.</p>
+<h3 id="exercise-03--long-only">Exercise 03 — Long-only</h3>
+<p><strong>Problem:</strong> wA≥0 and wB≥0.</p>
+<p><strong>Worked solution:</strong> wA∈[0,1].</p>
+<h3 id="exercise-04--asset-a-cap">Exercise 04 — Asset A cap</h3>
+<p><strong>Problem:</strong> wA≤.4.</p>
+<p><strong>Worked solution:</strong> Upper bound on wA is .4.</p>
+<h3 id="exercise-05--asset-b-cap">Exercise 05 — Asset B cap</h3>
+<p><strong>Problem:</strong> wB≤.6.</p>
+<p><strong>Worked solution:</strong> Lower bound on wA is .4.</p>
+<h3 id="exercise-06--both-caps">Exercise 06 — Both caps</h3>
+<p><strong>Problem:</strong> wA≤.4 and wB≤.4.</p>
+<p><strong>Worked solution:</strong> Infeasible because weights cannot sum to 1.</p>
+<h3 id="exercise-07--minimum-a">Exercise 07 — Minimum A</h3>
+<p><strong>Problem:</strong> wA≥.3.</p>
+<p><strong>Worked solution:</strong> Lower bound .3.</p>
+<h3 id="exercise-08--minimum-b">Exercise 08 — Minimum B</h3>
+<p><strong>Problem:</strong> wB≥.2.</p>
+<p><strong>Worked solution:</strong> Upper bound wA≤.8.</p>
+<h3 id="exercise-09--combined-interval">Exercise 09 — Combined interval</h3>
+<p><strong>Problem:</strong> A∈[.2,.6], B∈[.1,.7].</p>
+<p><strong>Worked solution:</strong> A∈[.3,.6].</p>
+<h3 id="exercise-10--inverted-bounds">Exercise 10 — Inverted bounds</h3>
+<p><strong>Problem:</strong> A min .5, A max .3.</p>
+<p><strong>Worked solution:</strong> Infeasible.</p>
+<h3 id="exercise-11--quadratic-variance">Exercise 11 — Quadratic variance</h3>
+<p><strong>Problem:</strong> σA²=.04, σB²=.09, cov=0.</p>
+<p><strong>Worked solution:</strong> V(w)=.04w²+.09(1−w)².</p>
+<h3 id="exercise-12--unconstrained-gmv">Exercise 12 — Unconstrained GMV</h3>
+<p><strong>Problem:</strong> Same covariance.</p>
+<p><strong>Worked solution:</strong> wA=.09/.13=9/13.</p>
+<h3 id="exercise-13--cap-active">Exercise 13 — Cap active</h3>
+<p><strong>Problem:</strong> GMV wA=9/13, cap .4.</p>
+<p><strong>Worked solution:</strong> Constrained optimum wA=.4.</p>
+<h3 id="exercise-14--variance-capped">Exercise 14 — Variance capped</h3>
+<p><strong>Problem:</strong> wA=.4, wB=.6, zero covariance.</p>
+<p><strong>Worked solution:</strong> V=.04(.16)+.09(.36)=.0388.</p>
+<h3 id="exercise-15--variance-uncapped">Exercise 15 — Variance uncapped</h3>
+<p><strong>Problem:</strong> GMV with zero covariance.</p>
+<p><strong>Worked solution:</strong> V=.0036/.13≈.0276923.</p>
+<h3 id="exercise-16--risk-penalty">Exercise 16 — Risk penalty</h3>
+<p><strong>Problem:</strong> min variance+λ turnover.</p>
+<p><strong>Worked solution:</strong> λ expresses tradeoff and must have consistent units.</p>
+<h3 id="exercise-17--equality">Exercise 17 — Equality</h3>
+<p><strong>Problem:</strong> Σw=1.</p>
+<p><strong>Worked solution:</strong> Equality constraint h(w)=Σw−1=0.</p>
+<h3 id="exercise-18--inequality">Exercise 18 — Inequality</h3>
+<p><strong>Problem:</strong> wA≤.4.</p>
+<p><strong>Worked solution:</strong> Write g(w)=wA−.4≤0.</p>
+<h3 id="exercise-19--slack">Exercise 19 — Slack</h3>
+<p><strong>Problem:</strong> wA=.3, cap .4.</p>
+<p><strong>Worked solution:</strong> Slack=.1.</p>
+<h3 id="exercise-20--active-constraint">Exercise 20 — Active constraint</h3>
+<p><strong>Problem:</strong> wA=.4, cap .4.</p>
+<p><strong>Worked solution:</strong> Slack=0; bound is active.</p>
+<h3 id="exercise-21--inactive-constraint">Exercise 21 — Inactive constraint</h3>
+<p><strong>Problem:</strong> wA=.3, cap .4.</p>
+<p><strong>Worked solution:</strong> Positive slack; bound inactive.</p>
+<h3 id="exercise-22--lagrangian">Exercise 22 — Lagrangian</h3>
+<p><strong>Problem:</strong> min f(w) subject h(w)=0.</p>
+<p><strong>Worked solution:</strong> L=f(w)+λh(w).</p>
+<h3 id="exercise-23--kkt-stationarity">Exercise 23 — KKT stationarity</h3>
+<p><strong>Problem:</strong> Inequalities g≤0.</p>
+<p><strong>Worked solution:</strong> ∇f+Σλ∇h+Σμ∇g=0.</p>
+<h3 id="exercise-24--kkt-dual-feasibility">Exercise 24 — KKT dual feasibility</h3>
+<p><strong>Problem:</strong> g≤0 convention.</p>
+<p><strong>Worked solution:</strong> μ≥0.</p>
+<h3 id="exercise-25--kkt-complementary-slackness">Exercise 25 — KKT complementary slackness</h3>
+<p><strong>Problem:</strong> μg=0.</p>
+<p><strong>Worked solution:</strong> Positive multiplier implies active constraint.</p>
+<h3 id="exercise-26--kkt-primal-feasibility">Exercise 26 — KKT primal feasibility</h3>
+<p><strong>Problem:</strong> At solution.</p>
+<p><strong>Worked solution:</strong> All equality and inequality constraints satisfied.</p>
+<h3 id="exercise-27--convexity">Exercise 27 — Convexity</h3>
+<p><strong>Problem:</strong> PSD covariance and linear bounds.</p>
+<p><strong>Worked solution:</strong> Constrained variance minimization is convex.</p>
+<h3 id="exercise-28--nonconvexity">Exercise 28 — Nonconvexity</h3>
+<p><strong>Problem:</strong> Exactly 5 nonzero assets.</p>
+<p><strong>Worked solution:</strong> Cardinality introduces nonconvex feasible choices.</p>
+<h3 id="exercise-29--sector-limit">Exercise 29 — Sector limit</h3>
+<p><strong>Problem:</strong> Tech weights sum ≤.3.</p>
+<p><strong>Worked solution:</strong> Linear inequality constraint.</p>
+<h3 id="exercise-30--turnover">Exercise 30 — Turnover</h3>
+<p><strong>Problem:</strong> Σ|w_new−w_old|≤.2.</p>
+<p><strong>Worked solution:</strong> Convex absolute-value constraint.</p>
+<h3 id="exercise-31--transaction-costs">Exercise 31 — Transaction costs</h3>
+<p><strong>Problem:</strong> Trading fee proportional to absolute turnover.</p>
+<p><strong>Worked solution:</strong> Add a piecewise-linear convex cost if assumptions hold.</p>
+<h3 id="exercise-32--leverage">Exercise 32 — Leverage</h3>
+<p><strong>Problem:</strong> Σ|w|≤1.5.</p>
+<p><strong>Worked solution:</strong> Gross exposure constraint.</p>
+<h3 id="exercise-33--net-exposure">Exercise 33 — Net exposure</h3>
+<p><strong>Problem:</strong> Σw=1.</p>
+<p><strong>Worked solution:</strong> Does not alone restrict gross leverage.</p>
+<h3 id="exercise-34--shorting">Exercise 34 — Shorting</h3>
+<p><strong>Problem:</strong> wA=1.2, wB=−.2.</p>
+<p><strong>Worked solution:</strong> Budget holds, but long-only constraint violated.</p>
+<h3 id="exercise-35--target-return">Exercise 35 — Target return</h3>
+<p><strong>Problem:</strong> μᵀw≥.08.</p>
+<p><strong>Worked solution:</strong> Linear return floor if μ fixed.</p>
+<h3 id="exercise-36--target-infeasible">Exercise 36 — Target infeasible</h3>
+<p><strong>Problem:</strong> All asset means &lt;.08, long-only.</p>
+<p><strong>Worked solution:</strong> Return floor .08 is infeasible for a fully invested finite long-only universe when every asset mean is strictly below .08.</p>
+<h3 id="exercise-37--solver-success">Exercise 37 — Solver success</h3>
+<p><strong>Problem:</strong> Result claims converged.</p>
+<p><strong>Worked solution:</strong> Still inspect all constraints and objective.</p>
+<h3 id="exercise-38--constraint-tolerance">Exercise 38 — Constraint tolerance</h3>
+<p><strong>Problem:</strong> Violation 1e−6.</p>
+<p><strong>Worked solution:</strong> Accept only if policy tolerance permits.</p>
+<h3 id="exercise-39--scaling">Exercise 39 — Scaling</h3>
+<p><strong>Problem:</strong> Variance .0001, costs in dollars.</p>
+<p><strong>Worked solution:</strong> Normalize objective terms and constraints carefully.</p>
+<h3 id="exercise-40--audit">Exercise 40 — Audit</h3>
+<p><strong>Problem:</strong> Production optimization run.</p>
+<p><strong>Worked solution:</strong> Store covariance, bounds, solver version, result, slacks, and assumptions.</p>
+<h2 id="21-troubleshooting">21. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Solver reports infeasible</td>
+<td>Conflicting bounds or targets</td>
+<td>Check feasible set before solving</td>
+</tr>
+<tr class="even">
+<td>Weights sum to 0.999</td>
+<td>Numerical tolerance</td>
+<td>Inspect equality residual and acceptance threshold</td>
+</tr>
+<tr class="odd">
+<td>Position exceeds cap</td>
+<td>Constraint omitted or tolerance too loose</td>
+<td>Check all slacks independently</td>
+</tr>
+<tr class="even">
+<td>Variance negative</td>
+<td>Invalid covariance matrix</td>
+<td>Validate PSD</td>
+</tr>
+<tr class="odd">
+<td>Solver finds different answers</td>
+<td>Nonconvexity or degeneracy</td>
+<td>Check convexity and multiple starts</td>
+</tr>
+<tr class="even">
+<td>High turnover despite low variance</td>
+<td>Turnover not modeled</td>
+<td>Add appropriate trading constraints</td>
+</tr>
+<tr class="odd">
+<td>Soft penalty permits violations</td>
+<td>Finite penalty not sufficient</td>
+<td>Use hard constraints for mandatory limits</td>
+</tr>
+<tr class="even">
+<td>KKT multipliers appear inconsistent</td>
+<td>Wrong inequality sign convention</td>
+<td>Re-derive Lagrangian consistently</td>
+</tr>
+<tr class="odd">
+<td>No runtime evidence</td>
+<td>QA intentionally deferred</td>
+<td>Execute and retain tests during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="22-publication-status">22. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.7 — Portfolio Optimization.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">SciPy minimize</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html">SciPy SLSQP</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=97">Boyd and Vandenberghe, Convex Optimization lecture slides, convex optimization problems</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="17.05-optimization-fundamentals.html">Previous · 17.5 — Optimization Fundamentals</a><a href="17.07-portfolio-optimization.html">Next · 17.7 — Portfolio Optimization</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.4 — Skewness and Kurtosis</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="154--skewness-and-kurtosis">15.4 — Skewness and Kurtosis</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain why mean and variance cannot fully describe financial return distributions; calculate standardized skewness and kurtosis; distinguish ordinary from excess kurtosis; understand sample-size corrections; interpret asymmetry and tail-sensitive statistics; and implement a reproducible Python reference lab.</p>
+<h2 id="1-why-distribution-shape-matters">1. Why distribution shape matters</h2>
+<p>Two investments may have identical arithmetic means and standard deviations but different exposure to rare losses. <strong>Skewness</strong> describes standardized asymmetry. <strong>Kurtosis</strong> measures the standardized fourth central moment and is sensitive to extreme observations. Neither statistic alone determines a full probability distribution, a future loss probability, or a reliable tail-risk forecast.</p>
+<p>Real financial returns may exhibit negative skewness, heavy-tailed behavior, volatility clustering, nonstationarity, and regime shifts. A short sample is especially unreliable for estimating higher moments.</p>
+<h2 id="2-central-moments">2. Central moments</h2>
+<p>For n observed returns xᵢ with arithmetic mean x̄, define the empirical k-th central moment:</p>
+<p><strong>mₖ = (1/n)Σ(xᵢ−x̄)ᵏ.</strong></p>
+<p>The second central moment m₂ is the population-denominator empirical variance. The third central moment m₃ is signed and measures cubic asymmetry. The fourth central moment m₄ weights large deviations heavily.</p>
+<p>For nonconstant observations, standardized moments divide by powers of m₂ so the results are dimensionless.</p>
+<h2 id="3-skewness">3. Skewness</h2>
+<p>The unadjusted empirical standardized skewness is:</p>
+<p><strong>g₁ = m₃ / m₂^(3/2).</strong></p>
+<ul>
+<li><strong>g₁ &gt; 0:</strong> right-side deviations dominate the third central moment.</li>
+<li><strong>g₁ &lt; 0:</strong> left-side deviations dominate.</li>
+<li><strong>g₁ = 0:</strong> zero third standardized moment, which does not by itself prove full distributional symmetry.</li>
+</ul>
+<p>For the simple sample <strong>[−1,0,1]</strong>, mean=0, m₂=2/3, m₃=0, so g₁=0.</p>
+<p>For <strong>[0,0,0,4]</strong>, mean=1; deviations are [−1,−1,−1,3]. Then m₂=3 and m₃=6, so</p>
+<p><strong>g₁ = 6 / 3^(3/2) ≈ 1.15470</strong>.</p>
+<p>The reflected sample <strong>[−4,0,0,0]</strong> has skewness approximately −1.15470.</p>
+<h3 id="adjusted-sample-skewness">Adjusted sample skewness</h3>
+<p>One widely used finite-sample correction, defined for n≥3, is:</p>
+<p><strong>G₁ = [√(n(n−1))/(n−2)] g₁.</strong></p>
+<p>This correction depends on sampling assumptions and should not be interpreted as a guarantee of unbiased risk estimation under arbitrary financial dependence.</p>
+<h2 id="4-kurtosis-and-excess-kurtosis">4. Kurtosis and excess kurtosis</h2>
+<p>The unadjusted empirical kurtosis is:</p>
+<p><strong>b₂ = m₄ / m₂²</strong>.</p>
+<p>The corresponding excess kurtosis is:</p>
+<p><strong>g₂ = b₂ − 3</strong>.</p>
+<p>The theoretical normal distribution has kurtosis 3 and excess kurtosis 0. This does <strong>not</strong> imply every small sample from a normal distribution has excess kurtosis exactly zero.</p>
+<p>For <strong>[−1,0,1]</strong>:</p>
+<p><strong>m₂ = 2/3</strong>, <strong>m₄ = 2/3</strong>.</p>
+<p><strong>b₂ = (2/3)/(4/9)=1.5</strong>.</p>
+<p><strong>g₂ = 1.5−3=−1.5</strong>.</p>
+<p>Kurtosis is often associated with tail heaviness, but a single fourth-moment statistic also reflects the distribution's central mass and shoulders. It does not uniquely determine tail probabilities.</p>
+<h3 id="adjusted-sample-excess-kurtosis">Adjusted sample excess kurtosis</h3>
+<p>For n≥4, a common corrected estimator is:</p>
+<p><strong>G₂ = [(n−1)/((n−2)(n−3))] × [(n+1)g₂+6]</strong>.</p>
+<p>The exact estimator and bias convention must be stated when comparing statistical packages.</p>
+<h2 id="5-financial-interpretation">5. Financial interpretation</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Shape characteristic</th>
+<th>Potential financial implication</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Negative skewness</td>
+<td>Larger or more influential left-side deviations</td>
+<td>Does not quantify a specific loss probability</td>
+</tr>
+<tr class="even">
+<td>Positive skewness</td>
+<td>Larger or more influential right-side deviations</td>
+<td>Does not eliminate downside risk</td>
+</tr>
+<tr class="odd">
+<td>High excess kurtosis</td>
+<td>Fourth moment strongly affected by extreme observations</td>
+<td>Not a substitute for expected shortfall</td>
+</tr>
+<tr class="even">
+<td>Near-zero skewness</td>
+<td>Weak empirical third-moment asymmetry</td>
+<td>Distribution can still be asymmetric</td>
+</tr>
+<tr class="odd">
+<td>Near-zero excess kurtosis</td>
+<td>Fourth moment near normal benchmark</td>
+<td>Distribution need not be normal</td>
+</tr>
+</tbody>
+</table>
+</div><p>When evaluating risk, supplement higher moments with quantiles, drawdowns, scenario analysis, and transparent data-quality checks.</p>
+<h2 id="6-transformation-properties">6. Transformation properties</h2>
+<p>For transformed observations yᵢ=axᵢ+b, with a≠0:</p>
+<ul>
+<li><strong>Skewness(y) = sign(a) × skewness(x).</strong></li>
+<li><strong>Kurtosis(y) = kurtosis(x).</strong></li>
+</ul>
+<p>Thus a positive rescaling or change of units leaves both standardized statistics unchanged, while multiplying returns by −1 reverses skewness and preserves kurtosis.</p>
+<h2 id="7-sample-size-and-data-quality-cautions">7. Sample-size and data-quality cautions</h2>
+<p>Higher moments amplify outliers because they involve third and fourth powers. A single erroneous split-adjustment return can dominate the result.</p>
+<p>Always record the return horizon, number of observations, sample window, missing-data policy, outlier policy, and estimator convention. For constant observations, m₂=0 in exact arithmetic and standardized skewness/kurtosis are undefined. The code uses rational intermediate centering to preserve exact zero variance and small differences between large integer observations. For very short samples, corrected estimators may be undefined or unstable.</p>
+<p>Serial dependence, changing volatility, and structural breaks also limit classical iid-based interpretations.</p>
+<h2 id="8-python-reference-implementation">8. Python reference implementation</h2>
+<p>Save the following as <code>skewness_kurtosis.py</code>. The implementation uses only Python's standard library and includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def _finite(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def _exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def _report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def _root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return _report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def _sample(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values, (list, tuple)) or not values:
+        raise ValueError("nonempty sequence required")
+    if any(not _finite(v) for v in values):
+        raise ValueError("finite numeric observations required")
+    return list(values)
+
+def _central(values: Sequence[float]) -&gt; tuple[int, Fraction, Fraction, Fraction, Fraction]:
+    xs=list(map(_exact,_sample(values)))
+    n=len(xs)
+    mu=sum(xs, Fraction(0))/n
+    d=[v-mu for v in xs]
+    m2=sum((v*v for v in d), Fraction(0))/n
+    if m2==0:
+        raise ValueError("standardized moments undefined for constant observations")
+    return n,mu,m2,sum((v**3 for v in d), Fraction(0))/n,sum((v**4 for v in d), Fraction(0))/n
+
+def standardized_moments(values: Sequence[float]) -&gt; dict[str, float]:
+    n,mu,m2,m3,m4=_central(values)
+    # Ratios cancel scale before any conversion to float.
+    skew=_root(m3*m3/m2**3)*(1 if m3&gt;=0 else -1)
+    kurt=m4/m2**2
+    return {"n":n,"mean":_report(mu),"m2":_report(m2),
+            "skewness":skew,"kurtosis":_report(kurt),
+            "excess_kurtosis":_report(kurt-3)}
+
+def adjusted_sample_skewness(values: Sequence[float]) -&gt; float:
+    xs=_sample(values)
+    n=len(xs)
+    if n &lt; 3:
+        raise ValueError("adjusted sample skewness requires n &gt;= 3")
+    _,_,m2,m3,_=_central(xs)
+    square=m3*m3/m2**3*Fraction(n*(n-1),(n-2)**2)
+    return _root(square)*(1 if m3&gt;=0 else -1)
+
+def adjusted_sample_excess_kurtosis(values: Sequence[float]) -&gt; float:
+    xs=_sample(values)
+    n=len(xs)
+    if n &lt; 4:
+        raise ValueError("adjusted excess kurtosis requires n &gt;= 4")
+    _,_,m2,_,m4=_central(xs)
+    g2=m4/m2**2-3
+    return _report(Fraction(n-1,(n-2)*(n-3))*((n+1)*g2+6))
+
+def downside_frequency(values: Sequence[float], threshold: float = 0) -&gt; float:
+    xs = _sample(values)
+    if not _finite(threshold):
+        raise ValueError("finite threshold required")
+    return sum(x &lt; threshold for x in xs)/len(xs)
+
+class ShapeTests(unittest.TestCase):
+    def test_01_symmetric_skew(self) -&gt; None:
+        self.assertAlmostEqual(standardized_moments([-1,0,1])["skewness"],0)
+    def test_02_symmetric_kurtosis(self) -&gt; None:
+        self.assertAlmostEqual(standardized_moments([-1,0,1])["kurtosis"],1.5)
+    def test_03_symmetric_excess(self) -&gt; None:
+        self.assertAlmostEqual(standardized_moments([-1,0,1])["excess_kurtosis"],-1.5)
+    def test_04_positive_skew(self) -&gt; None:
+        self.assertGreater(standardized_moments([0,0,0,4])["skewness"],0)
+    def test_05_negative_skew(self) -&gt; None:
+        self.assertLess(standardized_moments([-4,0,0,0])["skewness"],0)
+    def test_06_translation(self) -&gt; None:
+        self.assertAlmostEqual(standardized_moments([1,2,5])["skewness"],
+                               standardized_moments([11,12,15])["skewness"])
+    def test_07_positive_scaling(self) -&gt; None:
+        self.assertAlmostEqual(standardized_moments([1,2,5])["kurtosis"],
+                               standardized_moments([2,4,10])["kurtosis"])
+    def test_08_negative_scaling(self) -&gt; None:
+        self.assertAlmostEqual(standardized_moments([1,2,5])["skewness"],
+                               -standardized_moments([-1,-2,-5])["skewness"])
+    def test_09_adjusted_skew(self) -&gt; None:
+        self.assertAlmostEqual(adjusted_sample_skewness([-1,0,1]),0)
+    def test_10_adjusted_kurtosis(self) -&gt; None:
+        self.assertAlmostEqual(adjusted_sample_excess_kurtosis([-2,-1,1,2]),-3.3)
+    def test_11_downside_frequency(self) -&gt; None:
+        self.assertAlmostEqual(downside_frequency([-.03,-.01,.01,.02]),.5)
+    def test_12_validation(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:standardized_moments([]),
+                  lambda:standardized_moments([1,1,1]),
+                  lambda:standardized_moments([.05,.05,.05]),
+                  lambda:standardized_moments([float("nan"),2]),
+                  lambda:adjusted_sample_skewness([1,2]),
+                  lambda:adjusted_sample_excess_kurtosis([1,2,3]))
+        for f in cases:
+            with self.assertRaises(ValueError): f()
+
+if __name__ == "__main__":
+    data = [-.04,-.01,0,.02,.08]
+    print("Return distribution shape:", standardized_moments(data))
+    unittest.main(verbosity=2)</code></pre>
+<p>The implementation preserves integer inputs and interprets floats by their displayed decimal values. Exact rational ratios cancel scale before float reporting; square roots use an 80-digit Decimal context. Every returned field must be finite, and nonzero fields may not silently round to zero; otherwise <code>ValueError</code> is raised. In particular, the combined report requires a representable m₂ even when dimensionless ratios could be represented. The adjusted-estimator functions compute their ratios directly. These are educational numerical conventions, not a binary-float compatibility or performance guarantee.</p>
+<p>Suggested local commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python skewness_kurtosis.py
+python -m compileall -q skewness_kurtosis.py</code></pre>
+<p>Scoped exact-source execution, numerical benchmarks and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-shape-review/README.md">QA evidence</a>. Independent acceptance and broader book-wide validation remain open.</p>
+<h2 id="9-hands-on-project--financial-return-shape-diagnostics">9. Hands-on project — Financial return shape diagnostics</h2>
+<p><strong>Scenario:</strong> Analyze a fictional strategy with observed decimal returns <strong>[−.04,−.01,0,.02,.08]</strong>.</p>
+<ol type="1">
+<li>Record decimal simple-return units, fictional strategy, and the manuscript revision. This synthetic sample supplies no dates or frequency; report them as unspecified.</li>
+<li>Compute mean and central moments m₂, m₃, and m₄.</li>
+<li>Calculate unadjusted skewness, kurtosis, and excess kurtosis.</li>
+<li>Calculate the adjusted sample estimators and label the formulas.</li>
+<li>Replace .08 with .28 as a disclosed positive stress; compare results.</li>
+<li>In a separate copy of the original sample, replace −.04 with −.24 as a disclosed negative stress; compare results.</li>
+<li>Compare mean, population SD, median and type-7 5th percentile with the higher-moment measures. The source report exposes mean and m₂; calculate m₃/m₄, median and type-7 quantile explicitly using the definitions and previous sections, recording these as supplemental calculations.</li>
+<li>Explain why five observations cannot validate a tail-risk model.</li>
+<li>Retain source data, formula convention, Python version, and generated output.</li>
+<li>Write a short risk interpretation without claiming a forecast or causal result.</li>
+</ol>
+<p><strong>Acceptance:</strong> Reproduce the symmetric-sample benchmark g₁=0, b₂=1.5, g₂=−1.5; demonstrate sign reversal under negative scaling; reject constant inputs.</p>
+<h2 id="10-twenty-four-worked-exercises">10. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Symmetric skew:</strong> Observations −1,0,1. <strong>Worked solution:</strong> Third central moment is zero; skewness=0.</p></li>
+<li><p><strong>Symmetric kurtosis:</strong> Observations −1,0,1. <strong>Worked solution:</strong> m2=2/3, m4=2/3; kurtosis=1.5.</p></li>
+<li><p><strong>Excess kurtosis:</strong> Same observations. <strong>Worked solution:</strong> 1.5−3=−1.5.</p></li>
+<li><p><strong>Right skew:</strong> 0,0,0,4. <strong>Worked solution:</strong> Positive third central moment, so positive skewness.</p></li>
+<li><p><strong>Left skew:</strong> −4,0,0,0. <strong>Worked solution:</strong> Negative third central moment, so negative skewness.</p></li>
+<li><p><strong>Mean:</strong> −1,0,1. <strong>Worked solution:</strong> 0.</p></li>
+<li><p><strong>Second central moment:</strong> −1,0,1. <strong>Worked solution:</strong> 2/3.</p></li>
+<li><p><strong>Third central moment:</strong> −1,0,1. <strong>Worked solution:</strong> 0.</p></li>
+<li><p><strong>Fourth central moment:</strong> −1,0,1. <strong>Worked solution:</strong> 2/3.</p></li>
+<li><p><strong>Translation:</strong> Add 10 to each observation. <strong>Worked solution:</strong> Skewness and kurtosis unchanged.</p></li>
+<li><p><strong>Positive scaling:</strong> Multiply observations by 2. <strong>Worked solution:</strong> Skewness and kurtosis unchanged.</p></li>
+<li><p><strong>Negative scaling:</strong> Multiply observations by −1. <strong>Worked solution:</strong> Skewness changes sign; kurtosis unchanged.</p></li>
+<li><p><strong>Normal benchmark:</strong> Normal-distribution population. <strong>Worked solution:</strong> Theoretical skewness=0, kurtosis=3, excess=0.</p></li>
+<li><p><strong>Tail interpretation:</strong> Positive excess kurtosis. <strong>Worked solution:</strong> Indicates high standardized fourth moment, not necessarily only more extreme tails at every threshold.</p></li>
+<li><p><strong>Variance requirement:</strong> Constant sample 2,2,2. <strong>Worked solution:</strong> Standardized moments undefined because m2=0.</p></li>
+<li><p><strong>Small sample skew:</strong> n=2. <strong>Worked solution:</strong> Adjusted sample skewness formula undefined.</p></li>
+<li><p><strong>Small sample kurtosis:</strong> n=3. <strong>Worked solution:</strong> Adjusted sample excess kurtosis formula undefined.</p></li>
+<li><p><strong>Downside frequency:</strong> −3%,−1%,1%,2%. <strong>Worked solution:</strong> Two of four negative: 50%.</p></li>
+<li><p><strong>Outlier sensitivity:</strong> One extreme negative return. <strong>Worked solution:</strong> Third and fourth powers can dominate the shape estimates.</p></li>
+<li><p><strong>Skewness versus loss:</strong> Positive sample skewness. <strong>Worked solution:</strong> Does not guarantee absence of large losses.</p></li>
+<li><p><strong>Kurtosis versus VaR:</strong> Large sample kurtosis. <strong>Worked solution:</strong> Does not determine a unique VaR without a full distributional model.</p></li>
+<li><p><strong>Window comparison:</strong> Two return windows. <strong>Worked solution:</strong> Compare only after aligning frequency, adjustment policy, and estimation method.</p></li>
+<li><p><strong>Bias adjustment:</strong> n=4. <strong>Worked solution:</strong> Adjusted sample excess kurtosis is defined but may be highly unstable.</p></li>
+<li><p><strong>Operational gate:</strong> n=5 historical returns. <strong>Worked solution:</strong> Describe shape as exploratory; do not certify tail risk from five observations.</p></li>
+</ol>
+<h2 id="11-troubleshooting-and-operational-checks">11. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Kurtosis differs by exactly 3</td>
+<td>Excess versus ordinary kurtosis</td>
+<td>Check convention</td>
+</tr>
+<tr class="even">
+<td>Two libraries disagree on skewness</td>
+<td>Adjusted versus unadjusted estimator</td>
+<td>Record correction formula</td>
+</tr>
+<tr class="odd">
+<td>Infinite or undefined output</td>
+<td>Zero variance or nonfinite data</td>
+<td>Validate input</td>
+</tr>
+<tr class="even">
+<td>Extreme shape after price adjustment</td>
+<td>Corporate-action data issue</td>
+<td>Reconcile raw and adjusted prices</td>
+</tr>
+<tr class="odd">
+<td>Results change dramatically after one return</td>
+<td>Higher-moment sensitivity</td>
+<td>Report sensitivity analysis</td>
+</tr>
+<tr class="even">
+<td>Normality claimed from zero skewness</td>
+<td>Misinterpretation</td>
+<td>Check full distribution and tests</td>
+</tr>
+<tr class="odd">
+<td>Tail-risk model built from tiny sample</td>
+<td>Sampling uncertainty</td>
+<td>Collect adequate history and stress scenarios</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="12-publication-status">12. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped execution and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next:</strong> 15.5 — Covariance.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.skew.html">SciPy skew</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kurtosis.html">SciPy kurtosis</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm">NIST Engineering Statistics Handbook §1.3.5.11, skewness and kurtosis conventions</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal root/power reporting calculations use an explicit local context, preserving the stated precision while fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-descriptive-correlation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.03-variance-and-standard-deviation.html">Previous · 15.3 — Variance and Standard Deviation</a><a href="15.05-covariance.html">Next · 15.5 — Covariance</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

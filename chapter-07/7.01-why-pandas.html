@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.1 — Why pandas?</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="71--why-pandas">7.1 — Why pandas?</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
+<hr>
+<h2 id="711-purpose">7.1.1 Purpose</h2>
+<p>Chapter 6 established numerical array calculations. Financial datasets also need identities: which asset, which observation, which currency, and which field belongs to each value? pandas provides labeled data structures and operations that help preserve those relationships during analysis.</p>
+<p>This chapter begins with an alignment problem. Opening portfolio weights and asset returns arrive in different orders. Their lengths match, yet position-by-position multiplication gives the wrong answer. Labels let us express the intended relationship, inspect it, and reject incomplete inputs before aggregation.</p>
+<p>pandas does not know whether a price is adjusted, whether a timestamp is economically comparable, or whether a label was assigned correctly. Labels support a data contract; they do not replace one.</p>
+<h2 id="712-learning-objectives">7.1.2 Learning Objectives</h2>
+<ol type="1">
+<li>Explain why equal array shapes do not establish asset identity.</li>
+<li>Recognize Series, DataFrame, and Index at an introductory level.</li>
+<li>Distinguish positional arithmetic from label alignment.</li>
+<li>Detect missing and duplicate asset identities before calculation.</li>
+<li>Explain how missing-value aggregation can hide incomplete coverage.</li>
+<li>Preserve the relationship between pandas preparation and NumPy calculation.</li>
+<li>Reproduce a small validated financial example and its tests.</li>
+</ol>
+<h2 id="713-from-numerical-arrays-to-labeled-observations">7.1.3 From Numerical Arrays to Labeled Observations</h2>
+<p>A NumPy array such as <code>[.6,.3,.1]</code> can represent opening weights, but its shape does not identify its assets. In Chapter 6 we carried ordered asset tuples alongside arrays. pandas places axis labels directly on its data structures.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Structure</th>
+<th>Introductory role</th>
+<th>Financial example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Series</td>
+<td>One-dimensional values with an index</td>
+<td>Opening weights keyed by instrument identifier</td>
+</tr>
+<tr class="even">
+<td>DataFrame</td>
+<td>Two-dimensional labeled table, with a dtype per column</td>
+<td>Weight, return, and contribution columns by asset</td>
+</tr>
+<tr class="odd">
+<td>Index</td>
+<td>Axis labels used for selection and alignment</td>
+<td>The ordered identifiers ALPHA, BETA, CASH</td>
+</tr>
+</tbody>
+</table>
+</div><p>An index need not be unique in pandas generally. Our financial component requires uniqueness because each asset must contribute exactly once. A label is also not necessarily a database primary key unless the application enforces that rule.</p>
+<p>The next sections develop Series and DataFrame in detail. Here we use only enough syntax to establish why they are useful.</p>
+<h2 id="714-the-financial-fixture">7.1.4 The Financial Fixture</h2>
+<p>Assume one common interval, common currency, long-only opening holdings, no trades, no flows, no distributions, no fees, and no FX changes. Supplied simple returns represent price changes over that interval. Weights are fractions of opening portfolio value and sum to one.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th style="text-align: right;">Opening weight</th>
+<th style="text-align: right;">Asset price return</th>
+<th style="text-align: right;">Portfolio return contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.060</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">−0.015</td>
+</tr>
+<tr class="odd">
+<td>CASH</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+</tbody>
+</table>
+</div><p>The portfolio price return is 0.60×0.10 + 0.30×(−0.05) + 0.10×0 = 0.045, or 4.50%. Contributions are return fractions, not currency P&amp;L. ALPHA adds six percentage points; BETA subtracts 1.5 percentage points.</p>
+<p>The label CASH is an identifier for the supplied zero-return instrument in this fixture. It does not cause pandas to apply cash-account rules.</p>
+<h2 id="715-same-length-wrong-pairing">7.1.5 Same Length, Wrong Pairing</h2>
+<p>Suppose the weight order is ALPHA, BETA, CASH while the return order is CASH, ALPHA, BETA. If labels are discarded and these positions are multiplied, the result is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import numpy as np
+weights = np.array([.6, .3, .1])
+returns_in_another_order = np.array([0, .1, -.05])
+wrong = weights @ returns_in_another_order
+print(f'{wrong:.2%}')  # 2.50%</code></pre>
+<p>All shapes are valid. The arithmetic is executable and the output looks plausible. The error is the mapping between assets and positions.</p>
+<p>A labeled counterpart expresses that mapping explicitly:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import pandas as pd
+w = pd.Series([.6, .3, .1], index=['ALPHA', 'BETA', 'CASH'])
+r = pd.Series([0, .1, -.05], index=['CASH', 'ALPHA', 'BETA'])
+contribution = w * r</code></pre>
+<p>Series arithmetic aligns by index labels. Do not depend on incidental result ordering; the complete implementation explicitly reindexes returns to the validated weight order before constructing its report. No value is changed merely to achieve this ordering.</p>
+<p>These short snippets explain the mechanism. Use the validated function below when applying the fixture contract.</p>
+<h2 id="716-alignment-also-exposes-gaps">7.1.6 Alignment Also Exposes Gaps</h2>
+<p>Consider weights indexed by A and B, but returns available only for A. Multiplication creates a missing B contribution. A default Series sum skips missing entries and can therefore produce a plausible partial total.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>a = pd.Series([.6, .4], index=['A', 'B'])
+b = pd.Series([.1], index=['A'])
+product = a * b
+print(product.sum())              # 0.06: only the available contribution
+print(product.sum(skipna=False))  # nan</code></pre>
+<p>A missing return is not a zero return. Filling it with zero would change the financial assumption. The implementation requires identical asset sets, finite values, and unique labels before arithmetic. It also uses <code>skipna=False</code> as a second safeguard.</p>
+<p><code>min_count</code> controls the minimum number of nonmissing values needed by sum; it does not validate asset identities. Setting <code>min_count=1</code> prevents an all-missing result from becoming zero, but it still permits partial coverage. Problem-specific completeness checks must come first.</p>
+<h2 id="717-choosing-the-appropriate-tool">7.1.7 Choosing the Appropriate Tool</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Need</th>
+<th>Useful starting point</th>
+<th>Contract still required</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small configuration keyed by name</td>
+<td>Python dictionary</td>
+<td>Allowed keys and value meaning</td>
+</tr>
+<tr class="even">
+<td>Dense matrix products and simulations</td>
+<td>NumPy</td>
+<td>Axis identities, shapes, numerical limits</td>
+</tr>
+<tr class="odd">
+<td>Tables with labeled columns and observations</td>
+<td>pandas</td>
+<td>Unique keys, dtypes, missingness and units</td>
+</tr>
+<tr class="even">
+<td>Data too large for a local in-memory analysis</td>
+<td>A separately designed storage/query workflow</td>
+<td>Capacity, partitioning and execution model</td>
+</tr>
+</tbody>
+</table>
+</div><p>pandas and NumPy often work together. Keep labels during ingestion, cleaning, alignment, and inspection. If handing data to a NumPy kernel, first establish the intended order and dtype, then retain the labels beside the array output. Calling <code>to_numpy()</code> removes pandas axis labels; numerical operations cannot reconstruct them afterward.</p>
+<p>No performance comparison is claimed here. Label handling, indexes, conversion, and intermediate tables have costs. Section 6.15's method of comparing equivalent measured boundaries still applies.</p>
+<h2 id="718-environment-and-file-layout">7.1.8 Environment and File Layout</h2>
+<p>This section was executed with Python 3.12.14, pandas 2.2.3, and NumPy 2.3.5 on Linux. These are tested teaching versions, not a claim about the latest releases. Use a dedicated environment rather than changing another project's dependencies.</p>
+<p>On Windows PowerShell, from your lab working directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3.12 -m venv .venv-pandas
+.\.venv-pandas\Scripts\Activate.ps1
+python -m pip install pandas==2.2.3 numpy==2.3.5
+New-Item -ItemType Directory -Force pandas_lab_71</code></pre>
+<p>On Linux/macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3.12 -m venv .venv-pandas
+source .venv-pandas/bin/activate
+python -m pip install pandas==2.2.3 numpy==2.3.5
+mkdir -p pandas_lab_71</code></pre>
+<p>Python 3.12 must already be installed. Save the following two listings as <code>alignment.py</code> and <code>test_alignment.py</code> inside <code>pandas_lab_71</code>. No earlier lab module is imported. Windows setup instructions were not executed in this validation session.</p>
+<h2 id="719-complete-lab--alignmentpy">7.1.9 Complete Lab — alignment.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""Small labeled, single-interval price-return contribution example."""
+import numpy as np
+import pandas as pd
+
+
+def checked_series(value: object, name: str) -&gt; 'pd.Series[float]':
+    if not isinstance(value, pd.Series) or value.empty or len(value) &gt; 10_000:
+        raise ValueError(f'{name}: nonempty Series of at most 10000 items required')
+    if isinstance(value.index, pd.MultiIndex) or not value.index.is_unique:
+        raise ValueError(f'{name}: unique flat index required')
+    if any(not isinstance(x, str) or not x or x != x.strip() for x in value.index):
+        raise ValueError(f'{name}: trimmed nonempty string labels required')
+    # Deliberately narrow teaching contract: ordinary NumPy-backed numeric dtypes.
+    if not isinstance(value.dtype, np.dtype) or value.dtype.kind not in 'iuf':
+        raise ValueError(f'{name}: ordinary real numeric dtype required')
+    array = value.to_numpy(dtype=np.float64, copy=True)
+    if not np.isfinite(array).all():
+        raise ValueError(f'{name}: finite values required')
+    return pd.Series(array, index=value.index.copy(), name=name)
+
+
+def contributions(weights: object, returns: object) -&gt; tuple[pd.DataFrame, float]:
+    """Long-only opening weights and price returns for one common interval.
+
+    No flows, fees, FX, distributions or rebalancing. Inputs share exactly
+    the same unique asset set, but may have different order.
+    """
+    w = checked_series(weights, 'weight')
+    r = checked_series(returns, 'return')
+    if set(w.index) != set(r.index):
+        raise ValueError('asset sets must match exactly')
+    if (w &lt; 0).any() or not np.isclose(w.sum(), 1, rtol=0, atol=1e-12):
+        raise ValueError('nonnegative opening weights summing to one required')
+    if (r &lt; -1).any():
+        raise ValueError('price returns must be at least -1')
+    r = r.reindex(w.index)
+    with np.errstate(over='raise', invalid='raise'):
+        try:
+            product = w * r
+            total = float(product.sum(skipna=False))
+        except FloatingPointError as exc:
+            raise ValueError('unsupported numerical range') from exc
+    if not np.isfinite(product.to_numpy()).all() or not np.isfinite(total):
+        raise ValueError('nonfinite output')
+    report = pd.DataFrame({'weight': w, 'return': r, 'contribution': product})
+    return report, total
+
+
+if __name__ == '__main__':
+    w = pd.Series([.6,.3,.1], index=['ALPHA','BETA','CASH'])
+    r = pd.Series([0,.1,-.05], index=['CASH','ALPHA','BETA'])
+    report, total = contributions(w, r)
+    print(report.to_string(float_format=lambda x: f'{x:.3f}'))
+    print(f'Portfolio price return: {total:.2%}')</code></pre>
+<h2 id="7110-input-and-numerical-policy">7.1.10 Input and Numerical Policy</h2>
+<p>The public function accepts two nonempty Series, each bounded to 10,000 values. Each has a flat unique index containing trimmed nonempty string identifiers. Their asset sets must match, but their order may differ. This differs deliberately from the strict ordered-tuple contract in Chapter 6: pandas provides a checked alignment step here.</p>
+<p>The numeric contract is deliberately narrow: ordinary NumPy-backed integer, unsigned integer, or floating dtypes. Boolean, text, object, complex, and pandas extension dtypes are rejected. Nullable pandas dtypes will be discussed later. If a caller previously mixed Booleans with numbers and converted them into a numeric Series, that earlier type information is already lost; this helper is not a full ingestion schema validator.</p>
+<p>Inputs are copied into float64 Series. Missing and nonfinite values are rejected. Opening weights must be nonnegative and sum to one within absolute tolerance 1e-12; they are not automatically normalized. Returns may be −1, representing total price loss, but not less than −1 under this long-only price-return contract.</p>
+<p>Computed contributions and the scalar total must be finite. Float64 remains approximate: conversion of large integers can lose precision, very small products may underflow, and the weight tolerance is a chosen policy for this exercise. This lab does not provide exact-decimal accounting or support arbitrary extreme magnitudes. Display formatting does not round stored intermediates.</p>
+<h2 id="7111-complete-tests--test_alignmentpy">7.1.11 Complete Tests — test_alignment.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>import unittest
+import numpy as np
+import pandas as pd
+from alignment import contributions
+
+class AlignmentTests(unittest.TestCase):
+    def fixture(self) -&gt; 'tuple[pd.Series[float], pd.Series[float]]':
+        return (pd.Series([.6,.3,.1], index=['A','B','C']),
+                pd.Series([0,.1,-.05], index=['C','A','B']))
+
+    def test_known_answer(self) -&gt; None:
+        w,r=self.fixture(); frame,total=contributions(w,r)
+        self.assertAlmostEqual(total,.045)
+        np.testing.assert_allclose(frame['contribution'],[.06,-.015,0],rtol=0,atol=1e-12)
+        self.assertEqual(frame.index.tolist(),['A','B','C'])
+
+    def test_permutation(self) -&gt; None:
+        w,r=self.fixture()
+        self.assertAlmostEqual(contributions(w,r)[1],contributions(w,r.iloc[::-1])[1])
+
+    def test_missing_and_extra_labels(self) -&gt; None:
+        w,r=self.fixture()
+        for bad in [r.drop('A'),r.rename(index={'A':'OTHER'})]:
+            with self.assertRaises(ValueError): contributions(w,bad)
+
+    def test_duplicate_and_invalid_index(self) -&gt; None:
+        w,r=self.fixture()
+        for labels in [['A','A','C'],['A',' B','C'],[1,2,3]]:
+            bad=r.copy(); bad.index=pd.Index(np.asarray(labels))
+            with self.assertRaises(ValueError): contributions(w,bad)
+
+    def test_nonfinite_and_dtype(self) -&gt; None:
+        w,r=self.fixture()
+        for values in [[np.nan,0,0],[np.inf,0,0],['0','1','2'],[True,False,True]]:
+            with self.assertRaises(ValueError): contributions(w,pd.Series(np.asarray(values),index=r.index))
+
+    def test_financial_domain(self) -&gt; None:
+        w,r=self.fixture()
+        for bad in [w*2,pd.Series([-.1,.6,.5],index=w.index)]:
+            with self.assertRaises(ValueError): contributions(bad,r)
+        with self.assertRaises(ValueError): contributions(w,r*100)
+        loss=pd.Series([-1.,-1.,-1.],index=r.index)
+        self.assertAlmostEqual(contributions(w,loss)[1],-1)
+
+    def test_source_preservation(self) -&gt; None:
+        w,r=self.fixture(); wc=w.copy(deep=True); rc=r.copy(deep=True)
+        frame,_=contributions(w,r); frame.iloc[0,0]=99
+        pd.testing.assert_series_equal(w,wc); pd.testing.assert_series_equal(r,rc)
+
+    def test_unguarded_alignment_and_skipna(self) -&gt; None:
+        a=pd.Series([.6,.4],index=['A','B'])
+        b=pd.Series([.1],index=['A'])
+        product=a*b
+        self.assertTrue(pd.isna(product.loc['B']))
+        self.assertAlmostEqual(product.sum(),.06)
+        self.assertTrue(pd.isna(product.sum(skipna=False)))
+        self.assertTrue(pd.isna(product.sum(min_count=2)))
+
+if __name__=='__main__': unittest.main()</code></pre>
+<h2 id="7112-run-and-verify">7.1.12 Run and Verify</h2>
+<p>From the parent directory containing <code>pandas_lab_71</code>, run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python pandas_lab_71/alignment.py
+python -m unittest discover -s pandas_lab_71 -v
+python -m compileall -q pandas_lab_71</code></pre>
+<p>These same commands work in activated PowerShell. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>       weight  return  contribution
+ALPHA   0.600   0.100         0.060
+BETA    0.300  -0.050        -0.015
+CASH    0.100   0.000         0.000
+Portfolio price return: 4.50%</code></pre>
+<p>Recorded local evidence: eight test methods passed, the demonstration produced this result, and compilation passed. Checks cover a known answer, reordered inputs, missing/extra identifiers, duplicate/invalid labels, nonfinite/unsupported numeric values, financial-domain constraints, source preservation, and default missing-value aggregation.</p>
+<p>The tests do not establish the accuracy of upstream labels, price conventions, or live market data. No external feed, database, or deployment is involved.</p>
+<h2 id="7113-common-mistakes">7.1.13 Common Mistakes</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Mistake</th>
+<th>Consequence</th>
+<th>Better practice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Convert to arrays before aligning</td>
+<td>Valid arithmetic pairs wrong assets</td>
+<td>Validate labels and establish order first</td>
+</tr>
+<tr class="even">
+<td>Accept duplicate identifiers</td>
+<td>One asset can be counted more than once</td>
+<td>Enforce unique keys for this model</td>
+</tr>
+<tr class="odd">
+<td>Treat NaN as zero return</td>
+<td>Incomplete data becomes an economic assumption</td>
+<td>Reject or define an explicit missing-data policy</td>
+</tr>
+<tr class="even">
+<td>Trust a nonmissing sum</td>
+<td>Partial contributions can look complete</td>
+<td>Validate coverage before aggregation</td>
+</tr>
+<tr class="odd">
+<td>Assume labels establish currency or dates</td>
+<td>Incomparable observations can be combined</td>
+<td>Retain and check those fields separately</td>
+</tr>
+<tr class="even">
+<td>Normalize weights silently</td>
+<td>Changes supplied exposures</td>
+<td>Reject or explicitly document a normalization step</td>
+</tr>
+<tr class="odd">
+<td>Infer exact monetary precision from a table</td>
+<td>Formatting hides floating-point approximation</td>
+<td>Choose a suitable numerical policy</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="7114-exercises">7.1.14 Exercises</h2>
+<ol type="1">
+<li>Reorder the return Series three different ways. Confirm the validated portfolio return stays at 4.50%.</li>
+<li>Calculate the unaligned positional result of 2.50% by hand and identify each wrong asset pairing.</li>
+<li>Remove BETA from the returns. Explain why rejection is preferable to reporting ALPHA's contribution alone.</li>
+<li>Add an unexpected instrument. Explain why silently discarding it could conceal a data-source mismatch.</li>
+<li>Replace BETA's return with NaN. Compare the unguarded default sum with the validated function.</li>
+<li>Supply duplicate labels and explain why a label-bearing object is not automatically a valid keyed dataset.</li>
+<li>Describe the metadata needed to ensure all supplied returns cover the same interval and currency convention.</li>
+<li>Extend the report renderer to show contribution percentage points. Preserve numeric return fractions in storage.</li>
+</ol>
+<h2 id="7115-primary-references">7.1.15 Primary References</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/dsintro.html">pandas 2.2.3: Intro to data structures</a>, for Series, DataFrame, indexing and label alignment.</li>
+<li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/reference/api/pandas.Series.sum.html">pandas 2.2.3: Series.sum</a>, for skipna and min_count behavior.</li>
+</ul>
+<p>The versioned official documentation was checked for this section. Explanations, fixtures, validation policy, and test code are original instructional material.</p>
+<h2 id="7116-editorial-record">7.1.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined the alignment problem and the common-interval financial contract.</li>
+<li><strong>Technical + Source Review:</strong> verified API behavior, manual portfolio arithmetic, eight local tests, and the demonstration.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete listings, setup commands, units, scope, and original wording.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> eight tests and compilation passed in the stated Linux environment. These stages describe author review, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 7.2 — <code>Series</code>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-06/6.17-exercises-and-applied-problems.html">Previous · 6.17 — Exercises and Applied Problems</a><a href="7.02-series.html">Next · 7.2 — Series</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.13 — Yield Curves</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1213--yield-curves">12.13 — Yield Curves</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain the term structure of interest rates; distinguish par, spot, and forward yield curves; interpret curve shapes and movements; interpolate an illustrative curve; convert annual-compounded spot rates into discount factors; and validate a Python implementation.</p>
+<h2 id="1-what-is-a-yield-curve">1. What is a yield curve?</h2>
+<p>A yield curve relates an interest-rate measure to the <strong>time to maturity or tenor</strong> at a specified valuation date. It is a snapshot of the term structure, not a prediction of realized future rates.</p>
+<p>A curve is only meaningful when its underlying rates are comparable. Government yields, swap rates, overnight-indexed rates, credit yields, and zero-coupon spot rates can differ because of instruments, credit exposure, liquidity, compounding, and quotation conventions.</p>
+<p>Always identify the <strong>valuation date, instrument universe, currency, rate type, day count, compounding, and tenor</strong>.</p>
+<h2 id="2-common-yield-curve-types">2. Common yield-curve types</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Curve</th>
+<th>Meaning</th>
+<th>Typical application</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Par yield curve</td>
+<td>Coupon rates that would price standardized coupon instruments at par</td>
+<td>Benchmark coupon-bond comparison</td>
+</tr>
+<tr class="even">
+<td>Spot/zero curve</td>
+<td>Discount rates for individual maturities, under a specified convention</td>
+<td>Discounting dated cash flows</td>
+</tr>
+<tr class="odd">
+<td>Forward curve</td>
+<td>Rates implied today for future borrowing/lending intervals</td>
+<td>Forward valuation and risk analysis</td>
+</tr>
+<tr class="even">
+<td>Market yield curve</td>
+<td>Observed yields of selected traded securities</td>
+<td>Market overview and relative-value analysis</td>
+</tr>
+</tbody>
+</table>
+</div><p>A par yield at five years is generally <strong>not</strong> the five-year zero-coupon spot rate. A coupon bond contains multiple dated payments, which must be discounted consistently. For example, the published U.S. constant maturity Treasury (CMT) rates are derived from the Treasury par yield curve and use a semiannual bond-equivalent quotation rather than annual-effective spot rates. For this lab, do not insert CMT yields as spot nodes; construct or obtain a consistent zero curve first. See the Treasury FAQ below.</p>
+<h2 id="3-yield-curve-shapes">3. Yield-curve shapes</h2>
+<ul>
+<li><strong>Upward sloping:</strong> Longer-tenor rates exceed shorter-tenor rates over the specified range.</li>
+<li><strong>Flat:</strong> Rates are similar across the compared maturities.</li>
+<li><strong>Inverted:</strong> Shorter-tenor rates exceed longer-tenor rates.</li>
+<li><strong>Humped:</strong> Intermediate maturities have higher rates than both shorter and longer tenors.</li>
+</ul>
+<p>Curve shapes reflect multiple forces, including monetary-policy expectations, expected inflation, term premiums, credit, and market supply and demand. No single shape mechanically determines future economic outcomes.</p>
+<h2 id="4-level-slope-and-curvature">4. Level, slope, and curvature</h2>
+<p>A curve can move through:</p>
+<ol type="1">
+<li><strong>Level change:</strong> Many tenors rise or fall together.</li>
+<li><strong>Slope change:</strong> Short and long maturities move by different amounts, steepening or flattening the curve.</li>
+<li><strong>Curvature change:</strong> Intermediate maturities move relative to the ends.</li>
+</ol>
+<p>A parallel shift is a convenient stress scenario but is not the only relevant interest-rate risk.</p>
+<h2 id="5-worked-example--an-illustrative-spot-curve">5. Worked example — An illustrative spot curve</h2>
+<p>Assume annual-effective spot rates:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Maturity</th>
+<th style="text-align: right;">Spot rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1 year</td>
+<td style="text-align: right;">3.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2 years</td>
+<td style="text-align: right;">3.50%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3 years</td>
+<td style="text-align: right;">4.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5 years</td>
+<td style="text-align: right;">4.50%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The endpoint slope is <strong>4.50% − 3.00% = 1.50 percentage points</strong>, or <strong>150 basis points</strong>, over the 1-to-5-year span.</p>
+<p>The curve is upward sloping between its endpoints. This does not imply that every intervening segment of an arbitrary curve is upward sloping.</p>
+<h2 id="6-interpolating-missing-maturities">6. Interpolating missing maturities</h2>
+<p>For an illustrative piecewise-linear interpolation of spot rates between known nodes (t0,r0) and (t1,r1):</p>
+<p><strong>r(t) = r0 + [r1−r0]×(t−t0)/(t1−t0).</strong></p>
+<p>For t=1.5 years between the 1-year 3.00% and 2-year 3.50% nodes:</p>
+<p><strong>r(1.5) = 3.00% + (3.50%−3.00%)×0.5 = 3.25%.</strong></p>
+<p>For t=4 years between the 3-year 4.00% and 5-year 4.50% nodes:</p>
+<p><strong>r(4) = 4.25%.</strong></p>
+<p>Interpolation is a modeling choice. Linear interpolation of zero rates, log discount factors, or instantaneous forward rates can produce different values and smoothness properties. Production curve construction also requires market calibration, conventions, and extrapolation policies.</p>
+<h2 id="7-discount-factors-from-spot-rates">7. Discount factors from spot rates</h2>
+<p>Under <strong>annual-effective compounding</strong>, a spot rate r(t) implies:</p>
+<p><strong>DF(t) = 1/[1+r(t)]^t.</strong></p>
+<p>The present value of a single cash flow CF at time t is:</p>
+<p><strong>PV = CF×DF(t).</strong></p>
+<p>For the illustrative two-year spot rate of 3.50%:</p>
+<p><strong>DF(2) = 1/(1.035)^2 ≈ 0.93351.</strong></p>
+<p>A $1,000 payment due in two years has present value:</p>
+<p><strong>PV ≈ $933.51.</strong></p>
+<p>These formulas require <strong>1+r(t)&gt;0</strong> and consistent units. The chapter's Python lab uses annual-effective compounding for clarity.</p>
+<h2 id="8-pricing-a-coupon-bond-with-a-spot-curve">8. Pricing a coupon bond with a spot curve</h2>
+<p>Suppose a bond pays CF(k) at times t(k), and a discount factor is available for each payment:</p>
+<p><strong>P = Σ CF(k)×DF(t(k)).</strong></p>
+<p>Unlike discounting every cash flow at a single YTM, spot-curve pricing uses a maturity-appropriate discount factor for each payment.</p>
+<p>A bond's quoted YTM is generally a summary rate that reproduces its market price under a specific cash-flow and compounding convention. It is not itself a complete discount curve.</p>
+<h2 id="9-forward-rates-implied-by-spot-rates">9. Forward rates implied by spot rates</h2>
+<p>For annual-effective compounding, the forward rate f(t1,t2) implied between t1 and t2 satisfies:</p>
+<p><strong>[1+f(t1,t2)]^(t2−t1) = DF(t1)/DF(t2).</strong></p>
+<p>Therefore:</p>
+<p><strong>f(t1,t2) = [DF(t1)/DF(t2)]^[1/(t2−t1)] − 1.</strong></p>
+<p>For the 1-year 3.00% and 2-year 3.50% spot rates:</p>
+<p><strong>1+f(1,2) = (1.035)^2/(1.03).</strong></p>
+<p>The resulting one-year forward rate is approximately <strong>4.00%</strong>. This is an <strong>implied forward rate</strong>, not a guaranteed realized future rate.</p>
+<p>Section 12.15 develops forward rates more fully.</p>
+<h2 id="10-curve-construction-versus-curve-illustration">10. Curve construction versus curve illustration</h2>
+<p>A production yield curve is typically constructed from actual instruments such as deposits, Treasury securities, futures, swaps, or overnight-indexed swaps, subject to a specified market framework.</p>
+<p><strong>Bootstrapping</strong> solves for discount factors sequentially or jointly so that modeled instrument values match observed market quotes, after appropriate conventions and adjustments.</p>
+<p>The lab below deliberately <strong>does not bootstrap</strong> market instruments. It starts with supplied illustrative spot-rate nodes and interpolates within their tenor range. This distinction prevents confusing a demonstration curve with a calibrated market curve.</p>
+<h2 id="11-operational-checks-and-limitations">11. Operational checks and limitations</h2>
+<ul>
+<li>Ensure tenors are strictly increasing and no duplicate maturity nodes exist.</li>
+<li>Keep rates in decimal units: 3.5% is 0.035.</li>
+<li>Use consistent compounding when converting rates to discount factors.</li>
+<li>Do not silently extrapolate beyond the observed curve.</li>
+<li>Verify discount-factor positivity and investigate arbitrage inconsistencies.</li>
+<li>Distinguish yield-curve shifts from issuer credit-spread changes.</li>
+<li>Treat missing, stale, or outlier quotes as data-quality issues.</li>
+</ul>
+<p>For positive spot rates, discount factors generally decrease with maturity in the illustrative example, but this is not an unconditional property of all possible market rate environments.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>yield_curves.py</strong>. Run <code>python yield_curves.py</code> and <code>python -m compileall -q yield_curves.py</code>.</p>
+<p>Use Python 3.9 or later and its standard library, with no earlier listing or data file required. Nodes use annual-effective spot rates greater than −100%; extrapolation is rejected. Interpolation uses exact decimal-text inputs, and discount and forward calculations use a local high-precision decimal context before reporting finite floats. The lab implements piecewise-linear spot-rate interpolation, discount factors, zero-coupon valuation, implied forwards, endpoint shape classification, and <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from typing import Callable, Sequence
+from decimal import Context, Decimal, DecimalException, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _evaluate(operation: Callable[[], Decimal], label: str, positive: bool = False) -&gt; float:
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+            exact=operation()
+            result=float(exact)
+    except (DecimalException,OverflowError) as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result) or (result==0 and (positive or exact!=0)):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _nodes(nodes: Sequence[tuple[float, float]]) -&gt; list[tuple[Fraction, Fraction]]:
+    if len(nodes)&lt;2:
+        raise ValueError("at least two nodes required")
+    result: list[tuple[Fraction, Fraction]]=[]
+    for tenor,rate in nodes:
+        t=_number(tenor,"tenor",positive=True)
+        r=_number(rate,"spot rate",signed=True)
+        if r&lt;=-1:
+            raise ValueError("annual-effective spot rate must exceed -100%")
+        if result and t&lt;=result[-1][0]:
+            raise ValueError("tenors must strictly increase")
+        result.append((t,r))
+    return result
+
+def validate(nodes: Sequence[tuple[float, float]]) -&gt; None:
+    _nodes(nodes)
+
+def _rate(nodes: list[tuple[Fraction, Fraction]], t: Fraction) -&gt; Fraction:
+    if not nodes[0][0]&lt;=t&lt;=nodes[-1][0]:
+        raise ValueError("tenor outside curve range")
+    for k,(tk,rk) in enumerate(nodes):
+        if t==tk:
+            return rk
+        if t&lt;tk:
+            t0,r0=nodes[k-1]
+            return r0+(rk-r0)*(t-t0)/(tk-t0)
+    raise ValueError("no interpolation interval")
+
+def interpolate(nodes: Sequence[tuple[float, float]], t: float) -&gt; float:
+    return _report(_rate(_nodes(nodes),_number(t,"tenor",positive=True)),"spot rate")
+
+def _decimal(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator)/Decimal(x.denominator)
+
+def _log_df(nodes: list[tuple[Fraction, Fraction]], t: Fraction) -&gt; Decimal:
+    return -_decimal(t)*(1+_decimal(_rate(nodes,t))).ln()
+
+def discount_factor(nodes: Sequence[tuple[float, float]], t: float) -&gt; float:
+    curve=_nodes(nodes)
+    tenor=_number(t,"tenor",positive=True)
+    return _evaluate(lambda:_log_df(curve,tenor).exp(),"discount factor",positive=True)
+
+def zero_price(face: float, nodes: Sequence[tuple[float, float]], t: float) -&gt; float:
+    F=_number(face,"face",positive=True)
+    curve=_nodes(nodes)
+    tenor=_number(t,"tenor",positive=True)
+    return _evaluate(lambda:(_decimal(F).ln()+_log_df(curve,tenor)).exp(),
+                     "zero price",positive=True)
+
+def forward(nodes: Sequence[tuple[float, float]], t1: float, t2: float) -&gt; float:
+    curve=_nodes(nodes)
+    a=_number(t1,"start tenor",positive=True)
+    b=_number(t2,"end tenor",positive=True)
+    if not a&lt;b:
+        raise ValueError("invalid forward interval")
+    def calculate() -&gt; Decimal:
+        return ((_log_df(curve,a)-_log_df(curve,b))/_decimal(b-a)).exp()-1
+    result=_evaluate(calculate,"forward")
+    if result&lt;=-1:
+        raise ValueError("forward rounds to or below -100%")
+    return result
+
+def shape(nodes: Sequence[tuple[float, float]]) -&gt; str:
+    curve=_nodes(nodes)
+    first,last=curve[0][1],curve[-1][1]
+    return "upward" if last&gt;first else "downward" if last&lt;first else "flat-endpoints"
+
+class Tests(unittest.TestCase):
+    def setUp(self) -&gt; None:self.c=[(1,.03),(2,.035),(3,.04),(5,.045)]
+    def test_01_node(self) -&gt; None:self.assertEqual(interpolate(self.c,2),.035)
+    def test_02_midpoint(self) -&gt; None:self.assertAlmostEqual(interpolate(self.c,1.5),.0325)
+    def test_03_long_interval(self) -&gt; None:self.assertAlmostEqual(interpolate(self.c,4),.0425)
+    def test_04_discount(self) -&gt; None:self.assertAlmostEqual(discount_factor(self.c,2),1/1.035**2)
+    def test_05_price(self) -&gt; None:self.assertAlmostEqual(zero_price(1000,self.c,2),1000/1.035**2)
+    def test_06_forward(self) -&gt; None:self.assertAlmostEqual((1+forward(self.c,1,2)),1.035**2/1.03)
+    def test_07_shape(self) -&gt; None:self.assertEqual(shape(self.c),'upward')
+    def test_08_inverted(self) -&gt; None:self.assertEqual(shape([(1,.05),(2,.04)]),'downward')
+    def test_09_flat(self) -&gt; None:self.assertEqual(shape([(1,.04),(2,.04)]),'flat-endpoints')
+    def test_10_discount_monotonic(self) -&gt; None:self.assertLess(discount_factor(self.c,3),discount_factor(self.c,2))
+    def test_11_positive_price(self) -&gt; None:self.assertGreater(zero_price(1000,self.c,3),0)
+    def test_12_invalid(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:interpolate(self.c,.5),lambda:interpolate([(2,.03),(1,.04)],1.5),lambda:zero_price(0,self.c,2),lambda:forward(self.c,2,2))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(ValueError): validate([(1,-1),(2,.04)])
+        self.assertEqual(forward([(1000,2),(1001,2)],1000,1001),2)
+if __name__=='__main__':
+    curve=[(1,.03),(2,.035),(3,.04),(5,.045)]
+    print('Curve shape:',shape(curve))
+    for t in (1,1.5,2,3,4,5):print(f'{t:.1f}y: spot={interpolate(curve,t):.4%}, DF={discount_factor(curve,t):.6f}')
+    print('1y-2y forward:',forward(curve,1,2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-answers">13. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What does a yield curve plot? <strong>Answer:</strong> A rate measure against tenor or maturity at a valuation date.</li>
+<li><strong>Spot curve:</strong> What does it provide? <strong>Answer:</strong> Maturity-specific zero-coupon discount rates.</li>
+<li><strong>Par curve:</strong> What does it represent? <strong>Answer:</strong> Coupon rates for standardized instruments priced at par.</li>
+<li><strong>Forward curve:</strong> What does it show? <strong>Answer:</strong> Rates implied today for future intervals.</li>
+<li><strong>Upward shape:</strong> What is the endpoint relationship? <strong>Answer:</strong> Longer-tenor rate exceeds shorter-tenor rate.</li>
+<li><strong>Inversion:</strong> What is the endpoint relationship? <strong>Answer:</strong> Shorter-tenor rate exceeds longer-tenor rate.</li>
+<li><strong>Slope:</strong> 5-year 4.5% minus 1-year 3.0%? <strong>Answer:</strong> 150 bp.</li>
+<li><strong>Interpolation:</strong> 1.5-year rate between 3.0% and 3.5%? <strong>Answer:</strong> 3.25%.</li>
+<li><strong>Interpolation:</strong> 4-year rate between 3-year 4.0% and 5-year 4.5%? <strong>Answer:</strong> 4.25%.</li>
+<li><strong>Discount factor:</strong> Formula under annual-effective compounding? <strong>Answer:</strong> (1+r)^(-t).</li>
+<li><strong>Two-year DF:</strong> At 3.5%? <strong>Answer:</strong> Approximately 0.93351.</li>
+<li><strong>Zero price:</strong> PV of $1,000 due in two years at 3.5%? <strong>Answer:</strong> Approximately $933.51.</li>
+<li><strong>Spot pricing:</strong> How do you value multiple cash flows? <strong>Answer:</strong> Sum each CF multiplied by its matching discount factor.</li>
+<li><strong>YTM:</strong> Is a single YTM equivalent to a full spot curve? <strong>Answer:</strong> No.</li>
+<li><strong>Forward formula:</strong> State f(t1,t2). <strong>Answer:</strong> [DF(t1)/DF(t2)]^[1/(t2−t1)]−1.</li>
+<li><strong>Forward calculation:</strong> Approximate the 1y–2y implied forward. <strong>Answer:</strong> Approximately 4.00%.</li>
+<li><strong>Interpolation risk:</strong> Do all interpolation methods yield the same curve? <strong>Answer:</strong> No.</li>
+<li><strong>Bootstrapping:</strong> Does interpolating supplied spot nodes calibrate a market curve? <strong>Answer:</strong> No; bootstrapping fits instrument prices or quotes under market conventions.</li>
+</ol>
+<h2 id="14-applied-mini-project--yield-curve-explorer">14. Applied mini-project — Yield-curve explorer</h2>
+<p>Create a report using the four illustrative spot nodes. Calculate interpolated rates and discount factors at <strong>1.0, 1.5, 2.0, 3.0, 4.0, and 5.0 years</strong>. Price $1,000 zero-coupon payments at those maturities. Compute the implied 1y–2y and 2y–3y forward rates.</p>
+<p>Create three stress scenarios: a <strong>+50-bp parallel shift</strong>, a <strong>steepening</strong> in which the 1-year rate is unchanged and the 5-year rate rises 100 bp, and a <strong>flattening</strong> in which the 1-year rate rises 100 bp and the 5-year rate is unchanged. State how intermediate nodes are shifted, then revalue the zero-coupon cash flows.</p>
+<p><strong>Acceptance criteria:</strong> Exact node recovery; 3.25% at 1.5 years; 4.25% at 4 years; positive discount factors; no silent extrapolation; consistent rate units; and 12 passing tests.</p>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>This section introduced the term structure, curve shapes, spot-rate interpolation, and discount factors. The next section derives discount factors and spot rates in more detail.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.14 — Discount Factors and Spot Rates.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.bankofengland.co.uk/statistics/yield-curves/terminology-and-concepts">Bank of England — Yield curve terminology and concepts (spot and forward rates)</a></li>
+<li><a href="https://www.federalreserve.gov/data/yield-curve-models.htm">Federal Reserve — Yield Curve Models and Data</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">U.S. Treasury — Interest Rate Statistics</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology">U.S. Treasury — Yield Curve Methodology</a></li>
+<li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/interest-rates-frequently-asked-questions">U.S. Treasury — Interest Rates FAQ (par-yield quotation and curve conventions)</a></li>
+<li><a href="https://www.federalreserve.gov/releases/h15/">Federal Reserve — H.15 Selected Interest Rates</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.12-interest-rate-sensitivity.html">Previous · 12.12 — Interest-Rate Sensitivity</a><a href="12.14-discount-factors-and-spot-rates.html">Next · 12.14 — Discount Factors and Spot Rates</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

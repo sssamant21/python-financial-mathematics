@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.1 — Measuring Investment Returns</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="131--measuring-investment-returns">13.1 — Measuring Investment Returns</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this section, you should be able to define investment return; distinguish price, income, total, gross, net, nominal, and real returns; compute a holding-period return; interpret losses and compounding; recognize external-cash-flow complications; and implement validated return calculations in Python.</p>
+<h2 id="1-why-measuring-returns-matters">1. Why measuring returns matters</h2>
+<p>An investment's dollar gain alone does not tell us how well it performed. A $100 gain on a $1,000 investment is economically different from a $100 gain on a $100,000 investment. <strong>Return</strong> relates gain or loss to the capital invested over a defined measurement period.</p>
+<p>A useful performance measure must specify:</p>
+<ul>
+<li><strong>Beginning and ending dates</strong> and the valuation convention.</li>
+<li><strong>Beginning and ending market values</strong>, in the same currency.</li>
+<li><strong>Distributions</strong> such as dividends or interest.</li>
+<li><strong>Fees, transaction costs, and taxes</strong>, and whether the measure is before or after them.</li>
+<li><strong>External contributions or withdrawals</strong>, if any.</li>
+<li><strong>Compounding, annualization, and inflation adjustments</strong>, when applicable.</li>
+</ul>
+<p>A return number without these details can be misleading even when its arithmetic is correct.</p>
+<h2 id="2-dollar-gain-versus-percentage-return">2. Dollar gain versus percentage return</h2>
+<p>Let V0 be beginning value and V1 ending value, with <strong>V0 &gt; 0</strong>.</p>
+<p><strong>Dollar price gain = V1 − V0.</strong></p>
+<p><strong>Price return R_price = (V1 − V0)/V0 = V1/V0 − 1.</strong></p>
+<h3 id="worked-example-a--price-appreciation">Worked example A — Price appreciation</h3>
+<p>Buy a share for $100 and observe a value of $108 at the end of the period.</p>
+<p>Dollar gain = 108−100 = <strong>$8</strong>.</p>
+<p>Price return = 8/100 = <strong>8%</strong>.</p>
+<p>A second investment that rises from $1,000 to $1,008 also earns $8 but only <strong>0.8%</strong>. Percentage return permits a more meaningful capital-relative comparison.</p>
+<h2 id="3-holding-period-total-return">3. Holding-period total return</h2>
+<p>An investor may receive cash income while holding an asset. For a simple unlevered investment with no external contributions or withdrawals during the measurement period, let:</p>
+<ul>
+<li>V0 = beginning value.</li>
+<li>V1 = ending value, excluding separately received distributions.</li>
+<li>I = cash income received during the period.</li>
+<li>C = investor-borne costs paid during the period and not already reflected in V1 or I.</li>
+</ul>
+<p>Then:</p>
+<p><strong>R_total = (V1 − V0 + I − C)/V0.</strong></p>
+<p>This is a <strong>holding-period return (HPR)</strong> for the specified interval. The formula assumes distributions are not reinvested during the interval and cash flows are treated as part of terminal wealth; if distributions are reinvested or occur at different times, timing and valuation conventions must be handled explicitly.</p>
+<h3 id="worked-example-b--dividends-and-costs">Worked example B — Dividends and costs</h3>
+<p>An investor buys a share for $100. At the end of the year, its price is $105. The investor receives a $3 dividend and pays $1 in eligible costs.</p>
+<p><strong>Price return = (105−100)/100 = 5%.</strong></p>
+<p><strong>Gross total return before costs = (105−100+3)/100 = 8%.</strong></p>
+<p><strong>Net total return after these costs = (105−100+3−1)/100 = 7%.</strong></p>
+<p>If the ending market value already reflects a deducted fee, subtracting the same fee again would double-count it.</p>
+<h2 id="4-gross-return-versus-net-return">4. Gross return versus net return</h2>
+<p>The word <strong>gross</strong> is used in two distinct ways in finance:</p>
+<ol type="1">
+<li><strong>Gross-of-fees performance:</strong> a performance return before specified fees or costs.</li>
+<li><strong>Gross return factor:</strong> the mathematical multiplier <strong>G=1+R</strong>, where R is a simple return.</li>
+</ol>
+<p>These meanings should not be confused.</p>
+<p>For a simple return of 8%, the <strong>gross return factor</strong> is <strong>1.08</strong>. A −20% return corresponds to a factor of <strong>0.80</strong>.</p>
+<p>In an unlevered long-only investment with nonnegative ending wealth, a simple return cannot fall below −100%. Leveraged positions and obligations can produce losses greater than the initial capital; the introductory Python model intentionally excludes those cases.</p>
+<h2 id="5-positive-and-negative-returns">5. Positive and negative returns</h2>
+<p>Suppose an investment falls from $100 to $80.</p>
+<p><strong>R = (80−100)/100 = −20%.</strong></p>
+<p>To recover from $80 to $100 requires:</p>
+<p><strong>Recovery return = (100−80)/80 = 25%.</strong></p>
+<p>A 20% loss followed by a 20% gain does not restore the original capital:</p>
+<p><strong>100 × 0.8 × 1.2 = 96</strong>.</p>
+<p>This illustrates why arithmetic changes and compounded returns are different.</p>
+<h2 id="6-multi-period-compounding">6. Multi-period compounding</h2>
+<p>If consecutive period returns are R1, R2, …, Rn and there are no intervening external capital flows that disrupt the return linkage:</p>
+<p><strong>G_total = ∏[k=1..n](1+Rk).</strong></p>
+<p><strong>R_total = G_total − 1.</strong></p>
+<p>For a +10% first period followed by a −10% second period:</p>
+<p><strong>(1.10)(0.90)−1 = −1%.</strong></p>
+<p>The arithmetic sum (+10%−10%=0%) is not the compounded investment return.</p>
+<p>The mechanics of simple, gross, logarithmic, and multi-period returns are developed more fully in Sections 13.2–13.5.</p>
+<h2 id="7-annualized-return">7. Annualized return</h2>
+<p>For a cumulative effective return R earned over <strong>T years</strong>, with positive gross return:</p>
+<p><strong>R_annualized = (1+R)^(1/T) − 1.</strong></p>
+<p>If an investment grows by 21% over two years:</p>
+<p><strong>(1.21)^(1/2) − 1 = 10% per year.</strong></p>
+<p>Annualization is a <strong>geometric equivalent rate</strong>, not a guarantee of achieving that rate in any individual future year. Time fractions and observation calendars must be specified consistently. For performance subject to the GIPS Standards for Firms, periods shorter than one year are reported without annualization (Provision 2.A.12); the mathematical equivalent used here is a teaching calculation. See Section 13.6.</p>
+<h2 id="8-nominal-versus-real-returns">8. Nominal versus real returns</h2>
+<p>Nominal returns are measured in money units; <strong>real returns</strong> adjust for purchasing-power changes.</p>
+<p>If nominal return is R_nom and inflation is π over the same period:</p>
+<p><strong>1+R_real = (1+R_nom)/(1+π).</strong></p>
+<p><strong>R_real = (1+R_nom)/(1+π) − 1.</strong></p>
+<p>At 8% nominal return and 3% inflation:</p>
+<p><strong>R_real = 1.08/1.03−1 ≈ 4.8544%.</strong></p>
+<p>Simply subtracting inflation (8%−3%=5%) is an approximation, not the exact multiplicative calculation.</p>
+<h2 id="9-external-cash-flows-complicate-performance">9. External cash flows complicate performance</h2>
+<p>If an investor contributes $5,000 halfway through a year, ending wealth reflects both investment performance and the new capital. Computing <strong>(ending wealth − beginning wealth)/beginning wealth − 1</strong> would misclassify that contribution as investment gain.</p>
+<p>Two common approaches address this:</p>
+<ul>
+<li><strong>Time-weighted return (TWR):</strong> chain subperiod returns separated by external cash flows to reduce the influence of their timing on the performance measure.</li>
+<li><strong>Money-weighted return (MWR):</strong> solve for a rate that reflects the amounts and dates of investor cash flows.</li>
+</ul>
+<p>TWR and MWR can differ substantially. Their complete treatment is reserved for Sections 13.9 and 13.10. This section's basic HPR formula applies only when external contributions and withdrawals do not occur within the measured interval.</p>
+<h2 id="10-returns-across-asset-classes">10. Returns across asset classes</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th>Relevant components</th>
+<th>Common caution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Equity</td>
+<td>Price change and dividends</td>
+<td>Corporate actions, splits, and dividend timing</td>
+</tr>
+<tr class="even">
+<td>Bond</td>
+<td>Price change, coupons, accrued interest</td>
+<td>Clean versus dirty pricing and reinvestment</td>
+</tr>
+<tr class="odd">
+<td>Fund</td>
+<td>NAV change and distributions</td>
+<td>Fees and distribution-adjusted NAV</td>
+</tr>
+<tr class="even">
+<td>Real estate</td>
+<td>Property value and net operating cash flow</td>
+<td>Leverage, transaction costs, and appraisal lag</td>
+</tr>
+<tr class="odd">
+<td>Foreign-currency investment</td>
+<td>Local asset return and FX translation</td>
+<td>Currency denomination and FX conversion timing</td>
+</tr>
+</tbody>
+</table>
+</div><p>For a foreign asset, the domestic-currency gross return is the product of the local-asset gross return and the relevant currency gross return, under consistent FX quote direction.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save as <strong>measuring_investment_returns.py</strong>. Run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python measuring_investment_returns.py
+python -m compileall -q measuring_investment_returns.py</code></pre>
+<p>Use Python 3.9 or later and the standard library. The lab treats decimal input text as model values, rejecting negative terminal wealth and returns below −100%. Portfolio weights accepted within the stated tolerance are normalized. Exact rational arithmetic preserves differences and products before float reporting; annualization and log conversions use stable float transforms. The lab implements price and holding-period returns, gross factors, multi-period compounding, annualization, logarithmic return conversion, real returns, and an introductory long-only weighted portfolio calculation. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+from fractions import Fraction
+from math import expm1, log1p, prod
+import unittest
+from typing import Callable, Sequence, Union
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def holding_period_return(start: float, end: float, income: float = 0.0, costs: float = 0.0) -&gt; float:
+    initial=_number(start,"start",positive=True)
+    terminal=_number(end,"end")+_number(income,"income")-_number(costs,"costs")
+    if terminal&lt;0:
+        raise ValueError("negative closing wealth is outside this model")
+    return _reported_return((terminal-initial)/initial)
+
+def price_return(start: float, end: float) -&gt; float:
+    return holding_period_return(start,end)
+
+def gross_return(simple_return: float) -&gt; float:
+    return _report(1+_return(simple_return),"gross return")
+
+def compound_returns(returns: Sequence[float]) -&gt; float:
+    gross=[1+_return(r) for r in returns]
+    if not gross:
+        raise ValueError("returns required")
+    return _reported_return(prod(gross)-1)
+
+def _expm1_return(log_growth: float) -&gt; float:
+    try:
+        result=expm1(log_growth)
+    except OverflowError as exc:
+        raise ValueError("return outside supported range") from exc
+    if not math.isfinite(result) or result==-1:
+        raise ValueError("return outside supported range")
+    return result
+
+def annualize(effective_return: float, years: float) -&gt; float:
+    r=_return(effective_return)
+    t=_number(years,"years",positive=True)
+    if r==-1:
+        raise ValueError("annualization requires a positive gross factor")
+    value=log1p(float(r))
+    growth=_report(Fraction(value)/t,"annual log growth")
+    return _expm1_return(growth)
+
+def log_return(simple_return: float) -&gt; float:
+    r=_return(simple_return)
+    if r==-1:
+        raise ValueError("log return requires a positive gross factor")
+    return log1p(float(r))
+
+def return_from_log(value: float) -&gt; float:
+    finite_number(value,"log return")
+    return _expm1_return(value)
+
+def real_return(nominal_return: float, inflation: float) -&gt; float:
+    n=_return(nominal_return)
+    i=_number(inflation,"inflation",signed=True)
+    if i&lt;=-1:
+        raise ValueError("inflation factor must be positive")
+    return _reported_return((n-i)/(1+i))
+
+def weighted_portfolio_return(weights: Sequence[float], returns: Sequence[float]) -&gt; float:
+    if len(weights)!=len(returns) or not weights:
+        raise ValueError("nonempty matching weights and returns required")
+    w=[_number(v,"weight") for v in weights]
+    r=[_return(v) for v in returns]
+    total=sum(w,Fraction(0))
+    if abs(total-1)&gt;Fraction("1e-10"):
+        raise ValueError("long-only weights must sum to one")
+    return _reported_return(sum(a*b for a,b in zip(w,r))/total)
+
+class ReturnTests(unittest.TestCase):
+    def test_01_price_gain(self) -&gt; None:self.assertAlmostEqual(price_return(100, 110), .1)
+    def test_02_price_loss(self) -&gt; None:self.assertAlmostEqual(price_return(100, 90), -.1)
+    def test_03_dividend(self) -&gt; None:self.assertAlmostEqual(holding_period_return(100, 105, 3), .08)
+    def test_04_costs(self) -&gt; None:self.assertAlmostEqual(holding_period_return(100, 105, 3, 1), .07)
+    def test_05_gross(self) -&gt; None:self.assertAlmostEqual(gross_return(.08), 1.08)
+    def test_06_compound(self) -&gt; None:self.assertAlmostEqual(compound_returns([.1, -.1]), -.01)
+    def test_07_annualization(self) -&gt; None:self.assertAlmostEqual(annualize(.21, 2), .1)
+    def test_08_log_inverse(self) -&gt; None:self.assertAlmostEqual(return_from_log(log_return(.08)), .08)
+    def test_09_real(self) -&gt; None:self.assertAlmostEqual(real_return(.08, .03), 1.08 / 1.03 - 1)
+    def test_10_portfolio(self) -&gt; None:self.assertAlmostEqual(weighted_portfolio_return([.6,.4],[.1,-.05]),.04)
+    def test_11_total_loss(self) -&gt; None:self.assertEqual(holding_period_return(100, 0), -1)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:price_return(0, 110),
+                 lambda:holding_period_return(100, -1),
+                 lambda:compound_returns([]),
+                 lambda:annualize(-1, 1),
+                 lambda:log_return(-1),
+                 lambda:weighted_portfolio_return([.4,.4],[.1,.2])]
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        self.assertEqual(compound_returns([1e-30]),1e-30)
+        with self.assertRaises(ValueError): holding_period_return(100,0,0,1)
+
+if __name__ == '__main__':
+    print('Price return:', f'{price_return(100,105):.2%}')
+    print('Total return with dividend and costs:', f'{holding_period_return(100,105,3,1):.2%}')
+    print('Two-period compounded return:', f'{compound_returns([.10,-.10]):.2%}')
+    print('Annualized two-year 21%:', f'{annualize(.21,2):.2%}')
+    print('Inflation-adjusted 8%:', f'{real_return(.08,.03):.4%}')
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="12-worked-exercises-and-solutions">12. Worked exercises and solutions</h2>
+<ol type="1">
+<li><strong>Dollar gain:</strong> An asset moves from $50 to $57. <strong>Answer:</strong> $7.</li>
+<li><strong>Price return:</strong> Same asset. <strong>Answer:</strong> 7/50=14%.</li>
+<li><strong>Loss:</strong> $200 falls to $170. <strong>Answer:</strong> −15%.</li>
+<li><strong>Dividend return:</strong> Buy at $100, sell at $105, receive $3 dividend. <strong>Answer:</strong> 8%.</li>
+<li><strong>Costs:</strong> In Exercise 4, pay $1 in costs. <strong>Answer:</strong> 7%.</li>
+<li><strong>Gross factor:</strong> A return of 12%. <strong>Answer:</strong> 1.12.</li>
+<li><strong>Gross factor after a loss:</strong> Return of −30%. <strong>Answer:</strong> 0.70.</li>
+<li><strong>Compounding:</strong> +10%, then −10%. <strong>Answer:</strong> −1%.</li>
+<li><strong>Recovery:</strong> Loss of 20%; gain needed to restore capital? <strong>Answer:</strong> 25%.</li>
+<li><strong>Annualization:</strong> 21% cumulative over two years. <strong>Answer:</strong> 10% annually.</li>
+<li><strong>Annualization:</strong> 44% cumulative over two years. <strong>Answer:</strong> 20% annually.</li>
+<li><strong>Real return:</strong> 8% nominal, 3% inflation. <strong>Answer:</strong> Approximately 4.8544%.</li>
+<li><strong>Price versus total:</strong> Price rises 4%, dividend yield 2% of beginning value. <strong>Answer:</strong> 6% simple total return, assuming no costs and no interim reinvestment.</li>
+<li><strong>Cash flow:</strong> Why not count a new contribution as investment gain? <strong>Answer:</strong> It is additional invested capital, not earned return.</li>
+<li><strong>Time-weighted:</strong> What is its purpose? <strong>Answer:</strong> Reduce the effect of external cash-flow timing on reported performance.</li>
+<li><strong>Money-weighted:</strong> What does it incorporate? <strong>Answer:</strong> Amounts and timing of external cash flows.</li>
+<li><strong>Log return:</strong> Convert simple 10% return. <strong>Answer:</strong> ln(1.10)≈0.0953102.</li>
+<li><strong>Inverse log return:</strong> Convert log return ln(1.08). <strong>Answer:</strong> exp[ln(1.08)]−1=8%.</li>
+</ol>
+<h2 id="13-applied-mini-project--investment-performance-baseline">13. Applied mini-project — Investment performance baseline</h2>
+<p>Build a return report for the following observations, assuming each distribution is held as cash until the end of its subperiod, with no contributions or withdrawals:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Beginning value</th>
+<th style="text-align: right;">Ending account value before current distribution and costs</th>
+<th style="text-align: right;">Cash distribution</th>
+<th style="text-align: right;">Costs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,040</td>
+<td style="text-align: right;">$10</td>
+<td style="text-align: right;">$2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">$1,048</td>
+<td style="text-align: right;">$1,005</td>
+<td style="text-align: right;">$12</td>
+<td style="text-align: right;">$3</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">$1,014</td>
+<td style="text-align: right;">$1,090</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$4</td>
+</tr>
+</tbody>
+</table>
+</div><p>The ending account value includes cash retained from prior periods. Add the current distribution and subtract current costs once to get net ending wealth. Each subsequent beginning value equals that net ending wealth. With no external cash flows, the linked gross factors telescope to 1,086 / 1,000, so the cumulative account return is <strong>8.60%</strong>. This does not imply the distributions were reinvested in the asset.</p>
+<p><strong>Deliverables:</strong> pre-distribution/cost account returns, total returns, gross factors, chained cumulative return, and a paragraph explaining the treatment of distributions and costs. Applying <code>price_return</code> to the account values gives the pre-flow account change; the table does not separately provide asset-only prices.</p>
+<p><strong>Acceptance criteria:</strong> No double-counting of costs or distributions; consistent currency and time windows; valid gross factors; and 12 passing reference tests.</p>
+<h2 id="14-production-considerations-and-common-errors">14. Production considerations and common errors</h2>
+<ul>
+<li>Adjust historical prices for splits and other corporate actions where appropriate.</li>
+<li>Define whether dividends are included and whether they are reinvested.</li>
+<li>Keep fees, taxes, and transaction costs consistent across comparisons.</li>
+<li>Separate asset performance from investor contributions and withdrawals.</li>
+<li>Use consistent pricing timestamps and valuation sources.</li>
+<li>Avoid annualizing short, volatile windows without stating the methodology.</li>
+<li>Do not mix local-currency and base-currency returns without FX conversion.</li>
+<li>Record missing data and stale prices rather than silently filling them.</li>
+<li>Distinguish hypothetical return calculations from realized investor outcomes.</li>
+</ul>
+<h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Investment returns measure gains or losses relative to invested capital over a specified period. The remainder of Chapter 13 develops return conventions, compounding, performance measurement, risk, and an integrated performance analyzer.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.2 — Simple Returns.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2 (price, total and real returns)</a></li>
+<li><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — Provision 2.A.12 and fee-basis definitions</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-12/12.17-exercises-and-applied-problems.html">Previous · 12.17 — Exercises and Applied Problems</a><a href="13.02-simple-returns.html">Next · 13.2 — Simple Returns</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

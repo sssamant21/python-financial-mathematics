@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.11 — Numerical Stability</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1711--numerical-stability">17.11 — Numerical Stability</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain floating-point limitations; distinguish rounding error, truncation error, conditioning, and algorithmic stability; identify catastrophic cancellation, overflow, and underflow; use stable numerical primitives; evaluate root-finding, optimization, integration, and yield-curve calculations; and establish validation tolerances and audit controls.</p>
+<h2 id="1-why-numerical-stability-matters-in-finance">1. Why numerical stability matters in finance</h2>
+<p>A formula can be mathematically correct and still produce a misleading result on a computer. Financial calculations frequently combine large and small amounts, discount distant cash flows, solve sensitive roots, optimize nearly singular covariance matrices, and estimate tiny probabilities.</p>
+<p>Numerical stability is not merely a coding concern: an inaccurate price, yield, risk estimate, or hedge sensitivity can affect a real decision.</p>
+<h2 id="2-floating-point-representation">2. Floating-point representation</h2>
+<p>Most Python <code>float</code> values use IEEE-754 binary64 representation. Many decimal fractions, including 0.1, cannot be represented exactly in binary.</p>
+<p>Near 1, the spacing between adjacent binary64 values is approximately:</p>
+<p><strong>ε=2⁻⁵²≈2.220446049250313×10⁻¹⁶</strong>.</p>
+<p>Machine epsilon is a scale indicator, not a universal upper bound on the error of a full numerical calculation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import sys
+
+print(sys.float_info.epsilon)
+print(0.1 + 0.2 == 0.3)</code></pre>
+<h2 id="3-rounding-error-and-accumulation">3. Rounding error and accumulation</h2>
+<p>Each floating-point operation can introduce rounding. Repeated operations can accumulate error, especially when magnitudes differ greatly.</p>
+<p>Floating-point addition is not associative:</p>
+<p><strong>(a+b)+c</strong> need not equal <strong>a+(b+c)</strong> numerically.</p>
+<p>For example, adding 1 to 10¹⁶ can lose the unit increment in binary64. Summing many cash flows in an unfortunate order can amplify such effects.</p>
+<h2 id="4-stable-summation">4. Stable summation</h2>
+<p>Python's <code>math.fsum</code> uses an accurate summation strategy and often reduces error when summing numbers with widely varying magnitudes.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import math
+
+values = [1e16, 1.0, -1e16]
+print(sum(values))
+print(math.fsum(values))</code></pre>
+<p>For a discounted cash-flow model, prefer accurate summation when cash flows are numerous or cancellation is likely.</p>
+<h2 id="5-catastrophic-cancellation">5. Catastrophic cancellation</h2>
+<p>Cancellation occurs when subtracting nearly equal numbers, causing leading significant digits to disappear.</p>
+<p>For tiny x, directly evaluating:</p>
+<p><strong>(1+x)−1</strong></p>
+<p>can return zero even when x is nonzero.</p>
+<p>This is particularly dangerous when a formula subtracts two values close to 1, such as discount factors for very short periods.</p>
+<h2 id="6-stable-logarithms-log1p">6. Stable logarithms: log1p</h2>
+<p>For small x, use:</p>
+<p><strong>log1p(x)=ln(1+x)</strong>,</p>
+<p>which is designed to retain accuracy near zero.</p>
+<p>For a small simple return r, the corresponding log return is:</p>
+<p><strong>ln(1+r)=log1p(r)</strong>.</p>
+<p>When prices P₀ and P₁ are close, one implementation is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import math
+
+P0, P1 = 100.0, 101.0
+log_return = math.log1p((P1 - P0) / P0)
+print(log_return)</code></pre>
+<p>This requires positive prices and a valid return greater than −1.</p>
+<h2 id="7-stable-exponentials-expm1">7. Stable exponentials: expm1</h2>
+<p>For small x, use:</p>
+<p><strong>expm1(x)=exp(x)−1</strong>.</p>
+<p>The expression <strong>1−exp(−x)</strong> can be evaluated as:</p>
+<p><strong>−expm1(−x)</strong>.</p>
+<p>This matters in discounting and annuity calculations where x=rT is very small.</p>
+<h2 id="8-worked-example--continuous-annuity">8. Worked example — continuous annuity</h2>
+<p>A constant continuous cash-flow intensity C over [0,T], discounted at continuously compounded rate r, has present value:</p>
+<p><strong>PV=C(1−e^(−rT))/r</strong>, for r≠0.</p>
+<p>A numerically stable implementation uses:</p>
+<p><strong>PV=C[−expm1(−rT)]/r</strong>.</p>
+<p>At r=0, the continuous limit is:</p>
+<p><strong>PV=CT</strong>.</p>
+<p>For C=100, T=2, and r=.05:</p>
+<p><strong>PV=100[−expm1(−.1)]/.05≈190.325</strong>.</p>
+<p>For extremely small r, the stable expression avoids subtracting nearly equal floating-point values.</p>
+<h2 id="9-stable-compounding-and-discounting">9. Stable compounding and discounting</h2>
+<p>A compound-growth factor for n periods at rate r is:</p>
+<p><strong>(1+r)ⁿ=exp[n log1p(r)]</strong>, provided r&gt;−1.</p>
+<p>Similarly:</p>
+<p><strong>(1+r)⁻ⁿ=exp[−n log1p(r)]</strong>.</p>
+<p>These forms can improve accuracy for small rates and large period counts. They do not eliminate overflow, underflow, or invalid-input risks.</p>
+<h2 id="10-overflow-and-underflow">10. Overflow and underflow</h2>
+<p><strong>Overflow</strong> occurs when a computed magnitude exceeds the representable range.</p>
+<p><strong>Underflow</strong> occurs when a nonzero value becomes too small to represent at normal precision or rounds to zero.</p>
+<p>For example, exp(1000) cannot be represented as a finite binary64 float, while exp(−1000) may underflow to zero.</p>
+<p>A zero discount factor produced by underflow is not necessarily evidence of a genuinely zero economic value; it may indicate the computation needs a log-domain representation.</p>
+<h2 id="11-log-domain-computation">11. Log-domain computation</h2>
+<p>When summing exponentials of large values, compute:</p>
+<p><strong>log(Σᵢexp(aᵢ))=m+log(Σᵢexp(aᵢ−m))</strong>,</p>
+<p>where <strong>m=max(aᵢ)</strong>.</p>
+<p>This is the log-sum-exp transformation.</p>
+<p>For aᵢ=1000 and 1000, the result is:</p>
+<p><strong>1000+ln 2</strong>,</p>
+<p>without evaluating exp(1000) directly.</p>
+<p>Log-domain methods also appear in likelihood estimation, probability tails, and certain pricing calculations.</p>
+<h2 id="12-stable-quadratic-formula">12. Stable quadratic formula</h2>
+<p>The usual quadratic formula:</p>
+<p><strong>x=[−b±√(b²−4ac)]/(2a)</strong></p>
+<p>can lose accuracy when <strong>−b</strong> and <strong>√Δ</strong> nearly cancel.</p>
+<p>A more stable real-root construction is:</p>
+<p><strong>q=−(b+sign(b)√Δ)/2</strong>,</p>
+<p>then:</p>
+<p><strong>x₁=q/a</strong>, <strong>x₂=c/q</strong>,</p>
+<p>with separate handling for repeated or degenerate roots.</p>
+<p>This demonstrates a general lesson: algebraically equivalent formulas may have very different numerical behavior.</p>
+<h2 id="13-conditioning-versus-stability">13. Conditioning versus stability</h2>
+<p><strong>Conditioning</strong> describes sensitivity of the mathematical problem to small input changes.</p>
+<p><strong>Stability</strong> describes whether an algorithm amplifies errors unnecessarily relative to that problem.</p>
+<p>A well-implemented stable algorithm cannot make an intrinsically ill-conditioned problem well-conditioned.</p>
+<p>For example, if a yield-to-maturity root lies where the price derivative with respect to yield is very small, a tiny price perturbation may imply a large yield change.</p>
+<h2 id="14-root-finding-stability">14. Root-finding stability</h2>
+<p>For a root f(x*)=0, a first-order sensitivity approximation is:</p>
+<p><em><em>δx≈−δf/f′(x</em>)</em>*, when f′(x*)≠0.</p>
+<p>If |f′(x*)| is small, the root can be sensitive.</p>
+<p>Use brackets when possible, check function signs, inspect residuals, and distinguish a small function residual from an accurate root estimate.</p>
+<p>For nonconventional cash flows, multiple IRRs may exist; a single root result is not proof of uniqueness.</p>
+<h2 id="15-numerical-differentiation">15. Numerical differentiation</h2>
+<p>A forward finite difference is:</p>
+<p><strong>f′(x)≈[f(x+h)−f(x)]/h</strong>.</p>
+<p>Large h creates truncation error; very small h amplifies cancellation and roundoff.</p>
+<p>A central difference often reduces truncation error:</p>
+<p><strong>f′(x)≈[f(x+h)−f(x−h)]/(2h)</strong>.</p>
+<p>Derivative validation should use several step sizes and, when appropriate, analytic or automatic differentiation benchmarks.</p>
+<h2 id="16-numerical-integration-stability">16. Numerical integration stability</h2>
+<p>Increasing the number of quadrature panels reduces discretization error only up to a point.</p>
+<p>Eventually floating-point error and cancellation can limit further improvement.</p>
+<p>Compare successive refinements and known analytic integrals. For difficult functions, adaptive quadrature or variable transformations may outperform a brute-force fixed grid.</p>
+<h2 id="17-portfolio-covariance-and-conditioning">17. Portfolio covariance and conditioning</h2>
+<p>A covariance matrix with eigenvalues close to zero may be nearly singular.</p>
+<p>Small changes to estimated correlations can produce large changes in unconstrained optimized weights.</p>
+<p>Prefer numerically stable linear solvers rather than explicitly computing matrix inverses. Consider regularization, shrinkage, bounds, and sensitivity testing, while clearly documenting how these choices change the model.</p>
+<h2 id="18-yield-curves-and-discount-factors">18. Yield curves and discount factors</h2>
+<p>For continuously compounded zero rate z(t):</p>
+<p><strong>D(t)=exp(−z(t)t)</strong>.</p>
+<p>Log discount factors are:</p>
+<p><strong>ln D(t)=−z(t)t</strong>.</p>
+<p>Working in log-discount space can improve stability and makes interval forward rates straightforward:</p>
+<p><strong>f(t₁,t₂)=[ln D(t₁)−ln D(t₂)]/(t₂−t₁)</strong>.</p>
+<p>Very short tenor intervals can still be ill-conditioned because the denominator is small.</p>
+<h2 id="19-probability-tails">19. Probability tails</h2>
+<p>For large positive z, computing a standard-normal upper-tail probability as:</p>
+<p><strong>1−Φ(z)</strong></p>
+<p>can lose accuracy when Φ(z) rounds to 1.</p>
+<p>Use a specialized survival function where available, such as <code>scipy.stats.norm.sf(z)</code>.</p>
+<p>This is particularly important in rare-event risk, tail probabilities, and stress calculations.</p>
+<h2 id="20-scaling-optimization-problems">20. Scaling optimization problems</h2>
+<p>An optimizer may struggle when one objective term is around 10⁻⁶ and another is around 10⁹, or when constraint residuals use incompatible units.</p>
+<p>Scale variables, objective terms, and constraints consistently.</p>
+<p>For example, use portfolio returns as decimals rather than mixing percent and basis points, and ensure transaction-cost coefficients use matching units.</p>
+<p>Scaling changes numerical behavior; it should not silently change economic priorities.</p>
+<h2 id="21-absolute-relative-and-mixed-tolerances">21. Absolute, relative, and mixed tolerances</h2>
+<p>An absolute error test is:</p>
+<p><strong>|x−x_ref|≤atol</strong>.</p>
+<p>A relative error test compares error with a meaningful scale. A combined criterion is:</p>
+<p><strong>|x−x_ref|≤atol+rtol|x_ref|</strong>.</p>
+<p>Near zero, relative error alone is unreliable.</p>
+<p>A tolerance must reflect the financial quantity: a one-cent pricing threshold differs from a 1-basis-point yield threshold or a unitless optimization feasibility threshold.</p>
+<h2 id="22-decimal-arithmetic-and-financial-reporting">22. Decimal arithmetic and financial reporting</h2>
+<p>Python's <code>decimal.Decimal</code> can represent specified decimal fractions exactly and is useful for certain accounting and settlement requirements.</p>
+<p>It does not automatically solve every numerical analysis problem. Transcendental functions, matrix operations, numerical solvers, and financial model assumptions still require appropriate precision and validation.</p>
+<p>Avoid rounding every intermediate result merely because the final amount is displayed to two decimal places.</p>
+<h2 id="23-reproducibility-and-platform-effects">23. Reproducibility and platform effects</h2>
+<p>Numerical outputs may vary slightly across hardware, library versions, BLAS implementations, compiler optimizations, and solver tolerances.</p>
+<p>A production numerical run should record software versions, inputs, algorithm parameters, units, stopping criteria, residuals, and a deterministic reference benchmark where possible.</p>
+<p>Do not require bit-for-bit equality across platforms unless the computational environment is controlled accordingly.</p>
+<h2 id="24-scipy-and-numpy-stability-illustration">24. SciPy and NumPy stability illustration</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import numpy as np
+from scipy.special import logsumexp
+from scipy.stats import norm
+
+values = np.array([1000.0, 1000.0])
+assert np.isfinite(logsumexp(values))
+assert abs(logsumexp(values) - (1000.0 + np.log(2.0))) &lt; 1e-10
+
+tail = norm.sf(8.0)
+assert tail &gt; 0.0
+
+A = np.array([[4.0, 1.0], [1.0, 3.0]])
+b = np.array([1.0, 2.0])
+x = np.linalg.solve(A, b)
+assert np.linalg.norm(A @ x - b) &lt; 1e-12</code></pre>
+<p>This snippet requires NumPy and SciPy. A small linear-system residual is useful, but interpreting solution accuracy also requires attention to matrix conditioning.</p>
+<h2 id="25-complete-standard-library-reference-implementation">25. Complete standard-library reference implementation</h2>
+<p>Save as <code>numerical_stability.py</code>. The reference includes stable discounting, continuous annuities, log returns, compounding, summation, quadratic roots, log-sum-exp, NPV, residual checks, and <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>"""17.11: stable primitives, exact model arithmetic and finite reports."""
+
+import math
+import sys
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Callable, Sequence, Iterable, Union
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _precision(values: Sequence[Fraction]) -&gt; int:
+    return 100 + sum(len(str(abs(q.numerator))) + len(str(q.denominator)) for q in values)
+
+
+def _decimal(q: Fraction) -&gt; Decimal:
+    return Decimal(q.numerator) / Decimal(q.denominator)
+
+
+def _exp_report(x: Decimal) -&gt; float:
+    try:
+        value = x.exp()
+        if value == 0:
+            raise ValueError("positive exponential below Decimal reporting range")
+        return _float(value)
+    except DecimalException as exc:
+        raise ValueError("exponential outside reporting range") from exc
+
+
+def _terms(values: Iterable[float], nonempty: bool = False) -&gt; list[Fraction]:
+    try:
+        values = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable numeric terms required") from exc
+    if nonempty and not values:
+        raise ValueError("nonempty terms required")
+    return list(map(_number, values))
+
+
+def stable_discount(rate: float, tenor: float) -&gt; float:
+    exact_rate = _number(rate)
+    exact_tenor = _number(tenor)
+    if exact_tenor &lt; 0:
+        raise ValueError("nonnegative tenor required")
+    exponent = -exact_rate * exact_tenor
+    with localcontext(
+        Context(
+            prec=_precision([exact_rate, exact_tenor, exponent]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _exp_report(_decimal(exponent))
+
+
+def continuous_annuity(rate: float, tenor: float, intensity: float) -&gt; float:
+    exact_rate, exact_tenor, exact_intensity = map(_number, (rate, tenor, intensity))
+    if exact_tenor &lt; 0:
+        raise ValueError("nonnegative tenor required")
+    if exact_intensity == 0 or exact_tenor == 0:
+        return 0.0
+    if exact_rate == 0:
+        return _float(exact_intensity * exact_tenor)
+    exponent = -exact_rate * exact_tenor
+    try:
+        with localcontext(
+            Context(
+                prec=_precision([exact_rate, exact_tenor, exact_intensity, exponent]),
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            return _float(
+                _decimal(exact_intensity)
+                * (1 - _decimal(exponent).exp())
+                / _decimal(exact_rate)
+            )
+    except DecimalException as exc:
+        raise ValueError("annuity outside reporting range") from exc
+
+
+def stable_log_return(start: float, end: float) -&gt; float:
+    exact_start = _number(start)
+    exact_end = _number(end)
+    if exact_start &lt;= 0 or exact_end &lt;= 0:
+        raise ValueError("positive prices required")
+    ratio = exact_end / exact_start
+    with localcontext(
+        Context(
+            prec=_precision([exact_start, exact_end, ratio]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(_decimal(ratio).ln())
+
+
+def stable_compound(small_rate: float, periods: int) -&gt; float:
+    rate = _number(small_rate)
+    if rate &lt;= -1 or type(periods) is not int or periods &lt; 0:
+        raise ValueError("valid rate and nonnegative integer periods required")
+    if periods == 0:
+        return 1.0
+    n = Fraction(periods)
+    with localcontext(
+        Context(
+            prec=_precision([rate, n, 1 + rate]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _exp_report(_decimal(n) * _decimal(1 + rate).ln())
+
+
+def stable_sum(values: Iterable[float]) -&gt; float:
+    return _float(sum(_terms(values), Fraction(0)))
+
+
+def quadratic_real_roots(a: float, b: float, c: float) -&gt; tuple[float, float]:
+    exact_a, exact_b, exact_c = map(_number, (a, b, c))
+    if exact_a == 0:
+        raise ValueError("nonzero quadratic coefficient required")
+    discriminant = exact_b * exact_b - 4 * exact_a * exact_c
+    if discriminant &lt; 0:
+        raise ValueError("no real roots")
+    if discriminant == 0:
+        root = _float(-exact_b / (2 * exact_a))
+        return root, root
+    with localcontext(
+        Context(
+            prec=_precision([exact_a, exact_b, exact_c, discriminant]),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        square_root = _decimal(discriminant).sqrt()
+        q = -(_decimal(exact_b) + (square_root if exact_b &gt;= 0 else -square_root)) / 2
+        return _float(q / _decimal(exact_a)), _float(_decimal(exact_c) / q)
+
+
+def log_sum_exp(log_values: Iterable[float]) -&gt; float:
+    values = _terms(log_values, True)
+    if len(values) == 1:
+        return _float(values[0])
+    maximum = max(values)
+    # Preserve subnormal corrections and cancellation before the one float conversion.
+    with localcontext(
+        Context(
+            prec=400,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        shifted = sum((_decimal(v - maximum).exp() for v in values), Decimal(0))
+        answer = _decimal(maximum) + shifted.ln()
+        if answer == 0:
+            raise ValueError("log-sum-exp below working precision")
+        return _float(answer)
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    exact_rate = _number(rate)
+    values = _terms(cashflows, True)
+    if exact_rate &lt;= -1:
+        raise ValueError("periodic rate &gt; -1 required")
+    return _float(sum((c / (1 + exact_rate) ** t for t, c in enumerate(values)), Fraction(0)))
+
+
+def residual(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    _number(x)
+    value = f(x)
+    _number(value)
+    return abs(value)
+
+
+class StabilityTests(unittest.TestCase):
+    def test_01_zero_annuity(self) -&gt; None:
+        self.assertEqual(continuous_annuity(0, 2, 100), 200)
+
+    def test_02_small_annuity(self) -&gt; None:
+        self.assertAlmostEqual(continuous_annuity(1e-12, 2, 100), 200, places=8)
+
+    def test_03_discount(self) -&gt; None:
+        self.assertAlmostEqual(stable_discount(0.05, 2), math.exp(-0.1))
+
+    def test_04_log_return(self) -&gt; None:
+        self.assertAlmostEqual(stable_log_return(100, 101), math.log(1.01))
+
+    def test_05_compound(self) -&gt; None:
+        self.assertAlmostEqual(stable_compound(0.01, 12), 1.01**12)
+
+    def test_06_fsum(self) -&gt; None:
+        self.assertEqual(stable_sum([1e16, 1, -1e16]), 1)
+
+    def test_07_roots(self) -&gt; None:
+        roots = quadratic_real_roots(1, -1e8, 1)
+        self.assertAlmostEqual(min(roots), 1e-8, places=15)
+
+    def test_08_logsumexp(self) -&gt; None:
+        self.assertEqual(log_sum_exp([0, -745.1]), 5e-324)
+        self.assertEqual(log_sum_exp([0] + [-746] * 10), 1e-323)
+        self.assertEqual(log_sum_exp([-0.6931471805599453] * 2), 9.417232121458176e-18)
+        self.assertAlmostEqual(log_sum_exp([1000, 1000]), 1000 + math.log(2))
+
+    def test_09_npv(self) -&gt; None:
+        self.assertAlmostEqual(npv([-100, 110], 0.1), 0, places=12)
+
+    def test_10_residual(self) -&gt; None:
+        self.assertEqual(residual(lambda x: x * x - 4, 2), 0)
+
+    def test_11_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([1], -1)
+
+    def test_12_bad_input(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            stable_sum([float("nan")])
+
+
+if __name__ == "__main__":
+    print("epsilon:", sys.float_info.epsilon)
+    print("annuity:", continuous_annuity(1e-12, 2, 100))
+    print("compensated sum:", stable_sum([1e16, 1, -1e16]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python numerical_stability.py
+python -m compileall -q numerical_stability.py</code></pre>
+<p><strong>Numeric/reporting contract:</strong> Public inputs are finite Python int/float quantities (booleans excluded); outputs are finite float reports or supplied residual magnitudes. Integer/displayed-decimal model arithmetic is rational through summation, NPV, ratios and discriminants. Rate/tenor/product scale determines Decimal guard precision for log/exp, annuity cancellation and stable-q quadratic roots. This extends the original binary64-only reference; the printed <code>log1p</code>, <code>expm1</code>, epsilon and <code>fsum</code> examples remain direct binary64 demonstrations. Required nonzero computed reports must remain nonzero or raise ValueError; overflow/nonfinite reports also reject. A rejected finite-report request is not evidence that the mathematical result does not exist.</p>
+<p>Log-sum-exp subtracts the maximum before exponentiation and combines the shifted terms at 400 decimal digits before converting the result to float. This slower reference implementation preserves small aggregate corrections even when individual exponentials would round to zero in binary64. For example, ten copies of −746 alongside zero give about 1e−323. A nonzero result that rounds to zero, or a multi-term result unresolved at working precision, raises ValueError. This finite precision does not guarantee correct rounding in every case. Iterable sums/log-values/cashflows are consumed once; sum may be empty, but NPV/log-sum-exp require nonempty terms. Residual validates the coordinate/callback but cannot certify root error or callback correctness.</p>
+<p><strong>Scope limits:</strong> Finite float reporting, chosen Decimal precision, callback accuracy, mathematical conditioning and model correctness remain independent limits. No general root finder, matrix regularizer, optimizer, quadrature, forward-rate implementation or tail probability implementation is added here. Scoped exact-source runs and independent expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-stability-review/README.md">Section 17.11 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<h2 id="26-twelve-step-hands-on-lab">26. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the reference implementation.</li>
+<li>Inspect machine epsilon with <code>sys.float_info.epsilon</code>.</li>
+<li>Demonstrate floating-point non-associativity.</li>
+<li>Compare <code>sum</code> and <code>math.fsum</code> for[1e16,1,−1e16]; retain the actual interpreter outputs. Built-in summation details may vary by Python version; do not assume a fixed naive-sum result across environments.</li>
+<li>Evaluate <code>log(1+x)</code> and <code>log1p(x)</code> at x=1e−16; retain both values.</li>
+<li>Evaluate <code>exp(x)-1</code> and <code>expm1(x)</code> at x=1e−16.</li>
+<li>Calculate continuous-annuity PV at ordinary and tiny rates.</li>
+<li>Evaluate prices100→101 and rate.01 for12 periods; distinguish the printed contextual float fragment from guarded reference exports.</li>
+<li>For coefficients(1,−1e8,1), compare naive small root with stable-q roots; additionally test scaled(1,−3,2) and discriminant sign before reporting.</li>
+<li>Evaluate log-sum-exp for large arguments.</li>
+<li>Calculate NPV([-100,110],.1), with periodic t0/t1 timing and currency residual budget1e−12; a zero residual alone is not root-error/uniqueness certification.</li>
+<li>Run the reference tests locally and retain results for deferred Book 1 QA.</li>
+</ol>
+<h2 id="27-forty-worked-exercises">27. Forty worked exercises</h2>
+<h3 id="exercise-01--machine-epsilon">Exercise 01 — Machine epsilon</h3>
+<p><strong>Problem:</strong> IEEE-754 binary64.</p>
+<p><strong>Worked solution:</strong> Adjacent representable numbers near 1 differ by about 2.22e−16.</p>
+<h3 id="exercise-02--non-associativity">Exercise 02 — Non-associativity</h3>
+<p><strong>Problem:</strong> (1e16+1)−1e16.</p>
+<p><strong>Worked solution:</strong> Ordinary floating-point arithmetic may return 0 rather than 1.</p>
+<h3 id="exercise-03--stable-summation">Exercise 03 — Stable summation</h3>
+<p><strong>Problem:</strong> 1e16,1,−1e16.</p>
+<p><strong>Worked solution:</strong> math.fsum can recover 1 in this example.</p>
+<h3 id="exercise-04--cancellation">Exercise 04 — Cancellation</h3>
+<p><strong>Problem:</strong> (1+x)−1 with tiny x.</p>
+<p><strong>Worked solution:</strong> Small x may disappear after rounding.</p>
+<h3 id="exercise-05--log1p">Exercise 05 — log1p</h3>
+<p><strong>Problem:</strong> log(1+x), x≈0.</p>
+<p><strong>Worked solution:</strong> Use log1p(x) for small x.</p>
+<h3 id="exercise-06--expm1">Exercise 06 — expm1</h3>
+<p><strong>Problem:</strong> exp(x)−1, x≈0.</p>
+<p><strong>Worked solution:</strong> Use expm1(x) for small x.</p>
+<h3 id="exercise-07--small-discount">Exercise 07 — Small discount</h3>
+<p><strong>Problem:</strong> rT≈0.</p>
+<p><strong>Worked solution:</strong> Compute 1−exp(−rT) as −expm1(−rT).</p>
+<h3 id="exercise-08--zero-annuity">Exercise 08 — Zero annuity</h3>
+<p><strong>Problem:</strong> r=0, C=100, T=2.</p>
+<p><strong>Worked solution:</strong> PV=200 by the continuous limit.</p>
+<h3 id="exercise-09--annuity-positive-rate">Exercise 09 — Annuity positive rate</h3>
+<p><strong>Problem:</strong> r=.05, C=100, T=2.</p>
+<p><strong>Worked solution:</strong> PV=100(1−e^(−.1))/.05.</p>
+<h3 id="exercise-10--log-return">Exercise 10 — Log return</h3>
+<p><strong>Problem:</strong> P0=100,P1=101.</p>
+<p><strong>Worked solution:</strong> ln(P1/P0)=ln(1.01).</p>
+<h3 id="exercise-11--stable-log-return">Exercise 11 — Stable log return</h3>
+<p><strong>Problem:</strong> P1−P0 small.</p>
+<p><strong>Worked solution:</strong> Use log1p((P1−P0)/P0).</p>
+<h3 id="exercise-12--compounding">Exercise 12 — Compounding</h3>
+<p><strong>Problem:</strong> 1% for 12 periods.</p>
+<p><strong>Worked solution:</strong> exp(12 log1p(.01))=(1.01)^12.</p>
+<h3 id="exercise-13--npv">Exercise 13 — NPV</h3>
+<p><strong>Problem:</strong> −100 now, 110 next year, 10%.</p>
+<p><strong>Worked solution:</strong> NPV=0 up to rounding.</p>
+<h3 id="exercise-14--discount-log-domain">Exercise 14 — Discount log domain</h3>
+<p><strong>Problem:</strong> (1+r)^−t.</p>
+<p><strong>Worked solution:</strong> Evaluate exp(−t log1p(r)) when r&gt;−1.</p>
+<h3 id="exercise-15--underflow">Exercise 15 — Underflow</h3>
+<p><strong>Problem:</strong> exp(−1000).</p>
+<p><strong>Worked solution:</strong> May round to 0 in binary64.</p>
+<h3 id="exercise-16--overflow">Exercise 16 — Overflow</h3>
+<p><strong>Problem:</strong> exp(1000).</p>
+<p><strong>Worked solution:</strong> May raise overflow; use log-domain operations.</p>
+<h3 id="exercise-17--log-sum-exp">Exercise 17 — Log-sum-exp</h3>
+<p><strong>Problem:</strong> log(exp(1000)+exp(1000)).</p>
+<p><strong>Worked solution:</strong> 1000+log(2) avoids overflow.</p>
+<h3 id="exercise-18--scaling">Exercise 18 — Scaling</h3>
+<p><strong>Problem:</strong> Dollars vs millions.</p>
+<p><strong>Worked solution:</strong> Consistent rescaling can improve solver conditioning.</p>
+<h3 id="exercise-19--dimensionless-residual">Exercise 19 — Dimensionless residual</h3>
+<p><strong>Problem:</strong> Error in dollars.</p>
+<p><strong>Worked solution:</strong> Divide by a meaningful magnitude when comparing across scales.</p>
+<h3 id="exercise-20--absolute-tolerance">Exercise 20 — Absolute tolerance</h3>
+<p><strong>Problem:</strong> Residual ≤1e−8.</p>
+<p><strong>Worked solution:</strong> Meaning depends on residual units.</p>
+<h3 id="exercise-21--relative-tolerance">Exercise 21 — Relative tolerance</h3>
+<p><strong>Problem:</strong> Error / scale.</p>
+<p><strong>Worked solution:</strong> Choose scale safely near zero.</p>
+<h3 id="exercise-22--combined-tolerance">Exercise 22 — Combined tolerance</h3>
+<p><strong>Problem:</strong> |a−b|≤atol+rtol|b|.</p>
+<p><strong>Worked solution:</strong> Useful when magnitudes vary.</p>
+<h3 id="exercise-23--ill-conditioning">Exercise 23 — Ill-conditioning</h3>
+<p><strong>Problem:</strong> Small input change yields large output change.</p>
+<p><strong>Worked solution:</strong> Problem conditioning, not necessarily algorithm defect.</p>
+<h3 id="exercise-24--algorithm-stability">Exercise 24 — Algorithm stability</h3>
+<p><strong>Problem:</strong> Backward stable algorithm.</p>
+<p><strong>Worked solution:</strong> Computed answer solves a nearby input problem.</p>
+<h3 id="exercise-25--root-sensitivity">Exercise 25 — Root sensitivity</h3>
+<p><strong>Problem:</strong> f′(root)≈0.</p>
+<p><strong>Worked solution:</strong> Root can be sensitive to small residuals.</p>
+<h3 id="exercise-26--irr-multiple-roots">Exercise 26 — IRR multiple roots</h3>
+<p><strong>Problem:</strong> Nonconventional cash-flow signs.</p>
+<p><strong>Worked solution:</strong> Multiple IRRs can exist; inspect brackets.</p>
+<h3 id="exercise-27--quadratic-cancellation">Exercise 27 — Quadratic cancellation</h3>
+<p><strong>Problem:</strong> b large, one root tiny.</p>
+<p><strong>Worked solution:</strong> Use q=−(b+sign(b)√Δ)/2 then roots q/a and c/q.</p>
+<h3 id="exercise-28--covariance-psd">Exercise 28 — Covariance PSD</h3>
+<p><strong>Problem:</strong> Eigenvalues near zero.</p>
+<p><strong>Worked solution:</strong> Small perturbations can affect inverse and optimized weights.</p>
+<h3 id="exercise-29--matrix-inverse">Exercise 29 — Matrix inverse</h3>
+<p><strong>Problem:</strong> Solve Ax=b.</p>
+<p><strong>Worked solution:</strong> Prefer a linear solver over forming A inverse.</p>
+<h3 id="exercise-30--yield-curve">Exercise 30 — Yield curve</h3>
+<p><strong>Problem:</strong> D(t)=exp(−z(t)t).</p>
+<p><strong>Worked solution:</strong> Use log-discount representation for stable interpolation.</p>
+<h3 id="exercise-31--forward-rate">Exercise 31 — Forward rate</h3>
+<p><strong>Problem:</strong> ln(D1/D2)/(t2−t1).</p>
+<p><strong>Worked solution:</strong> Use log discount factors directly if available.</p>
+<h3 id="exercise-32--tiny-tenor-gap">Exercise 32 — Tiny tenor gap</h3>
+<p><strong>Problem:</strong> t2−t1≈0.</p>
+<p><strong>Worked solution:</strong> Forward-rate sensitivity can become large.</p>
+<h3 id="exercise-33--probability-tail">Exercise 33 — Probability tail</h3>
+<p><strong>Problem:</strong> 1−Φ(z), large z.</p>
+<p><strong>Worked solution:</strong> Use a survival function instead of subtracting near-one CDF.</p>
+<h3 id="exercise-34--numerical-derivative">Exercise 34 — Numerical derivative</h3>
+<p><strong>Problem:</strong> [f(x+h)−f(x)]/h.</p>
+<p><strong>Worked solution:</strong> Too-small h amplifies cancellation.</p>
+<h3 id="exercise-35--numerical-integration">Exercise 35 — Numerical integration</h3>
+<p><strong>Problem:</strong> Increase panels indefinitely.</p>
+<p><strong>Worked solution:</strong> Roundoff eventually limits improvement.</p>
+<h3 id="exercise-36--optimizer-objective">Exercise 36 — Optimizer objective</h3>
+<p><strong>Problem:</strong> Variance ~1e−4, penalties ~1e6.</p>
+<p><strong>Worked solution:</strong> Scale terms to avoid numerical imbalance.</p>
+<h3 id="exercise-37--reproducibility">Exercise 37 — Reproducibility</h3>
+<p><strong>Problem:</strong> Different BLAS/platform.</p>
+<p><strong>Worked solution:</strong> Last digits and solver paths may differ.</p>
+<h3 id="exercise-38--precision-policy">Exercise 38 — Precision policy</h3>
+<p><strong>Problem:</strong> Currency rounding.</p>
+<p><strong>Worked solution:</strong> Round at reporting boundaries, not every intermediate step.</p>
+<h3 id="exercise-39--decimal-arithmetic">Exercise 39 — Decimal arithmetic</h3>
+<p><strong>Problem:</strong> Accounting exact decimals.</p>
+<p><strong>Worked solution:</strong> Decimal may suit fixed decimal requirements, not automatically all numerics.</p>
+<h3 id="exercise-40--audit">Exercise 40 — Audit</h3>
+<p><strong>Problem:</strong> Numerical model result.</p>
+<p><strong>Worked solution:</strong> Record inputs, units, tolerances, algorithm, residuals, and software versions.</p>
+<h2 id="28-troubleshooting">28. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small cash-flow difference disappears</td>
+<td>Catastrophic cancellation</td>
+<td>Reformulate with stable primitives</td>
+</tr>
+<tr class="even">
+<td>Discount factor rounds to zero</td>
+<td>Underflow</td>
+<td>Work in log domain</td>
+</tr>
+<tr class="odd">
+<td>Exponential calculation overflows</td>
+<td>Large positive exponent</td>
+<td>Use log-sum-exp or scaled representation</td>
+</tr>
+<tr class="even">
+<td>Portfolio weights change dramatically</td>
+<td>Ill-conditioned covariance</td>
+<td>Review eigenvalues, estimation, regularization</td>
+</tr>
+<tr class="odd">
+<td>Solver success but inaccurate result</td>
+<td>Poor scaling or misleading residual</td>
+<td>Independently assess conditioning and feasibility</td>
+</tr>
+<tr class="even">
+<td>Normal tail probability is zero</td>
+<td>Subtraction from near-one CDF</td>
+<td>Use survival function</td>
+</tr>
+<tr class="odd">
+<td>Numerical derivative unstable</td>
+<td>Step size too small or too large</td>
+<td>Compare multiple steps and analytic benchmark</td>
+</tr>
+<tr class="even">
+<td>Different machines yield last-digit changes</td>
+<td>Floating-point/platform differences</td>
+<td>Use tolerance-based comparisons</td>
+</tr>
+<tr class="odd">
+<td>Runtime evidence absent</td>
+<td>Comprehensive QA deferred</td>
+<td>Execute tests and retain artifacts during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="29-publication-status">29. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.12 — Convergence and Error.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html">SciPy special.logsumexp</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html">SciPy stats.norm</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html">NumPy linalg.solve</a></li>
+<li><a href="https://fncbook.com/stability/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical stability</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report computations use explicit local precision, rounding, exponent range and traps independently of caller policy. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-stability-convergence-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.10-curve-construction-concepts.html">Previous · 17.10 — Curve Construction Concepts</a><a href="17.12-convergence-and-error.html">Next · 17.12 — Convergence and Error</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

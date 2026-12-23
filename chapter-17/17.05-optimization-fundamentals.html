@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.5 — Optimization Fundamentals</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="175--optimization-fundamentals">17.5 — Optimization Fundamentals</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define an optimization problem with objective, decision variables, and constraints; distinguish minimization from maximization and local from global optima; recognize convexity, gradients, Hessians, and first-order conditions; compare analytic and numerical approaches; implement a reproducible scalar search; and independently validate portfolio optimization results.</p>
+<h2 id="1-why-optimization-matters-in-finance">1. Why optimization matters in finance</h2>
+<p>Optimization chooses a decision that best satisfies a stated goal. Financial applications include portfolio risk minimization, asset allocation, hedging, transaction-cost reduction, capital budgeting, model calibration, and cash management.</p>
+<p>A numerical optimizer returns a candidate decision. Whether that decision is acceptable depends on the <strong>objective definition, constraints, assumptions, data quality, and independent verification</strong>.</p>
+<h2 id="2-standard-mathematical-formulation">2. Standard mathematical formulation</h2>
+<p>A constrained minimization problem is</p>
+<p><strong>minimize f(x)</strong></p>
+<p>subject to <strong>gᵢ(x)≤0</strong>, <strong>hⱼ(x)=0</strong>, and bounds <strong>l≤x≤u</strong>.</p>
+<p>Here x is a vector of decision variables; f is the objective; g and h encode inequality and equality constraints. Maximizing utility U(x) can be rewritten as minimizing −U(x).</p>
+<p>Examples of financial decision variables include portfolio weights, hedge ratios, borrowing amounts, and calibrated volatility parameters.</p>
+<h2 id="3-feasibility-comes-before-optimality">3. Feasibility comes before optimality</h2>
+<p>A candidate solution is <strong>feasible</strong> if it satisfies every hard constraint.</p>
+<p>For portfolio weights, a typical mandate includes:</p>
+<ul>
+<li>Fully invested budget: Σwᵢ=1.</li>
+<li>Long-only: wᵢ≥0.</li>
+<li>Position caps: wᵢ≤uᵢ.</li>
+<li>Sector exposure caps.</li>
+<li>Minimum or maximum portfolio risk.</li>
+<li>Liquidity and turnover requirements.</li>
+</ul>
+<p>An infeasible solution is not acceptable merely because it has a low objective value. Check for inconsistent bounds before solving.</p>
+<h2 id="4-analytic-scalar-optimization">4. Analytic scalar optimization</h2>
+<p>Consider</p>
+<p><strong>f(x)=(x−.3)²</strong>.</p>
+<p>The derivative is <strong>f′(x)=2(x−.3)</strong>, so the stationary point is x=.3. Since <strong>f″(x)=2&gt;0</strong>, this is a strict global minimum.</p>
+<p>If the feasible interval is [.5,1], x=.3 is not permitted. The constrained minimum occurs at <strong>x=.5</strong>.</p>
+<p>This is a simple benchmark for testing numerical algorithms.</p>
+<h2 id="5-first-order-and-second-order-conditions">5. First-order and second-order conditions</h2>
+<p>For differentiable unconstrained optimization, an interior local minimum typically satisfies <em><em>∇f(x</em>)=0</em>*.</p>
+<p>A positive-definite Hessian at a stationary point is sufficient for a strict local minimum. A positive-semidefinite Hessian alone does not necessarily prove a strict minimum.</p>
+<p>For constrained problems, a solution can lie on a boundary with a nonzero unconstrained gradient. This motivates Lagrange multipliers and Karush–Kuhn–Tucker conditions, developed in the next section.</p>
+<h2 id="6-convexity-and-global-optimality">6. Convexity and global optimality</h2>
+<p>A convex objective over a convex feasible set has the useful property that <strong>every local minimum is global</strong>.</p>
+<p>For twice-differentiable objectives, a positive-semidefinite Hessian throughout a convex domain is a sufficient condition for convexity.</p>
+<p>Portfolio variance <strong>wᵀΣw</strong> is convex when covariance Σ is positive semidefinite. Real-world constraints such as integer share counts or cardinality limits can make a problem nonconvex.</p>
+<h2 id="7-numerical-grid-search">7. Numerical grid search</h2>
+<p>A grid search evaluates an objective at a finite set of candidate points.</p>
+<p>For x∈[0,1] with step .1, the candidates are 0,.1,...,1. The function <strong>(x−.3)²</strong> reaches its grid minimum at x=.3.</p>
+<p>Advantages: simple, deterministic, transparent, and useful as a test oracle.</p>
+<p>Limitations: resolution is limited by grid spacing; computational cost increases quickly with dimension; and a discrete grid optimum is not necessarily the continuous optimum.</p>
+<h2 id="8-golden-section-search">8. Golden-section search</h2>
+<p>For a continuous <strong>unimodal</strong> scalar objective on [a,b], golden-section search reduces the interval while reusing function evaluations.</p>
+<p>The contraction factor is <strong>(√5−1)/2≈.618034</strong>.</p>
+<p>Golden-section search does not require derivatives and can be more efficient than a dense grid. It is not a global optimization guarantee for arbitrary multimodal functions.</p>
+<h2 id="9-gradient-based-optimization">9. Gradient-based optimization</h2>
+<p>For a smooth scalar objective, gradient descent updates:</p>
+<p><strong>xₖ₊₁=xₖ−αₖ∇f(xₖ)</strong>,</p>
+<p>where αₖ is a step size.</p>
+<p>Poor step sizes can cause slow convergence or divergence. Gradient scaling, conditioning, line searches, and stopping criteria matter. Newton and quasi-Newton optimization methods use curvature information or approximations to improve convergence.</p>
+<h2 id="10-portfolio-variance-minimization">10. Portfolio variance minimization</h2>
+<p>Given covariance matrix Σ and weights w:</p>
+<p><strong>minimize wᵀΣw</strong></p>
+<p>subject to <strong>Σᵢwᵢ=1</strong>, <strong>wᵢ≥0</strong>, and applicable limits.</p>
+<p>For two assets with variance A=σA², variance B=σB², and covariance C, let w be the weight in A and 1−w in B.</p>
+<p>Then</p>
+<p><strong>V(w)=w²A+(1−w)²B+2w(1−w)C</strong>.</p>
+<p>Differentiating and setting the derivative to zero yields:</p>
+<p><em><em>wA</em>=(B−C)/(A+B−2C)</em>*,</p>
+<p>provided the denominator is positive. For a long-only portfolio, clamp this analytic unconstrained weight to [0,1].</p>
+<p>If the denominator is zero for a valid PSD covariance, the two-asset variance is constant across budget-feasible mixes and the minimizer is nonunique.</p>
+<h2 id="11-worked-minimum-variance-example">11. Worked minimum-variance example</h2>
+<p>Let A=.04, B=.09, C=0.</p>
+<p>Then:</p>
+<p><strong>wA=.09/(.04+.09)=9/13≈69.23%</strong>.</p>
+<p><strong>wB=4/13≈30.77%</strong>.</p>
+<p>The minimum portfolio variance is:</p>
+<p><strong>(.04×.09)/(.04+.09)=.0036/.13≈.0276923</strong>.</p>
+<p>Volatility is <strong>√.0276923≈16.64%</strong>.</p>
+<p>These analytic results provide independent reference values for a numerical optimizer.</p>
+<h2 id="12-covariance-validation">12. Covariance validation</h2>
+<p>Covariance matrices must be symmetric and positive semidefinite. For a two-asset covariance matrix, this requires nonnegative diagonal variances and</p>
+<p><strong>C²≤AB</strong>.</p>
+<p>For A=.04 and B=.09, the covariance magnitude cannot exceed .06. A covariance of .10 is mathematically invalid.</p>
+<p>A solver may return a number even with malformed risk inputs. Validate the matrix before optimizing.</p>
+<h2 id="13-constraints-and-boundary-optima">13. Constraints and boundary optima</h2>
+<p>Suppose a minimum-variance portfolio calls for 69.23% in A, but policy caps A at 40%. The unconstrained optimum is infeasible; a constrained optimizer must choose within the allowed region.</p>
+<p>For a convex one-dimensional quadratic, the constrained minimum is the projection of the unconstrained minimizer onto the feasible interval.</p>
+<p>This simple case illustrates why a production optimizer must check its returned solution against every investment policy rule.</p>
+<h2 id="14-objective-functions-and-units">14. Objective functions and units</h2>
+<p>Common portfolio objectives include:</p>
+<ul>
+<li>Minimize variance.</li>
+<li>Maximize expected return at a given risk limit.</li>
+<li>Minimize tracking error.</li>
+<li>Minimize transaction cost for a required rebalance.</li>
+<li>Maximize a risk-adjusted utility function.</li>
+</ul>
+<p>Expected return is in return units, variance is in squared-return units, and transaction costs may be currency or basis points. Combining objectives without explicit scaling can produce meaningless tradeoffs.</p>
+<h2 id="15-lagrangians-and-constrained-optimization-preview">15. Lagrangians and constrained optimization preview</h2>
+<p>For equality-constrained optimization <strong>minimize f(x)</strong> subject to <strong>h(x)=0</strong>, define the Lagrangian:</p>
+<p><strong>L(x,λ)=f(x)+λh(x)</strong>.</p>
+<p>Under suitable regularity assumptions, first-order optimality requires stationarity with respect to x and satisfaction of h(x)=0.</p>
+<p>With inequality constraints, KKT conditions additionally involve multiplier signs and complementary slackness. These concepts are treated in greater depth in Section 17.6.</p>
+<h2 id="16-scipy-optimization-introduction">16. SciPy optimization introduction</h2>
+<p>SciPy offers scalar and multivariable optimizers.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import numpy as np
+from scipy.optimize import LinearConstraint
+from scipy.optimize import minimize_scalar, minimize
+
+scalar = minimize_scalar(
+    lambda x: (x - 0.3) ** 2,
+    bounds=(0.0, 1.0),
+    method="bounded",
+)
+if not scalar.success:
+    raise RuntimeError(scalar.message)
+assert abs(scalar.x - 0.3) &lt; 1e-5
+
+
+def loss(w: np.typing.NDArray[np.float64]) -&gt; float:
+    return float(w[0] ** 2 + 2 * w[1] ** 2)
+
+
+vector = minimize(
+    loss,
+    x0=np.array([0.5, 0.5]),
+    bounds=[(0.0, 1.0), (0.0, 1.0)],
+    constraints=LinearConstraint([[1.0, 1.0]], 1.0, 1.0),
+    method="SLSQP",
+)
+if not vector.success:
+    raise RuntimeError(vector.message)
+assert abs(sum(vector.x) - 1) &lt; 1e-7</code></pre>
+<p>This example requires SciPy. Solver success must still be accompanied by explicit feasibility and objective checks.</p>
+<h2 id="17-solver-diagnostics-and-validation">17. Solver diagnostics and validation</h2>
+<p>Record the objective, variables, bounds, constraint tolerances, solver method, initial guess, iteration limit, objective value, and convergence status.</p>
+<p>A robust acceptance process also:</p>
+<ol type="1">
+<li>Verifies all constraints independently.</li>
+<li>Compares against an analytic benchmark when available.</li>
+<li>Checks objective sensitivity to input perturbations.</li>
+<li>Repeats with different starting points for nonconvex problems.</li>
+<li>Evaluates whether estimated inputs are economically plausible.</li>
+<li>Retains a reproducible record of data and code revisions.</li>
+</ol>
+<h2 id="18-complete-standard-library-reference-implementation">18. Complete standard-library reference implementation</h2>
+<p>Save as <code>optimization_fundamentals.py</code>. The code includes scalar grid search, golden-section search, portfolio variance evaluation, a two-asset minimum-variance formula, and <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.5: deterministic searches and explicit covariance/reporting contracts."""
+
+import math
+import unittest
+from fractions import Fraction
+
+from typing import Callable, Optional, Sequence, TypedDict, Union
+from decimal import Decimal
+
+
+class GridResult(TypedDict):
+    x: float
+    value: float
+    index: int
+    spacing: float
+    evaluations: int
+    method: str
+    termination: str
+
+
+class GoldenResult(TypedDict):
+    x: float
+    value: float
+    iterations: int
+    interval: tuple[float, float]
+    evaluations: int
+    method: str
+    termination: str
+    tol: float
+    x_error_bound: float
+
+
+class Optimum(TypedDict):
+    weight_a: float
+    weight_b: float
+    nonunique: bool
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def grid_minimize(
+    f: Callable[[float], float], lo: float, hi: float, steps: int = 1000
+) -&gt; GridResult:
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if lo &gt;= hi or type(steps) is not int or steps &lt; 1:
+        raise ValueError("invalid grid")
+    left = Fraction.from_float(lo)
+    right = Fraction.from_float(hi)
+    spacing = (right - left) / steps
+    points = [float(left + i * spacing) for i in range(steps + 1)]
+    if any(points[i] &gt;= points[i + 1] for i in range(steps)):
+        raise ValueError("grid requires distinct representable coordinates")
+    best: Optional[GridResult] = None
+    for i, x in enumerate(points):
+        value = _call(f, x)
+        if best is None or value &lt; best["value"]:
+            best = {
+                "x": x,
+                "value": value,
+                "index": i,
+                "spacing": _float(spacing),
+                "evaluations": steps + 1,
+                "method": "grid",
+                "termination": "all_grid_points_evaluated",
+            }
+    assert best is not None
+    return best
+
+
+def golden_minimize(
+    f: Callable[[float], float], lo: float, hi: float, tol: float = 1e-10, max_iter: int = 300
+) -&gt; GoldenResult:
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    exact_tol = _number(tol)
+    if lo &gt;= hi or exact_tol &lt;= 0 or type(max_iter) is not int or max_iter &lt; 1:
+        raise ValueError("invalid search")
+    ratio = Fraction(str((math.sqrt(5) - 1) / 2))
+    a, b = lo, hi
+    evaluations = 0
+
+    def mix(a: float, b: float, t: Fraction) -&gt; float:
+        return float(Fraction.from_float(a) * (1 - t) + Fraction.from_float(b) * t)
+
+    def evaluate(x: float) -&gt; float:
+        nonlocal evaluations
+        value = _call(f, x)
+        evaluations += 1
+        return value
+
+    # Keep evaluated endpoints as candidates, including boundary optima.
+    fa, fb = evaluate(a), evaluate(b)
+    c = mix(a, b, 1 - ratio)
+    d = mix(a, b, ratio)
+    fc, fd = evaluate(c), evaluate(d)
+    for i in range(max_iter + 1):
+        width = Fraction.from_float(b) - Fraction.from_float(a)
+        if width &lt;= exact_tol:
+            mid = mix(a, b, Fraction(1, 2))
+            fm = evaluate(mid)
+            x, value = min(
+                [(a, fa), (b, fb), (c, fc), (d, fd), (mid, fm)], key=lambda pair: pair[1]
+            )
+            return {
+                "x": x,
+                "value": value,
+                "iterations": i,
+                "interval": (a, b),
+                "evaluations": evaluations,
+                "method": "golden",
+                "termination": "interval_tolerance",
+                "tol": float(exact_tol),
+                "x_error_bound": _float(width),
+            }
+        if i == max_iter:
+            break
+        if not a &lt; c &lt; d &lt; b:
+            raise RuntimeError("float coordinates exhausted before requested tolerance")
+        if fc &lt;= fd:
+            b, fb, d, fd = d, fd, c, fc
+            c = mix(a, b, 1 - ratio)
+            fc = evaluate(c)
+        else:
+            a, fa, c, fc = c, fc, d, fd
+            d = mix(a, b, ratio)
+            fd = evaluate(d)
+    raise RuntimeError("golden iteration limit")
+
+
+def _matrix(cov: Sequence[Sequence[float]], n: int) -&gt; list[list[Fraction]]:
+    if (
+        not isinstance(cov, (list, tuple))
+        or len(cov) != n
+        or any(not isinstance(row, (list, tuple)) or len(row) != n for row in cov)
+    ):
+        raise ValueError("square list/tuple covariance required")
+    a = [[_number(x) for x in row] for row in cov]
+    if any(a[i][j] != a[j][i] for i in range(n) for j in range(n)):
+        raise ValueError("exact displayed symmetry required")
+    reduced = [row[:] for row in a]
+    # Exact rational Schur complements: no absolute tolerance hides small risk.
+    for k in range(n):
+        pivot = reduced[k][k]
+        if pivot &lt; 0:
+            raise ValueError("covariance is not PSD")
+        if pivot == 0:
+            if any(reduced[k][j] != 0 for j in range(k + 1, n)):
+                raise ValueError("zero PSD pivot has nonzero coupling")
+            continue
+        for i in range(k + 1, n):
+            for j in range(k + 1, n):
+                reduced[i][j] -= reduced[i][k] * reduced[k][j] / pivot
+    return a
+
+
+def portfolio_variance(
+    w: Sequence[float], cov: Sequence[Sequence[float]], budget_tolerance: float = 1e-10
+) -&gt; float:
+    if not isinstance(w, (list, tuple)) or not w:
+        raise ValueError("nonempty weight list/tuple required")
+    weights = [_number(x) for x in w]
+    tolerance = _number(budget_tolerance)
+    total = sum((weights), Fraction(0))
+    if (
+        tolerance &lt; 0
+        or any(x &lt; 0 for x in weights)
+        or total &lt;= 0
+        or abs(total - 1) &gt; tolerance
+    ):
+        raise ValueError("long-only budget violation")
+    weights = [x / total for x in weights]
+    matrix = _matrix(cov, len(weights))
+    value = sum(
+        (
+            weights[i] * matrix[i][j] * weights[j]
+            for i in range(len(weights))
+            for j in range(len(weights))
+        ),
+        Fraction(0),
+    )
+    return _float(value)
+
+
+def two_asset_min_variance(var_a: float, var_b: float, cov_ab: float) -&gt; Optimum:
+    a, b, c = map(_number, (var_a, var_b, cov_ab))
+    if a &lt; 0 or b &lt; 0 or c * c &gt; a * b:
+        raise ValueError("invalid two-asset PSD covariance")
+    den = a + b - 2 * c
+    if den == 0:
+        return {"weight_a": 0.5, "weight_b": 0.5, "nonunique": True}
+    wa = min(Fraction(1), max(Fraction(0), (b - c) / den))
+    return {"weight_a": _float(wa), "weight_b": _float(1 - wa), "nonunique": False}
+
+
+class OptimizationTests(unittest.TestCase):
+    def test_01_grid(self) -&gt; None:
+        self.assertAlmostEqual(grid_minimize(lambda x: (x - 0.3) ** 2, 0, 1, 10)["x"], 0.3)
+
+    def test_02_golden(self) -&gt; None:
+        self.assertAlmostEqual(
+            golden_minimize(lambda x: (x - 0.3) ** 2, 0, 1)["x"], 0.3, places=6
+        )
+
+    def test_03_boundary(self) -&gt; None:
+        self.assertAlmostEqual(grid_minimize(lambda x: (x - 0.3) ** 2, 0.5, 1, 10)["x"], 0.5)
+
+    def test_04_min_value(self) -&gt; None:
+        self.assertAlmostEqual(
+            golden_minimize(lambda x: (x - 2) ** 2, -1, 5)["value"], 0, places=8
+        )
+
+    def test_05_portfolio(self) -&gt; None:
+        self.assertAlmostEqual(portfolio_variance([0.5, 0.5], [[0.04, 0], [0, 0.09]]), 0.0325)
+
+    def test_06_min_var(self) -&gt; None:
+        self.assertAlmostEqual(two_asset_min_variance(0.04, 0.09, 0)["weight_a"], 9 / 13)
+
+    def test_07_cap_boundary(self) -&gt; None:
+        self.assertEqual(two_asset_min_variance(0.04, 0.09, -0.01)["nonunique"], False)
+
+    def test_08_nonunique(self) -&gt; None:
+        self.assertTrue(two_asset_min_variance(0.04, 0.04, 0.04)["nonunique"])
+
+    def test_09_invalid_psd(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            two_asset_min_variance(0.04, 0.09, 0.1)
+
+    def test_10_budget(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            portfolio_variance([0.4, 0.4], [[0.04, 0], [0, 0.09]])
+
+    def test_11_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            grid_minimize(lambda x: float("nan"), 0, 1, 10)
+
+    def test_12_iteration(self) -&gt; None:
+        with self.assertRaises(RuntimeError):
+            golden_minimize(lambda x: (x - 0.3) ** 2, 0, 1, 1e-15, 1)
+
+
+if __name__ == "__main__":
+    print("Grid:", grid_minimize(lambda x: (x - 0.3) ** 2, 0, 1, 100))
+    print("Golden:", golden_minimize(lambda x: (x - 0.3) ** 2, 0, 1))
+    print("Two-asset GMV:", two_asset_min_variance(0.04, 0.09, 0))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python optimization_fundamentals.py
+python -m compileall -q optimization_fundamentals.py</code></pre>
+<p><strong>Reference limits:</strong> Golden-section search assumes unimodality for its global-minimum interpretation; grid search is approximate; the two-asset formula does not incorporate sector limits or trading costs; and no economic covariance-estimation acceptance is implied. Scoped exact-source execution and independent expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-optimization-review/README.md">Section 17.5 QA evidence</a>; comprehensive/external independent acceptance remains open.</p>
+<p><strong>Numeric and constraint contract:</strong> Finite Python int/float inputs and callback values only; booleans excluded. Float callback coordinates must be representable. Grid construction uses exact binary endpoint coordinates before rounding and rejects repeated grid points. Objective values retain their supplied integer/float type for ordering; ties select the first candidate. Golden search uses stable convex combinations, reuses interior evaluations and includes endpoints among final candidates. It reports interval termination, objective evaluations and actual interval reductions. Its width bound is conditional on unimodality and trustworthy objective comparisons; a rounded flat objective can still obscure the mathematical minimizer. An exhausted coordinate lattice or iteration budget raises RuntimeError. The bound is on x, not an objective-error certificate.</p>
+<p>Risk inputs use integer/displayed-decimal rational arithmetic before float reporting. A positive tolerated long-only budget residual (absolute default1e−10, no relative tolerance) is explicitly normalized to sum one before risk evaluation; set <code>budget_tolerance=0</code> for strict displayed-budget equality. Covariance requires exact displayed symmetry and a full exact rational PSD screen by Schur complements, including zero-pivot coupling checks. This extends the original generic function's disclosed PSD limitation. The two-asset formula uses an exact zero denominator for nonuniqueness and exact PSD inequality, never an absolute variance threshold. Required nonzero reported risk, weights or grid spacing must remain finite and nonzero or raise ValueError. These policies do not establish economic plausibility, preserve arbitrary conditioning, or substitute for covariance estimation validation.</p>
+<h2 id="19-twelve-step-hands-on-lab">19. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the reference implementation and record your Python version.</li>
+<li>Solve (x−.3)² analytically and document the optimum.</li>
+<li>Solve the same problem with a 10-step grid.</li>
+<li>Refine the grid to 100 and 1000 steps.</li>
+<li>Solve with golden-section search and compare outputs.</li>
+<li>Add the constraint x≥.5 and verify the boundary optimum.</li>
+<li>Evaluate two-asset variance for equal weights.</li>
+<li>Derive the minimum-variance weights for variances .04 and .09.</li>
+<li>Minimize source portfolio variance over wA∈[0,1] on a 1000-subinterval grid, with wB=1−wA; compare the finite-grid winner wA=.692 to the continuous optimum9/13. Record their distinct objective values.</li>
+<li>Trigger a non-PSD covariance error.</li>
+<li>Review the SciPy bounded minimization example if SciPy is installed.</li>
+<li>Run reference unit tests locally and retain actual results for deferred Book 1 QA.</li>
+</ol>
+<h2 id="20-forty-worked-exercises">20. Forty worked exercises</h2>
+<h3 id="exercise-01--objective">Exercise 01 — Objective</h3>
+<p><strong>Problem:</strong> Minimize (x−3)².</p>
+<p><strong>Worked solution:</strong> Minimum value zero at x=3.</p>
+<h3 id="exercise-02--maximization">Exercise 02 — Maximization</h3>
+<p><strong>Problem:</strong> Maximize 4x−x².</p>
+<p><strong>Worked solution:</strong> Equivalent minimize x²−4x; maximum 4 at x=2.</p>
+<h3 id="exercise-03--feasible-set">Exercise 03 — Feasible set</h3>
+<p><strong>Problem:</strong> 0≤x≤1.</p>
+<p><strong>Worked solution:</strong> Every x in [0,1] is feasible.</p>
+<h3 id="exercise-04--infeasibility">Exercise 04 — Infeasibility</h3>
+<p><strong>Problem:</strong> x≥2 and x≤1.</p>
+<p><strong>Worked solution:</strong> No feasible x.</p>
+<h3 id="exercise-05--stationary-point">Exercise 05 — Stationary point</h3>
+<p><strong>Problem:</strong> f(x)=x²−6x+9.</p>
+<p><strong>Worked solution:</strong> f′(x)=2x−6=0 at x=3.</p>
+<h3 id="exercise-06--second-derivative">Exercise 06 — Second derivative</h3>
+<p><strong>Problem:</strong> f″(x)=2.</p>
+<p><strong>Worked solution:</strong> Positive curvature; x=3 is strict minimum.</p>
+<h3 id="exercise-07--boundary-optimum">Exercise 07 — Boundary optimum</h3>
+<p><strong>Problem:</strong> Minimize (x−.3)² for .5≤x≤1.</p>
+<p><strong>Worked solution:</strong> x=.5.</p>
+<h3 id="exercise-08--grid-spacing">Exercise 08 — Grid spacing</h3>
+<p><strong>Problem:</strong> [0,1] with 10 equal subintervals.</p>
+<p><strong>Worked solution:</strong> Spacing=.1 and 11 grid points.</p>
+<h3 id="exercise-09--grid-approximation">Exercise 09 — Grid approximation</h3>
+<p><strong>Problem:</strong> Minimize (x−.34)² on grid .0,.1,...,1.</p>
+<p><strong>Worked solution:</strong> Best grid point .3.</p>
+<h3 id="exercise-10--grid-convergence">Exercise 10 — Grid convergence</h3>
+<p><strong>Problem:</strong> Refine step from .1 to .01.</p>
+<p><strong>Worked solution:</strong> Resolution improves; objective evaluations increase.</p>
+<h3 id="exercise-11--golden-section-ratio">Exercise 11 — Golden-section ratio</h3>
+<p><strong>Problem:</strong> (√5−1)/2.</p>
+<p><strong>Worked solution:</strong> Approximately .618034.</p>
+<h3 id="exercise-12--golden-section-assumption">Exercise 12 — Golden-section assumption</h3>
+<p><strong>Problem:</strong> Search a scalar interval.</p>
+<p><strong>Worked solution:</strong> Unimodality helps guarantee interval reduction toward global minimum.</p>
+<h3 id="exercise-13--convexity">Exercise 13 — Convexity</h3>
+<p><strong>Problem:</strong> f(x)=x².</p>
+<p><strong>Worked solution:</strong> Globally convex.</p>
+<h3 id="exercise-14--nonconvexity">Exercise 14 — Nonconvexity</h3>
+<p><strong>Problem:</strong> f(x)=sin(x) on a broad interval.</p>
+<p><strong>Worked solution:</strong> Multiple local extrema may occur.</p>
+<h3 id="exercise-15--local-vs-global">Exercise 15 — Local vs global</h3>
+<p><strong>Problem:</strong> Nonconvex function.</p>
+<p><strong>Worked solution:</strong> Local minimum need not be global.</p>
+<h3 id="exercise-16--gradient">Exercise 16 — Gradient</h3>
+<p><strong>Problem:</strong> f(x,y)=x²+y².</p>
+<p><strong>Worked solution:</strong> Gradient=(2x,2y).</p>
+<h3 id="exercise-17--hessian">Exercise 17 — Hessian</h3>
+<p><strong>Problem:</strong> f(x,y)=x²+y².</p>
+<p><strong>Worked solution:</strong> Hessian=diag(2,2), positive definite.</p>
+<h3 id="exercise-18--quadratic-portfolio">Exercise 18 — Quadratic portfolio</h3>
+<p><strong>Problem:</strong> Variance wᵀΣw.</p>
+<p><strong>Worked solution:</strong> Convex when Σ is positive semidefinite.</p>
+<h3 id="exercise-19--portfolio-budget">Exercise 19 — Portfolio budget</h3>
+<p><strong>Problem:</strong> wA+wB=1.</p>
+<p><strong>Worked solution:</strong> Equality constraint.</p>
+<h3 id="exercise-20--long-only">Exercise 20 — Long-only</h3>
+<p><strong>Problem:</strong> wA≥0, wB≥0.</p>
+<p><strong>Worked solution:</strong> Inequality constraints.</p>
+<h3 id="exercise-21--weight-cap">Exercise 21 — Weight cap</h3>
+<p><strong>Problem:</strong> wA≤.4.</p>
+<p><strong>Worked solution:</strong> Upper bound constraint.</p>
+<h3 id="exercise-22--two-asset-gmv">Exercise 22 — Two-asset GMV</h3>
+<p><strong>Problem:</strong> Variances .04,.09, covariance 0.</p>
+<p><strong>Worked solution:</strong> wA=.09/(.04+.09)=9/13.</p>
+<h3 id="exercise-23--gmv-expected-return">Exercise 23 — GMV expected return</h3>
+<p><strong>Problem:</strong> wA=9/13, wB=4/13, means .08,.04.</p>
+<p><strong>Worked solution:</strong> Expected return=.88/13≈.0676923.</p>
+<h3 id="exercise-24--gmv-variance">Exercise 24 — GMV variance</h3>
+<p><strong>Problem:</strong> wA=9/13, wB=4/13, covariance 0.</p>
+<p><strong>Worked solution:</strong> Variance=.0036/.13≈.0276923.</p>
+<h3 id="exercise-25--covariance-feasibility">Exercise 25 — Covariance feasibility</h3>
+<p><strong>Problem:</strong> σA=.2, σB=.3, cov=.1.</p>
+<p><strong>Worked solution:</strong> Invalid: |cov|≤.06 required.</p>
+<h3 id="exercise-26--psd">Exercise 26 — PSD</h3>
+<p><strong>Problem:</strong> Σ=[[.04,.06],[.06,.09]].</p>
+<p><strong>Worked solution:</strong> PSD with determinant zero.</p>
+<h3 id="exercise-27--nonunique-optimizer">Exercise 27 — Nonunique optimizer</h3>
+<p><strong>Problem:</strong> Both assets identical variance .04 and covariance .04.</p>
+<p><strong>Worked solution:</strong> Every budget-feasible two-asset mix has variance .04.</p>
+<h3 id="exercise-28--constraint-violation">Exercise 28 — Constraint violation</h3>
+<p><strong>Problem:</strong> wA=.5 but cap .4.</p>
+<p><strong>Worked solution:</strong> Infeasible despite potentially low objective.</p>
+<h3 id="exercise-29--penalty-method">Exercise 29 — Penalty method</h3>
+<p><strong>Problem:</strong> Objective plus λ×constraint violation.</p>
+<p><strong>Worked solution:</strong> Penalty may not enforce exact feasibility for finite λ.</p>
+<h3 id="exercise-30--lagrangian">Exercise 30 — Lagrangian</h3>
+<p><strong>Problem:</strong> min f(x) subject to h(x)=0.</p>
+<p><strong>Worked solution:</strong> L=f(x)+λh(x).</p>
+<h3 id="exercise-31--kkt-intuition">Exercise 31 — KKT intuition</h3>
+<p><strong>Problem:</strong> Bound active at optimum.</p>
+<p><strong>Worked solution:</strong> Constraint can influence first-order conditions.</p>
+<h3 id="exercise-32--scaling">Exercise 32 — Scaling</h3>
+<p><strong>Problem:</strong> Weights 0–1 and costs in dollars.</p>
+<p><strong>Worked solution:</strong> Normalize or scale to avoid poor conditioning.</p>
+<h3 id="exercise-33--tolerance">Exercise 33 — Tolerance</h3>
+<p><strong>Problem:</strong> Optimizer stops with gradient norm 1e−8.</p>
+<p><strong>Worked solution:</strong> Check constraints and objective independently.</p>
+<h3 id="exercise-34--finite-differences">Exercise 34 — Finite differences</h3>
+<p><strong>Problem:</strong> Approximate derivative with small h.</p>
+<p><strong>Worked solution:</strong> Balance truncation and roundoff errors.</p>
+<h3 id="exercise-35--analytic-gradient">Exercise 35 — Analytic gradient</h3>
+<p><strong>Problem:</strong> f(x)=(x−.3)².</p>
+<p><strong>Worked solution:</strong> f′(x)=2(x−.3).</p>
+<h3 id="exercise-36--scenario-risk">Exercise 36 — Scenario risk</h3>
+<p><strong>Problem:</strong> Optimize using historical covariance.</p>
+<p><strong>Worked solution:</strong> Result is sensitive to covariance estimation error.</p>
+<h3 id="exercise-37--transaction-costs">Exercise 37 — Transaction costs</h3>
+<p><strong>Problem:</strong> Rebalancing has spread and fees.</p>
+<p><strong>Worked solution:</strong> Frictionless optimum may not be net-optimal.</p>
+<h3 id="exercise-38--reproducibility">Exercise 38 — Reproducibility</h3>
+<p><strong>Problem:</strong> Same inputs and deterministic solver.</p>
+<p><strong>Worked solution:</strong> Record tolerances, version, and starting point.</p>
+<h3 id="exercise-39--solver-success">Exercise 39 — Solver success</h3>
+<p><strong>Problem:</strong> Returned result says success.</p>
+<p><strong>Worked solution:</strong> Still check feasibility, residual, bounds, and economics.</p>
+<h3 id="exercise-40--benchmark">Exercise 40 — Benchmark</h3>
+<p><strong>Problem:</strong> Known convex quadratic.</p>
+<p><strong>Worked solution:</strong> Use analytic solution as a test oracle.</p>
+<h2 id="21-troubleshooting">21. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Optimizer violates weight cap</td>
+<td>Missing constraint or numerical tolerance</td>
+<td>Check bounds and feasibility independently</td>
+</tr>
+<tr class="even">
+<td>Different starting points give different answers</td>
+<td>Nonconvexity or local minima</td>
+<td>Use multiple starts and global checks</td>
+</tr>
+<tr class="odd">
+<td>Grid solution differs from analytic optimum</td>
+<td>Coarse discretization</td>
+<td>Refine grid</td>
+</tr>
+<tr class="even">
+<td>Golden search returns a local minimum</td>
+<td>Objective is multimodal</td>
+<td>Use appropriate global method</td>
+</tr>
+<tr class="odd">
+<td>Negative portfolio variance</td>
+<td>Invalid covariance or numerical issue</td>
+<td>Validate PSD and calculations</td>
+</tr>
+<tr class="even">
+<td>Objective values have inconsistent units</td>
+<td>Mixed return, variance, and currency</td>
+<td>Normalize and document scaling</td>
+</tr>
+<tr class="odd">
+<td>Solver reports success but poor financial result</td>
+<td>Model or input risk</td>
+<td>Perform economic validation</td>
+</tr>
+<tr class="even">
+<td>Algorithm stalls</td>
+<td>Conditioning or stopping settings</td>
+<td>Inspect gradient, tolerances, and scaling</td>
+</tr>
+<tr class="odd">
+<td>No runtime evidence exists</td>
+<td>Manuscript QA deferred</td>
+<td>Execute and retain test results during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="22-publication-status">22. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.6 — Constrained Optimization.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">SciPy minimize</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize_scalar.html">SciPy minimize_scalar</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=97">Boyd and Vandenberghe, Convex Optimization lecture slides, convex optimization problems</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="17.04-solving-yield-and-irr-problems.html">Previous · 17.4 — Solving Yield and IRR Problems</a><a href="17.06-constrained-optimization.html">Next · 17.6 — Constrained Optimization</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

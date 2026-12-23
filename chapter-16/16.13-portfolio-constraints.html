@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.13 — Portfolio Constraints</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1613--portfolio-constraints">16.13 — Portfolio Constraints</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Translate investment mandates into mathematical constraints; distinguish portfolio feasibility from optimality; validate budgets, position bounds, group exposure, turnover, liquidity, and leverage; identify contradictory constraints; and implement transparent Python feasibility checks.</p>
+<h2 id="1-why-portfolio-constraints-matter">1. Why portfolio constraints matter</h2>
+<p>The unconstrained mathematical optimum may require excessive leverage, concentrated positions, illiquid assets, or exposures prohibited by the investor's mandate.</p>
+<p>Constraints make the portfolio selection problem realistic. They define the <strong>feasible set</strong> before any optimization takes place.</p>
+<p>Let <strong>w=(w₁,…,wₙ)</strong> be asset weights. Expected return is <strong>μₚ=wᵀμ</strong>, and variance is <strong>σₚ²=wᵀΣw</strong>.</p>
+<p>The optimizer chooses among weight vectors that satisfy every applicable requirement. A portfolio with excellent expected risk-adjusted return is unusable if it violates the mandate.</p>
+<h2 id="2-fully-invested-budget-constraint">2. Fully invested budget constraint</h2>
+<p>For a fully invested portfolio:</p>
+<p><strong>Σᵢwᵢ=1.</strong></p>
+<p>A cash asset can be included as an additional weight. For a portfolio with uninvested cash outside the modeled asset set, the budget equation must explicitly account for that cash.</p>
+<p>For weights [.5,.3,.2], the sum is one, so the portfolio satisfies the budget constraint.</p>
+<p>The budget constraint alone does not prohibit short positions.</p>
+<h2 id="3-long-only-constraints">3. Long-only constraints</h2>
+<p>For a long-only portfolio:</p>
+<p><strong>wᵢ≥0</strong> for every asset.</p>
+<p>Combined with the budget:</p>
+<p><strong>wᵢ≥0, Σᵢwᵢ=1.</strong></p>
+<p>The feasible set is a simplex in n-dimensional weight space.</p>
+<p>This constraint is common in retirement funds, mutual funds, and portfolios without short-selling authorization.</p>
+<h2 id="4-individual-position-bounds">4. Individual position bounds</h2>
+<p>An asset may have lower and upper allocation limits:</p>
+<p><strong>lᵢ≤wᵢ≤uᵢ.</strong></p>
+<p>Example:</p>
+<p><strong>0≤w_A≤.6</strong>, <strong>0≤w_B≤.6</strong>, <strong>0≤w_C≤.4</strong>.</p>
+<p>Weights [.5,.3,.2] satisfy these limits. Weights [.7,.2,.1] violate A's maximum by .1.</p>
+<p>Position bounds control concentration, but do not automatically prevent correlated exposures across multiple securities.</p>
+<h2 id="5-basic-budget-feasibility-checks">5. Basic budget feasibility checks</h2>
+<p>A necessary and sufficient condition for a fully invested long-only portfolio to satisfy <strong>only independent position bounds</strong> is:</p>
+<p><strong>Σᵢlᵢ≤1≤Σᵢuᵢ</strong>,</p>
+<p>provided <strong>0≤lᵢ≤uᵢ≤1</strong> for every i.</p>
+<p>If lower bounds are [.6,.6], their sum is 1.2 and the problem is infeasible.</p>
+<p>If upper bounds are [.4,.4], their sum is .8 and the problem is infeasible.</p>
+<p>When a tolerance τ applies to <strong>each position</strong>, use the effective bounds max(0, lᵢ − τ) and min(1, uᵢ + τ) before summing. For example, two 49% caps cannot fund a 100% budget. Allowing one percentage point per position makes the 50/50 allocation feasible. Applying the tolerance just once to the sum would incorrectly give a 99% ceiling. The long-only model still excludes negative weights and weights above 100%.</p>
+<p>Passing this test does <strong>not</strong> guarantee feasibility once group limits, turnover, or other constraints are added.</p>
+<h2 id="6-sector-and-group-exposure-constraints">6. Sector and group exposure constraints</h2>
+<p>Let <strong>G</strong> be a group of assets. Its weight is:</p>
+<p><strong>W_G=Σᵢ∈G wᵢ.</strong></p>
+<p>A group limit can require:</p>
+<p><strong>L_G≤W_G≤U_G.</strong></p>
+<p>For weights [.5,.3,.2], if the first two assets belong to the same sector, the sector exposure is .8.</p>
+<p>A sector cap of .7 is violated by .1. A cap of .85 is satisfied.</p>
+<p>Assets may belong to overlapping groups, such as an industry group and a country group. Group exposures should be calculated independently; summing exposures across overlapping groups can double-count assets.</p>
+<h2 id="7-issuer-country-and-currency-limits">7. Issuer, country, and currency limits</h2>
+<p>An investor may impose limits on exposures to a single issuer, region, or currency.</p>
+<p>Look-through exposures matter. Two funds with different names may hold overlapping underlying securities, and a domestic-listed fund may still carry foreign currency or country risk.</p>
+<p>Define whether limits apply to security domicile, economic revenue, issuer risk, settlement currency, or another classification. Different definitions yield different exposures.</p>
+<h2 id="8-cash-and-liquidity-constraints">8. Cash and liquidity constraints</h2>
+<p>A portfolio may require a minimum cash allocation:</p>
+<p><strong>w_cash≥c_min.</strong></p>
+<p>A portfolio may also cap illiquid assets:</p>
+<p><strong>Σᵢ∈Illiquid wᵢ≤L_max.</strong></p>
+<p>Example: cash weight 2% violates a 5% minimum cash requirement by 3 percentage points.</p>
+<p>Liquidity is state-dependent. A position that is liquid in normal markets may be difficult to exit during stress.</p>
+<h2 id="9-leverage-and-gross-exposure">9. Leverage and gross exposure</h2>
+<p>Net exposure is:</p>
+<p><strong>Net=Σᵢwᵢ</strong>.</p>
+<p>Gross exposure is:</p>
+<p><strong>Gross=Σᵢ|wᵢ|</strong>.</p>
+<p>For weights [1.2,−.2]:</p>
+<p><strong>Net=1</strong>, but <strong>Gross=1.4</strong>.</p>
+<p>A gross-exposure limit of 1.2 is violated by .2.</p>
+<p>Gross exposure is not the same as margin requirement or economic risk; derivative notionals and risk-equivalent exposures may need separate treatment.</p>
+<h2 id="10-turnover-constraints">10. Turnover constraints</h2>
+<p>For old weights <strong>w_old</strong> and new weights <strong>w_new</strong>, a common one-way turnover convention is:</p>
+<p><strong>T=.5Σᵢ|w_new,ᵢ−w_old,ᵢ|</strong>.</p>
+<p>For old weights [.4,.4,.2] and new weights [.5,.3,.2]:</p>
+<p><strong>T=.5(.1+.1+0)=.1</strong>.</p>
+<p>The portfolio trades 10% of NAV under this convention, assuming self-financing rebalancing with no external flows.</p>
+<p>Some institutions report total buys plus sells without the one-half factor. Always state the convention.</p>
+<h2 id="11-transaction-costs-and-turnover-budgets">11. Transaction costs and turnover budgets</h2>
+<p>A simple linear transaction-cost approximation is:</p>
+<p><strong>Cost≈Σᵢcᵢ|Δwᵢ|</strong>,</p>
+<p>where cᵢ is a per-dollar traded cost rate. Under a common symmetric cost rate c, this becomes <strong>2cT</strong> for the one-way turnover definition above.</p>
+<p>If a cost rate is instead quoted per unit of one-way turnover, the model must explicitly reflect that different convention.</p>
+<p>Real costs can be nonlinear and include spreads, market impact, commissions, taxes, and borrowing fees.</p>
+<h2 id="12-expected-return-constraints">12. Expected-return constraints</h2>
+<p>A mandate may require:</p>
+<p><strong>wᵀμ≥μ_min</strong>.</p>
+<p>For weights [.5,.3,.2] and expected returns [.08,.05,.02]:</p>
+<p><strong>μₚ=.5(.08)+.3(.05)+.2(.02)=.059</strong>.</p>
+<p>A 6% minimum expected-return constraint is violated by .1 percentage point.</p>
+<p>Expected returns are estimates, so a strict return floor can encourage fragile allocations if forecast uncertainty is ignored.</p>
+<h2 id="13-risk-constraints">13. Risk constraints</h2>
+<p>Common risk constraints include:</p>
+<p><strong>wᵀΣw≤V_max</strong>,</p>
+<p>or equivalently:</p>
+<p><strong>σₚ≤σ_max</strong>.</p>
+<p>Other mandates may limit tracking error, factor exposures, duration, credit spread sensitivity, downside loss, or stress-scenario drawdowns.</p>
+<p>Some risk constraints are convex under a valid positive-semidefinite covariance model. Others, especially nonlinear or path-dependent measures, can be harder to optimize reliably.</p>
+<h2 id="14-tracking-error-constraints">14. Tracking-error constraints</h2>
+<p>For portfolio weights w and benchmark weights b, define active weights:</p>
+<p><strong>a=w−b</strong>.</p>
+<p>Under a consistent covariance model, active return variance is:</p>
+<p><strong>TE²=aᵀΣa</strong>.</p>
+<p>A tracking-error limit may require:</p>
+<p><strong>√(aᵀΣa)≤TE_max</strong>.</p>
+<p>Benchmark constituents and currency treatment must be aligned with the portfolio data. Tracking error measures active volatility, not absolute portfolio volatility.</p>
+<h2 id="15-factor-and-duration-constraints">15. Factor and duration constraints</h2>
+<p>A linear factor exposure can be represented as:</p>
+<p><strong>fₚ=Σᵢwᵢfᵢ</strong>.</p>
+<p>A mandate may require:</p>
+<p><strong>f_min≤fₚ≤f_max</strong>.</p>
+<p>Examples include equity beta, duration, or a modeled sector factor.</p>
+<p>For weights [.5,.5] and simplified bond durations [2,8], weighted duration is approximately 5 years under consistent small-yield-change assumptions.</p>
+<p>For more complex bonds and derivatives, duration aggregation requires careful definitions and risk sensitivities.</p>
+<h2 id="16-cardinality-lot-size-and-integer-constraints">16. Cardinality, lot size, and integer constraints</h2>
+<p>A cardinality limit restricts the number of nonzero positions:</p>
+<p><strong>#{i:wᵢ≠0}≤K</strong>.</p>
+<p>Whole-share, minimum-lot, and minimum-trade-size requirements introduce discrete decisions.</p>
+<p>Such constraints can make an otherwise convex portfolio problem nonconvex or mixed-integer, substantially increasing computational complexity.</p>
+<p>A simple continuous optimizer does not automatically enforce integer trading requirements.</p>
+<h2 id="17-feasibility-versus-optimization">17. Feasibility versus optimization</h2>
+<p>A <strong>feasibility check</strong> answers whether a proposed portfolio satisfies the rules.</p>
+<p>An <strong>optimization problem</strong> searches for the best portfolio within those rules.</p>
+<p>Example:</p>
+<p><strong>minimize wᵀΣw</strong></p>
+<p>subject to:</p>
+<p><strong>Σᵢwᵢ=1</strong>, <strong>0≤wᵢ≤uᵢ</strong>, <strong>Σᵢ∈Sector wᵢ≤s_max</strong>, and <strong>T≤T_max</strong>.</p>
+<p>Before trusting an optimized result, verify every constraint independently. A solver success flag is not a substitute for post-trade feasibility checks.</p>
+<h2 id="18-constraint-conflicts-and-infeasibility">18. Constraint conflicts and infeasibility</h2>
+<p>Contradictory rules can make the feasible set empty.</p>
+<p>For example, a minimum 70% allocation to one group and a maximum 50% allocation to that same group cannot both be satisfied.</p>
+<p>Even if individual position bounds pass their basic budget test, group constraints and turnover limits can make the overall system infeasible.</p>
+<p>A useful troubleshooting workflow is to isolate the violated rule set, report the smallest meaningful conflict, and obtain approval before changing any mandate.</p>
+<h2 id="19-soft-constraints-and-penalties">19. Soft constraints and penalties</h2>
+<p>Some preferences can be expressed as penalties in the objective rather than hard limits.</p>
+<p>For example:</p>
+<p><strong>minimize wᵀΣw+λΣᵢ|wᵢ−w_old,ᵢ|</strong>.</p>
+<p>The second term discourages turnover. The parameter λ expresses the tradeoff between variance and trading.</p>
+<p>A penalty is not equivalent to a hard turnover cap. A sufficiently strong improvement in the primary objective can still justify a large trade under a soft penalty.</p>
+<h2 id="20-governance-and-operational-controls">20. Governance and operational controls</h2>
+<p>A production constraint framework should maintain:</p>
+<ul>
+<li>Versioned investment mandate and effective dates.</li>
+<li>Named ownership and approval for every limit.</li>
+<li>Security classification and group membership provenance.</li>
+<li>Clear definitions of NAV, cash, gross exposure, and turnover.</li>
+<li>Independent pre-trade and post-trade checks.</li>
+<li>Exception approval and audit records.</li>
+<li>Monitoring of drift and breaches.</li>
+<li>Reconciliation between optimizer weights and actual holdings.</li>
+</ul>
+<p>Rules should be tested using both ordinary portfolios and deliberate violations.</p>
+<h2 id="21-python-reference-implementation">21. Python reference implementation</h2>
+<p>Save as <code>portfolio_constraints.py</code>. This standard-library reference validates fully invested long-only weights, individual position bounds, group exposure limits, one-way turnover, and basic budget-bound feasibility. It also computes gross exposure and expected return. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+
+from typing import Collection, Optional, Sequence, TypedDict, Union
+from decimal import Decimal
+
+CheckConstraintsResult = TypedDict("CheckConstraintsResult", {
+    "feasible": bool,
+    "violations": list[str],
+    "group_exposures": dict[str, float],
+    "one_way_turnover": Optional[float],
+    "budget_residual": float,
+    "constraint_tolerance": float,
+    "budget_tolerance": float,
+})
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def finite_vector(values: Sequence[float], name: str) -&gt; list[Fraction]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError(name+" must be a nonempty list/tuple")
+    return [exact(x) for x in values]
+
+def _nonnegative(value: float, name: str) -&gt; Fraction:
+    exact_value=exact(value)
+    if exact_value&lt;0:
+        raise ValueError(name+" must be nonnegative")
+    return exact_value
+
+def _bounds(lower: Sequence[float], upper: Sequence[float], n: int) -&gt; tuple[list[Fraction], list[Fraction]]:
+    lo=finite_vector(lower,"lower");hi=finite_vector(upper,"upper")
+    if len(lo)!=n or len(hi)!=n or any(not 0&lt;=lo[i]&lt;=hi[i]&lt;=1 for i in range(n)):
+        raise ValueError("aligned bounds 0 &lt;= lower &lt;= upper &lt;= 1 required")
+    return lo,hi
+
+def _effective_bounds(lo: list[Fraction], hi: list[Fraction], tol: Fraction) -&gt; tuple[list[Fraction], list[Fraction]]:
+    return ([max(Fraction(0), x-tol) for x in lo],
+            [min(Fraction(1), x+tol) for x in hi])
+
+def check_constraints(weights: Sequence[float], lower: Sequence[float], upper: Sequence[float], group_memberships: Optional[dict[str, Collection[int]]] = None, group_limits: Optional[dict[str, Sequence[float]]] = None, reference: Optional[Sequence[float]] = None, max_turnover: Optional[float] = None, tolerance: float = 0, budget_tolerance: float = 1e-10) -&gt; CheckConstraintsResult:
+    w=finite_vector(weights,"weights");n=len(w)
+    lo,hi=_bounds(lower,upper,n)
+    tol=_nonnegative(tolerance,"constraint tolerance")
+    budget_tol=_nonnegative(budget_tolerance,"budget tolerance")
+    lo,hi=_effective_bounds(lo,hi,tol)
+    residual=sum(w, Fraction(0))-1
+    if abs(residual)&gt;budget_tol:
+        raise ValueError("weights must satisfy declared unit-budget tolerance")
+    memberships={} if group_memberships is None else group_memberships
+    limits={} if group_limits is None else group_limits
+    if not isinstance(memberships,dict) or not isinstance(limits,dict):
+        raise ValueError("group inputs must be dictionaries")
+    if set(memberships)!=set(limits):
+        raise ValueError("group definitions and limits must match")
+    if any(not isinstance(name,str) or not name.strip() for name in memberships):
+        raise ValueError("group names must be nonempty strings")
+    violations=[]
+    for i in range(n):
+        if w[i]&lt;lo[i] or w[i]&gt;hi[i]:
+            violations.append("asset "+str(i)+" outside bounds")
+    groups={}
+    for name,indices in memberships.items():
+        if not isinstance(indices,(list,tuple,set)) or any(type(i) is not int or not 0&lt;=i&lt;n for i in indices):
+            raise ValueError("valid integer group indices required")
+        if len(indices)!=len(set(indices)):
+            raise ValueError("duplicate group member")
+        bounds=limits[name]
+        if not isinstance(bounds,(list,tuple)) or len(bounds)!=2:
+            raise ValueError("group limit pair required")
+        gl,gu=(exact(x) for x in bounds)
+        if not 0&lt;=gl&lt;=gu&lt;=1:
+            raise ValueError("invalid group bounds")
+        exposure=sum((w[i] for i in indices), Fraction(0))
+        groups[name]=report(exposure)
+        if exposure&lt;gl-tol or exposure&gt;gu+tol:
+            violations.append("group "+name+" outside bounds")
+    turnover=None
+    if (reference is None)!=(max_turnover is None):
+        raise ValueError("reference and turnover limit required together")
+    if reference is not None:
+        ref=finite_vector(reference,"reference")
+        if len(ref)!=n or min(ref)&lt;0 or max(ref)&gt;1 or abs(sum(ref, Fraction(0))-1)&gt;budget_tol:
+            raise ValueError("aligned long-only reference budget required")
+        assert max_turnover is not None
+        cap=_nonnegative(max_turnover,"turnover limit")
+        trade=sum((abs(w[i]-ref[i]) for i in range(n)), Fraction(0))/2
+        turnover=report(trade)
+        if trade&gt;cap+tol:
+            violations.append("one-way turnover exceeds limit")
+    return {"feasible":not violations,"violations":violations,"group_exposures":groups,
+            "one_way_turnover":turnover,"budget_residual":report(residual),
+            "constraint_tolerance":report(tol),"budget_tolerance":report(budget_tol)}
+
+def necessary_budget_bounds(lower: Sequence[float], upper: Sequence[float], tolerance: float = 0, budget_tolerance: float = 0) -&gt; bool:
+    lo=finite_vector(lower,"lower");lo,hi=_bounds(lower,upper,len(lo))
+    tol=_nonnegative(tolerance,"constraint tolerance")
+    budget_tol=_nonnegative(budget_tolerance,"budget tolerance")
+    lo,hi=_effective_bounds(lo,hi,tol)
+    return sum(lo, Fraction(0))&lt;=1+budget_tol and sum(hi, Fraction(0))&gt;=1-budget_tol
+
+def gross_exposure(weights: Sequence[float]) -&gt; float:
+    return report(sum((abs(x) for x in finite_vector(weights,"weights")), Fraction(0)))
+
+def expected_return(weights: Sequence[float], means: Sequence[float]) -&gt; float:
+    w=finite_vector(weights,"weights");mu=finite_vector(means,"means")
+    if len(w)!=len(mu):
+        raise ValueError("dimensions must align")
+    return report(sum((a*b for a,b in zip(w,mu)), Fraction(0)))
+
+class ConstraintTests(unittest.TestCase):
+    W=[.5,.3,.2]
+    LO=[0,0,0]
+    HI=[.6,.6,.4]
+    def test_01_feasible(self) -&gt; None:self.assertTrue(check_constraints(self.W,self.LO,self.HI)["feasible"])
+    def test_02_weight_violation(self) -&gt; None:
+        r=check_constraints([.7,.2,.1],self.LO,self.HI)
+        self.assertFalse(r["feasible"])
+    def test_03_group(self) -&gt; None:
+        r=check_constraints(self.W,self.LO,self.HI,{"risk":[0,1]},{"risk":(.5,.85)})
+        self.assertAlmostEqual(r["group_exposures"]["risk"],.8)
+    def test_04_group_violation(self) -&gt; None:
+        r=check_constraints(self.W,self.LO,self.HI,{"risk":[0,1]},{"risk":(0,.7)})
+        self.assertFalse(r["feasible"])
+    def test_05_turnover(self) -&gt; None:
+        r=check_constraints(self.W,self.LO,self.HI,reference=[.4,.4,.2],max_turnover=.1)
+        self.assertEqual(r["one_way_turnover"],.1)
+    def test_06_turnover_violation(self) -&gt; None:
+        r=check_constraints(self.W,self.LO,self.HI,reference=[.4,.4,.2],max_turnover=.05)
+        self.assertFalse(r["feasible"])
+    def test_07_budget_bounds(self) -&gt; None:
+        self.assertTrue(necessary_budget_bounds([0,0],[.6,.6]))
+        for lower,upper in [([0.0,0.0],[.49,.49]),([.51,.51],[1.0,1.0])]:
+            self.assertFalse(necessary_budget_bounds(lower,upper))
+            self.assertTrue(necessary_budget_bounds(lower,upper,tolerance=.01))
+            self.assertTrue(check_constraints([.5,.5],lower,upper,tolerance=.01)["feasible"])
+        self.assertFalse(check_constraints([-.01,1.01],[0,0],[1,1],tolerance=.01)["feasible"])
+        self.assertTrue(necessary_budget_bounds([0,0],[.49,.50],budget_tolerance=.01))
+    def test_08_infeasible_bounds(self) -&gt; None:self.assertFalse(necessary_budget_bounds([.6,.6],[.8,.8]))
+    def test_09_gross(self) -&gt; None:self.assertAlmostEqual(gross_exposure([1.2,-.2]),1.4)
+    def test_10_return(self) -&gt; None:self.assertAlmostEqual(expected_return(self.W,[.08,.05,.02]),.059)
+    def test_11_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):check_constraints([],[],[])
+    def test_12_invalid(self) -&gt; None:
+        for fn in (lambda:check_constraints([.5,.4],[0,0],[1,1]),
+                   lambda:check_constraints(self.W,self.LO,self.HI,{"g":[4]},{"g":(0,1)}),
+                   lambda:check_constraints(self.W,self.LO,self.HI,reference=self.W),
+                   lambda:necessary_budget_bounds([.5],[.4])):
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    print(check_constraints([.5,.3,.2],[0,0,0],[.6,.6,.4],
+          {"equity":[0,1]},{"equity":(.5,.85)},
+          reference=[.4,.4,.2],max_turnover=.1))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python portfolio_constraints.py
+python -m compileall -q portfolio_constraints.py</code></pre>
+<p><strong>Validation boundary:</strong> This is a proposal feasibility checker, not an optimizer, joint-feasibility solver or mandate approval system. It supports independent long-only position bounds, named index groups and one-way turnover; it does not implement covariance risk/tracking error, derivative exposure, integer lots, classifications/look-through or execution.</p>
+<p>Default position/group/turnover and independent-budget-bound comparisons now use zero tolerance. A small actual breach is recorded rather than hidden by a fixed <code>1e-10</code> floor. Optional finite nonnegative <code>tolerance</code> explicitly relaxes these comparisons; such a report is approximate under that chosen policy. The independent bounds test defaults to an exact unit budget. Pass the same <code>budget_tolerance</code> to both functions when comparing approximate budgets. Proposal budget admission separately defaults to <code>budget_tolerance=1e-10</code>, is recorded along with the actual budget residual, and can be set to zero. Proposed/reference weights are audited as supplied, not silently normalized. Optional tolerance does not authorize changing a real mandate.</p>
+<p>Integer/displayed-decimal rational intermediates retain sums, thresholds, turnover and cancellation. Required float outputs must remain finite and preserve nonzero exact values or raise <code>ValueError</code>. Internal numeric vectors retain rational values. Group inputs must be dictionaries with matching nonempty string names and valid, nonduplicated integer indices. Overlapping groups are each evaluated independently.</p>
+<p><code>gross_exposure</code> and <code>expected_return</code> are general finite-exposure arithmetic helpers: they do not themselves enforce unit budgets or long-only permission; use the checker for that audit. Turnover assumes a common NAV basis, no external flows and aligned reference/proposal exposures. Source schema checks do not establish real classifications, as-of values, mandate validity or trade approval.</p>
+<p>Scoped source execution and all lab/answer records: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-constraints-review/README.md">Section 16.13 review</a>. Production governance, platform coverage and independent acceptance remain open.</p>
+<h2 id="22-hands-on-lab--audit-a-portfolio-mandate">22. Hands-on lab — Audit a portfolio mandate</h2>
+<p><strong>Scenario:</strong> Fictional asset order [A,B,C], proposal weights [.5,.3,.2], lower bounds [0,0,0], upper [.6,.6,.4], equity indices [0,1] and group bounds [0,.85]. Common fictional USD NAV at synthetic t0, no actual dates/classification provenance or external cash flows. This is a static proposal audit, not authorization to trade.</p>
+<ol type="1">
+<li>Define asset identifiers and weights.</li>
+<li>Check the fully invested budget.</li>
+<li>Check long-only constraints.</li>
+<li>Validate individual lower and upper bounds.</li>
+<li>Calculate equity group exposure.</li>
+<li>Confirm the .8 equity exposure satisfies the .85 cap.</li>
+<li>Tighten the cap to .7 and record the violation.</li>
+<li>Set reference weights [.4,.4,.2].</li>
+<li>Compute one-way turnover to the target weights.</li>
+<li>Test one-way turnover limits .1 and .05: the first passes, the second breaches by .05 under strict default rule comparisons. At symmetric c=.002 per total buys plus sells, supplemental cost is 2<em>c</em>.1=.0004 NAV (4 basis points); no cost function is exported here.</li>
+<li>Use lower [.6,.6], upper [.8,.8]: exact lower sum1.2 rules out the independent-bound budget. Separately show that disjoint group floors .7 and .7 can be jointly impossible even when independent position bounds pass; a proposed portfolio check is not a joint-feasibility solver.</li>
+<li>Record asset order/group definition, mandate version placeholder, reference/proposal NAV assumptions, strict/approximate tolerances, hashes, source revision and actual output. No actual mandate exception is granted; governance and real data integration remain unexecuted.</li>
+</ol>
+<p><strong>Acceptance references:</strong> Equity exposure=.8; one-way turnover=.1; weights [.7,.2,.1] violate the first asset's .6 cap.</p>
+<h2 id="23-thirty-worked-exercises">23. Thirty worked exercises</h2>
+<h3 id="exercise-01--budget">Exercise 01 — Budget</h3>
+<p><strong>Question:</strong> Weights [.5,.3,.2].</p>
+<p><strong>Worked solution:</strong> Sum=1.</p>
+<h3 id="exercise-02--single-name-maximum">Exercise 02 — Single-name maximum</h3>
+<p><strong>Question:</strong> Weight .7, maximum .6.</p>
+<p><strong>Worked solution:</strong> Violates cap by .1.</p>
+<h3 id="exercise-03--single-name-minimum">Exercise 03 — Single-name minimum</h3>
+<p><strong>Question:</strong> Weight .05, minimum .1.</p>
+<p><strong>Worked solution:</strong> Violates floor by .05.</p>
+<h3 id="exercise-04--aggregate-sector">Exercise 04 — Aggregate sector</h3>
+<p><strong>Question:</strong> Weights [.5,.3,.2], first two same sector.</p>
+<p><strong>Worked solution:</strong> Sector exposure=.8.</p>
+<h3 id="exercise-05--sector-cap">Exercise 05 — Sector cap</h3>
+<p><strong>Question:</strong> Sector exposure=.8, cap=.7.</p>
+<p><strong>Worked solution:</strong> Violation=.1.</p>
+<h3 id="exercise-06--sector-floor">Exercise 06 — Sector floor</h3>
+<p><strong>Question:</strong> Sector exposure=.8, floor=.5.</p>
+<p><strong>Worked solution:</strong> Passes.</p>
+<h3 id="exercise-07--gross-exposure">Exercise 07 — Gross exposure</h3>
+<p><strong>Question:</strong> Weights [1.2,−.2].</p>
+<p><strong>Worked solution:</strong> Gross=1.4.</p>
+<h3 id="exercise-08--net-exposure">Exercise 08 — Net exposure</h3>
+<p><strong>Question:</strong> Weights [1.2,−.2].</p>
+<p><strong>Worked solution:</strong> Net=1.</p>
+<h3 id="exercise-09--long-only">Exercise 09 — Long-only</h3>
+<p><strong>Question:</strong> Weight −.2.</p>
+<p><strong>Worked solution:</strong> Not feasible.</p>
+<h3 id="exercise-10--budget-feasibility">Exercise 10 — Budget feasibility</h3>
+<p><strong>Question:</strong> Lower [.6,.6].</p>
+<p><strong>Worked solution:</strong> Infeasible because minimum sum=1.2.</p>
+<h3 id="exercise-11--upper-bound-feasibility">Exercise 11 — Upper-bound feasibility</h3>
+<p><strong>Question:</strong> Upper [.4,.4].</p>
+<p><strong>Worked solution:</strong> Infeasible because maximum sum=.8.</p>
+<h3 id="exercise-12--feasible-bounds">Exercise 12 — Feasible bounds</h3>
+<p><strong>Question:</strong> Lower [0,0], upper [.6,.6].</p>
+<p><strong>Worked solution:</strong> Feasible budget; e.g. [.5,.5].</p>
+<h3 id="exercise-13--turnover-definition">Exercise 13 — Turnover definition</h3>
+<p><strong>Question:</strong> Old [.4,.4,.2], new [.5,.3,.2].</p>
+<p><strong>Worked solution:</strong> One-way turnover=.5(.1+.1+0)=.1.</p>
+<h3 id="exercise-14--turnover-cap">Exercise 14 — Turnover cap</h3>
+<p><strong>Question:</strong> One-way turnover=.1, cap=.05.</p>
+<p><strong>Worked solution:</strong> Violation=.05.</p>
+<h3 id="exercise-15--transaction-cost">Exercise 15 — Transaction cost</h3>
+<p><strong>Question:</strong> Turnover=.1, cost rate .002 on traded notional.</p>
+<p><strong>Worked solution:</strong> Approximate cost=2(.002)(.1)=.0004 of NAV (4 basis points), because the rate applies to total buys plus sells, equal to twice one-way turnover.</p>
+<h3 id="exercise-16--target-return">Exercise 16 — Target return</h3>
+<p><strong>Question:</strong> Weights [.5,.3,.2], means [.08,.05,.02].</p>
+<p><strong>Worked solution:</strong> Expected return=.059.</p>
+<h3 id="exercise-17--expected-return-floor">Exercise 17 — Expected-return floor</h3>
+<p><strong>Question:</strong> Expected return .059, floor .06.</p>
+<p><strong>Worked solution:</strong> Violates by .001.</p>
+<h3 id="exercise-18--liquidity-cap">Exercise 18 — Liquidity cap</h3>
+<p><strong>Question:</strong> Illiquid sleeve=.3, max=.2.</p>
+<p><strong>Worked solution:</strong> Violation=.1.</p>
+<h3 id="exercise-19--cash-floor">Exercise 19 — Cash floor</h3>
+<p><strong>Question:</strong> Cash weight .02, min .05.</p>
+<p><strong>Worked solution:</strong> Violation=.03.</p>
+<h3 id="exercise-20--leverage-limit">Exercise 20 — Leverage limit</h3>
+<p><strong>Question:</strong> Gross=1.4, limit=1.2.</p>
+<p><strong>Worked solution:</strong> Violation=.2.</p>
+<h3 id="exercise-21--sector-overlap">Exercise 21 — Sector overlap</h3>
+<p><strong>Question:</strong> Asset belongs to technology and US groups.</p>
+<p><strong>Worked solution:</strong> Count its weight in both relevant exposures.</p>
+<h3 id="exercise-22--issuer-overlap">Exercise 22 — Issuer overlap</h3>
+<p><strong>Question:</strong> Two ETFs hold same issuer.</p>
+<p><strong>Worked solution:</strong> Security-level limits alone may miss look-through exposure.</p>
+<h3 id="exercise-23--duration">Exercise 23 — Duration</h3>
+<p><strong>Question:</strong> Weights [.5,.5], durations [2,8].</p>
+<p><strong>Worked solution:</strong> Weighted duration≈5 years under simplified assumptions.</p>
+<h3 id="exercise-24--carbon-constraint">Exercise 24 — Carbon constraint</h3>
+<p><strong>Question:</strong> Exposure cap in mandate.</p>
+<p><strong>Worked solution:</strong> Must define metric and data vintage.</p>
+<h3 id="exercise-25--integer-lots">Exercise 25 — Integer lots</h3>
+<p><strong>Question:</strong> Target weight 33.3%, whole-share purchases.</p>
+<p><strong>Worked solution:</strong> May be infeasible exactly.</p>
+<h3 id="exercise-26--cardinality">Exercise 26 — Cardinality</h3>
+<p><strong>Question:</strong> At most 10 nonzero holdings.</p>
+<p><strong>Worked solution:</strong> Nonconvex combinatorial constraint.</p>
+<h3 id="exercise-27--risk-contribution">Exercise 27 — Risk contribution</h3>
+<p><strong>Question:</strong> Maximum variance contribution.</p>
+<p><strong>Worked solution:</strong> Nonlinear covariance-dependent constraint.</p>
+<h3 id="exercise-28--feasibility-audit">Exercise 28 — Feasibility audit</h3>
+<p><strong>Question:</strong> Bounds feasible but sector constraints contradictory.</p>
+<p><strong>Worked solution:</strong> Overall feasible set can still be empty.</p>
+<h3 id="exercise-29--rebalancing-drift">Exercise 29 — Rebalancing drift</h3>
+<p><strong>Question:</strong> Asset rallies, weight crosses cap.</p>
+<p><strong>Worked solution:</strong> Trade or document temporary exception.</p>
+<h3 id="exercise-30--turnover-with-cash-flows">Exercise 30 — Turnover with cash flows</h3>
+<p><strong>Question:</strong> Deposit changes weights.</p>
+<p><strong>Worked solution:</strong> Define trade-only turnover separately from external flows.</p>
+<h2 id="24-troubleshooting">24. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weights fail budget</td>
+<td>Missing cash or stale NAV</td>
+<td>Reconcile weights and cash</td>
+</tr>
+<tr class="even">
+<td>Portfolio violates issuer cap</td>
+<td>Multiple overlapping holdings</td>
+<td>Use look-through exposure</td>
+</tr>
+<tr class="odd">
+<td>Constraint system infeasible</td>
+<td>Conflicting floors and ceilings</td>
+<td>Diagnose conflict and seek mandate clarification</td>
+</tr>
+<tr class="even">
+<td>Turnover differs across reports</td>
+<td>Different one-way/two-way convention</td>
+<td>Standardize calculation</td>
+</tr>
+<tr class="odd">
+<td>Leverage seems low</td>
+<td>Net rather than gross exposure used</td>
+<td>Calculate both</td>
+</tr>
+<tr class="even">
+<td>Optimizer succeeds but trade breaches</td>
+<td>Missing post-trade check</td>
+<td>Revalidate final rounded positions</td>
+</tr>
+<tr class="odd">
+<td>Sector exposure double-counted</td>
+<td>Overlapping group memberships</td>
+<td>Interpret each group separately</td>
+</tr>
+<tr class="even">
+<td>Integer lots violate target weights</td>
+<td>Discrete execution constraints</td>
+<td>Use integer-aware execution logic</td>
+</tr>
+<tr class="odd">
+<td>Breach appears after market movement</td>
+<td>Weight drift</td>
+<td>Monitor and rebalance under approved rules</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="25-publication-status">25. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.14 — Rebalancing Mathematics.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/optimize.html">SciPy optimization</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=97">Boyd and Vandenberghe, Convex Optimization lecture slides, convex optimization problems</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="16.12-efficient-portfolio-concepts.html">Previous · 16.12 — Efficient Portfolio Concepts</a><a href="16.14-rebalancing-mathematics.html">Next · 16.14 — Rebalancing Mathematics</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.16 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2016--exercises-and-applied-problems">20.16 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Apply Chapter 20's testing, numerical, validation, documentation and engineering principles to financial Python. Derive benchmarks, choose tolerances, test contracts and invariants, review failures, and distinguish model suitability from implementation correctness.</p>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Work each problem before reading its solution. Examples are synthetic. Amounts share a currency and units; rates are effective per period unless stated otherwise. Exact mathematical results and floating-point approximations are distinguished. The examples are educational, not financial advice or evidence of production readiness.</p>
+<h2 id="part-a--tests-and-financial-benchmarks">Part A — Tests and financial benchmarks</h2>
+<h3 id="1-known-value">1. Known value</h3>
+<p><strong>Problem:</strong> A payment of 110 is due one period from now. Find its present value at 10% and propose a test.</p>
+<p><strong>Solution:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">110/1.1=100</annotation></semantics></math></span> in exact arithmetic. Compare the computed result with 100 using an appropriate absolute tolerance, such as <code>1e-10</code> for this small illustrative example.</p>
+<h3 id="2-time-zero">2. Time zero</h3>
+<p><strong>Problem:</strong> What is the NPV of <code>[-100, 110]</code> at 10% when the first element is at time zero?</p>
+<p><strong>Solution:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>+</mo><mn>110</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-100+110/1.1=0</annotation></semantics></math></span> in exact arithmetic. An implementation that discounts both entries has used a different timeline.</p>
+<h3 id="3-two-periods">3. Two periods</h3>
+<p><strong>Problem:</strong> Find the NPV of <code>[-100, 60, 60]</code> at 10%.</p>
+<p><strong>Solution:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>+</mo><mn>60</mn><mi>/</mi><mn>1.1</mn><mo>+</mo><mn>60</mn><mi>/</mi><msup><mn>1.1</mn><mn>2</mn></msup><mo>≈</mo><mn>4.132231405</mn></mrow><annotation encoding="application/x-tex">-100+60/1.1+60/1.1^2\approx4.132231405</annotation></semantics></math></span>. A benchmark should be independently derived and recorded with its convention.</p>
+<h3 id="4-zero-rate">4. Zero rate</h3>
+<p><strong>Problem:</strong> What should periodic NPV equal when the rate is zero?</p>
+<p><strong>Solution:</strong> The sum of the cash flows in exact arithmetic. Floating-point summation may differ slightly because of rounding.</p>
+<h3 id="5-negative-rates">5. Negative rates</h3>
+<p><strong>Problem:</strong> Find the present value of 95 due in one period at −5%.</p>
+<p><strong>Solution:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>/</mi><mn>0.95</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">95/0.95=100</annotation></semantics></math></span> in exact arithmetic. A negative rate above −1 is valid for this periodic formula.</p>
+<h3 id="6-boundary">6. Boundary</h3>
+<p><strong>Problem:</strong> Why reject a periodic rate of −1?</p>
+<p><strong>Solution:</strong> The discount denominator is zero. Rates below −1 are outside the stated model domain as well.</p>
+<h3 id="7-independent-expected-value">7. Independent expected value</h3>
+<p><strong>Problem:</strong> Why is using the function under test to generate its own expected answer weak?</p>
+<p><strong>Solution:</strong> The same defect can affect both the result and expected value. Use independently derived values, a separately reviewed benchmark or relevant mathematical properties.</p>
+<h3 id="8-assertion-behavior">8. Assertion behavior</h3>
+<p><strong>Problem:</strong> Is <code>assert</code> a suitable sole mechanism for validating public inputs?</p>
+<p><strong>Solution:</strong> No. Assertions can be disabled with Python optimization. Explicit checks and documented exceptions are appropriate for required input validation.</p>
+<h3 id="9-unit-test">9. Unit test</h3>
+<p><strong>Problem:</strong> What would a unit test for one valuation function isolate?</p>
+<p><strong>Solution:</strong> Its specified behavior for selected inputs, including valid values and failures, without requiring unrelated services.</p>
+<h3 id="10-regression-test">10. Regression test</h3>
+<p><strong>Problem:</strong> A defect discounts the initial cash flow. What test prevents its return?</p>
+<p><strong>Solution:</strong> Add a case with a nonzero initial flow and an independently derived expected NPV, such as exercise 2. Document the original defect.</p>
+<h2 id="part-b--numerics-invariants-and-contracts">Part B — Numerics, invariants and contracts</h2>
+<h3 id="11-tolerance-around-zero">11. Tolerance around zero</h3>
+<p><strong>Problem:</strong> Why compare a near-zero NPV with an absolute tolerance?</p>
+<p><strong>Solution:</strong> Relative tolerance alone does not allow a nonzero difference from zero. Choose an absolute tolerance in output units appropriate to the use.</p>
+<h3 id="12-tolerance-choice">12. Tolerance choice</h3>
+<p><strong>Problem:</strong> Does <code>abs_tol=1e-10</code> suit every currency amount and application?</p>
+<p><strong>Solution:</strong> No. Consider units, scale, algorithms, input uncertainty and materiality. A numerical tolerance is not automatically a business acceptance threshold.</p>
+<h3 id="13-floating-point-equality">13. Floating-point equality</h3>
+<p><strong>Problem:</strong> Why can <code>0.1 + 0.2 == 0.3</code> be false?</p>
+<p><strong>Solution:</strong> Those decimal fractions generally do not have exact finite binary floating-point representations; intermediate and stored values are rounded.</p>
+<h3 id="14-decimal-construction">14. Decimal construction</h3>
+<p><strong>Problem:</strong> Why prefer <code>Decimal("0.1")</code> to <code>Decimal(0.1)</code> when the intended input is exactly one tenth?</p>
+<p><strong>Solution:</strong> The string represents the intended decimal value. Constructing from a float captures the float's existing binary approximation.</p>
+<h3 id="15-rounding-policy">15. Rounding policy</h3>
+<p><strong>Problem:</strong> Two amounts of <code>Decimal("0.005")</code> are each rounded to cents with <code>ROUND_HALF_UP</code>. Compare rounding each first with rounding the sum once.</p>
+<p><strong>Solution:</strong> Each rounds to <code>0.01</code>, totaling <code>0.02</code>; the exact sum is <code>0.010</code>, which rounds to <code>0.01</code>. The required stage and rounding mode must be specified.</p>
+<h3 id="16-scaling">16. Scaling</h3>
+<p><strong>Problem:</strong> At a fixed rate, what is the relationship between the NPV of twice each cash flow and the original NPV?</p>
+<p><strong>Solution:</strong> It doubles in exact arithmetic. Allow for floating-point rounding and ensure the scaled values remain within the supported domain.</p>
+<h3 id="17-additivity">17. Additivity</h3>
+<p><strong>Problem:</strong> At the same rate and timeline, how does the NPV of the elementwise sum of two schedules relate to their individual NPVs?</p>
+<p><strong>Solution:</strong> It equals their sum in exact arithmetic. Align time periods and units first; floating-point results may differ slightly.</p>
+<h3 id="18-monotonicity">18. Monotonicity</h3>
+<p><strong>Problem:</strong> Does a positive future payment's present value fall when the rate increases above −1?</p>
+<p><strong>Solution:</strong> Yes, for a fixed positive payment and positive number of periods. Mixed-sign schedules need not have monotonic total NPV.</p>
+<h3 id="19-invalid-numbers">19. Invalid numbers</h3>
+<p><strong>Problem:</strong> Why reject <code>NaN</code> and infinities for this library's inputs?</p>
+<p><strong>Solution:</strong> They violate its finite-input contract and can propagate into misleading output or comparisons. Failure should be explicit.</p>
+<h3 id="20-type-boundary">20. Type boundary</h3>
+<p><strong>Problem:</strong> Section 20.15 accepts only built-in floats. Are <code>True</code> and <code>100</code> accepted?</p>
+<p><strong>Solution:</strong> No. This is a deliberate narrow runtime contract. Type annotations alone do not enforce it.</p>
+<h2 id="part-c--errors-logs-and-reproducibility">Part C — Errors, logs and reproducibility</h2>
+<h3 id="21-empty-schedule">21. Empty schedule</h3>
+<p><strong>Problem:</strong> What should the project function do for an empty list?</p>
+<p><strong>Solution:</strong> Raise the documented <code>ValueError</code>. Returning zero would violate its nonempty-input contract.</p>
+<h3 id="22-exception-handling">22. Exception handling</h3>
+<p><strong>Problem:</strong> Why is <code>except Exception: return 0.0</code> dangerous around valuation?</p>
+<p><strong>Solution:</strong> It hides the cause and makes a failure indistinguishable from a legitimate zero valuation. Catch expected errors at an appropriate boundary and report failure.</p>
+<h3 id="23-exception-test">23. Exception test</h3>
+<p><strong>Problem:</strong> How can a unit test check that a rate of −1 raises <code>ValueError</code>?</p>
+<p><strong>Solution:</strong> Use <code>with self.assertRaises(ValueError):</code> around the call, and ensure the tested input otherwise satisfies the contract.</p>
+<h3 id="24-overflow">24. Overflow</h3>
+<p><strong>Problem:</strong> Can finite inputs produce a nonfinite intermediate?</p>
+<p><strong>Solution:</strong> Yes. For instance, <code>1e308 / 0.5</code> exceeds the usual finite float range. Section 20.15 rejects a nonfinite intermediate.</p>
+<h3 id="25-underflow">25. Underflow</h3>
+<p><strong>Problem:</strong> Does a finite output mean every small cash-flow contribution was represented accurately?</p>
+<p><strong>Solution:</strong> No. Underflow, rounding and cancellation can lose contributions; numerical review must assess the intended range.</p>
+<h3 id="26-logging">26. Logging</h3>
+<p><strong>Problem:</strong> Should a reusable financial library configure the application's root logger?</p>
+<p><strong>Solution:</strong> Generally leave configuration to the application. Log only appropriate metadata, avoid secrets and sensitive cash flows, and follow organizational policy.</p>
+<h3 id="27-reproducibility">27. Reproducibility</h3>
+<p><strong>Problem:</strong> What evidence should accompany a test run?</p>
+<p><strong>Solution:</strong> Record the source revision, command, actual output, Python and dependency versions, platform and relevant configuration. Store evidence securely.</p>
+<h3 id="28-randomness">28. Randomness</h3>
+<p><strong>Problem:</strong> Does recording a seed alone guarantee the same simulation results on every platform and software version?</p>
+<p><strong>Solution:</strong> No. Record the generator, implementation, versions and environment as well; reproducibility depends on their behavior.</p>
+<h3 id="29-documentation">29. Documentation</h3>
+<p><strong>Problem:</strong> What minimum financial information should an NPV docstring convey?</p>
+<p><strong>Solution:</strong> Timing, rate convention, units, input domain, return value, exceptions and important numerical or model limitations.</p>
+<h3 id="30-input-ownership">30. Input ownership</h3>
+<p><strong>Problem:</strong> Why test that an input list remains unchanged?</p>
+<p><strong>Solution:</strong> A caller may reuse it. Unexpected mutation can contaminate later calculations and break reproducibility.</p>
+<h2 id="part-d--model-review-and-applied-problems">Part D — Model review and applied problems</h2>
+<h3 id="31-software-versus-model">31. Software versus model</h3>
+<p><strong>Problem:</strong> If a function correctly discounts a promised payment, is it necessarily suitable for valuing a risky bond?</p>
+<p><strong>Solution:</strong> No. Credit, recovery, liquidity, taxes and other assumptions may matter. Software verification and model suitability require distinct evidence.</p>
+<h3 id="32-coverage">32. Coverage</h3>
+<p><strong>Problem:</strong> Does 100% line coverage prove financial correctness?</p>
+<p><strong>Solution:</strong> No. Coverage shows which lines executed, not whether assertions are meaningful or all financial cases and assumptions are correct.</p>
+<h3 id="33-review-independence">33. Review independence</h3>
+<p><strong>Problem:</strong> Why independently review benchmarks and assumptions?</p>
+<p><strong>Solution:</strong> A separate reviewer can challenge choices and detect shared implementation or specification errors. Appropriate independence depends on the context and risk.</p>
+<h3 id="34-period-conversion">34. Period conversion</h3>
+<p><strong>Problem:</strong> Convert an effective annual rate of 12% to an equivalent effective monthly rate.</p>
+<p><strong>Solution:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>0.00948879</mn></mrow><annotation encoding="application/x-tex">(1.12)^{1/12}-1\approx0.00948879</annotation></semantics></math></span>, or about 0.948879% per month. Dividing 12% by 12 is not the same effective-rate conversion.</p>
+<h3 id="35-sign-and-timeline">35. Sign and timeline</h3>
+<p><strong>Problem:</strong> An investment pays 121 at the end of year two after an initial outflow of 100. NPV at 10% annually?</p>
+<p><strong>Solution:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>+</mo><mn>121</mn><mi>/</mi><msup><mn>1.1</mn><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-100+121/1.1^2=0</annotation></semantics></math></span> in exact arithmetic. The time-one cash flow is zero: <code>[-100.0, 0.0, 121.0]</code>.</p>
+<h3 id="36-sensitivity">36. Sensitivity</h3>
+<p><strong>Problem:</strong> A positive payment of 100 is due in one period. Compare values at 5% and 10%.</p>
+<p><strong>Solution:</strong> Approximately 95.238095 and 90.909091, respectively. The higher rate gives the lower present value.</p>
+<h3 id="37-benchmark-discrepancy">37. Benchmark discrepancy</h3>
+<p><strong>Problem:</strong> A reference system gives a different NPV. What should be checked before increasing tolerance?</p>
+<p><strong>Solution:</strong> Reconcile time-zero treatment, timing, rate frequency and compounding, signs, currency, rounding, input data and model scope. Investigate genuine differences.</p>
+<h3 id="38-change-control">38. Change control</h3>
+<p><strong>Problem:</strong> A release changes rounding or the interpretation of the first cash flow. What is needed?</p>
+<p><strong>Solution:</strong> Assess compatibility and financial impact, update specification and versioning, add independent tests, document migration, and obtain reviews required by policy.</p>
+<h3 id="39-production-release">39. Production release</h3>
+<p><strong>Problem:</strong> Do these exercises and reference tests certify a production library?</p>
+<p><strong>Solution:</strong> No. Readiness requires documented requirements, independent review, appropriate testing, controlled packaging, operational ownership and applicable approvals.</p>
+<h3 id="40-chapter-transition">40. Chapter transition</h3>
+<p><strong>Problem:</strong> What is the next locked manuscript section after Chapter 20?</p>
+<p><strong>Solution:</strong> 21.1 — Capstone Architecture. Scoped Book 1 validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; independent acceptance remains deferred.</p>
+<h2 id="twelve-step-hands-on-lab">Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Read the Section 20.15 contract and identify the time-zero convention.</li>
+<li>Independently derive the one- and two-period benchmarks in exercises 2 and 3.</li>
+<li>Save the Section 20.15 package and reference tests in an isolated project directory.</li>
+<li>Specify output units and a justified numerical tolerance for each benchmark.</li>
+<li>Design a zero-rate test and a negative-rate test.</li>
+<li>Design tests for −1, nonfinite values, wrong types and an empty schedule.</li>
+<li>State the assumptions for scaling and rate monotonicity before testing them.</li>
+<li>Create a Decimal rounding example with a documented rounding mode and stage.</li>
+<li>Trace a failure from input validation to a caller's error handling without logging sensitive data.</li>
+<li>Review the model's exclusions and identify a use for which they are material.</li>
+<li>During deferred QA, run the reference checks below and Section 20.15 tests; capture actual commands, versions, revision and outputs.</li>
+<li>Record results, unresolved findings, reviewer and a release recommendation; do not describe an unreviewed model as approved.</li>
+</ol>
+<h2 id="twelve-python-reference-checks">Twelve Python reference checks</h2>
+<p>Save as <code>chapter20_reference_checks.py</code>. These self-contained checks use standard-library <code>unittest</code> and a small one-period teaching function; they do not test the Section 20.15 package. Execute both suites during deferred QA. Tolerances below are illustrative, and no test definition certifies the model.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def pv_one(payment: float, rate: float) -&gt; float:
+    """Discount one finite float payment one period; require rate &gt; -1."""
+    if type(payment) is not float or not math.isfinite(payment):
+        raise ValueError("payment must be a finite float")
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1.0:
+        raise ValueError("rate must be a finite float greater than -1")
+    result = payment / (1.0 + rate)
+    if not math.isfinite(result):
+        raise ValueError("nonfinite result")
+    return result
+
+
+class Chapter20Checks(unittest.TestCase):
+    def test_known_value(self) -&gt; None:
+        self.assertTrue(math.isclose(pv_one(110.0, 0.1), 100.0, rel_tol=0.0, abs_tol=1e-10))
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(pv_one(100.0, 0.0), 100.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(math.isclose(pv_one(95.0, -0.05), 100.0, rel_tol=0.0, abs_tol=1e-10))
+
+    def test_zero_payment(self) -&gt; None:
+        self.assertEqual(pv_one(0.0, 0.1), 0.0)
+
+    def test_negative_payment(self) -&gt; None:
+        self.assertTrue(math.isclose(pv_one(-110.0, 0.1), -100.0, rel_tol=0.0, abs_tol=1e-10))
+
+    def test_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                pv_one(200.0, 0.1), 2 * pv_one(100.0, 0.1), rel_tol=1e-12, abs_tol=1e-10
+            )
+        )
+
+    def test_positive_payment_rate_monotonicity(self) -&gt; None:
+        self.assertGreater(pv_one(100.0, 0.05), pv_one(100.0, 0.10))
+
+    def test_rate_boundary(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            pv_one(100.0, -1.0)
+
+    def test_nonfinite_amount(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            pv_one(float("nan"), 0.1)
+
+    def test_nonfinite_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            pv_one(100.0, float("inf"))
+
+    def test_boolean_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            pv_one(100.0, True)
+
+    def test_decimal_rounding_stage(self) -&gt; None:
+        cent = Decimal("0.01")
+        x = Decimal("0.005")
+        individually = sum(
+            (x.quantize(cent, rounding=ROUND_HALF_UP) for _ in range(2)), Decimal("0")
+        )
+        combined = (x + x).quantize(cent, rounding=ROUND_HALF_UP)
+        self.assertEqual(individually, Decimal("0.02"))
+        self.assertEqual(combined, Decimal("0.01"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>During deferred QA, run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python chapter20_reference_checks.py
+python -m compileall -q chapter20_reference_checks.py</code></pre>
+<p>These 12 exercise reference methods and the separate Section 20.15 project suite were executed in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-exercises-review/README.md">exercise validation</a>. This does not supply comprehensive mathematical, platform, release or independent acceptance.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Benchmark differs</td>
+<td>Rate, timing or sign conventions differ</td>
+<td>Reconcile the specification and independent calculation</td>
+</tr>
+<tr class="even">
+<td>Near-zero check fails</td>
+<td>Inappropriate tolerance or arithmetic error</td>
+<td>Investigate the discrepancy before revising tolerance</td>
+</tr>
+<tr class="odd">
+<td><code>ValueError</code></td>
+<td>Input violates the function contract</td>
+<td>Inspect type, finiteness and rate domain</td>
+</tr>
+<tr class="even">
+<td>Decimal result differs</td>
+<td>Rounding mode or stage differs</td>
+<td>Specify context and policy and repeat the calculation</td>
+</tr>
+<tr class="odd">
+<td>Checks pass but model is unsuitable</td>
+<td>Simplifying assumptions omit material risks</td>
+<td>Review intended use and limitations independently</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python documentation: <code>unittest</code></a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python documentation: <code>decimal</code></a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python documentation: floating-point arithmetic</a></li>
+<li><a href="20.15-chapter-project-production-quality-financial-library.html">Section 20.15 — Chapter Project</a></li>
+</ul>
+<p><strong>Chapter 20 manuscript complete:</strong> All 16 sections have scoped evidence. Independent acceptance remains pending. <strong>Next:</strong> 21.1 — Capstone Architecture.</p>
+<nav class="reading" aria-label="Section navigation"><a href="20.15-chapter-project-production-quality-financial-library.html">Previous · 20.15 — Chapter Project — Production-Quality Financial Library</a><a href="../chapter-21/21.01-capstone-architecture.html">Next · 21.1 — Capstone Architecture</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

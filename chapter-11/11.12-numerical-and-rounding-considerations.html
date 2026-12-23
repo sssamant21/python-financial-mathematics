@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.12 — Numerical and Rounding Considerations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1112--numerical-and-rounding-considerations">11.12 — Numerical and Rounding Considerations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Recognize floating-point limitations in loan calculations; use numerically stable annuity formulas; distinguish display rounding from contractual currency rounding; build a cent-reconciled amortization schedule; adjust the final installment; and test financial arithmetic using appropriate tolerances.</p>
+<h2 id="1-why-numerical-details-matter">1. Why numerical details matter</h2>
+<p>Loan formulas look exact on paper, but implementations operate with finite precision and currency units. A small per-period rounding difference can accumulate over hundreds of installments. An incorrect rounding or payoff policy can create residual balances, incorrect interest totals, and reconciliation failures.</p>
+<p>A reliable financial model must state its <strong>rate convention</strong>, <strong>calculation precision</strong>, <strong>currency rounding policy</strong>, and <strong>final-payment rule</strong>.</p>
+<h2 id="2-binary-floating-point-is-not-exact-decimal-currency">2. Binary floating-point is not exact decimal currency</h2>
+<p>Most Python <code>float</code> values are binary approximations. For example, decimal fractions such as 0.1 cannot generally be represented exactly as finite binary fractions.</p>
+<p>Do not test floating-point loan calculations using unrestricted exact equality. Instead, use an appropriate tolerance for model-level calculations and an explicit decimal currency type when exact cent reconciliation is required.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+print(0.1 + 0.2 == 0.3)        # False in binary floating point
+print(math.isclose(0.1+0.2,0.3)) # True with an appropriate tolerance</code></pre>
+<h2 id="3-cancellation-in-the-level-payment-formula">3. Cancellation in the level-payment formula</h2>
+<p>The familiar fixed-rate payment formula is:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)]</strong> for r&gt;0.</p>
+<p>When r is very small, the denominator subtracts two numbers close to one, which can cause <strong>catastrophic cancellation</strong> and loss of significant digits.</p>
+<p>Use the equivalent stable expression:</p>
+<p><strong>A = Lr/[-expm1(-n log1p(r))].</strong></p>
+<p>Here <code>log1p(r)</code> accurately evaluates log(1+r) for small r, and <code>expm1(x)</code> accurately evaluates exp(x)-1 near zero.</p>
+<p>At r=0, use the exact limit <strong>A=L/n</strong> rather than divide by zero.</p>
+<h2 id="4-worked-example-very-small-interest-rate">4. Worked example: very small interest rate</h2>
+<p>Consider $10,000 principal, 360 monthly payments, and an extremely small positive periodic rate of 10^(-12).</p>
+<p>The zero-interest reference payment is:</p>
+<p><strong>10000/360 ≈ $27.77777778.</strong></p>
+<p>The stable formula approaches this value smoothly as r approaches zero. A naive implementation can lose precision because <strong>1-(1+r)^(-360)</strong> is very close to zero.</p>
+<p>The Python lab checks that the stable result remains finite and close to the zero-rate limit.</p>
+<h2 id="5-display-rounding-versus-calculation-rounding">5. Display rounding versus calculation rounding</h2>
+<p>Two distinct operations are often confused:</p>
+<ul>
+<li><strong>Display rounding:</strong> Keep full precision internally, show amounts to two decimals in reports.</li>
+<li><strong>Contractual cent rounding:</strong> Round specific monetary amounts to cents at specified points in the actual payment and interest process.</li>
+</ul>
+<p>If a report shows a payment of $443.21, the internal mathematical payment may be slightly different. Summing displayed rounded amounts can disagree by a cent with a total calculated from unrounded values.</p>
+<p>Do not round every intermediate value merely because a user interface displays two decimals.</p>
+<h2 id="6-decimal-arithmetic-and-rounding-mode">6. Decimal arithmetic and rounding mode</h2>
+<p>Python's <code>decimal.Decimal</code> represents decimal values and supports explicit rounding rules. For this chapter, the illustrative contractual policy is <strong>ROUND_HALF_UP</strong> to the nearest cent.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal, ROUND_HALF_UP
+print(Decimal("1.005").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+# 1.01</code></pre>
+<p>This is only one possible policy. Lenders may use other rounding modes, daily interest accrual, and different payment posting rules. The precise convention must come from the applicable contract or servicing specification.</p>
+<h2 id="7-a-cent-rounded-amortization-policy">7. A cent-rounded amortization policy</h2>
+<p>The reference implementation uses these explicit rules:</p>
+<ol type="1">
+<li>Start with principal rounded to cents.</li>
+<li>Compute the theoretical installment from the booked principal and exact decimal rate text. Use rational arithmetic to decide half-cent ties.</li>
+<li>Round the regular installment to cents once.</li>
+<li>At each period, round opening balance × periodic rate to cents.</li>
+<li>Apply the regular installment, capped at the amount due.</li>
+<li>In the final contractual period, adjust payment to the exact remaining balance plus accrued interest.</li>
+<li>Check that final balance is zero and total principal repaid equals original cent-rounded principal.</li>
+</ol>
+<p>The final installment adjustment prevents a residual cent balance from being left behind. A principal that rounds to zero is outside this policy. If the capped payment retires the loan early, subsequent rows contain zeros.</p>
+<p>The algorithm raises an error if a regular payment would be less than the rounded interest due, because the example is limited to nonnegative-amortization schedules.</p>
+<h2 id="8-reconciliation-identities">8. Reconciliation identities</h2>
+<p>For each row k:</p>
+<p><strong>Payment(k) = Interest(k) + Principal(k).</strong></p>
+<p><strong>Closing(k) = Opening(k) - Principal(k).</strong></p>
+<p><strong>Opening(k+1) = Closing(k).</strong></p>
+<p>For the full schedule:</p>
+<p><strong>Sum Principal(k) = Original Principal.</strong></p>
+<p><strong>Sum Payment(k) - Sum Interest(k) = Original Principal.</strong></p>
+<p><strong>Final Closing Balance = 0.00.</strong></p>
+<p>With a consistent Decimal cent policy, these are exact decimal equalities, not floating-point approximations.</p>
+<h2 id="9-additional-numerical-edge-cases">9. Additional numerical edge cases</h2>
+<p><strong>Long terms:</strong> Test hundreds of periods and ensure that payoff occurs without accumulating an unexplained balance.</p>
+<p><strong>High periodic rates:</strong> Validate finite inputs and test that the payment formula remains numerically stable for supported values.</p>
+<p><strong>Tiny principal amounts:</strong> Ensure a rounded scheduled payment does not become zero while interest is accruing. Reject unsupported negative-amortization outcomes or implement an explicit policy.</p>
+<p><strong>Extra payments:</strong> Cap extra principal at the remaining amount due; otherwise a negative loan balance may result.</p>
+<p><strong>Zero-interest loans:</strong> Handle separately to avoid a division-by-zero error.</p>
+<p><strong>Irregular dates:</strong> Equal-period formulas do not directly model actual-day interest conventions.</p>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save as <code>numerical_and_rounding_considerations.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python numerical_and_rounding_considerations.py
+python -m compileall -q numerical_and_rounding_considerations.py</code></pre>
+<p>Use Python 3.8 or later and its standard library. The lab compares stable and deliberately naive floating-point payment formulas. Its separate cent ledger uses exact rational rounding decisions and integer cents internally, emits Decimal rows, and validates reconciliation even when Python is run with optimization. Exact rational powers are intended for teaching-sized terms. It includes <strong>12 unit tests</strong> covering small rates, zero rates, ROUND_HALF_UP, schedule continuity, totals, final payment adjustment, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Loan numerics: stable payment formulas and explicit cent rounding."""
+from __future__ import annotations
+import math
+import unittest
+from decimal import Decimal
+from typing import TypedDict, Union
+
+class CentRow(TypedDict):
+    k: int
+    opening: Decimal
+    payment: Decimal
+    interest: Decimal
+    principal: Decimal
+    closing: Decimal
+
+from fractions import Fraction
+
+def validate(L: float, r: float, n: int) -&gt; None:
+    if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in (L,r)):
+        raise ValueError("nonfinite loan input")
+    if L&lt;=0 or r&lt;0 or isinstance(n,bool) or not isinstance(n,int) or n&lt;=0:
+        raise ValueError("invalid principal, rate, or term")
+
+def _positive(value: float, label: str) -&gt; float:
+    if not math.isfinite(value) or value &lt;= 0:
+        raise ValueError(f"{label} outside supported range")
+    return value
+
+def _loss(log_rate: float, periods: int) -&gt; float:
+    try:
+        return _positive(-math.expm1(-periods*log_rate), "discount loss")
+    except OverflowError as exc:
+        raise ValueError("discount loss outside supported range") from exc
+
+def stable_payment(L: float, r: float, n: int) -&gt; float:
+    validate(L,r,n)
+    if r == 0:
+        amount = L/n
+    elif n == 1:
+        amount = L*(1+r)
+    else:
+        amount = L*(r/_loss(math.log1p(r),n))
+    return _positive(amount,"payment")
+
+def naive_payment(L: float, r: float, n: int) -&gt; float:
+    validate(L,r,n)
+    return L/n if r==0 else L*r/(1-(1+r)**(-n))
+
+def _round_cents(value: Fraction) -&gt; int:
+    # Round an amount expressed in cents, breaking ties away from zero.
+    sign = -1 if value &lt; 0 else 1
+    numerator, denominator = abs(value).as_integer_ratio()
+    return sign*((2*numerator+denominator)//(2*denominator))
+
+def _from_cents(cents: int) -&gt; Decimal:
+    whole, remainder = divmod(abs(cents), 100)
+    sign = "-" if cents &lt; 0 else ""
+    return Decimal(f"{sign}{whole}.{remainder:02d}")
+
+def cents(x: Union[str, float]) -&gt; Decimal:
+    return _from_cents(_round_cents(Fraction(str(x))*100))
+
+def cents_schedule(L: float, r: float, n: int) -&gt; list[CentRow]:
+    principal,rate,periods=L,r,n
+    validate(principal, rate, periods)
+    balance = _round_cents(Fraction(str(principal))*100)
+    if balance == 0:
+        raise ValueError("booked opening must be at least one cent")
+    periodic_rate = Fraction(str(rate))
+    if periodic_rate == 0:
+        regular = _round_cents(Fraction(balance, periods))
+    else:
+        discount = (1+periodic_rate)**(-periods)
+        regular = _round_cents(balance*periodic_rate/(1-discount))
+    rows = []
+    for k in range(1, periods+1):
+        opening = balance
+        interest = _round_cents(opening*periodic_rate)
+        due = opening+interest
+        paid = due if k == periods else min(regular, due)
+        if paid &lt; interest:
+            raise ValueError("payment would cause negative amortization")
+        repaid = paid-interest
+        balance = opening-repaid
+        rows.append(CentRow(k=k, opening=_from_cents(opening), payment=_from_cents(paid),
+                         interest=_from_cents(interest), principal=_from_cents(repaid),
+                         closing=_from_cents(balance)))
+    return rows
+
+def reconcile(rows: list[CentRow], original: float) -&gt; bool:
+    # Explicit checks survive Python -O; use exact arithmetic regardless of
+    # the caller's Decimal context precision.
+    booked=Fraction(cents(original))
+    if not rows or booked&lt;=0:
+        raise ValueError("schedule must contain rows for positive booked principal")
+    previous=booked
+    total=Fraction(0)
+    for k,row in enumerate(rows,1):
+        values=[row[name] for name in ("opening","interest","payment","principal","closing")]
+        if any(not isinstance(v,Decimal) or not v.is_finite() for v in values):
+            raise ValueError(f"nonfinite or non-Decimal amount in row {k}")
+        opening,interest,paid,principal,closing=map(Fraction,values)
+        if any(v&lt;0 or (100*v).denominator!=1 for v in (opening,interest,paid,principal,closing)):
+            raise ValueError(f"invalid cent amount in row {k}")
+        if previous == 0 and any(values):
+            raise ValueError("only zero rows may follow payoff")
+        if type(row["k"]) is not int or row["k"]!=k or opening!=previous or paid!=interest+principal or closing!=opening-principal:
+            raise ValueError(f"row {k} does not reconcile")
+        previous=closing
+        total+=principal
+    if previous!=0 or total!=booked:
+        raise ValueError("schedule does not reconcile at maturity")
+    return True
+
+class Tests(unittest.TestCase):
+    def test_01_zero_rate(self) -&gt; None: self.assertEqual(stable_payment(1200,0,12),100)
+    def test_02_standard(self) -&gt; None:
+        self.assertAlmostEqual(stable_payment(10000,.005,24),naive_payment(10000,.005,24))
+    def test_03_small_rate(self) -&gt; None:
+        p=stable_payment(10000,1e-12,360)
+        self.assertTrue(math.isfinite(p))
+        self.assertAlmostEqual(p,10000/360,places=6)
+    def test_04_round_half_up(self) -&gt; None: self.assertEqual(cents("1.005"),Decimal("1.01"))
+    def test_05_row_count(self) -&gt; None: self.assertEqual(len(cents_schedule(10000,.005,24)),24)
+    def test_06_reconcile(self) -&gt; None:
+        self.assertTrue(reconcile(cents_schedule(10000,.005,24),10000))
+        padded = cents_schedule(.01,0,2)
+        self.assertTrue(reconcile(padded,.01))
+        padded[-1]["payment"] = padded[-1]["interest"] = Decimal("0.01")
+        with self.assertRaises(ValueError):
+            reconcile(padded,.01)
+        rows = cents_schedule(100,0,1)
+        rows[0]["k"] = True
+        with self.assertRaises(ValueError):
+            reconcile(rows,100)
+    def test_07_zero_rate_schedule(self) -&gt; None:
+        rows=cents_schedule(1200,0,12)
+        self.assertTrue(reconcile(rows,1200))
+        self.assertTrue(all(x["interest"]==0 for x in rows))
+    def test_08_final_payment(self) -&gt; None:
+        rows=cents_schedule(10000,.005,24)
+        self.assertEqual(rows[-1]["payment"],rows[-1]["opening"]+rows[-1]["interest"])
+    def test_09_sum_interest(self) -&gt; None:
+        rows=cents_schedule(10000,.005,24)
+        self.assertEqual(sum((x["payment"] for x in rows),Decimal("0"))-Decimal("10000.00"),
+                         sum((x["interest"] for x in rows),Decimal("0")))
+    def test_10_continuity(self) -&gt; None:
+        rows=cents_schedule(10000,.005,24)
+        self.assertEqual(rows[1]["opening"],rows[0]["closing"])
+    def test_11_one_period(self) -&gt; None: self.assertTrue(reconcile(cents_schedule(1000,.01,1),1000))
+    def test_12_invalid(self) -&gt; None:
+        for a in ((0,.01,12),(100,-.01,12),(100,.01,0),(100,float("nan"),12)):
+            with self.assertRaises(ValueError): stable_payment(*a)
+        with self.assertRaises(ValueError): cents_schedule(.004,0,2)
+        with self.assertRaises(ValueError): reconcile([],100)
+        self.assertEqual(cents_schedule(.15,0,6)[0]["payment"],Decimal("0.03"))
+
+if __name__=="__main__":
+    print("Stable payment:",stable_payment(10000,.005,24))
+    rows=cents_schedule(10000,.005,24)
+    print("Regular installment:",rows[0]["payment"],"final:",rows[-1]["payment"])
+    print("Reconciled:",reconcile(rows,10000))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-with-worked-answers">11. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Float representation:</strong> Why is 0.1 not always exact as a Python float? <strong>Answer:</strong> Binary floating-point cannot exactly represent many decimal fractions.</li>
+<li><strong>Stable formula:</strong> Rewrite the annuity denominator using <code>log1p</code> and <code>expm1</code>. <strong>Answer:</strong> -expm1(-n log1p(r)).</li>
+<li><strong>Zero rate:</strong> What is A for L=$1,200 and n=12 when r=0? <strong>Answer:</strong> $100.</li>
+<li><strong>Display rounding:</strong> Must displayed two-decimal values be used internally? <strong>Answer:</strong> No; retain calculation precision unless the contract specifies rounding.</li>
+<li><strong>Cent rounding:</strong> Round 1.005 to cents using ROUND_HALF_UP. <strong>Answer:</strong> 1.01.</li>
+<li><strong>First interest:</strong> What is interest on $10,000 at 0.5%? <strong>Answer:</strong> $50.00.</li>
+<li><strong>Principal identity:</strong> State the row identity. <strong>Answer:</strong> Payment = Interest + Principal.</li>
+<li><strong>Balance identity:</strong> State the closing-balance identity. <strong>Answer:</strong> Closing = Opening - Principal.</li>
+<li><strong>Continuity:</strong> What must next month's opening balance equal? <strong>Answer:</strong> The prior month's closing balance.</li>
+<li><strong>Principal total:</strong> What should the sum of principal reductions equal? <strong>Answer:</strong> The original principal booked to cents.</li>
+<li><strong>Final adjustment:</strong> Why may the last installment differ? <strong>Answer:</strong> Rounding can leave a small residual amount due.</li>
+<li><strong>Exact cent validation:</strong> Should a Decimal-based cent schedule require an approximate zero final balance? <strong>Answer:</strong> No; require exactly 0.00 under the specified policy.</li>
+<li><strong>Rate convention:</strong> Why must rate units match payment intervals? <strong>Answer:</strong> Using an annual rate as a monthly rate changes interest and payment calculations incorrectly.</li>
+<li><strong>Real lender:</strong> Does the educational rounding policy necessarily match the lender's system? <strong>Answer:</strong> No; contractual conventions must be verified.</li>
+</ol>
+<h2 id="12-acceptance-checklist">12. Acceptance checklist</h2>
+<p>Document rate and frequency units, floating-point or decimal policy, rounding mode and stage, installment rounding, final-payment adjustment, input constraints, handling of zero rates, and row and total reconciliations. Test small-rate and maturity edge cases before production use.</p>
+<h2 id="13-publication-status-and-next-section">13. Publication status and next section</h2>
+<p>This section includes stable formulas, cent-rounding conventions, reconciliation rules, fourteen worked exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.13 — Chapter Project — Loan and Mortgage Analyzer.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.11-effective-borrowing-cost.html">Previous · 11.11 — Effective Borrowing Cost</a><a href="11.13-chapter-project-loan-and-mortgage-analyzer.html">Next · 11.13 — Chapter Project — Loan and Mortgage Analyzer</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.5 — APIs and Financial Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="195--apis-and-financial-data">19.5 — APIs and Financial Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain financial API requests and responses; interpret status codes and pagination; protect credentials; distinguish observation, publication and retrieval times; validate response contracts; implement bounded retry policies; and preserve provenance for reproducible analysis.</p>
+<h2 id="1-what-is-a-financial-data-api">1. What is a financial data API?</h2>
+<p>An application programming interface (API) exposes a defined way to request or receive data. A financial API might provide prices, quotes, reference data, corporate actions or account transactions. A request specifies an endpoint and parameters; a response contains status, headers and a body under the provider's contract.</p>
+<p>A successful request does not prove the data are complete, current or appropriate. Confirm coverage, delay, source, currency, price type, revisions, licensing and permitted usage.</p>
+<h2 id="2-request-components">2. Request components</h2>
+<p>A typical HTTPS request includes:</p>
+<ul>
+<li>Method, such as GET for retrieving a resource.</li>
+<li>Endpoint and query parameters, such as instrument and date range.</li>
+<li>Authentication, often an API token or another provider-specific mechanism.</li>
+<li>Headers describing accepted format or client identity.</li>
+<li>Timeout and retry policy appropriate to the operation.</li>
+</ul>
+<p>Follow the provider's documentation. Do not place secrets in source code, repository files or URLs that may be logged. Use an approved secret store or environment configuration, and avoid printing authorization headers.</p>
+<h2 id="3-synthetic-response-contract">3. Synthetic response contract</h2>
+<p>The following is a fictional JSON response, not a live provider endpoint:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="json"><code>{
+  "records": [
+    {"instrument": "EXAMPLE", "date": "2026-01-05", "close": "100.00", "currency": "USD"},
+    {"instrument": "EXAMPLE", "date": "2026-01-06", "close": "101.50", "currency": "USD"}
+  ],
+  "next_cursor": null
+}</code></pre>
+<p>Under this illustrative contract, close is decimal text, dates are observation dates and <code>next_cursor</code> indicates another page or null when complete. The return from 100.00 to 101.50 is <strong>1.5%</strong>, assuming comparable records. A production provider may use different types and pagination rules.</p>
+<h2 id="4-status-codes-and-errors">4. Status codes and errors</h2>
+<p>Responses can report successful retrieval, invalid requests, authentication or authorization failures, rate limits, or server errors. Interpret status codes according to the HTTP and provider contract; an error response may have a different body schema than a successful response.</p>
+<p>A successful status can still contain an empty dataset, a partial page or stale data. Validate the response body and completeness separately.</p>
+<h2 id="5-timeouts-and-retries">5. Timeouts and retries</h2>
+<p>Set explicit connection and response timeouts in a real client. Retry only operations and error conditions for which retry is safe and permitted. A bounded exponential-backoff policy with jitter can reduce synchronized retries; honor a valid provider <code>Retry-After</code> instruction where applicable. Define a maximum attempt count and total deadline.</p>
+<p>GET is generally intended to be safe, but provider behavior and billing can still matter. Never blindly retry a write: idempotency, side effects and provider-specific idempotency keys must be assessed. Authentication failures and invalid input normally require correction rather than repeated retries.</p>
+<h2 id="6-rate-limits">6. Rate limits</h2>
+<p>Providers may limit requests per second, minute, account or endpoint. A limit response can include retry guidance. Handle it according to the contract, use bounded backoff and avoid overwhelming the service. Rate limits and billing policies can change; check the current provider documentation before configuring a live client.</p>
+<p>Batch requests and caching can reduce traffic where supported, but cached market data may be stale. Record cache age and source time.</p>
+<h2 id="7-pagination-and-completeness">7. Pagination and completeness</h2>
+<p>Large result sets may be split across pages using cursors, offsets or links. Continue until the documented completion condition is met; handle repeated cursors, missing cursors, duplicate records and page failures explicitly.</p>
+<p>A cursor is an opaque provider value unless the contract says otherwise. A successful first page is not evidence of a complete dataset. If a page fails, report incomplete status rather than silently returning a partial dataset as complete.</p>
+<h2 id="8-time-semantics-and-revisions">8. Time semantics and revisions</h2>
+<p>Distinguish event or observation time, publication time, retrieval time and ingestion time. A daily date is not an instant and does not necessarily indicate when information became available. Timezones, market calendars and provider corrections matter.</p>
+<p>For historical analysis, current revised data may contain information unavailable at the decision time. Preserve point-in-time versions and availability timestamps when the source provides them; do not claim point-in-time correctness without sufficient evidence.</p>
+<h2 id="9-schema-and-decimal-values">9. Schema and decimal values</h2>
+<p>Validate top-level structure, required fields, numeric representation, instrument, date and currency before calculating. A missing key, null and zero are different. JSON floating-point numbers can introduce binary representation effects; a documented decimal-string contract can be parsed with <code>Decimal</code>.</p>
+<p>Do not silently coerce malformed prices or substitute zero. Define how schema changes and unexpected fields are handled.</p>
+<h2 id="10-security-and-licensing">10. Security and licensing</h2>
+<p>Use approved credential storage, least privilege and TLS according to organizational policy. Keep tokens out of logs and example files; redact request metadata where needed. Review provider terms for retention, redistribution and permissible use.</p>
+<p>This section uses only synthetic responses and does not call a live financial service.</p>
+<h2 id="11-provenance-and-reproducibility">11. Provenance and reproducibility</h2>
+<p>Record provider, endpoint identifier without secrets, request parameters, retrieval time, page identifiers, response status, schema and code versions, and appropriate raw-byte hashes. Preserve raw responses where permitted. A checksum identifies the bytes hashed; it does not prove the response is complete, authentic or financially correct.</p>
+<h2 id="12-reference-implementation">12. Reference implementation</h2>
+<p>Save as <code>financial_api_basics.py</code>. The example uses an injected mock fetch function. It validates synthetic pages, detects repeated cursors and duplicate records, and enforces a maximum page count. It performs no network access, authentication or retries.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = {"instrument", "date", "close", "currency"}
+
+from typing import TypedDict, Callable, Optional
+
+
+class Record(TypedDict):
+    instrument: str
+    date: date
+    close: Decimal
+    currency: str
+
+
+def parse_page(payload: object) -&gt; tuple[list[Record], Optional[str]]:
+    if not isinstance(payload, dict) or set(payload) != {"records", "next_cursor"}:
+        raise ValueError("invalid page object")
+    records = payload["records"]
+    cursor = payload["next_cursor"]
+    if not isinstance(records, list):
+        raise ValueError("records must be a list")
+    if cursor is not None and (not isinstance(cursor, str) or not cursor):
+        raise ValueError("cursor must be nonempty text or null")
+    parsed: list[Record] = []
+    for row in records:
+        if not isinstance(row, dict) or set(row) != FIELDS:
+            raise ValueError("invalid record fields")
+        if any(not isinstance(row[k], str) for k in FIELDS):
+            raise ValueError("all record fields must be strings")
+        if not row["instrument"].strip() or row["currency"] != "USD":
+            raise ValueError("instrument and USD currency required")
+        try:
+            day = date.fromisoformat(row["date"])
+            close = Decimal(row["close"])
+        except (ValueError, InvalidOperation) as exc:
+            raise ValueError("invalid date or close") from exc
+        if not close.is_finite() or close &lt;= 0:
+            raise ValueError("positive finite close required")
+        parsed.append(
+            {
+                "instrument": row["instrument"].strip(),
+                "date": day,
+                "close": close,
+                "currency": row["currency"],
+            }
+        )
+    return parsed, cursor
+
+
+def collect_pages(
+    fetch: Callable[[Optional[str]], object], max_pages: int = 10
+) -&gt; list[Record]:
+    if type(max_pages) is not int or max_pages &lt; 1:
+        raise ValueError("positive integer page limit required")
+    cursor = None
+    seen_cursors = set()
+    seen_records = set()
+    output = []
+    for _ in range(max_pages):
+        payload = fetch(cursor)
+        records, next_cursor = parse_page(payload)
+        for row in records:
+            key = (row["instrument"], row["date"])
+            if key in seen_records:
+                raise ValueError("duplicate instrument/date")
+            seen_records.add(key)
+            output.append(row)
+        if next_cursor is None:
+            return output
+        if next_cursor in seen_cursors:
+            raise ValueError("repeated cursor")
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+    raise RuntimeError("page limit reached; result incomplete")
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+def mock_fetch(cursor: Optional[str]) -&gt; dict[str, object]:
+    pages: dict[Optional[str], dict[str, object]] = {
+        None: {
+            "records": [
+                {
+                    "instrument": "EXAMPLE",
+                    "date": "2026-01-05",
+                    "close": "100.00",
+                    "currency": "USD",
+                }
+            ],
+            "next_cursor": "p2",
+        },
+        "p2": {
+            "records": [
+                {
+                    "instrument": "EXAMPLE",
+                    "date": "2026-01-06",
+                    "close": "101.50",
+                    "currency": "USD",
+                }
+            ],
+            "next_cursor": None,
+        },
+    }
+    return pages[cursor]
+
+
+class ApiTests(unittest.TestCase):
+    def test_two_pages(self) -&gt; None:
+        self.assertEqual(len(collect_pages(mock_fetch)), 2)
+
+    def test_return(self) -&gt; None:
+        rows = collect_pages(mock_fetch)
+        self.assertEqual(simple_return(rows[0]["close"], rows[1]["close"]), Decimal(".015"))
+
+    def test_empty_complete(self) -&gt; None:
+        self.assertEqual(collect_pages(lambda _: {"records": [], "next_cursor": None}), [])
+
+    def test_repeated_cursor(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            collect_pages(lambda _: {"records": [], "next_cursor": "again"})
+
+    def test_page_limit(self) -&gt; None:
+        with self.assertRaises(RuntimeError):
+            collect_pages(mock_fetch, max_pages=1)
+
+    def test_missing_field(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_page({"records": [{"instrument": "X"}], "next_cursor": None})
+
+    def test_null_price(self) -&gt; None:
+        bad = {
+            "records": [
+                {"instrument": "X", "date": "2026-01-01", "close": None, "currency": "USD"}
+            ],
+            "next_cursor": None,
+        }
+        with self.assertRaises(ValueError):
+            parse_page(bad)
+
+    def test_bad_cursor(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_page({"records": [], "next_cursor": ""})
+
+    def test_nonfinite_price(self) -&gt; None:
+        bad = {
+            "records": [
+                {"instrument": "X", "date": "2026-01-01", "close": "NaN", "currency": "USD"}
+            ],
+            "next_cursor": None,
+        }
+        with self.assertRaises(ValueError):
+            parse_page(bad)
+
+    def test_duplicate_records(self) -&gt; None:
+        row = {"instrument": "X", "date": "2026-01-01", "close": "1", "currency": "USD"}
+        with self.assertRaises(ValueError):
+            collect_pages(lambda _: {"records": [row, row], "next_cursor": None})
+
+
+if __name__ == "__main__":
+    rows = collect_pages(mock_fetch)
+    print("records:", rows)
+    print("simple return:", simple_return(rows[0]["close"], rows[1]["close"]))
+    unittest.main(verbosity=2)</code></pre>
+<p>As in Section 19.1, <code>simple_return</code> subtracts the starting price before dividing and rounds the exact result once to 34 significant digits using half-even rounding. A private decimal context isolates the calculation from caller settings. The helper accepts a zero ending price and raises <code>ValueError</code> if a nonzero return would round to zero. Currency rounding and input size limits require separate policies.</p>
+<p>The collector assumes unique instrument/date records, preserves provider order and stores all rows in memory. It does not check price type, venue, response timestamps, HTTP status, authentication, network timeouts, retries or provider-specific completeness. A live implementation needs a provider-specific contract and appropriate security and resource controls.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python financial_api_basics.py
+python -m compileall -q financial_api_basics.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify a live API integration, financial data quality or production readiness.</p>
+<h2 id="13-twelve-step-hands-on-lab">13. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define a fictional endpoint's data category and usage purpose.</li>
+<li>Document the response fields and decimal-string price policy.</li>
+<li>Identify the initial cursor and completion condition.</li>
+<li>Save the mock implementation; record Python version.</li>
+<li>Retrieve both synthetic pages and count records.</li>
+<li>Calculate the return and compare with 1.5%.</li>
+<li>Force a repeated cursor and inspect the error.</li>
+<li>Limit collection to one page and confirm incomplete status.</li>
+<li>Introduce a null price and duplicate record.</li>
+<li>Design a bounded timeout and retry policy for a hypothetical provider without contacting it.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record provenance, availability-time gaps and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="14-forty-worked-exercises">14. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>API:</strong> What is it? <strong>Answer:</strong> An interface for requesting or receiving defined resources.</li>
+<li><strong>GET:</strong> Typical purpose? <strong>Answer:</strong> Retrieve a resource under the provider contract.</li>
+<li><strong>Token:</strong> Store in source code? <strong>Answer:</strong> No; use approved secret handling.</li>
+<li><strong>HTTPS:</strong> Why use it? <strong>Answer:</strong> To protect transport according to the client and provider security configuration.</li>
+<li><strong>Status:</strong> Does success prove data completeness? <strong>Answer:</strong> No.</li>
+<li><strong>Page:</strong> Does the first page prove all records were retrieved? <strong>Answer:</strong> No.</li>
+<li><strong>Cursor:</strong> Should it be interpreted without documentation? <strong>Answer:</strong> No; treat it as opaque.</li>
+<li><strong>Repeated cursor:</strong> What does the example do? <strong>Answer:</strong> Raise an error.</li>
+<li><strong>Page limit:</strong> What happens when reached before completion? <strong>Answer:</strong> Report an incomplete result.</li>
+<li><strong>Empty final page:</strong> Is it allowed in the mock contract? <strong>Answer:</strong> Yes.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 1.5%.</li>
+<li><strong>Price representation:</strong> Is close a JSON number in the mock? <strong>Answer:</strong> No; it is a string.</li>
+<li><strong>Null close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN close:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Is EUR accepted by the mock? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate key:</strong> What identity does the example use? <strong>Answer:</strong> Instrument and date.</li>
+<li><strong>Venue:</strong> Is that key universally sufficient? <strong>Answer:</strong> No.</li>
+<li><strong>Timeout:</strong> Why specify one? <strong>Answer:</strong> To avoid waiting indefinitely.</li>
+<li><strong>Rate limit:</strong> Should a client retry immediately forever? <strong>Answer:</strong> No.</li>
+<li><strong>Backoff:</strong> Why add jitter? <strong>Answer:</strong> To reduce synchronized retry bursts.</li>
+<li><strong>Retry-After:</strong> How handle it? <strong>Answer:</strong> Follow a valid provider instruction within the client's bounded policy.</li>
+<li><strong>Write retry:</strong> Always safe? <strong>Answer:</strong> No; check idempotency and side effects.</li>
+<li><strong>Authentication failure:</strong> Is repeated retry usually a fix? <strong>Answer:</strong> No; correct access or credentials.</li>
+<li><strong>Observation date:</strong> Is it publication time? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Retrieval time:</strong> Meaning? <strong>Answer:</strong> When the client obtained the response.</li>
+<li><strong>Revision:</strong> Can historical data change? <strong>Answer:</strong> Yes.</li>
+<li><strong>Look-ahead:</strong> What can cause it? <strong>Answer:</strong> Using information before it was available.</li>
+<li><strong>Current data:</strong> Automatically point-in-time? <strong>Answer:</strong> No.</li>
+<li><strong>Hash:</strong> What does it identify? <strong>Answer:</strong> The hashed bytes.</li>
+<li><strong>Hash:</strong> Does it prove authenticity? <strong>Answer:</strong> No.</li>
+<li><strong>Logs:</strong> Include tokens? <strong>Answer:</strong> No.</li>
+<li><strong>License:</strong> Does access guarantee redistribution rights? <strong>Answer:</strong> No.</li>
+<li><strong>Cache:</strong> Is it always fresh? <strong>Answer:</strong> No.</li>
+<li><strong>Provider limit:</strong> Can it change? <strong>Answer:</strong> Yes; check current documentation.</li>
+<li><strong>Partial failure:</strong> Report complete results? <strong>Answer:</strong> No.</li>
+<li><strong>Order:</strong> Does the mock sort records? <strong>Answer:</strong> No; it preserves provider order.</li>
+<li><strong>Memory:</strong> Is the collector streaming without retention? <strong>Answer:</strong> No.</li>
+<li><strong>Network:</strong> Does this code call a live API? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Were they run merely because they are included? <strong>Answer:</strong> No.</li>
+<li><strong>Quality:</strong> Does parsing certify financial correctness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Authentication failure</td>
+<td>Missing, expired or unauthorized credentials</td>
+<td>Check approved access without exposing secrets</td>
+</tr>
+<tr class="even">
+<td>Repeated rate-limit responses</td>
+<td>Request rate exceeds provider policy</td>
+<td>Honor retry guidance and bounded backoff</td>
+</tr>
+<tr class="odd">
+<td>Missing records</td>
+<td>Pagination stopped early</td>
+<td>Check completion marker and page evidence</td>
+</tr>
+<tr class="even">
+<td>Duplicate record error</td>
+<td>Revision, retry or incomplete key</td>
+<td>Review provider identity and version semantics</td>
+</tr>
+<tr class="odd">
+<td>Stale price</td>
+<td>Delayed feed or cache</td>
+<td>Inspect observation and retrieval times</td>
+</tr>
+<tr class="even">
+<td>Historical analysis uses future data</td>
+<td>Availability time absent</td>
+<td>Review publication and revision history</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="16-publication-status">16. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.6 — Parsing and Validation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/json.html">Python json</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110">HTTP semantics, RFC 9110</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.04-excel-data.html">Previous · 19.4 — Excel Data</a><a href="19.06-parsing-and-validation.html">Next · 19.6 — Parsing and Validation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

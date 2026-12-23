@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.1 — The Time Value of Money</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="91--the-time-value-of-money">9.1 — The Time Value of Money</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain why a monetary amount needs a date, translate a single payment between dates under an explicit rate assumption, compare alternatives at a common date, and distinguish financial discounting from purchasing-power adjustment. Implement a small, checked Python model without treating its assumed rate as a forecast.</p>
+<h2 id="money-has-a-date">Money has a date</h2>
+<p>An offer of 1,000 today and an offer of 1,080 in two years are different dated claims. Comparing 1,080 with 1,000 alone leaves out the opportunity to use the earlier money during those two years. Time value calculations establish a common valuation date before comparing the amounts. The California Board of Equalization introduces this common-date principle in its time value of money training [1].</p>
+<p>The calculation requires assumptions. In this section, use one currency, deterministic payments, a constant effective rate per period, and a nonnegative whole number of periods. Assume no fees, taxes, interim deposits, withdrawals, or payment default. The same accumulation rule applies throughout the comparison. These assumptions define an illustrative equivalence model, not a recommendation or a promise that an investment will earn the supplied rate.</p>
+<p>A positive rate makes earlier availability valuable within this model. At zero rate, equal amounts at different dates are mathematically equivalent. At a negative rate greater than −100% per period, a positive balance shrinks as time advances. Therefore, “money today is always worth more” is too broad without specifying the rate and comparison assumptions.</p>
+<h2 id="a-minimal-dated-payment-model">A minimal dated-payment model</h2>
+<p>Let P be an amount at time 0, i the effective rate for one period, and n the number of those periods. For this introductory compound model, define the accumulation factor</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">a(i,n)=(1+i)^n.</annotation></semantics></math></span></p>
+<p>The factor has no currency unit. Multiplying P by it preserves the currency unit while moving the valuation date forward:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi><mspace width="0.167em"></mspace><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">F=P\,a(i,n).</annotation></semantics></math></span></p>
+<p>Conversely, a payment F at time n has the time-0 equivalent</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mfrac><mi>F</mi><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\frac{F}{a(i,n)}.</annotation></semantics></math></span></p>
+<p>These equations preview the dedicated present-value, future-value, and compounding sections that follow. Here their purpose is to make dated equivalence concrete. Multiplication and division use the same factor; discounting does not mean subtracting n times the interest rate.</p>
+<p>If a period is a year, i must be an effective annual rate. If a period is a month, i must be an effective monthly rate. A nominal annual quote cannot be inserted as a monthly rate. Rate conversion is developed later in the chapter. Calendar dates, partial periods, and contractual day-count rules are outside this opening model.</p>
+<h2 id="compare-the-two-offers-at-one-date">Compare the two offers at one date</h2>
+<p>Suppose the illustrative opportunity rate is 5% effective annually. The following are original comparison alternatives; they are not market quotations.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Alternative</th>
+<th style="text-align: right;">Amount received</th>
+<th>Receipt time</th>
+<th style="text-align: right;">Equivalent at time 0</th>
+<th style="text-align: right;">Equivalent at year 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">1,000.00</td>
+<td>Today</td>
+<td style="text-align: right;">1,000.00</td>
+<td style="text-align: right;">1,102.50</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">1,080.00</td>
+<td>End of year 2</td>
+<td style="text-align: right;">979.59</td>
+<td style="text-align: right;">1,080.00</td>
+</tr>
+</tbody>
+</table>
+</div><p>For A, the year-2 equivalent is 1,000 × 1.05² = 1,102.50. For B, the time-0 equivalent is 1,080 / 1.05² ≈ 979.5918367. Under the stated assumptions, A has the larger equivalent amount at either common date. The comparison is internally consistent because the positive common accumulation factor preserves ordering.</p>
+<p>Receiving B later is not inherently better just because its printed amount is larger. Nor does this calculation decide a real choice when credit quality, liquidity restrictions, currency, tax treatment, or payment uncertainty differ. Those differences require additional modeling rather than silently changing the meaning of i.</p>
+<p>Keep full precision during the calculation and round only for display. The table’s 979.59 is a displayed approximation, not the input used to reverse the calculation.</p>
+<h2 id="equivalence-is-not-an-extra-cash-flow">Equivalence is not an extra cash flow</h2>
+<p>“1,000 today is equivalent to 1,102.50 in two years at 5%” describes two representations of value. It does not say that an account receives both amounts. A lender’s initial cash outflow would carry a negative sign and a later receipt a positive sign. Reversing the viewpoint reverses both signs. The Python helper below preserves the sign of the amount it translates; it does not infer a full loan contract or create an offsetting payment.</p>
+<p>The model has useful consistency checks:</p>
+<ul>
+<li>At n = 0, the accumulation factor is one.</li>
+<li>At i = 0, the accumulation factor is one for every allowed n.</li>
+<li>Moving a value forward and then backward with the same rate and term recovers it within numerical tolerance.</li>
+<li>Splitting a horizon into m and n periods gives a(i,m+n) = a(i,m)a(i,n) when the rate remains constant.</li>
+</ul>
+<p>These checks reveal more than comparing only one displayed answer with a calculator.</p>
+<h2 id="discounting-and-inflation-answer-different-questions">Discounting and inflation answer different questions</h2>
+<p>An assumed opportunity rate translates dated monetary value. An inflation adjustment translates purchasing-power units. They need not use the same percentage.</p>
+<p>For an explicitly separate synthetic assumption of 2% price inflation over one year, a nominal year-end balance of 1,050 has purchasing power of 1,050/1.02 ≈ 1,029.41 in today’s currency purchasing-power units. This is not its time-0 financial value discounted at 5%, which is 1,000. Nominal cash flows and real cash flows must be paired with consistent valuation assumptions; the two adjustments should not be substituted casually.</p>
+<h2 id="standalone-python-lab">Standalone Python lab</h2>
+<p>Save the complete listing as <code>tvm_introduction.py</code>. It uses only the Python standard library. Run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python tvm_introduction.py
+python -m compileall -q tvm_introduction.py</code></pre>
+<p>On Windows, <code>py -3.12</code> may replace <code>python</code>. Runtime checks for this publication used Python 3.12.14 on Linux; Windows execution was not performed.</p>
+<p>The helper accepts finite real numeric amounts and rates, excludes booleans, requires a built-in integer term, and restricts i &gt; −1. Signed amounts are supported. Numerical overflow, zero accumulation caused by underflow, nonfinite output, and total loss of a nonzero translated amount are rejected. A nonzero scalar that becomes zero during conversion to float is rejected. This is an introductory float implementation: it does not implement decimal settlement rounding, arbitrary precision, fractional periods, or a production rate convention. Subnormal results can still have reduced relative precision even when nonzero.</p>
+<p>For a very small periodic rate, forming <code>1 + rate</code> can round to 1 before the power is taken. The listing computes the accumulation factor with <code>math.exp(periods * math.log1p(rate))</code>. For example, a rate of 1e-17 over 10¹⁶ periods gives a factor near 1.10517. This extreme input illustrates rounding, not a realistic investment horizon.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Single-payment equivalence under an explicitly supplied periodic rate."""
+import math
+from numbers import Real
+from fractions import Fraction
+import unittest
+
+
+def finite_real(value: object, name: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f'{name} must be a real number, not bool')
+    result = float(value)
+    if result == 0 and value != 0:
+        raise ValueError('nonzero input underflowed during float conversion')
+    if not math.isfinite(result):
+        raise ValueError(f'{name} must be finite')
+    return result
+
+
+def accumulation(rate: object, periods: object) -&gt; float:
+    rate = finite_real(rate, 'rate')
+    if rate &lt;= -1:
+        raise ValueError('rate must exceed -1')
+    if isinstance(periods, bool) or not isinstance(periods, int):
+        raise TypeError('periods must be an integer, not bool')
+    if periods &lt; 0:
+        raise ValueError('periods must be nonnegative')
+    try:
+        factor = math.exp(periods * math.log1p(rate))
+    except OverflowError as exc:
+        raise ValueError('accumulation overflow') from exc
+    if not math.isfinite(factor) or factor &lt;= 0:
+        raise ValueError('accumulation outside supported float range')
+    return factor
+
+
+def equivalent(amount: object, rate: object, periods: object, *, to_future: object) -&gt; float:
+    amount = finite_real(amount, 'amount')
+    if not isinstance(to_future, bool):
+        raise TypeError('to_future must be bool')
+    factor = accumulation(rate, periods)
+    result = amount * factor if to_future else amount / factor
+    if not math.isfinite(result) or (amount != 0 and result == 0):
+        raise ValueError('equivalent amount outside supported float range')
+    return result
+
+
+class TVMIntroductionTests(unittest.TestCase):
+    def test_01_one_period_equivalence(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            equivalent(Fraction(1, 1&lt;&lt;2000), .05, 1, to_future=True)
+        self.assertAlmostEqual(equivalent(1000, .05, 1, to_future=True), 1050)
+        self.assertAlmostEqual(equivalent(1050, .05, 1, to_future=False), 1000)
+
+    def test_02_common_date_comparison(self) -&gt; None:
+        later_today = equivalent(1080, .05, 2, to_future=False)
+        self.assertAlmostEqual(later_today, 979.5918367346939)
+        self.assertGreater(1000, later_today)
+        self.assertGreater(equivalent(1000, .05, 2, to_future=True), 1080)
+
+    def test_03_round_trip_and_composition(self) -&gt; None:
+        future = equivalent(1234.56, .03, 7, to_future=True)
+        self.assertAlmostEqual(equivalent(future, .03, 7, to_future=False), 1234.56)
+        self.assertAlmostEqual(accumulation(.03, 2)*accumulation(.03, 5), accumulation(.03, 7))
+
+    def test_04_zero_time_and_zero_rate(self) -&gt; None:
+        self.assertEqual(equivalent(1000, .05, 0, to_future=True), 1000)
+        self.assertEqual(equivalent(1000, 0, 20, to_future=False), 1000)
+
+    def test_05_negative_rate_and_signed_amount(self) -&gt; None:
+        self.assertAlmostEqual(equivalent(1000, -.02, 1, to_future=True), 980)
+        self.assertGreater(equivalent(1000, -.02, 1, to_future=False), 1000)
+        self.assertAlmostEqual(equivalent(-1000, .05, 1, to_future=True), -1050)
+
+    def test_06_invalid_inputs(self) -&gt; None:
+        for bad in [True, '0.05', None]:
+            with self.assertRaises(TypeError): accumulation(bad, 2)
+        for bad in [float('nan'), float('inf'), -1, -1.2]:
+            with self.assertRaises(ValueError): accumulation(bad, 2)
+        for bad in [True, 2.5, '2']:
+            with self.assertRaises(TypeError): accumulation(.05, bad)
+        with self.assertRaises(ValueError): accumulation(.05, -1)
+        with self.assertRaises(TypeError): equivalent(1, .05, 1, to_future=1)
+        with self.assertRaises(ValueError): equivalent(float('nan'), .05, 1, to_future=True)
+
+    def test_07_float_range_failures(self) -&gt; None:
+        with self.assertRaises(ValueError): accumulation(1, 2000)
+        with self.assertRaises(ValueError): accumulation(-.5, 2000)
+        with self.assertRaises(ValueError): equivalent(1e308, 1, 2, to_future=True)
+        with self.assertRaises(ValueError): equivalent(5e-324, 1, 1, to_future=False)
+
+    def test_08_purchasing_power_is_separate(self) -&gt; None:
+        nominal_future = equivalent(1000, .05, 1, to_future=True)
+        real_in_today_units = nominal_future / 1.02
+        self.assertAlmostEqual(real_in_today_units, 1029.4117647058824)
+        self.assertNotAlmostEqual(real_in_today_units, 1000)
+
+
+if __name__ == '__main__':
+    print(f'1000 today -&gt; {equivalent(1000, .05, 2, to_future=True):.2f} in two years')
+    print(f'1080 in two years -&gt; {equivalent(1080, .05, 2, to_future=False):.2f} today')
+    unittest.main(verbosity=2)</code></pre>
+<p>Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>1000 today -&gt; 1102.50 in two years
+1080 in two years -&gt; 979.59 today</code></pre>
+<p>Eight reference tests pass, and compilation succeeds. The tests cover one-period equivalence, the common-date comparison, inverse and composition identities, zero rate and time, negative rates and signed amounts, rejected inputs, numerical range failures, and a separate purchasing-power calculation. No external data or network access is needed to run the lab.</p>
+<h2 id="practice-and-interpretation">Practice and interpretation</h2>
+<ol type="1">
+<li>Translate 2,000 today to three years at 4% effective annually. Then translate the result back. Expected future equivalent: 2,249.728; display 2,249.73 only at the end.</li>
+<li>Compare 500 today with 525 in one year at 5%. Expected result: equal under this model. Explain why changing risk or liquidity assumptions could change a practical decision.</li>
+<li>Set the rate to −2% for one year. Expected forward equivalent of 1,000: 980; the present equivalent of a future 1,000 exceeds 1,000.</li>
+<li>Explain why feeding 5 rather than .05 specifies 500% per period rather than 5%. Numeric validation cannot infer which percentage the author intended.</li>
+<li>Explain why a two-year term with a monthly effective rate is ambiguous until the term is expressed in matching monthly periods.</li>
+</ol>
+<p>The governing habit is to identify the amount, valuation date, payment date, periodic rate, and assumptions before calculating. Next: <strong>9.2 — Financial Timelines</strong>.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><a href="https://boe.ca.gov/info/tvm/lesson1.html">California State Board of Equalization — Time Value of Money, Lesson 1</a>. Primary public training reference for dated comparisons and the direction of compounding and discounting. This section independently develops its algebra, examples, and implementation.</li>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/how-does-compound-interest-work-en-1683/">Consumer Financial Protection Bureau — How does compound interest work?</a>. Primary explanatory reference for interest earned on accumulated interest.</li>
+<li><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 math documentation</a> and <a href="https://docs.python.org/3.12/library/unittest.html">unittest documentation</a>. Standard-library interfaces used by the checked implementation.</li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition completed by the author. Review checked date and rate units, signed amounts, common-date ranking, inverse identities, zero and negative rates, original examples, source attribution, and executable listing consistency. This author review is not independent certification. Eight reference tests and compilation passed on the recorded Linux runtime. No external charts, data, or source prose are reproduced.</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-08/8.14-exercises-and-applied-problems.html">Previous · 8.14 — Exercises and Applied Problems</a><a href="9.02-financial-timelines.html">Next · 9.2 — Financial Timelines</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

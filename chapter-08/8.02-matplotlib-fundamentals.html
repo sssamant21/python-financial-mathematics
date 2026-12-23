@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.2 — Matplotlib Fundamentals</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="82--matplotlib-fundamentals">8.2 — Matplotlib Fundamentals</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-purpose">1. Purpose</h2>
+<p><strong>Array inputs.</strong> Pass plain NumPy arrays. The lab rejects subclasses, including masked arrays, because a downstream operation can count the stored value behind a mask. Use NaN only where the stated field permits missing observations.</p>
+<p>Matplotlib turns numerical arrays into figures whose data, labels, layout, and export settings can be controlled in Python. Section 8.1 established why that control matters. This section explains the objects that make it possible, then builds a complete two-panel financial illustration.</p>
+<p>The central habit is to keep explicit references to the figure and its plotting areas. That makes it easier to place each series correctly, test the plotted values, save the intended figure, and release it when work finishes. These habits become more valuable as a report grows beyond one chart.</p>
+<h2 id="2-learning-objectives">2. Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Distinguish Figure, Axes, Axis, and Artist objects.</li>
+<li>Use <code>plt.subplots</code> and explicit Axes methods to create and configure charts.</li>
+<li>Explain subplot return shapes and shared horizontal axes.</li>
+<li>Add labels, legends, observation markers, reference lines, and an annotation.</li>
+<li>Apply temporary style settings without leaving global defaults changed.</li>
+<li>Export PNG and SVG files and close the correct figure.</li>
+<li>Separate numerical validation, object-level tests, and visual inspection.</li>
+</ol>
+<p>Prerequisites: Section 8.1, NumPy arrays, functions, exceptions, and basic unit testing. The financial example is a fixed-rate illustration; detailed time-value-of-money theory follows in Chapter 9.</p>
+<h2 id="3-the-objects-behind-a-chart">3. The Objects Behind a Chart</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Object</th>
+<th>Responsibility</th>
+<th>Example in this section</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Figure</code></td>
+<td>The complete output container</td>
+<td><code>fig</code>, holding two panels and the overall title</td>
+</tr>
+<tr class="even">
+<td><code>Axes</code></td>
+<td>A plotting area with data, labels, and its own coordinate system</td>
+<td><code>balance_ax</code> and <code>gain_ax</code></td>
+</tr>
+<tr class="odd">
+<td><code>Axis</code></td>
+<td>Scale, ticks, and tick labels for a coordinate direction</td>
+<td><code>balance_ax.yaxis</code></td>
+</tr>
+<tr class="even">
+<td><code>Artist</code></td>
+<td>A drawable object</td>
+<td>A line, annotation, legend, or text label</td>
+</tr>
+</tbody>
+</table>
+</div><p>An Axes is not an Axis. “Axes” is the class name for one plotting area, even when referring to a single instance. Most familiar visible objects are Artists [1].</p>
+<p>For example, the opening-principal reference line belongs to the upper Axes. The figure-wide title belongs to the Figure. Setting a y-label on the lower Axes does not label the upper one. Keeping these relationships explicit prevents configuration from landing on an unintended panel.</p>
+<h2 id="4-pyplot-and-explicit-object-methods">4. pyplot and Explicit Object Methods</h2>
+<p>The conventional import is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import matplotlib.pyplot as plt</code></pre>
+<p><code>pyplot</code> provides figure creation and an interface that can operate on the current plotting state. Explicit object methods identify the target directly:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>fig, ax = plt.subplots()
+ax.plot([0, 1, 2], [1000, 1050, 1102.5], label="Illustrative balance")
+ax.set_xlabel("Elapsed years")
+ax.set_ylabel("USD")
+ax.legend()</code></pre>
+<p>This snippet is introductory and is not the complete lab. Its <code>fig</code> must eventually be saved or displayed and then closed as appropriate. In the complete program, <code>build_figure</code> returns the objects and the caller handles their lifecycle.</p>
+<p><code>ax.plot</code> returns a list of line Artists, even when it creates only one line. Unpack the single result with a trailing comma:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>line, = ax.plot(x, values, marker="o")
+line.set_linewidth(2)</code></pre>
+<p>Here <code>x</code> and <code>values</code> stand for already validated arrays. The unpacking also expresses the expectation that exactly one line was created. Styling can be supplied when drawing or changed through the returned Artist [1].</p>
+<h2 id="5-subplots-and-predictable-return-shapes">5. Subplots and Predictable Return Shapes</h2>
+<p>By default, <code>plt.subplots()</code> returns one Axes, whereas <code>plt.subplots(2, 1)</code> returns a one-dimensional array of Axes. A grid with multiple rows and columns returns a two-dimensional array. This shape reduction can surprise a helper that expects consistent indexing.</p>
+<p>Use <code>squeeze=False</code> to retain a two-dimensional Axes array [2]:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>fig, axes = plt.subplots(2, 1, squeeze=False, sharex=True,
+                         figsize=(8, 6), layout="constrained")
+balance_ax, gain_ax = axes[:, 0]</code></pre>
+<p>The array shape is <code>(2, 1)</code>. <code>axes[0, 0]</code> is the upper panel and <code>axes[1, 0]</code> the lower panel. The array is a container of Axes references; it is not another plotting area.</p>
+<p><code>sharex=True</code> links the horizontal axes. That is useful because both panels use the same elapsed years. Their vertical axes stay independent: one reports the full balance and the other reports the balance less opening principal. Shared horizontal tick labels normally appear on the bottom panel, avoiding repeated text [2].</p>
+<p>Figure size is given in inches. <code>layout="constrained"</code> requests automatic spacing for decorations. A layout engine still needs a visual check, especially after long titles, annotations, or unusually large fonts.</p>
+<h2 id="6-financial-illustration-and-numerical-contract">6. Financial Illustration and Numerical Contract</h2>
+<p>Assume an opening principal of USD 1,000, an illustrative constant annual rate of 5%, annual compounding, and observations at years 0 through 4. There are no subsequent deposits, withdrawals, fees, taxes, or inflation adjustments.</p>
+<p>Define the balance and cumulative gain as:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>G</mi><mi>n</mi></msub><mo>=</mo><msub><mi>B</mi><mi>n</mi></msub><mo>−</mo><mi>P</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">B_n=P(1+r)^n,\qquad G_n=B_n-P.</annotation></semantics></math></span></p>
+<p>This is the model chosen for the exercise; it is not a market forecast or a quoted product. A rate of 5% is stored as <code>0.05</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Year</th>
+<th style="text-align: right;">Balance, USD</th>
+<th style="text-align: right;">Cumulative gain, USD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,000.00000</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,050.00000</td>
+<td style="text-align: right;">50.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,102.50000</td>
+<td style="text-align: right;">102.50000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1,157.62500</td>
+<td style="text-align: right;">157.62500</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,215.50625</td>
+<td style="text-align: right;">215.50625</td>
+</tr>
+</tbody>
+</table>
+</div><p>The two panels show related quantities in the same currency. The lower panel does not show annual interest payments or annual percentage returns. Its final gain is USD 215.50625 accumulated over the full four years. For example, the increase from year 1 to year 2 is USD 52.50, whereas the cumulative gain at year 2 is USD 102.50.</p>
+<p>The lab uses floating-point arrays for illustration, retains unrounded values for calculations, and formats the final annotation to cents. It does not implement a contractual cent-rounding schedule. A display of USD 1,215.51 therefore does not imply that every intermediate interest credit was rounded to cents.</p>
+<p>The numerical helper requires:</p>
+<ul>
+<li>A real finite principal in <code>(0, 1e12]</code>, excluding Booleans.</li>
+<li>A real finite annual rate in <code>(-1, 1]</code>, excluding Booleans.</li>
+<li>A one-dimensional integer NumPy array with consecutive years starting at zero, containing 2–51 entries.</li>
+</ul>
+<p>The scalar bounds must hold both before and after conversion to float64; for example, a rate that rounds to −100% is rejected. The entire computed balance path must remain finite and strictly positive in float64; a result rounded to zero is rejected. These bounds keep this teaching example small. Negative rates above -100% are supported; the title is generated from the supplied rate rather than hard-coded to 5%. Missing observations, irregular calendars, and arbitrary input coercion are outside this helper's contract. Matplotlib itself supports many inputs beyond these deliberately narrow lab requirements.</p>
+<h2 id="7-labels-legends-reference-lines-and-annotations">7. Labels, Legends, Reference Lines, and Annotations</h2>
+<p>Labels should say what the plotted numbers mean. The upper panel uses “USD” for its vertical axis and explicitly names its series “Modeled balance.” A dashed horizontal reference identifies the opening principal. The lower panel labels cumulative modeled gain and includes a zero reference.</p>
+<p>Calling <code>plot(..., label="...")</code> assigns a label to the Artist; calling <code>legend()</code> creates the visible legend from eligible labeled Artists. Set meaningful labels before creating it.</p>
+<p>The final-balance annotation combines two coordinate conventions:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>balance_ax.annotate(
+    f"Final: ${balances[-1]:,.2f}",
+    xy=(x[-1], balances[-1]),
+    xytext=(-12, -55),
+    textcoords="offset points",
+    ha="right",
+    arrowprops={"arrowstyle": "-&gt;", "color": "gray"},
+)</code></pre>
+<p>The arrow's target is in data coordinates. The text is offset from that point in typographic points. This avoids interpreting the text offset as a change in dollars or elapsed years. Placement is chosen for the demonstration fixture; other rates and long schedules may require moving the text to avoid overlap.</p>
+<p>Markers identify annual observations. The segments between them are visual guides. The program does not calculate intermediate monthly balances. Chapter 8.3 examines line charts in more detail.</p>
+<h2 id="8-temporary-styling-and-figure-ownership">8. Temporary Styling and Figure Ownership</h2>
+<p><code>rcParams</code> holds Matplotlib configuration defaults. A global edit can affect later plots in the same Python process. <code>plt.rc_context({...})</code> temporarily applies selected settings and restores the configuration on exit, with backend handling being a documented exception [3].</p>
+<p>The lab creates its text, lines, and legends inside the context. Those existing Artists retain their configured properties after the context ends. It does not claim complete independence from all possible user styles: unspecified defaults can still influence output.</p>
+<p>The lab's ownership rule is simple:</p>
+<ol type="1">
+<li><code>build_figure</code> creates and returns an open Figure.</li>
+<li><code>save_outputs</code> saves that specific Figure and leaves it open.</li>
+<li>The caller closes it in a <code>finally</code> block, including when saving raises an error.</li>
+</ol>
+<p><code>plt.close(fig)</code> unregisters that Figure from pyplot [6]. It does not delete saved files, and Python references held elsewhere still exist. Closing the specific Figure avoids disturbing another report's open figures. Keeping unused figures registered can consume memory during repeated report generation.</p>
+<h2 id="9-backends-display-and-export">9. Backends, Display, and Export</h2>
+<p>A backend supports rendering and, for interactive use, displaying plots [4]. This batch lab selects <code>Agg</code> before importing pyplot. It can write files without a desktop window. This is appropriate for automated execution and does not open a graphical chart.</p>
+<p>For an interactive script, use an installed interactive backend suitable for the environment and call <code>plt.show()</code> while the figure is still open. Notebook display behavior depends on the notebook backend. Do not expect the unchanged Agg-based program to open a window. Backend choice belongs near program setup, rather than inside a reusable function that might unexpectedly change a caller's session.</p>
+<p><code>fig.savefig(...)</code> saves the referenced Figure. The lab writes both a raster PNG and a vector SVG [5]:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>fig.savefig("chart.png", dpi=150, facecolor="white")
+fig.savefig("chart.svg", facecolor="white")</code></pre>
+<p>At 8 by 6 inches and 150 dpi, the ordinary uncropped PNG is 1,200 by 900 pixels. DPI controls raster resolution; the plotted lines in the SVG are vector elements. SVG output can still contain raster components when such Artists are used. No external LaTeX installation is required by this example.</p>
+<p>The filename extension selects the format when <code>format</code> is omitted. If <code>format</code> is supplied explicitly, keep it consistent with the filename. The code creates its output directory before saving; <code>savefig</code> does not create missing parent directories. Re-running the demonstration replaces its two output files. Export is not an atomic two-file transaction: if the second save fails, the first file may already exist.</p>
+<h2 id="10-complete-lab--matplotlib_fundamentalspy">10. Complete Lab — <code>matplotlib_fundamentals.py</code></h2>
+<p>Create a directory named <code>visualization_lab_82</code> and save the following file inside it. It has no dependency on the Section 8.1 lab.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>"""Matplotlib objects and export using an illustrative annual balance schedule."""
+from pathlib import Path
+from numbers import Real
+from operator import le, lt
+
+import matplotlib
+matplotlib.use("Agg")
+from matplotlib.figure import Figure
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def balance_schedule(principal: object, annual_rate: object, years: object) -&gt; tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return copied year offsets, balances, and gains for a fixed-rate example."""
+    if (isinstance(principal, (bool, np.bool_)) or not isinstance(principal, Real)
+            or isinstance(annual_rate, (bool, np.bool_)) or not isinstance(annual_rate, Real)):
+        raise ValueError("principal and annual_rate must be real scalars excluding Boolean values")
+    if not (lt(0, principal) and le(principal, 1e12)):
+        raise ValueError("principal must be finite and in (0, 1e12]")
+    if not (lt(-1, annual_rate) and le(annual_rate, 1)):
+        raise ValueError("annual_rate must be finite and in (-1, 1]")
+    principal, annual_rate = float(principal), float(annual_rate)
+    if not 0 &lt; principal &lt;= 1e12 or not -1 &lt; annual_rate &lt;= 1:
+        raise ValueError("scalar rounds outside the supported float64 range")
+    if (type(years) is not np.ndarray or years.ndim != 1
+            or years.dtype.kind not in "iu" or not 2 &lt;= years.size &lt;= 51):
+        raise ValueError("years must be a 1-D integer array with 2..51 entries")
+    if not np.array_equal(years, np.arange(years.size)):
+        raise ValueError("years must be consecutive offsets beginning at zero")
+    x = years.astype(np.int64, copy=True)
+    balances = float(principal) * (1.0 + float(annual_rate)) ** x
+    if not np.isfinite(balances).all() or not (balances &gt; 0).all():
+        raise ValueError("the balance path must be finite and strictly positive")
+    return x, balances, balances - float(principal)
+
+
+def build_figure(principal: float, annual_rate: float, years: np.ndarray) -&gt; tuple[Figure, np.ndarray]:
+    x, balances, gains = balance_schedule(principal, annual_rate, years)
+    style = {"font.size": 10, "axes.titlesize": 11,
+             "axes.labelsize": 10, "figure.facecolor": "white"}
+    with plt.rc_context(style):
+        fig, axes = plt.subplots(2, 1, squeeze=False, sharex=True,
+                                 figsize=(8, 6), layout="constrained")
+        balance_ax, gain_ax = axes[:, 0]
+        balance_line, = balance_ax.plot(x, balances, label="Modeled balance",
+                                        color="#0072B2", marker="o")
+        balance_line.set_linewidth(2)
+        balance_ax.axhline(float(principal), color="gray", linestyle="--",
+                           label="Opening principal")
+        balance_ax.set(title="Balance at annual observation points", ylabel="USD")
+        balance_ax.legend(loc="upper left")
+        balance_ax.annotate(f"Final: ${balances[-1]:,.2f}",
+                            xy=(x[-1], balances[-1]), xytext=(-12, -55),
+                            textcoords="offset points", ha="right",
+                            arrowprops={"arrowstyle": "-&gt;", "color": "gray"})
+        gain_ax.plot(x, gains, label="Cumulative modeled gain",
+                     color="#D55E00", marker="s", linestyle="--")
+        gain_ax.axhline(0, color="gray", linewidth=0.8)
+        gain_ax.set(title="Balance minus opening principal", ylabel="USD",
+                    xlabel="Elapsed years (annual compounding)")
+        gain_ax.legend(loc="upper left")
+        # At most six ticks, even for a longer permitted schedule.
+        tick_positions = np.unique(np.linspace(0, len(x) - 1,
+                                               min(6, len(x)), dtype=int))
+        gain_ax.set_xticks(x[tick_positions])
+        for ax in axes.flat:
+            ax.grid(alpha=0.2)
+        fig.suptitle(f"Illustrative fixed rate: {float(annual_rate):.1%} per year")
+        fig.supxlabel("No deposits, withdrawals, fees, taxes, or inflation adjustment",
+                      fontsize=9)
+    return fig, axes
+
+
+def save_outputs(fig: Figure, folder: Path | str) -&gt; tuple[Path, Path]:
+    """Save the supplied Figure; caller retains ownership and must close it."""
+    output = Path(folder)
+    output.mkdir(parents=True, exist_ok=True)
+    png = output / "matplotlib_fundamentals.png"
+    svg = output / "matplotlib_fundamentals.svg"
+    fig.savefig(png, dpi=150, facecolor="white")
+    fig.savefig(svg, facecolor="white")
+    return png, svg
+
+
+def main() -&gt; None:
+    years = np.arange(5, dtype=np.int64)
+    _, balances, gains = balance_schedule(1000.0, 0.05, years)
+    print(f"Final balance: USD {balances[-1]:.2f}")
+    print(f"Cumulative gain: USD {gains[-1]:.2f}")
+    fig, axes = build_figure(1000.0, 0.05, years)
+    try:
+        paths = save_outputs(fig, "output")
+        print(f"Axes array shape: {axes.shape}")
+        for path in paths:
+            print(f"Saved {path.as_posix()}")
+    finally:
+        plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<p><code>balance_schedule</code> computes arrays without creating a figure. <code>build_figure</code> validates and transforms first, then draws. <code>save_outputs</code> accepts the Figure explicitly. This separation lets tests compare known financial values without relying on rendered pixels, then inspect the presentation independently.</p>
+<h2 id="11-reference-tests--test_matplotlib_fundamentalspy">11. Reference Tests — <code>test_matplotlib_fundamentals.py</code></h2>
+<p>Save this file beside the implementation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>import tempfile
+import unittest
+from fractions import Fraction
+from xml.etree import ElementTree
+
+import numpy as np
+from numpy.testing import assert_allclose, assert_array_equal
+
+from matplotlib_fundamentals import (balance_schedule, build_figure,
+                                     save_outputs)
+import matplotlib.pyplot as plt
+
+
+class FundamentalsTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.years = np.arange(5, dtype=np.int64)
+
+    def test_known_schedule_and_recurrence(self) -&gt; None:
+        x, b, g = balance_schedule(1000, 0.05, self.years)
+        assert_allclose(b, [1000, 1050, 1102.5, 1157.625, 1215.50625])
+        assert_allclose(b[1:], b[:-1] * 1.05)
+        assert_allclose(g, b - 1000)
+        assert_array_equal(x, self.years)
+        _, fraction_b, _ = balance_schedule(Fraction(1000), Fraction(1, 20), self.years)
+        assert_allclose(fraction_b, b)
+
+    def test_zero_and_negative_rates(self) -&gt; None:
+        _, b, g = balance_schedule(1000, 0, self.years)
+        assert_array_equal(b, [1000]*5); assert_array_equal(g, [0]*5)
+        _, b, _ = balance_schedule(1000, -0.1, self.years)
+        self.assertAlmostEqual(b[-1], 656.1)
+
+    def test_invalid_scalar_contract(self) -&gt; None:
+        for bad in [True, "1000", complex(1, 1), np.nan, np.inf, 0, -1, 1e13]:
+            with self.subTest(principal=bad), self.assertRaises(ValueError):
+                balance_schedule(bad, 0.05, self.years)
+        for bad in [False, "0.05", np.nan, np.inf, -1, 1.01, Fraction(-1) + Fraction(1, 2**60)]:
+            with self.subTest(rate=bad), self.assertRaises(ValueError):
+                balance_schedule(1000, bad, self.years)
+
+        with self.assertRaises(ValueError):
+            balance_schedule(np.nextafter(0., 1.), -.75, np.arange(2))
+
+    def test_invalid_year_grid(self) -&gt; None:
+        for bad in [[0, 1], np.array([0]), np.array([0., 1.]),
+                    np.array([0, 2]), np.array([1, 2]), np.array([0, 1, 1]),
+                    np.arange(52), self.years.reshape(1, -1)]:
+            with self.subTest(years=str(bad)), self.assertRaises(ValueError):
+                balance_schedule(1000, 0.05, bad)
+
+    def test_source_and_outputs_independent(self) -&gt; None:
+        original = self.years.copy()
+        x, b, g = balance_schedule(1000, 0.05, self.years)
+        x[0] = 99; g[0] = 99
+        assert_array_equal(self.years, original)
+        self.assertEqual(b[0], 1000)
+
+    def test_figure_objects_and_data(self) -&gt; None:
+        fig, axes = build_figure(1000, 0.05, self.years)
+        try:
+            self.assertEqual(axes.shape, (2, 1))
+            self.assertIs(axes[0, 0].figure, fig)
+            self.assertTrue(axes[0, 0].get_shared_x_axes().joined(
+                axes[0, 0], axes[1, 0]))
+            assert_allclose(axes[0, 0].lines[0].get_ydata(),
+                            [1000, 1050, 1102.5, 1157.625, 1215.50625])
+            self.assertEqual(axes[1, 0].get_ylabel(), "USD")
+            self.assertEqual(axes[0, 0].lines[0].get_label(), "Modeled balance")
+            self.assertEqual(axes[0, 0].lines[0].get_linewidth(), 2)
+        finally:
+            plt.close(fig)
+
+    def test_style_restored(self) -&gt; None:
+        before = plt.rcParams["font.size"]
+        with plt.rc_context({"font.size": 17}):
+            fig, axes = build_figure(1000, 0.05, self.years)
+            try:
+                self.assertEqual(plt.rcParams["font.size"], 17)
+                self.assertEqual(axes[0, 0].get_legend().get_texts()[0].get_fontsize(), 10)
+            finally:
+                plt.close(fig)
+        self.assertEqual(plt.rcParams["font.size"], before)
+
+    def test_exports_and_explicit_close(self) -&gt; None:
+        initial = set(plt.get_fignums())
+        fig, _ = build_figure(1000, 0.05, self.years)
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                png, svg = save_outputs(fig, folder)
+                self.assertEqual(png.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertTrue(ElementTree.parse(svg).getroot().tag.endswith("svg"))
+                self.assertIn(fig.number, plt.get_fignums())
+        finally:
+            plt.close(fig)
+        self.assertEqual(set(plt.get_fignums()), initial)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>The eight methods test known values and the annual recurrence, zero and negative rates, scalar rejection rules, year-grid rejection rules, independent outputs, the plotted object/data relationships, restoration of temporary style settings, and file export with explicit cleanup.</p>
+<p>The SVG test parses XML and checks the root element. The PNG test checks its format signature. Neither is a visual-layout assessment. Object-level checks establish what values were handed to the lines; visual inspection establishes whether the exported labels, annotation, and panels remain understandable. Byte-identical image comparisons are deliberately avoided because rendering details and SVG metadata can vary between runs and environments.</p>
+<h2 id="12-environment-commands-and-expected-output">12. Environment, Commands, and Expected Output</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, Matplotlib 3.10.8 on Linux. These are tested versions, not a claim that they are the newest releases. No pandas dependency is needed.</p>
+<p>Windows PowerShell, from the parent of <code>visualization_lab_82</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="powershell"><code>py -3.12 -m venv .venv-82
+.\.venv-82\Scripts\python.exe -m pip install numpy==2.3.5 matplotlib==3.10.8
+Set-Location visualization_lab_82
+..\.venv-82\Scripts\python.exe -m unittest -v
+..\.venv-82\Scripts\python.exe matplotlib_fundamentals.py
+..\.venv-82\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="bash"><code>python3.12 -m venv .venv-82
+.venv-82/bin/python -m pip install numpy==2.3.5 matplotlib==3.10.8
+cd visualization_lab_82
+../.venv-82/bin/python -m unittest -v
+../.venv-82/bin/python matplotlib_fundamentals.py
+../.venv-82/bin/python -m compileall -q .</code></pre>
+<p>Windows and macOS commands are provided for readers; publication execution was on Linux. Tests report eight passing methods. Compilation succeeds quietly. Demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="text"><code>Final balance: USD 1215.51
+Cumulative gain: USD 215.51
+Axes array shape: (2, 1)
+Saved output/matplotlib_fundamentals.png
+Saved output/matplotlib_fundamentals.svg</code></pre>
+<p>Open the PNG with an image viewer and the SVG with an SVG-capable viewer. Inspect the overall title, units, reference lines, legends, final-value annotation, and lower panel. The publication's PNG was rendered and visually checked. SVG structure was checked automatically; no separate browser rendering of the SVG is claimed.</p>
+<h2 id="13-common-errors-and-corrections">13. Common Errors and Corrections</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Axes</code> is not subscriptable</td>
+<td>A single Axes was treated as an array</td>
+<td>Use <code>ax</code> directly or request <code>squeeze=False</code></td>
+</tr>
+<tr class="even">
+<td>NumPy array has no <code>plot</code> method</td>
+<td>An Axes array was treated as one Axes</td>
+<td>Select a panel, such as <code>axes[0, 0]</code></td>
+</tr>
+<tr class="odd">
+<td>A line variable has no <code>set_linewidth</code></td>
+<td>The list from <code>plot</code> was retained</td>
+<td>Unpack <code>line, = ax.plot(...)</code></td>
+</tr>
+<tr class="even">
+<td>Legend is empty</td>
+<td>Lines were unlabeled when legend was created</td>
+<td>Assign labels, then create the legend</td>
+</tr>
+<tr class="odd">
+<td>Plot opens no window</td>
+<td>Agg is selected</td>
+<td>Use saved files, or choose an appropriate interactive setup</td>
+</tr>
+<tr class="even">
+<td>Saved file belongs to another plot</td>
+<td>Current-state saving targeted an unintended figure</td>
+<td>Call <code>fig.savefig</code> on the intended reference</td>
+</tr>
+<tr class="odd">
+<td>Output path fails</td>
+<td>Parent directory does not exist or cannot be written</td>
+<td>Create the directory and inspect the raised error</td>
+</tr>
+<tr class="even">
+<td>Memory grows across repeated reports</td>
+<td>Figures remain registered in pyplot</td>
+<td>Close the owned figure after saving</td>
+</tr>
+<tr class="odd">
+<td>Display says 5 but data represent 500%</td>
+<td>Rate units were confused</td>
+<td>Store 5% as <code>0.05</code>; format explicitly</td>
+</tr>
+<tr class="even">
+<td>Different charts inherit unexpected styles</td>
+<td>Global configuration was changed</td>
+<td>Use a local context and explicit properties</td>
+</tr>
+</tbody>
+</table>
+</div><p>A valid file is not proof of correct finance. Reconcile the final numerical balance before interpreting the chart. Equally, correct arrays do not establish good layout; inspect the export at the intended reading size.</p>
+<h2 id="14-exercises-and-answer-guidance">14. Exercises and Answer Guidance</h2>
+<ol type="1">
+<li><strong>Object identification:</strong> Which object owns the entire two-panel output, and which owns the upper y-label?<br>
+<strong>Guidance:</strong> The Figure owns the full output; the upper Axes owns its y-label.</li>
+<li><strong>Axis versus Axes:</strong> What does <code>balance_ax.yaxis</code> represent?<br>
+<strong>Guidance:</strong> The vertical Axis, including tick/scale machinery, within the balance Axes.</li>
+<li><strong>Subplot indexing:</strong> With <code>squeeze=False</code>, what shape does <code>plt.subplots(1, 1)</code> return for the Axes container?<br>
+<strong>Guidance:</strong> <code>(1, 1)</code>; select its sole Axes with <code>[0, 0]</code>.</li>
+<li><strong>Line return value:</strong> Why does <code>line = ax.plot(...)</code> differ from <code>line, = ax.plot(...)</code>?<br>
+<strong>Guidance:</strong> The former keeps a list; the latter extracts its one Line2D element and expects exactly one result.</li>
+<li><strong>Financial meaning:</strong> Is the year-2 lower-panel value USD 52.50 or USD 102.50?<br>
+<strong>Guidance:</strong> USD 102.50, because the panel shows cumulative gain from opening principal.</li>
+<li><strong>Raster sizing:</strong> What ordinary uncropped PNG dimensions result from a 10 by 4 inch figure at 200 dpi?<br>
+<strong>Guidance:</strong> 2,000 by 800 pixels. Cropping or other export settings can change the final dimensions.</li>
+<li><strong>Lifecycle:</strong> If SVG saving fails after PNG succeeds, should the caller still close the figure?<br>
+<strong>Guidance:</strong> Yes; <code>finally</code> closes it. The successful PNG may remain, so assess outputs separately.</li>
+<li><strong>Style scope:</strong> Change the surrounding font-size default, build the figure, and inspect the restored default. What does this establish?<br>
+<strong>Guidance:</strong> The context restored that setting. It does not prove that every possible global style or rendering dependency is isolated.</li>
+</ol>
+<h2 id="15-verified-primary-references">15. Verified Primary References</h2>
+<ol type="1">
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/users/explain/quick_start.html">Quick start guide</a>: Figure, Axes, Axis, Artists, explicit plotting, and line properties.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.pyplot.subplots.html"><code>pyplot.subplots</code></a>: subplot layout, returned shapes, <code>squeeze</code>, and shared axes.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.pyplot.rc_context.html"><code>pyplot.rc_context</code></a>: temporary configuration changes and restoration, including the backend exception.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/users/explain/figure/backends.html">Backends</a>: interactive/noninteractive rendering and backend selection.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.figure.Figure.savefig.html"><code>Figure.savefig</code></a>: file export, format selection, dpi, and export options.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.pyplot.close.html"><code>pyplot.close</code></a>: closing and unregistering a specific figure.</p></li>
+<li><p>OpenStax, <a href="https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics">Time Value of Money (TVM) Basics</a>: fixed-rate compound growth and the distinction between simple and compound interest.</p></li>
+</ol>
+<p>The balance model is explicitly defined for an original illustration. No market observations, third-party chart, source example implementation, or product terms were copied.</p>
+<h2 id="16-editorial-and-validation-record">16. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original exposition, fixed-rate illustration, implementation, tests, troubleshooting table, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Official version-specific Matplotlib documentation checked; known balances and recurrence reconciled; eight tests, the demonstration, and compilation passed in the stated Linux runtime.</li>
+<li><strong>Production + Copyright Review:</strong> PNG exported and visually inspected for readable labels, annotation, reference lines, and panel layout; SVG parsed successfully; full executable code and primary references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this section's teaching scope. Review was author-performed; it does not constitute independent financial-model validation, external editorial certification, or Windows execution evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.3 — Line Charts.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.01-why-visualization-matters.html">Previous · 8.1 — Why Visualization Matters</a><a href="8.03-line-charts.html">Next · 8.3 — Line Charts</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

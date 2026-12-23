@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.3 — Gross Returns</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="133--gross-returns">13.3 — Gross Returns</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define a gross return factor, convert between simple returns and gross factors, chain returns across periods, calculate equivalent compound growth, handle zero-wealth outcomes, distinguish <em>gross return factor</em> from <em>gross-of-fees performance</em>, and implement reproducible Python validation.</p>
+<h2 id="1-gross-return-two-meanings">1. Gross return: two meanings</h2>
+<p>In investment mathematics, <strong>gross return</strong> commonly refers to the <strong>gross return factor</strong>:</p>
+<p><strong>G = 1 + R</strong>, where R is the simple return.</p>
+<p>The factor expresses ending wealth as a multiple of beginning wealth. A +10% return has G=1.10; a −20% return has G=0.80; zero return has G=1.00.</p>
+<p>In performance reporting, <strong>gross-of-fees return</strong> means performance before certain fees. It is not the same concept as a gross return factor. A fund can have a 6% gross-of-fees return, corresponding to a gross return <strong>factor</strong> of 1.06. Always label which meaning is intended. Under the GIPS handbook's fee-basis definitions, gross-of-fees performance already deducts transaction costs; net-of-fees performance also deducts investment management fees. A return before transaction costs is a separate pure gross-of-fees measure, subject to its reporting rules.</p>
+<h2 id="2-derivation-from-asset-values">2. Derivation from asset values</h2>
+<p>For positive beginning value V0 and nonnegative ending value V1, with no distributions, contributions, withdrawals, or costs:</p>
+<p><strong>R=(V1−V0)/V0.</strong></p>
+<p>Adding one:</p>
+<p><strong>G=1+R=V1/V0.</strong></p>
+<p>Therefore:</p>
+<p><strong>V1=V0×G.</strong></p>
+<p>A factor of 1.15 transforms $1,000 into $1,150. A factor of 0.75 transforms $1,000 into $750.</p>
+<h3 id="worked-example-a--from-price-to-factor">Worked example A — From price to factor</h3>
+<p>An asset rises from $80 to $92.</p>
+<p><strong>G=92/80=1.15</strong>, corresponding to <strong>R=15%</strong>.</p>
+<h3 id="worked-example-b--from-factor-to-return">Worked example B — From factor to return</h3>
+<p>An investment's gross factor is 0.88.</p>
+<p><strong>R=0.88−1=−0.12=−12%</strong>.</p>
+<h2 id="3-factor-domain-and-zero-wealth">3. Factor domain and zero wealth</h2>
+<p>For an unlevered long-only investment with nonnegative ending wealth:</p>
+<p><strong>G ≥ 0</strong> and <strong>R ≥ −1</strong>.</p>
+<p>If G=0, all beginning wealth has been lost. The simple return is −100%.</p>
+<p>A factor below zero is not meaningful as an ending-to-beginning wealth ratio under this simplified model. Leveraged positions and obligations can generate losses greater than invested capital, but they require a more general cash-flow or equity-capital model.</p>
+<p><strong>Important:</strong> A zero factor can be multiplied and linked, but its logarithm is undefined. Geometric mean simple return is −100% if at least one gross factor is zero, while log-return methods must handle this boundary separately.</p>
+<h2 id="4-why-gross-factors-multiply">4. Why gross factors multiply</h2>
+<p>Consider consecutive intervals with values V0, V1, and V2:</p>
+<p><strong>G1=V1/V0</strong>, and <strong>G2=V2/V1</strong>.</p>
+<p>Multiplying:</p>
+<p><strong>G1×G2=(V1/V0)(V2/V1)=V2/V0</strong>.</p>
+<p>The intermediate value cancels. For n consecutive intervals:</p>
+<p><strong>G_total=∏[t=1..n] G_t = ∏[t=1..n](1+R_t).</strong></p>
+<p>The cumulative simple return is:</p>
+<p><strong>R_total=G_total−1.</strong></p>
+<p>This is the fundamental mathematical reason to <strong>multiply</strong> period factors rather than add period returns.</p>
+<h3 id="worked-example-c--up-then-down">Worked example C — Up, then down</h3>
+<p>Start with $100, gain 10%, then lose 10%.</p>
+<p><strong>G_total=1.10×0.90=0.99</strong>.</p>
+<p><strong>R_total=0.99−1=−1%</strong>.</p>
+<p>Ending wealth is $99, not $100.</p>
+<h2 id="5-multi-period-worked-example">5. Multi-period worked example</h2>
+<p>Suppose returns are +10%, −10%, +5%, and −2%.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Simple return</th>
+<th style="text-align: right;">Gross factor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">1.10</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">0.90</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+5%</td>
+<td style="text-align: right;">1.05</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>G_total=1.10×0.90×1.05×0.98=1.01871</strong>.</p>
+<p><strong>R_total=1.871%.</strong></p>
+<p>An initial $10,000 therefore becomes <strong>$10,187.10</strong>, assuming returns are earned on the entire evolving investment value and no external flows occur.</p>
+<h2 id="6-geometric-mean-factor-and-growth-rate">6. Geometric mean factor and growth rate</h2>
+<p>Given n strictly positive gross factors:</p>
+<p><strong>G_geometric=[∏G_t]^(1/n).</strong></p>
+<p>The corresponding equivalent constant-period simple return is:</p>
+<p><strong>R_geometric=G_geometric−1.</strong></p>
+<p>For +10% followed by −10%:</p>
+<p><strong>G_geometric=sqrt(0.99)≈0.99498744</strong>.</p>
+<p><strong>R_geometric≈−0.5013% per period</strong>.</p>
+<p>This is different from the arithmetic average return of zero. The arithmetic-versus-geometric distinction is developed in Section 13.8.</p>
+<p>If one or more factors equal zero, the product is zero and the geometric mean gross factor is zero, yielding −100% equivalent simple return. The log-based computational shortcut cannot directly evaluate ln(0).</p>
+<h2 id="7-annualized-growth-from-a-gross-factor">7. Annualized growth from a gross factor</h2>
+<p>For a cumulative gross factor G over T years, where G&gt;0 and T&gt;0:</p>
+<p><strong>R_annual=(G)^(1/T)−1.</strong></p>
+<p>If wealth grows by 21% over two years:</p>
+<p><strong>G=1.21</strong>.</p>
+<p><strong>R_annual=sqrt(1.21)−1=10%.</strong></p>
+<p>Annualization expresses a constant-equivalent compound rate; it does not assert that the actual path earned 10% in each year.</p>
+<h2 id="8-income-distributions-and-costs">8. Income, distributions, and costs</h2>
+<p>For a single period with beginning wealth V0, ending ex-distribution asset value V1, distributions D, and costs C that have <strong>not</strong> already been deducted:</p>
+<p><strong>G_total=(V1+D−C)/V0</strong>.</p>
+<p>For V0=$100, V1=$105, D=$3, and C=$1:</p>
+<p><strong>G_total=(105+3−1)/100=1.07</strong>.</p>
+<p>The total simple return is <strong>7%</strong>.</p>
+<p>This assumes no external contributions or withdrawals and treats the cash flows as terminal wealth. Reinvestment timing, intra-period transactions, and external cash flows require more careful performance methods. Never deduct costs twice if they are already reflected in reported net asset value.</p>
+<h2 id="9-foreign-exchange-gross-factors">9. Foreign-exchange gross factors</h2>
+<p>When an investor owns an asset denominated in another currency:</p>
+<p><strong>G_domestic=G_local_asset×G_currency</strong>,</p>
+<p>provided the currency factor measures the change in domestic-currency value of one unit of local currency.</p>
+<p>Example: asset return +8%, local currency return −2%:</p>
+<p><strong>G_domestic=1.08×0.98=1.0584</strong>.</p>
+<p>The domestic-currency simple return is <strong>5.84%</strong>.</p>
+<p>The multiplicative relation also shows why simply adding +8% and −2% (6%) is only an approximation.</p>
+<h2 id="10-portfolio-factors-weighted-arithmetic-not-product">10. Portfolio factors: weighted arithmetic, not product</h2>
+<p>For a long-only portfolio with beginning-value weights w_i summing to one and asset simple returns R_i over the same period, with no interim rebalancing or external flows:</p>
+<p><strong>R_portfolio=Σw_i R_i.</strong></p>
+<p>Therefore:</p>
+<p><strong>G_portfolio=1+Σw_i R_i=Σw_i G_i</strong>.</p>
+<p>The portfolio's one-period factor is a <strong>weighted average</strong> of its constituent factors, not their product. Multiplication applies to <strong>sequential time periods</strong>, not parallel assets.</p>
+<p>Example: 60% in an asset earning +10%, 40% in one losing 5%:</p>
+<p><strong>G_portfolio=0.6×1.10+0.4×0.95=1.04</strong>, so <strong>R_portfolio=4%</strong>.</p>
+<h2 id="11-numerical-implementation-and-stability">11. Numerical implementation and stability</h2>
+<p>For a modest number of periods, multiplying gross factors directly is straightforward. For very long sequences of strictly positive factors, numerical work can instead use:</p>
+<p><strong>ln(G_total)=Σ ln(1+R_t)</strong>.</p>
+<p>Then recover <strong>G_total=exp[Σln(1+R_t)]</strong>.</p>
+<p>Python's <code>math.log1p</code> is especially useful when R_t is near zero, and <code>math.expm1</code> is useful when converting small log growth back into a simple return.</p>
+<p>Caution: a zero factor makes ln(G_total) undefined. Very large or small cumulative factors may also overflow or underflow ordinary floating-point representations; use explicit numerical policies for production systems.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save the following as <strong>gross_returns.py</strong> and run <code>python gross_returns.py</code> and <code>python -m compileall -q gross_returns.py</code>.</p>
+<p>Use Python 3.9 or later with the standard library. The standalone lab uses rational products for decimal-text inputs and a local Decimal context for fractional powers before checked float reporting. Gross factors close to one can still round to one at the public float boundary; use the linked return helper to retain small cumulative changes. The lab calculates gross factors, inverse conversions, linked returns, geometric averages, annualization, FX returns, and a single-period total-wealth factor. It contains <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, Decimal, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, Decimal, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def check(x: float, name: str) -&gt; None:
+    finite_number(x,name)
+
+def gross_factor(simple_return: float) -&gt; float:
+    return _report(1+_return(simple_return),"gross factor")
+
+def simple_from_gross(factor: float) -&gt; float:
+    return _reported_return(_number(factor,"gross factor")-1)
+
+def factor_from_prices(start: float, end: float) -&gt; float:
+    return _report(_number(end,"end")/_number(start,"start",positive=True),"gross factor")
+
+def _linked(returns: Sequence[float]) -&gt; tuple[Fraction, int]:
+    factors=[1+_return(r) for r in returns]
+    if not factors:
+        raise ValueError("returns required")
+    return math.prod(factors, start=Fraction(1)),len(factors)
+
+def linked_factor(returns: Sequence[float]) -&gt; float:
+    return _report(_linked(returns)[0],"linked factor")
+
+def linked_return(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_linked(returns)[0]-1)
+
+def _equivalent(factor: Fraction, years: Fraction) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            g=Decimal(factor.numerator)/Decimal(factor.denominator)
+            t=Decimal(years.numerator)/Decimal(years.denominator)
+            result=(g.ln()/t).exp()-1
+    except DecimalException as exc:
+        raise ValueError("equivalent return outside supported range") from exc
+    if result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return _reported_return(result)
+
+def annualized_from_factor(factor: float, years: float) -&gt; float:
+    return _equivalent(_number(factor,"factor",positive=True),_number(years,"years",positive=True))
+
+def geometric_mean(returns: Sequence[float]) -&gt; float:
+    factor,count=_linked(returns)
+    return -1.0 if factor==0 else _equivalent(factor,Fraction(count))
+
+def fx_factor(local_return: float, fx_return: float) -&gt; float:
+    return _report((1+_return(local_return))*(1+_return(fx_return)),"FX factor")
+
+def factor_from_total_wealth(start: float, end: float, income: float = 0, costs: float = 0) -&gt; float:
+    initial=_number(start,"start",positive=True)
+    terminal=_number(end,"end")+_number(income,"income")-_number(costs,"costs")
+    if terminal&lt;0:
+        raise ValueError("terminal wealth cannot be negative")
+    return _report(terminal/initial,"wealth factor")
+
+class GrossReturnTests(unittest.TestCase):
+    def test_01_positive(self) -&gt; None: self.assertAlmostEqual(gross_factor(.12), 1.12)
+    def test_02_negative(self) -&gt; None: self.assertAlmostEqual(gross_factor(-.25), .75)
+    def test_03_zero(self) -&gt; None: self.assertEqual(gross_factor(0), 1)
+    def test_04_full_loss(self) -&gt; None: self.assertEqual(gross_factor(-1), 0)
+    def test_05_inverse(self) -&gt; None: self.assertAlmostEqual(simple_from_gross(1.08), .08)
+    def test_06_prices(self) -&gt; None: self.assertAlmostEqual(factor_from_prices(100, 110), 1.1)
+    def test_07_link(self) -&gt; None: self.assertAlmostEqual(linked_factor([.1, -.1]), .99)
+    def test_08_return(self) -&gt; None: self.assertAlmostEqual(linked_return([.1, -.1]), -.01)
+    def test_09_annualize(self) -&gt; None: self.assertAlmostEqual(annualized_from_factor(1.21, 2), .1)
+    def test_10_geometric(self) -&gt; None: self.assertAlmostEqual(geometric_mean([.1, -.1]), math.sqrt(.99)-1)
+    def test_11_fx_total(self) -&gt; None:
+        self.assertAlmostEqual(fx_factor(.08, -.02), 1.0584)
+        self.assertAlmostEqual(factor_from_total_wealth(100, 105, 3, 1), 1.07)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = [lambda:gross_factor(-1.01),lambda:simple_from_gross(-.1),
+                   lambda:factor_from_prices(0, 10),lambda:linked_factor([]),
+                   lambda:annualized_from_factor(0, 2),lambda:geometric_mean([]),
+                   lambda:factor_from_total_wealth(100, 0, 0, 101)]
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+        self.assertEqual(linked_return([1e-30]),1e-30)
+        with self.assertRaises(ValueError): annualized_from_factor(.1,.001)
+
+if __name__ == '__main__':
+    series = [.10, -.10, .05, -.02]
+    print('Period gross factors:', [gross_factor(r) for r in series])
+    print('Linked factor:', linked_factor(series))
+    print('Linked simple return:', linked_return(series))
+    print('Geometric mean:', geometric_mean(series))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-answers">13. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Positive return:</strong> R=+12%. <strong>Answer:</strong> G=1.12.</li>
+<li><strong>Negative return:</strong> R=−25%. <strong>Answer:</strong> G=0.75.</li>
+<li><strong>Zero return:</strong> R=0%. <strong>Answer:</strong> G=1.</li>
+<li><strong>Total loss:</strong> R=−100%. <strong>Answer:</strong> G=0.</li>
+<li><strong>Factor to return:</strong> G=1.08. <strong>Answer:</strong> +8%.</li>
+<li><strong>Factor to return:</strong> G=0.92. <strong>Answer:</strong> −8%.</li>
+<li><strong>Price ratio:</strong> $100 to $110. <strong>Answer:</strong> G=1.10.</li>
+<li><strong>Two periods:</strong> +10%, −10%. <strong>Answer:</strong> G=0.99; R=−1%.</li>
+<li><strong>Three periods:</strong> +10%, −10%, +5%. <strong>Answer:</strong> G=1.0395; R=3.95%.</li>
+<li><strong>Four periods:</strong> +10%, −10%, +5%, −2%. <strong>Answer:</strong> G=1.01871; R=1.871%.</li>
+<li><strong>Wealth:</strong> $10,000 with G=1.01871. <strong>Answer:</strong> $10,187.10.</li>
+<li><strong>Geometric factor:</strong> G1=1.1, G2=0.9. <strong>Answer:</strong> sqrt(0.99)≈0.99498744.</li>
+<li><strong>Geometric return:</strong> Same data. <strong>Answer:</strong> Approximately −0.5013% per period.</li>
+<li><strong>Annualization:</strong> G=1.21 over two years. <strong>Answer:</strong> 10% annualized.</li>
+<li><strong>Dividend and cost:</strong> Start $100, end $105, dividend $3, cost $1. <strong>Answer:</strong> G=1.07.</li>
+<li><strong>FX:</strong> Local asset +8%, local currency −2%. <strong>Answer:</strong> G=1.0584.</li>
+<li><strong>Portfolio:</strong> 60% at +10%, 40% at −5%. <strong>Answer:</strong> G=1.04.</li>
+<li><strong>Zero-factor boundary:</strong> Can ln(0) be evaluated as a finite real number? <strong>Answer:</strong> No; use explicit boundary handling.</li>
+</ol>
+<h2 id="14-applied-mini-project--gross-return-reconciliation-engine">14. Applied mini-project — Gross-return reconciliation engine</h2>
+<p>Given daily simple returns:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Day</th>
+<th style="text-align: right;">Return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+3%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−2%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+4%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Build a report with:</p>
+<ol type="1">
+<li>Daily simple returns and gross factors.</li>
+<li>Running cumulative gross factor.</li>
+<li>Running cumulative simple return.</li>
+<li>Final wealth from a $25,000 starting balance.</li>
+<li>Arithmetic average daily return.</li>
+<li>Geometric mean daily return.</li>
+<li>Annualized equivalent return under an <strong>explicit</strong> assumed 252 trading days per year.</li>
+<li>A separate calculation showing the effect of a −100% day.</li>
+</ol>
+<p><strong>Worked validation:</strong> First two days yield a cumulative factor <strong>1.03×0.98=1.0094</strong>, or <strong>+0.94%</strong>. The final gross factor is <strong>1.0600638048</strong> and $25,000 grows to <strong>$26,501.60</strong>. The arithmetic and geometric daily returns are <strong>1.20%</strong> and approximately <strong>1.173413%</strong>. Repeating this five-day growth at an assumed 252 trading days per year gives approximately <strong>1,791.18% annualized</strong>, a constant-equivalent calculation and not a forecast. Adding a −100% day at any point makes the remaining long-only wealth zero under the multiplicative model.</p>
+<p><strong>Acceptance criteria:</strong> Period factors match 1+R; cumulative factors reconcile with simulated wealth; annualization assumptions are stated; and all 12 reference unit tests pass.</p>
+<h2 id="15-production-considerations">15. Production considerations</h2>
+<ul>
+<li>Distinguish gross factors from gross-of-fees performance in names and reports.</li>
+<li>Keep return frequency, trading calendars, and currency conventions explicit.</li>
+<li>Handle missing prices and corporate actions before constructing return factors.</li>
+<li>Reject non-finite values rather than silently propagating them.</li>
+<li>Use unit tests for factor/return round trips and price-ratio reconciliation.</li>
+<li>Treat a −100% return as a valid boundary case, not a missing value.</li>
+<li>Avoid multiplying gross factors across different assets when you intend portfolio aggregation.</li>
+<li>Record whether distributions are reinvested and whether costs are already included.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Gross factors provide the multiplicative foundation for compounding, annualization, and return-index construction.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.4 — Logarithmic Returns.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2.2 (gross factors and compounding)</a></li>
+<li><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — fee-basis definitions in §2</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.02-simple-returns.html">Previous · 13.2 — Simple Returns</a><a href="13.04-logarithmic-returns.html">Next · 13.4 — Logarithmic Returns</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

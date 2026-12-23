@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.6 — pip and Dependency Management</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="56--pip-and-dependency-management">5.6 — <code>pip</code> and Dependency Management</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<h2 id="561-purpose">5.6.1 Purpose</h2>
+<p>A financial program depends on more than its own source. It may require an installed distribution, a compatible version of another distribution, and an interpreter that can import them. Installation success and financial correctness are separate checks.</p>
+<p>This section introduces interpreter-specific pip commands, direct and transitive dependencies, requirements and constraints, and installed-environment inspection. Its runnable lab creates two tiny local wheel fixtures, installs one with its dependency, deliberately breaks that dependency, detects the failure, and repairs the environment. All package changes occur in a temporary virtual environment.</p>
+<h2 id="562-learning-objectives">5.6.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Invoke pip through the intended interpreter.</li>
+<li>Distinguish distribution names from import names.</li>
+<li>Explain direct, transitive, runtime, and development dependencies.</li>
+<li>Distinguish installation requirements, constraints, and installed inventories.</li>
+<li>Inspect versions, locations, and declared dependency compatibility.</li>
+<li>Test installed code independently of the source working directory.</li>
+<li>Diagnose and repair a missing dependency in an isolated lab.</li>
+</ol>
+<h2 id="563-bind-pip-to-an-interpreter">5.6.3 Bind pip to an Interpreter</h2>
+<p>Use <code>python -m pip</code> with the interpreter that will run the application. A bare pip executable can belong to a different Python installation. Inspect <code>python -m pip --version</code> and the interpreter's sys.executable when investigating a mismatch.</p>
+<p>The lab invokes its temporary environment's interpreter by full path and never activates it. Activation mainly changes shell command lookup; it is not required when an interpreter path is explicit. Section 5.7 develops environment management in detail.</p>
+<p>Standard-library modules such as decimal do not need separate pip installation. An import name can differ from a distribution name, so do not guess an installation requirement solely from an import statement.</p>
+<h2 id="564-name-the-dependency-relationship">5.6.4 Name the Dependency Relationship</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Meaning</th>
+<th>Example in the lab</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Direct dependency</td>
+<td>Explicitly requested by the caller/project</td>
+<td>book1-report-demo</td>
+</tr>
+<tr class="even">
+<td>Transitive dependency</td>
+<td>Required by a requested distribution</td>
+<td>book1-unit-demo, required by report demo</td>
+</tr>
+<tr class="odd">
+<td>Runtime dependency</td>
+<td>Needed for application behavior</td>
+<td>Report's imported quantity validator</td>
+</tr>
+<tr class="even">
+<td>Development dependency</td>
+<td>Used for development checks</td>
+<td>A separate type checker, outside this lab runtime</td>
+</tr>
+</tbody>
+</table>
+</div><p>The example distribution names contain hyphens; their import packages use underscores. Version 1.0.0 is a synthetic fixture version, not a recommendation about any external package.</p>
+<p>Pip resolves declared requirements against available candidates. Compatible metadata does not establish that a package is suitable, trustworthy, or financially correct. Application tests must exercise the chosen versions and relevant input contracts.</p>
+<h2 id="565-requirements-constraints-and-inventories">5.6.5 Requirements, Constraints, and Inventories</h2>
+<p>A requirements file lists items to install. A constraints file limits eligible versions of named distributions but does not request their installation by itself. Runtime dependency metadata belongs to the distribution so downstream installations can discover it.</p>
+<p>The lab creates requirements.txt containing book1-report-demo==1.0.0 and installs it with -r. Its wheel metadata declares book1-unit-demo==1.0.0, which pip finds in the local wheel directory without an index.</p>
+<p><code>pip list</code> and <code>pip show</code> inspect installed distributions. <code>pip freeze</code> produces a requirements-format inventory of installed state; it is not by itself a complete cross-platform lock or record of all reproducibility inputs. Version pinning and repeatability are developed in Section 5.8.</p>
+<h2 id="566-what-checks-establish">5.6.6 What Checks Establish</h2>
+<p><code>pip check</code> checks installed distributions against their declared dependency requirements. A successful check does not execute the financial API. Conversely, importing a package successfully does not prove all declared requirements are compatible.</p>
+<p>The lab verifies both metadata and behavior. Its quantity validator accepts exact finite nonnegative Decimal units, including zero and fractions; it rejects other types and invalid domains. The report helper returns a label/value pair and performs no amount arithmetic or valuation.</p>
+<p>A missing module can be caused by the wrong interpreter, a missing distribution, an import-name mismatch, or shadowing by a local file. Inspect the actual imported path and distribution metadata before reinstalling indiscriminately.</p>
+<h2 id="567-installation-scope-and-sources">5.6.7 Installation Scope and Sources</h2>
+<p>Use a dedicated environment for application dependencies. Do not repair this exercise by modifying system Python or bypassing an externally managed environment restriction. If the distribution lacks venv or ensurepip support, obtain those components using that distribution's supported setup process.</p>
+<p>For real projects, choose an approved package source and review exact distribution identities and versions. Installing source distributions can execute build tooling. This exercise avoids downloads and build backends: it generates original local pure-Python wheel fixtures, then uses --no-index and --find-links for every install.</p>
+<p>The fixture generator is included only to make pip behavior reproducible offline. It is not a replacement for a maintained build backend or the package-project workflow in Section 5.12. Do not publish these fixture wheels to an index.</p>
+<h2 id="568-lab-plan">5.6.8 Lab Plan</h2>
+<p>Save the complete next block as pip_dependency_lab.py in an ordinary working directory. Use Python 3.10 or later with venv/ensurepip available. No externally downloaded package is required.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Environment</td>
+<td>New temporary interpreter; pip is available</td>
+</tr>
+<tr class="even">
+<td>Local install</td>
+<td>Requirement resolves both original wheels without index access</td>
+</tr>
+<tr class="odd">
+<td>Metadata</td>
+<td>Both installed versions are 1.0.0</td>
+</tr>
+<tr class="even">
+<td>Installed behavior</td>
+<td>Valid and invalid Decimal cases pass outside source directories</td>
+</tr>
+<tr class="odd">
+<td>Inventory</td>
+<td>pip list, show, freeze expose the installed fixtures</td>
+</tr>
+<tr class="even">
+<td>Broken state</td>
+<td>Removing the required unit distribution makes pip check fail</td>
+</tr>
+<tr class="odd">
+<td>Repair</td>
+<td>Reinstalling from requirements restores the dependency and behavior</td>
+</tr>
+<tr class="even">
+<td>Cleanup</td>
+<td>Explicitly uninstall both fixtures, then temporary-directory cleanup</td>
+</tr>
+</tbody>
+</table>
+</div><p>Commands in the script are passed as argument lists without shell execution. It prints stage results; any unexpected return code or unmet assertion stops the lab. The expected dependency failure is checked for the missing distribution's name so an unrelated pip failure cannot pass that stage.</p>
+<h2 id="569-complete-runnable-lab">5.6.9 Complete Runnable Lab</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Offline pip installation, dependency failure, and repair in a temp venv."""
+
+import base64
+import csv
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import textwrap
+import venv
+from zipfile import ZipFile, ZIP_DEFLATED
+
+UNIT_SOURCE = '''
+from decimal import Decimal
+
+
+def checked_quantity(value: object) -&gt; Decimal:
+    if type(value) is not Decimal:
+        raise TypeError("quantity must be an exact Decimal")
+    if not value.is_finite() or value &lt; 0:
+        raise ValueError("quantity must be finite and nonnegative")
+    return value
+'''
+
+REPORT_SOURCE = '''
+from book1_unit_demo import checked_quantity
+
+
+def labeled_quantity(value: object) -&gt; tuple[str, object]:
+    return ("instrument_units", checked_quantity(value))
+'''
+
+BEHAVIOR_CHECK = '''
+from decimal import Decimal
+from importlib.metadata import version
+from pathlib import Path
+import sys
+import book1_report_demo
+
+assert version("book1-report-demo") == "1.0.0"
+assert version("book1-unit-demo") == "1.0.0"
+assert Path(book1_report_demo.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+for value in (Decimal("0"), Decimal("12.5")):
+    assert book1_report_demo.labeled_quantity(value) == ("instrument_units", value)
+for bad in (None, True, 1, 1.5, "1"):
+    try:
+        book1_report_demo.labeled_quantity(bad)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("invalid type accepted")
+for token in ("NaN", "sNaN", "Infinity", "-Infinity", "-1"):
+    try:
+        book1_report_demo.labeled_quantity(Decimal(token))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid domain accepted")
+print("installed behavior passed")
+'''
+
+
+def require(condition: bool, message: str) -&gt; None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def fixture_wheel(
+    directory: Path, distribution: str, import_name: str,
+    source: str, dependency: str | None = None,
+) -&gt; Path:
+    """Create a narrow pure-Python wheel fixture, with hashes in RECORD."""
+    stem = distribution.replace("-", "_")
+    info = f"{stem}-1.0.0.dist-info"
+    metadata = (
+        f"Metadata-Version: 2.1\nName: {distribution}\nVersion: 1.0.0\n"
+        "Requires-Python: &gt;=3.10\n"
+    )
+    if dependency is not None:
+        metadata += f"Requires-Dist: {dependency}\n"
+    metadata += "\nOriginal offline teaching fixture.\n"
+    files = {
+        f"{import_name}/__init__.py": textwrap.dedent(source).encode("utf-8"),
+        f"{info}/METADATA": metadata.encode("utf-8"),
+        f"{info}/WHEEL": (
+            "Wheel-Version: 1.0\nGenerator: book1-local-fixture\n"
+            "Root-Is-Purelib: true\nTag: py3-none-any\n"
+        ).encode("utf-8"),
+    }
+    record = io.StringIO(newline="")
+    writer = csv.writer(record, lineterminator="\n")
+    for name, data in files.items():
+        digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode("ascii")
+        writer.writerow([name, "sha256=" + digest, str(len(data))])
+    writer.writerow([f"{info}/RECORD", "", ""])
+    files[f"{info}/RECORD"] = record.getvalue().encode("utf-8")
+    wheel = directory / f"{stem}-1.0.0-py3-none-any.whl"
+    with ZipFile(wheel, "w", compression=ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return wheel
+
+
+def run(
+    python: Path, cwd: Path, arguments: list[str], *, expected_code: int = 0,
+) -&gt; subprocess.CompletedProcess[str]:
+    # Isolate child tools from inherited pip options and Python path overrides.
+    child_env = {
+        key: value for key, value in os.environ.items()
+        if not key.startswith("PIP_") and key not in {"PYTHONPATH", "PYTHONHOME"}
+    }
+    child_env["PIP_CONFIG_FILE"] = os.devnull
+    result = subprocess.run(
+        [str(python), *arguments], cwd=cwd, env=child_env,
+        capture_output=True, text=True, check=False, timeout=60,
+    )
+    require(result.returncode == expected_code,
+            f"Unexpected exit {result.returncode} for {arguments}:\n{result.stdout}\n{result.stderr}")
+    return result
+
+
+def pip_args(*arguments: str) -&gt; list[str]:
+    return ["-m", "pip", "--isolated", "--disable-pip-version-check", *arguments]
+
+
+def main() -&gt; int:
+    with TemporaryDirectory(prefix="book1-pip56-") as directory:
+        root = Path(directory)
+        wheels = root / "wheels"
+        wheels.mkdir()
+        work = root / "work"
+        work.mkdir()
+        environment = root / "environment"
+        venv.EnvBuilder(with_pip=True).create(environment)
+        python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        result = run(python, work, pip_args("--version"))
+        print("ENVIRONMENT: " + result.stdout.strip())
+        fixture_wheel(wheels, "book1-unit-demo", "book1_unit_demo", UNIT_SOURCE)
+        fixture_wheel(wheels, "book1-report-demo", "book1_report_demo", REPORT_SOURCE,
+                      "book1-unit-demo==1.0.0")
+        requirements = root / "requirements.txt"
+        requirements.write_text("book1-report-demo==1.0.0\n", encoding="utf-8")
+        install = pip_args("install", "--no-index", "--find-links", str(wheels),
+                           "-r", str(requirements))
+        run(python, work, install)
+        run(python, work, pip_args("check"))
+        result = run(python, work, ["-c", textwrap.dedent(BEHAVIOR_CHECK)])
+        require(result.stdout.strip() == "installed behavior passed", "behavior output mismatch")
+        print("INSTALL: dependency resolution, metadata, origin, and behavior passed")
+
+        inventory = json.loads(run(python, work, pip_args("list", "--format=json")).stdout)
+        versions = {row["name"].lower(): row["version"] for row in inventory}
+        require(versions.get("book1-report-demo") == "1.0.0", "report missing from list")
+        require(versions.get("book1-unit-demo") == "1.0.0", "unit dependency missing from list")
+        shown = run(python, work, pip_args("show", "book1-report-demo")).stdout.lower()
+        require("book1-unit-demo" in shown, "show did not expose dependency")
+        frozen = run(python, work, pip_args("freeze")).stdout.lower().splitlines()
+        require("book1-report-demo==1.0.0" in frozen, "report missing from freeze")
+        require("book1-unit-demo==1.0.0" in frozen, "unit dependency missing from freeze")
+        print("INVENTORY: list, show, and freeze passed")
+
+        run(python, work, pip_args("uninstall", "-y", "book1-unit-demo"))
+        broken = run(python, work, pip_args("check"), expected_code=1)
+        require("book1-unit-demo" in (broken.stdout + broken.stderr).lower(),
+                "failure did not identify the missing dependency")
+        print("BROKEN STATE: expected pip check failure detected")
+
+        run(python, work, install)
+        run(python, work, pip_args("check"))
+        run(python, work, ["-c", textwrap.dedent(BEHAVIOR_CHECK)])
+        print("REPAIR: requirements reinstall and installed behavior passed")
+        run(python, work, pip_args("uninstall", "-y", "book1-report-demo", "book1-unit-demo"))
+        run(python, work, pip_args("check"))
+        run(python, work, ["-c", (
+            "from importlib.util import find_spec; "
+            "assert find_spec('book1_report_demo') is None; "
+            "assert find_spec('book1_unit_demo') is None"
+        )])
+        print("CLEANUP: both fixture distributions removed")
+    print("PASS: temporary environment cleaned up")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<h2 id="5610-run-and-interpret">5.6.10 Run and Interpret</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py -3 pip_dependency_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 pip_dependency_lab.py</code></pre>
+<p>The run may take longer than previous in-memory tests because it creates an environment and launches pip several times. Expected stage labels are ENVIRONMENT, INSTALL, INVENTORY, BROKEN STATE, REPAIR, CLEANUP, and the final PASS line. The pip version/path in ENVIRONMENT depends on the interpreter's bundled environment tooling.</p>
+<p>The missing-dependency stage deliberately uninstalls a distribution required by the report fixture. Pip uninstall does not automatically repair downstream dependents. A nonzero pip check result at that stage is expected and verified. Unexpected command failures stop execution and include captured output.</p>
+<p>The behavior check imports from a separate empty working directory and verifies the package resides within the temporary interpreter's prefix. Source files are stored only inside wheel archives, so the check cannot pass by importing a sibling source directory accidentally.</p>
+<h2 id="5611-read-the-commands-used-by-the-lab">5.6.11 Read the Commands Used by the Lab</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>environment-python -m pip --version</td>
+<td>Identify the pip attached to that interpreter</td>
+</tr>
+<tr class="even">
+<td>install --no-index --find-links wheels -r requirements.txt</td>
+<td>Resolve requested versions and dependencies from local artifacts</td>
+</tr>
+<tr class="odd">
+<td>list --format=json</td>
+<td>Machine-readable installed inventory</td>
+</tr>
+<tr class="even">
+<td>show book1-report-demo</td>
+<td>Inspect metadata and installation details</td>
+</tr>
+<tr class="odd">
+<td>freeze</td>
+<td>Inspect requirements-format installed state</td>
+</tr>
+<tr class="even">
+<td>check</td>
+<td>Check declared installed dependency compatibility</td>
+</tr>
+<tr class="odd">
+<td>uninstall -y book1-unit-demo</td>
+<td>Remove the named fixture from the disposable environment</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are command patterns; the runnable script supplies full interpreter and directory paths. It intentionally does not use --no-deps, because resolving and restoring the dependency is the central lesson.</p>
+<h2 id="5612-dependency-failures-and-change-review">5.6.12 Dependency Failures and Change Review</h2>
+<p>A resolver conflict means the requested versions and available candidates cannot satisfy the declared requirements under the current interpreter/platform conditions. Read the conflicting requirements before loosening version bounds. An arbitrary upgrade may change financial results even if installation succeeds.</p>
+<p>Test an intentional version change in a new environment, run metadata checks and application tests, and preserve the selected dependency information. Do not treat pip check as a vulnerability scanner, artifact provenance verifier, or numeric regression test.</p>
+<p>This lab's wheel files contain original simple source and no build hooks. A real release should use a maintained build backend and a reviewed dependency source. Creating an installable artifact is distinct from proving its output is financially correct.</p>
+<h2 id="5613-troubleshooting">5.6.13 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pip command uses wrong Python</td>
+<td>Interpreter path and pip --version</td>
+<td>Use the intended interpreter with -m pip</td>
+</tr>
+<tr class="even">
+<td>Import fails after install</td>
+<td>Import name, environment, and loaded path</td>
+<td>Verify distribution/import mapping and interpreter</td>
+</tr>
+<tr class="odd">
+<td>venv creation fails</td>
+<td>venv/ensurepip availability</td>
+<td>Use supported Python distribution setup</td>
+</tr>
+<tr class="even">
+<td>No matching distribution</td>
+<td>Python/platform compatibility and available versions</td>
+<td>Check requirements and artifact compatibility</td>
+</tr>
+<tr class="odd">
+<td>pip check reports missing unit demo</td>
+<td>Intentional broken stage or incomplete install</td>
+<td>Reinstall the lab requirements from local wheels</td>
+</tr>
+<tr class="even">
+<td>Import works from source only</td>
+<td>Working-directory shadowing</td>
+<td>Test installed code from a separate directory</td>
+</tr>
+<tr class="odd">
+<td>Requirements installed but finance tests fail</td>
+<td>Behavioral incompatibility or model assumptions</td>
+<td>Investigate regression; metadata compatibility is separate</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="5614-exercises">5.6.14 Exercises</h2>
+<ol type="1">
+<li>Change the report fixture requirement to an unavailable unit-demo version. Verify installation fails before claiming the environment is ready.</li>
+<li>Add a constraints file limiting the unit fixture to 1.0.0. Explain why that file alone does not request its installation.</li>
+<li>Add a check comparing the interpreter reported by sys.executable with the path invoked by the lab.</li>
+<li>Explain why --no-deps would defeat the initial dependency-resolution demonstration.</li>
+<li>Add an installed behavior test that explicitly preserves Decimal zero and a fractional quantity.</li>
+<li>Describe what a freeze inventory omits about source data, numeric policies, and platform reproducibility.</li>
+<li>Explain why importing decimal does not require a distribution named decimal.</li>
+<li>Propose evidence needed before promoting an external dependency version change into a financial application.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5615-key-takeaways">5.6.15 Key Takeaways</h2>
+<p>Use pip through the intended interpreter and manage dependencies in a dedicated environment. Treat requested requirements, distribution metadata, installed inventory, and application behavior as separate evidence.</p>
+<p>Verify dependency compatibility and installed financial behavior after changes. A local package directory, a successful installation, and a reproducible application environment are different milestones.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>pip maintainers. <a href="https://pip.pypa.io/en/stable/user_guide/">User Guide</a>. Verifies interpreter-specific invocation, requirements, and constraints.</li>
+<li>pip maintainers. <a href="https://pip.pypa.io/en/stable/cli/pip_install/">pip install</a>. Verifies local candidate selection and install options.</li>
+<li>pip maintainers. <a href="https://pip.pypa.io/en/stable/cli/pip_check/">pip check</a>. Verifies dependency checks and failure exit status.</li>
+<li>pip maintainers. <a href="https://pip.pypa.io/en/stable/cli/pip_freeze/">pip freeze</a>. Verifies inventory scope and its distinction from a lock.</li>
+<li>Python Packaging Authority. <a href="https://packaging.python.org/en/latest/specifications/binary-distribution-format/">Binary distribution format</a>. Verifies wheel fixture metadata and RECORD layout.</li>
+</ol>
+<p>All fixture distributions, source code, assertions, explanations, and exercises are independently developed. No external financial data or third-party package source is incorporated. The wheel generator is a narrow teaching fixture, not a general build tool.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed dependency concepts, isolated offline install/break/repair workflow, installed behavior checks, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official pip/PyPA references; reviewed interpreter binding, local dependency resolution, metadata versus behavior, fixture integrity, failure detection, and cleanup.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, command scope, platform interpreter paths, and references.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 completed the offline workflow using pip 25.0.1 in the temporary environment: installation, metadata/origin and valid/invalid quantity checks, list/show/freeze inspection, expected dependency failure, repair, uninstall, and cleanup all passed. The lab file also passed Python compilation. External package-index access and static type checking were not performed.</li>
+<li><strong>Validation scope:</strong> Local pure-Python wheel fixtures in one disposable environment; no external index, source build, multi-platform matrix, or financial valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.05-python-packages.html">5.5 — Python Packages</a><br>
+<strong>Next:</strong> 5.7 — Virtual Environments</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.05-python-packages.html">Previous · 5.5 — Python Packages</a><a href="5.07-virtual-environments.html">Next · 5.7 — Virtual Environments</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

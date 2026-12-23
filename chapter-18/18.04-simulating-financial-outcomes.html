@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.4 — Simulating Financial Outcomes</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="184--simulating-financial-outcomes">18.4 — Simulating Financial Outcomes</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Translate a financial question into a simulation; distinguish outcomes, returns, payoffs and profits; construct a discrete probability model; estimate an expected value and loss probability; calculate sampling uncertainty; and validate results against an analytical benchmark.</p>
+<h2 id="1-start-with-the-question">1. Start with the question</h2>
+<p>A simulation models possible outcomes under explicit assumptions. Begin by specifying the position, initial cost, time horizon, units, possible future states and target quantity. Possible targets include terminal value, profit, loss probability and discounted payoff.</p>
+<p>A simulated distribution is conditional on the model. It is not a guaranteed prediction, and a large sample cannot correct an inappropriate distribution or missing costs.</p>
+<h2 id="2-a-three-state-investment-model">2. A three-state investment model</h2>
+<p>An investment costs 100 today. After one year, the model assigns these terminal values:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Terminal value</th>
+<th style="text-align: right;">Profit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Down</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">−20</td>
+</tr>
+<tr class="even">
+<td>Flat</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Up</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+</div><p>The probabilities sum to one. The exact expected value is <strong>.25×80 + .50×100 + .25×120 = 100</strong>. Expected profit is <strong>0</strong>, before costs, taxes and discounting.</p>
+<p>The probability of a strictly negative profit is <strong>.25</strong>. If the question instead asks for profit less than or equal to zero, its probability is <strong>.75</strong>. Define the threshold and inequality before reporting a probability.</p>
+<h2 id="3-outcomes-and-returns">3. Outcomes and returns</h2>
+<p>A simple return is R=(V₁−V₀)/V₀ when V₀&gt;0. The three outcomes correspond to −20%, 0% and +20%. For this model, expected simple return is zero. Profit equals V₁−V₀; terminal value includes the original investment.</p>
+<p>If V₀=0, the simple-return formula is undefined. Costs may change both profit and loss probability. A model's state values need not represent every possible real-world outcome.</p>
+<h2 id="4-sampling-the-states">4. Sampling the states</h2>
+<p>Generate U uniformly on [0,1). Map U&lt;.25 to down, .25≤U&lt;.75 to flat, and U≥.75 to up. These intervals have lengths .25, .50 and .25.</p>
+<p>If five paths produce [80,100,120,100,80], their mean is 96 and observed loss frequency is 2/5=.4. These sample results differ from the exact model expectation and loss probability because the sample is small.</p>
+<h2 id="5-expected-value-and-sampling-error">5. Expected value and sampling error</h2>
+<p>For independent draws X₁,…,Xₙ, estimate expected terminal value with <strong>X̄=ΣXᵢ/N</strong>. The three-state model's variance is:</p>
+<p><strong>.25(80−100)²+.50(100−100)²+.25(120−100)² = 200.</strong></p>
+<p>Its standard deviation is √200≈14.1421. For 10,000 independent draws, the theoretical standard error of the sample mean is <strong>√200/√10000≈0.14142</strong>.</p>
+<p>A sample standard deviation divided by √N estimates standard error under the independent finite-variance assumptions. Four times as many independent draws approximately halves standard error. Estimates need not improve monotonically with each larger sample.</p>
+<h2 id="6-estimating-loss-probability">6. Estimating loss probability</h2>
+<p>Use an indicator Iᵢ=1 if Vᵢ&lt;100 and 0 otherwise. Its sample mean estimates the probability of a loss. Under independent Bernoulli draws with probability p, the model standard error is <strong>√[p(1−p)/N]</strong>. For p=.25 and N=10,000 this is approximately <strong>.00433</strong> (0.433 percentage points).</p>
+<p>A plug-in estimate replaces p with the observed frequency, but can misleadingly give zero at observed frequencies 0 or 1. For rare events, use a suitable interval method and enough observations rather than relying only on a normal approximation.</p>
+<h2 id="7-discounted-outcomes">7. Discounted outcomes</h2>
+<p>At an annual effective discount rate r&gt;−1, a one-year payoff V has present value V/(1+r). For the three-state example at 5%, the expected discounted payoff is 100/1.05≈<strong>95.2381</strong>, under the stated probabilities and constant discount rate.</p>
+<p>This is an arithmetic result under those inputs; it is not automatically a market-consistent valuation. Real-world probabilities, risk-neutral probabilities, discounting, and risk premia must be selected consistently for the intended purpose.</p>
+<h2 id="8-fees-and-thresholds">8. Fees and thresholds</h2>
+<p>A fixed fee of 2 paid at the end of the year reduces terminal net value by 2 in every state: [78,98,118]. Expected net terminal value becomes 98. Relative to the original 100 cost, the down and flat states now produce a loss, so loss probability is .75.</p>
+<p>If a fee is charged at time zero or depends on the outcome, adjust timing and formulas accordingly. Avoid subtracting the same fee twice.</p>
+<h2 id="9-scenario-analysis-and-simulation">9. Scenario analysis and simulation</h2>
+<p>A scenario such as “terminal value 80” is a specified outcome. Monte Carlo simulation samples scenarios according to a model. Scenario stress can be useful without assigning a probability; simulated frequencies require justified probability assumptions.</p>
+<p>Sensitivity analysis changes inputs such as probabilities, fees or loss thresholds and compares outputs. Use common random numbers for paired comparisons only intentionally, and calculate uncertainty from paired differences.</p>
+<h2 id="10-reproducibility-and-validation">10. Reproducibility and validation</h2>
+<p>Record the model, probabilities, costs, horizon, seed, generator, sample count, software versions and units. Use a local generator to avoid hidden shared state. Compare simulated means and frequencies with the exact benchmarks above, allowing for sampling variation.</p>
+<p>A seed supports replay in a compatible environment; it does not validate assumptions or guarantee equality across all implementations. Check input domains, missing values and finite outputs. Never interpret one seed as proof that an estimator is accurate.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>financial_outcomes.py</code>. This standard-library implementation uses a local random.Random stream under the stated model's IID sampling assumption; a seed is not proof of independence. It is educational, holds probabilities fixed, and is not a production valuation or risk engine.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import random
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean_terminal: float
+    mean_profit: float
+    standard_error_mean: float
+    loss_count: int
+    loss_frequency: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def simulate(count: int, seed: int, fee: float = 0.0) -&gt; list[float]:
+    if type(count) is not int or count &lt; 2 or type(seed) is not int:
+        raise ValueError("count &gt;= 2 and integer seed required")
+    exact_fee = _number(fee)
+    if exact_fee &lt; 0:
+        raise ValueError("nonnegative fee required")
+    rng = random.Random(seed)
+    outcomes = []
+    for _ in range(count):
+        u = rng.random()
+        value = 80 if u &lt; 0.25 else (100 if u &lt; 0.75 else 120)
+        net = value - exact_fee
+        reported = _report(net)
+        if (net &lt; 100) != (_number(reported) &lt; 100):
+            raise ValueError(
+                "rounded terminal value changes strict loss classification at model cost 100"
+            )
+        outcomes.append(reported)
+    return outcomes
+
+
+def summarize(values: Iterable[float], initial: float) -&gt; Summary:
+    exact_initial = _number(initial)
+    try:
+        values = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable sample required") from exc
+    if len(values) &lt; 2:
+        raise ValueError("at least two values required")
+    exact_values = list(map(_number, values))
+    n = len(exact_values)
+    mean = sum(exact_values, Fraction(0)) / n
+    variance = sum(((x - mean) ** 2 for x in exact_values), Fraction(0)) / (n - 1)
+    losses = sum(value &lt; exact_initial for value in exact_values)
+    return {
+        "count": n,
+        "mean_terminal": _report(mean),
+        "mean_profit": _report(mean - exact_initial),
+        "standard_error_mean": _sqrt(variance / n),
+        "loss_count": losses,
+        "loss_frequency": _float(Fraction(losses, n)),
+    }
+
+
+def discount(value: float, rate: float) -&gt; float:
+    exact_value, exact_rate = map(_number, (value, rate))
+    if exact_rate &lt;= -1:
+        raise ValueError("rate greater than -1 required")
+    return _report(exact_value / (1 + exact_rate))
+
+
+class OutcomeTests(unittest.TestCase):
+    def test_replay(self) -&gt; None:
+        self.assertEqual(simulate(20, 42), simulate(20, 42))
+
+    def test_values_in_model(self) -&gt; None:
+        self.assertTrue(all(x in (80, 100, 120) for x in simulate(100, 1)))
+
+    def test_fee(self) -&gt; None:
+        base = simulate(20, 7)
+        net = simulate(20, 7, 2)
+        self.assertEqual(net, [x - 2 for x in base])
+
+    def test_known_summary(self) -&gt; None:
+        result = summarize([80, 100, 120, 100, 80], 100)
+        self.assertEqual(result["mean_terminal"], 96)
+        self.assertEqual(result["mean_profit"], -4)
+        self.assertEqual(result["loss_frequency"], 0.4)
+
+    def test_strict_threshold(self) -&gt; None:
+        self.assertEqual(summarize([100, 100], 100)["loss_frequency"], 0)
+
+    def test_constant_sample(self) -&gt; None:
+        self.assertEqual(summarize([100, 100], 100)["standard_error_mean"], 0)
+
+    def test_discount(self) -&gt; None:
+        self.assertAlmostEqual(discount(100, 0.05), 100 / 1.05)
+
+    def test_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            discount(100, -1)
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate(1, 42)
+
+    def test_bad_fee(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simulate(10, 42, -1)
+
+
+if __name__ == "__main__":
+    result = summarize(simulate(10000, 42), 100)
+    print(result)
+    unittest.main(verbosity=2)</code></pre>
+<p>During scoped QA or any later independent review:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_outcomes.py
+python -m compileall -q financial_outcomes.py</code></pre>
+<p>The ten existing methods, reference demonstration, quiet import and compilation were executed in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-outcomes-review/README.md">Section 18.4 QA review</a>; baseline failures and corrected results are retained. They do not certify the model, financial assumptions or production readiness.</p>
+<p>Numeric inputs must be finite int/float values within the finite float range, excluding booleans. Integer inputs stay exact; float inputs use their displayed decimal values. Exact whole-number reports stay integers; nonzero results that underflow and results that overflow raise <code>ValueError</code>. Summary profit is computed before rounding the reported mean, avoiding cancellation from a rounded mean. <code>summarize</code> accepts a finite signed cost/threshold and finite signed observations, requires at least two values, and uses unbiased sample variance for its standard error; it does not compute a simple return or validate a positive investment cost. Fees may make net outcomes negative. Loss is strictly net terminal value below the supplied threshold. The fixed .25/.75 state boundaries are exactly representable on the generator grid; this does not certify generator quality or independence.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>State the investment cost, horizon, state values and probabilities.</li>
+<li>Verify that probabilities sum to one.</li>
+<li>Calculate the exact expected terminal value and profit.</li>
+<li>Calculate the exact probability of a strictly negative profit.</li>
+<li>Compute model variance and theoretical standard error for N=10,000.</li>
+<li>Save and run the reference simulation; record seed and Python version.</li>
+<li>Compare the sample mean with 100 and the loss frequency with .25, considering sampling uncertainty.</li>
+<li>Repeat using another seed and explain differences.</li>
+<li>Repeat with a fee of 2 and compare with expected net value 98 and loss probability .75.</li>
+<li>Discount the exact expected terminal value at 5% and document the probability assumptions.</li>
+<li>Run invalid-input and reference tests, preserving actual output.</li>
+<li>Record inputs, model limitations and results for the planned Book 1 QA phase.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Probabilities:</strong> .25+.50+.25. <strong>Answer:</strong> 1.</li>
+<li><strong>Down profit:</strong> 80−100. <strong>Answer:</strong> −20.</li>
+<li><strong>Flat profit:</strong> 100−100. <strong>Answer:</strong> 0.</li>
+<li><strong>Up profit:</strong> 120−100. <strong>Answer:</strong> 20.</li>
+<li><strong>Down return:</strong> −20/100. <strong>Answer:</strong> −20%.</li>
+<li><strong>Up return:</strong> 20/100. <strong>Answer:</strong> 20%.</li>
+<li><strong>Expected terminal value:</strong> Three-state model. <strong>Answer:</strong> 100.</li>
+<li><strong>Expected profit:</strong> Before fees. <strong>Answer:</strong> 0.</li>
+<li><strong>Strict loss probability:</strong> V&lt;100. <strong>Answer:</strong> .25.</li>
+<li><strong>Nonpositive profit probability:</strong> V≤100. <strong>Answer:</strong> .75.</li>
+<li><strong>Sample mean:</strong> [80,100,120,100,80]. <strong>Answer:</strong> 96.</li>
+<li><strong>Sample profit mean:</strong> Same sample, cost 100. <strong>Answer:</strong> −4.</li>
+<li><strong>Sample loss frequency:</strong> Same sample. <strong>Answer:</strong> .4.</li>
+<li><strong>Variance:</strong> Three-state model. <strong>Answer:</strong> 200.</li>
+<li><strong>Standard deviation:</strong> √200. <strong>Answer:</strong> Approximately 14.1421.</li>
+<li><strong>SE of mean:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>Loss indicator SE:</strong> p=.25, N=10,000. <strong>Answer:</strong> Approximately .00433.</li>
+<li><strong>Fourfold sample:</strong> Effect on standard error? <strong>Answer:</strong> Approximately halves it for independent samples.</li>
+<li><strong>Seed:</strong> What does it help with? <strong>Answer:</strong> Replay in a compatible environment.</li>
+<li><strong>More paths:</strong> Do they fix an incorrect model? <strong>Answer:</strong> No.</li>
+<li><strong>Discount:</strong> 100 at 5% for one year. <strong>Answer:</strong> Approximately 95.2381.</li>
+<li><strong>Fee:</strong> Terminal fee 2, down value. <strong>Answer:</strong> 78.</li>
+<li><strong>Fee:</strong> Terminal fee 2, flat value. <strong>Answer:</strong> 98.</li>
+<li><strong>Fee:</strong> Terminal fee 2, up value. <strong>Answer:</strong> 118.</li>
+<li><strong>Fee:</strong> Expected net value. <strong>Answer:</strong> 98.</li>
+<li><strong>Fee:</strong> Strict loss probability versus initial cost 100. <strong>Answer:</strong> .75.</li>
+<li><strong>Double counting:</strong> Why distinguish fee timing? <strong>Answer:</strong> To apply it once at the correct time.</li>
+<li><strong>State threshold:</strong> U=.25 maps to what state? <strong>Answer:</strong> Flat.</li>
+<li><strong>State threshold:</strong> U=.75 maps to what state? <strong>Answer:</strong> Up.</li>
+<li><strong>Negative probability:</strong> Is −.1 valid? <strong>Answer:</strong> No.</li>
+<li><strong>Probability sum:</strong> Why must it equal 1? <strong>Answer:</strong> The mutually exclusive states exhaust the specified model.</li>
+<li><strong>Real-world measure:</strong> Automatically risk-neutral? <strong>Answer:</strong> No.</li>
+<li><strong>Stress:</strong> Must a deterministic stress have probability? <strong>Answer:</strong> No.</li>
+<li><strong>Rare event:</strong> Is a zero observed count proof of zero probability? <strong>Answer:</strong> No.</li>
+<li><strong>Zero cost:</strong> Is simple return defined as profit/cost? <strong>Answer:</strong> No.</li>
+<li><strong>Profit:</strong> Does terminal value equal profit? <strong>Answer:</strong> No; subtract initial cost and applicable costs consistently.</li>
+<li><strong>Model assumption:</strong> Can a real outcome fall outside the three modeled values? <strong>Answer:</strong> Yes.</li>
+<li><strong>Benchmark:</strong> What does agreement with 100 support? <strong>Answer:</strong> A basic check of this estimator under the stated model.</li>
+<li><strong>Reproducibility:</strong> What else besides a seed matters? <strong>Answer:</strong> Generator, version, inputs and draw order.</li>
+<li><strong>Scope:</strong> Does a simulation output guarantee a future outcome? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Probabilities do not sum to one</td>
+<td>Input or model error</td>
+<td>Correct and document the state model</td>
+</tr>
+<tr class="even">
+<td>Simulated mean differs from 100</td>
+<td>Sampling variation or mapping defect</td>
+<td>Compare uncertainty and inspect interval mapping</td>
+</tr>
+<tr class="odd">
+<td>Loss frequency differs from expectation</td>
+<td>Threshold or fee differs</td>
+<td>Verify strict inequality and timing</td>
+</tr>
+<tr class="even">
+<td>Identical repeated runs unexpectedly</td>
+<td>Reused seed or duplicated worker streams</td>
+<td>Inspect generator initialization</td>
+</tr>
+<tr class="odd">
+<td>Small sampling error but implausible outcome</td>
+<td>Incorrect assumptions</td>
+<td>Review model and independent benchmarks</td>
+</tr>
+<tr class="even">
+<td>Discounted value treated as market price</td>
+<td>Measure or risk premium not specified</td>
+<td>Clarify valuation purpose and assumptions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.5 — Return Simulations.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+</ul>
+<h3 id="scoped-fee-and-loss-classification-boundary">Scoped fee and loss-classification boundary</h3>
+<p>For this fixed-cost model, <code>simulate</code> rejects a terminal report if rounding would change the strict comparison of the exact net value against the model cost of 100. This prevents a small positive fee on the flat state, or a fee just above 20 on the up state, from silently reporting no loss after the value rounds to100. Exact ties remain valid. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-outcome-thresholds/README.md">F216 evidence</a> retains baseline failures and corrected runs. This is a narrow reportability policy for the strict cost of 100 boundary. <code>summarize</code> still describes supplied reported observations;it cannot recover latent fees or guarantee classification at an arbitrary caller threshold. Model measure, timing, currency and independent acceptance remain separate.</p>
+<p>The Decimal report calculations use explicit local arithmetic settings preserving the original input-dependent precision. Caller rounding, exponent and trap settings do not determine these reports. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-estimation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.03-reproducible-simulation.html">Previous · 18.3 — Reproducible Simulation</a><a href="18.05-return-simulations.html">Next · 18.5 — Return Simulations</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

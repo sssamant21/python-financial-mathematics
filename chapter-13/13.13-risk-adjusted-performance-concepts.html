@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.13 — Risk-Adjusted Performance Concepts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1313--risk-adjusted-performance-concepts">13.13 — Risk-Adjusted Performance Concepts</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Understand why investment return should be evaluated alongside risk; calculate and interpret Sharpe, Sortino, Calmar, information ratios, and beta; distinguish total, downside, drawdown, and benchmark-relative risk; recognize methodological assumptions and failure cases; implement auditable Python calculations.</p>
+<h2 id="1-why-risk-adjustment-matters">1. Why risk adjustment matters</h2>
+<p>A strategy with a 12% return is not necessarily preferable to one with a 10% return. The first may have experienced substantially greater volatility, deeper drawdowns, or much more benchmark-relative risk.</p>
+<p><strong>Risk-adjusted performance</strong> relates earned return to a defined measure of risk. The resulting statistic can be useful for comparison, but it cannot compress all financial risk into a single number.</p>
+<p>Always specify:</p>
+<ul>
+<li>The return methodology: price-only versus total return, gross versus net of fees, and time-weighted versus money-weighted.</li>
+<li>Observation period and sampling frequency.</li>
+<li>The risk measure and its calculation convention.</li>
+<li>Benchmark and risk-free-rate assumptions.</li>
+<li>Annualization methodology and relevant limitations.</li>
+</ul>
+<h2 id="2-sharpe-ratio--excess-return-per-unit-of-volatility">2. Sharpe ratio — excess return per unit of volatility</h2>
+<p>The <strong>Sharpe ratio</strong> relates mean excess return to the standard deviation of excess returns.</p>
+<p>For equally spaced period returns R_t and a matched periodic risk-free rate r_f,t:</p>
+<p><strong>Excess return e_t = R_t − r_f,t</strong>.</p>
+<p><strong>Sharpe_period = mean(e_t) / sample_std(e_t)</strong>.</p>
+<p>For a constant periodic risk-free rate, subtracting that constant changes the mean but not the standard deviation.</p>
+<p>A commonly used annualization under suitable assumptions is:</p>
+<p><strong>Sharpe_annual ≈ Sharpe_period × sqrt(k)</strong>,</p>
+<p>where k is the number of periods per year. This scaling assumes an appropriate stationary, sufficiently uncorrelated return process; serial dependence or changing mean/variance can invalidate this scaling. Nonnormality alone does not invalidate the additive mean/variance scaling when moments are finite and serial covariances vanish, but can limit what the ratio tells us about risk. Compounded returns need not obey the additive scaling exactly.</p>
+<h3 id="worked-example-a--sharpe-ratio">Worked example A — Sharpe ratio</h3>
+<p>Consider period returns +10% and −10%, with risk-free return 0% per period.</p>
+<p>Mean excess return = 0%.</p>
+<p>Sample volatility = sqrt(0.02) ≈ 14.1421%.</p>
+<p><strong>Sharpe = 0 / 0.141421 = 0</strong>.</p>
+<p>If the periodic risk-free rate is 1%, mean excess return is −1%, and the sample volatility remains 14.1421%:</p>
+<p><strong>Sharpe ≈ −0.07071</strong>.</p>
+<p>A zero-volatility excess-return series makes the usual ratio undefined; do not silently report infinity as a reliable performance measure.</p>
+<h2 id="3-risk-free-rate-alignment">3. Risk-free rate alignment</h2>
+<p>The risk-free return must correspond to the <strong>same period length, currency, and return convention</strong> as the investment return.</p>
+<p>For an annual-effective risk-free rate of 5% and a 12-month convention, a consistent monthly-effective equivalent is:</p>
+<p><strong>r_f,monthly = 1.05^(1/12)−1 ≈ 0.4074%</strong>.</p>
+<p>Simply dividing 5% by 12 is an approximation and is not identical to converting an annual-effective rate. If risk-free rates change through time, use period-matched observations.</p>
+<h2 id="4-sortino-ratio--downside-risk-relative-to-a-target">4. Sortino ratio — downside risk relative to a target</h2>
+<p>The <strong>Sortino ratio</strong> focuses on downside variation below a target or minimum acceptable return (MAR).</p>
+<p>One common downside deviation definition is:</p>
+<p><strong>DD = sqrt[(1/n)Σ min(0,R_t−MAR)²]</strong>.</p>
+<p>Then:</p>
+<p><strong>Sortino_period = [mean(R_t)−MAR] / DD</strong>.</p>
+<p>The downside-deviation denominator convention must be disclosed. Some sources use different observation counts or annualization treatments.</p>
+<h3 id="worked-example-b--sortino-ratio">Worked example B — Sortino ratio</h3>
+<p>Returns: +10%, −10%; MAR=0%.</p>
+<p>Mean return = 0%.</p>
+<p>Downside deviation = sqrt[(0²+0.10²)/2] = sqrt(0.005) ≈ 7.0711%.</p>
+<p><strong>Sortino = 0</strong>.</p>
+<p>If no observations fall below the target, downside deviation is zero and the ratio is undefined under the basic formula. A reporting system should flag this case rather than inventing a comparable finite number.</p>
+<h2 id="5-calmar-ratio--return-relative-to-maximum-drawdown">5. Calmar ratio — return relative to maximum drawdown</h2>
+<p>A common Calmar ratio convention divides an <strong>annualized return</strong> by the <strong>absolute magnitude of maximum drawdown</strong> over a stated lookback horizon:</p>
+<p><strong>Calmar = Annualized return / |MDD|</strong>.</p>
+<p>If annualized return is 12% and maximum drawdown is −20%:</p>
+<p><strong>Calmar = 0.12 / 0.20 = 0.60</strong>.</p>
+<p>The annualization basis and drawdown measurement horizon must be stated. Different sources use different historical windows, so Calmar ratios from dissimilar windows are not automatically comparable.</p>
+<p>If maximum drawdown is zero, the ratio is undefined under this formula.</p>
+<h2 id="6-information-ratio--active-return-relative-to-tracking-error">6. Information ratio — active return relative to tracking error</h2>
+<p>For portfolio return R_p,t and benchmark return R_b,t:</p>
+<p><strong>Active return a_t = R_p,t − R_b,t</strong>.</p>
+<p><strong>Tracking error = sample_std(a_t)</strong>.</p>
+<p><strong>Information ratio = mean(a_t) / tracking error</strong>.</p>
+<p>For k observations per year, a common approximate annualization is:</p>
+<p><strong>IR_annual ≈ IR_period × sqrt(k)</strong>,</p>
+<p>subject to return autocorrelation and other scaling assumptions.</p>
+<h3 id="worked-example-c--active-returns">Worked example C — Active returns</h3>
+<p>Suppose active returns are +2% and −2%.</p>
+<p>Mean active return = 0%.</p>
+<p>Sample tracking error = sqrt[(0.02²+0.02²)/(2−1)] ≈ 2.8284%.</p>
+<p><strong>Information ratio = 0</strong>.</p>
+<p>A benchmark must be economically appropriate and measured on the same dates, currency, and fee basis as the portfolio.</p>
+<h2 id="7-beta--sensitivity-to-benchmark-returns">7. Beta — sensitivity to benchmark returns</h2>
+<p>Beta measures linear exposure to a benchmark's return variation:</p>
+<p><strong>β = Cov(R_p,R_b) / Var(R_b)</strong>.</p>
+<p>When both covariance and variance use consistent sample or population denominators, the factors cancel.</p>
+<h3 id="worked-example-d--beta">Worked example D — Beta</h3>
+<p>Benchmark returns: +10%, −10%.</p>
+<p>Asset returns: +20%, −20%.</p>
+<p>The asset moves twice as much as the benchmark in these observations, giving:</p>
+<p><strong>β = 2</strong>.</p>
+<p>Beta is not a full measure of risk. It is sensitive to the chosen benchmark, measurement window, nonsynchronous prices, and changing market regimes. Beta is undefined when benchmark return variance is zero.</p>
+<h2 id="8-alpha-and-benchmark-relative-performance">8. Alpha and benchmark-relative performance</h2>
+<p>A simple excess return over a benchmark is:</p>
+<p><strong>Active return = R_p − R_b</strong>.</p>
+<p>A model-based alpha, such as a CAPM-style intercept, is different. Under a simplified single-period CAPM expression:</p>
+<p><strong>α = R_p − [r_f + β(R_b−r_f)]</strong>.</p>
+<p>Interpretation depends on the model, measurement frequency, estimation procedure, and whether returns are expected or realized. Do not label every positive active return as statistically significant alpha.</p>
+<h2 id="9-comparing-measures">9. Comparing measures</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Return numerator</th>
+<th>Risk denominator</th>
+<th>Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sharpe</td>
+<td>Mean excess return</td>
+<td>Standard deviation of excess return</td>
+<td>Penalizes upside and downside equally</td>
+</tr>
+<tr class="even">
+<td>Sortino</td>
+<td>Mean return above target</td>
+<td>Downside deviation</td>
+<td>Sensitive to target and denominator convention</td>
+</tr>
+<tr class="odd">
+<td>Calmar</td>
+<td>Annualized return</td>
+<td>Absolute maximum drawdown</td>
+<td>Path- and window-dependent</td>
+</tr>
+<tr class="even">
+<td>Information ratio</td>
+<td>Mean active return</td>
+<td>Tracking error</td>
+<td>Benchmark-dependent</td>
+</tr>
+<tr class="odd">
+<td>Beta</td>
+<td>Covariance with benchmark</td>
+<td>Benchmark variance</td>
+<td>Measures systematic sensitivity, not total risk</td>
+</tr>
+</tbody>
+</table>
+</div><p>No one metric dominates all use cases. A robust report combines multiple measures with absolute returns, drawdowns, and data-quality context.</p>
+<h2 id="10-statistical-and-practical-limitations">10. Statistical and practical limitations</h2>
+<p>Risk-adjusted metrics are historical estimates and may be unstable in small samples. Common failure modes include:</p>
+<ul>
+<li>Nonstationary returns and changing market regimes.</li>
+<li>Serial correlation and volatility clustering.</li>
+<li>Heavy tails and asymmetric return distributions.</li>
+<li>Stale valuations and smoothed illiquid-asset returns.</li>
+<li>Benchmark selection bias and survivorship bias.</li>
+<li>Different fee, tax, and dividend conventions.</li>
+<li>Inconsistent annualization and risk-free-rate periods.</li>
+<li>Ratios with nearly zero denominators.</li>
+</ul>
+<p>A high ratio can arise from underestimated volatility or a short favorable sample rather than a genuinely robust investment process.</p>
+<h2 id="11-production-methodology-controls">11. Production methodology controls</h2>
+<p>For reproducible reporting:</p>
+<ol type="1">
+<li>Specify return type, currency, and fee basis.</li>
+<li>Align portfolio, benchmark, and risk-free-rate timestamps.</li>
+<li>Select sample or population variance explicitly.</li>
+<li>Store annualization factors and day-count conventions.</li>
+<li>Reject zero denominators with an explicit status.</li>
+<li>Report lookback dates and number of observations.</li>
+<li>Reconcile wealth-based drawdowns against the source return series.</li>
+<li>Preserve calculation code version and source-data lineage.</li>
+</ol>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>risk_adjusted_performance.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python risk_adjusted_performance.py
+python -m compileall -q risk_adjusted_performance.py</code></pre>
+<p>The standard-library lab implements Sharpe, Sortino, Calmar, information ratio, beta, and maximum drawdown, including <strong>12 reference unit tests</strong>. Use Python 3.8 or later. The first command prints the example and runs the tests; the second compiles the file without executing it. Pass finite decimal returns, at least two observations per series, a finite positive annualization factor, and aligned inputs for beta. The annualized ratios use the stated square-root convention. The lab retains exact fractions for intermediate arithmetic (floats use their decimal text), takes square roots before conversion, and rejects results outside the usable float range.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def _number(value: float) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("finite numeric input required")
+    return Fraction(value) if isinstance(value, int) else Fraction(str(value))
+
+def validate_returns(values: Sequence[float], minimum: int = 2) -&gt; list[Fraction]:
+    if len(values) &lt; minimum:
+        raise ValueError("insufficient observations")
+    return [_number(v) for v in values]
+
+def _report(value: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds finite float range") from exc
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def _mean(xs: Sequence[Fraction]) -&gt; Fraction:
+    return sum(xs, Fraction(0)) / len(xs)
+
+def _sample_variance(xs: Sequence[Fraction]) -&gt; Fraction:
+    center = _mean(xs)
+    return sum(((v - center)**2 for v in xs), Fraction(0)) / (len(xs) - 1)
+
+def _root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=50,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator) / Decimal(x.denominator)).sqrt()
+
+def _scaled_ratio(numerator: Fraction, variance: Fraction, periods_per_year: float) -&gt; float:
+    periods = _number(periods_per_year)
+    if periods &lt;= 0 or variance == 0:
+        raise ValueError("require positive scale and nonzero risk denominator")
+    magnitude = _root(numerator**2 * periods / variance)
+    return _report(magnitude.copy_negate() if numerator &lt; 0 else magnitude)
+
+def mean(values: Sequence[float]) -&gt; float:
+    return _report(_mean(validate_returns(values)))
+
+def sample_std(values: Sequence[float]) -&gt; float:
+    return _report(_root(_sample_variance(validate_returns(values))))
+
+def sharpe_ratio(returns: Sequence[float], risk_free_period: float = 0.0, periods_per_year: float = 1) -&gt; float:
+    xs = validate_returns(returns)
+    # Subtracting a constant does not change sample variance.
+    return _scaled_ratio(_mean(xs) - _number(risk_free_period),
+                         _sample_variance(xs), periods_per_year)
+
+def _downside_variance(xs: Sequence[Fraction], target: Fraction) -&gt; Fraction:
+    return sum((min(Fraction(0), v - target)**2 for v in xs), Fraction(0)) / Fraction(len(xs))
+
+def downside_deviation(returns: Sequence[float], target: float = 0.0) -&gt; float:
+    xs = validate_returns(returns)
+    return _report(_root(_downside_variance(xs, _number(target))))
+
+def sortino_ratio(returns: Sequence[float], target: float = 0.0, periods_per_year: float = 1) -&gt; float:
+    xs = validate_returns(returns)
+    threshold = _number(target)
+    return _scaled_ratio(_mean(xs) - threshold,
+                         _downside_variance(xs, threshold), periods_per_year)
+
+def max_drawdown(returns: Sequence[float]) -&gt; float:
+    xs = validate_returns(returns)
+    relative = lowest = Fraction(1)
+    for r in xs:
+        if r &lt; -1:
+            raise ValueError("simple return below -100%")
+        # Normalize by the running peak as it changes.
+        relative = min(Fraction(1), relative * (1 + r))
+        lowest = min(lowest, relative)
+    result = _report(lowest - 1)
+    if result == -1 and lowest != 0:
+        raise ValueError("positive wealth rounds to complete loss")
+    return result
+
+def calmar_ratio(annualized_return: float, maximum_drawdown: float) -&gt; float:
+    annual, depth = map(_number, (annualized_return, maximum_drawdown))
+    if not -1 &lt;= depth &lt; 0:
+        raise ValueError("negative nonzero maximum drawdown required")
+    return _report(annual / abs(depth))
+
+def information_ratio(active_returns: Sequence[float], periods_per_year: float = 1) -&gt; float:
+    xs = validate_returns(active_returns)
+    return _scaled_ratio(_mean(xs), _sample_variance(xs), periods_per_year)
+
+def beta(asset_returns: Sequence[float], benchmark_returns: Sequence[float]) -&gt; float:
+    a, b = validate_returns(asset_returns), validate_returns(benchmark_returns)
+    if len(a) != len(b):
+        raise ValueError("aligned return series required")
+    ma, mb = _mean(a), _mean(b)
+    numerator = sum(((x - ma) * (y - mb) for x,y in zip(a,b)), Fraction(0))
+    denominator = sum(((y - mb)**2 for y in b), Fraction(0))
+    if denominator == 0:
+        raise ValueError("zero benchmark variance")
+    return _report(numerator / denominator)
+
+class RiskAdjustedTests(unittest.TestCase):
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(mean([.1,-.1]),0)
+    def test_02_sample_std(self) -&gt; None: self.assertAlmostEqual(sample_std([.1,-.1]),math.sqrt(.02))
+    def test_03_sharpe(self) -&gt; None: self.assertAlmostEqual(sharpe_ratio([.1,-.1]),0)
+    def test_04_sharpe_rf(self) -&gt; None: self.assertAlmostEqual(sharpe_ratio([.1,-.1],.01),-.01/math.sqrt(.02))
+    def test_05_sortino(self) -&gt; None: self.assertAlmostEqual(sortino_ratio([.1,-.1]),0)
+    def test_06_downside(self) -&gt; None: self.assertAlmostEqual(downside_deviation([.1,-.1]),math.sqrt(.005))
+    def test_07_max_drawdown(self) -&gt; None: self.assertAlmostEqual(max_drawdown([.2,-.25]),-.25)
+    def test_08_calmar(self) -&gt; None: self.assertAlmostEqual(calmar_ratio(.12,-.2),.6)
+    def test_09_information(self) -&gt; None: self.assertAlmostEqual(information_ratio([.1,-.1]),0)
+    def test_10_beta(self) -&gt; None: self.assertAlmostEqual(beta([.2,-.2],[.1,-.1]),2)
+    def test_11_annual_sharpe(self) -&gt; None: self.assertAlmostEqual(sharpe_ratio([.1,-.1],periods_per_year=4),0)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:sharpe_ratio([.1,.1]),
+                   lambda:sortino_ratio([.1,.2]),
+                   lambda:calmar_ratio(.1,0),
+                   lambda:beta([.1,.2],[.1,.1]),
+                   lambda:information_ratio([.1,.1]),
+                   lambda:mean([float("nan"),.1]))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    returns=[.04,-.02,.03,-.01,.05]
+    print("Sharpe (zero periodic risk-free rate):",round(sharpe_ratio(returns),4))
+    print("Sortino (zero target):",round(sortino_ratio(returns),4))
+    print("Maximum drawdown:",f"{max_drawdown(returns):.2%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-solutions">13. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>Mean return:</strong> +10%, −10%. <strong>Answer:</strong> 0%.</li>
+<li><strong>Sample volatility:</strong> +10%, −10%. <strong>Answer:</strong> sqrt(0.02)≈14.1421%.</li>
+<li><strong>Sharpe with zero risk-free rate:</strong> Same series. <strong>Answer:</strong> 0.</li>
+<li><strong>Sharpe with 1% periodic risk-free rate:</strong> Same series. <strong>Answer:</strong> −0.01/sqrt(0.02)≈−0.07071.</li>
+<li><strong>Downside deviation:</strong> +10%, −10%, MAR=0. <strong>Answer:</strong> sqrt(0.005)≈7.0711%.</li>
+<li><strong>Sortino:</strong> Same series and MAR. <strong>Answer:</strong> 0.</li>
+<li><strong>Calmar:</strong> Annualized return 12%, MDD −20%. <strong>Answer:</strong> 0.60.</li>
+<li><strong>Information ratio:</strong> Active returns +2%, −2%. <strong>Answer:</strong> 0.</li>
+<li><strong>Tracking error:</strong> Same active returns. <strong>Answer:</strong> sqrt(0.0008)≈2.8284%.</li>
+<li><strong>Beta:</strong> Benchmark +10%, −10%; asset +20%, −20%. <strong>Answer:</strong> 2.</li>
+<li><strong>Annual Sharpe scaling:</strong> Periodic Sharpe=0.5, k=12. <strong>Answer:</strong> 0.5×sqrt(12)≈1.7321 under the scaling assumptions.</li>
+<li><strong>Annual risk-free conversion:</strong> Annual-effective 5%, monthly-equivalent. <strong>Answer:</strong> 1.05^(1/12)−1≈0.4074%.</li>
+<li><strong>Zero volatility:</strong> All excess returns identical. <strong>Answer:</strong> Sharpe is undefined under the standard formula.</li>
+<li><strong>No downside observations:</strong> Every return exceeds MAR. <strong>Answer:</strong> Sortino is undefined under the standard formula.</li>
+<li><strong>Zero drawdown:</strong> MDD=0. <strong>Answer:</strong> Calmar denominator is zero; report undefined.</li>
+<li><strong>Zero benchmark variance:</strong> All benchmark returns identical. <strong>Answer:</strong> Beta is undefined.</li>
+<li><strong>Benchmark mismatch:</strong> Portfolio in USD, benchmark in EUR with no currency conversion. <strong>Answer:</strong> Comparison is not aligned and must be corrected.</li>
+<li><strong>Metric selection:</strong> Assess benchmark-relative consistency. <strong>Answer:</strong> Information ratio, supported by active-return and tracking-error details.</li>
+</ol>
+<h2 id="14-applied-mini-project--risk-adjusted-strategy-scorecard">14. Applied mini-project — Risk-adjusted strategy scorecard</h2>
+<p>Compare two hypothetical monthly total-return strategies:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Month</th>
+<th style="text-align: right;">Strategy A</th>
+<th style="text-align: right;">Strategy B</th>
+<th style="text-align: right;">Benchmark</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+3%</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+4%</td>
+<td style="text-align: right;">+3%</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+1%</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td style="text-align: right;">+1%</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Assume a constant monthly risk-free return of <strong>0.2%</strong>, MAR=0%, and a <strong>12-month annualization convention</strong>.</p>
+<p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Calculate arithmetic mean monthly return for each strategy.</li>
+<li>Calculate monthly sample volatility and annualized volatility.</li>
+<li>Calculate annualized Sharpe and Sortino from the monthly inputs using the square-root convention.</li>
+<li>Calculate maximum drawdown from each strategy's compounded wealth index.</li>
+<li>Calculate the annualized information ratio from the aligned monthly active returns.</li>
+<li>Calculate beta relative to the benchmark.</li>
+<li>Identify undefined or numerically unstable cases.</li>
+<li>Produce an audit table with all inputs, calculation conventions, and metric outputs.</li>
+</ol>
+<p><strong>Worked checkpoints:</strong> Strategy A's six returns sum to <strong>+7%</strong>, giving an arithmetic mean of <strong>7%/6≈1.1667% per month</strong>. Strategy B's six returns sum to <strong>+5%</strong>, giving <strong>5%/6≈0.8333% per month</strong>. Strategy A's mean monthly excess return over the 0.2% risk-free assumption is <strong>≈0.9667%</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">Strategy A</th>
+<th style="text-align: right;">Strategy B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Monthly sample volatility</td>
+<td style="text-align: right;">2.3166%</td>
+<td style="text-align: right;">1.9408%</td>
+</tr>
+<tr class="even">
+<td>Annualized sample volatility</td>
+<td style="text-align: right;">8.0250%</td>
+<td style="text-align: right;">6.7231%</td>
+</tr>
+<tr class="odd">
+<td>Annualized Sharpe</td>
+<td style="text-align: right;">1.4455</td>
+<td style="text-align: right;">1.1304</td>
+</tr>
+<tr class="even">
+<td>Annualized Sortino</td>
+<td style="text-align: right;">4.4272</td>
+<td style="text-align: right;">3.1623</td>
+</tr>
+<tr class="odd">
+<td>Maximum drawdown</td>
+<td style="text-align: right;">−2.00%</td>
+<td style="text-align: right;">−2.00%</td>
+</tr>
+<tr class="even">
+<td>Annualized information ratio</td>
+<td style="text-align: right;">1.6514</td>
+<td style="text-align: right;">0.7670</td>
+</tr>
+<tr class="odd">
+<td>Beta</td>
+<td style="text-align: right;">1.6429</td>
+<td style="text-align: right;">1.3571</td>
+</tr>
+</tbody>
+</table>
+</div><p>The ratios are defined for both supplied paths. As controls, try a constant benchmark or constant excess returns and report the affected ratio as undefined. Record the six aligned input rows and all conventions alongside the scorecard.</p>
+<p><strong>Acceptance criteria:</strong> Portfolio and benchmark dates align; monthly risk-free return is subtracted consistently; Sharpe and information ratios use sample standard deviations; drawdowns are computed from compounded wealth; zero-denominator cases are explicit; all 12 reference unit tests pass.</p>
+<h2 id="15-sre-and-data-quality-considerations">15. SRE and data-quality considerations</h2>
+<ul>
+<li>Monitor missing and stale price or benchmark observations.</li>
+<li>Track return methodology and data-source versions.</li>
+<li>Detect currency, frequency, and date-alignment mismatches.</li>
+<li>Flag extreme metrics driven by near-zero denominators.</li>
+<li>Require minimum sample lengths before publishing metrics.</li>
+<li>Preserve reproducible input snapshots and calculation results.</li>
+<li>Validate risk-free-rate conversion and annualization assumptions.</li>
+<li>Use peer review for changes to metric definitions.</li>
+<li>Avoid treating a single risk-adjusted metric as a complete risk assessment.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Risk-adjusted measures connect investment return to distinct forms of risk: total volatility, downside variability, peak-to-trough decline, and benchmark-relative performance. Their value depends on clearly stated conventions and careful interpretation.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.14 — Chapter Project — Investment Performance Analyzer.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://web.stanford.edu/~wfsharpe/art/sr/SR.htm">William F. Sharpe — The Sharpe Ratio (1994; differential returns and time dependence)</a></li>
+<li><a href="https://rpc.cfainstitute.org/-/media/documents/code/gips/the-sortino-ratio.pdf">Deborah Kidd, CFA — The Sortino Ratio (target and denominator conventions)</a></li>
+<li><a href="https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/2009/rf-v2009-n5-18-pdf.pdf">Research Foundation of CFA Institute — Asset Pricing and Returns (2009), p. 161, equations A.4–A.6 (underlying drawdown measure)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<p>The Decimal root/power reporting calculations use explicit local arithmetic contexts with fixed rounding, exponent range and traps, preserving the calculation's chosen precision independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-performance-context-2026-11-29/README.md">scoped evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="13.12-drawdowns.html">Previous · 13.12 — Drawdowns</a><a href="13.14-chapter-project-investment-performance-analyzer.html">Next · 13.14 — Chapter Project — Investment Performance Analyzer</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

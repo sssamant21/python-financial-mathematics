@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.11 — Volatility</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1311--volatility">13.11 — Volatility</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define volatility as dispersion of period returns; distinguish population and sample standard deviations; compute rolling and annualized volatility; interpret the square-root-of-time assumption; introduce downside deviation, covariance, correlation, and portfolio diversification; build tested Python calculations and audit controls.</p>
+<h2 id="1-what-volatility-measures">1. What volatility measures</h2>
+<p><strong>Return volatility</strong> usually refers to the standard deviation of returns over a stated observation interval. It measures how widely observed returns vary around their average, not whether returns are positive or negative.</p>
+<p>Volatility is a common measure of uncertainty, but it is not a complete measure of risk. It treats upside and downside deviations symmetrically and does not by itself capture liquidity risk, drawdown duration, tail losses, or the possibility of permanent capital impairment.</p>
+<p>A volatility number is incomplete unless the return definition, observation frequency, sample window, and annualization convention are specified.</p>
+<h2 id="2-return-series-and-units">2. Return series and units</h2>
+<p>Consider five daily simple returns:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Day</th>
+<th style="text-align: right;">Return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+3%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−2%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Represent these in Python as decimal fractions:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>returns = [0.02, -0.01, 0.03, -0.02, 0.01]</code></pre>
+<p>The arithmetic mean daily return is:</p>
+<p><strong>μ = (0.02−0.01+0.03−0.02+0.01)/5 = 0.006 = 0.6%.</strong></p>
+<p>The volatility is calculated using deviations from this mean, not directly from zero.</p>
+<h2 id="3-population-versus-sample-volatility">3. Population versus sample volatility</h2>
+<p>For n observed returns R1,…,Rn and arithmetic mean μ:</p>
+<p><strong>Population variance: σ² = Σ(Rt−μ)²/n.</strong></p>
+<p><strong>Population volatility: σ = sqrt[Σ(Rt−μ)²/n].</strong></p>
+<p>If the returns are treated as a sample for estimating an underlying return variance, the usual unbiased <em>sample variance</em> estimator is:</p>
+<p><strong>s² = Σ(Rt−μ)²/(n−1).</strong></p>
+<p><strong>Sample volatility: s = sqrt[Σ(Rt−μ)²/(n−1)].</strong></p>
+<p>The sample variance estimator is unbiased under standard sampling assumptions; its square root is <strong>not generally an unbiased estimator</strong> of population standard deviation.</p>
+<p>Use n for a descriptive population statistic and n−1 for a sample variance estimate. Always label which convention was used.</p>
+<h3 id="worked-example-a--two-observations">Worked example A — Two observations</h3>
+<p>Returns are +10% and −10%.</p>
+<p>Mean return: <strong>0%</strong>.</p>
+<p>Sum of squared deviations: <strong>0.10²+(−0.10)²=0.02</strong>.</p>
+<p>Population variance: <strong>0.02/2=0.01</strong>.</p>
+<p>Population volatility: <strong>sqrt(0.01)=10% per period</strong>.</p>
+<p>Sample variance: <strong>0.02/(2−1)=0.02</strong>.</p>
+<p>Sample volatility: <strong>sqrt(0.02)≈14.1421% per period</strong>.</p>
+<h2 id="4-worked-five-day-calculation">4. Worked five-day calculation</h2>
+<p>For the five daily returns above, μ=0.006.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Return</th>
+<th style="text-align: right;">Deviation from μ</th>
+<th style="text-align: right;">Squared deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">+0.02</td>
+<td style="text-align: right;">+0.014</td>
+<td style="text-align: right;">0.000196</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">−0.016</td>
+<td style="text-align: right;">0.000256</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+0.03</td>
+<td style="text-align: right;">+0.024</td>
+<td style="text-align: right;">0.000576</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−0.02</td>
+<td style="text-align: right;">−0.026</td>
+<td style="text-align: right;">0.000676</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+0.01</td>
+<td style="text-align: right;">+0.004</td>
+<td style="text-align: right;">0.000016</td>
+</tr>
+</tbody>
+</table>
+</div><p>Sum of squared deviations = <strong>0.001720</strong>.</p>
+<p>Population variance = <strong>0.001720/5 = 0.000344</strong>.</p>
+<p>Population volatility = <strong>sqrt(0.000344)≈1.8547% daily</strong>.</p>
+<p>Sample variance = <strong>0.001720/4 = 0.000430</strong>.</p>
+<p>Sample volatility = <strong>sqrt(0.000430)≈2.0736% daily</strong>.</p>
+<h2 id="5-annualizing-volatility">5. Annualizing volatility</h2>
+<p>Under assumptions that period returns have constant variance and are uncorrelated, the variance of a sum over k periods is k times the one-period variance. Consequently:</p>
+<p><strong>σ_annual ≈ σ_period × sqrt(k).</strong></p>
+<p>For daily sample volatility of 1% and a <strong>252-trading-day convention</strong>:</p>
+<p><strong>σ_annual≈0.01×sqrt(252)≈15.8745%.</strong></p>
+<p>The square-root rule is an approximation, especially for compounded simple returns. It is more directly motivated by sums of log returns and assumptions about their covariance structure.</p>
+<p>Do <strong>not</strong> multiply daily volatility by 252. That would be the wrong scaling for standard deviation under the stated assumptions.</p>
+<h3 id="when-square-root-scaling-can-fail">When square-root scaling can fail</h3>
+<p>If returns exhibit serial correlation, the variance of their sum includes covariance terms:</p>
+<p><strong>Var(ΣXt) = ΣVar(Xt) + 2Σ_(i&lt;j)Cov(Xi,Xj).</strong></p>
+<p>Therefore, positive autocorrelation can increase multi-period volatility relative to the independent-return rule, while negative autocorrelation can reduce it. Volatility clustering, changing regimes, and heavy tails can further limit simple scaling.</p>
+<h2 id="6-simple-returns-versus-log-returns">6. Simple returns versus log returns</h2>
+<p>Volatility may be calculated from either simple or log returns, but the choice must be disclosed.</p>
+<p>For positive gross factors:</p>
+<p><strong>ℓ_t=ln(1+R_t).</strong></p>
+<p>For small returns, log and simple returns are close; for large gains or losses, their dispersion can differ substantially.</p>
+<p>A zero gross factor corresponds to a −100% simple return but does not have a finite logarithmic return. Avoid silently deleting total-loss observations when calculating log-return volatility.</p>
+<h2 id="7-rolling-volatility">7. Rolling volatility</h2>
+<p>A single full-sample standard deviation can hide changes over time. A <strong>rolling volatility</strong> calculation uses a moving window of recent returns.</p>
+<p>For a 20-observation rolling sample volatility:</p>
+<p><strong>s_t = std_sample(R_(t−19),...,R_t).</strong></p>
+<p>The first 19 observations cannot produce a full 20-observation estimate. Do not silently substitute shorter windows unless that behavior is documented.</p>
+<p>Rolling volatility responds to new observations but is sensitive to window size. A short window reacts quickly and can be noisy; a long window smooths recent changes.</p>
+<h2 id="8-downside-deviation">8. Downside deviation</h2>
+<p>Standard deviation penalizes upside and downside surprises equally. <strong>Downside deviation</strong> instead focuses on observations below a target or minimum acceptable return (MAR).</p>
+<p>One common definition is:</p>
+<p><strong>DD = sqrt[(1/n)Σ min(0,Rt−MAR)²].</strong></p>
+<p>For returns +10% and −10%, with MAR=0:</p>
+<p><strong>DD = sqrt[(0²+(−0.10)²)/2] = sqrt(0.005) ≈ 7.0711%.</strong></p>
+<p>This version divides by the total number of observations. Other methodologies use a different denominator or annualization policy. Document the convention before comparing downside deviation across systems.</p>
+<h2 id="9-portfolio-volatility-and-diversification">9. Portfolio volatility and diversification</h2>
+<p>Portfolio volatility depends on asset variances <strong>and covariances</strong>. For two assets A and B with weights wA and wB:</p>
+<p><strong>σp² = wA²σA² + wB²σB² + 2wAwBρσAσB</strong>,</p>
+<p>where ρ is the return correlation in [−1,1].</p>
+<h3 id="worked-example-b--equal-weights-zero-correlation">Worked example B — Equal weights, zero correlation</h3>
+<p>Suppose both assets have volatility 20%, weights are 50% each, and correlation is zero:</p>
+<p><strong>σp²=(0.5×0.2)²+(0.5×0.2)²=0.02</strong>.</p>
+<p><strong>σp=sqrt(0.02)≈14.1421%.</strong></p>
+<p>If correlation were +1, portfolio volatility would be 20%. If correlation were −1 with equal volatilities and weights, the mathematical two-asset model gives zero volatility. Perfect negative correlation is a limiting idealization, not a reliable market assumption.</p>
+<p>Diversification depends on co-movement, not merely on the number of assets held.</p>
+<h2 id="10-realized-versus-forecast-volatility">10. Realized versus forecast volatility</h2>
+<p><strong>Realized volatility</strong> is calculated from observed historical returns. <strong>Forecast volatility</strong> is an estimate of future uncertainty produced by a model or judgment.</p>
+<p>Historical standard deviation is not automatically a calibrated forecast. Forecast methods may include rolling windows, exponentially weighted moving averages, GARCH-family models, and option-implied measures. Their assumptions, data requirements, and failure modes differ.</p>
+<p>The Python lab below focuses on transparent historical measures, not a predictive volatility model.</p>
+<h2 id="11-numerical-and-data-quality-safeguards">11. Numerical and data-quality safeguards</h2>
+<p>A production calculation should:</p>
+<ul>
+<li>Reject missing, non-finite, and nonnumeric observations.</li>
+<li>Require at least two observations for sample standard deviation.</li>
+<li>Preserve decimal-return units internally.</li>
+<li>Detect mismatched observation frequencies.</li>
+<li>Use split- and dividend-adjusted return series when appropriate.</li>
+<li>Avoid rounding individual returns before variance calculations.</li>
+<li>Flag stale prices and artificial zero returns from forward-filled valuations.</li>
+<li>Record the observation window, sample/population convention, and annualization basis.</li>
+</ul>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>volatility.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python volatility.py
+python -m compileall -q volatility.py</code></pre>
+<p>The standard-library implementation includes arithmetic means, population and sample volatility, rolling sample volatility, downside deviation, annualization, and two-asset portfolio volatility. Use Python 3.8 or later. The first command prints the daily and annualized values and runs <strong>12 reference unit tests</strong>. The second command compiles the listing without executing it. Supply decimal returns at a consistent frequency; this reference requires at least two observations for dispersion estimates. Arithmetic uses exact fractions (floats interpreted via decimal text), then takes the square root in decimal arithmetic before returning a float. Results outside the reportable range raise an error. For larger production windows, benchmark a scalable implementation against representative data.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def _number(value: float) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("finite numeric input required")
+    return Fraction(value) if isinstance(value, int) else Fraction(str(value))
+
+def checked(values: Sequence[float], minimum: int = 2) -&gt; list[Fraction]:
+    if len(values) &lt; minimum:
+        raise ValueError("insufficient observations")
+    return [_number(x) for x in values]
+
+def _report(value: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds finite float range") from exc
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def _root(variance: Fraction) -&gt; float:
+    # Take the square root before converting to float, since the
+    # variance can underflow or overflow even when its root is finite.
+    with localcontext(Context(prec=50,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        value = Decimal(variance.numerator) / Decimal(variance.denominator)
+        return _report(value.sqrt())
+
+def mean_return(returns: Sequence[float]) -&gt; float:
+    xs = checked(returns, 1)
+    return _report(sum(xs, Fraction(0)) / len(xs))
+
+def _volatility(xs: Sequence[Fraction], ddof: int) -&gt; float:
+    mu = sum(xs, Fraction(0)) / len(xs)
+    variance = sum(((x - mu)**2 for x in xs), Fraction(0)) / (len(xs) - ddof)
+    return _root(variance)
+
+def population_volatility(returns: Sequence[float]) -&gt; float:
+    return _volatility(checked(returns), 0)
+
+def sample_volatility(returns: Sequence[float]) -&gt; float:
+    return _volatility(checked(returns), 1)
+
+def annualize_volatility(period_vol: float, periods_per_year: float) -&gt; float:
+    sigma, periods = _number(period_vol), _number(periods_per_year)
+    if sigma &lt; 0 or periods &lt;= 0:
+        raise ValueError("invalid scale")
+    return _root(sigma**2 * periods)
+
+def downside_deviation(returns: Sequence[float], target: float = 0.0, sample: bool = False) -&gt; float:
+    xs = checked(returns)
+    threshold = _number(target)
+    if type(sample) is not bool:
+        raise ValueError("sample must be a boolean")
+    denominator = len(xs) - int(sample)
+    return _root(sum((min(Fraction(0), x - threshold)**2 for x in xs), Fraction(0)) / Fraction(denominator))
+
+def rolling_sample_volatility(returns: Sequence[float], window: int) -&gt; list[float]:
+    xs = checked(returns)
+    if type(window) is not int or not 2 &lt;= window &lt;= len(xs):
+        raise ValueError("invalid window")
+    return [_volatility(xs[i-window:i], 1) for i in range(window, len(xs)+1)]
+
+def portfolio_volatility(weight_a: float, sigma_a: float, weight_b: float, sigma_b: float, correlation: float) -&gt; float:
+    wa, sa, wb, sb, rho = map(_number, (weight_a, sigma_a, weight_b, sigma_b, correlation))
+    if sa &lt; 0 or sb &lt; 0 or not -1 &lt;= rho &lt;= 1:
+        raise ValueError("invalid sigma or correlation")
+    a, b = wa * sa, wb * sb
+    return _root(a*a + b*b + 2*a*b*rho)
+
+class VolatilityTests(unittest.TestCase):
+    def test_01_mean(self) -&gt; None: self.assertAlmostEqual(mean_return([.1,-.1]),0)
+    def test_02_population(self) -&gt; None: self.assertAlmostEqual(population_volatility([.1,-.1]),.1)
+    def test_03_sample(self) -&gt; None: self.assertAlmostEqual(sample_volatility([.1,-.1]),math.sqrt(.02))
+    def test_04_constant(self) -&gt; None: self.assertEqual(sample_volatility([.03,.03,.03]),0)
+    def test_05_annual(self) -&gt; None: self.assertAlmostEqual(annualize_volatility(.01,252),.01*math.sqrt(252))
+    def test_06_downside(self) -&gt; None: self.assertAlmostEqual(downside_deviation([.1,-.1]),math.sqrt(.005))
+    def test_07_target(self) -&gt; None: self.assertAlmostEqual(downside_deviation([.01,.03],.02),math.sqrt(.00005))
+    def test_08_rolling(self) -&gt; None: self.assertEqual(len(rolling_sample_volatility([.1,.2,.3,.4],2)),3)
+    def test_09_portfolio_zero_corr(self) -&gt; None: self.assertAlmostEqual(portfolio_volatility(.5,.2,.5,.2,0),math.sqrt(.02))
+    def test_10_perfect_corr(self) -&gt; None: self.assertAlmostEqual(portfolio_volatility(.5,.2,.5,.2,1),.2)
+    def test_11_perfect_hedge(self) -&gt; None: self.assertAlmostEqual(portfolio_volatility(.5,.2,.5,.2,-1),0)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:sample_volatility([.1]),lambda:population_volatility([float("nan"),.1]),
+               lambda:annualize_volatility(.1,0),lambda:rolling_sample_volatility([.1,.2],1),
+               lambda:portfolio_volatility(.5,.1,.5,.2,1.2)]
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+
+if __name__ == "__main__":
+    rs=[.02,-.01,.03,-.02,.01]
+    print("Sample daily volatility:",f"{sample_volatility(rs):.4%}")
+    print("Annualized volatility (252-day convention):",
+          f"{annualize_volatility(sample_volatility(rs),252):.4%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-answers">13. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Mean return:</strong> +10%, −10%. <strong>Answer:</strong> 0%.</li>
+<li><strong>Population variance:</strong> Same series. <strong>Answer:</strong> 0.01.</li>
+<li><strong>Population volatility:</strong> Same series. <strong>Answer:</strong> 10% per period.</li>
+<li><strong>Sample variance:</strong> Same series. <strong>Answer:</strong> 0.02.</li>
+<li><strong>Sample volatility:</strong> Same series. <strong>Answer:</strong> sqrt(0.02)≈14.1421%.</li>
+<li><strong>Constant series:</strong> +3%, +3%, +3%. <strong>Answer:</strong> Zero sample volatility.</li>
+<li><strong>Five-day mean:</strong> +2%, −1%, +3%, −2%, +1%. <strong>Answer:</strong> 0.6% daily.</li>
+<li><strong>Five-day squared deviations:</strong> Same series. <strong>Answer:</strong> 0.001720.</li>
+<li><strong>Five-day population volatility:</strong> Same series. <strong>Answer:</strong> sqrt(0.000344)≈1.8547%.</li>
+<li><strong>Five-day sample volatility:</strong> Same series. <strong>Answer:</strong> sqrt(0.000430)≈2.0736%.</li>
+<li><strong>Annualization:</strong> Daily volatility 1%, k=252. <strong>Answer:</strong> ≈15.8745% annualized.</li>
+<li><strong>Wrong annualization:</strong> Why not 1%×252? <strong>Answer:</strong> Standard deviation scales with sqrt(time) under the assumed uncorrelated-return model.</li>
+<li><strong>Downside deviation:</strong> +10%, −10%, MAR=0. <strong>Answer:</strong> sqrt(0.005)≈7.0711%.</li>
+<li><strong>Rolling window:</strong> Ten observations, window=4. <strong>Answer:</strong> Seven complete-window volatility estimates.</li>
+<li><strong>Two-asset variance:</strong> 50/50 weights, 20% volatilities, zero correlation. <strong>Answer:</strong> 0.02.</li>
+<li><strong>Two-asset volatility:</strong> Same portfolio. <strong>Answer:</strong> sqrt(0.02)≈14.1421%.</li>
+<li><strong>Perfect positive correlation:</strong> Same weights/volatilities, ρ=1. <strong>Answer:</strong> 20%.</li>
+<li><strong>Perfect negative correlation:</strong> Same weights/volatilities, ρ=−1. <strong>Answer:</strong> 0% in the idealized model.</li>
+</ol>
+<h2 id="14-applied-mini-project--volatility-monitoring-report">14. Applied mini-project — Volatility monitoring report</h2>
+<p>Use the following ten daily simple returns:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Day</th>
+<th style="text-align: right;">Return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+1.0%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−0.5%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+1.5%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−1.0%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+0.7%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td style="text-align: right;">−0.8%</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td style="text-align: right;">+2.2%</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td style="text-align: right;">−1.7%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td style="text-align: right;">+0.4%</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td style="text-align: right;">−0.3%</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Calculate the arithmetic mean daily return.</li>
+<li>Calculate population and sample daily volatility.</li>
+<li>Annualize sample volatility using a declared 252-day convention.</li>
+<li>Produce rolling three-day sample volatility for every complete window.</li>
+<li>Calculate downside deviation with MAR=0.</li>
+<li>Compare the latest three-day volatility with the full ten-day sample volatility.</li>
+<li>Add a +15% stress observation and explain how it changes the estimates.</li>
+<li>Export one row per day with day, decimal return, rolling sample volatility, and observation count. For the first two days leave volatility blank and record the available count; later rows use count three.</li>
+</ol>
+<p><strong>Worked checkpoint:</strong> The sum of the ten daily returns is <strong>+1.5%</strong>, giving arithmetic mean <strong>+0.15% daily</strong>. Population and sample daily volatility are <strong>1.156936%</strong> and <strong>1.219517%</strong>, respectively. Annualized sample volatility is <strong>19.359236%</strong> and downside deviation is <strong>0.697854%</strong>.</p>
+<p>For the three-observation window, the eight estimates (days 3–10) are <strong>1.040833%, 1.322876%, 1.276715%, 0.929157%, 1.500000%, 2.042058%, 1.951922%, and 1.069268%</strong>. The last is below the full-sample estimate. Appending a +15% observation raises the full-sample volatility to <strong>4.624500%</strong> and the latest rolling volatility to <strong>8.638480%</strong>. Standard deviation counts large upside moves as dispersion too.</p>
+<p><strong>Acceptance criteria:</strong> Sample and population denominators are correctly distinguished; rolling output has eight observations; annualized volatility is derived from the chosen daily volatility; invalid inputs fail explicitly; and all 12 reference tests pass.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Monitor missing, stale, and late-arriving price observations.</li>
+<li>Keep price-return and total-return methodologies separate.</li>
+<li>Store sample window, observation frequency, and annualization convention.</li>
+<li>Reconcile calculations against a second implementation on representative data.</li>
+<li>Watch for false zero returns caused by stale marks.</li>
+<li>Detect structural breaks and extreme observations rather than automatically removing them.</li>
+<li>Maintain test coverage for zero variance, small samples, and invalid correlations.</li>
+<li>Treat volatility alerts as diagnostic signals, not standalone evidence of financial loss.</li>
+<li>Preserve reproducible source snapshots and calculation versions.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Volatility measures the dispersion of returns and is a useful but incomplete view of investment risk. The next section studies <strong>drawdowns</strong>, which focus on realized declines from previous wealth peaks.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.12 — Drawdowns.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance/pages/12-4-historical-picture-of-returns-to-stocks">OpenStax Principles of Finance, §12.4 — historical return dispersion</a></li>
+<li><a href="https://rpc.cfainstitute.org/-/media/documents/code/gips/the-sortino-ratio.pdf">Deborah Kidd, CFA — The Sortino Ratio (downside deviation conventions)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<p>The Decimal root/power reporting calculations use explicit local arithmetic contexts with fixed rounding, exponent range and traps, preserving the calculation's chosen precision independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-performance-context-2026-11-29/README.md">scoped evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="13.10-money-weighted-return.html">Previous · 13.10 — Money-Weighted Return</a><a href="13.12-drawdowns.html">Next · 13.12 — Drawdowns</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

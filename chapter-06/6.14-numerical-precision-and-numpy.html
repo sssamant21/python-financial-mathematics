@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.14 — Numerical Precision and NumPy</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="614--numerical-precision-and-numpy">6.14 — Numerical Precision and NumPy</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="6141-purpose">6.14.1 Purpose</h2>
+<p>A finite, reproducible number can still lose information or fail an application's accuracy requirement. Precision review must examine representation, operation order, magnitude, numerical formulation, and comparison policy.</p>
+<p>This section runs small deterministic experiments rather than claiming one dtype or tolerance solves every financial calculation. It extends the return-linking example with a numerically useful formulation and compares it with an independently constructed high-precision reference.</p>
+<h2 id="6142-learning-objectives">6.14.2 Learning Objectives</h2>
+<ol type="1">
+<li>Distinguish floating-point spacing from an application tolerance.</li>
+<li>Demonstrate irreversible cast loss and order-sensitive addition.</li>
+<li>Use log1p/expm1 for a supported small-change calculation.</li>
+<li>Require explicit shape, finite-value, and tolerance policies when comparing results.</li>
+<li>Separate numerical agreement from monetary rounding and financial materiality.</li>
+<li>State limitations of a more stable formulation without presenting it as exact arithmetic.</li>
+</ol>
+<h2 id="6143-precision-range-and-spacing">6.14.3 Precision, Range, and Spacing</h2>
+<p>float64 has finite precision and finite range. np.finfo reports properties of the representation; its eps describes the distance from 1 to the next larger representable value. It is not a uniform error allowance for every magnitude or algorithm.</p>
+<p>np.spacing examines local spacing. Near 1e16, the spacing exceeds 1, and adding 1 to that float64 value does not change the stored result. The test demonstrates the lost increment directly.</p>
+<p>A larger dtype cannot recover information already discarded by a smaller one. Converting integer 16,777,217 through float32 and back to int64 produces 16,777,216 in the fixture. Keep identifiers and exact counts out of floating conversions unless their supported range is deliberate.</p>
+<p>Changing a displayed number of decimal places changes presentation, not the stored representation or the accuracy of previous operations.</p>
+<h2 id="6144-addition-order-and-cancellation">6.14.4 Addition Order and Cancellation</h2>
+<p>The test compares (1e16+1)+(-1e16) with (1e16+(-1e16))+1. The first gives 0 and the second gives 1 in the tested representation. Algebraic associativity does not guarantee floating-point associativity.</p>
+<p>math.fsum gives 1 for the same three supplied floats and is useful as a separate scalar accumulation reference for this fixture. It is not an exact-decimal accounting engine or a universal replacement for every array reduction.</p>
+<p>NumPy reductions can use different accumulation strategies depending on operation, layout, and axis. Do not require bitwise agreement between every summation route merely because the real-number formulas agree. Conversely, do not loosen a tolerance to hide a real logic error.</p>
+<p>For financial netting, small residuals among large positive and negative amounts deserve particular review. Finiteness and plausible formatted cents do not establish that economically important low-order information survived.</p>
+<h2 id="6145-a-small-linked-return-experiment">6.14.5 A Small Linked-Return Experiment</h2>
+<p>For simple returns r_i greater than -1, the mathematical linked return is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><munder><mo>∏</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mo>=</mo><mo>exp</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">R=\prod_i(1+r_i)-1
+ =\exp\!\left(\sum_i\log(1+r_i)\right)-1.</annotation></semantics></math></span></p>
+<p>For small changes, NumPy's log1p(r) and expm1(x) are designed to evaluate log(1+r) and exp(x)-1 without first discarding the small increment through ordinary addition/subtraction near one.</p>
+<p>The lab uses three returns of 1e-17. In the direct expression, 1+1e-17 rounds to 1, so the product-minus-one is 0. The log1p/expm1 route returns approximately 3e-17. A Decimal calculation at precision 60, initialized from explicit decimal text, supplies an independent reference for that synthetic case.</p>
+<p>This demonstrates one benefit on a chosen fixture. It does not prove the transformed method always has lower error, avoids every overflow, or produces exact decimal results. Summation still rounds, the exponential can overflow, and a result very close to -1 can lose relative information about its gross factor.</p>
+<h2 id="6146-supported-return-domain">6.14.6 Supported Return Domain</h2>
+<p>linked_return accepts 1–10000 finite one-dimensional float64 entries in [-0.5,0.5]. This narrower teaching domain is deliberate; it is not a universal return restriction and does not silently clip unsupported data.</p>
+<p>The function computes expm1(sum(log1p(returns))) under local signal handling and checks the scalar result is finite. Long positive paths can still overflow, and that failure is tested. Local settings restore the caller's error policy after failure.</p>
+<p>The calculation inherits Section 6.9's consecutive-interval price-only interpretation. It introduces no annualization, cash-flow, distribution, or rebalancing convention. It does not replace Section 6.9's retained gross-factor vector for every use case.</p>
+<h2 id="6147-explicit-comparison-criteria">6.14.7 Explicit Comparison Criteria</h2>
+<p>The agrees helper requires equal-shape finite float64 vectors and explicit tolerances. It uses the reference vector to set the relative scale:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">|a-b|\leq\mathrm{atol}+\mathrm{rtol}|b|.</annotation></semantics></math></span></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Meaning</th>
+<th>Review question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>atol</td>
+<td>Absolute error allowance in output units</td>
+<td>What near-zero discrepancy can be accepted?</td>
+</tr>
+<tr class="even">
+<td>rtol</td>
+<td>Relative allowance based on the reference</td>
+<td>What proportional discrepancy can be accepted?</td>
+</tr>
+<tr class="odd">
+<td>reference</td>
+<td>Chosen comparison baseline</td>
+<td>Is it independently trustworthy?</td>
+</tr>
+<tr class="even">
+<td>shape</td>
+<td>Required matching structure</td>
+<td>Would broadcasting hide a wrong output?</td>
+</tr>
+<tr class="odd">
+<td>finite policy</td>
+<td>NaN/infinity rejected</td>
+<td>Is this a complete numerical result?</td>
+</tr>
+</tbody>
+</table>
+</div><p>The helper accepts exact Python float tolerances in [0,1] and input magnitudes up to 1e100. These are defensive lab boundaries, not NumPy-wide requirements. It rejects NaN and infinity before comparison, so matching invalid outputs cannot masquerade as success.</p>
+<p>The isclose criterion is reference-oriented; exchanging arguments can change a relative comparison. The lab names that role rather than assuming a symmetric error metric.</p>
+<h2 id="6148-near-zero-and-financial-materiality">6.14.8 Near Zero and Financial Materiality</h2>
+<p>On the tested defaults, np.isclose(1e-9,0) is true because the default absolute tolerance dominates. With rtol=0 and atol=1e-12, the explicit helper returns false. Neither setting is universally correct: the appropriate choice depends on output units and consequences.</p>
+<p>A tolerance for a dimensionless return differs from a tolerance for a currency amount, instrument quantity, or solver residual. Document units and the justification. A tolerance chosen to accept all existing test failures has no independent meaning.</p>
+<p>Numerical tolerance, display rounding, accounting rounding, and financial materiality are separate decisions. A model can meet a software comparison criterion while still failing its business requirement. Review known-answer and invariant checks before interpreting approximate agreement.</p>
+<h2 id="6149-exact-arithmetic-and-input-provenance">6.14.9 Exact Arithmetic and Input Provenance</h2>
+<p>Use explicit decimal text when constructing a decimal reference for intended decimal values. Converting an already approximated float does not reconstruct the original text or its exact intended amount.</p>
+<p>Decimal and scaled integers can support deliberately exact monetary policies within their own bounds, contexts, and rounding stages. An object array containing Decimal values does not automatically behave like a native float64 analytical kernel in performance or storage.</p>
+<p>A high-precision reference is evidence only for the calculation and inputs it actually represents. Precision cannot repair wrong units, misaligned identifiers, missing cash flows, or an economically incorrect formula.</p>
+<h2 id="61410-setup">6.14.10 Setup</h2>
+<p>Create precision_lab.py and test_precision_lab.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, and NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe precision_lab.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python precision_lab.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the exercised version, not the latest release. Chapter 5 covers retained artifacts and offline recreation.</p>
+<h2 id="61411-file--precision_labpy">6.14.11 File — precision_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Small numerical experiments with explicit domains and comparison rules."""
+import numpy as np
+
+
+def linked_return(returns: np.ndarray) -&gt; float:
+    """Compute expm1(sum(log1p(r))) for a bounded simple-return vector.
+
+    1–10000 finite float64 entries in [-0.5, 0.5]. No annualization or cash flows.
+    Raises on signaled arithmetic errors; no guarantee for arbitrary magnitudes.
+    """
+    if type(returns) is not np.ndarray or returns.dtype != np.dtype('float64'):
+        raise TypeError('returns must be an exact float64 ndarray')
+    if returns.ndim != 1 or not 1 &lt;= returns.size &lt;= 10000:
+        raise ValueError('expected 1 to 10000 returns')
+    if not np.isfinite(returns).all() or (np.abs(returns) &gt; .5).any():
+        raise ValueError('returns must be finite and in [-0.5, 0.5]')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        result = float(np.expm1(np.sum(np.log1p(returns),dtype=np.float64)))
+    if not np.isfinite(result):
+        raise ValueError('nonfinite linked return')
+    return result
+
+
+def agrees(actual: np.ndarray, reference: np.ndarray, *, rtol: float, atol: float) -&gt; bool:
+    """Compare same-shape finite float64 vectors; reference sets relative scale.
+
+    Entries abs &lt;= 1e100; exact float tolerances in [0,1]. No broadcasting or NaNs.
+    This is a numerical predicate, not a financial-materiality decision.
+    """
+    for value in (actual,reference):
+        if type(value) is not np.ndarray or value.dtype != np.dtype('float64'):
+            raise TypeError('expected exact float64 arrays')
+        if value.ndim != 1 or value.size == 0:
+            raise ValueError('expected nonempty vectors')
+        if not np.isfinite(value).all() or (np.abs(value) &gt; 1e100).any():
+            raise ValueError('comparison inputs outside finite lab bounds')
+    if actual.shape != reference.shape:
+        raise ValueError('comparison shapes must match')
+    if any(type(x) is not float or not np.isfinite(x) or not 0 &lt;= x &lt;= 1 for x in (rtol,atol)):
+        raise ValueError('tolerances must be finite exact floats in [0,1]')
+    return bool(np.isclose(actual,reference,rtol=rtol,atol=atol,equal_nan=False).all())
+
+
+def main() -&gt; None:
+    tiny = np.full(3,1e-17,dtype=np.float64)
+    naive = float(np.prod(1.+tiny)-1.)
+    stable = linked_return(tiny)
+    print(f'float64 epsilon near 1: {np.finfo(np.float64).eps:.6e}')
+    print(f'Naive tiny linked return: {naive:.6e}')
+    print(f'log1p/expm1 tiny linked return: {stable:.6e}')
+    print('Default near-zero isclose:',bool(np.isclose(1e-9,0.)))
+    print('Explicit near-zero agreement:',agrees(np.array([1e-9]),np.array([0.]),rtol=0.,atol=1e-12))
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The numerical predicate returns a boolean only after enforcing its structure/domain contract. It does not assign a universal accuracy policy to callers. The functions do not modify source arrays.</p>
+<h2 id="61412-file--test_precision_labpy">6.14.12 File — test_precision_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal,localcontext
+import math
+import unittest
+import numpy as np
+from precision_lab import agrees,linked_return
+
+class PrecisionTests(unittest.TestCase):
+    def test_tiny_return_decimal_reference(self) -&gt; None:
+        values = np.full(3,1e-17)
+        with localcontext() as context:
+            context.prec = 60
+            expected = float((Decimal(1)+Decimal('1e-17'))**3-Decimal(1))
+        self.assertEqual(float(np.prod(1.+values)-1.),0.)
+        self.assertTrue(math.isclose(linked_return(values),expected,rel_tol=1e-15,abs_tol=0.))
+
+    def test_ordinary_and_zero_returns(self) -&gt; None:
+        self.assertAlmostEqual(linked_return(np.array([.1,-.1,.1])),.089)
+        self.assertEqual(linked_return(np.zeros(3)),0.)
+
+    def test_tolerance_scale(self) -&gt; None:
+        self.assertTrue(bool(np.isclose(1e-9,0.)))
+        self.assertFalse(agrees(np.array([1e-9]),np.array([0.]),rtol=0.,atol=1e-12))
+        self.assertTrue(agrees(np.array([100.000001]),np.array([100.]),rtol=1e-7,atol=0.))
+        with self.assertRaises(ValueError):
+            agrees(np.array([1.,1.]),np.array([1.]),rtol=0.,atol=0.)
+
+    def test_invalid_comparisons(self) -&gt; None:
+        for bad in (np.array([np.nan]),np.array([np.inf])):
+            with self.assertRaises(ValueError):
+                agrees(bad,np.array([0.]),rtol=0.,atol=0.)
+        for tolerance in (True,-1.,float('nan'),2.):
+            with self.assertRaises(ValueError):
+                agrees(np.array([1.]),np.array([1.]),rtol=tolerance,atol=0.)
+
+    def test_cast_loss_and_spacing(self) -&gt; None:
+        source = np.array([16777217],dtype=np.int64)
+        self.assertEqual(int(source.astype(np.float32).astype(np.int64)[0]),16777216)
+        self.assertGreater(float(np.spacing(np.float64(1e16))),1.)
+        self.assertEqual(np.float64(1e16)+np.float64(1.),np.float64(1e16))
+
+    def test_accumulation_order(self) -&gt; None:
+        a,b,c = 1e16,1.,-1e16
+        self.assertEqual((a+b)+c,0.)
+        self.assertEqual((a+c)+b,1.)
+        self.assertEqual(math.fsum([a,b,c]),1.)
+
+    def test_return_domain_and_storage(self) -&gt; None:
+        for values in (np.array([-.5001]),np.array([np.nan]),np.array([]),np.array([[.1]])):
+            with self.assertRaises(ValueError):
+                linked_return(values)
+        with self.assertRaises(TypeError):
+            linked_return(np.array([0,1]))
+        source = np.array([.1,-.1])
+        before = source.copy()
+        linked_return(source)
+        np.testing.assert_array_equal(source,before)
+
+    def test_overflow_restores_settings(self) -&gt; None:
+        before = np.geterr().copy()
+        with self.assertRaises(FloatingPointError):
+            linked_return(np.full(10000,.5))
+        self.assertEqual(np.geterr(),before)
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="61413-execute-and-inspect">6.14.13 Execute and Inspect</h2>
+<p>Expected application output on the tested runtime:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>float64 epsilon near 1: 2.220446e-16
+Naive tiny linked return: 0.000000e+00
+log1p/expm1 tiny linked return: 3.000000e-17
+Default near-zero isclose: True
+Explicit near-zero agreement: False</code></pre>
+<p>Eight discovered test methods should pass. They cover the Decimal reference, ordinary/zero linked returns, tolerance scale, invalid comparisons, cast loss and spacing, accumulation order, domain/source preservation, and overflow with restored settings.</p>
+<p>The Decimal fixture uses relative tolerance 1e-15 and zero absolute tolerance so an erroneous zero cannot pass a tiny nonzero expected result. This is a deliberately chosen criterion for this small experiment, not a blanket policy for all returns.</p>
+<p>The overflow test shows why improved small-change behavior is not unlimited numerical range. No performance benchmark, cross-platform precision certification, or universal error bound is established.</p>
+<h2 id="61414-a-practical-review-procedure">6.14.14 A Practical Review Procedure</h2>
+<p>First validate identities, units, timing, and formula. Then inspect dtype, bounds, intermediate operations, and possible cancellation or extreme ratios. Choose independent known values or a suitably constructed high-precision reference.</p>
+<p>State absolute/relative comparison rules in output units and check shape and finiteness separately. Exercise boundary and failure cases. Record environment and algorithm details when the result must be reproduced, including any reduction-order assumptions.</p>
+<p>If an error persists, diagnose its source before increasing precision or relaxing criteria. The root cause may be representation, algorithm, conditioning, data, or the financial model itself.</p>
+<h2 id="61415-troubleshooting">6.14.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tiny linked change becomes zero</td>
+<td>Addition/subtraction near one</td>
+<td>Consider log1p/expm1 under a supported domain</td>
+</tr>
+<tr class="even">
+<td>Larger dtype preserves wrong value</td>
+<td>Earlier narrowing conversion</td>
+<td>Preserve original representation before loss</td>
+</tr>
+<tr class="odd">
+<td>Close-to-zero error passes unexpectedly</td>
+<td>Absolute tolerance</td>
+<td>Justify a scale-aware explicit policy</td>
+</tr>
+<tr class="even">
+<td>Different sum routes disagree</td>
+<td>Magnitude and accumulation order</td>
+<td>Compare against independent evidence, not formatted output</td>
+</tr>
+<tr class="odd">
+<td>NaN values compare as acceptable</td>
+<td>Missing-data/finiteness policy</td>
+<td>Reject incomplete results explicitly</td>
+</tr>
+<tr class="even">
+<td>Stable formulation overflows</td>
+<td>Output/intermediate magnitude</td>
+<td>Review bounds and failure semantics</td>
+</tr>
+<tr class="odd">
+<td>Two decimal places called exact money</td>
+<td>Display versus arithmetic</td>
+<td>Define a monetary representation and rounding policy</td>
+</tr>
+<tr class="even">
+<td>Tolerance widened repeatedly</td>
+<td>Unexplained failures</td>
+<td>Diagnose formula, alignment, and numerical source first</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="61416-exercises">6.14.16 Exercises</h2>
+<ol type="1">
+<li>Repeat the tiny-return experiment with one and ten entries, using a Decimal reference constructed from text.</li>
+<li>Add a test that shape mismatch fails even when NumPy could broadcast the values.</li>
+<li>Compare spacing near 1 and near 1e16, explaining why epsilon is not a constant absolute precision everywhere.</li>
+<li>Design separate tolerance policies for a dimensionless rate and a same-currency P&amp;L amount.</li>
+<li>Construct an example where printed values match but an explicit underlying-value test fails.</li>
+<li>Compare an ordered cumulative sum and a separate reduction against math.fsum for a documented cancellation fixture.</li>
+<li>Explain why higher precision cannot fix a mislabeled instrument return.</li>
+<li>State the domain and evidence required before replacing an existing linked-return implementation with this transformed version.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="61417-key-takeaways">6.14.17 Key Takeaways</h2>
+<p>Precision depends on representation, scale, algorithm, and operation order. More careful formulas can preserve small information without providing exact or unlimited arithmetic.</p>
+<p>Use independent references and explicit comparison policies. Keep numerical agreement, accounting rules, and financial materiality distinct and reviewable.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.finfo.html">numpy.finfo, version 2.3</a>. Representation limits.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.isclose.html">numpy.isclose, version 2.3</a>. Comparison criterion and near-zero caution.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.log1p.html">numpy.log1p, version 2.3</a>. Small-increment logarithm.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.expm1.html">numpy.expm1, version 2.3</a>. Small-increment exponential difference.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/math.html#math.fsum">math.fsum, Python 3.12</a>. Scalar summation reference.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.spacing.html">numpy.spacing, version 2.3</a>. Local floating-point spacing.</li>
+</ol>
+<p>The fixtures, comparison boundaries, code, tests, reference calculations, explanations, and exercises are independently developed. No external market observations or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed representation experiments, transformed linking, explicit comparison contract, reference checks, executable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed domain restrictions, tiny nonzero comparisons, precision-loss examples, tolerance units, and overflow behavior.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original material, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance measurement, universal accuracy guarantees, and monetary-accounting certification were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.13-random-number-generation.html">6.13 — Random Number Generation</a><br>
+<strong>Next:</strong> 6.15 — Performance: Python Loops vs. Vectorization</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.13-random-number-generation.html">Previous · 6.13 — Random Number Generation</a><a href="6.15-performance-python-loops-vs-vectorization.html">Next · 6.15 — Performance: Python Loops vs. Vectorization</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

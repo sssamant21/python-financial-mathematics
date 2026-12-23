@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.2 — Cash-Flow Timelines</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="102--cash-flow-timelines">10.2 — Cash-Flow Timelines</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Build dated, signed cash-flow timelines; select an explicit valuation date; distinguish annual model periods from calendar dates; apply ACT/365F and ACT/360 year fractions; preserve same-date events; and compute discounted values with Python.</p>
+<h2 id="1-cash-flow-timeline-fundamentals">1. Cash-flow timeline fundamentals</h2>
+<p>A cash-flow timeline maps each amount to a date or modeled time. Positive amounts represent receipts and negative amounts represent payments from the chosen perspective.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Year             0                 1                 2
+                 |-----------------|-----------------|
+Cash flow      -1000             +600              +600
+                 ^
+            valuation date</code></pre>
+<p>The valuation date is the origin of the timeline. This introductory lab accepts payment dates on or after that origin only; Section 10.11 permits an explicit later anchor and accumulates earlier cash flows. An initial cost already included as a negative time-zero flow must not be deducted twice.</p>
+<p>For cash flows <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> at year fractions <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>i</mi></msub><annotation encoding="application/x-tex">t_i</annotation></semantics></math></span> and a constant effective annual rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>, present value is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_0=\sum_i C_i(1+r)^{-t_i}.</annotation></semantics></math></span></p>
+<p>A time-zero event has discount factor one. At 10% effective annual, a receipt of 110 USD exactly one modeled year away has present value 100 USD.</p>
+<h2 id="2-calendar-dates-versus-model-years">2. Calendar dates versus model years</h2>
+<p>A calendar year and a model year fraction are not always identical. A day-count convention maps actual dates to numerical year fractions. This chapter demonstrates:</p>
+<ul>
+<li><strong>ACT/365F:</strong> actual days divided by 365, including 366/365 for a span of exactly 366 actual days.</li>
+<li><strong>ACT/360:</strong> actual days divided by 360, giving 365/360 for a 365-day span.</li>
+</ul>
+<p>Other standards, such as ACT/ACT and 30/360, require their own explicitly specified rules and are not implemented here. The examples use annual effective discounting applied to the resulting fractions, which is an explicit modeling choice.</p>
+<h2 id="3-multiple-and-irregular-events">3. Multiple and irregular events</h2>
+<p>Cash flows may occur on arbitrary dates, and multiple events may share a date. Preserve each event for auditability, even if same-date amounts could be netted. Sort by date using a stable algorithm so the original order of equal-date records is retained.</p>
+<p><strong>Example:</strong> -100 USD on January 1, 2026 and +110 USD on January 1, 2027 have NPV zero at 10% effective annual under ACT/365F because the dates are exactly 365 days apart.</p>
+<h2 id="4-standalone-python-lab">4. Standalone Python lab</h2>
+<p>Save the following as <code>cash_flow_timelines.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python cash_flow_timelines.py
+python -m compileall -q cash_flow_timelines.py</code></pre>
+<p>The lab includes ten tests for year zero, day-count conventions, event ordering, same-day stability, discounting, NPV, leap years, empty schedules, and invalid inputs.</p>
+<p>For valuation, combine amounts with identical timing before applying their common factor. This reduces rounding error when large receipts and payments nearly cancel. The calculation assumes one currency and a representable total at each date.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from dataclasses import dataclass
+from datetime import date, datetime
+import math
+from collections.abc import Iterable
+from collections.abc import Callable
+import json
+import unittest
+
+def validate_date(value: object) -&gt; None:
+    if not isinstance(value, date) or isinstance(value, datetime):
+        raise TypeError("calendar date required; datetime is unsupported")
+
+@dataclass(frozen=True)
+class CashFlow:
+    when: date
+    amount: float
+    label: str = ""
+    def __post_init__(self) -&gt; None:
+        validate_date(self.when)
+        if isinstance(self.amount, bool) or not isinstance(self.amount, (int, float)):
+            raise TypeError("numeric amount required")
+        if not math.isfinite(self.amount):
+            raise ValueError("finite amount required")
+
+def year_fraction(origin: date, when: date, basis: str = "ACT/365F") -&gt; float:
+    validate_date(origin)
+    validate_date(when)
+    if when &lt; origin:
+        raise ValueError("historical event not supported")
+    denominators = {"ACT/365F":365, "ACT/360":360}
+    if basis not in denominators:
+        raise ValueError("unsupported basis")
+    return (when-origin).days/denominators[basis]
+
+def schedule(events: Iterable[CashFlow], origin: date, basis: str = "ACT/365F") -&gt; list[tuple[float, float, str]]:
+    year_fraction(origin, origin, basis)  # Validate even an empty schedule.
+    return [(year_fraction(origin,e.when,basis),e.amount,e.label)
+            for e in sorted(events,key=lambda e:e.when)]
+
+def npv(events: Iterable[CashFlow], origin: date, rate: float, basis: str = "ACT/365F") -&gt; float:
+    if isinstance(rate,bool) or not isinstance(rate,(int,float)):
+        raise TypeError("numeric rate required")
+    if not math.isfinite(rate) or rate &lt;= -1:
+        raise ValueError("invalid effective annual rate")
+    terms=[]
+    groups: dict[float, list[float]] = {}
+    for t,amount,_ in schedule(events,origin,basis):
+        groups.setdefault(t, []).append(amount)
+    for t, amounts in groups.items():
+        amount = math.fsum(amounts)
+        try:
+            factor=math.exp(-t*math.log1p(rate))
+        except OverflowError as exc:
+            raise ValueError("discount factor overflow") from exc
+        if not math.isfinite(factor) or factor == 0:
+            raise ValueError("discount factor outside supported range")
+        term=amount*factor
+        if not math.isfinite(term) or (amount != 0 and term == 0):
+            raise ValueError("present value outside supported range")
+        terms.append(term)
+    return math.fsum(terms)
+
+class Tests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.d=date(2026,1,1)
+    def test_01_zero(self) -&gt; None: self.assertEqual(year_fraction(self.d,self.d),0)
+    def test_02_365(self) -&gt; None: self.assertEqual(year_fraction(self.d,date(2027,1,1)),1)
+    def test_03_360(self) -&gt; None: self.assertAlmostEqual(year_fraction(self.d,date(2027,1,1),"ACT/360"),365/360)
+    def test_04_sort(self) -&gt; None:
+        a=[CashFlow(date(2027,1,1),110),CashFlow(self.d,-100)]
+        self.assertEqual(schedule(a,self.d)[0][1],-100)
+    def test_05_same_day(self) -&gt; None:
+        a=[CashFlow(self.d,1,"first"),CashFlow(self.d,2,"second")]
+        self.assertEqual([x[2] for x in schedule(a,self.d)],["first","second"])
+    def test_06_discount(self) -&gt; None: self.assertAlmostEqual(npv([CashFlow(date(2027,1,1),110)],self.d,.1),100)
+    def test_07_npv(self) -&gt; None: self.assertAlmostEqual(npv([CashFlow(self.d,-100),CashFlow(date(2027,1,1),110)],self.d,.1),0)
+    def test_08_leap(self) -&gt; None: self.assertAlmostEqual(year_fraction(date(2024,1,1),date(2025,1,1)),366/365)
+    def test_09_empty(self) -&gt; None: self.assertEqual(npv([],self.d,.05),0)
+    def test_10_validation(self) -&gt; None:
+        with self.assertRaises(ValueError): year_fraction(self.d,date(2025,1,1))
+        with self.assertRaises(ValueError): year_fraction(self.d,self.d,"30/360")
+        with self.assertRaises(ValueError): npv([],self.d,-1)
+        with self.assertRaises(TypeError): CashFlow(self.d,True)
+        cases: tuple[Callable[[], object], ...] = (lambda: npv([CashFlow(date(2099,1,1),100)],self.d,1e308),
+                     lambda: npv([CashFlow(date(2027,1,1),5e-324)],self.d,1),
+                     lambda: npv([],self.d,.05,"30/360"),
+                     lambda: npv([],json.loads('"2026-01-01"'),.05))
+        for call in cases:
+            with self.assertRaises((TypeError,ValueError)):
+                call()
+        with self.assertRaises(TypeError):
+            CashFlow(datetime(2026,1,1,12),100)
+        with self.assertRaises(TypeError):
+            year_fraction(datetime(2026,1,1),datetime(2026,1,1,12))
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="5-exercises-with-worked-answers">5. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Perspective:</strong> A borrower receives 10,000 USD today and pays 11,000 USD in a year. <strong>Answer:</strong> +10,000 at time zero; -11,000 at year one.</li>
+<li><strong>Time zero:</strong> Discount a -250 USD payment today. <strong>Answer:</strong> -250 USD.</li>
+<li><strong>ACT/365F:</strong> January 1, 2026 to January 1, 2027. <strong>Answer:</strong> 365/365 = 1.</li>
+<li><strong>ACT/360:</strong> The same dates. <strong>Answer:</strong> 365/360 ≈ 1.013889.</li>
+<li><strong>Leap year:</strong> January 1, 2024 to January 1, 2025 under ACT/365F. <strong>Answer:</strong> 366/365 ≈ 1.002740.</li>
+<li><strong>Same-day events:</strong> Two receipts of 100 and 150 USD today. <strong>Answer:</strong> 250 USD combined present value.</li>
+<li><strong>Discount:</strong> 110 USD in one modeled year at 10% effective annual. <strong>Answer:</strong> 100 USD.</li>
+<li><strong>NPV:</strong> -100 USD now, +110 USD in one year at 10%. <strong>Answer:</strong> Zero.</li>
+<li><strong>Reordering:</strong> Does reordering dated events change their NPV? <strong>Answer:</strong> No, aside from possible floating-point summation differences; this lab uses <code>math.fsum</code>.</li>
+<li><strong>Audit:</strong> Why retain separate same-day events? <strong>Answer:</strong> They preserve event-level traceability.</li>
+</ol>
+<h2 id="6-validation-and-limitations">6. Validation and limitations</h2>
+<p>The code accepts calendar <code>date</code> values and rejects <code>datetime</code> timestamps rather than silently dropping intraday time. The origin and basis are validated even for an empty schedule. It assumes nonnegative dates relative to valuation, finite cash flows, and a flat effective annual rate; unrepresentable discount factors and nonzero present values lost to zero raise explicit errors. It does not implement settlement calendars, holidays, business-day adjustment, irregular compounding schedules, or fixed-point currency rounding. Independent runtime execution and editorial review remain pending.</p>
+<p><strong>Next:</strong> 10.3 — Level Annuities.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://strata.opengamma.io/day_counts/">OpenGamma Strata — Day-count conventions</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/7-2-time-value-of-money-tvm-basics">OpenStax — Principles of Finance 2e, §7.2 Time Value of Money Basics</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational examples and code; manuscript drafted, not independently certified.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.01-cash-flow-mathematics.html">Previous · 10.1 — Cash-Flow Mathematics</a><a href="10.03-level-annuities.html">Next · 10.3 — Level Annuities</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

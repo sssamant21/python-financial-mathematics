@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.7 — Amortization Schedules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="117--amortization-schedules">11.7 — Amortization Schedules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Construct a period-by-period loan amortization schedule; separate opening balance, interest, principal reduction, payment, and closing balance; reconcile total principal and interest; distinguish exact mathematical calculations from contractual cent-rounding; and test an implementation in Python.</p>
+<h2 id="1-why-build-an-amortization-schedule">1. Why build an amortization schedule?</h2>
+<p>An <strong>amortization schedule</strong> explains how a debt is repaid over time. It is more informative than a single monthly payment because it shows how much of each installment covers interest, how much reduces principal, and what remains owed after each payment.</p>
+<p>For a fixed-rate fully amortizing loan with n end-of-period payments, the standard schedule has six columns:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Period</td>
+<td>Scheduled installment number</td>
+</tr>
+<tr class="even">
+<td>Opening balance</td>
+<td>Principal outstanding just after the prior payment</td>
+</tr>
+<tr class="odd">
+<td>Payment</td>
+<td>Amount due at the end of the period</td>
+</tr>
+<tr class="even">
+<td>Interest</td>
+<td>Interest accrued on opening balance</td>
+</tr>
+<tr class="odd">
+<td>Principal repaid</td>
+<td>Payment minus interest</td>
+</tr>
+<tr class="even">
+<td>Closing balance</td>
+<td>Opening balance minus principal repaid</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="2-core-equations">2. Core equations</h2>
+<p>Let L be original principal, r the effective periodic rate, n the payment count, and A the level installment. Under a constant rate and equal end-of-period payments:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)]</strong>, for r &gt; 0, and <strong>A = L/n</strong> for r = 0.</p>
+<p>For each period k, starting from B(0)=L:</p>
+<p><strong>Interest(k) = r × B(k-1).</strong></p>
+<p><strong>Principal(k) = A - Interest(k).</strong></p>
+<p><strong>B(k) = B(k-1) - Principal(k).</strong></p>
+<p>Equivalently, <strong>B(k) = B(k-1)(1+r)-A</strong>.</p>
+<p>These formulas assume no fees, payment delays, prepayments, interest-rate resets, or irregular dates.</p>
+<h2 id="3-worked-example--three-opening-rows">3. Worked example — three opening rows</h2>
+<p>Consider a $10,000 loan with a 0.5% monthly rate and 24 end-of-month payments.</p>
+<p>The exact mathematical payment is <strong>10000 × 0.005/[1-(1.005)^(-24)]</strong>, approximately <strong>$443.21</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Opening balance</th>
+<th style="text-align: right;">Interest</th>
+<th style="text-align: right;">Principal</th>
+<th style="text-align: right;">Payment</th>
+<th style="text-align: right;">Closing balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">$10,000.00</td>
+<td style="text-align: right;">$50.00</td>
+<td style="text-align: right;">≈ $393.21</td>
+<td style="text-align: right;">≈ $443.21</td>
+<td style="text-align: right;">≈ $9,606.79</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">≈ $9,606.79</td>
+<td style="text-align: right;">≈ $48.03</td>
+<td style="text-align: right;">≈ $395.17</td>
+<td style="text-align: right;">≈ $443.21</td>
+<td style="text-align: right;">≈ $9,211.62</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">≈ $9,211.62</td>
+<td style="text-align: right;">≈ $46.06</td>
+<td style="text-align: right;">≈ $397.15</td>
+<td style="text-align: right;">≈ $443.21</td>
+<td style="text-align: right;">≈ $8,814.47</td>
+</tr>
+</tbody>
+</table>
+</div><p>Each row uses the preceding <strong>unrounded</strong> closing balance for the mathematical schedule. Displayed numbers are rounded independently and can differ by a cent from sums of displayed cells.</p>
+<h2 id="4-algorithm">4. Algorithm</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Set opening balance = original principal.
+Calculate the scheduled level payment.
+For k from 1 to n:
+    interest = opening balance × periodic rate
+    principal repaid = payment - interest
+    closing balance = opening balance - principal repaid
+    record the six schedule fields
+    next opening balance = closing balance
+Check final balance and total reconciliations.</code></pre>
+<p>For a standard positive-rate fully amortizing loan, interest declines and principal repayment grows over the term. The installment remains fixed before rounding.</p>
+<h2 id="5-essential-reconciliations">5. Essential reconciliations</h2>
+<p>A trustworthy schedule satisfies:</p>
+<ul>
+<li><strong>Row identity:</strong> Payment = Interest + Principal repaid.</li>
+<li><strong>Balance identity:</strong> Opening balance - Principal repaid = Closing balance.</li>
+<li><strong>Principal total:</strong> Sum of principal repaid = original principal.</li>
+<li><strong>Interest total:</strong> Sum of interest = sum of payments - original principal.</li>
+<li><strong>Maturity:</strong> Final closing balance = 0.</li>
+</ul>
+<p>These equalities hold exactly in mathematical arithmetic. Floating-point calculations require tolerances; cent-rounded accounting should reconcile exactly in decimal currency units.</p>
+<h2 id="6-exact-mathematics-versus-contract-rounding">6. Exact mathematics versus contract rounding</h2>
+<p>The payment formula generally produces a number with more than two decimal places. A real lender may use a specified rounding convention for each installment and each interest calculation. Those conventions can leave a small residual balance if every scheduled payment is forced to the same cent amount.</p>
+<p>This chapter's Python lab intentionally implements <strong>two distinct policies</strong>:</p>
+<ol type="1">
+<li><strong>Exact-model schedule:</strong> floating-point calculations retain full precision; round only for presentation.</li>
+<li><strong>Illustrative cent-rounded schedule:</strong> book the principal once to cents, then compute the regular payment from that booked opening. Round the payment and each period’s interest half up using exact rational arithmetic and return Decimal amounts. Reject an opening that rounds to zero. Cap each payment at the amount due and settle any residual on the last installment; rows after an early settlement contain zero amounts.</li>
+</ol>
+<p>The second policy is an educational example, <strong>not a claim about any lender's contractual rules</strong>. Some lenders use different day-count conventions, rounding modes, payoff calculations, and last-payment adjustments.</p>
+<h2 id="7-special-situations">7. Special situations</h2>
+<p><strong>Zero-interest loan:</strong> Every payment is principal; interest is zero.</p>
+<p><strong>Interest-only loan:</strong> The regular payment may not reduce principal, so a balloon or later amortization period is needed.</p>
+<p><strong>Negative amortization:</strong> A payment smaller than accrued interest increases the balance; it is outside the standard fully amortizing model.</p>
+<p><strong>Extra principal payment:</strong> A voluntary additional payment reduces the balance immediately, changing subsequent interest and possibly the payoff date. Section 11.9 develops this case.</p>
+<p><strong>Early payoff:</strong> An official payoff amount may include accrued interest and fees not captured in the principal schedule.</p>
+<h2 id="8-python-hands-on-lab">8. Python hands-on lab</h2>
+<p>Save as <code>amortization_schedules.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python amortization_schedules.py
+python -m compileall -q amortization_schedules.py</code></pre>
+<p>Use Python 3 with its standard library; no files besides the saved listing or third-party packages are required. The standard-library lab uses <code>math.log1p</code> and <code>math.expm1</code> for numerical stability, <code>fractions.Fraction</code> for exact cent-rounding decisions and <code>decimal.Decimal</code> for the resulting currency amounts, and <strong>12 unit tests</strong> for component identities, totals, maturity, zero rates, rounding reconciliation, and invalid inputs. The exact-model implementation uses the prospective remaining-payment balance and the discounted principal component to avoid subtracting nearly equal floats. The rational cent policy is intended for ordinary teaching-sized schedules; very long terms or rates with long decimal representations can make exact rational powers costly.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Amortization schedule with explicit exact-model versus cent-rounded policies."""
+from __future__ import annotations
+import math
+import unittest
+from decimal import Decimal
+from typing import TypedDict
+
+class CentRow(TypedDict):
+    period: int
+    opening: Decimal
+    payment: Decimal
+    interest: Decimal
+    principal: Decimal
+    closing: Decimal
+
+from fractions import Fraction
+
+def validate(L: float, r: float, n: int) -&gt; None:
+    if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in (L,r)):
+        raise ValueError("nonfinite loan input")
+    if L&lt;=0 or r&lt;0 or isinstance(n,bool) or not isinstance(n,int) or n&lt;=0:
+        raise ValueError("invalid principal, rate, or term")
+
+def _positive(value: float, label: str) -&gt; float:
+    if not math.isfinite(value) or value &lt;= 0:
+        raise ValueError(f"{label} outside supported range")
+    return value
+
+def _loss(log_rate: float, periods: int) -&gt; float:
+    try:
+        return _positive(-math.expm1(-periods*log_rate), "discount loss")
+    except OverflowError as exc:
+        raise ValueError("discount loss outside supported range") from exc
+
+def level_payment(principal: float, rate: float, periods: int) -&gt; float:
+    L, r, n = principal, rate, periods
+    validate(L,r,n)
+    if r == 0:
+        amount = L/n
+    elif n == 1:
+        amount = L*(1+r)
+    else:
+        amount = L*(r/_loss(math.log1p(r),n))
+    return _positive(amount,"payment")
+
+def _balance(L: float, log_rate: float, n: int, k: int, full_loss: float) -&gt; float:
+    if k == 0:
+        return L
+    if k == n:
+        return 0.0
+    fraction = (n-k)/n if log_rate == 0 else _loss(log_rate,n-k)/full_loss
+    return _positive(L*fraction,"balance")
+
+def exact_schedule(principal: float, rate: float, periods: int) -&gt; list[dict[str, float]]:
+    amount = level_payment(principal, rate, periods)
+    log_rate = math.log1p(rate)
+    full_loss = _loss(log_rate, periods) if rate &gt; 0 and periods &gt; 1 else 1.0  # Unused at zero rate or a boundary.
+    balance = principal
+    rows = []
+    for k in range(1, periods+1):
+        opening = balance
+        interest = _positive(opening*rate, "interest") if rate &gt; 0 else 0.0
+        if k == periods:
+            repaid = opening
+        elif rate == 0:
+            repaid = amount
+        else:
+            # A - interest equals the installment discounted by the number of payments left.
+            exponent = -(periods-k+1)*log_rate
+            factor = math.exp(exponent)
+            repaid = amount*factor if factor &gt;= 1e-300 else math.exp(math.log(amount)+exponent)
+            repaid = _positive(repaid, "principal")
+        balance = _balance(principal, log_rate, periods, k, full_loss)
+        rows.append(dict(period=k, opening=opening, payment=amount,
+                         interest=interest, principal=repaid, closing=balance))
+    return rows
+
+def _round_cents(value: Fraction) -&gt; int:
+    # Round an amount expressed in cents, breaking ties away from zero.
+    sign = -1 if value &lt; 0 else 1
+    numerator, denominator = abs(value).as_integer_ratio()
+    return sign*((2*numerator+denominator)//(2*denominator))
+
+def _from_cents(cents: int) -&gt; Decimal:
+    whole, remainder = divmod(abs(cents), 100)
+    sign = "-" if cents &lt; 0 else ""
+    return Decimal(f"{sign}{whole}.{remainder:02d}")
+
+def money(value: float) -&gt; Decimal:
+    return _from_cents(_round_cents(Fraction(str(value))*100))
+
+def rounded_schedule(principal: float, rate: float, periods: int) -&gt; list[CentRow]:
+    validate(principal, rate, periods)
+    balance = _round_cents(Fraction(str(principal))*100)
+    if balance == 0:
+        raise ValueError("booked opening must be at least one cent")
+    periodic_rate = Fraction(str(rate))
+    if periodic_rate == 0:
+        regular = _round_cents(Fraction(balance, periods))
+    else:
+        discount = (1+periodic_rate)**(-periods)
+        regular = _round_cents(balance*periodic_rate/(1-discount))
+    rows = []
+    for k in range(1, periods+1):
+        opening = balance
+        interest = _round_cents(opening*periodic_rate)
+        due = opening+interest
+        paid = due if k == periods else min(regular, due)
+        if paid &lt; interest:
+            raise ValueError("payment would cause negative amortization")
+        repaid = paid-interest
+        balance = opening-repaid
+        rows.append(CentRow(period=k, opening=_from_cents(opening), payment=_from_cents(paid),
+                         interest=_from_cents(interest), principal=_from_cents(repaid),
+                         closing=_from_cents(balance)))
+    return rows
+
+class Tests(unittest.TestCase):
+    def test_01_row_count(self) -&gt; None: self.assertEqual(len(exact_schedule(1000,.01,12)),12)
+    def test_02_first_interest(self) -&gt; None: self.assertAlmostEqual(exact_schedule(1000,.01,12)[0]["interest"],10)
+    def test_03_first_balance(self) -&gt; None:
+        x=exact_schedule(1000,.01,12)[0]
+        self.assertAlmostEqual(x["closing"],1000*(1.01)-x["payment"])
+    def test_04_component_identity(self) -&gt; None:
+        for x in exact_schedule(1000,.01,12):
+            self.assertAlmostEqual(x["payment"],x["interest"]+x["principal"])
+    def test_05_balance_identity(self) -&gt; None:
+        for x in exact_schedule(1000,.01,12):
+            self.assertAlmostEqual(x["opening"]-x["principal"],x["closing"])
+    def test_06_total_principal(self) -&gt; None:
+        self.assertAlmostEqual(sum(x["principal"] for x in exact_schedule(1000,.01,12)),1000)
+    def test_07_total_interest(self) -&gt; None:
+        rows=exact_schedule(1000,.01,12)
+        self.assertAlmostEqual(sum(x["interest"] for x in rows),12*rows[0]["payment"]-1000)
+    def test_08_final_balance(self) -&gt; None: self.assertAlmostEqual(exact_schedule(1000,.01,12)[-1]["closing"],0,places=8)
+    def test_09_zero_rate(self) -&gt; None:
+        rows=exact_schedule(1200,0,12)
+        self.assertEqual(rows[0]["payment"],100)
+        self.assertEqual(rows[-1]["closing"],0)
+    def test_10_rounded_final(self) -&gt; None: self.assertEqual(rounded_schedule(1000,.01,12)[-1]["closing"],Decimal("0.00"))
+    def test_11_rounded_reconcile(self) -&gt; None:
+        rows=rounded_schedule(1000,.01,12)
+        self.assertEqual(sum((x["principal"] for x in rows),Decimal("0")),Decimal("1000.00"))
+        for x in rows: self.assertEqual(x["payment"],x["interest"]+x["principal"])
+        self.assertEqual(rounded_schedule(.15,0,6)[0]["payment"],Decimal("0.03"))
+        self.assertEqual(rounded_schedule(.005,0,2)[0]["payment"],Decimal("0.01"))
+    def test_12_invalid(self) -&gt; None:
+        for args in ((0,.01,12),(100,-.01,12),(100,.01,0),(100,float("nan"),12)):
+            with self.assertRaises(ValueError): exact_schedule(*args)
+        with self.assertRaises(ValueError): rounded_schedule(.004,0,2)
+        with self.assertRaises(ValueError): level_payment(5e-324,0,2)
+        with self.assertRaises(ValueError): level_payment(1e308,1,1)
+
+if __name__=="__main__":
+    rows=rounded_schedule(10000,.005,24)
+    for x in rows[:3]: print(x)
+    print("Final:",rows[-1])
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="9-exercises-with-worked-answers">9. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Columns:</strong> Name the six core fields. <strong>Answer:</strong> Period, opening balance, payment, interest, principal, closing balance.</li>
+<li><strong>First interest:</strong> On $10,000 at 0.5% per month, calculate first-period interest. <strong>Answer:</strong> $50.</li>
+<li><strong>First principal:</strong> If payment is approximately $443.21, find first principal reduction. <strong>Answer:</strong> Approximately $393.21.</li>
+<li><strong>First closing balance:</strong> Find the balance after Exercise 3. <strong>Answer:</strong> Approximately $9,606.79.</li>
+<li><strong>Second interest:</strong> Estimate next month's interest. <strong>Answer:</strong> 0.005 × 9606.79 ≈ $48.03.</li>
+<li><strong>Payment identity:</strong> Write the row reconciliation. <strong>Answer:</strong> Payment = Interest + Principal.</li>
+<li><strong>Balance identity:</strong> Write the closing-balance formula. <strong>Answer:</strong> Closing = Opening - Principal.</li>
+<li><strong>Total principal:</strong> What should all principal components sum to? <strong>Answer:</strong> Original loan principal.</li>
+<li><strong>Total interest:</strong> Express total interest using payments. <strong>Answer:</strong> Total payments - original principal.</li>
+<li><strong>Zero rate:</strong> What does a $1,200 loan over 12 zero-rate periods pay each period? <strong>Answer:</strong> $100, all principal.</li>
+<li><strong>Rounding:</strong> Why might the last installment differ from the regular payment? <strong>Answer:</strong> Per-period cent rounding may leave a residual that the final payment settles.</li>
+<li><strong>Validation:</strong> What should the final balance be for a fully amortizing loan? <strong>Answer:</strong> Zero, within numerical tolerance or exactly under a reconciled cent-rounded policy.</li>
+<li><strong>Timing:</strong> When does period-k interest accrue? <strong>Answer:</strong> Over period k on the opening balance, under the assumed periodic-interest convention.</li>
+<li><strong>Scope:</strong> Why might a real payoff quote differ from the schedule balance? <strong>Answer:</strong> Accrued interest, fees, and contractual payoff rules.</li>
+</ol>
+<h2 id="10-acceptance-checklist">10. Acceptance checklist</h2>
+<p>Before relying on an amortization schedule, confirm the rate's periodic unit, payment dates, interest-accrual convention, whether fees are financed, treatment of prepayments, currency rounding policy, row and total reconciliations, and final-payment behavior.</p>
+<h2 id="11-publication-status-and-continuation">11. Publication status and continuation</h2>
+<p>The manuscript includes an amortization algorithm, worked rows, reconciliation identities, exact versus cent-rounded implementations, fourteen exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.8 — Mortgages.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-payoff-amount-and-is-it-the-same-as-my-current-balance-en-205/">CFPB — Payoff amount versus outstanding balance</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">CFPB — Owning a Home</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.06-outstanding-loan-balance.html">Previous · 11.6 — Outstanding Loan Balance</a><a href="11.08-mortgages.html">Next · 11.8 — Mortgages</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

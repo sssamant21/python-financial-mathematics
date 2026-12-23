@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.15 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1315--exercises-and-applied-problems">13.15 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="purpose-and-learning-outcomes">Purpose and learning outcomes</h2>
+<p>This final section consolidates Chapter 13, spanning simple, gross, logarithmic, multi-period and annualized returns; dividends and total return; arithmetic versus geometric averages; time-weighted and money-weighted returns; volatility, drawdowns, and risk-adjusted performance.</p>
+<p>By completing the exercises, a learner should be able to calculate each metric, explain its economic meaning, select the correct methodology for cash flows and time horizons, identify invalid or ambiguous cases, and produce independently reconcilable Python results.</p>
+<h2 id="1-reference-formula-sheet">1. Reference formula sheet</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Formula</th>
+<th>Essential convention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simple return</td>
+<td>R=(P1−P0)/P0</td>
+<td>P0&gt;0; dividends separately if applicable</td>
+</tr>
+<tr class="even">
+<td>Gross return</td>
+<td>G=1+R</td>
+<td>G≥0 for unlevered long-only total loss bound</td>
+</tr>
+<tr class="odd">
+<td>Log return</td>
+<td>ℓ=ln(1+R)</td>
+<td>Requires 1+R&gt;0</td>
+</tr>
+<tr class="even">
+<td>Cumulative return</td>
+<td>∏(1+Rt)−1</td>
+<td>Link gross factors</td>
+</tr>
+<tr class="odd">
+<td>Arithmetic mean</td>
+<td>ΣRt/n</td>
+<td>Periodic average</td>
+</tr>
+<tr class="even">
+<td>Geometric mean</td>
+<td>[∏(1+Rt)]^(1/n)−1</td>
+<td>Compound average</td>
+</tr>
+<tr class="odd">
+<td>Annualized return</td>
+<td>(1+Rtotal)^(1/years)−1</td>
+<td>Years and horizon explicit</td>
+</tr>
+<tr class="even">
+<td>Total return</td>
+<td>(P1−P0+D)/P0</td>
+<td>Single-period cash distribution D</td>
+</tr>
+<tr class="odd">
+<td>Time-weighted return</td>
+<td>∏(1+subperiod return)−1</td>
+<td>Flow-adjusted valuations</td>
+</tr>
+<tr class="even">
+<td>Periodic IRR</td>
+<td>ΣCFt/(1+r)^t=0</td>
+<td>Investor cash-flow signs</td>
+</tr>
+<tr class="odd">
+<td>XIRR</td>
+<td>ΣCFi/(1+r)^((di−d0)/365)=0</td>
+<td>Actual/365 Fixed convention</td>
+</tr>
+<tr class="even">
+<td>Sample volatility</td>
+<td>sqrt[Σ(Rt−mean)²/(n−1)]</td>
+<td>At least two observations</td>
+</tr>
+<tr class="odd">
+<td>Annualized volatility</td>
+<td>σperiod×sqrt(k)</td>
+<td>Requires scaling assumptions</td>
+</tr>
+<tr class="even">
+<td>Drawdown</td>
+<td>Wealth/running_peak−1</td>
+<td>Flow-adjusted wealth index</td>
+</tr>
+<tr class="odd">
+<td>Sharpe</td>
+<td>mean(excess)/std(excess)</td>
+<td>Matched risk-free frequency</td>
+</tr>
+<tr class="even">
+<td>Sortino</td>
+<td>(mean−target)/downside_deviation</td>
+<td>State target and denominator</td>
+</tr>
+<tr class="odd">
+<td>Calmar</td>
+<td>annualized_return/abs(MDD)</td>
+<td>State drawdown horizon</td>
+</tr>
+<tr class="even">
+<td>Information ratio</td>
+<td>mean(active)/std(active)</td>
+<td>Appropriate benchmark</td>
+</tr>
+<tr class="odd">
+<td>Beta</td>
+<td>Cov(portfolio,benchmark)/Var(benchmark)</td>
+<td>Aligned returns</td>
+</tr>
+</tbody>
+</table>
+</div><p>For a performance period shorter than one year, GIPS Standards for Firms Provision 2.A.12 calls for unannualized reporting. The formula sheet and exercises use equivalent annual rates for mathematical comparison; for a sub-year XIRR convert back to the holding-period rate before reporting under that provision (Section 13.10).</p>
+<h2 id="2-thirty-worked-exercises">2. Thirty worked exercises</h2>
+<ol type="1">
+<li><p><strong>Simple price return:</strong> Buy at $80; sell at $92. <strong>Worked answer:</strong> (92−80)/80 = 15%.</p></li>
+<li><p><strong>Gross return:</strong> A simple return is −12%. <strong>Worked answer:</strong> 1−0.12 = 0.88.</p></li>
+<li><p><strong>Log return:</strong> Gross return is 1.10. <strong>Worked answer:</strong> ln(1.10) ≈ 0.0953102.</p></li>
+<li><p><strong>Log/simple conversion:</strong> Log return is ln(1.2). <strong>Worked answer:</strong> exp(ln(1.2))−1 = 20%.</p></li>
+<li><p><strong>Two-period cumulative return:</strong> Returns are +10%, then −10%. <strong>Worked answer:</strong> 1.1×0.9−1 = −1%.</p></li>
+<li><p><strong>Three-period growth:</strong> Returns +5%, −2%, +3%. <strong>Worked answer:</strong> 1.05×0.98×1.03−1 = 5.987%.</p></li>
+<li><p><strong>Annualize cumulative return:</strong> An investment gains 21% over exactly two years. <strong>Worked answer:</strong> 1.21^(1/2)−1 = 10% annually.</p></li>
+<li><p><strong>Dividend total return:</strong> Beginning price $100, ending price $105, $3 cash dividend. <strong>Worked answer:</strong> (105−100+3)/100 = 8%, assuming no reinvestment before period end.</p></li>
+<li><p><strong>Arithmetic mean:</strong> Returns +20% and −10%. <strong>Worked answer:</strong> (20%−10%)/2 = 5%.</p></li>
+<li><p><strong>Geometric mean:</strong> Returns +20% and −10%. <strong>Worked answer:</strong> sqrt(1.2×0.9)−1 ≈ 3.9230% per period.</p></li>
+<li><p><strong>Arithmetic/geometric inequality:</strong> Can geometric mean exceed arithmetic mean for positive gross factors? <strong>Worked answer:</strong> No; by AM–GM, geometric ≤ arithmetic, with equality for identical gross factors.</p></li>
+<li><p><strong>Time-weighted return:</strong> Starting $100 grows to $110, then $50 deposited, then $160 falls to $144. <strong>Worked answer:</strong> (110/100)×(144/160)−1 = −1%.</p></li>
+<li><p><strong>Money-weighted return:</strong> Investor flows [−100,+110] at consecutive annual dates. <strong>Worked answer:</strong> IRR = 10% annually.</p></li>
+<li><p><strong>Money-weighted with contribution:</strong> Investor flows [−100,−50,+144] at annual intervals. <strong>Worked answer:</strong> Solve 100(1+r)^2+50(1+r)−144=0; r≈−2.42% annually.</p></li>
+<li><p><strong>XIRR day count:</strong> Cash flows dated January 1, 2025 and January 1, 2026. <strong>Worked answer:</strong> Elapsed time is 365 days; Actual/365 Fixed year fraction = 1.</p></li>
+<li><p><strong>Population volatility:</strong> Two returns +10% and −10%. <strong>Worked answer:</strong> Mean 0; population standard deviation = sqrt((.01+.01)/2)=10%.</p></li>
+<li><p><strong>Sample volatility:</strong> Two returns +10% and −10%. <strong>Worked answer:</strong> sqrt((.01+.01)/(2−1)) ≈ 14.1421%.</p></li>
+<li><p><strong>Volatility annualization:</strong> Daily volatility is 1%; use 252 trading days. <strong>Worked answer:</strong> 0.01×sqrt(252)≈15.8745% annualized under scaling assumptions.</p></li>
+<li><p><strong>Downside deviation:</strong> Returns +10%, −10%; target 0%; divide by all observations. <strong>Worked answer:</strong> sqrt((0+.01)/2)≈7.0711%.</p></li>
+<li><p><strong>Maximum drawdown:</strong> Wealth index [100,120,90,120]. <strong>Worked answer:</strong> 90/120−1 = −25% maximum drawdown.</p></li>
+<li><p><strong>Recovery gain:</strong> Portfolio suffers a 40% loss from its peak. <strong>Worked answer:</strong> 1/(1−0.4)−1≈66.6667% gain required.</p></li>
+<li><p><strong>Sharpe ratio:</strong> Mean monthly return 1%, risk-free monthly 0.2%, sample monthly volatility 2%. <strong>Worked answer:</strong> Monthly Sharpe = (.01−.002)/.02=0.4; annualized ≈1.3856 under sqrt(12).</p></li>
+<li><p><strong>Sortino ratio:</strong> Returns +10%, −10%, target 0%. <strong>Worked answer:</strong> Mean excess 0; downside deviation sqrt(.005); Sortino = 0.</p></li>
+<li><p><strong>Calmar ratio:</strong> Annualized return 12%, maximum drawdown −20%. <strong>Worked answer:</strong> 0.12/0.20=0.6.</p></li>
+<li><p><strong>Information ratio:</strong> Active returns +2%, −2%. <strong>Worked answer:</strong> Mean active return = 0; information ratio = 0.</p></li>
+<li><p><strong>Beta:</strong> Asset returns [+20%,−20%], benchmark [+10%,−10%]. <strong>Worked answer:</strong> Beta = covariance/benchmark variance = 2.</p></li>
+<li><p><strong>Multiple IRRs:</strong> Cash flows [−100,+230,−132]. <strong>Worked answer:</strong> IRR equation has two valid roots, 10% and 20%; a single IRR is ambiguous.</p></li>
+<li><p><strong>Total loss edge case:</strong> A period return equals −100%. <strong>Worked answer:</strong> Cumulative wealth becomes zero; finite log return is undefined; geometric gross factor is zero.</p></li>
+<li><p><strong>Flow contamination:</strong> A deposit raises portfolio balance from $100 to $150 without market gain. <strong>Worked answer:</strong> Balance growth of 50% is not investment return; flow-adjust the performance series.</p></li>
+<li><p><strong>Undefined ratio:</strong> All returns are identical. <strong>Worked answer:</strong> Sample volatility = 0; conventional Sharpe denominator zero, so report undefined.</p></li>
+</ol>
+<h2 id="3-applied-problem-a--price-dividends-and-compounding">3. Applied problem A — Price, dividends, and compounding</h2>
+<p>A share starts at $100. At the end of month 1 its ex-distribution price is $104 and a $2 cash dividend is paid. At the end of month 2 the share price is $101, with no additional distribution.</p>
+<p><strong>Tasks:</strong> Calculate month-1 price return, month-1 total return, month-2 price return, and the two-month total return assuming the dividend is held as cash rather than reinvested.</p>
+<p><strong>Worked solution:</strong></p>
+<ul>
+<li>Month-1 price return = (104−100)/100 = <strong>4%</strong>.</li>
+<li>Month-1 total return = (104−100+2)/100 = <strong>6%</strong>.</li>
+<li>Month-2 price return = (101−104)/104 ≈ <strong>−2.8846%</strong>.</li>
+<li>Without reinvestment, terminal wealth is $101 stock + $2 cash = $103, so <strong>two-month investor total return = 3%</strong>.</li>
+</ul>
+<p><strong>Important distinction:</strong> Multiplying 1.06 by (101/104) implicitly reinvests the month-1 dividend into the asset at the end of month 1. That produces a different wealth path than holding the $2 distribution as cash. Record the distribution and reinvestment convention explicitly.</p>
+<h2 id="4-applied-problem-b--external-contributions-and-investment-performance">4. Applied problem B — External contributions and investment performance</h2>
+<p>A portfolio begins with $100, appreciates to $110, receives an investor contribution of $50, and finishes the next period at $144.</p>
+<p><strong>Tasks:</strong> Compute the two subperiod returns, exact cumulative TWR, and investor-perspective periodic IRR.</p>
+<p><strong>Worked solution:</strong></p>
+<ul>
+<li>First subperiod: <strong>+10%</strong>.</li>
+<li>Second subperiod: 144/160−1 = <strong>−10%</strong>.</li>
+<li>Cumulative TWR: 1.1×0.9−1 = <strong>−1%</strong>.</li>
+<li>Investor cash flows: [−100,−50,+144].</li>
+<li>IRR solves −100−50/(1+r)+144/(1+r)²=0; the admissible periodic root is approximately <strong>−2.42%</strong>.</li>
+</ul>
+<p>TWR neutralizes contribution timing, while IRR measures the investor's capital-weighted experience. If each subperiod is a year, the TWR is a two-year cumulative return while the IRR is an annual rate.</p>
+<h2 id="5-applied-problem-c--risk-monitoring">5. Applied problem C — Risk monitoring</h2>
+<p>A flow-adjusted wealth index is [100, 108, 104, 112, 98, 91, 100, 112, 118].</p>
+<p><strong>Tasks:</strong> Identify the final high-water mark, the peak preceding the maximum drawdown, the trough, the recovery, and the gain needed to recover from the trough.</p>
+<p><strong>Worked solution:</strong> The final high-water mark is <strong>118</strong> at observation 8. The peak preceding the worst drawdown is <strong>112</strong> at observation 3 (zero-based). The trough is <strong>91</strong> at observation 5. Maximum drawdown is 91/112−1 = <strong>−18.75%</strong>. Recovery occurs at observation 7 when wealth returns to 112. Required gain from trough to the prior peak is 112/91−1 ≈ <strong>23.0769%</strong>.</p>
+<p>A monitoring system should distinguish depth, peak-to-trough duration, and the full recovery interval.</p>
+<h2 id="6-applied-problem-d--strategy-comparison">6. Applied problem D — Strategy comparison</h2>
+<p>Use six monthly total returns for each strategy:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Month</th>
+<th style="text-align: right;">Strategy A</th>
+<th style="text-align: right;">Strategy B</th>
+<th style="text-align: right;">Benchmark</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">+3%</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">+4%</td>
+<td style="text-align: right;">+3%</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">−1%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+1%</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td style="text-align: right;">+1%</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">+1%</td>
+</tr>
+</tbody>
+</table>
+</div><p>Assume a monthly risk-free rate of <strong>0.2%</strong>, target return of 0%, and 12 months per year.</p>
+<p><strong>Tasks:</strong> Calculate arithmetic mean, geometric mean, cumulative return, sample volatility, annualized volatility, maximum drawdown, Sharpe, downside deviation, Sortino, and benchmark-relative information ratio. Record every denominator, return basis, and annualization assumption.</p>
+<p><strong>Worked checkpoints:</strong> Strategy A's arithmetic mean is <strong>7%/6≈1.1667% monthly</strong>. Strategy B's arithmetic mean is <strong>5%/6≈0.8333% monthly</strong>. Strategy A's mean excess monthly return is <strong>≈0.9667%</strong>. Annualize volatility and the three ratios using the square-root convention and 12 monthly observations per year. Downside deviation uses all six observations; tracking error uses sample standard deviation of the aligned active returns.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">Strategy A</th>
+<th style="text-align: right;">Strategy B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Geometric monthly mean</td>
+<td style="text-align: right;">1.144490%</td>
+<td style="text-align: right;">0.817681%</td>
+</tr>
+<tr class="even">
+<td>Cumulative six-month return</td>
+<td style="text-align: right;">7.066444%</td>
+<td style="text-align: right;">5.007474%</td>
+</tr>
+<tr class="odd">
+<td>Monthly sample volatility</td>
+<td style="text-align: right;">2.316607%</td>
+<td style="text-align: right;">1.940790%</td>
+</tr>
+<tr class="even">
+<td>Annualized volatility</td>
+<td style="text-align: right;">8.024961%</td>
+<td style="text-align: right;">6.723095%</td>
+</tr>
+<tr class="odd">
+<td>Maximum drawdown</td>
+<td style="text-align: right;">−2.00%</td>
+<td style="text-align: right;">−2.00%</td>
+</tr>
+<tr class="even">
+<td>Annualized Sharpe</td>
+<td style="text-align: right;">1.445490</td>
+<td style="text-align: right;">1.130432</td>
+</tr>
+<tr class="odd">
+<td>Monthly downside deviation</td>
+<td style="text-align: right;">0.912871%</td>
+<td style="text-align: right;">0.912871%</td>
+</tr>
+<tr class="even">
+<td>Annualized Sortino</td>
+<td style="text-align: right;">4.427189</td>
+<td style="text-align: right;">3.162278</td>
+</tr>
+<tr class="odd">
+<td>Annualized information ratio</td>
+<td style="text-align: right;">1.651446</td>
+<td style="text-align: right;">0.766965</td>
+</tr>
+</tbody>
+</table>
+</div><p>Use the local lab for the metrics it implements. Downside deviation, Sortino, and information ratio use the formulas in Section 13.13 and require a separate calculation.</p>
+<h2 id="7-applied-problem-e--nonconventional-irr">7. Applied problem E — Nonconventional IRR</h2>
+<p>Investor cash flows are [−100,+230,−132] at consecutive annual dates.</p>
+<p><strong>Tasks:</strong> Derive the IRR polynomial, find all admissible roots, and explain why one reported IRR is inadequate.</p>
+<p><strong>Worked solution:</strong> Multiply NPV by (1+r)² and set x=1+r:</p>
+<p><strong>−100x²+230x−132=0</strong>.</p>
+<p>Its roots are x=1.1 and x=1.2, so <strong>r=10% and r=20%</strong>. A single-bracket numerical solver may miss both roots if endpoint NPVs share the same sign. The result must be flagged as ambiguous, and an NPV analysis at a specified required return may be more appropriate.</p>
+<h2 id="8-python-reference-lab-and-12-acceptance-tests">8. Python reference lab and 12 acceptance tests</h2>
+<p>Save as <strong>chapter13_exercises.py</strong>. The implementation uses the Python standard library, with explicit validation, compounding, sample volatility, drawdown, Sharpe, TWR, periodic IRR, and reconciliation checks.</p>
+<p>Run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python chapter13_exercises.py
+python -m compileall -q chapter13_exercises.py</code></pre>
+<p>Use Python 3.8 or later. The first command prints the Strategy A illustration and runs <strong>12 reference unit tests</strong>; the second compiles without executing. Use finite numeric inputs in decimal units. Exact fractions are used internally (floats use their decimal text); results that would overflow or be confused with zero or complete loss raise an error. The periodic IRR accepts an endpoint root or an opposite-sign bracket and checks rate width independently of cash-flow scale; check the residual separately and use separate brackets when testing for multiple roots.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from decimal import Decimal, DecimalException, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from fractions import Fraction
+
+def finite(x: float) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError("finite numeric input required")
+    if isinstance(x, float) and not math.isfinite(x):
+        raise ValueError("finite numeric input required")
+    return Fraction(x) if isinstance(x, int) else Fraction(str(x))
+
+def _report(x: Union[Fraction, Decimal, float], *, long_only: bool = False) -&gt; float:
+    try:
+        result = float(x)
+    except OverflowError as exc:
+        raise ValueError("result exceeds float range") from exc
+    if not math.isfinite(result) or (result == 0 and x != 0):
+        raise ValueError("result outside reportable float range")
+    if long_only and result == -1 and x != -1:
+        raise ValueError("positive gross factor rounds to complete loss")
+    return result
+
+def _returns(returns: Sequence[float], minimum: int = 1) -&gt; list[Fraction]:
+    rs = [finite(x) for x in returns]
+    if len(rs) &lt; minimum or any(x &lt; -1 for x in rs):
+        raise ValueError("insufficient returns or a return below -100%")
+    return rs
+
+def _root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=50,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator) / Decimal(x.denominator)).sqrt()
+
+def cumulative(returns: Sequence[float]) -&gt; float:
+    return _report(math.prod(1 + r for r in _returns(returns)) - 1, long_only=True)
+
+def _mean(rs: Sequence[Fraction]) -&gt; Fraction:
+    return sum(rs, Fraction(0)) / len(rs)
+
+def arithmetic(returns: Sequence[float]) -&gt; float:
+    return _report(_mean(_returns(returns)), long_only=True)
+
+def geometric(returns: Sequence[float]) -&gt; float:
+    rs = _returns(returns)
+    gross = math.prod(1 + r for r in rs)
+    if gross == 0:
+        return -1.0
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+            value = (Decimal(gross.numerator) / Decimal(gross.denominator))**(Decimal(1)/len(rs))-1
+    except DecimalException as exc:
+        raise ValueError("geometric return outside reportable range") from exc
+    if (value == -1) or (value == 0 and gross != 1):
+        raise ValueError("geometric return outside reportable range")
+    return _report(value, long_only=True)
+
+def _variance(rs: Sequence[Fraction]) -&gt; Fraction:
+    center = _mean(rs)
+    return sum(((r - center)**2 for r in rs), Fraction(0)) / (len(rs)-1)
+
+def sample_volatility(returns: Sequence[float]) -&gt; float:
+    return _report(_root(_variance(_returns(returns, 2))))
+
+def drawdowns(returns: Sequence[float]) -&gt; list[float]:
+    relative = Fraction(1)
+    result = [0.0]
+    for r in _returns(returns):
+        relative = min(Fraction(1), relative * (1+r))
+        result.append(_report(relative - 1, long_only=True))
+    return result
+
+def _sharpe(excess: Fraction, variance: Fraction, k: Union[int, Fraction]) -&gt; float:
+    if variance == 0:
+        raise ValueError("undefined Sharpe: zero volatility")
+    magnitude = _root(excess**2 * k / variance)
+    return _report(magnitude.copy_negate() if excess &lt; 0 else magnitude)
+
+def sharpe(returns: Sequence[float], periodic_risk_free: float = 0.0, periods_per_year: float = 12) -&gt; float:
+    rs = _returns(returns, 2)
+    rf,k = finite(periodic_risk_free),finite(periods_per_year)
+    if k &lt;= 0:
+        raise ValueError("invalid frequency")
+    return _sharpe(_mean(rs)-rf, _variance(rs), k)
+
+def twr(initial_value: float, events: Sequence[tuple[float, float]]) -&gt; float:
+    opening = finite(initial_value)
+    if opening &lt;= 0 or not events:
+        raise ValueError("invalid opening or events")
+    factors=[]
+    for i,(raw_pre,raw_flow) in enumerate(events):
+        pre_flow,flow=finite(raw_pre),finite(raw_flow)
+        final = i == len(events)-1
+        if pre_flow &lt; 0 or (final and flow != 0):
+            raise ValueError("negative valuation or nonzero final flow")
+        factors.append(pre_flow/opening)
+        opening=pre_flow+flow
+        if not final and opening &lt;= 0:
+            raise ValueError("nonpositive post-flow value")
+    return _report(math.prod(factors, start=Fraction(1))-1, long_only=True)
+
+def _npv(rate: Fraction, fs: Sequence[Fraction]) -&gt; Fraction:
+    if rate &lt;= -1 or len(fs) &lt; 2:
+        raise ValueError("invalid IRR input")
+    discount = 1 / (1 + rate)
+    value = Fraction(0)
+    for f in reversed(fs):
+        value = f + discount * value
+    return value
+
+def npv(rate: float, flows: Sequence[float]) -&gt; float:
+    return _report(_npv(finite(rate), [finite(f) for f in flows]))
+
+def irr(flows: Sequence[float], lower: float = -.9, upper: float = 1.0) -&gt; float:
+    fs=[finite(f) for f in flows]
+    if not any(f&lt;0 for f in fs) or not any(f&gt;0 for f in fs):
+        raise ValueError("IRR requires positive and negative cash flows")
+    lo,hi=finite(lower),finite(upper)
+    if lo&lt;=-1 or hi&lt;=lo:
+        raise ValueError("invalid bracket")
+    a,b=_npv(lo,fs),_npv(hi,fs)
+    if a==0:
+        return _report(lo, long_only=True)
+    if b==0:
+        return _report(hi, long_only=True)
+    if (a&lt;0)==(b&lt;0):
+        raise ValueError("no bracketed root; check multiple roots")
+    for _ in range(300):
+        mid=(lo+hi)/2
+        fm=_npv(mid,fs)
+        if fm==0 or hi-lo&lt;=Fraction(1,10**12):
+            return _report(mid, long_only=True)
+        if (a&lt;0)==(fm&lt;0):
+            lo,a=mid,fm
+        else:
+            hi=mid
+    raise RuntimeError("IRR failed to converge")
+
+class Chapter13AcceptanceTests(unittest.TestCase):
+    def test_01_simple_cumulative(self) -&gt; None:
+        self.assertAlmostEqual(cumulative([.1,-.1]),-.01)
+    def test_02_arithmetic(self) -&gt; None:
+        self.assertAlmostEqual(arithmetic([.1,-.1]),0)
+    def test_03_geometric(self) -&gt; None:
+        self.assertAlmostEqual(geometric([.1,-.1]),math.sqrt(.99)-1)
+    def test_04_reconciliation(self) -&gt; None:
+        r=[.03,-.02,.04]
+        self.assertAlmostEqual((1+geometric(r))**len(r),1+cumulative(r))
+    def test_05_total_loss(self) -&gt; None:
+        self.assertEqual(geometric([.2,-1]),-1)
+    def test_06_volatility(self) -&gt; None:
+        self.assertAlmostEqual(sample_volatility([.1,-.1]),math.sqrt(.02))
+    def test_07_drawdown(self) -&gt; None:
+        self.assertAlmostEqual(min(drawdowns([.2,-.25])),-.25)
+    def test_08_sharpe(self) -&gt; None:
+        self.assertAlmostEqual(sharpe([.1,-.1],0,12),0)
+    def test_09_twr(self) -&gt; None:
+        self.assertAlmostEqual(twr(100,[(110,50),(144,0)]),-.01)
+    def test_10_irr(self) -&gt; None:
+        self.assertAlmostEqual(irr([-100,110]),.1)
+    def test_11_npv_residual(self) -&gt; None:
+        f=[-100,-50,144]
+        self.assertAlmostEqual(npv(irr(f),f),0,places=7)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:cumulative([float("nan")]),
+                   lambda:sample_volatility([.1]),
+                   lambda:sharpe([.1,.1]),
+                   lambda:irr([-100,-50]),
+                   lambda:twr(100,[(110,50),(144,10)]))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    returns=[.03,-.02,.04,-.01,.02,.01]
+    print("Cumulative:",f"{cumulative(returns):.6%}")
+    print("Geometric monthly:",f"{geometric(returns):.6%}")
+    print("Sample monthly volatility:",f"{sample_volatility(returns):.6%}")
+    print("Maximum drawdown:",f"{min(drawdowns(returns)):.6%}")
+    print("Annualized Sharpe:",f"{sharpe(returns,.002,12):.6f}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="9-chapter-acceptance-project--auditable-investment-scorecard">9. Chapter acceptance project — Auditable investment scorecard</h2>
+<p><strong>Scenario:</strong> A portfolio analytics team must publish a reproducible monthly performance scorecard that distinguishes investor contributions from portfolio returns and records both reward and risk.</p>
+<p><strong>Required deliverables:</strong></p>
+<ol type="1">
+<li>A validated return series with dates, currency, and total-return conventions.</li>
+<li>A separate investor external-cash-flow ledger.</li>
+<li>A compounded wealth index and cumulative-return reconciliation.</li>
+<li>Arithmetic and geometric averages with stated horizon.</li>
+<li>Sample volatility and annualization convention.</li>
+<li>A drawdown time series with peak, trough, and recovery dates.</li>
+<li>A risk-adjusted scorecard with Sharpe and benchmark-relative measures.</li>
+<li>Exact TWR based on flow-boundary valuations.</li>
+<li>IRR or XIRR with sign convention and residual check.</li>
+<li>An exception report for missing values, undefined denominators, and ambiguous roots.</li>
+<li>Evidence that all 12 reference tests were executed and passed.</li>
+<li>A concise operational runbook for recomputation and corrections.</li>
+</ol>
+<h3 id="acceptance-criteria">Acceptance criteria</h3>
+<ul>
+<li>The cumulative return matches the compounded wealth index within a documented tolerance.</li>
+<li>Geometric mean and cumulative return reconcile.</li>
+<li>All drawdowns lie between −100% and 0%.</li>
+<li>Cash contributions are not misclassified as investment gains.</li>
+<li>The risk-free rate and benchmark match the return frequency.</li>
+<li>IRR residuals are small and multiple-root cases are explicitly identified.</li>
+<li>The scorecard includes observation count, data snapshot, calculation version, and QA status.</li>
+<li>Independent runtime and editorial review are recorded before any production-readiness claim.</li>
+</ul>
+<h2 id="10-troubleshooting-and-review-scenarios">10. Troubleshooting and review scenarios</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Failure</th>
+<th>Diagnostic question</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Returns appear 100× too large</td>
+<td>Were percentages entered as 3 rather than 0.03?</td>
+<td>Normalize to decimal fractions</td>
+</tr>
+<tr class="even">
+<td>Drawdown spikes after withdrawal</td>
+<td>Is the series raw account balance?</td>
+<td>Use a flow-adjusted wealth index</td>
+</tr>
+<tr class="odd">
+<td>Sharpe becomes infinite</td>
+<td>Is volatility zero or near zero?</td>
+<td>Mark undefined and inspect data</td>
+</tr>
+<tr class="even">
+<td>IRR differs from TWR</td>
+<td>Are external flows substantial?</td>
+<td>Explain the distinct return concepts</td>
+</tr>
+<tr class="odd">
+<td>Annualization appears wrong</td>
+<td>Is k matched to sampling frequency?</td>
+<td>Document and correct scaling</td>
+</tr>
+<tr class="even">
+<td>Dividend return is overstated</td>
+<td>Was distribution counted twice?</td>
+<td>Reconcile price and cash ledgers</td>
+</tr>
+<tr class="odd">
+<td>No IRR found</td>
+<td>Does the bracket contain a sign change?</td>
+<td>Inspect all roots and cash-flow signs</td>
+</tr>
+<tr class="even">
+<td>Beta unstable</td>
+<td>Is benchmark variance near zero?</td>
+<td>Flag insufficient variation</td>
+</tr>
+<tr class="odd">
+<td>Recomputed report changes</td>
+<td>Were historical prices revised?</td>
+<td>Reconcile source snapshots and versions</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-final-chapter-knowledge-check">11. Final chapter knowledge check</h2>
+<p>A learner should be able to explain, without referring to the code, why:</p>
+<ul>
+<li>A +50% gain does not undo a −50% loss.</li>
+<li>Arithmetic and geometric returns answer different questions.</li>
+<li>Time-weighted return and money-weighted return can disagree.</li>
+<li>Volatility and drawdown measure different dimensions of risk.</li>
+<li>Sharpe, Sortino, Calmar, and information ratios are not interchangeable.</li>
+<li>IRR may be nonunique for cash flows with multiple sign changes.</li>
+<li>A published manuscript is not the same as independently validated software.</li>
+</ul>
+<h2 id="12-completion-and-quality-status">12. Completion and quality status</h2>
+<p><strong>Chapter 13 manuscript:</strong> All <strong>15 of 15 sections</strong> have been drafted. This section is the final locked manuscript section of Chapter 13.</p>
+<p><strong>Quality status:</strong> Scoped lab and worked-answer QA is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/LAB-ANSWER-TRACKER.md">Book 1 lab tracker</a>. Final independent runtime and editorial acceptance remain pending; the chapter is not certified.</p>
+<p><strong>Next:</strong> Follow the locked Master TOC for Chapter 14. Verify its title and first section before beginning; do not change the locked chapter outline.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2 (return and compounding formulas)</a></li>
+<li><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — Provision 2.A.12 and §2 cash-flow return methods</a></li>
+<li><a href="https://web.stanford.edu/~wfsharpe/art/sr/SR.htm">William F. Sharpe — The Sharpe Ratio (1994; differential returns)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<p>The Decimal root/power reporting calculations use explicit local arithmetic contexts with fixed rounding, exponent range and traps, preserving the calculation's chosen precision independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-performance-context-2026-11-29/README.md">scoped evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="13.14-chapter-project-investment-performance-analyzer.html">Previous · 13.14 — Chapter Project — Investment Performance Analyzer</a><a href="../chapter-14/14.01-why-probability-matters-in-finance.html">Next · 14.1 — Why Probability Matters in Finance</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.1 — Why Probability Matters in Finance</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="141--why-probability-matters-in-finance">14.1 — Why Probability Matters in Finance</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain why probability is foundational to financial decisions; distinguish uncertain outcomes, events, and probability models; calculate expected payoffs and loss probabilities; connect uncertainty to portfolio risk, credit risk, derivatives, and scenario analysis; implement a reproducible Python simulation with input validation.</p>
+<h2 id="1-finance-is-about-uncertain-future-outcomes">1. Finance is about uncertain future outcomes</h2>
+<p>The future value of an investment is generally unknown. Prices can rise or fall; borrowers may repay or default; interest rates can change; and an insurer may or may not pay a claim.</p>
+<p>Probability provides a mathematical language for describing this uncertainty. It does <strong>not</strong> remove uncertainty or guarantee that the most likely outcome will occur.</p>
+<p>A financial probability model specifies:</p>
+<ul>
+<li><strong>Outcomes:</strong> Possible future states, returns, or cash flows.</li>
+<li><strong>Events:</strong> Collections of outcomes, such as “the portfolio loses money.”</li>
+<li><strong>Probabilities:</strong> Numbers from 0 to 1 that describe how likely the outcomes are under the model.</li>
+<li><strong>Payoffs:</strong> Financial consequences associated with each outcome.</li>
+</ul>
+<p>For a complete set of mutually exclusive outcomes, probabilities must sum to one.</p>
+<h2 id="2-a-first-financial-scenario-model">2. A first financial scenario model</h2>
+<p>Consider a hypothetical one-period investment with the following dollar payoffs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Market state</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Net payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weak market</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">−$20</td>
+</tr>
+<tr class="even">
+<td>Normal market</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">+$5</td>
+</tr>
+<tr class="odd">
+<td>Strong market</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">+$30</td>
+</tr>
+</tbody>
+</table>
+</div><p>All three outcomes are mutually exclusive and exhaustive in this simplified model. Their probabilities sum to <strong>0.25+0.50+0.25=1</strong>.</p>
+<p>The expected net payoff is:</p>
+<p><strong>E[X] = 0.25(−20)+0.50(5)+0.25(30) = −5+2.5+7.5 = $5.</strong></p>
+<p>This $5 is a probability-weighted average, <strong>not</strong> a guaranteed payment. None of the three outcomes actually pays exactly $5 in every realization.</p>
+<p>The probability of a loss is <strong>25%</strong>, because only the weak-market outcome has a negative payoff.</p>
+<h2 id="3-expected-value-and-financial-interpretation">3. Expected value and financial interpretation</h2>
+<p>For a discrete random payoff X with possible values x_i and probabilities p_i:</p>
+<p><strong>E[X] = Σ p_i x_i.</strong></p>
+<p>The expectation represents the probability-weighted center of the model's payoff distribution.</p>
+<p>Expected value is useful for analyzing investment returns, insurance losses, credit losses, and project cash flows. But the expected payoff alone does not determine whether an investment is suitable: timing, liquidity, risk tolerance, taxes, fees, and extreme outcomes also matter.</p>
+<h3 id="example--expected-return">Example — Expected return</h3>
+<p>Suppose a stock's one-period return is +20% with probability 60% and −10% with probability 40%.</p>
+<p><strong>E[R] = 0.6(0.20)+0.4(−0.10)=0.08=8%.</strong></p>
+<p>This is an expected one-period <strong>simple return</strong> under the assumed probabilities. It is not a promised annual return, and it should not be compounded as though it were certain.</p>
+<h2 id="4-measuring-dispersion-around-expectation">4. Measuring dispersion around expectation</h2>
+<p>Probability models also quantify how far outcomes may deviate from their mean.</p>
+<p><strong>Var(X) = Σ p_i (x_i−E[X])².</strong></p>
+<p><strong>SD(X) = sqrt(Var(X)).</strong></p>
+<p>For the three-state dollar-payoff model, the mean is $5:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Outcome</th>
+<th style="text-align: right;">Deviation from $5</th>
+<th style="text-align: right;">Squared deviation</th>
+<th style="text-align: right;">Weighted contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−$20</td>
+<td style="text-align: right;">−$25</td>
+<td style="text-align: right;">625</td>
+<td style="text-align: right;">156.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">+$5</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+$30</td>
+<td style="text-align: right;">+$25</td>
+<td style="text-align: right;">625</td>
+<td style="text-align: right;">156.25</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Variance = 312.5 dollars²</strong> and <strong>standard deviation = sqrt(312.5) ≈ $17.6777</strong>.</p>
+<p>A positive expected payoff can therefore coexist with substantial uncertainty and loss probability.</p>
+<h2 id="5-why-probability-matters-across-financial-domains">5. Why probability matters across financial domains</h2>
+<h3 id="investment-returns-and-portfolio-construction">Investment returns and portfolio construction</h3>
+<p>Return scenarios help analysts estimate expected returns, dispersion, downside risk, and the potential benefits of diversification. Portfolio risk depends on the joint behavior of assets, not merely their standalone expected returns.</p>
+<h3 id="credit-risk">Credit risk</h3>
+<p>A lender cares about the probability of default, exposure at default, and loss severity. A simplified expected credit loss is:</p>
+<p><strong>Expected loss ≈ Probability of default × Loss given default × Exposure at default.</strong></p>
+<p>For a $10,000 exposure, 2% default probability, and 40% loss given default:</p>
+<p><strong>Expected loss ≈ 0.02×0.40×10,000 = $80.</strong></p>
+<p>This illustrative formula does not capture timing, dependence, recoveries, or all accounting requirements.</p>
+<h3 id="insurance-and-risk-pooling">Insurance and risk pooling</h3>
+<p>Insurers use probability models to estimate claim frequency and severity. Pooling many exposures can reduce relative fluctuations under appropriate assumptions, but correlated catastrophes remain a major risk.</p>
+<h3 id="derivatives-and-contingent-claims">Derivatives and contingent claims</h3>
+<p>An option's payoff depends on an uncertain underlying price. Pricing may use <strong>risk-neutral probabilities</strong>, which are not necessarily the same as real-world event probabilities. Expected payoff alone is not generally a valid derivative price: discounting, replication, market prices, and model assumptions matter.</p>
+<h3 id="capital-budgeting-and-project-analysis">Capital budgeting and project analysis</h3>
+<p>A project may have optimistic, base, and adverse cash-flow scenarios. Probability-weighted cash flows can inform decisions, but decision makers must also consider the distribution of outcomes and the timing of cash flows.</p>
+<h2 id="6-probability-is-not-prediction-certainty">6. Probability is not prediction certainty</h2>
+<p>A probability of 10% does not mean an event will happen exactly once in every ten observations. A 10% event can occur several times in a short sample or not at all.</p>
+<p>Probabilities describe a model of uncertainty. Their usefulness depends on the quality of assumptions, data, and validation.</p>
+<p><strong>Historical frequency</strong> can inform probability estimates but does not guarantee that future probabilities remain constant. Financial markets change, and rare events may be underrepresented in historical data.</p>
+<h2 id="7-real-world-and-risk-neutral-probabilities">7. Real-world and risk-neutral probabilities</h2>
+<p>Two distinct probability concepts are important in finance:</p>
+<ul>
+<li><strong>Real-world (physical) probability:</strong> A model for how often outcomes may occur in the actual economy.</li>
+<li><strong>Risk-neutral probability:</strong> A mathematical pricing measure used in arbitrage-free valuation under specified assumptions.</li>
+</ul>
+<p>Risk-neutral probabilities are calibrated to pricing relationships and do not automatically represent observed event frequencies. A later chapter can develop their mathematical foundations; this section uses real-world-style hypothetical scenario probabilities.</p>
+<h2 id="8-conditional-probability-and-dependence">8. Conditional probability and dependence</h2>
+<p>Financial events are often connected. A borrower's default probability may rise during a recession; multiple assets may fall together in a market shock.</p>
+<p>For events A and B with P(B)&gt;0:</p>
+<p><strong>P(A|B) = P(A∩B)/P(B).</strong></p>
+<p>If P(default and recession)=6% and P(recession)=20%, then:</p>
+<p><strong>P(default | recession)=0.06/0.20=30%.</strong></p>
+<p>This does not imply that the unconditional default probability is 30%.</p>
+<p>Independence requires <strong>P(A∩B)=P(A)P(B)</strong>. Never assume independence solely because risks belong to different companies or instruments.</p>
+<h2 id="9-scenario-analysis-versus-monte-carlo-simulation">9. Scenario analysis versus Monte Carlo simulation</h2>
+<p><strong>Scenario analysis</strong> evaluates specified possible outcomes and their consequences. It is transparent and useful for stress testing.</p>
+<p><strong>Monte Carlo simulation</strong> repeatedly samples outcomes from a probability model to approximate distributions and statistics. It is useful when exact formulas are difficult or when multiple uncertainties interact.</p>
+<p>Simulation is not evidence that the input probabilities are correct. Running more trials reduces sampling noise but does not fix a biased or incomplete model.</p>
+<h3 id="reproducibility">Reproducibility</h3>
+<p>For teaching and testing, use a fixed pseudorandom seed so that the same inputs generate a repeatable sequence. A seed supports debugging and auditability; it does not make a model predictive.</p>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save the following as <strong>why_probability_matters.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python why_probability_matters.py
+python -m compileall -q why_probability_matters.py</code></pre>
+<p>The code uses the standard library and includes <strong>12 reference unit tests</strong>. Use Python 3.8 or later. The first command prints the scenario metrics and runs the tests; the second compiles without running. The input consists of (probability, payoff) pairs. Valid weights within an absolute tolerance of 1e−12 from one are normalized before either calculation or sampling. The analytic functions keep exact fractions internally, using decimal text for float inputs, and reject results outside the reportable float range. The simulation uses float weights and is intended for ordinary scenario probabilities, not exceptionally small tail weights.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+from math import isfinite
+from random import Random
+import unittest
+
+def _number(x: float) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError("finite numeric inputs required")
+    if isinstance(x, float) and not isfinite(x):
+        raise ValueError("finite numeric inputs required")
+    return Fraction(x) if isinstance(x, int) else Fraction(str(x))
+
+def _report(value: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("result exceeds finite float range") from exc
+    if not isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def _validate_scenarios(scenarios: Sequence[tuple[float, float]]) -&gt; list[tuple[Fraction, Fraction]]:
+    pairs = []
+    for probability, payoff in scenarios:
+        p, x = _number(probability), _number(payoff)
+        if not 0 &lt;= p &lt;= 1:
+            raise ValueError("probability outside [0, 1]")
+        # The simulation returns float payoffs, so require that domain here.
+        _report(x)
+        pairs.append((p, x))
+    total = sum((p for p, _ in pairs), Fraction(0))
+    if not pairs or abs(total - 1) &gt; Fraction(1,10**12):
+        raise ValueError("nonempty probabilities must sum to one within 1e-12")
+    return [(p / total, x) for p, x in pairs]
+
+def _expectation(pairs: Sequence[tuple[Fraction, Fraction]]) -&gt; Fraction:
+    return sum((p * x for p, x in pairs), Fraction(0))
+
+def expected_payoff(scenarios: Sequence[tuple[float, float]]) -&gt; float:
+    return _report(_expectation(_validate_scenarios(scenarios)))
+
+def outcome_variance(scenarios: Sequence[tuple[float, float]]) -&gt; float:
+    pairs = _validate_scenarios(scenarios)
+    mu = _expectation(pairs)
+    return _report(sum((p * (x - mu)**2 for p, x in pairs if p), Fraction(0)))
+
+def probability_of_loss(scenarios: Sequence[tuple[float, float]]) -&gt; float:
+    return _report(sum((p for p, x in _validate_scenarios(scenarios) if x &lt; 0), Fraction(0)))
+
+def expected_shortfall_below_zero(scenarios: Sequence[tuple[float, float]]) -&gt; float:
+    return _report(sum((p * max(Fraction(0), -x) for p, x in _validate_scenarios(scenarios)), Fraction(0)))
+
+def sample_scenarios(scenarios: Sequence[tuple[float, float]], count: int, seed: int = 42) -&gt; list[float]:
+    pairs = _validate_scenarios(scenarios)
+    if type(count) is not int or count &lt;= 0:
+        raise ValueError("count must be a positive integer")
+    if type(seed) is not int:
+        raise ValueError("seed must be an integer")
+    rng = Random(seed)
+    weights = [float(p) for p, _ in pairs]
+    payoffs = [float(x) for _, x in pairs]
+    return rng.choices(payoffs, weights=weights, k=count)
+
+def simulated_mean(scenarios: Sequence[tuple[float, float]], count: int = 10000, seed: int = 42) -&gt; float:
+    observations = sample_scenarios(scenarios, count, seed)
+    return _report(sum((_number(x) for x in observations), Fraction(0)) / len(observations))
+
+class ProbabilityFinanceTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.s = [(.25, -20), (.5, 5), (.25, 30)]
+    def test_01_expectation(self) -&gt; None:
+        self.assertAlmostEqual(expected_payoff(self.s), 5)
+    def test_02_variance(self) -&gt; None:
+        self.assertAlmostEqual(outcome_variance(self.s), 312.5)
+    def test_03_loss_probability(self) -&gt; None:
+        self.assertAlmostEqual(probability_of_loss(self.s), .25)
+    def test_04_expected_shortfall(self) -&gt; None:
+        self.assertAlmostEqual(expected_shortfall_below_zero(self.s), 5)
+    def test_05_constant_payoff(self) -&gt; None:
+        self.assertAlmostEqual(outcome_variance([(1, 7)]), 0)
+    def test_06_zero_probability(self) -&gt; None:
+        self.assertAlmostEqual(expected_payoff([(1, 8), (0, -999)]), 8)
+    def test_07_negative_expectation(self) -&gt; None:
+        self.assertAlmostEqual(expected_payoff([(.5, -10), (.5, 4)]), -3)
+    def test_08_reproducible(self) -&gt; None:
+        self.assertEqual(sample_scenarios(self.s, 30, 7),
+                         sample_scenarios(self.s, 30, 7))
+    def test_09_sample_count(self) -&gt; None:
+        self.assertEqual(len(sample_scenarios(self.s, 21)), 21)
+    def test_10_simulation_approximation(self) -&gt; None:
+        self.assertLess(abs(simulated_mean(self.s, 50000, 42) - 5), .5)
+    def test_11_invalid_probability(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            expected_payoff([(.7, 1), (.4, 2)])
+    def test_12_invalid_input(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda: expected_payoff([]),
+                   lambda: expected_payoff([(1, float("nan"))]),
+                   lambda: sample_scenarios(self.s, 0),
+                   lambda: sample_scenarios(self.s, 5, True))
+        for fn in cases:
+            with self.assertRaises(ValueError):
+                fn()
+
+if __name__ == "__main__":
+    scenarios = [(.25, -20), (.5, 5), (.25, 30)]
+    print("Expected payoff:", expected_payoff(scenarios))
+    print("Variance:", outcome_variance(scenarios))
+    print("Probability of loss:", probability_of_loss(scenarios))
+    print("Expected loss below zero:", expected_shortfall_below_zero(scenarios))
+    print("Simulated mean:", simulated_mean(scenarios))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-twenty-two-worked-exercises">11. Twenty-two worked exercises</h2>
+<ol type="1">
+<li><p><strong>Certain outcome.</strong> A Treasury payment of $100 is modeled as certain in a simplified scenario. <strong>Answer:</strong> Probability 1, expected payment $100; real-world default, inflation, and settlement risks are excluded by assumption.</p></li>
+<li><p><strong>Two-state expectation.</strong> A stock returns +20% with probability .6 and −10% with probability .4. <strong>Answer:</strong> Expected simple return = .6(.20)+.4(−.10)=8%.</p></li>
+<li><p><strong>Two-state loss probability.</strong> Same stock. <strong>Answer:</strong> Probability of negative return = 40%.</p></li>
+<li><p><strong>Two-state variance.</strong> Same stock; mean 8%. <strong>Answer:</strong> Variance=.6(.20−.08)^2+.4(−.10−.08)^2=.0216; standard deviation≈14.6969%.</p></li>
+<li><p><strong>Expected payoff.</strong> A claim pays $100 with probability .3, otherwise $0. <strong>Answer:</strong> Expected payoff=$30.</p></li>
+<li><p><strong>Fair price concept.</strong> A zero-interest, risk-neutral simplified payoff has expectation $30. <strong>Answer:</strong> Its simplified expected-value price is $30; with a nonzero discount rate, discount the risk-neutral expectation consistently with the pricing model.</p></li>
+<li><p><strong>Probability complement.</strong> Probability of default is 2%. <strong>Answer:</strong> Probability of no default is 98%.</p></li>
+<li><p><strong>Mutually exclusive events.</strong> Three market states have probabilities .2,.5,.3. <strong>Answer:</strong> They sum to 1 and form a valid discrete probability model if exhaustive.</p></li>
+<li><p><strong>Invalid probabilities.</strong> Scenarios have probabilities .6 and .6. <strong>Answer:</strong> Invalid: sum 1.2 exceeds 1.</p></li>
+<li><p><strong>Expected portfolio loss.</strong> Loss $1000 with probability .01; otherwise $0. <strong>Answer:</strong> Expected loss = $10.</p></li>
+<li><p><strong>Tail loss.</strong> A rare loss is −50% with probability .01 and return 0 otherwise. <strong>Answer:</strong> Probability of loss=1%; expected negative return contribution=−0.5%.</p></li>
+<li><p><strong>Zero-mean risk.</strong> Returns +10% and −10% with equal probability. <strong>Answer:</strong> Mean 0%, variance .01, volatility 10%.</p></li>
+<li><p><strong>Diversification.</strong> Two assets have identical, nonconstant returns. <strong>Answer:</strong> Correlation 1; combining them does not remove common risk.</p></li>
+<li><p><strong>Independent defaults.</strong> Two independent loans default with probabilities .02 and .03. <strong>Answer:</strong> Both default with probability .02×.03=.0006=0.06%.</p></li>
+<li><p><strong>Nonindependent defaults.</strong> Two borrowers share a major employer. <strong>Answer:</strong> Independence may be inappropriate; common exposure can increase joint default risk.</p></li>
+<li><p><strong>Conditional probability.</strong> P(A∩B)=.06 and P(B)=.20. <strong>Answer:</strong> P(A|B)=.06/.20=.30.</p></li>
+<li><p><strong>Event union.</strong> P(A)=.3, P(B)=.4, P(A∩B)=.1. <strong>Answer:</strong> P(A∪B)=.3+.4−.1=.6.</p></li>
+<li><p><strong>Expected value versus certainty.</strong> An investment has expected payoff $100. <strong>Answer:</strong> That does not imply a guaranteed $100 payoff.</p></li>
+<li><p><strong>Volatility of constant payoff.</strong> An outcome is always $5. <strong>Answer:</strong> Variance and standard deviation are 0.</p></li>
+<li><p><strong>Simulation frequency.</strong> A scenario has probability .25. <strong>Answer:</strong> In 1000 trials the expected count is 250; actual count is random.</p></li>
+<li><p><strong>Reproducibility.</strong> Two Monte Carlo runs use the same algorithm, seed, and inputs. <strong>Answer:</strong> They should generate the same pseudorandom sequence in a fixed environment.</p></li>
+<li><p><strong>Model risk.</strong> Historical default frequency was 1%. <strong>Answer:</strong> It is not necessarily next year's true default probability; assumptions may change.</p></li>
+</ol>
+<h2 id="12-applied-mini-project--financial-scenario-and-loss-monitor">12. Applied mini-project — Financial scenario and loss monitor</h2>
+<p>You are asked to build a lightweight probability dashboard for a hypothetical investment committee.</p>
+<h3 id="input-dataset">Input dataset</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Portfolio net return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Severe downturn</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">−35%</td>
+</tr>
+<tr class="even">
+<td>Moderate downturn</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">−10%</td>
+</tr>
+<tr class="odd">
+<td>Stable market</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">+5%</td>
+</tr>
+<tr class="even">
+<td>Strong rally</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">+18%</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="tasks">Tasks</h3>
+<ol type="1">
+<li>Verify that the four probabilities sum to one.</li>
+<li>Compute expected one-period return.</li>
+<li>Compute return variance and standard deviation.</li>
+<li>Compute the probability of a negative return.</li>
+<li>Compute expected loss contribution below zero.</li>
+<li>Simulate 10,000 outcomes using a fixed seed.</li>
+<li>Compare simulated mean return with theoretical expected return.</li>
+<li>Repeat with a different seed and explain sampling variability.</li>
+<li>Introduce an invalid probability and verify rejection.</li>
+<li>Explain why the model cannot guarantee future investment performance.</li>
+</ol>
+<h3 id="worked-checkpoints">Worked checkpoints</h3>
+<p>The expected return is:</p>
+<p><strong>0.05(−0.35)+0.20(−0.10)+0.50(0.05)+0.25(0.18)</strong></p>
+<p><strong>= −0.0175−0.0200+0.0250+0.0450 = 0.0325 = 3.25%.</strong></p>
+<p>The return variance is <strong>0.01641875</strong> in squared decimal-return units, giving standard deviation <strong>12.8136%</strong>. In the reference runtime, 10,000 trials with seeds 42 and 43 gave mean returns of <strong>3.3378%</strong> and <strong>3.3255%</strong>, respectively. The standard error of an independent sample mean is about <strong>0.1281 percentage points</strong>. Both sample estimates differ from 3.25% because of sampling variability; more draws do not validate the model assumptions.</p>
+<p>The probability of loss is:</p>
+<p><strong>5%+20%=25%.</strong></p>
+<p>The expected shortfall contribution below zero, measured as an unconditional positive loss amount, is:</p>
+<p><strong>0.05(0.35)+0.20(0.10)=0.0375=3.75 percentage points.</strong></p>
+<p>This <strong>3.75%</strong> is <em>not</em> expected shortfall (conditional value at risk) in its formal tail-risk sense; it is the unconditional expectation of the negative part of the return.</p>
+<h3 id="acceptance-criteria">Acceptance criteria</h3>
+<ul>
+<li>Probabilities sum to one within a documented tolerance.</li>
+<li>The theoretical expected return is 3.25%.</li>
+<li>Loss probability is 25%.</li>
+<li>Unconditional expected negative-return contribution is 3.75%.</li>
+<li>The simulation uses a reproducible seed and a documented sample size.</li>
+<li>All 12 reference tests pass when executed.</li>
+<li>The report clearly distinguishes model assumptions from observed facts.</li>
+</ul>
+<h2 id="13-operational-and-data-quality-considerations">13. Operational and data-quality considerations</h2>
+<p>For production-oriented analytics:</p>
+<ul>
+<li>Record scenario definitions and their sources.</li>
+<li>Version probability estimates and stress assumptions.</li>
+<li>Validate probabilities, payoff units, and event exclusivity.</li>
+<li>Monitor drift in market regimes and historical calibration.</li>
+<li>Flag missing observations and stale scenario weights.</li>
+<li>Distinguish expected payoff, loss probability, and tail-loss metrics.</li>
+<li>Preserve reproducible simulation seeds and software versions.</li>
+<li>Avoid presenting scenario output as guaranteed investment results.</li>
+<li>Require independent review before using a model in consequential decisions.</li>
+</ul>
+<h2 id="14-completion-and-next-section">14. Completion and next section</h2>
+<p>Probability is the foundation for reasoning about uncertain financial outcomes. Expected value, variance, events, dependence, and simulation will be developed rigorously in the rest of Chapter 14.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.2 — Sample Spaces and Events.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/probability-trees-and-conditional-expectations">CFA Institute — Probability Trees and Conditional Expectations (public introduction and learning outcomes)</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability">OpenStax Introductory Statistics 2e §3.3, probability rules</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-13/13.15-exercises-and-applied-problems.html">Previous · 13.15 — Exercises and Applied Problems</a><a href="14.02-sample-spaces-and-events.html">Next · 14.2 — Sample Spaces and Events</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

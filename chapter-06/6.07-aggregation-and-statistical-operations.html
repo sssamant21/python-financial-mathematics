@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.7 — Aggregation and Statistical Operations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="67--aggregation-and-statistical-operations">6.7 — Aggregation and Statistical Operations</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="671-purpose">6.7.1 Purpose</h2>
+<p>A reduction compresses values along an axis. The calculation becomes financially meaningful only when the entries being combined have compatible units and the reduced axis represents the intended question.</p>
+<p>This section summarizes a synthetic scenario-by-position P&amp;L table. It distinguishes adding positions within one scenario from describing outcomes across alternative scenarios. It supplies no scenario probabilities, forecasting claim, or calibrated risk measure.</p>
+<h2 id="672-learning-objectives">6.7.2 Learning Objectives</h2>
+<ol type="1">
+<li>Choose a reduction axis from its meaning.</li>
+<li>Predict reduced shapes, including keepdims behavior.</li>
+<li>Compute sums, means, extrema, and standard deviations.</li>
+<li>State the denominator convention for dispersion.</li>
+<li>Reject missing inputs deliberately instead of changing the sample silently.</li>
+<li>Interpret numerical summaries within their units and scenario scope.</li>
+</ol>
+<h2 id="673-input-and-unit-contract">6.7.3 Input and Unit Contract</h2>
+<p>The source table has four alternative scenarios and two positions. Each entry is an additive same-currency price-only P&amp;L over the same stated horizon, under the fixed-position assumptions developed in Sections 6.5–6.6.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Position A</th>
+<th>Position B</th>
+<th>Combined P&amp;L</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>-100</td>
+<td>40</td>
+<td>-60</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>100</td>
+<td>-40</td>
+<td>60</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>200</td>
+<td>-80</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+</div><p>Axis 0 means scenario and axis 1 means position. The kernel assumes identity alignment, currency compatibility, horizon, and additivity were established before entry. It cannot verify those facts from numerical values alone.</p>
+<p>Scenarios are alternatives, not consecutive cash flows. Summing their combined P&amp;Ls does not describe a realized account path. The table is deliberately nonsquare to make mistaken axes easier to detect.</p>
+<h2 id="674-choose-the-axis-by-the-question">6.7.4 Choose the Axis by the Question</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Expression for the (4, 2) table</th>
+<th>Shape</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>np.sum(pnl, axis=1)</td>
+<td>(4,)</td>
+<td>Combined position P&amp;L within each scenario</td>
+</tr>
+<tr class="even">
+<td>np.mean(pnl, axis=0)</td>
+<td>(2,)</td>
+<td>Each position's arithmetic mean across listed scenarios</td>
+</tr>
+<tr class="odd">
+<td>np.sum(pnl, axis=0)</td>
+<td>(2,)</td>
+<td>Each position summed across alternative scenarios; not used as account P&amp;L</td>
+</tr>
+<tr class="even">
+<td>np.sum(pnl)</td>
+<td>Scalar</td>
+<td>All entries flattened; numerical total only</td>
+</tr>
+<tr class="odd">
+<td>np.sum(pnl, axis=1, keepdims=True)</td>
+<td>(4, 1)</td>
+<td>Scenario totals retaining a position singleton axis</td>
+</tr>
+</tbody>
+</table>
+</div><p>The named axis is the axis removed by an ordinary reduction. With keepdims=True it remains with length one, which can make a later broadcast explicit. Inspect shape and meaning together; a compatible broadcast does not establish a correct interpretation.</p>
+<p>The API returns scenario totals and per-position scenario means. It does not return a flattened aggregate as a financial result. The test's flattened sum of 120 demonstrates the mechanics only.</p>
+<h2 id="675-descriptive-statistics-of-the-supplied-totals">6.7.5 Descriptive Statistics of the Supplied Totals</h2>
+<p>Let t_s be the sum of positions in scenario s, and S the scenario count. This experiment defines the arithmetic mean and dispersion as:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>S</mi></mfrac><munder><mo>∑</mo><mi>s</mi></munder><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>d</mi></msub><mo>=</mo><msqrt><mfrac><mrow><munder><mo>∑</mo><mi>s</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>S</mi><mo>−</mo><mi>d</mi></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar t=\frac{1}{S}\sum_s t_s,\qquad
+\sigma_d=\sqrt{\frac{\sum_s(t_s-\bar t)^2}{S-d}}.</annotation></semantics></math></span></p>
+<p>The parameter d is ddof and is restricted here to 0 or 1, with S&gt;d. For the supplied totals [-60, 0, 60, 120], the mean is 30 and deviations are [-90, -30, 30, 90]. Squared deviations sum to 18,000.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Convention</th>
+<th>Denominator</th>
+<th>Standard deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ddof=0</td>
+<td>4</td>
+<td>sqrt(4500), approximately 67.082039</td>
+</tr>
+<tr class="even">
+<td>ddof=1</td>
+<td>3</td>
+<td>sqrt(6000), approximately 77.459667</td>
+</tr>
+</tbody>
+</table>
+</div><p>The default describes the listed set using ddof=0. Selecting ddof=1 changes the denominator; it does not prove that these hand-picked scenarios are an independent random sample. Nor does it make the resulting standard deviation an unbiased estimator in general.</p>
+<p>The minimum -60 and maximum 120 are only extrema of the supplied list. They are not bounds on all possible market outcomes. The mean is an unweighted descriptive average, not an expected P&amp;L justified by probabilities.</p>
+<h2 id="676-aggregate-first-when-describing-aggregate-outcomes">6.7.6 Aggregate First When Describing Aggregate Outcomes</h2>
+<p>For scenario totals, compute each row's sum before taking dispersion across rows. Do not sum position standard deviations as a substitute.</p>
+<p>The counterexample uses rows [-10, 10] and [10, -10]. Both combined outcomes are zero, so their combined standard deviation is zero. Each position separately varies across the two rows, and its individual standard deviation is positive. Adding those two dispersions therefore answers a different question.</p>
+<p>This example preserves the joint row pattern. It is a direct counterexample, not an estimate of portfolio covariance or a claim about future diversification. Later portfolio and statistics chapters develop those subjects.</p>
+<h2 id="677-missing-data-and-empty-inputs">6.7.7 Missing Data and Empty Inputs</h2>
+<p>The API requires a complete finite table with two nonempty axes. NaN, infinity, and empty axes fail. Negative values are valid because these entries are P&amp;Ls, not nonnegative prices.</p>
+<p>NumPy offers NaN-aware summaries such as nanmean, which omit NaNs rather than implementing this strict policy. Omitting observations changes the effective data and possibly the count used in each summary. It is not an automatic financial-data cleaning decision.</p>
+<p>If missing-data support is added, specify whether to reject an entire scenario, exclude individual entries, impute values, or mark the result incomplete. Preserve counts and state what happens for an all-missing slice. Do not replace an uncomputed P&amp;L with zero merely to obtain a finite report.</p>
+<p>The single-scenario case is allowed with ddof=0 and yields zero dispersion for its one listed total. ddof=1 is rejected for that case before an invalid denominator is evaluated. A single listed outcome is not evidence of zero real-world risk.</p>
+<h2 id="678-representation-and-numerical-failure">6.7.8 Representation and Numerical Failure</h2>
+<p>The kernel accepts exact float64 ndarrays and uses float64 explicitly for sums, means, and standard deviation. This makes its accumulator choice visible without claiming exact decimal arithmetic.</p>
+<p>Finite inputs can still overflow during addition or when squared deviations are formed. The tests cover both paths. Local floating-point handling raises on signaled overflow, underflow, invalid operations, or division errors, and the final check rejects nonfinite summaries.</p>
+<p>These checks do not detect every rounding or cancellation issue. Reduction order, magnitude, and representation can affect numerical agreement. The small fixtures use exact checks where appropriate and explicit tolerances for scalar agreement; no universal error bound is claimed.</p>
+<p>The implementation does not mutate input data. Returned reduction arrays have independent storage. It assumes no concurrent writer changes the source during execution.</p>
+<h2 id="679-setup">6.7.9 Setup</h2>
+<p>Create aggregation_lab.py and test_aggregation_lab.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe aggregation_lab.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python aggregation_lab.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the tested version, not the latest release. Chapter 5 describes approved artifacts and offline recreation.</p>
+<h2 id="6710-file--aggregation_labpy">6.7.10 File — aggregation_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Describe a finite synthetic scenario-by-position P&amp;L table."""
+from typing import TypedDict
+import numpy as np
+
+
+class Summary(TypedDict):
+    totals: np.ndarray
+    position_means: np.ndarray
+    minimum: float
+    maximum: float
+    mean: float
+    std: float
+    ddof: int
+    scenario_count: int
+    position_count: int
+
+
+
+def summarize(pnl: np.ndarray, *, ddof: object = 0) -&gt; Summary:
+    """Sum positions within each scenario; describe the supplied scenario set.
+
+    Axis 0: scenarios; axis 1: additive same-currency position P&amp;Ls.
+    ddof is exact int 0 or 1, with scenario count &gt; ddof. No probabilities,
+    annualization, confidence interval, or calibrated risk claim is supplied.
+    Missing/nonfinite inputs fail; no silent exclusion or zero filling.
+    """
+    if type(pnl) is not np.ndarray or pnl.dtype != np.dtype('float64'):
+        raise TypeError('pnl must be an exact float64 ndarray')
+    if pnl.ndim != 2 or 0 in pnl.shape:
+        raise ValueError('pnl must be a nonempty scenario-by-position table')
+    if not np.isfinite(pnl).all():
+        raise ValueError('all supplied P&amp;Ls must be finite')
+    if type(ddof) is not int or ddof not in (0,1) or pnl.shape[0] &lt;= ddof:
+        raise ValueError('ddof must be 0 or 1 and smaller than scenario count')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        totals = np.sum(pnl,axis=1,dtype=np.float64)
+        position_means = np.mean(pnl,axis=0,dtype=np.float64)
+        minimum = float(np.min(totals))
+        maximum = float(np.max(totals))
+        mean = float(np.mean(totals,dtype=np.float64))
+        std = float(np.std(totals,ddof=ddof,dtype=np.float64))
+    if not (np.isfinite(totals).all() and np.isfinite(position_means).all()
+            and all(np.isfinite(x) for x in (minimum,maximum,mean,std))):
+        raise ValueError('nonfinite summary')
+    return {'totals':np.asarray(totals),'position_means':np.asarray(position_means),'minimum':minimum,
+            'maximum':maximum,'mean':mean,'std':std,'ddof':ddof,
+            'scenario_count':pnl.shape[0],'position_count':pnl.shape[1]}
+
+
+def fixture() -&gt; np.ndarray:
+    return np.array([[-100.,40.],[0.,0.],[100.,-40.],[200.,-80.]],dtype=np.float64)
+
+
+def main() -&gt; None:
+    pnl = fixture()
+    result = summarize(pnl)
+    print('Axes: scenario, position')
+    print('Input shape:',pnl.shape)
+    print('Scenario totals:',result['totals'].tolist())
+    print('Position means:',result['position_means'].tolist())
+    print(f'Min/max total: {result["minimum"]:.2f}, {result["maximum"]:.2f}')
+    print(f'Mean total: {result["mean"]:.2f}')
+    print(f'Std total (ddof=0): {result["std"]:.6f}')
+    print('Totals with keepdims:',np.sum(pnl,axis=1,keepdims=True).shape)
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The returned record names each output and includes counts and ddof. Python floats hold the scalar summaries; numerical arrays hold the scenario totals and position means. This is an in-memory teaching record, not a persistent audit bundle.</p>
+<h2 id="6711-file--test_aggregation_labpy">6.7.11 File — test_aggregation_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import math
+import unittest
+import numpy as np
+from aggregation_lab import fixture,summarize
+
+class AggregationTests(unittest.TestCase):
+    def test_known_reductions(self) -&gt; None:
+        result = summarize(fixture())
+        np.testing.assert_array_equal(result['totals'],[-60.,0.,60.,120.])
+        np.testing.assert_array_equal(result['position_means'],[50.,-20.])
+        self.assertEqual((result['minimum'],result['maximum'],result['mean']),(-60.,120.,30.))
+        self.assertAlmostEqual(result['std'],math.sqrt(4500.))
+        self.assertEqual((result['scenario_count'],result['position_count']),(4,2))
+
+    def test_scalar_reference(self) -&gt; None:
+        rows = fixture().tolist()
+        totals = [sum(row) for row in rows]
+        mean = sum(totals)/len(totals)
+        result = summarize(fixture())
+        np.testing.assert_allclose(result['totals'],totals,rtol=1e-12,atol=1e-12,equal_nan=False)
+        self.assertAlmostEqual(result['std'],math.sqrt(sum((x-mean)**2 for x in totals)/len(totals)))
+
+    def test_ddof_policy(self) -&gt; None:
+        self.assertAlmostEqual(summarize(fixture(),ddof=1)['std'],math.sqrt(6000.))
+        for value in (True,1.,-1,2):
+            with self.assertRaises(ValueError):
+                summarize(fixture(),ddof=value)
+        self.assertEqual(summarize(np.array([[1.,2.]]))['std'],0.)
+        with self.assertRaises(ValueError):
+            summarize(np.array([[1.,2.]]),ddof=1)
+
+    def test_axis_and_keepdims(self) -&gt; None:
+        source = fixture()
+        self.assertEqual(np.sum(source,axis=1).shape,(4,))
+        self.assertEqual(np.sum(source,axis=0).shape,(2,))
+        self.assertEqual(np.sum(source,axis=1,keepdims=True).shape,(4,1))
+        self.assertEqual(float(np.sum(source)),120.)
+
+    def test_missing_and_invalid_structure(self) -&gt; None:
+        for value in (np.zeros((0,2)),np.zeros((4,0)),np.array([1.,2.]),
+                      np.array([[np.nan]]),np.array([[np.inf]])):
+            with self.assertRaises(ValueError):
+                summarize(value)
+        for value in (fixture().tolist(),fixture().astype(np.float32)):
+            with self.assertRaises(TypeError):
+                summarize(value)
+
+    def test_source_and_storage(self) -&gt; None:
+        source = fixture()
+        before = source.copy()
+        result = summarize(source)
+        np.testing.assert_array_equal(source,before)
+        for key in ('totals','position_means'):
+            self.assertFalse(np.shares_memory(source,result[key]))
+
+    def test_aggregate_variance_includes_joint_pattern(self) -&gt; None:
+        source = np.array([[-10.,10.],[10.,-10.]])
+        self.assertEqual(summarize(source)['std'],0.)
+        self.assertGreater(float(np.std(source,axis=0).sum()),0.)
+
+    def test_overflow_and_error_restoration(self) -&gt; None:
+        before = np.geterr().copy()
+        with self.assertRaises(FloatingPointError):
+            summarize(np.array([[1e308,1e308],[1.,1.]]))
+        with self.assertRaises(FloatingPointError):
+            summarize(np.array([[1e200],[-1e200]]))
+        self.assertEqual(np.geterr(),before)
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="6712-execute-and-inspect">6.7.12 Execute and Inspect</h2>
+<p>Expected application output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Axes: scenario, position
+Input shape: (4, 2)
+Scenario totals: [-60.0, 0.0, 60.0, 120.0]
+Position means: [50.0, -20.0]
+Min/max total: -60.00, 120.00
+Mean total: 30.00
+Std total (ddof=0): 67.082039
+Totals with keepdims: (4, 1)</code></pre>
+<p>Eight discovered test methods should pass. They check known reductions, a scalar reference, ddof restrictions, axis/keepdims behavior, invalid or missing inputs, source preservation, the dispersion counterexample, and numerical failures.</p>
+<p>The printed standard deviation is rounded for display. The tests compare the underlying value with the independently derived square root. No annualization or probability weighting is applied.</p>
+<h2 id="6713-extensions-need-their-own-contracts">6.7.13 Extensions Need Their Own Contracts</h2>
+<p>For weighted scenarios, require explicit nonnegative probabilities or weights and define normalization, zero-weight treatment, and missing-data interaction. Replacing mean with another function without documenting those decisions changes the question silently.</p>
+<p>For time-series returns, distinguish descriptive observations from modeled future outcomes and state interval conventions. A standard deviation of same-currency P&amp;L has currency units; it is not automatically percentage-return volatility. Variance would have squared currency units.</p>
+<p>For percentile summaries, document the sample, axis, and interpolation/method choice before attaching a financial risk label. This section intentionally calculates no VaR, expected shortfall, confidence interval, or significance test.</p>
+<h2 id="6714-troubleshooting">6.7.14 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Received one total instead of one per scenario</td>
+<td>Omitted axis</td>
+<td>Reduce positions explicitly with axis=1</td>
+</tr>
+<tr class="even">
+<td>Received position-length output</td>
+<td>Reduced scenario axis</td>
+<td>Match axis to the intended question</td>
+</tr>
+<tr class="odd">
+<td>Downstream broadcast follows wrong dimension</td>
+<td>Lost axis</td>
+<td>Inspect rank and use keepdims deliberately</td>
+</tr>
+<tr class="even">
+<td>ddof fails on one row</td>
+<td>Scenario count and denominator</td>
+<td>Choose a valid convention; do not suppress the error</td>
+</tr>
+<tr class="odd">
+<td>Mean changes after missing-data filtering</td>
+<td>Effective sample/count</td>
+<td>Document the exclusion policy</td>
+</tr>
+<tr class="even">
+<td>Portfolio dispersion equals sum of individual values</td>
+<td>Wrong aggregation order</td>
+<td>Sum within scenario before describing totals</td>
+</tr>
+<tr class="odd">
+<td>Finite inputs raise</td>
+<td>Reduction or squared-deviation overflow</td>
+<td>Review bounds and numerical representation</td>
+</tr>
+<tr class="even">
+<td>Scenario mean called expected profit</td>
+<td>Missing probability/model assumptions</td>
+<td>Keep the descriptive claim explicit</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="6715-exercises">6.7.15 Exercises</h2>
+<ol type="1">
+<li>Add a fifth scenario with P&amp;Ls [50, -10]; derive the new totals, mean, minimum, and maximum.</li>
+<li>Add a test proving negative finite P&amp;Ls are valid.</li>
+<li>Compare axis=0 and axis=1 on a nonsquare fixture and attach labels to each output.</li>
+<li>Add a test for a single position across several scenarios.</li>
+<li>Explain why a flattened sum across alternative scenarios is not realized account profit.</li>
+<li>Propose a missing-data policy that records valid counts and handles all-missing slices explicitly.</li>
+<li>Specify a weighted-scenario mean contract without silently normalizing invalid weights.</li>
+<li>Explain why zero dispersion in a hand-selected scenario set does not establish zero financial risk.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="6716-key-takeaways">6.7.16 Key Takeaways</h2>
+<p>Reduction axes encode the question being asked. Preserve units, labels, counts, and the distinction between adding positions and describing alternative scenarios.</p>
+<p>Statistical conventions and missing-data policy are application decisions. Test known answers, denominator boundaries, joint patterns, and numerical failures before interpreting a concise summary as a financial conclusion.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.sum.html">numpy.sum, version 2.3</a>. Reduction axes, dtype, and keepdims.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.mean.html">numpy.mean, version 2.3</a>. Arithmetic mean and axis behavior.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.std.html">numpy.std, version 2.3</a>. Dispersion calculation and ddof.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.nanmean.html">numpy.nanmean, version 2.3</a>. NaN-aware alternative and its sample implications.</li>
+</ol>
+<p>The descriptive experiment, policies, synthetic values, scalar derivations, code, tests, explanations, and exercises are independently developed. No external market data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed axis-aware reductions, descriptive conventions, missing-data policy, aggregation counterexample, runnable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed known answers, ddof bounds, joint scenario meaning, numerical failures, and financial claim limits.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original content, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance measurement, probabilistic calibration, and independent financial model validation were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.06-broadcasting.html">6.6 — Broadcasting</a><br>
+<strong>Next:</strong> 6.8 — Cash-Flow Vectors</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.06-broadcasting.html">Previous · 6.6 — Broadcasting</a><a href="6.08-cash-flow-vectors.html">Next · 6.8 — Cash-Flow Vectors</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

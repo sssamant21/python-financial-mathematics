@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.5 — Testing Floating-Point Results</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="205--testing-floating-point-results">20.5 — Testing Floating-Point Results</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain floating-point comparison risks; distinguish absolute and relative tolerances; use <code>math.isclose</code> and explicit reference-based criteria; test nonfinite values and financial boundaries; and validate numerical results against independent benchmarks.</p>
+<h2 id="1-why-floating-point-tests-need-care">1. Why floating-point tests need care</h2>
+<p>Many decimal fractions cannot be represented exactly in binary floating-point. The familiar expression <code>0.1 + 0.2 == 0.3</code> is typically false with Python's binary64 floats. Rounding can accumulate across calculations, and algebraically equivalent expressions may behave differently numerically.</p>
+<p>Tests should identify unacceptable errors without failing on irrelevant last-digit differences. A tolerance is part of the test specification, not a universal property of money or floating-point values.</p>
+<h2 id="2-absolute-error">2. Absolute error</h2>
+<p>For actual a and reference b, absolute error is <strong>|a−b|</strong>. A test can require it to be at most atol, expressed in the output's units.</p>
+<p>For price 100.02 against reference 100.00, absolute error is .02 currency units. Whether that is acceptable depends on the instrument, position size and use. Across one million units, .01 per unit represents 10,000 currency units.</p>
+<h2 id="3-relative-error">3. Relative error</h2>
+<p>When the reference is nonzero, relative error is <strong>|a−b|/|b|</strong>. For 100.02 versus 100, relative error is .0002, or .02%.</p>
+<p>Relative error alone is undefined at zero and unstable when the reference is very small. An appropriate absolute scale is needed for near-zero quantities.</p>
+<h2 id="4-mixed-criteria">4. Mixed criteria</h2>
+<p>A commonly used reference-based criterion is:</p>
+<p><strong>|a−b| ≤ atol + rtol |b|.</strong></p>
+<p>It is asymmetric because b is the reference. With a=100.02, b=100, atol=.01 and rtol=.00005, the threshold is .015; the .02 error fails.</p>
+<p>Python's <code>math.isclose(a,b,rel_tol=...,abs_tol=...)</code> uses a <strong>symmetric</strong> criterion based on the larger magnitude and the maximum of the relative and absolute limits, not the sum above. Select and document the intended rule rather than assuming all comparison helpers behave identically.</p>
+<h2 id="5-choosing-tolerances">5. Choosing tolerances</h2>
+<p>Set tolerances before examining the result, using financial units, algorithmic error, input precision and intended use. A price tolerance in currency cannot be reused as a yield tolerance in decimal rates. A one-basis-point yield difference is .0001 in decimal rate units.</p>
+<p>Do not enlarge a tolerance solely to suppress a failure. Investigate model assumptions, timing, units, conditioning and numerical stability first.</p>
+<h2 id="6-known-value-benchmarks">6. Known-value benchmarks</h2>
+<p>Use independently derived cases:</p>
+<ul>
+<li>110 paid in one period discounted at 10% annual effective rate has PV 100.</li>
+<li>[−100,110] at 10% has NPV 0 in exact arithmetic.</li>
+<li>100→101.50 has simple return .015.</li>
+<li>A zero-rate payment of 100 has PV 100.</li>
+</ul>
+<p>The reference and implementation must share timing, currency, compounding and rounding conventions. A small residual does not prove the model or input data are correct.</p>
+<h2 id="7-nan-and-infinity">7. NaN and infinity</h2>
+<p>NaN is not equal to itself and ordinarily fails closeness comparisons. Infinity can compare as close to the same signed infinity in <code>math.isclose</code>; whether that is acceptable is a separate contract decision.</p>
+<p>The reference comparator below rejects all nonfinite inputs and nonfinite tolerances. It raises an exception rather than interpreting NaN or infinity as acceptable results.</p>
+<h2 id="8-numerical-stability">8. Numerical stability</h2>
+<p>A test can compare stable and naive approaches against an independent reference, including small inputs. For tiny x, <code>math.log1p(x)</code> and <code>math.expm1(x)</code> are designed to retain accuracy where direct <code>log(1+x)</code> or <code>exp(x)-1</code> can lose significant digits.</p>
+<p>Conditioning is distinct from algorithmic stability. A small residual in an ill-conditioned root or linear system can coexist with a large solution error. Test sensitivity and use appropriate benchmarks.</p>
+<h2 id="9-invariants-and-boundary-cases">9. Invariants and boundary cases</h2>
+<p>Test known results, domains and relationships: scaling cash flows scales NPV; a positive future payment has lower PV at a higher valid rate; zero rate has a known limit. Record assumptions and compare at the correct scale.</p>
+<p>Do not assume a passing test proves all extreme inputs safe. Overflow, underflow, cancellation and platform-dependent reduction order may require separate checks.</p>
+<h2 id="10-reference-implementation">10. Reference implementation</h2>
+<p>Save as <code>floating_point_tests.py</code>. It provides an explicit reference-based mixed comparison, a simplified annual effective NPV calculation and reference tests.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from collections.abc import Iterable
+import math
+from fractions import Fraction
+import unittest
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+
+def close_to_reference(actual: float, reference: float, atol: float, rtol: float) -&gt; bool:
+    if not all(finite_number(x) for x in (actual, reference, atol, rtol)):
+        raise ValueError("finite numeric values required")
+    if atol &lt; 0 or rtol &lt; 0:
+        raise ValueError("nonnegative tolerances required")
+    a, b, at, rt = map(Fraction, (actual, reference, atol, rtol))
+    return abs(a - b) &lt;= at + rt * abs(b)
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    flows = list(cashflows)
+    if not flows or not finite_number(rate) or rate &lt;= -1:
+        raise ValueError("nonempty flows and finite rate &gt; -1 required")
+    if not all(finite_number(x) for x in flows):
+        raise ValueError("finite numeric cash flows required")
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite NPV")
+    return result
+
+
+class FloatingPointTests(unittest.TestCase):
+    def test_absolute_pass(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(close_to_reference(100.01, 100, 0.02, 0))
+
+    def test_absolute_fail(self) -&gt; None:
+        self.assertFalse(close_to_reference(100.02, 100, 0.01, 0))
+
+    def test_mixed_fail(self) -&gt; None:
+        # The gap is 1. The allowed error is 0.90, not 1.05.
+        self.assertFalse(close_to_reference(7, 6, 0, 0.15))
+        self.assertFalse(close_to_reference(100.02, 100, 0.01, 0.00005))
+
+    def test_near_zero(self) -&gt; None:
+        self.assertTrue(close_to_reference(1e-12, 0, 1e-10, 0))
+
+    def test_exact_equal(self) -&gt; None:
+        self.assertTrue(close_to_reference(100, 100, 0, 0))
+
+    def test_nonfinite_actual(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            close_to_reference(float("nan"), 0, 1, 0)
+
+    def test_nonfinite_tolerance(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            close_to_reference(1, 1, float("inf"), 0)
+
+    def test_negative_tolerance(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            close_to_reference(1, 1, -1, 0)
+
+    def test_known_npv(self) -&gt; None:
+        self.assertTrue(close_to_reference(npv([-100, 110], 0.1), 0, 1e-10, 0))
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(npv([0, 100], 0), 100)
+
+    def test_scaling(self) -&gt; None:
+        self.assertTrue(
+            close_to_reference(
+                npv([-200, 220], 0.05), 2 * npv([-100, 110], 0.05), 1e-10, 1e-12
+            )
+        )
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100], -1)
+
+    def test_log1p(self) -&gt; None:
+        self.assertTrue(math.isclose(math.log1p(1e-12), 1e-12, rel_tol=1e-11, abs_tol=0))
+
+    def test_nonfinite_flow(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100, float("inf")], 0.05)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The comparator evaluates the stated inequality exactly for the represented finite built-in inputs using Fraction. This avoids false acceptance from overflowing tolerance/error arithmetic or a subnormal product rounded across the decision boundary. Oversized integer inputs outside the finite-float gate reject with ValueError. This is an exact represented-input decision, not a choice of financially appropriate tolerances or a model validation. Naive float tolerance arithmetic can still overflow or round across a boundary in other implementations. The NPV example uses binary floats, positional periods and no dated cash-flow conventions; underflow is possible.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python floating_point_tests.py
+python -m compileall -q floating_point_tests.py</code></pre>
+<p>See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/testing.log">execution log</a> for the reference tests. They do not certify numerical behavior for all magnitudes, financial conventions or production readiness.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record the financial quantity, reference, units and comparison rule.</li>
+<li>Demonstrate the binary floating-point behavior of .1+.2.</li>
+<li>Calculate absolute and relative error for 100.02 versus 100.</li>
+<li>Apply the mixed criterion with atol=.01 and rtol=.00005.</li>
+<li>Compare the explicit criterion with <code>math.isclose</code> and explain their different rules.</li>
+<li>Save the reference code and record Python version.</li>
+<li>Test a zero reference with a justified absolute tolerance.</li>
+<li>Test NaN, infinity and negative tolerance handling.</li>
+<li>Compare the NPV example with zero using an absolute tolerance.</li>
+<li>Explore <code>log1p</code> for a small argument and document numerical assumptions.</li>
+<li>Run reference tests and retain actual output.</li>
+<li>Record assumptions, tolerance rationale and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="12-forty-worked-exercises">12. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Absolute error:</strong> 100.02 versus 100. <strong>Answer:</strong> .02.</li>
+<li><strong>Relative error:</strong> Same values. <strong>Answer:</strong> .0002.</li>
+<li><strong>Percentage error:</strong> Same values. <strong>Answer:</strong> .02%.</li>
+<li><strong>Mixed threshold:</strong> .01+.00005×100. <strong>Answer:</strong> .015.</li>
+<li><strong>Mixed result:</strong> Is .02≤.015? <strong>Answer:</strong> No.</li>
+<li><strong>Reference zero:</strong> Is relative error defined? <strong>Answer:</strong> No.</li>
+<li><strong>Near zero:</strong> What should be considered? <strong>Answer:</strong> An appropriate absolute tolerance.</li>
+<li><strong>Absolute tolerance:</strong> Units? <strong>Answer:</strong> Output units.</li>
+<li><strong>Relative tolerance:</strong> Units? <strong>Answer:</strong> Dimensionless.</li>
+<li><strong>One bp:</strong> Decimal yield? <strong>Answer:</strong> .0001.</li>
+<li><strong>Tolerance:</strong> Is one threshold suitable for every financial quantity? <strong>Answer:</strong> No.</li>
+<li><strong>isclose:</strong> Is its rule the sum criterion in Section 4? <strong>Answer:</strong> No.</li>
+<li><strong>Symmetry:</strong> Is the explicit reference-based rule symmetric? <strong>Answer:</strong> Not generally.</li>
+<li><strong>NaN:</strong> Does the reference comparator accept it? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Does the reference comparator accept it? <strong>Answer:</strong> No.</li>
+<li><strong>isclose infinity:</strong> Can same-signed infinities compare close? <strong>Answer:</strong> Yes.</li>
+<li><strong>Negative tolerance:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>PV:</strong> 110 at 10% for one period. <strong>Answer:</strong> 100.</li>
+<li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Zero rate:</strong> PV of 100 in one period. <strong>Answer:</strong> 100.</li>
+<li><strong>Scale:</strong> Double all cash flows. <strong>Answer:</strong> NPV doubles under identical assumptions.</li>
+<li><strong>Positive future payment:</strong> Increase rate. <strong>Answer:</strong> PV falls for t&gt;0;time-zero cash flow is constant.</li>
+<li><strong>Reference:</strong> Why independently derive it? <strong>Answer:</strong> To reduce shared implementation errors.</li>
+<li><strong>Input precision:</strong> Why relevant to tolerance? <strong>Answer:</strong> It limits meaningful accuracy.</li>
+<li><strong>Cancellation:</strong> What can occur when subtracting close numbers? <strong>Answer:</strong> Significant digits can be lost.</li>
+<li><strong>Small log:</strong> Suitable primitive? <strong>Answer:</strong> log1p.</li>
+<li><strong>Small exponential difference:</strong> Suitable primitive? <strong>Answer:</strong> expm1.</li>
+<li><strong>Ill-conditioned root:</strong> Does small residual imply small root error? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Overflow:</strong> Can a valid mathematical value exceed float range? <strong>Answer:</strong> Yes.</li>
+<li><strong>Underflow:</strong> Can a nonzero value round to zero? <strong>Answer:</strong> Yes.</li>
+<li><strong>Platform:</strong> Can reduction order affect last digits? <strong>Answer:</strong> Yes.</li>
+<li><strong>Decimal:</strong> Does using it remove model risk? <strong>Answer:</strong> No.</li>
+<li><strong>Tolerance:</strong> Should it be increased solely to make tests pass? <strong>Answer:</strong> No.</li>
+<li><strong>Price error:</strong> .01 per unit across one million units? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Timing:</strong> Does a numerical comparison validate the payment schedule? <strong>Answer:</strong> No.</li>
+<li><strong>Nonfinite tolerance:</strong> Accepted by the reference comparator? <strong>Answer:</strong> No.</li>
+<li><strong>Extreme values:</strong> Can naive float tolerance arithmetic overflow? <strong>Answer:</strong> Yes;the reference comparator avoids that intermediate arithmetic with exact represented-input rationals.</li>
+<li><strong>Compilation:</strong> Does it validate finance semantics? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Certification:</strong> Do these examples establish production readiness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="13-troubleshooting">13. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Last-digit mismatch</td>
+<td>Floating-point rounding or reduction order</td>
+<td>Review justified tolerance</td>
+</tr>
+<tr class="even">
+<td>Test passes despite large discrepancy</td>
+<td>Tolerance too broad or wrong units</td>
+<td>Revisit specification and scale</td>
+</tr>
+<tr class="odd">
+<td>NaN propagates</td>
+<td>Missing finiteness checks</td>
+<td>Validate input and output</td>
+</tr>
+<tr class="even">
+<td>Zero-reference comparison fails</td>
+<td>Relative-only criterion</td>
+<td>Add a justified absolute threshold</td>
+</tr>
+<tr class="odd">
+<td>Small residual but inaccurate solution</td>
+<td>Ill-conditioning</td>
+<td>Inspect sensitivity and benchmark</td>
+</tr>
+<tr class="even">
+<td>Different helpers disagree</td>
+<td>Different comparison definitions</td>
+<td>Align criteria and reference scale</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.6 — Testing Decimal Calculations.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python math.isclose</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.04-boundary-and-edge-cases.html">Previous · 20.4 — Boundary and Edge Cases</a><a href="20.06-testing-decimal-calculations.html">Next · 20.6 — Testing Decimal Calculations</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.11 — Function Composition</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="311--function-composition">3.11 — Function Composition</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Detailed scoped review recorded; independent acceptance and final publication review pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<hr>
+<h2 id="3111-purpose">3.11.1 Purpose</h2>
+<p>Function composition connects the output of one operation to the input of another. For financial computing, the connection must preserve meaning as well as Python types.</p>
+<p>A nominal annual rate can become an effective monthly rate, then a discount factor, then a present value. Every boundary must agree on rate convention, period units, currency, and numerical policy.</p>
+<p>This section develops readable composition through nested calls, named intermediate values, and a wrapper function. Pure functions and reproducibility are developed further in Section 3.12.</p>
+<h2 id="3112-learning-objectives">3.11.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Explain f(g(x)) and its execution dependencies.</li>
+<li>Build the same calculation with nested calls and named intermediate results.</li>
+<li>Compose helpers without confusing rates, factors, and amounts.</li>
+<li>Design an explicit wrapper with a documented public contract.</li>
+<li>Test each component and the assembled calculation.</li>
+<li>Keep validation, rounding, and reporting at deliberate boundaries.</li>
+</ol>
+<h2 id="3113-composition-as-input-and-output">3.11.3 Composition as Input and Output</h2>
+<p>For ordinary functions f and g, f(g(x)) first needs the result of g(x) before f can receive that argument. The introductory examples below assume a fresh interpreter with the ordinary Decimal context.</p>
+<p>Composition does not require a special library or a generic compose utility. Ordinary function calls are sufficient.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def percentage_to_fraction(percentage: Decimal) -&gt; Decimal:
+    """Convert a prevalidated percentage number to its fractional form."""
+    return percentage / Decimal("100")
+
+
+def one_period_growth(periodic_rate: Decimal) -&gt; Decimal:
+    """Return one plus a prevalidated effective periodic rate."""
+    return Decimal("1") + periodic_rate
+
+
+growth = one_period_growth(percentage_to_fraction(Decimal("5")))
+assert growth == Decimal("1.05")</code></pre>
+<p>The input 5 is explicitly a percentage number here. Elsewhere in this chapter, rate parameters receive fractional values such as 0.05. Conversion should occur once at a clearly named boundary.</p>
+<p>These introductory helpers assume validated finite Decimal inputs. They demonstrate composition rather than a complete public validation contract.</p>
+<h2 id="3114-named-intermediate-values">3.11.4 Named Intermediate Values</h2>
+<p>After running the imports and definitions in Section 3.11.3 in the same interpreter or file, the same calculation can be written as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>percentage = Decimal("5")
+periodic_rate = percentage_to_fraction(percentage)
+growth = one_period_growth(periodic_rate)
+
+assert growth == Decimal("1.05")</code></pre>
+<p>Named intermediates make it easier to inspect values, attach unit descriptions, and locate a failure. Nesting is useful for a short expression; named stages are often clearer when conventions change.</p>
+<p>Prefer names such as monthly_rate, discount, and present_amount over temporary variables that hide the role of each quantity.</p>
+<h2 id="3115-a-financial-composition-contract">3.11.5 A Financial Composition Contract</h2>
+<p>Consider a nominal annual rate j, quoted as convertible m times per year, and an amount due after n matching compounding periods:</p>
+<ol type="1">
+<li>Convert the quotation: r = j/m.</li>
+<li>Calculate a discount factor: d = 1/(1+r)^n.</li>
+<li>Discount the amount: PV = future_amount × d.</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Input meaning</th>
+<th>Output meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nominal conversion</td>
+<td>Annual nominal quotation and frequency</td>
+<td>Effective rate per compounding period</td>
+</tr>
+<tr class="even">
+<td>Discounting</td>
+<td>Effective rate and matching period count</td>
+<td>Dimensionless factor from period n to 0</td>
+</tr>
+<tr class="odd">
+<td>Apply factor</td>
+<td>Future amount and dimensionless multiplier</td>
+<td>Period-0 amount in the same currency</td>
+</tr>
+</tbody>
+</table>
+</div><p>A Decimal output from one function is not automatically appropriate for every Decimal input in another function. Applying an annual effective rate where a monthly rate is expected can remain type-correct while producing the wrong valuation.</p>
+<h2 id="3116-periods-must-match-the-converted-rate">3.11.6 Periods Must Match the Converted Rate</h2>
+<p>For monthly compounding, n is a count of months. A two-year horizon must become 24 monthly periods before it enters this interface.</p>
+<p>The wrapper in the lab accepts periods directly. It does not accept years and does not infer a calendar. A frequency of 12 establishes equal compounding periods for the named quotation; it does not implement actual day-count conventions.</p>
+<p>At zero periods, the full contract is still validated before returning an equivalent amount.</p>
+<h2 id="3117-composition-order-changes-meaning">3.11.7 Composition Order Changes Meaning</h2>
+<p>A fee applied to a balance before growth is not generally equivalent to a fee deducted afterward.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from decimal import Decimal
+
+balance = Decimal("1000")
+growth = Decimal("1.05")
+fee = Decimal("10")
+
+fee_before_growth = (balance - fee) * growth
+fee_after_growth = balance * growth - fee
+
+assert fee_before_growth == Decimal("1039.50")
+assert fee_after_growth == Decimal("1040")</code></pre>
+<p>The before-growth balance is lower by 0.50 here, the fee multiplied by the effective rate. In exact arithmetic the difference between the after-growth and before-growth balances equals fee × rate; for a negative rate its sign reverses. This is an independently defined timing illustration, not a universal fee policy.</p>
+<p>Choose the financial sequence before arranging function calls. Equivalent-looking operations may represent different timelines.</p>
+<h2 id="3118-failure-propagation">3.11.8 Failure Propagation</h2>
+<p>If an inner calculation raises an exception, no normal result is available for the outer calculation on that path. Do not turn failed rate conversion into a zero rate or a failed discount calculation into a zero valuation.</p>
+<p>A wrapper may translate errors when it can provide more useful domain context. It should preserve the failure meaning rather than hide the cause.</p>
+<p>Argument expressions are evaluated before the called function body executes. Consequently, a nested factor calculation may execute before an outer function validates its monetary argument. Use explicit statements when the required validation order matters.</p>
+<h2 id="3119-keep-reporting-outside-the-numeric-chain">3.11.9 Keep Reporting Outside the Numeric Chain</h2>
+<p>A numeric result can be passed to formatting at the final reporting step. Formatting produces a string, which is not a Decimal amount for later valuation.</p>
+<p>Do not compose a printing function into a calculation expecting a returned number. As Section 3.4 showed, printing and returning serve different purposes.</p>
+<p>Likewise, early quantization is a modeling decision. Rounding a factor before multiplication changes the computation; formatting the final display does not change the numeric result.</p>
+<h2 id="31110-hands-on-lab--compose-a-nominal-rate-valuation">3.11.10 Hands-On Lab — Compose a Nominal-Rate Valuation</h2>
+<p>Save this complete module as composition_lab.py. It uses Python 3.10 or later and only the standard library.</p>
+<p>The helper contracts are local restatements of the policies developed in Sections 3.9–3.10 so this lab runs independently. They do not replace earlier canonical implementations.</p>
+<p>The guarded functions require exact <code>Decimal</code> amounts/rates/factors and exact <code>int</code> counts. At zero horizon the discount factor is one; the composed valuation preserves the original amount after amount, quotation, frequency and horizon checks and rate conversion. The nominal domain comparison constructs the negative integer cutoff exactly; division still follows the active context.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Compose nominal-rate conversion, discounting, and amount valuation."""
+
+from decimal import Decimal, localcontext
+import doctest
+
+
+def _validate_amount(amount: Decimal) -&gt; None:
+    """Require a finite nonnegative Decimal monetary amount."""
+    if type(amount) is not Decimal:
+        raise TypeError("amount must be Decimal")
+    if not amount.is_finite() or amount &lt; 0:
+        raise ValueError("amount must be finite and nonnegative")
+
+
+def periodic_rate_from_nominal(
+    nominal_annual_rate: Decimal,
+    *,
+    periods_per_year: int,
+) -&gt; Decimal:
+    """Return j/m under a nominal annual convertible-rate convention.
+
+    Require finite Decimal j and integer m in 1..366, excluding bool.
+    The implied periodic rate must exceed -1. Use the active Decimal
+    context; reject unsupported inputs and unusable computed rates.
+    Arithmetic exceptions may propagate.
+
+    &gt;&gt;&gt; periodic_rate_from_nominal(Decimal("0.12"), periods_per_year=12) == Decimal("0.01")
+    True
+    """
+    if type(nominal_annual_rate) is not Decimal:
+        raise TypeError("nominal_annual_rate must be Decimal")
+    if not nominal_annual_rate.is_finite():
+        raise ValueError("nominal_annual_rate must be finite")
+    if type(periods_per_year) is not int:
+        raise TypeError("periods_per_year must be an integer excluding bool")
+    if not 1 &lt;= periods_per_year &lt;= 366:
+        raise ValueError("periods_per_year must be between 1 and 366")
+    if nominal_annual_rate &lt;= Decimal(-periods_per_year):
+        raise ValueError("implied periodic rate must be greater than -1")
+    rate = nominal_annual_rate / Decimal(periods_per_year)
+    if not rate.is_finite() or rate &lt;= Decimal("-1"):
+        raise ArithmeticError("computed periodic rate is unusable")
+    return rate
+
+
+def discount_factor(
+    periodic_rate: Decimal,
+    *,
+    periods: int,
+) -&gt; Decimal:
+    """Return a factor from period n to 0 for constant effective rate r.
+
+    Require finite Decimal r &gt; -1 and integer n in 0..1000, not bool.
+    Return a finite positive dimensionless Decimal using the active
+    context. Reject unsupported inputs and unusable factors.
+    Decimal arithmetic exceptions may propagate.
+
+    &gt;&gt;&gt; discount_factor(Decimal("0.25"), periods=1) == Decimal("0.8")
+    True
+    """
+    if type(periodic_rate) is not Decimal:
+        raise TypeError("periodic_rate must be Decimal")
+    if not periodic_rate.is_finite() or periodic_rate &lt;= Decimal("-1"):
+        raise ValueError("periodic_rate must be finite and greater than -1")
+    if type(periods) is not int:
+        raise TypeError("periods must be an integer excluding bool")
+    if not 0 &lt;= periods &lt;= 1000:
+        raise ValueError("periods must be between 0 and 1000")
+    if periods == 0:
+        return Decimal("1")
+    growth = (Decimal("1") + periodic_rate) ** periods
+    if not growth.is_finite() or growth &lt;= 0:
+        raise ArithmeticError("growth factor must be finite and positive")
+    discount = Decimal("1") / growth
+    if not discount.is_finite() or discount &lt;= 0:
+        raise ArithmeticError("discount factor must be finite and positive")
+    return discount
+
+
+def apply_factor(amount: Decimal, *, factor: Decimal) -&gt; Decimal:
+    """Multiply a finite nonnegative amount by a finite positive factor.
+
+    Return a Decimal in the amount's currency. Do not reverse its sign
+    or quantize it. Use the active context; arithmetic exceptions may
+    propagate. Reject representation/domain errors and non-finite output.
+    """
+    _validate_amount(amount)
+    if type(factor) is not Decimal:
+        raise TypeError("factor must be Decimal")
+    if not factor.is_finite() or factor &lt;= 0:
+        raise ValueError("factor must be finite and positive")
+    result = amount * factor
+    if not result.is_finite():
+        raise ArithmeticError("computed amount must be finite")
+    return result
+
+
+def present_value_from_nominal(
+    future_amount: Decimal,
+    *,
+    nominal_annual_rate: Decimal,
+    periods_per_year: int,
+    periods: int,
+) -&gt; Decimal:
+    """Return the period-0 equivalent of one future amount.
+
+    future_amount is a finite nonnegative Decimal due at the end of
+    periods matching the quotation's compounding periods. The nominal
+    annual rate is a finite Decimal convertible periods_per_year times
+    yearly. Frequency is an integer 1..366; horizon is an integer
+    0..1000. Boolean counts are excluded. Implied periodic rate exceeds -1.
+
+    Validate the amount, convert the nominal quotation to j/m, compute
+    the discount factor, and apply it. No intervening cash flows, fees,
+    taxes, inflation adjustment, currency conversion, calendar handling,
+    or conversion from effective annual rates is performed.
+
+    Return a Decimal at period 0 in the original currency. Validate amount, quotation, frequency and
+    horizon at zero periods; convert the quotation before returning
+    the original amount unchanged. Apply the active Decimal context without
+    explicit quantization. Do not mutate inputs or change context
+    settings; arithmetic may set context flags. Finite underflow and
+    rounding remain possible.
+
+    Propagate TypeError/ValueError for unsupported inputs and arithmetic
+    failures, including helper ArithmeticError guards. Financial
+    convention compatibility beyond these checks remains the caller's
+    responsibility.
+
+    &gt;&gt;&gt; present_value_from_nominal(Decimal("101"), nominal_annual_rate=Decimal("0.12"), periods_per_year=12, periods=1) == Decimal("100")
+    True
+    &gt;&gt;&gt; present_value_from_nominal(Decimal("100"), nominal_annual_rate=Decimal("0"), periods_per_year=12, periods=24) == Decimal("100")
+    True
+    """
+    _validate_amount(future_amount)
+    periodic_rate = periodic_rate_from_nominal(
+        nominal_annual_rate,
+        periods_per_year=periods_per_year,
+    )
+    discount = discount_factor(periodic_rate, periods=periods)
+    if periods == 0:
+        return future_amount
+    return apply_factor(future_amount, factor=discount)
+
+
+def run_checks() -&gt; None:
+    """Verify components, assembled calculation, and rejection paths."""
+    amount = Decimal("1126.825030131969720661201")
+    nominal = Decimal("0.12")
+
+    # Named stages and nested calls should agree under the same context.
+    monthly = periodic_rate_from_nominal(nominal, periods_per_year=12)
+    discount = discount_factor(monthly, periods=12)
+    staged = apply_factor(amount, factor=discount)
+
+    nested = apply_factor(
+        amount,
+        factor=discount_factor(
+            periodic_rate_from_nominal(nominal, periods_per_year=12),
+            periods=12,
+        ),
+    )
+    wrapped = present_value_from_nominal(
+        amount, nominal_annual_rate=nominal,
+        periods_per_year=12, periods=12,
+    )
+    assert staged == nested == wrapped
+    assert abs(wrapped - Decimal("1000")) &lt;= Decimal("1e-20")
+
+    # Independent known case: one period at 25% discounts 125 to 100.
+    assert present_value_from_nominal(
+        Decimal("125"), nominal_annual_rate=Decimal("0.25"),
+        periods_per_year=1, periods=1,
+    ) == Decimal("100")
+
+    assert present_value_from_nominal(
+        Decimal("0"), nominal_annual_rate=nominal,
+        periods_per_year=12, periods=12,
+    ) == Decimal("0")
+    assert present_value_from_nominal(
+        Decimal("100"), nominal_annual_rate=nominal,
+        periods_per_year=12, periods=0,
+    ) == Decimal("100")
+
+    with localcontext() as context:
+        context.prec = 40
+        negative = present_value_from_nominal(
+            Decimal("900"), nominal_annual_rate=Decimal("-0.10"),
+            periods_per_year=1, periods=1,
+        )
+        assert abs(negative - Decimal("1000")) &lt;= Decimal("1e-30")
+
+    try:
+        present_value_from_nominal(
+            amount, nominal_annual_rate=nominal,
+            periods_per_year=0, periods=0,
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Expected frequency rejection at zero horizon")
+
+    try:
+        present_value_from_nominal(
+            amount, nominal_annual_rate=Decimal("NaN"),
+            periods_per_year=12, periods=0,
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Expected non-finite quotation rejection")
+
+    try:
+        present_value_from_nominal(
+            amount, nominal_annual_rate=nominal,
+            periods_per_year=12, periods=True,
+        )
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("Expected bool horizon rejection")
+
+    assert amount == Decimal("1126.825030131969720661201")
+    assert nominal == Decimal("0.12")
+
+
+if __name__ == "__main__":
+    results = doctest.testmod()
+    if results.failed:
+        raise SystemExit(1)
+    run_checks()
+    value = present_value_from_nominal(
+        Decimal("1126.825030131969720661201"),
+        nominal_annual_rate=Decimal("0.12"),
+        periods_per_year=12,
+        periods=12,
+    )
+    print(f"Present value: {value:.2f}")
+    print(f"PASS: {results.attempted} doctests and composition checks")</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py composition_lab.py
+py -m doctest -v composition_lab.py</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 composition_lab.py
+python3 -m doctest -v composition_lab.py</code></pre>
+<p>Expected direct-script output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>Present value: 1000.00
+PASS: 4 doctests and composition checks</code></pre>
+<p>Run without -O so instructional assertions execute. Input validation uses exceptions. Importing the module does not run its demonstrations.</p>
+<h2 id="31111-why-a-wrapper-helps">3.11.11 Why a Wrapper Helps</h2>
+<p>The wrapper exposes a complete user-facing operation: discount a future amount using a specific nominal quotation convention.</p>
+<p>It delegates conversion and factor arithmetic, while documenting the overall timeline and exclusions. A caller can use one meaningful operation without reproducing the assembly at every call site.</p>
+<p>The wrapper validates the monetary input before calculating rate stages. apply_factor also validates it because that helper is independently callable. This modest duplication keeps both public boundaries safe; it is not a reason to duplicate the underlying financial formulas.</p>
+<h2 id="31112-component-tests-and-integration-tests">3.11.12 Component Tests and Integration Tests</h2>
+<p>The nominal converter and discount helper need independent known-value checks. The wrapper also needs assembled behavior checks.</p>
+<p>Agreement between nested, staged, and wrapped calculations verifies wiring for selected positive-horizon inputs in the same context. A naive nested rewrite calls rate conversion and discounting before apply_factor validates the amount. It also multiplies by one at zero horizon, which can round an amount with more digits than the working precision, whereas the wrapper returns the original object after validation. Preserve those contracts when refactoring; equal results in ordinary cases do not demonstrate failure-order or identity equivalence. It does not independently establish the formula: all three forms share the same helpers.</p>
+<p>The one-period 25% case adds independent evidence. The twelve-month example is independently specified as 1000 multiplied by 1.01 twelve times.</p>
+<p>Use both component and assembled checks so a helper defect and a parameter-wiring defect have a chance to be detected.</p>
+<h2 id="31113-numerical-boundaries-in-a-chain">3.11.13 Numerical Boundaries in a Chain</h2>
+<p>Each additional arithmetic operation can introduce rounding under the active context. Multiplying by a precomputed reciprocal can differ from direct division by a growth factor.</p>
+<p>Do not require exact equality between algebraically equivalent implementations for every input. Choose tolerances based on the context, quantity scale, and intended use.</p>
+<p>The lab's 1e-20 and 1e-30 tolerances apply to its selected small examples under the ordinary context (the second uses 40-digit precision while inheriting other settings). They are not universal currency tolerances.</p>
+<p>Finite factors and results are necessary safeguards, but they do not rule out underflow to zero in a final amount or loss of a tiny rate during conversion. Context control remains part of the numerical contract.</p>
+<h2 id="31114-composition-and-side-effects">3.11.14 Composition and Side Effects</h2>
+<p>Small functions are easier to assemble when they return values and avoid surprising mutation. A function that reads changing global configuration or mutates a shared schedule may make order significant beyond the financial sequence.</p>
+<p>The lab passes rates and horizons explicitly, uses immutable numeric inputs, and leaves reporting to its entry point. The active Decimal context remains a dependency.</p>
+<p>Section 3.12 develops the distinction between pure functions, controlled numerical context, and reproducible calculations in more detail.</p>
+<h2 id="31115-exercises-and-applied-problems">3.11.15 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>In a temporary exercise, express the positive-horizon chain using one nested expression. Compare readability, failure order on two invalid inputs, and zero-horizon behavior for an amount exceeding the working precision. Explain what additional validation and identity handling would be needed before replacing the wrapper.</li>
+<li>Add an independent quarterly-compounding valuation with a nominal 8% annual quotation.</li>
+<li>Demonstrate the error caused by using the annual nominal rate directly as a monthly rate.</li>
+<li>Add rejection tests for an infinite amount, a fractional frequency, and a negative horizon.</li>
+<li>Verify that a supported negative nominal rate produces a higher PV than zero rate for a fixed positive future amount.</li>
+<li>Show a calculation where early cent rounding changes a later result.</li>
+<li>Explain why nested/staged agreement cannot prove the shared helpers correct.</li>
+<li>Document how a future wrapper would record rate convention metadata.</li>
+<li>Explain why composing a printing function into an amount calculation fails.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions remain scheduled for Section 3.15.</p>
+<h2 id="31116-troubleshooting-guide">3.11.16 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Type-correct chain gives wrong value</td>
+<td>Financial units or conventions disagree</td>
+<td>Review meaning at each boundary</td>
+</tr>
+<tr class="even">
+<td>A stage receives None</td>
+<td>Earlier function printed instead of returning</td>
+<td>Return the computational result</td>
+</tr>
+<tr class="odd">
+<td>Monthly valuation uses annual periods</td>
+<td>Horizon not matched to converted rate</td>
+<td>Use matching compounding-period counts</td>
+</tr>
+<tr class="even">
+<td>Error becomes a zero valuation</td>
+<td>Failure hidden by fallback</td>
+<td>Preserve explicit failure behavior</td>
+</tr>
+<tr class="odd">
+<td>Nested expression is hard to investigate</td>
+<td>Important stages unnamed</td>
+<td>Use meaningful intermediate values</td>
+</tr>
+<tr class="even">
+<td>Staged calculation differs slightly from direct formula</td>
+<td>Different rounding path</td>
+<td>Review precision and tolerance</td>
+</tr>
+<tr class="odd">
+<td>Components pass but wrapper fails</td>
+<td>Arguments wired incorrectly</td>
+<td>Test assembled known cases</td>
+</tr>
+<tr class="even">
+<td>Fee result differs by operation order</td>
+<td>Timing contract differs</td>
+<td>Specify sequence before implementation</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="31117-key-takeaways">3.11.17 Key Takeaways</h2>
+<p>Composition connects financial operations through their returned values. The connections must preserve conventions, units, timing, and numerical policies.</p>
+<p>Use readable stages and documented wrappers. Verify the components independently, then test the assembled behavior. Keep reporting and error handling from obscuring the numeric contract.</p>
+<h2 id="references-and-derivation">References and Derivation</h2>
+<ol type="1">
+<li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/expressions.html#calls">Calls</a>, rechecked on 2026-12-22. Supports argument evaluation and ordinary function-call behavior.</p></li>
+<li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, rechecked on 2026-12-22. Supports contexts, rounding qualifications, and arithmetic signals.</p></li>
+<li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/library/doctest.html">doctest</a>, rechecked on 2026-12-22. Supports executable examples and verification commands.</p></li>
+<li><p>OpenStax, <em>Principles of Finance</em>, <a href="https://openstax.org/books/principles-finance/pages/8-4-stated-versus-effective-rates">8.4 Stated versus Effective Rates</a>, checked 2026-12-22. Supports the nominal-to-periodic and effective compounding relationships; this lab does not model borrowing disclosure rules.</p></li>
+</ol>
+<p>The financial chain is independently derived from the named nominal quotation j=m*r and the repeated periodic factor (1+r)^n. Discounting uses its reciprocal. The manuscript records independently developed explanations and examples, with no external code, datasets, figures or quoted passages intentionally incorporated. The scoped source and expression checks do not establish authorship, originality or rights clearance.</p>
+<h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed composition explanations, contracts, examples, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Reviewed call dependencies, conventions, validation order, factor direction, wrapper wiring, numerical limits, and independent known cases.</li>
+<li><strong>Historical editorial review:</strong> Recorded checks of the locked title, continuity, code layout, source links, expected output, and manuscript prose and code.</li>
+<li><strong>Historical execution record:</strong> Python 3.12.14 passed all four Python blocks, the standalone lab, all four doctests, and exact expected output. Mypy 2.4.0 was recorded as passing the lab with --strict at that time. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch03_review.md">current chapter checks</a>.</li>
+<li><strong>Validation scope:</strong> Instructional composition checks; not production financial-model certification.</li>
+</ul>
+<p><strong>Earlier scoped evidence (2026-12-22):</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-11-12/README.md">Composition and reproducibility review</a>. Exact-source runtime passed in the recorded environment. Platform and independent acceptance remain pending.</p>
+<hr>
+<p><strong>Previous:</strong> <a href="3.10-reusable-rate-and-discounting-functions.html">3.10 — Reusable Rate and Discounting Functions</a><br>
+<strong>Next:</strong> 3.12 — Pure Functions and Reproducibility</p>
+<p><strong>3.11 — Function Composition → DETAILED SCOPED REVIEW RECORDED.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="3.10-reusable-rate-and-discounting-functions.html">Previous · 3.10 — Reusable Rate and Discounting Functions</a><a href="3.12-pure-functions-and-reproducibility.html">Next · 3.12 — Pure Functions and Reproducibility</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

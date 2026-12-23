@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.17 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1417--exercises-and-applied-problems">14.17 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="chapter-completion-objectives">Chapter completion objectives</h2>
+<p>This final chapter section consolidates the mathematical and computational skills developed in Sections 14.1–14.16. Learners should be able to reason about events, conditional probability, Bayes' theorem, random variables, moments, common distributions, sampling, Monte Carlo simulation, and reproducibility, and apply those ideas to financial decision problems.</p>
+<h2 id="1-assessment-structure">1. Assessment structure</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Focus</th>
+<th style="text-align: right;">Suggested points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Foundations</td>
+<td>Events, conditional probability, independence, Bayes</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Random variables</td>
+<td>Expectation, variance, covariance, distributions</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td>Numerical methods</td>
+<td>Sampling, quantiles, Monte Carlo SE, reproducibility</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Applied case</td>
+<td>Credit default and portfolio scenario model</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td>Evidence and model governance</td>
+<td>Tests, limitations, audit trail</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>A suggested passing threshold is 80/100, with no critical failure in probability normalization, sign conventions, parameter validation, or model-assumption disclosure. This is an educational scoring rubric, not an enterprise certification standard.</p>
+<h2 id="2-core-probability-review">2. Core probability review</h2>
+<p>For events A and B:</p>
+<p><strong>P(Aᶜ)=1−P(A)</strong>.</p>
+<p><strong>P(A∪B)=P(A)+P(B)−P(A∩B)</strong>.</p>
+<p>When P(B)&gt;0:</p>
+<p><strong>P(A|B)=P(A∩B)/P(B)</strong>.</p>
+<p>Events A and B are independent when:</p>
+<p><strong>P(A∩B)=P(A)P(B)</strong>.</p>
+<p>Bayes' theorem:</p>
+<p><strong>P(A|B)=P(B|A)P(A)/P(B)</strong>, provided P(B)&gt;0.</p>
+<h3 id="worked-credit-screening-example">Worked credit-screening example</h3>
+<p>Suppose default prevalence is 2%, a screening signal detects 90% of defaults, and its false-positive rate among non-defaults is 5%.</p>
+<p>Then:</p>
+<p><strong>P(D|positive)=[.9(.02)]/[.9(.02)+.05(.98)]≈.268657</strong>.</p>
+<p>The positive predictive probability is about 26.87%, not 90%. This illustrates the importance of base rates.</p>
+<h2 id="3-random-variables-and-moments">3. Random variables and moments</h2>
+<p>For a discrete random variable with outcomes xᵢ and probabilities pᵢ:</p>
+<p><strong>E[X]=Σxᵢpᵢ</strong>.</p>
+<p><strong>Var(X)=E[X²]−E[X]²</strong>.</p>
+<p>For jointly distributed X and Y:</p>
+<p><strong>Cov(X,Y)=E[(X−E[X])(Y−E[Y])]</strong>.</p>
+<p>When variances are positive:</p>
+<p><strong>Corr(X,Y)=Cov(X,Y)/(σ_Xσ_Y)</strong>.</p>
+<p>Zero correlation does not generally imply independence. Independence implies zero covariance when the relevant moments exist.</p>
+<p>For portfolio weights w₁,w₂:</p>
+<p><strong>Var(w₁X+w₂Y)=w₁²Var(X)+w₂²Var(Y)+2w₁w₂Cov(X,Y)</strong>.</p>
+<h2 id="4-distribution-review">4. Distribution review</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Distribution</th>
+<th>Support</th>
+<th>Mean</th>
+<th>Variance</th>
+<th>Financial example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bernoulli(p)</td>
+<td>0,1</td>
+<td>p</td>
+<td>p(1−p)</td>
+<td>Single default</td>
+</tr>
+<tr class="even">
+<td>Binomial(n,p)</td>
+<td>0,...,n</td>
+<td>np</td>
+<td>np(1−p)</td>
+<td>Independent defaults</td>
+</tr>
+<tr class="odd">
+<td>Geometric(p), trials to success</td>
+<td>1,2,...</td>
+<td>1/p</td>
+<td>(1−p)/p²</td>
+<td>Trials until event</td>
+</tr>
+<tr class="even">
+<td>Poisson(λ)</td>
+<td>0,1,...</td>
+<td>λ</td>
+<td>λ</td>
+<td>Claims per period</td>
+</tr>
+<tr class="odd">
+<td>Uniform(a,b)</td>
+<td>[a,b]</td>
+<td>(a+b)/2</td>
+<td>(b−a)²/12</td>
+<td>Simplified bounded scenario</td>
+</tr>
+<tr class="even">
+<td>Exponential(λ)</td>
+<td>[0,∞)</td>
+<td>1/λ</td>
+<td>1/λ²</td>
+<td>Waiting time</td>
+</tr>
+<tr class="odd">
+<td>Normal(μ,σ²)</td>
+<td>Real line</td>
+<td>μ</td>
+<td>σ²</td>
+<td>Stylized returns</td>
+</tr>
+</tbody>
+</table>
+</div><p>Parameter and support assumptions must be stated. For example, the independent-binomial model is generally unsuitable for highly correlated defaults without further modeling.</p>
+<h2 id="5-sampling-and-simulation-review">5. Sampling and simulation review</h2>
+<p>The sample mean is <strong>x̄=Σxᵢ/n</strong>.</p>
+<p>For n≥2, sample variance is <strong>s²=Σ(xᵢ−x̄)²/(n−1)</strong>.</p>
+<p>For iid finite-variance observations, the estimated standard error of the mean is <strong>s/√n</strong>.</p>
+<p>A nonparametric bootstrap repeatedly draws n observations with replacement from a sample of size n. Its results depend on assumptions about the data-generating process.</p>
+<p>Fixed PRNG seeds support reproducibility; they do not validate a model or guarantee statistical independence between parallel streams.</p>
+<h2 id="6-twenty-four-fully-worked-exercises">6. Twenty-four fully worked exercises</h2>
+<ol type="1">
+<li><p><strong>Sample space:</strong> Two fair coin flips. <strong>Solution:</strong> {HH,HT,TH,TT}; four equally likely outcomes.</p></li>
+<li><p><strong>Union:</strong> P(A)=.4,P(B)=.3,P(A∩B)=.1. <strong>Solution:</strong> P(A∪B)=.6.</p></li>
+<li><p><strong>Complement:</strong> P(default)=.02. <strong>Solution:</strong> P(no default)=.98.</p></li>
+<li><p><strong>Conditional probability:</strong> P(A∩B)=.12,P(B)=.3. <strong>Solution:</strong> P(A|B)=.4.</p></li>
+<li><p><strong>Independence:</strong> P(A)=.4,P(B)=.3,P(A∩B)=.12. <strong>Solution:</strong> Independent for these two events.</p></li>
+<li><p><strong>Bayes theorem:</strong> P(D)=.02,sensitivity=.9,false-positive rate=.05. <strong>Solution:</strong> P(D|+)=.018/(.018+.049)≈.268657.</p></li>
+<li><p><strong>Bernoulli mean:</strong> p=.02. <strong>Solution:</strong> E[D]=.02.</p></li>
+<li><p><strong>Bernoulli variance:</strong> p=.02. <strong>Solution:</strong> Var(D)=.0196.</p></li>
+<li><p><strong>Binomial mean:</strong> n=10,p=.1. <strong>Solution:</strong> 1.</p></li>
+<li><p><strong>Binomial variance:</strong> n=10,p=.1. <strong>Solution:</strong> .9.</p></li>
+<li><p><strong>Binomial no default:</strong> n=10,p=.1. <strong>Solution:</strong> P(X=0)=.9^10≈.34867844.</p></li>
+<li><p><strong>At least one default:</strong> n=10,p=.1. <strong>Solution:</strong> 1−.9^10≈.65132156.</p></li>
+<li><p><strong>Geometric waiting:</strong> Success p=.2, trial-count convention. <strong>Solution:</strong> E[T]=5 trials.</p></li>
+<li><p><strong>Poisson zero:</strong> Rate λ=2. <strong>Solution:</strong> P(X=0)=e^(−2)≈.135335.</p></li>
+<li><p><strong>Poisson expectation:</strong> Rate λ=2. <strong>Solution:</strong> E[X]=Var(X)=2.</p></li>
+<li><p><strong>Uniform interval:</strong> X uniform [0,10]. <strong>Solution:</strong> P(2≤X≤5)=.3.</p></li>
+<li><p><strong>Exponential survival:</strong> Rate .5/hour. <strong>Solution:</strong> P(T&gt;2)=e^(−1)≈.367879.</p></li>
+<li><p><strong>Normal z-score:</strong> X~N(10,2²),x=12. <strong>Solution:</strong> z=1.</p></li>
+<li><p><strong>Normal CDF:</strong> Standard normal Z. <strong>Solution:</strong> P(Z≤1)≈.841345.</p></li>
+<li><p><strong>Normal interval:</strong> Standard normal Z. <strong>Solution:</strong> P(−1&lt;Z&lt;1)≈.682689.</p></li>
+<li><p><strong>Scenario mean:</strong> −20,5,30 with probabilities .25,.5,.25. <strong>Solution:</strong> $5.</p></li>
+<li><p><strong>Scenario variance:</strong> Same distribution. <strong>Solution:</strong> 312.5 dollars².</p></li>
+<li><p><strong>Monte Carlo SE:</strong> SD=√312.5,n=10,000. <strong>Solution:</strong> SE≈.176777.</p></li>
+<li><p><strong>Bootstrap and reproducibility:</strong> Same dataset, seed, code and runtime. <strong>Solution:</strong> Bootstrap resample sequence repeats; uncertainty remains.</p></li>
+</ol>
+<h2 id="7-applied-problem-a--credit-default-counts">7. Applied problem A — Credit default counts</h2>
+<p>A fictional lender holds 10 loans. For the introductory model, each loan defaults independently with probability .1 during a one-year horizon.</p>
+<h3 id="tasks">Tasks</h3>
+<ol type="1">
+<li>Define the Bernoulli indicator for each loan.</li>
+<li>Show that the count of defaults is binomial under the assumptions.</li>
+<li>Calculate mean and variance.</li>
+<li>Calculate P(no defaults) and P(at least one default).</li>
+<li>Simulate 20,000 portfolio years with a recorded seed.</li>
+<li>Compare simulated counts against exact binomial probabilities.</li>
+<li>Explain why macroeconomic dependence may invalidate the model.</li>
+</ol>
+<h3 id="reference-answers">Reference answers</h3>
+<p><strong>N~Binomial(10,.1)</strong>.</p>
+<p><strong>E[N]=1</strong>.</p>
+<p><strong>Var(N)=.9</strong>.</p>
+<p><strong>P(N=0)=.9^10≈.34867844</strong>.</p>
+<p><strong>P(N≥1)=1−.9^10≈.65132156</strong>.</p>
+<p>Using a supplemental loop over ten Bernoulli trials per portfolio year, seed 42 gave 6,960 zero-default years and 7,766 one-default years out of 20,000 (34.80% and 38.83%), with mean 1.0017. This loop is an exercise extension, not implemented by the local lab.</p>
+<p>A Poisson approximation with λ=1 has <strong>P(N=0)=e^(−1)≈.36787944</strong>, which is not identical to the binomial result.</p>
+<h2 id="8-applied-problem-b--financial-scenario-analysis">8. Applied problem B — Financial scenario analysis</h2>
+<p>Consider a strategy with three hypothetical net dollar payoffs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bear</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">−$20</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">+$5</td>
+</tr>
+<tr class="odd">
+<td>Bull</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">+$30</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="tasks-1">Tasks</h3>
+<ol type="1">
+<li>Validate that probabilities sum to one.</li>
+<li>Calculate exact mean, variance, and SD.</li>
+<li>Calculate the probability of a negative payoff.</li>
+<li>Generate 1,000 and 20,000 draws with a fixed seed.</li>
+<li>Compare sample means and standard errors.</li>
+<li>Estimate empirical 5th and 95th percentiles.</li>
+<li>Bootstrap the mean with at least 500 resamples.</li>
+<li>Apply a paired +$2 additive stress.</li>
+<li>Distinguish simulation uncertainty from model risk.</li>
+<li>Record a reproducibility manifest.</li>
+</ol>
+<h3 id="reference-answers-1">Reference answers</h3>
+<p><strong>E[X]=$5</strong>.</p>
+<p><strong>E[X²]=337.5 dollars²</strong>.</p>
+<p><strong>Var(X)=312.5 dollars²</strong>.</p>
+<p><strong>SD(X)=√312.5≈$17.67767</strong>.</p>
+<p><strong>P(X&lt;0)=.25</strong>.</p>
+<p><strong>E[X+2]=$7</strong>.</p>
+<p><strong>Var(X+2)=312.5 dollars²</strong>.</p>
+<p>Use seed 42 for the two scenario runs. Their means are <strong>$5.475</strong> (1,000 draws) and <strong>$5.07625</strong> (20,000 draws); estimated SEs are <strong>$0.55629</strong> and <strong>$0.12522</strong>. Both samples have 5th and 95th percentiles −$20 and $30. For the bootstrap use the 1,000-draw sample, 500 resamples of size 1,000, and seed 43. For stress, draw the payoffs (−18, 7, 32) using the baseline weights and seed, retaining the paired +$2 difference. Record these settings and the source hash alongside the results.</p>
+<p>Theoretical mean SE at n=10,000 is approximately <strong>$0.176777</strong> under iid sampling.</p>
+<h2 id="9-applied-problem-c--normal-return-threshold">9. Applied problem C — Normal return threshold</h2>
+<p>Assume a stylized one-period return <strong>R~N(.01,.02²)</strong> and initial portfolio exposure <strong>V=$100,000</strong>.</p>
+<h3 id="tasks-2">Tasks</h3>
+<ol type="1">
+<li>Calculate P(R≤0).</li>
+<li>Calculate the 5th return percentile.</li>
+<li>Define loss L=−VR.</li>
+<li>Calculate the unfloored 95% loss VaR.</li>
+<li>Explain the implications of heavy tails, skewness, jumps, and changing volatility.</li>
+</ol>
+<h3 id="reference-answers-2">Reference answers</h3>
+<p><strong>P(R≤0)=Φ(−.5)≈.308538</strong>.</p>
+<p><strong>q_.05(R)=.01+.02(−1.6448536)≈−.0228971</strong>, or −2.28971%.</p>
+<p><strong>VaR_.95=100,000[.02(1.6448536)−.01]≈$2,289.71</strong>.</p>
+<p>This is a model-implied quantile, not a validated forecast. Normal VaR does not quantify the size of losses beyond the quantile.</p>
+<h2 id="10-python-reference-acceptance-lab">10. Python reference acceptance lab</h2>
+<p>Save the following as <strong>chapter14_final_exercises.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python chapter14_final_exercises.py
+python -m compileall -q chapter14_final_exercises.py</code></pre>
+<p>The standard-library code checks binomial and Poisson probability masses, normal probabilities, exact discrete moments, quantiles, reproducible scenario draws, and bootstrap behavior. It includes <strong>12 reference unit tests</strong>. Use Python 3.8 or later. The first command runs the tests; the second compiles without executing. Probability totals within 1e−12 of one are normalized, and exact intermediate fractions preserve moment and quantile precision, including ordering by displayed-decimal value, before float output. Sampling remains float based; extreme tails and production-scale performance require separate validation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+import math
+import random
+import statistics
+import unittest
+
+def _number(x: float) -&gt; Fraction:
+    if type(x) not in (int, float):
+        raise ValueError("finite numeric value required")
+    if isinstance(x, float) and not math.isfinite(x):
+        raise ValueError("finite numeric value required")
+    return Fraction(str(x)) if isinstance(x, float) else Fraction(x)
+
+def _report(x: Union[Fraction, float]) -&gt; float:
+    try:
+        result = float(x)
+    except OverflowError as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(result) or (result == 0 and x != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def validate_probability(p: float) -&gt; Fraction:
+    exact_p = _number(p)
+    if not 0 &lt;= exact_p &lt;= 1:
+        raise ValueError("invalid probability")
+    return exact_p
+
+def binomial_pmf(k: int, n: int, p: float) -&gt; float:
+    exact_p = validate_probability(p)
+    if type(n) is not int or n &lt; 0 or type(k) is not int or k &lt; 0:
+        raise ValueError("invalid count")
+    return float(math.comb(n,k)*exact_p**k*(1-exact_p)**(n-k)) if k &lt;= n else 0.0
+
+def poisson_pmf(k: int, rate: float) -&gt; float:
+    exact_r = _number(rate)
+    if type(k) is not int or k &lt; 0 or exact_r &lt;= 0:
+        raise ValueError("invalid Poisson inputs")
+    try:
+        r = _report(exact_r)
+        log_mass = -r + k*math.log(r) - math.lgamma(k+1)
+    except OverflowError as exc:
+        raise ValueError("Poisson parameters outside numerical range") from exc
+    if not math.isfinite(log_mass) or log_mass &gt; 0:
+        raise ValueError("Poisson mass outside numerical range")
+    return math.exp(log_mass)
+
+def normal_cdf(x: float, mu: float = 0.0, sigma: float = 1.0) -&gt; float:
+    exact_x,exact_mu,exact_sigma = map(_number,(x,mu,sigma))
+    if exact_sigma &lt;= 0:
+        raise ValueError("invalid normal inputs")
+    z = (exact_x-exact_mu)/exact_sigma
+    if z &lt;= -40:
+        return 0.0
+    if z &gt;= 40:
+        return 1.0
+    return .5*math.erfc(-float(z)/math.sqrt(2))
+
+def _distribution(values: Sequence[float], probabilities: Sequence[float]) -&gt; tuple[list[float], list[Fraction]]:
+    xs, ps = list(values), list(probabilities)
+    if not xs or len(xs) != len(ps):
+        raise ValueError("nonempty matching outcomes and probabilities required")
+    for x in xs:
+        _number(x)
+    weights = [validate_probability(p) for p in ps]
+    total = sum(weights, Fraction(0))
+    if abs(total-1) &gt; Fraction(1,10**12):
+        raise ValueError("probabilities must sum to one within 1e-12")
+    return xs, [p/total for p in weights]
+
+def exact_moments(values: Sequence[float], probabilities: Sequence[float]) -&gt; tuple[float, float]:
+    xs, ps = _distribution(values,probabilities)
+    exact_xs = [_number(x) for x in xs]
+    mu = sum((x*p for x,p in zip(exact_xs,ps)), Fraction(0))
+    var = sum((p*(x-mu)**2 for x,p in zip(exact_xs,ps)), Fraction(0))
+    return _report(mu), _report(var)
+
+def empirical_quantile(values: Sequence[float], p: float) -&gt; float:
+    xs = sorted(values,key=_number)
+    exact_p = validate_probability(p)
+    if not xs:
+        raise ValueError("empty sample")
+    for x in xs:
+        _number(x)
+    pos = (len(xs)-1)*exact_p
+    low, high = math.floor(pos), math.ceil(pos)
+    alpha = pos-low
+    return _report((1-alpha)*_number(xs[low])+alpha*_number(xs[high]))
+
+def sample_scenarios(values: Sequence[float], probabilities: Sequence[float], n: int, seed: int) -&gt; list[float]:
+    xs, ps = _distribution(values,probabilities)
+    if type(n) is not int or n &lt; 2 or type(seed) is not int:
+        raise ValueError("invalid sample count or seed")
+    return random.Random(seed).choices(xs,weights=[float(p) for p in ps],k=n)
+
+def summarize(values: Sequence[float]) -&gt; tuple[float, float, float]:
+    xs = list(values)
+    if len(xs) &lt; 2:
+        raise ValueError("at least two observations required")
+    for x in xs:
+        _number(x)
+    try:
+        mu = _report(statistics.mean(xs))
+        sd = _report(statistics.stdev(xs))
+    except OverflowError as exc:
+        raise ValueError("summary outside float range") from exc
+    return mu, sd, sd/math.sqrt(len(xs))
+
+def bootstrap_means(values: Sequence[float], repetitions: int, seed: int) -&gt; list[float]:
+    xs = list(values)
+    summarize(xs)
+    if type(repetitions) is not int or repetitions &lt; 2 or type(seed) is not int:
+        raise ValueError("invalid bootstrap parameters")
+    rng = random.Random(seed)
+    return [_report(statistics.mean(rng.choices(xs,k=len(xs)))) for _ in range(repetitions)]
+
+class ChapterTests(unittest.TestCase):
+    def test_01_binomial_zero(self) -&gt; None: self.assertAlmostEqual(binomial_pmf(0,10,.1),.9**10)
+    def test_02_binomial_one(self) -&gt; None: self.assertAlmostEqual(binomial_pmf(1,10,.1),10*.1*.9**9)
+    def test_03_binomial_normalization(self) -&gt; None: self.assertAlmostEqual(math.fsum(binomial_pmf(k,10,.1) for k in range(11)),1)
+    def test_04_poisson(self) -&gt; None: self.assertAlmostEqual(poisson_pmf(0,2),math.exp(-2))
+    def test_05_normal_center(self) -&gt; None: self.assertAlmostEqual(normal_cdf(0),.5)
+    def test_06_normal_one(self) -&gt; None: self.assertAlmostEqual(normal_cdf(1),.8413447460685429)
+    def test_07_mean(self) -&gt; None: self.assertEqual(exact_moments([-20,5,30],[.25,.5,.25])[0],5)
+    def test_08_variance(self) -&gt; None: self.assertEqual(exact_moments([-20,5,30],[.25,.5,.25])[1],312.5)
+    def test_09_median(self) -&gt; None:
+        self.assertEqual(empirical_quantile([1,2,3,4],.5),2.5)
+        self.assertEqual(empirical_quantile([-.1,.3],.25),0)
+    def test_10_replay(self) -&gt; None: self.assertEqual(sample_scenarios([0,1],[.5,.5],100,42),sample_scenarios([0,1],[.5,.5],100,42))
+    def test_11_bootstrap(self) -&gt; None: self.assertEqual(bootstrap_means([4,4,4],10,42),[4]*10)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:binomial_pmf(1,10,-.1),
+                  lambda:poisson_pmf(0,0),
+                  lambda:normal_cdf(0,sigma=0),
+                  lambda:exact_moments([1,2],[.2,.2]),
+                  lambda:sample_scenarios([0,1],[.5,.5],1,42))
+        for f in cases:
+            with self.assertRaises(ValueError): f()
+
+if __name__=="__main__":
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(ChapterTests)
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful():
+        raise SystemExit(1)</code></pre>
+<h2 id="11-capstone-acceptance-checklist">11. Capstone acceptance checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">Every probability vector is validated.</label></li>
+<li><label><input type="checkbox">Expected value, variance, and SD reconcile with exact results.</label></li>
+<li><label><input type="checkbox">Binomial assumptions and limitations are documented.</label></li>
+<li><label><input type="checkbox">Normal risk calculations use consistent return/loss signs.</label></li>
+<li><label><input type="checkbox">Empirical quantile convention is explicit.</label></li>
+<li><label><input type="checkbox">Monte Carlo standard error is reported.</label></li>
+<li><label><input type="checkbox">Fixed-seed runs are reproducible.</label></li>
+<li><label><input type="checkbox">Bootstrap assumptions are disclosed.</label></li>
+<li><label><input type="checkbox">Invalid inputs fail with clear exceptions.</label></li>
+<li><label><input type="checkbox">All 12 reference tests pass in an independently executed run.</label></li>
+<li><label><input type="checkbox">Reviewer records runtime, environment, commit, and test evidence.</label></li>
+<li><label><input type="checkbox">Independent editorial and model-owner review is completed.</label></li>
+</ul>
+<h2 id="12-troubleshooting-and-model-governance">12. Troubleshooting and model governance</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely issue</th>
+<th>Required response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Probabilities do not sum to one</td>
+<td>Input or data-quality error</td>
+<td>Reject and correct model inputs</td>
+</tr>
+<tr class="even">
+<td>Default-count variance exceeds binomial estimate</td>
+<td>Correlated or heterogeneous defaults</td>
+<td>Revisit model structure</td>
+</tr>
+<tr class="odd">
+<td>Monte Carlo results differ</td>
+<td>Seed, code, or draw-order drift</td>
+<td>Compare manifests</td>
+</tr>
+<tr class="even">
+<td>Simulated mean differs from exact mean</td>
+<td>Sampling noise</td>
+<td>Evaluate against estimated SE</td>
+</tr>
+<tr class="odd">
+<td>Normal VaR understates losses</td>
+<td>Heavy tails or regime shifts</td>
+<td>Backtest and stress test</td>
+</tr>
+<tr class="even">
+<td>Bootstrap intervals too narrow</td>
+<td>Dependence or inappropriate resampling</td>
+<td>Use suitable dependence-aware methods</td>
+</tr>
+<tr class="odd">
+<td>Financial results are not auditable</td>
+<td>Missing data or run provenance</td>
+<td>Retain evidence and reviewer signoff</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-chapter-14-completion-gate">13. Chapter 14 completion gate</h2>
+<p>The <strong>manuscript</strong> for Chapter 14 is complete when Sections 14.1–14.17 are published and indexed.</p>
+<p>That is distinct from <strong>runtime certification</strong> and <strong>editorial acceptance</strong>. Those require independent execution of exercises and tests, review of numerical results and financial assumptions, and documented approval.</p>
+<p><strong>Status:</strong> Chapter 14 manuscript complete as drafts; scoped execution and worked-answer evidence is in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/LAB-ANSWER-TRACKER.md">Book 1 lab tracker</a>. Final independent runtime, editorial, and model-owner acceptance remain pending. <strong>NOT CERTIFIED.</strong></p>
+<h2 id="14-recommended-next-phase">14. Recommended next phase</h2>
+<p>Continue from the next item in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Scoped chapter checks do not close platform, integration, independent review, or final acceptance gaps.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability">OpenStax Introductory Statistics 2e §3.3, probability rules</a></li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/4-formula-review">OpenStax Introductory Statistics 2e Ch. 4 formula review, discrete moments and binomial model</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.16-chapter-project-financial-probability-simulator.html">Previous · 14.16 — Chapter Project — Financial Probability Simulator</a><a href="../chapter-15/15.01-descriptive-statistics.html">Next · 15.1 — Descriptive Statistics</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

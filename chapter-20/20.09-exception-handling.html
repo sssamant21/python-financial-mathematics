@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.9 — Exception Handling</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="209--exception-handling">20.9 — Exception Handling</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish invalid inputs from numerical and external failures; raise and catch specific exceptions; preserve causal information; avoid misleading fallback values; test failure behavior; and report errors without exposing sensitive data.</p>
+<h2 id="1-why-exceptions-matter">1. Why exceptions matter</h2>
+<p>A calculation can fail because an input is invalid, a numerical range is exceeded, a required file is missing or a service is unavailable. Returning a plausible value such as zero for every failure can silently contaminate financial reports. Zero is a legitimate NPV, return or balance in many contexts.</p>
+<p>Define the function's valid inputs, results and failure behavior. A caller can then decide whether to stop, quarantine an item or take a documented recovery action.</p>
+<h2 id="2-validation-versus-exceptions">2. Validation versus exceptions</h2>
+<p>Validation checks a contract before or during calculation. An exception reports that an operation cannot proceed as specified. For annual effective discounting, r&gt;−1 is required; r=−.05 is valid but r=−1 is not.</p>
+<p>Use explicit checks for external input. Python may remove <code>assert</code> statements under optimization, so assertions must not be the sole production validation.</p>
+<h2 id="3-catch-specific-failures">3. Catch specific failures</h2>
+<p>Catch the exceptions that a boundary can meaningfully handle. For example, translate an <code>OverflowError</code> from an exponential calculation into a documented domain-specific numerical error. Avoid broad <code>except Exception</code> blocks that hide programming defects or return a default.</p>
+<p>When translating an exception, <code>raise NewError(...) from exc</code> preserves the cause for debugging. At a user-facing boundary, choose what details can be shown or logged without exposing credentials, account data or confidential inputs.</p>
+<h2 id="4-error-categories">4. Error categories</h2>
+<p>A small library may distinguish:</p>
+<ul>
+<li>Invalid input: wrong type, missing value or domain violation.</li>
+<li>Numerical failure: overflow or nonfinite output.</li>
+<li>External failure: unavailable file or service.</li>
+<li>Business or model failure: unsupported convention or inconsistent state.</li>
+</ul>
+<p>Categories and recovery must be documented. A transient network failure may justify a bounded retry under an appropriate policy; invalid data normally requires correction, not repeated identical retries.</p>
+<h2 id="5-retry-and-idempotence">5. Retry and idempotence</h2>
+<p>Retry only operations for which repetition is safe and permitted. A timeout does not prove a remote write failed; it may have succeeded before the response was lost. Define idempotency keys, transaction boundaries and reconciliation where applicable.</p>
+<p>For a read, use explicit timeouts and bounded backoff under the provider's policy. This section's reference code makes no network calls and implements no retry behavior.</p>
+<h2 id="6-fail-fast-and-quarantine">6. Fail-fast and quarantine</h2>
+<p>A batch can fail entirely or quarantine invalid records, depending on the contract. A partial batch must not be reported as complete. Preserve counts and error categories with appropriate access controls and avoid indiscriminate logging of raw financial data.</p>
+<p>An exception message should identify the problem category without embedding secrets. Operational logs need their own retention and redaction policies.</p>
+<h2 id="7-numerical-examples">7. Numerical examples</h2>
+<p>A simplified periodic NPV is ΣCₜ/(1+r)ᵗ for r&gt;−1. For [−100,110] at .10, NPV is zero in exact arithmetic and is a valid result. An empty list, NaN or r=−1 is invalid under this example's contract.</p>
+<p>A valid mathematical input can still exceed floating-point range. A numerical exception is not the same as invalid financial data, and a test should distinguish them where the interface promises that distinction.</p>
+<h2 id="8-reference-implementation">8. Reference implementation</h2>
+<p>Save as <code>financial_exceptions.py</code>. It defines specific exception types and a simplified NPV function. It contains no external service or database operations.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from typing import cast  # Deliberately malformed fixtures exercise runtime checks.
+from collections.abc import Iterable
+import math
+import unittest
+
+
+class FinancialInputError(ValueError):
+    """Input violates the documented calculation contract."""
+
+
+class FinancialNumericalError(ArithmeticError):
+    """A numerical calculation cannot produce a finite result."""
+
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    if cashflows is None:
+        raise FinancialInputError("cash flows required")
+    try:
+        iterator = iter(cashflows)
+    except TypeError as exc:
+        raise FinancialInputError("cash flows must be iterable") from exc
+    flows = list(iterator)
+    if not flows or not all(finite_number(c) for c in flows):
+        raise FinancialInputError("nonempty finite numeric cash flows required")
+    if not finite_number(rate) or rate &lt;= -1:
+        raise FinancialInputError("finite rate greater than -1 required")
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise FinancialNumericalError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise FinancialNumericalError("nonfinite NPV")
+    return result
+
+
+class ExceptionTests(unittest.TestCase):
+    def test_valid_zero_npv(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(math.isclose(npv([-100, 110], 0.1), 0, rel_tol=0, abs_tol=1e-10))
+
+    def test_valid_negative_rate(self) -&gt; None:
+        self.assertTrue(math.isclose(npv([0, 95], -0.05), 100, rel_tol=0, abs_tol=1e-10))
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv([100], -1)
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv([], 0.05)
+
+    def test_missing(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv(cast(Iterable[float], None), 0.05)
+
+    def test_noniterable_cause(self) -&gt; None:
+        with self.assertRaises(FinancialInputError) as caught:
+            npv(cast(Iterable[float], 100), 0.05)
+        self.assertIsInstance(caught.exception.__cause__, TypeError)
+
+    def test_nan(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv([float("nan")], 0.05)
+
+    def test_infinity(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv([100], float("inf"))
+
+    def test_boolean(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv([True], 0.05)
+
+    def test_wrong_type(self) -&gt; None:
+        with self.assertRaises(FinancialInputError):
+            npv(cast(Iterable[float], ["100"]), 0.05)
+
+    def test_overflow(self) -&gt; None:
+        with self.assertRaises(FinancialNumericalError) as caught:
+            npv([0] * 1000 + [1], -0.9)
+        self.assertIsInstance(caught.exception.__cause__, OverflowError)
+
+    def test_negative_cashflow(self) -&gt; None:
+        self.assertTrue(math.isclose(npv([0, -110], 0.1), -100, rel_tol=0, abs_tol=1e-10))
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(npv([0, 100], 0), 100)
+
+    def test_error_category(self) -&gt; None:
+        self.assertTrue(issubclass(FinancialInputError, ValueError))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The finite-input gate classifies built-in integers outside finite float range as FinancialInputError, just like other unrepresentable inputs. Only TypeError raised while obtaining iter(cashflows) is translated into the noniterability category, with its cause retained. Exceptions raised while consuming the iterator propagate to the caller. Materialization precedes rate validation; the caller must define resource bounds and how to handle partial consumption. Boundary messages omit raw values, but chained causes and tracebacks can contain caller data; this example does not implement redaction.</p>
+<p>The example uses binary floats and positional cash flows. It catches exponential overflow but does not promise detection of all underflow, cancellation, memory exhaustion or exceptional iterator behavior. It omits currencies, dates, external operations and production logging.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_exceptions.py
+python -m compileall -q financial_exceptions.py</code></pre>
+<p>The 14 reference methods have now passed direct, module and optimized execution in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-exceptions-review/README.md">scoped review</a>, alongside 39 source-call predicates. This does not certify the financial model, security controls or production readiness.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>State the NPV domain and expected exception categories.</li>
+<li>Independently calculate NPV of [−100,110] at 10%.</li>
+<li>Save the implementation and record Python version.</li>
+<li>Confirm that zero NPV is treated as a valid result.</li>
+<li>Try a valid negative rate and a rate of −1.</li>
+<li>Try empty, missing, noniterable and nonfinite cash flows.</li>
+<li>Trigger the numerical overflow example and inspect the exception cause.</li>
+<li>Explain why the message should not include confidential inputs.</li>
+<li>Design a fail-fast or quarantine decision for a batch.</li>
+<li>Describe why retrying an uncertain remote write can be unsafe.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document unhandled limits and error policy for later Book 1 QA.</li>
+</ol>
+<h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Zero NPV:</strong> Is it necessarily an error? <strong>Answer:</strong> No.</li>
+<li><strong>Rate −.05:</strong> Valid under this model? <strong>Answer:</strong> Yes.</li>
+<li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
+<li><strong>Empty flows:</strong> Reference behavior? <strong>Answer:</strong> FinancialInputError.</li>
+<li><strong>None flows:</strong> Reference behavior? <strong>Answer:</strong> FinancialInputError.</li>
+<li><strong>NaN:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Infinity:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Boolean:</strong> Accepted as a cash flow? <strong>Answer:</strong> No.</li>
+<li><strong>String:</strong> Accepted as a numeric flow? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> Reference category? <strong>Answer:</strong> FinancialNumericalError.</li>
+<li><strong>Cause:</strong> Why use raise from? <strong>Answer:</strong> To retain the original exception chain.</li>
+<li><strong>Broad catch:</strong> Why risky? <strong>Answer:</strong> It can hide defects or unintended failures.</li>
+<li><strong>Default zero:</strong> Why risky? <strong>Answer:</strong> It can masquerade as a valid financial result.</li>
+<li><strong>assert:</strong> Safe as sole input validation? <strong>Answer:</strong> No.</li>
+<li><strong>Exception test:</strong> What should it check? <strong>Answer:</strong> The documented failure type and relevant behavior.</li>
+<li><strong>Fail-fast:</strong> Meaning? <strong>Answer:</strong> Stop or reject on failure under policy.</li>
+<li><strong>Quarantine:</strong> Meaning? <strong>Answer:</strong> Separate invalid records for review.</li>
+<li><strong>Partial batch:</strong> Should it appear complete? <strong>Answer:</strong> No.</li>
+<li><strong>Retry:</strong> Always safe for a remote write? <strong>Answer:</strong> No.</li>
+<li><strong>Timeout:</strong> Does it prove a write failed? <strong>Answer:</strong> No.</li>
+<li><strong>Idempotency:</strong> Why define it? <strong>Answer:</strong> To control repeated-operation effects.</li>
+<li><strong>Network read:</strong> Does this reference code perform one? <strong>Answer:</strong> No.</li>
+<li><strong>Credentials:</strong> Put in error text? <strong>Answer:</strong> No.</li>
+<li><strong>Sensitive inputs:</strong> Log indiscriminately? <strong>Answer:</strong> No.</li>
+<li><strong>Negative cash flow:</strong> Automatically invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Zero rate:</strong> Valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>PV:</strong> 95 at −5% for one period. <strong>Answer:</strong> 100.</li>
+<li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Dates:</strong> Validated here? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Validated here? <strong>Answer:</strong> No.</li>
+<li><strong>Underflow:</strong> Does the code detect every case? <strong>Answer:</strong> No.</li>
+<li><strong>Cancellation:</strong> Fully handled? <strong>Answer:</strong> No.</li>
+<li><strong>Iterator failure:</strong> All possible failures translated? <strong>Answer:</strong> No.</li>
+<li><strong>Model error:</strong> Is it always an exception? <strong>Answer:</strong> No; wrong assumptions can yield plausible values.</li>
+<li><strong>External failure:</strong> Same as invalid input? <strong>Answer:</strong> No; category and response differ.</li>
+<li><strong>Retry:</strong> Should invalid input be retried unchanged indefinitely? <strong>Answer:</strong> No.</li>
+<li><strong>Evidence:</strong> What retain? <strong>Answer:</strong> Safe error category, context, command and actual outcome.</li>
+<li><strong>Tests:</strong> Does compilation establish correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Reference tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Production:</strong> Do these examples certify readiness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Invalid input yields zero</td>
+<td>Error swallowed or fallback used</td>
+<td>Review validation and exception policy</td>
+</tr>
+<tr class="even">
+<td>Numerical error reported as input error</td>
+<td>Categories conflated</td>
+<td>Inspect cause and contract</td>
+</tr>
+<tr class="odd">
+<td>Repeated writes after timeout</td>
+<td>Unsafe retry</td>
+<td>Reconcile remote state and idempotency policy</td>
+</tr>
+<tr class="even">
+<td>Sensitive data in traceback</td>
+<td>Raw input included in message</td>
+<td>Redact and review logging boundaries</td>
+</tr>
+<tr class="odd">
+<td>Partial batch appears complete</td>
+<td>Failure not surfaced</td>
+<td>Report counts and batch status</td>
+</tr>
+<tr class="even">
+<td>Test expects wrong exception</td>
+<td>Contract and implementation differ</td>
+<td>Review both before changing the test</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="12-publication-status">12. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.10 — Logging.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/exceptions.html">Python exceptions</a></li>
+<li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement">Python raise statement</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.08-input-validation.html">Previous · 20.8 — Input Validation</a><a href="20.10-logging.html">Next · 20.10 — Logging</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.12 — Reproducible Data Pipelines</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1912--reproducible-data-pipelines">19.12 — Reproducible Data Pipelines</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Describe a reproducible financial data pipeline; distinguish replay from idempotence; retain input identity, configuration and lineage; implement deterministic validation and transformation; compare outputs; and identify point-in-time, security and operational limits.</p>
+<h2 id="1-what-is-a-reproducible-pipeline">1. What is a reproducible pipeline?</h2>
+<p>A reproducible pipeline allows an authorized reviewer to trace a result to its inputs, schema, code, configuration and execution environment. Given the same controlled inputs and rules, a deterministic transformation should produce the same logical output. Exact byte-for-byte replay may additionally require a fixed serialization format, ordering and compatible runtime.</p>
+<p>Reproducibility does not prove that source data, financial conventions or model assumptions are correct. A repeatable error is still an error.</p>
+<h2 id="2-pipeline-stages">2. Pipeline stages</h2>
+<p>A simple financial pipeline may:</p>
+<ol type="1">
+<li>Acquire an authorized source snapshot.</li>
+<li>Preserve or identify the raw input.</li>
+<li>Decode and parse according to a versioned contract.</li>
+<li>Validate types, units, keys and domain constraints.</li>
+<li>Transform accepted records using explicit rules.</li>
+<li>Publish only under a defined completeness policy.</li>
+<li>Record output identity, counts, errors and lineage.</li>
+</ol>
+<p>The source might revise history or publish late. Capture availability and revision information where available; an observation date alone cannot establish what was known at a decision time.</p>
+<h2 id="3-replay-determinism-and-idempotence">3. Replay, determinism and idempotence</h2>
+<p><strong>Determinism:</strong> the same inputs and configuration produce the same logical result in a compatible environment.</p>
+<p><strong>Replay:</strong> run the pipeline again from identified input and rules.</p>
+<p><strong>Idempotence:</strong> repeating an operation has the same intended effect as performing it once. A deterministic transform does not make an append-only database write idempotent; a retry can insert duplicate records unless the sink has an appropriate key and write policy.</p>
+<p>For external writes, define transaction boundaries, retry behavior, conflict policy and recovery. This section's code performs no external write.</p>
+<h2 id="4-data-identity-and-lineage">4. Data identity and lineage</h2>
+<p>Record source, retrieval time, raw-byte checksum, schema version, code revision, parameters, dependency versions and output identity. A hash identifies the hashed bytes; it does not prove source authenticity, completeness or accuracy.</p>
+<p>A JSON or CSV file's whitespace, encoding and line endings affect raw hashes. Logical equivalence requires a separately documented canonicalization policy. Never use a hash as a substitute for retaining authorized source and version information.</p>
+<h2 id="5-synthetic-example">5. Synthetic example</h2>
+<p>Two comparable closes are 100.00 and 101.50 USD. Their simple return is <strong>101.50/100−1=.015</strong>, or 1.5%. The example assumes one instrument, strictly increasing observation dates, positive closes and a consistent price definition.</p>
+<p>Dates alone do not identify publication or ingestion times. This example cannot certify point-in-time correctness, exchange-calendar coverage or corporate-action treatment.</p>
+<h2 id="6-failure-handling">6. Failure handling</h2>
+<p>Choose a policy before running: fail the batch, quarantine invalid records with reasons, or allow a documented partial result. Do not silently replace missing values with zero or present an incomplete batch as complete.</p>
+<p>Record counts and denominators, error categories and source identity. Avoid logging secrets and sensitive raw payloads. A checksum does not make data safe to disclose.</p>
+<h2 id="7-serialization-and-ordering">7. Serialization and ordering</h2>
+<p>A stable logical result needs a defined ordering and representation. For example, canonical JSON can sort keys and use fixed separators; decimal values can be serialized as strings under a documented schema. Timestamps and random run IDs may be retained as metadata but will differ between executions and should not be confused with deterministic output fields.</p>
+<p>Floating-point results can vary across platforms and reduction orders. Use appropriate tolerance-based comparisons when bitwise equality is not required or feasible.</p>
+<h2 id="8-incremental-processing-and-corrections">8. Incremental processing and corrections</h2>
+<p>An incremental pipeline needs a documented watermark, source identity, key and late-arrival policy. A maximum event timestamp alone may miss late records or corrections. Reprocessing a window can be useful only with a sink strategy that handles duplicates and revisions correctly.</p>
+<p>Distinguish event time, effective date, publication time and ingestion time. Preserve historical versions when point-in-time analysis requires them and the source supports them.</p>
+<h2 id="9-security-and-operations">9. Security and operations</h2>
+<p>Use approved access controls, secret storage and retention policies. Record operational metadata without embedding credentials in manifests or logs. Apply resource limits, monitor failures, and provide a recovery procedure for partial processing.</p>
+<p>The following example is in-memory and synthetic; it does not connect to external services or claim production operational guarantees.</p>
+<h2 id="10-reference-implementation">10. Reference implementation</h2>
+<p>Save as <code>reproducible_pipeline.py</code>. It transforms a narrow JSON input into a canonical JSON result and a manifest of input/output hashes. It rejects a batch on any invalid record and does not write to a database or filesystem.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import hashlib
+import json
+import platform
+from datetime import date
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+)
+from fractions import Fraction
+import unittest
+
+FIELDS = {"instrument", "date", "close", "currency"}
+
+from typing import TypedDict, NoReturn
+
+
+class Manifest(TypedDict):
+    schema_version: int
+    input_sha256: str
+    output_sha256: str
+    python_version: str
+    record_count: int
+    decimal_precision: int
+    rounding: str
+
+
+def digest(raw: bytes) -&gt; str:
+    if not isinstance(raw, bytes):
+        raise ValueError("bytes required")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def reject_duplicate_keys(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def reject_constant(value: str) -&gt; NoReturn:
+    raise ValueError("nonstandard numeric constant: " + value)
+
+
+def transform(raw: object) -&gt; tuple[bytes, Manifest]:
+    if not isinstance(raw, bytes):
+        raise ValueError("bytes required")
+    try:
+        data = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=reject_duplicate_keys,
+            parse_constant=reject_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("invalid UTF-8 or JSON") from exc
+    if not isinstance(data, list) or len(data) != 2:
+        raise ValueError("exactly two records required")
+    parsed = []
+    for row in data:
+        if not isinstance(row, dict) or set(row) != FIELDS:
+            raise ValueError("schema")
+        if any(not isinstance(row[k], str) for k in FIELDS):
+            raise ValueError("type")
+        if not row["instrument"].strip() or row["currency"] != "USD":
+            raise ValueError("instrument or currency")
+        try:
+            day = date.fromisoformat(row["date"])
+            close = Decimal(row["close"])
+        except (ValueError, InvalidOperation) as exc:
+            raise ValueError("date or close") from exc
+        if day.isoformat() != row["date"] or not close.is_finite() or close &lt;= 0:
+            raise ValueError("date or close")
+        parsed.append((row["instrument"].strip(), day, close))
+    if parsed[0][0] != parsed[1][0] or parsed[0][1] &gt;= parsed[1][1]:
+        raise ValueError("one instrument and increasing dates required")
+    exact = (Fraction(parsed[1][2]) - Fraction(parsed[0][2])) / Fraction(parsed[0][2])
+    try:
+        with localcontext(
+            Context(
+                prec=28,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    output = {
+        "instrument": parsed[0][0],
+        "start_date": parsed[0][1].isoformat(),
+        "end_date": parsed[1][1].isoformat(),
+        "simple_return": str(result),
+        "currency": "USD",
+    }
+    output_bytes = json.dumps(
+        output, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    manifest: Manifest = {
+        "schema_version": 2,
+        "decimal_precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "input_sha256": digest(raw),
+        "output_sha256": digest(output_bytes),
+        "python_version": platform.python_version(),
+        "record_count": 2,
+    }
+    return output_bytes, manifest
+
+
+class PipelineTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.raw = (
+            b'[{"instrument":"EXAMPLE","date":"2026-01-05","close":"100.00","currency":"USD"},'
+            b'{"instrument":"EXAMPLE","date":"2026-01-06","close":"101.50","currency":"USD"}]'
+        )
+
+    def test_return(self) -&gt; None:
+        output, _ = transform(self.raw)
+        self.assertEqual(json.loads(output)["simple_return"], "0.015")
+
+    def test_replay(self) -&gt; None:
+        raw = self.raw.replace(b"100.00", b"99.00")
+        baseline = transform(raw)
+        with localcontext() as caller:
+            caller.prec = 3
+            self.assertEqual(transform(raw), baseline)
+        self.assertEqual(transform(self.raw), transform(self.raw))
+
+    def test_input_hash_changes(self) -&gt; None:
+        self.assertNotEqual(digest(self.raw), digest(self.raw + b" "))
+
+    def test_output_hash(self) -&gt; None:
+        output, manifest = transform(self.raw)
+        self.assertEqual(manifest["output_sha256"], digest(output))
+
+    def test_duplicate_key(self) -&gt; None:
+        bad = self.raw.replace(b'"close":"100.00"', b'"close":"100.00","close":"99"')
+        with self.assertRaises(ValueError):
+            transform(bad)
+
+    def test_missing(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform(b"[{}]")
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform(self.raw.replace(b'"101.50"', b'"NaN"'))
+
+    def test_nonstandard_json(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform(self.raw.replace(b'"101.50"', b"NaN"))
+
+    def test_bad_order(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform(self.raw.replace(b"2026-01-06", b"2026-01-05"))
+
+    def test_bad_currency(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform(self.raw.replace(b"USD", b"EUR"))
+
+    def test_bad_encoding(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform(b"\xff")
+
+    def test_wrong_type(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            transform("text")
+
+
+if __name__ == "__main__":
+    raw = (
+        b'[{"instrument":"EXAMPLE","date":"2026-01-05","close":"100.00","currency":"USD"},'
+        b'{"instrument":"EXAMPLE","date":"2026-01-06","close":"101.50","currency":"USD"}]'
+    )
+    output, manifest = transform(raw)
+    print(output.decode("utf-8"))
+    print(json.dumps(manifest, sort_keys=True))
+    unittest.main(verbosity=2)</code></pre>
+<p>The calculation forms the exact simple return before reporting it once at 28 significant digits with half-even rounding. A private context makes the result independent of the caller’s precision, rounding, exponent bounds and traps. Version 2 of this example’s manifest records precision and rounding. The manifest lacks source, retrieval time, code revision, dependency identity and availability information; add these in a real pipeline. The function assumes inputs already represent compatible unadjusted closes but does not validate that assumption.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python reproducible_pipeline.py
+python -m compileall -q reproducible_pipeline.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify source quality, point-in-time correctness, idempotent writes or production readiness.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Document source, schema and financial assumptions for the synthetic input.</li>
+<li>Save the code and record Python version and Decimal context.</li>
+<li>Run the transform and compare return with the 1.5% benchmark.</li>
+<li>Record input and output hashes and explain what each identifies.</li>
+<li>Replay unchanged input in the same environment and compare outputs.</li>
+<li>Add whitespace to input; compare raw-input hash and logical output.</li>
+<li>Introduce a duplicate key, invalid price or date and inspect failure.</li>
+<li>Explain why the transform is deterministic under controlled conditions but does not demonstrate an idempotent database write.</li>
+<li>Identify missing source, retrieval and publication metadata.</li>
+<li>Design a late-arrival and revision policy for a hypothetical feed.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document evidence, assumptions and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="12-forty-worked-exercises">12. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Determinism:</strong> Same inputs and rules under a compatible environment. <strong>Answer:</strong> Same logical result.</li>
+<li><strong>Replay:</strong> Meaning? <strong>Answer:</strong> Rerun from identified inputs and configuration.</li>
+<li><strong>Idempotence:</strong> Meaning? <strong>Answer:</strong> Repeating an operation has the same intended effect.</li>
+<li><strong>Append:</strong> Is a deterministic transform automatically idempotent at the sink? <strong>Answer:</strong> No.</li>
+<li><strong>Input hash:</strong> What does it identify? <strong>Answer:</strong> Hashed raw bytes.</li>
+<li><strong>Hash:</strong> Does it prove accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Whitespace:</strong> Can it change raw JSON hash? <strong>Answer:</strong> Yes.</li>
+<li><strong>Canonical JSON:</strong> Why define it? <strong>Answer:</strong> To obtain a consistent output representation.</li>
+<li><strong>Key order:</strong> Does sorted output help byte comparison? <strong>Answer:</strong> Yes, under the stated serialization.</li>
+<li><strong>Timestamp:</strong> Should run time be expected to match between replays? <strong>Answer:</strong> No.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Missing row:</strong> Does sample transform produce a partial result? <strong>Answer:</strong> No.</li>
+<li><strong>Duplicate JSON key:</strong> Behavior? <strong>Answer:</strong> Reject.</li>
+<li><strong>NaN:</strong> Accepted as a price? <strong>Answer:</strong> No.</li>
+<li><strong>Currency:</strong> Is EUR accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Date ordering:</strong> Is a repeated date accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Code revision:</strong> Why retain it? <strong>Answer:</strong> It identifies transformation logic.</li>
+<li><strong>Decimal context:</strong> Why record it? <strong>Answer:</strong> Precision and rounding can affect results.</li>
+<li><strong>Source:</strong> Is its identity in the example manifest? <strong>Answer:</strong> No.</li>
+<li><strong>Availability:</strong> Is point-in-time correctness established? <strong>Answer:</strong> No.</li>
+<li><strong>Watermark:</strong> Can a max event time alone miss late records? <strong>Answer:</strong> Yes.</li>
+<li><strong>Revision:</strong> Why preserve versions? <strong>Answer:</strong> To reconstruct what was available when.</li>
+<li><strong>Retry:</strong> Is repeating a write always safe? <strong>Answer:</strong> No.</li>
+<li><strong>Sink key:</strong> Why define one? <strong>Answer:</strong> To support documented duplicate and update handling.</li>
+<li><strong>Partial failure:</strong> Should a batch silently appear complete? <strong>Answer:</strong> No.</li>
+<li><strong>Counts:</strong> Why retain them? <strong>Answer:</strong> To reconcile inputs, outputs and failures.</li>
+<li><strong>Secrets:</strong> Include them in manifest? <strong>Answer:</strong> No.</li>
+<li><strong>Raw input:</strong> Why retain where permitted? <strong>Answer:</strong> For lineage and reprocessing.</li>
+<li><strong>Hash:</strong> Does it prove authenticity by itself? <strong>Answer:</strong> No.</li>
+<li><strong>Version:</strong> Why record Python and dependencies? <strong>Answer:</strong> To support compatible replay.</li>
+<li><strong>Floating point:</strong> Can order change last digits? <strong>Answer:</strong> Yes.</li>
+<li><strong>Tolerance:</strong> When useful? <strong>Answer:</strong> When numerical equivalence is required rather than exact bytes.</li>
+<li><strong>Schema:</strong> Can a unit change be breaking? <strong>Answer:</strong> Yes.</li>
+<li><strong>Market calendar:</strong> Validated by this example? <strong>Answer:</strong> No.</li>
+<li><strong>Corporate actions:</strong> Validated? <strong>Answer:</strong> No.</li>
+<li><strong>External writes:</strong> Performed here? <strong>Answer:</strong> No.</li>
+<li><strong>Reproducible:</strong> Does it mean correct? <strong>Answer:</strong> No.</li>
+<li><strong>Resource limits:</strong> Needed for untrusted input? <strong>Answer:</strong> Yes, according to the environment.</li>
+<li><strong>Tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Production:</strong> Does this example certify readiness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="13-troubleshooting">13. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input hash changes</td>
+<td>Bytes, encoding or whitespace changed</td>
+<td>Compare raw source versions</td>
+</tr>
+<tr class="even">
+<td>Output differs on replay</td>
+<td>Code, context, input or ordering changed</td>
+<td>Compare manifest and environment</td>
+</tr>
+<tr class="odd">
+<td>Duplicate records after retry</td>
+<td>Sink write is not idempotent</td>
+<td>Review key, transaction and retry policy</td>
+</tr>
+<tr class="even">
+<td>Historical output changes</td>
+<td>Source correction or revision</td>
+<td>Inspect point-in-time lineage</td>
+</tr>
+<tr class="odd">
+<td>Batch fails on valid-looking price</td>
+<td>Type or domain contract mismatch</td>
+<td>Inspect schema and source representation</td>
+</tr>
+<tr class="even">
+<td>Same output but questionable result</td>
+<td>Wrong model or source assumption</td>
+<td>Independently validate semantics</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-publication-status">14. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.13 — Avoiding Look-Ahead and Data Leakage.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+<li><a href="https://docs.python.org/3/library/json.html">Python json</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.11-data-quality-checks.html">Previous · 19.11 — Data Quality Checks</a><a href="19.13-avoiding-look-ahead-and-data-leakage.html">Next · 19.13 — Avoiding Look-Ahead and Data Leakage</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

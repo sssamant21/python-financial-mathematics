@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.3 — Probability Rules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="143--probability-rules">14.3 — Probability Rules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Apply probability axioms and derived rules to financial events; compute complements, unions, intersections, and conditional probabilities; distinguish mutually exclusive from independent events; use the law of total probability and Bayes' rule; and implement a validated Python event-probability engine.</p>
+<h2 id="1-why-probability-rules-matter">1. Why probability rules matter</h2>
+<p>Financial risk questions often combine events: a market decline, a borrower default, a liquidity shock, or an insurance claim. Reliable analysis requires rules for combining and comparing probabilities without double-counting outcomes.</p>
+<p>A probability model starts with a sample space Ω and events A and B that are subsets of Ω.</p>
+<h2 id="2-three-probability-axioms">2. Three probability axioms</h2>
+<p>The foundational rules are:</p>
+<ol type="1">
+<li><strong>Nonnegativity:</strong> P(A) ≥ 0 for every event A.</li>
+<li><strong>Normalization:</strong> P(Ω) = 1.</li>
+<li><strong>Countable additivity:</strong> For pairwise disjoint events A₁,A₂,..., the probability of their union equals the sum of their probabilities.</li>
+</ol>
+<p>In a finite discrete model, assigning nonnegative probabilities to every elementary outcome that sum to one satisfies these axioms.</p>
+<p>From these axioms follow P(∅)=0, P(A)≤1, and other useful identities.</p>
+<h2 id="3-complement-rule">3. Complement rule</h2>
+<p>The complement Aᶜ contains outcomes not in A:</p>
+<p><strong>P(Aᶜ) = 1 − P(A).</strong></p>
+<h3 id="worked-example-a--no-default">Worked example A — No default</h3>
+<p>If the probability that a borrower defaults within one year is 4%, the probability of <strong>no default over that same horizon</strong> is:</p>
+<p><strong>1−0.04=0.96=96%.</strong></p>
+<p>The horizon and default definition must match.</p>
+<h2 id="4-addition-rule-for-disjoint-events">4. Addition rule for disjoint events</h2>
+<p>If A and B are mutually exclusive:</p>
+<p><strong>P(A∪B) = P(A)+P(B).</strong></p>
+<h3 id="worked-example-b--exclusive-market-states">Worked example B — Exclusive market states</h3>
+<p>Suppose P(up)=50%, P(flat)=20%, and P(down)=30%. These states are mutually exclusive.</p>
+<p><strong>P(up or flat)=0.50+0.20=70%.</strong></p>
+<p>Do not apply simple addition to overlapping events.</p>
+<h2 id="5-general-addition-rule-and-inclusionexclusion">5. General addition rule and inclusion–exclusion</h2>
+<p>For any two events:</p>
+<p><strong>P(A∪B)=P(A)+P(B)−P(A∩B).</strong></p>
+<p>The intersection term corrects for outcomes counted in both A and B.</p>
+<h3 id="worked-example-c--market-and-credit-stress">Worked example C — Market and credit stress</h3>
+<p>Assume P(market stress)=20%, P(default)=13%, and P(both)=5%.</p>
+<p><strong>P(stress or default)=0.20+0.13−0.05=0.28=28%.</strong></p>
+<p>For three events, inclusion–exclusion extends to:</p>
+<p><strong>P(A∪B∪C)=P(A)+P(B)+P(C)−P(A∩B)−P(A∩C)−P(B∩C)+P(A∩B∩C).</strong></p>
+<h2 id="6-monotonicity-and-useful-bounds">6. Monotonicity and useful bounds</h2>
+<p>If A is a subset of B, then:</p>
+<p><strong>P(A)≤P(B).</strong></p>
+<p>For any A and B:</p>
+<p><strong>max(0,P(A)+P(B)−1) ≤ P(A∩B) ≤ min(P(A),P(B)).</strong></p>
+<p>These are useful consistency checks when scenario estimates come from different sources.</p>
+<p>For example, if P(A)=0.8 and P(B)=0.7, their intersection must be at least 0.5. Reporting a 0.1 joint probability would violate basic probability rules.</p>
+<h2 id="7-conditional-probability">7. Conditional probability</h2>
+<p>When P(B)&gt;0:</p>
+<p><strong>P(A|B)=P(A∩B)/P(B).</strong></p>
+<p>This measures the probability of A <strong>within the subset of outcomes where B occurs</strong>.</p>
+<h3 id="worked-example-d--default-during-stress">Worked example D — Default during stress</h3>
+<p>With P(default and stress)=5% and P(stress)=20%:</p>
+<p><strong>P(default|stress)=0.05/0.20=25%.</strong></p>
+<p>The unconditional probability of default remains 13% in this model.</p>
+<p>If P(B)=0, the elementary conditional probability ratio is undefined.</p>
+<h2 id="8-multiplication-rule">8. Multiplication rule</h2>
+<p>Rearranging conditional probability gives:</p>
+<p><strong>P(A∩B)=P(A|B)P(B).</strong></p>
+<p>Equivalently:</p>
+<p><strong>P(A∩B)=P(B|A)P(A).</strong></p>
+<p>This works without assuming independence.</p>
+<h3 id="worked-example-e--joint-event">Worked example E — Joint event</h3>
+<p>If a recession has probability 20% and the conditional probability of default during recession is 25%:</p>
+<p><strong>P(recession and default)=0.20×0.25=5%.</strong></p>
+<h2 id="9-independence-versus-mutual-exclusivity">9. Independence versus mutual exclusivity</h2>
+<p>A and B are independent when:</p>
+<p><strong>P(A∩B)=P(A)P(B).</strong></p>
+<p>If market stress and default were independent with probabilities 20% and 13%, their joint probability would be:</p>
+<p><strong>0.20×0.13=2.6%.</strong></p>
+<p>But the scenario model gives 5%, so the events are <strong>dependent</strong>.</p>
+<p>Mutually exclusive events with positive probabilities cannot be independent. Their intersection is zero, whereas the product of their probabilities is positive.</p>
+<h2 id="10-law-of-total-probability">10. Law of total probability</h2>
+<p>Suppose B₁,...,Bₙ form a partition of Ω and all conditioning probabilities are defined. Then:</p>
+<p><strong>P(A)=Σ P(A|Bᵢ)P(Bᵢ).</strong></p>
+<h3 id="worked-example-f--credit-risk-by-market-regime">Worked example F — Credit risk by market regime</h3>
+<p>Let P(stress)=20%, P(normal)=80%, P(default|stress)=25%, and P(default|normal)=10%.</p>
+<p><strong>P(default)=0.25(0.20)+0.10(0.80)=0.05+0.08=0.13=13%.</strong></p>
+<p>This reconciles conditional default assumptions to the overall default probability.</p>
+<h2 id="11-bayes-rule">11. Bayes' rule</h2>
+<p>For P(A)&gt;0:</p>
+<p><strong>P(B|A)=P(A|B)P(B)/P(A).</strong></p>
+<h3 id="worked-example-g--probability-of-stress-given-default">Worked example G — Probability of stress given default</h3>
+<p>Using the same scenario:</p>
+<p><strong>P(stress|default)=0.25×0.20/0.13≈38.46%.</strong></p>
+<p>Notice the distinction:</p>
+<ul>
+<li>P(default|stress)=25%.</li>
+<li>P(stress|default)≈38.46%.</li>
+</ul>
+<p>These are not interchangeable.</p>
+<h2 id="12-a-complete-joint-financial-model">12. A complete joint financial model</h2>
+<p>Consider four mutually exclusive market/borrower outcomes:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Joint outcome</th>
+<th style="text-align: right;">Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normal, no default</td>
+<td style="text-align: right;">72%</td>
+</tr>
+<tr class="even">
+<td>Normal, default</td>
+<td style="text-align: right;">8%</td>
+</tr>
+<tr class="odd">
+<td>Stress, no default</td>
+<td style="text-align: right;">15%</td>
+</tr>
+<tr class="even">
+<td>Stress, default</td>
+<td style="text-align: right;">5%</td>
+</tr>
+</tbody>
+</table>
+</div><p>The probabilities sum to 100%.</p>
+<p>From this table:</p>
+<ul>
+<li>P(stress)=20%.</li>
+<li>P(default)=13%.</li>
+<li>P(stress and default)=5%.</li>
+<li>P(stress or default)=28%.</li>
+<li>P(default|stress)=25%.</li>
+<li>P(default|normal)=10%.</li>
+<li>P(stress|default)=5/13≈38.46%.</li>
+</ul>
+<p>Every calculation can be checked against the same underlying joint distribution.</p>
+<h2 id="13-python-hands-on-lab">13. Python hands-on lab</h2>
+<p>Save as <strong>probability_rules.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python probability_rules.py
+python -m compileall -q probability_rules.py</code></pre>
+<p>The standard-library lab validates discrete distributions, computes event probabilities and complements, calculates union/intersection and conditional probabilities, and checks independence. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Use finite numeric weights and event labels declared in the distribution. Weights within 1e−12 of unit mass are normalized using exact fractions; returned probabilities are floats. Independence is exact by default for the supplied decimal weights. A nonzero tolerance asks whether the discrepancy is within an absolute threshold, which is not proof of independence and can hide relative discrepancies in rare events.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Iterable, Mapping, Sequence, Hashable, TypeVar
+K = TypeVar("K", bound=Hashable)
+from fractions import Fraction
+import unittest
+
+def _unit(value: float) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 &lt;= value &lt;= 1:
+        raise ValueError("require a finite numeric value between 0 and 1")
+    return Fraction(str(value))
+
+def validate(weights: Mapping[K, float]) -&gt; dict[K, Fraction]:
+    if not weights:
+        raise ValueError("empty distribution")
+    exact = {key: _unit(p) for key, p in weights.items()}
+    mass = sum(exact.values(), Fraction(0))
+    if abs(mass - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("probabilities must sum to 1 within 1e-12")
+    return {key: p / mass for key, p in exact.items()}
+
+def _event(distribution: Mapping[K, Fraction], selected: Iterable[K]) -&gt; set[K]:
+    selected = set(selected)
+    if not selected.issubset(distribution):
+        raise ValueError("event outside sample space")
+    return selected
+
+def _mass(distribution: Mapping[K, Fraction], selected: Iterable[K]) -&gt; Fraction:
+    return sum((distribution[key] for key in selected), Fraction(0))
+
+def probability(weights: Mapping[K, float], event: Iterable[K]) -&gt; float:
+    d = validate(weights)
+    return float(_mass(d, _event(d, event)))
+
+def complement(weights: Mapping[K, float], event: Iterable[K]) -&gt; float:
+    d = validate(weights)
+    return float(1 - _mass(d, _event(d, event)))
+
+def union_probability(weights: Mapping[K, float], a: Iterable[K], b: Iterable[K]) -&gt; float:
+    d = validate(weights)
+    return float(_mass(d, _event(d, a) | _event(d, b)))
+
+def intersection_probability(weights: Mapping[K, float], a: Iterable[K], b: Iterable[K]) -&gt; float:
+    d = validate(weights)
+    return float(_mass(d, _event(d, a) &amp; _event(d, b)))
+
+def conditional_probability(weights: Mapping[K, float], a: Iterable[K], given: Iterable[K]) -&gt; float:
+    d = validate(weights)
+    a, given = _event(d, a), _event(d, given)
+    denominator = _mass(d, given)
+    if denominator == 0:
+        raise ValueError("conditioning event has zero probability")
+    return float(_mass(d, a &amp; given) / denominator)
+
+def independent(weights: Mapping[K, float], a: Iterable[K], b: Iterable[K], tolerance: float = 0) -&gt; bool:
+    d = validate(weights)
+    a, b = _event(d, a), _event(d, b)
+    exact_tolerance = _unit(tolerance)
+    return abs(_mass(d, a &amp; b) - _mass(d, a) * _mass(d, b)) &lt;= exact_tolerance
+
+class ProbabilityRulesTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.weights={"normal_ok":.72,"normal_default":.08,
+                      "stress_ok":.15,"stress_default":.05}
+        self.stress={"stress_ok","stress_default"}
+        self.default={"normal_default","stress_default"}
+    def test_01_total(self) -&gt; None: self.assertAlmostEqual(probability(self.weights,self.weights),1)
+    def test_02_empty(self) -&gt; None: self.assertEqual(probability(self.weights,[]),0)
+    def test_03_complement(self) -&gt; None: self.assertAlmostEqual(complement(self.weights,self.stress),.8)
+    def test_04_stress(self) -&gt; None: self.assertAlmostEqual(probability(self.weights,self.stress),.2)
+    def test_05_default(self) -&gt; None: self.assertAlmostEqual(probability(self.weights,self.default),.13)
+    def test_06_intersection(self) -&gt; None: self.assertAlmostEqual(intersection_probability(self.weights,self.stress,self.default),.05)
+    def test_07_union(self) -&gt; None: self.assertAlmostEqual(union_probability(self.weights,self.stress,self.default),.28)
+    def test_08_conditional(self) -&gt; None: self.assertAlmostEqual(conditional_probability(self.weights,self.default,self.stress),.25)
+    def test_09_dependent(self) -&gt; None: self.assertFalse(independent(self.weights,self.stress,self.default))
+    def test_10_disjoint_addition(self) -&gt; None:
+        a={"normal_ok"}
+        b={"stress_ok"}
+        self.assertAlmostEqual(union_probability(self.weights,a,b),.87)
+    def test_11_invalid_weights(self) -&gt; None:
+        with self.assertRaises(ValueError): probability({"a":.7,"b":.4},{"a"})
+    def test_12_invalid_events(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:probability(self.weights,{"missing"}),
+                   lambda:conditional_probability(self.weights,self.default,set()),
+                   lambda:probability({"a":float("nan")},{"a"}))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(ProbabilityRulesTests)
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful():
+        raise SystemExit(1)</code></pre>
+<h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Probability bound:</strong> An event has probability 1.2. <strong>Answer:</strong> Invalid; probabilities must be in [0,1].</p></li>
+<li><p><strong>Certain event:</strong> P(Ω)=? <strong>Answer:</strong> 1.</p></li>
+<li><p><strong>Impossible event:</strong> P(∅)=? <strong>Answer:</strong> 0.</p></li>
+<li><p><strong>Complement:</strong> P(default)=.04. <strong>Answer:</strong> P(no default)=.96.</p></li>
+<li><p><strong>Disjoint addition:</strong> P(A)=.2 and P(B)=.3; A,B disjoint. <strong>Answer:</strong> P(A∪B)=.5.</p></li>
+<li><p><strong>Overlapping union:</strong> P(A)=.4,P(B)=.3,P(A∩B)=.1. <strong>Answer:</strong> P(A∪B)=.6.</p></li>
+<li><p><strong>Intersection recovery:</strong> P(A∪B)=.7,P(A)=.5,P(B)=.4. <strong>Answer:</strong> P(A∩B)=.2.</p></li>
+<li><p><strong>Subset monotonicity:</strong> A⊆B. <strong>Answer:</strong> P(A)≤P(B).</p></li>
+<li><p><strong>At least one event:</strong> P(neither A nor B)=.45. <strong>Answer:</strong> P(A∪B)=.55.</p></li>
+<li><p><strong>Exactly one:</strong> P(A)=.4,P(B)=.3,P(A∩B)=.1. <strong>Answer:</strong> P(exactly one)=.4+.3−2(.1)=.5.</p></li>
+<li><p><strong>Both events:</strong> P(A)=.6,P(B)=.5, independent. <strong>Answer:</strong> P(A∩B)=.3.</p></li>
+<li><p><strong>Independent union:</strong> P(A)=.6,P(B)=.5, independent. <strong>Answer:</strong> P(A∪B)=.6+.5−.3=.8.</p></li>
+<li><p><strong>Conditional default:</strong> P(default∩stress)=.05, P(stress)=.20. <strong>Answer:</strong> P(default|stress)=.25.</p></li>
+<li><p><strong>Conditional stress:</strong> P(default∩stress)=.05, P(default)=.13. <strong>Answer:</strong> P(stress|default)=.05/.13≈38.46%.</p></li>
+<li><p><strong>Dependence check:</strong> P(A)=.2,P(B)=.13,P(A∩B)=.05. <strong>Answer:</strong> Dependent because .05≠.026.</p></li>
+<li><p><strong>Total probability:</strong> P(stress)=.2, P(default|stress)=.25, P(default|normal)=.1. <strong>Answer:</strong> P(default)=.2(.25)+.8(.1)=.13.</p></li>
+<li><p><strong>Bayes inversion:</strong> P(default)=.13,P(stress|default)=.05/.13. <strong>Answer:</strong> P(default∩stress)=.05.</p></li>
+<li><p><strong>Two independent survivals:</strong> P(default A)=.02, P(default B)=.03. <strong>Answer:</strong> P(neither defaults)=.98×.97=.9506.</p></li>
+<li><p><strong>At least one default:</strong> Same independent loans. <strong>Answer:</strong> 1−.9506=.0494=4.94%.</p></li>
+<li><p><strong>Three-state distribution:</strong> Weights .5,.2,.3. <strong>Answer:</strong> Valid; sum 1.</p></li>
+<li><p><strong>Invalid distribution:</strong> Weights .5,.2,.4. <strong>Answer:</strong> Invalid; sum 1.1.</p></li>
+<li><p><strong>No conditional probability:</strong> P(B)=0. <strong>Answer:</strong> P(A|B) is undefined by elementary ratio formula.</p></li>
+<li><p><strong>Mutually exclusive vs independent:</strong> P(A)&gt;0,P(B)&gt;0 and A∩B=∅. <strong>Answer:</strong> Not independent because P(A)P(B)&gt;0.</p></li>
+<li><p><strong>Risk report audit:</strong> Market stress and default overlap. <strong>Answer:</strong> Use inclusion–exclusion; do not sum marginal probabilities without subtracting overlap.</p></li>
+</ol>
+<h2 id="15-applied-mini-project--credit-stress-probability-validator">15. Applied mini-project — Credit stress probability validator</h2>
+<p>Build a small risk-control report using the four-outcome joint distribution above.</p>
+<h3 id="tasks">Tasks</h3>
+<ol type="1">
+<li>Verify the probability distribution totals 100%.</li>
+<li>Define stress and default as events.</li>
+<li>Calculate each event's probability.</li>
+<li>Calculate their intersection and union.</li>
+<li>Calculate conditional default rates in stress and normal regimes.</li>
+<li>Use total probability to reconstruct the 13% default rate.</li>
+<li>Use Bayes' rule to calculate P(stress|default).</li>
+<li>Check the independence condition.</li>
+<li>Test that an invalid event is rejected.</li>
+<li>Produce a reconciliation table with formulas and assumptions.</li>
+</ol>
+<h3 id="acceptance-checkpoints">Acceptance checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P(stress)</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="even">
+<td>P(default)</td>
+<td style="text-align: right;">13%</td>
+</tr>
+<tr class="odd">
+<td>P(both)</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="even">
+<td>P(either)</td>
+<td style="text-align: right;">28%</td>
+</tr>
+<tr class="odd">
+<td>P(default given stress)</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr class="even">
+<td>P(default given normal)</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="odd">
+<td>P(stress given default)</td>
+<td style="text-align: right;">38.46%</td>
+</tr>
+<tr class="even">
+<td>Independence</td>
+<td style="text-align: right;">False</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="operational-acceptance">Operational acceptance</h3>
+<p>The report must record scenario version, event definitions, source probabilities, numerical tolerance, test results, and the distinction between hypothetical and empirically estimated probabilities.</p>
+<h2 id="16-common-mistakes-and-troubleshooting">16. Common mistakes and troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Mistake</th>
+<th>Why it fails</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Add overlapping event probabilities</td>
+<td>Double-counts the intersection</td>
+<td>Use inclusion–exclusion</td>
+</tr>
+<tr class="even">
+<td>Multiply marginal probabilities automatically</td>
+<td>Assumes independence without evidence</td>
+<td>Use conditional probability</td>
+</tr>
+<tr class="odd">
+<td>Reverse a conditional probability</td>
+<td>P(A|B) generally differs from P(B|A)</td>
+<td>Apply Bayes' rule</td>
+</tr>
+<tr class="even">
+<td>Ignore the event horizon</td>
+<td>Monthly and annual probabilities differ</td>
+<td>State a consistent horizon</td>
+</tr>
+<tr class="odd">
+<td>Condition on a zero-probability event</td>
+<td>Denominator is zero</td>
+<td>Report undefined under elementary formula</td>
+</tr>
+<tr class="even">
+<td>Mix model scenarios and observed frequencies</td>
+<td>Misrepresents uncertainty</td>
+<td>Label estimates and assumptions</td>
+</tr>
+<tr class="odd">
+<td>Accept invalid weights</td>
+<td>Violates probability axioms</td>
+<td>Validate finite nonnegative weights totaling one</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-production-and-sre-considerations">17. Production and SRE considerations</h2>
+<p>Probability engines should validate input distributions, maintain event definitions as versioned configuration, enforce stable numerical tolerances, capture data lineage, and provide clear error handling. Changes in scenario weights can alter downstream expected-loss estimates; review and document such changes before publishing revised risk metrics.</p>
+<p>For real-world risk decisions, test sensitivity to model assumptions, dependence, rare events, and regime changes. Mathematically consistent probabilities are necessary but not sufficient for a well-calibrated financial model.</p>
+<h2 id="18-completion-and-next-section">18. Completion and next section</h2>
+<p>Probability rules provide the foundation for reasoning about financial events without logical contradictions or double counting. Conditional probability and independence will receive more detailed treatment in the next sections.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.4 — Conditional Probability.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability">OpenStax Introductory Statistics 2e §3.3, probability rules</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter1/1_4_3_bayes_rule.php">Pishro-Nik, Introduction to Probability, §1.4.3, Bayes’ rule</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.02-sample-spaces-and-events.html">Previous · 14.2 — Sample Spaces and Events</a><a href="14.04-conditional-probability.html">Next · 14.4 — Conditional Probability</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

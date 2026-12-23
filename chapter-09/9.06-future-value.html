@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.6 — Future Value</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="96--future-value">9.6 — Future Value</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate the future value of a single amount, identify its start and target dates, compare alternatives at a common future date, distinguish an equivalent value from an actual cash flow, and implement checked forward valuation in Python.</p>
+<h2 id="specify-the-date-of-the-answer">Specify the date of the answer</h2>
+<p>Future value expresses an amount at a later valuation date under a stated accumulation rule. Section 9.4 derived compound accumulation through changing account balances; this section uses that rule to translate one dated amount and compare alternatives.</p>
+<p>For amount P available at time 0, constant effective rate i per period, and n matching whole periods,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>F</mi><msub><mi>V</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{FV_n=P(1+i)^n}.</annotation></semantics></math></span></p>
+<p>The California State Board of Equalization's future-worth lesson describes this single-amount factor and emphasizes matching the rate to the period unit [1]. The formula assumes retained interest. It does not include later deposits or withdrawals.</p>
+<p>Our examples use synthetic amounts in one illustrative currency, constant rates, whole periods, and no fees, taxes, default, or interim external payments. The supplied rate defines a scenario; a computed future value is not evidence that the rate will be earned.</p>
+<h2 id="an-original-worked-example">An original worked example</h2>
+<p>Translate 7,500 USD today to the end of year 4 at an assumed 4.5% effective annual rate:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><msub><mi>V</mi><mn>4</mn></msub><mo>=</mo><mn>7500</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.045</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>4</mn></msup><mo>=</mo><mn>7500</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.192518600625</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8943.8895046875</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">FV_4=7500(1.045)^4
+=7500(1.192518600625)
+=8943.8895046875.</annotation></semantics></math></span></p>
+<p>The year-4 equivalent is <strong>8,943.89 USD</strong> when displayed to cents. Total model growth is 8,943.8895046875−7,500 = 1,443.8895046875 USD. The future value includes the original amount; growth is only the difference.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th style="text-align: right;">Value</th>
+<th>Date or unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Starting amount</td>
+<td style="text-align: right;">7,500 USD</td>
+<td>Time 0</td>
+</tr>
+<tr class="even">
+<td>Effective rate</td>
+<td style="text-align: right;">.045</td>
+<td>Per year</td>
+</tr>
+<tr class="odd">
+<td>Elapsed term</td>
+<td style="text-align: right;">4</td>
+<td>Whole years</td>
+</tr>
+<tr class="even">
+<td>Accumulation factor</td>
+<td style="text-align: right;">1.192518600625</td>
+<td>Dimensionless</td>
+</tr>
+<tr class="odd">
+<td>Future equivalent</td>
+<td style="text-align: right;">8,943.8895046875 USD</td>
+<td>End of year 4</td>
+</tr>
+</tbody>
+</table>
+</div><p>Carry unrounded values through calculations. Formatting a result to cents does not specify a contractual rule for rounding annual interest credits. A contract that rounds each credit separately may produce a different balance.</p>
+<h2 id="count-elapsed-periods-not-the-target-label">Count elapsed periods, not the target label</h2>
+<p>An amount can begin at time s rather than time 0. With the same effective rate in each intervening period, its equivalent at time T≥s is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 3"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>T</mi></msub><mo>=</mo><msub><mi>P</mi><mi>s</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>T</mi><mo>−</mo><mi>s</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_T=P_s(1+i)^{T-s}.</annotation></semantics></math></span></p>
+<p>Suppose 2,000 becomes available at year 2 and the target date is year 5. At 5% effective annually there are <strong>three</strong> accumulation periods:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>5</mn></msub><mo>=</mo><mn>2000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>5</mn><mo>−</mo><mn>2</mn></mrow></msup><mo>=</mo><mn>2315.25</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">V_5=2000(1.05)^{5-2}=2315.25.</annotation></semantics></math></span></p>
+<p>Using exponent 5 would give 2,552.563125 and incorrectly grant two years of accumulation before the amount becomes available. Timeline labels are coordinates; the exponent counts the intervening intervals.</p>
+<p>The Python wrapper <code>value_at</code> takes explicit <code>start</code> and <code>target</code> integers to make this distinction visible. It rejects a target before the start because that would be backward valuation, which Section 9.5 handles through present value. These integer coordinates are period counts, not parsed calendar dates.</p>
+<h2 id="compare-alternatives-at-a-common-future-date">Compare alternatives at a common future date</h2>
+<p>Consider receiving A=7,500 at time 0 or B=8,000 at year 2. Compare both at year 4, assuming the same 4.5% effective annual accumulation is available from each receipt date until the target.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Alternative</th>
+<th style="text-align: right;">Receipt time</th>
+<th style="text-align: right;">Accumulation periods to year 4</th>
+<th style="text-align: right;">Equivalent at year 4, USD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A: 7,500</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8,943.8895046875</td>
+</tr>
+<tr class="even">
+<td>B: 8,000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8,736.2000000000</td>
+</tr>
+</tbody>
+</table>
+</div><p>A exceeds B by approximately 207.689505 USD at year 4 under these assumptions. Comparing their original printed amounts alone would omit timing. Do not accumulate B for four periods merely because A was accumulated for four; the <strong>target date</strong> is shared, while their elapsed terms differ.</p>
+<p>Discounting both year-4 equivalents to the same earlier date at the same rate preserves the ranking because both are divided by the same positive factor. This is a consistency property of the model. It does not settle practical differences in uncertainty, liquidity, taxes, currency, or reinvestment opportunities.</p>
+<p>The assumed 4.5% is constant over all intervening periods. Applying one quoted rate to both starting dates is a modeling choice, not an observed forward-rate agreement or a market forecast. Changing-rate models require an explicit sequence of applicable factors.</p>
+<h2 id="signs-and-actual-transactions">Signs and actual transactions</h2>
+<p>This section's helper translates a signed amount without reversing its sign. A positive receipt has a positive forward equivalent; a negative obligation has a negative forward equivalent. The accumulation factor remains positive for i&gt;−1.</p>
+<p>If an investor pays 7,500 into an account now and receives its balance at maturity, the actual timeline records −7,500 now and +8,943.8895046875 at year 4 in this scenario. Passing the initial <strong>payment sign</strong> −7,500 to the helper returns a negative equivalent of that outflow, not an automatically inferred positive maturity receipt. The function translates value; the author constructs the transaction timeline.</p>
+<p>An equivalent amount at year 4 is not an additional payment to append to an existing future receipt. It is a representation at another date. Likewise, retained interest is already included in an accumulated account balance; recording it again as external income would double count it.</p>
+<h2 id="boundaries-and-rate-conventions">Boundaries and rate conventions</h2>
+<p>For a fixed positive starting amount and n&gt;0, raising i within i&gt;−1 raises future value. For positive i, increasing the whole-period horizon raises future value. At zero rate or zero elapsed periods, the equivalent equals the starting amount. With −1&lt;i&lt;0, a positive amount shrinks as the horizon increases; for example, 1,000 becomes 960.4 after two periods at −2%.</p>
+<p>For a negative signed amount, multiplying by a larger positive accumulation factor makes the equivalent more negative. State sign assumptions when describing growth or monotonicity.</p>
+<p>The rate must be effective for the same period counted in n. An annual effective rate should not be divided by 12 and treated automatically as its equivalent monthly effective rate. Nominal quotes, compounding frequency, and continuous compounding receive dedicated treatment later in this chapter. The introductory helper does not infer fractional-period rules, contractual day counts, currency conversion, inflation, or cash-flow additions.</p>
+<p>A nominal future amount and its purchasing power are different quantities. To discuss purchasing power, add an explicit inflation assumption and label the price-date units. The growth formula by itself calculates no inflation adjustment.</p>
+<h2 id="standalone-python-lab">Standalone Python lab</h2>
+<p>Save the complete listing as <code>future_value.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python future_value.py
+python -m compileall -q future_value.py</code></pre>
+<p>On Windows, <code>py -3.12</code> may replace <code>python</code>. No third-party packages are required. Publication checks used Python 3.12.14 on Linux; Windows execution was not performed.</p>
+<p>The standalone function accepts finite real signed amounts and rates greater than −1, rejecting booleans. Periods and date coordinates must be nonnegative integers. The wrapper uses <code>target-start</code> as the term. Zero amounts, zero rates, and zero terms return the supplied amount after validation.</p>
+<p>A nonzero scalar that becomes zero during conversion to float is rejected. This is a finite-precision float implementation. It rejects unsupported accumulation overflow, total underflow, and nonfinite or zero output for a nonzero input. Calculating the factor first can reject extreme cases that another numerical arrangement might support. Even with log1p, nonzero subnormal results can have reduced relative precision. The function does not supply arbitrary-range arithmetic, monetary settlement rounding, or proof of an appropriate financial rate.</p>
+<p>The forward calculation uses the same growth factor as the present-value example in Section 9.5. The direction of the cash flow determines its sign.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Forward equivalence of one signed amount under a fixed periodic rate."""
+import math
+from numbers import Real
+from fractions import Fraction
+import unittest
+
+
+def real(value: object, name: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f'{name} must be real, not bool')
+    try:
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f'{name} outside float range') from exc
+    if result == 0 and value != 0:
+        raise ValueError('nonzero input underflowed during float conversion')
+    if not math.isfinite(result):
+        raise ValueError(f'{name} must be finite')
+    return result
+
+
+def period(value: object, name: str) -&gt; int:
+    if isinstance(value,bool) or not isinstance(value,int):
+        raise TypeError(f'{name} must be an integer, not bool')
+    if value &lt; 0:
+        raise ValueError(f'{name} must be nonnegative')
+    return value
+
+
+def future_value(amount: object, rate: object, periods: object) -&gt; float:
+    p=real(amount,'amount'); r=real(rate,'rate'); n=period(periods,'periods')
+    if r &lt;= -1:
+        raise ValueError('rate must exceed -1')
+    if p == 0 or r == 0 or n == 0:
+        return p
+    try:
+        factor=math.exp(n * math.log1p(r))
+        result=p*factor
+    except OverflowError as exc:
+        raise ValueError('accumulation outside supported float range') from exc
+    if factor &lt;= 0 or not math.isfinite(result) or result == 0:
+        raise ValueError('future value outside supported float range')
+    return result
+
+
+def value_at(amount: object, rate: object, *, start: object, target: object) -&gt; float:
+    start=period(start,'start'); target=period(target,'target')
+    if target &lt; start:
+        raise ValueError('target must be at or after start')
+    return future_value(amount,rate,target-start)
+
+
+class FutureValueTests(unittest.TestCase):
+    def test_01_worked_amount(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            future_value(Fraction(1, 1&lt;&lt;2000), .05, 1)
+        self.assertAlmostEqual(future_value(7500,.045,4),8943.8895046875)
+
+    def test_02_target_elapsed_time(self) -&gt; None:
+        self.assertAlmostEqual(value_at(2000,.05,start=2,target=5),2315.25)
+        self.assertNotAlmostEqual(value_at(2000,.05,start=2,target=5),future_value(2000,.05,5))
+
+    def test_03_common_target_comparison(self) -&gt; None:
+        now=value_at(7500,.045,start=0,target=4)
+        later=value_at(8000,.045,start=2,target=4)
+        self.assertAlmostEqual(later,8736.2)
+        self.assertGreater(now,later)
+        self.assertAlmostEqual(now-later,207.6895046875)
+
+    def test_04_inverse_and_composition(self) -&gt; None:
+        for rate in [.045,0,-.02]:
+            result=future_value(7500,rate,4)
+            self.assertAlmostEqual(result/(1+rate)**4,7500)
+        staged=future_value(future_value(7500,.045,1),.045,3)
+        self.assertAlmostEqual(staged,future_value(7500,.045,4))
+
+    def test_05_zero_and_signed_amounts(self) -&gt; None:
+        self.assertEqual(future_value(7500,.045,0),7500)
+        self.assertEqual(future_value(7500,0,4),7500)
+        self.assertEqual(future_value(0,.045,4),0)
+        self.assertAlmostEqual(future_value(-7500,.045,4),-future_value(7500,.045,4))
+
+    def test_06_ordering_and_negative_rate(self) -&gt; None:
+        self.assertGreater(future_value(7500,.06,4),future_value(7500,.03,4))
+        self.assertGreater(future_value(7500,.045,5),future_value(7500,.045,4))
+        self.assertAlmostEqual(future_value(1000,-.02,2),960.4)
+
+    def test_07_rejected_inputs(self) -&gt; None:
+        for type_args in [(True,.045,4),(7500,'0.045',4),(7500,.045,True),(7500,.045,4.5)]:
+            with self.assertRaises(TypeError): future_value(*type_args)
+        for args in [(float('nan'),.045,4),(7500,float('inf'),4),(7500,-1,4),(7500,.045,-1)]:
+            with self.assertRaises(ValueError): future_value(*args)
+        with self.assertRaises(ValueError): value_at(2000,.05,start=5,target=2)
+        with self.assertRaises(TypeError): value_at(2000,.05,start=True,target=5)
+
+    def test_08_range_and_display(self) -&gt; None:
+        for args in [(1,1,2000),(1,-.5,2000),(1e308,1,2),(5e-324,-.5,1),(10**1000,.05,1)]:
+            with self.assertRaises(ValueError): future_value(*args)
+        self.assertEqual(f'{future_value(7500,.045,4):.2f}','8943.89')
+
+
+if __name__=='__main__':
+    print(f'7500 today at 4.5% effective annually: year-4 FV = {future_value(7500,.045,4):.2f}')
+    unittest.main(verbosity=2)</code></pre>
+<p>Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>7500 today at 4.5% effective annually: year-4 FV = 8943.89</code></pre>
+<p>Eight tests pass, and compilation succeeds. The checks cover the worked amount, elapsed-time coordinates, the common-target comparison, inverse and composition identities, zero and signed amounts, conditional ordering and negative rates, rejected inputs, selected numerical limits, and display rounding. Tables provide the dated comparisons; no chart export or visual-inspection claim is made.</p>
+<h2 id="practice-with-answers">Practice with answers</h2>
+<ol type="1">
+<li>Translate 3,000 today to year 2 at 6% effective annually. <strong>Answer:</strong> 3,370.80 at year 2; growth is 370.80.</li>
+<li>Translate 3,000 available at year 2 to year 4 at the same rate. <strong>Answer:</strong> also 3,370.80, because the elapsed term is two periods. The target-date label alone does not determine the exponent.</li>
+<li>Compare 1,000 now with 1,050 at year 1 using a year-2 target and 5% effective annual accumulation. <strong>Answer:</strong> both equal 1,102.50 at year 2 under matching assumptions.</li>
+<li>Translate a signed obligation of −1,000 forward one period at 5%. <strong>Answer:</strong> −1,050. This is its signed forward equivalent, not an automatically generated receipt.</li>
+<li>What information is missing from “invest at 6% for 12”? <strong>Answer:</strong> the rate convention, term unit, period matching, starting and target dates, retained-interest treatment, and any cash-flow or fee assumptions need clarification before valuation.</li>
+</ol>
+<p>Next: <strong>9.7 — Discount Factors</strong>.</p>
+<h2 id="references-and-source-review">References and source review</h2>
+<ol type="1">
+<li><a href="https://www.boe.ca.gov/info/tvm/lesson2.html">California State Board of Equalization — Time Value of Money, Lesson 2: Future Worth of $1</a>. Primary public educational reference for single-amount accumulation and matching rate/period units. Examples, tables, derivations, code, and exercises here are independently developed.</li>
+<li><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 math documentation</a>. Reference for finite-value checking in the implementation.</li>
+<li><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 unittest documentation</a>. Reference for the executable checks.</li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition completed by the author. Review checked elapsed-time coordinates, rate units, common-target comparisons, signed equivalents versus transaction signs, zero and negative rates, input scope, numerical limitations, original examples, references, and listing consistency. Eight tests and compilation passed on the recorded Linux runtime. This author review is not independent certification. No external data, charts, or source prose are reproduced.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.05-present-value.html">Previous · 9.5 — Present Value</a><a href="9.07-discount-factors.html">Next · 9.7 — Discount Factors</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.1 — Loan Mathematics</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="111--loan-mathematics">11.1 — Loan Mathematics</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Describe a loan as a contractual exchange of principal and future payments, distinguish interest from principal repayment, derive the level-payment formula, compute a remaining balance, and implement a reproducible Python reference model.</p>
+<h2 id="1-what-is-a-loan">1. What is a loan?</h2>
+<p>A loan transfers funds from a lender to a borrower today in exchange for promised payments later. In this chapter, the <strong>principal</strong> is the amount initially advanced, the <strong>periodic interest rate</strong> measures the contractual charge per payment period, and the <strong>term</strong> is the number of scheduled payment periods. The payment amount is determined by the loan structure.</p>
+<p>For a borrower, receiving the initial principal is a positive cash flow, while scheduled repayments are negative. From the lender's perspective, signs are reversed.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Borrower timeline, level-payment example
+
+Period          0          1          2         ...         n
+                |----------|----------|--------------------|
+Cash flow      +L         -A         -A                   -A</code></pre>
+<p>Here L is the loan principal and A is the constant end-of-period payment.</p>
+<h2 id="2-basic-loan-assumptions">2. Basic loan assumptions</h2>
+<p>The initial model assumes a fully amortizing loan with:</p>
+<ul>
+<li>a positive principal L;</li>
+<li>a constant, nonnegative effective periodic rate i;</li>
+<li>n positive integer payment periods;</li>
+<li>equal payments A at the <strong>end</strong> of each period;</li>
+<li>no fees, taxes, balloon payment, missed payments, or prepayment;</li>
+<li>exact arithmetic for the derivation, with floating-point approximation in the lab.</li>
+</ul>
+<p>Real loans may include compounding conventions, payment holidays, variable rates, escrow, fees, and contract-specific rounding. Those features must be modeled separately.</p>
+<h2 id="3-present-value-identity">3. Present-value identity</h2>
+<p>At origination, the lender advances L and receives a stream of n payments A. Using the ordinary-annuity formula from Chapter 10:</p>
+<p><strong>L = A × [1 - (1+i)^(-n)] / i</strong>, for i &gt; 0.</p>
+<p>Rearranging:</p>
+<p><strong>A = L × i / [1 - (1+i)^(-n)].</strong></p>
+<p>When i = 0, no interest accrues and the limiting formula is:</p>
+<p><strong>A = L/n.</strong></p>
+<p>This formula is for end-of-period level payments. An annuity-due structure requires different timing.</p>
+<h2 id="4-worked-example">4. Worked example</h2>
+<p>A borrower takes a $10,000 loan with a 0.5% effective monthly rate and 24 monthly end-of-period payments.</p>
+<p><strong>A = 10000 × 0.005 / [1 - (1.005)^(-24)]</strong>, approximately <strong>$443.21 per month</strong>.</p>
+<p>The rate is monthly; it must not be treated as an annual rate. The first month's interest is $10,000 × 0.005 = $50. The first payment covers that interest, and the remainder reduces principal.</p>
+<h2 id="5-interest-and-principal-components">5. Interest and principal components</h2>
+<p>Let B(k-1) be the outstanding balance immediately after payment k-1. At the end of period k:</p>
+<p><strong>Interest(k) = i × B(k-1).</strong></p>
+<p><strong>Principal repaid(k) = A - Interest(k).</strong></p>
+<p><strong>B(k) = B(k-1) + Interest(k) - A.</strong></p>
+<p>With B(0) = L, this recurrence tracks the remaining obligation. For a standard positive-rate fully amortizing loan, principal repayment generally grows over time while interest decreases.</p>
+<h2 id="6-outstanding-balance">6. Outstanding balance</h2>
+<p>Immediately after k scheduled payments, the balance is the present value at time k of the remaining n-k payments:</p>
+<p><strong>B(k) = A × [1 - (1+i)^(-(n-k))] / i</strong>, for i &gt; 0.</p>
+<p>For i = 0, <strong>B(k) = L - kA</strong>. At k = n, the fully amortized balance is zero in exact arithmetic. The prospective formula is often numerically convenient because it avoids subtracting two large accumulated quantities.</p>
+<h2 id="7-financial-interpretation">7. Financial interpretation</h2>
+<p>A payment includes both a financing cost (interest) and a return of borrowed capital (principal). These components are not interchangeable. A borrower may care about affordability and total interest paid; a lender may evaluate present value, credit risk, and cash-flow timing. A nominal quoted rate, APR, and effective periodic rate can differ, so always identify the rate convention.</p>
+<h2 id="8-python-hands-on-lab">8. Python hands-on lab</h2>
+<p>Save as <code>loan_mathematics.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python loan_mathematics.py
+python -m compileall -q loan_mathematics.py</code></pre>
+<p>The reference lab uses <code>math.log1p</code> and <code>math.expm1</code> for improved numerical behavior. It evaluates prospective balances as the principal times the ratio of remaining to original annuity factors, with exact opening and closing endpoints. First-period principal reduction uses the equivalent expression A(1+i)^(-n) at positive rates, avoiding subtraction of nearly equal amounts. This is a bounded float model: nonzero outputs rounded to zero and unsupported factors are rejected. It includes <strong>12 unit tests</strong> for zero-rate and one-period loans, the level-payment formula, initial/final/intermediate balances, first-period interest, payment reconciliation, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Loan mathematics: payment, outstanding balance and independent tests."""
+from __future__ import annotations
+import math
+from collections.abc import Callable
+import json
+import unittest
+
+def validate(principal: float, rate: float, periods: int) -&gt; None:
+    if isinstance(principal, bool) or not isinstance(principal,(int,float)) or not math.isfinite(principal) or principal &lt;= 0:
+        raise ValueError("principal must be finite and positive")
+    if isinstance(rate, bool) or not isinstance(rate,(int,float)) or not math.isfinite(rate) or rate &lt; 0:
+        raise ValueError("periodic rate must be finite and nonnegative")
+    if isinstance(periods, bool) or not isinstance(periods,int) or periods &lt;= 0:
+        raise ValueError("periods must be a positive integer")
+
+def _positive(result: float, label: str) -&gt; float:
+    if not math.isfinite(result) or result &lt;= 0:
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _discount_loss(rate: float, periods: int) -&gt; float:
+    try:
+        return _positive(-math.expm1(-periods*math.log1p(rate)), "discount loss")
+    except OverflowError as exc:
+        raise ValueError("discount loss outside supported range") from exc
+
+def payment(principal: float, rate: float, periods: int) -&gt; float:
+    validate(principal,rate,periods)
+    if rate == 0:
+        result = principal/periods
+    elif periods == 1:
+        result = principal*(1+rate)
+    else:
+        result = principal*(rate/_discount_loss(rate,periods))
+    return _positive(result,"payment")
+
+def balance(principal: float, rate: float, periods: int, completed: int) -&gt; float:
+    validate(principal,rate,periods)
+    if isinstance(completed,bool) or not isinstance(completed,int) or not 0 &lt;= completed &lt;= periods:
+        raise ValueError("completed must be an integer between 0 and periods")
+    if completed == 0:
+        return principal
+    if completed == periods:
+        return 0.0
+    remaining = periods-completed
+    if rate == 0:
+        fraction = remaining/periods
+    else:
+        fraction = _discount_loss(rate,remaining)/_discount_loss(rate,periods)
+    return _positive(principal*fraction,"balance")
+
+def first_period(principal: float, rate: float, periods: int) -&gt; dict[str, float]:
+    p = payment(principal,rate,periods)
+    interest = 0.0 if rate == 0 else _positive(principal*rate,"interest")
+    if periods == 1:
+        repaid = principal
+    elif rate == 0:
+        repaid = p
+    else:
+        # A - iL = A(1+i)^(-n); avoid cancellation of large terms.
+        repaid = _positive(p*math.exp(-periods*math.log1p(rate)),"principal repaid")
+    return {"payment":p,"interest":interest,"principal":repaid,
+            "balance":balance(principal,rate,periods,1)}
+
+class Tests(unittest.TestCase):
+    def test_01_zero_rate_payment(self) -&gt; None:
+        self.assertEqual(payment(1200,0,12),100)
+    def test_02_one_period(self) -&gt; None:
+        self.assertAlmostEqual(payment(100,.1,1),110)
+    def test_03_payment_formula(self) -&gt; None:
+        self.assertAlmostEqual(payment(1000,.01,12),1000*.01/(1-1.01**-12))
+    def test_04_initial_balance(self) -&gt; None:
+        self.assertAlmostEqual(balance(1000,.01,12,0),1000)
+    def test_05_final_balance(self) -&gt; None:
+        self.assertEqual(balance(1000,.01,12,12),0)
+    def test_06_intermediate_balance(self) -&gt; None:
+        p=payment(1000,.01,12)
+        self.assertAlmostEqual(balance(1000,.01,12,1),1000*1.01-p)
+    def test_07_zero_rate_balance(self) -&gt; None:
+        self.assertAlmostEqual(balance(1200,0,12,3),900)
+    def test_08_interest(self) -&gt; None:
+        self.assertAlmostEqual(first_period(1000,.01,12)["interest"],10)
+    def test_09_components(self) -&gt; None:
+        a=first_period(1000,.01,12)
+        self.assertAlmostEqual(a["payment"],a["interest"]+a["principal"])
+    def test_10_positive_principal_reduction(self) -&gt; None:
+        self.assertGreater(first_period(1000,.01,12)["principal"],0)
+    def test_11_bad_inputs(self) -&gt; None:
+        with self.assertRaises(ValueError): payment(0,.01,12)
+        with self.assertRaises(ValueError): payment(100,-.01,12)
+        with self.assertRaises(ValueError): payment(100,.01,0)
+    def test_12_bad_completed(self) -&gt; None:
+        with self.assertRaises(ValueError): balance(100,.01,12,13)
+        with self.assertRaises(ValueError): balance(100,.01,12,json.loads("1.5"))
+        self.assertAlmostEqual(payment(.1,5e-324,1),.1)
+        self.assertAlmostEqual(balance(.1,5e-324,3,1),1/15)
+        self.assertTrue(math.isclose(balance(1e308,0,10**18,10**18-1),1e290))
+        self.assertEqual(balance(1e308,1,1,0),1e308)
+        one = first_period(1,1e308,1)
+        self.assertEqual(one["principal"],1)
+        self.assertEqual(one["balance"],0)
+        cases: tuple[Callable[[], object], ...] = (lambda: payment(5e-324,0,2),
+                     lambda: balance(5e-324,0,2,1),
+                     lambda: first_period(5e-324,.5,1))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__ == "__main__":
+    p=payment(10000,.005,24)
+    print("Payment:",round(p,2))
+    print("Balance after 12:",round(balance(10000,.005,24,12),2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="9-exercises-with-worked-answers">9. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Borrower sign convention:</strong> How is a $1,000 loan advance recorded? <strong>Answer:</strong> +$1,000 at origination.</li>
+<li><strong>Payment sign:</strong> How is a $100 borrower payment recorded? <strong>Answer:</strong> -$100 at the payment date.</li>
+<li><strong>Rate unit:</strong> What rate is required for monthly payment periods? <strong>Answer:</strong> An effective monthly rate consistent with the contract.</li>
+<li><strong>Zero interest:</strong> What is the payment for $1,200 over 12 periods at 0%? <strong>Answer:</strong> $100.</li>
+<li><strong>One-period loan:</strong> What repays $100 after one period at 10%? <strong>Answer:</strong> $110.</li>
+<li><strong>Annuity identity:</strong> Write the PV equation for n equal end-of-period payments. <strong>Answer:</strong> L = A × [1-(1+i)^(-n)]/i for i &gt; 0, and L = nA for i = 0.</li>
+<li><strong>Payment formula:</strong> Solve the annuity identity for A. <strong>Answer:</strong> A = Li/[1-(1+i)^(-n)] for i &gt; 0, and A = L/n for i = 0.</li>
+<li><strong>First interest:</strong> What is first-period interest on $10,000 at 0.5%? <strong>Answer:</strong> $50.</li>
+<li><strong>Principal component:</strong> If payment is $443.21 and interest is $50, what principal is repaid? <strong>Answer:</strong> Approximately $393.21.</li>
+<li><strong>Balance recurrence:</strong> Write the next-balance equation. <strong>Answer:</strong> New balance = old balance + interest - payment.</li>
+<li><strong>Remaining balance:</strong> What is the balance immediately after the final scheduled payment? <strong>Answer:</strong> Zero in the ideal fully amortizing model.</li>
+<li><strong>Loan review:</strong> Why might actual contractual totals differ from the mathematical model? <strong>Answer:</strong> Fees, variable rates, payment timing, and rounding conventions.</li>
+</ol>
+<h2 id="10-review-and-next-section">10. Review and next section</h2>
+<p>This opening section establishes loan cash-flow signs, the fully amortizing level-payment model, interest/principal decomposition, and outstanding-balance mathematics. The twelve-test Python reference lab is included, and editorial review remains open.</p>
+<p><strong>Next:</strong> 11.2 — Principal, Rate, Term, and Payment.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/">CFPB — Mortgage interest rate versus APR</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-10/10.15-exercises-and-applied-problems.html">Previous · 10.15 — Exercises and Applied Problems</a><a href="11.02-principal-rate-term-and-payment.html">Next · 11.2 — Principal, Rate, Term, and Payment</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

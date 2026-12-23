@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.3 — The Python Standard Library</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="53--the-python-standard-library">5.3 — The Python Standard Library</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<h2 id="531-purpose">5.3.1 Purpose</h2>
+<p>The standard library provides general tools for dates, decimal values, files, interchange formats, and testing. Using those tools avoids rebuilding basic infrastructure while leaving financial meaning explicit in your application.</p>
+<p>This section surveys useful modules and combines a few in a small schedule-import lab. The program reads synthetic JSON, validates every event, and produces a fresh canonical representation. It demonstrates that successful parsing is only the first step toward valid financial input.</p>
+<h2 id="532-learning-objectives">5.3.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Distinguish built-ins, standard-library modules, and third-party packages.</li>
+<li>Select library tools for a concrete financial programming task.</li>
+<li>Separate JSON syntax from application schema validation.</li>
+<li>Preserve decimal text without a binary-float intermediate.</li>
+<li>Validate explicit calendar-date formats.</li>
+<li>Read UTF-8 files through pathlib and test with temporary files.</li>
+<li>State what library behavior does not establish about financial correctness.</li>
+</ol>
+<h2 id="533-what-is-included">5.3.3 What Is Included?</h2>
+<p>Built-in names such as len, dict, and sorted are available without an import. Modules such as decimal and json are distributed as part of Python's standard library and are imported when needed. NumPy, pandas, and SciPy are third-party projects, introduced later in this book.</p>
+<p>Standard-library availability can depend on the Python distribution, version, and platform. Consult the documentation matching your runtime rather than assuming every module exists in every environment. This lab uses APIs available in Python 3.10 or later and needs no third-party runtime package.</p>
+<h2 id="534-a-practical-module-map">5.3.4 A Practical Module Map</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Need</th>
+<th>Module</th>
+<th>Application responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Decimal values and controlled arithmetic</td>
+<td>decimal</td>
+<td>Units, precision, rounding, and finiteness policy</td>
+</tr>
+<tr class="even">
+<td>Calendar dates and times</td>
+<td>datetime</td>
+<td>Date format, time zones, settlement and calendar conventions</td>
+</tr>
+<tr class="odd">
+<td>Paths and file access</td>
+<td>pathlib</td>
+<td>Intended location, encoding, permissions, and overwrite policy</td>
+</tr>
+<tr class="even">
+<td>JSON interchange</td>
+<td>json</td>
+<td>Required fields, types, duplicates, and financial validation</td>
+</tr>
+<tr class="odd">
+<td>Delimited records</td>
+<td>csv</td>
+<td>Column schema, dialect, and numeric parsing</td>
+</tr>
+<tr class="even">
+<td>Grouping and counts</td>
+<td>collections</td>
+<td>Identity scope and meaning of counts</td>
+</tr>
+<tr class="odd">
+<td>Iterator tools</td>
+<td>itertools</td>
+<td>Ordering, exhaustion, and size assumptions</td>
+</tr>
+<tr class="even">
+<td>Numerical functions</td>
+<td>math, statistics</td>
+<td>Valid domains, units, and interpretation</td>
+</tr>
+<tr class="odd">
+<td>Automated checks</td>
+<td>unittest</td>
+<td>Independent expected outcomes and useful failure cases</td>
+</tr>
+<tr class="even">
+<td>Disposable test resources</td>
+<td>tempfile</td>
+<td>Resource lifetime and cleanup</td>
+</tr>
+</tbody>
+</table>
+</div><p>This map identifies candidate tools, not a complete financial platform. A date class does not know exchange holidays; a statistics function does not detect biased input; a JSON decoder does not verify a portfolio schema.</p>
+<h2 id="535-decimal-and-date-boundaries">5.3.5 Decimal and Date Boundaries</h2>
+<p>Run the three introductory Python blocks in order in one session.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+from datetime import date
+
+amount = Decimal("12.50")
+payment_date = date.fromisoformat("2028-02-29")
+assert str(amount) == "12.50"
+assert payment_date.isoformat() == "2028-02-29"</code></pre>
+<p>Constructing Decimal from supplied decimal text avoids first converting through float. Arithmetic still needs a numeric context and rounding policy; this lab performs no amount arithmetic.</p>
+<p>The lab accepts exactly YYYY-MM-DD. It checks that spelling before calling fromisoformat because the library may accept additional ISO forms. The date constructor/parser verifies calendar validity; no holiday adjustment or year-fraction calculation is implied.</p>
+<h2 id="536-json-is-a-transport-representation">5.3.6 JSON Is a Transport Representation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import json
+
+encoded = json.dumps({"payment_date": payment_date.isoformat(), "amount": str(amount)})
+parsed = json.loads(encoded)
+assert parsed == {"payment_date": "2028-02-29", "amount": "12.50"}
+assert isinstance(parsed["amount"], str)</code></pre>
+<p>The wire schema uses strings for amounts and dates. Default JSON encoding does not automatically preserve Decimal and date objects as those Python types. Explicit conversion documents the intended representation.</p>
+<p>A numeric JSON amount is rejected by the lab even if it looks correct. This is a chosen interchange contract, not a claim that JSON numbers cannot be decoded using a custom Decimal parser. Likewise, a parseable string such as Infinity is not an acceptable financial amount here.</p>
+<h2 id="537-files-and-resource-lifetime">5.3.7 Files and Resource Lifetime</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "sample.json"
+    path.write_text(encoded, encoding="utf-8")
+    assert json.loads(path.read_text(encoding="utf-8")) == parsed</code></pre>
+<p>Path constructs the location; read_text and write_text perform I/O. The example uses a disposable directory so it does not overwrite an existing report. File errors are not converted into empty schedules: absent input and an intentionally empty schedule mean different things.</p>
+<h2 id="538-lab-contract--read-a-dated-schedule">5.3.8 Lab Contract — Read a Dated Schedule</h2>
+<p>Save the complete block below as standard_library_lab.py. It is independent of earlier lab files.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Wire document</td>
+<td>JSON object with exactly schedule_id, currency, events</td>
+</tr>
+<tr class="even">
+<td>schedule_id and event_id</td>
+<td>Exact nonempty unpadded strings</td>
+</tr>
+<tr class="odd">
+<td>currency</td>
+<td>USD or EUR, one currency per schedule</td>
+</tr>
+<tr class="even">
+<td>Perspective</td>
+<td>Investor: negative paid, positive received; fixed by this lab contract</td>
+</tr>
+<tr class="odd">
+<td>events</td>
+<td>JSON array of objects with exactly event_id, payment_date, amount</td>
+</tr>
+<tr class="even">
+<td>Event identity</td>
+<td>Unique across the supplied schedule</td>
+</tr>
+<tr class="odd">
+<td>payment_date</td>
+<td>String spelled YYYY-MM-DD and a valid calendar date</td>
+</tr>
+<tr class="even">
+<td>amount</td>
+<td>Nonempty unpadded Decimal-parsable string, finite; signed and zero accepted</td>
+</tr>
+<tr class="odd">
+<td>Duplicate JSON member names</td>
+<td>Rejected at every object level before schema validation</td>
+</tr>
+<tr class="even">
+<td>Nonstandard NaN/Infinity JSON tokens</td>
+<td>Rejected before schema validation</td>
+</tr>
+<tr class="odd">
+<td>Canonical result</td>
+<td>Fresh wrapper, date objects, Decimal amounts, events in source order</td>
+</tr>
+<tr class="even">
+<td>Empty events</td>
+<td>Accepted; schedule metadata preserved</td>
+</tr>
+<tr class="odd">
+<td>File read</td>
+<td>Explicit UTF-8; file/encoding exceptions propagate</td>
+</tr>
+</tbody>
+</table>
+</div><p>Amount text deliberately follows Decimal's accepted syntax after the padding check. This is not a fixed two-decimal currency format and may include exponents. A stricter lexical policy is an exercise. No totals, discounting, payment generation, or conversion is performed.</p>
+<p>The JSON parser's default handling of repeated member names can conceal earlier fields. The object_pairs_hook below rejects collisions, which is distinct from rejecting repeated event IDs across otherwise separate objects.</p>
+<h2 id="539-complete-runnable-lab">5.3.9 Complete Runnable Lab</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Use standard-library parsing and files with an explicit schedule contract."""
+
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+import json
+import re
+from tempfile import TemporaryDirectory
+import unittest
+
+
+def unique_object(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON member: {key}")
+        result[key] = value
+    return result
+
+
+def reject_constant(token: str) -&gt; object:
+    raise ValueError(f"nonstandard JSON constant: {token}")
+
+
+def checked_text(value: object, label: str) -&gt; str:
+    if type(value) is not str:
+        raise TypeError(f"{label} must be a string")
+    if not value or value.strip() != value:
+        raise ValueError(f"{label} must be nonempty and unpadded")
+    return value
+
+
+def parse_schedule(payload: object) -&gt; dict[str, object]:
+    """Parse a complete wire schedule; retain signed finite amounts and order.
+
+    Raises JSONDecodeError for malformed JSON, TypeError for wrong schema
+    types, and ValueError for schema/domain/identity violations.
+    """
+    if type(payload) is not str:
+        raise TypeError("payload must be a string")
+    decoded: object = json.loads(
+        payload, object_pairs_hook=unique_object, parse_constant=reject_constant,
+    )
+    if not isinstance(decoded, dict):
+        raise TypeError("schedule must be an object")
+    if set(decoded) != {"schedule_id", "currency", "events"}:
+        raise ValueError("schedule has incorrect fields")
+    schedule_id = checked_text(decoded["schedule_id"], "schedule_id")
+    currency = checked_text(decoded["currency"], "currency")
+    if currency not in {"USD", "EUR"}:
+        raise ValueError("currency must be USD or EUR")
+    source_events = decoded["events"]
+    if not isinstance(source_events, list):
+        raise TypeError("events must be an array")
+    seen: set[str] = set()
+    events: list[dict[str, object]] = []
+    for row in source_events:
+        if not isinstance(row, dict):
+            raise TypeError("event must be an object")
+        if set(row) != {"event_id", "payment_date", "amount"}:
+            raise ValueError("event has incorrect fields")
+        event_id = checked_text(row["event_id"], "event_id")
+        date_text = checked_text(row["payment_date"], "payment_date")
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", date_text) is None:
+            raise ValueError("payment_date must use YYYY-MM-DD")
+        payment_date = date.fromisoformat(date_text)
+        amount_text = checked_text(row["amount"], "amount")
+        try:
+            amount = Decimal(amount_text)
+        except InvalidOperation as exc:
+            raise ValueError("amount is not valid Decimal text") from exc
+        if not amount.is_finite():
+            raise ValueError("amount must be finite")
+        if event_id in seen:
+            raise ValueError(f"duplicate event_id: {event_id}")
+        seen.add(event_id)
+        events.append({"event_id": event_id, "payment_date": payment_date, "amount": amount})
+    return {"schedule_id": schedule_id, "currency": currency,
+            "perspective": "investor", "events": events}
+
+
+def read_schedule(path: Path) -&gt; dict[str, object]:
+    """Read UTF-8 JSON and apply the same schema; preserve file errors."""
+    return parse_schedule(path.read_text(encoding="utf-8"))
+
+
+def wire_schedule() -&gt; dict[str, object]:
+    return {
+        "schedule_id": "SCH-01", "currency": "USD", "events": [
+            {"event_id": "E0", "payment_date": "2027-01-15", "amount": "-1000"},
+            {"event_id": "E1", "payment_date": "2028-02-29", "amount": "0"},
+            {"event_id": "E2", "payment_date": "2028-02-29", "amount": "1040.00"},
+        ],
+    }
+
+
+class StandardLibraryTests(unittest.TestCase):
+    def test_exact_canonical_values(self) -&gt; None:
+        result = parse_schedule(json.dumps(wire_schedule()))
+        self.assertEqual(result, {
+            "schedule_id": "SCH-01", "currency": "USD", "perspective": "investor", "events": [
+                {"event_id": "E0", "payment_date": date(2027, 1, 15), "amount": Decimal("-1000")},
+                {"event_id": "E1", "payment_date": date(2028, 2, 29), "amount": Decimal("0")},
+                {"event_id": "E2", "payment_date": date(2028, 2, 29), "amount": Decimal("1040.00")},
+            ],
+        })
+        rows = result["events"]
+        if not isinstance(rows, list):
+            self.fail("events must be a list")
+        self.assertEqual(str(rows[2]["amount"]), "1040.00")
+
+    def test_empty_and_independent_calls(self) -&gt; None:
+        source = wire_schedule()
+        source["events"] = []
+        self.assertEqual(parse_schedule(json.dumps(source)), {
+            "schedule_id": "SCH-01", "currency": "USD", "perspective": "investor", "events": []
+        })
+        first = parse_schedule(json.dumps(wire_schedule()))
+        first["events"] = []
+        second = parse_schedule(json.dumps(wire_schedule()))
+        self.assertNotEqual(first, second)
+        self.assertEqual(wire_schedule()["schedule_id"], "SCH-01")
+
+    def test_duplicate_json_members_and_constants(self) -&gt; None:
+        for payload in (
+            '{"schedule_id":"A","schedule_id":"B","currency":"USD","events":[]}',
+            '{"schedule_id":"A","currency":"USD","events":[{"event_id":"E","event_id":"F"}]}',
+            '{"schedule_id":"A","currency":"USD","events":NaN}',
+            '{"schedule_id":"A","currency":"USD","events":Infinity}',
+        ):
+            with self.subTest(payload=payload):
+                with self.assertRaises(ValueError):
+                    parse_schedule(payload)
+
+    def test_date_spelling_and_calendar(self) -&gt; None:
+        for date_text in ("20270228", "2027-2-28", "2027-02-29", "2027-01-15T00:00:00", " 2027-01-15"):
+            payload = {"schedule_id": "A", "currency": "USD", "events": [
+                {"event_id": "E", "payment_date": date_text, "amount": "1"}
+            ]}
+            with self.subTest(date_text=date_text):
+                with self.assertRaises(ValueError):
+                    parse_schedule(json.dumps(payload))
+
+    def test_amount_text_and_domain(self) -&gt; None:
+        for amount in ("NaN", "sNaN", "Infinity", "-Infinity", "bad", "", " 1"):
+            payload = {"schedule_id": "A", "currency": "USD", "events": [
+                {"event_id": "E", "payment_date": "2027-01-15", "amount": amount}
+            ]}
+            with self.subTest(amount=amount):
+                with self.assertRaises(ValueError):
+                    parse_schedule(json.dumps(payload))
+        for invalid_amount in (None, True, 1, 1.5):
+            payload = {"schedule_id": "A", "currency": "USD", "events": [
+                {"event_id": "E", "payment_date": "2027-01-15", "amount": invalid_amount}
+            ]}
+            with self.assertRaises(TypeError):
+                parse_schedule(json.dumps(payload))
+
+    def test_schema_and_json_errors(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            parse_schedule(b"{}")
+        with self.assertRaises(json.JSONDecodeError):
+            parse_schedule("{")
+        with self.assertRaises(TypeError):
+            parse_schedule("[]")
+        with self.assertRaises(ValueError):
+            parse_schedule("{}")
+        for currency in ("GBP", "usd", " USD"):
+            with self.assertRaises(ValueError):
+                parse_schedule(json.dumps({"schedule_id": "A", "currency": currency, "events": []}))
+        with self.assertRaises(ValueError):
+            parse_schedule('{"schedule_id":"A","currency":"USD","events":[{}]}')
+
+    def test_duplicate_event_ids_and_invalid_later_event(self) -&gt; None:
+        for final in (
+            {"event_id": "E0", "payment_date": "2030-01-01", "amount": "1"},
+            {"event_id": "BAD", "payment_date": "2030-01-01", "amount": "NaN"},
+        ):
+            with self.assertRaises(ValueError):
+                parse_schedule(json.dumps({"schedule_id": "A", "currency": "USD", "events": [
+                    {"event_id": "E0", "payment_date": "2027-01-01", "amount": "1"}, final,
+                ]}))
+
+    def test_utf8_file_and_missing_file(self) -&gt; None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "schedule.json"
+            source = wire_schedule()
+            source["schedule_id"] = "SCH-é"
+            path.write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(read_schedule(path)["schedule_id"], "SCH-é")
+            with self.assertRaises(FileNotFoundError):
+                read_schedule(Path(directory) / "missing.json")
+
+    def test_file_decoding_error(self) -&gt; None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.json"
+            path.write_bytes(b"\xff")
+            with self.assertRaises(UnicodeDecodeError):
+                read_schedule(path)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="5310-run-and-interpret">5.3.10 Run and Interpret</h2>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -3 standard_library_lab.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 standard_library_lab.py</code></pre>
+<p>Expected result: nine test methods pass and the runner reports <code>OK</code>. Subtests cover additional invalid inputs. Temporary files are created in disposable directories and cleaned up when their context exits.</p>
+<p>The canonical result preserves a negative initial event, an explicit zero event, and a positive event. Two events share the leap-day date and remain distinct. The source event order is retained, rather than silently sorted or netted.</p>
+<p>JSONDecodeError is a ValueError subclass, so an application may choose to catch it separately when distinguishing malformed syntax from schema problems. This lab deliberately leaves file and encoding failures visible to the caller.</p>
+<h2 id="5311-boundaries-and-next-steps">5.3.11 Boundaries and Next Steps</h2>
+<p>This is a small local-input demonstration. It does not set payload size, nesting, or numeric-token length limits for an external ingestion service. Resource limits and operational error handling must be specified when adapting it to that setting.</p>
+<p>Likewise, a valid date and finite amount do not establish that a payment was authorized, settled, complete, or correctly valued. Keep source provenance and financial policies alongside the validated representation.</p>
+<p>The standard library can support much of a small application's infrastructure. The next section organizes reusable financial utilities; later chapters introduce specialized analytical libraries when their data models and operations are needed.</p>
+<h2 id="5312-troubleshooting">5.3.12 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Cause to inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Decimal/date cannot be JSON encoded</td>
+<td>Unsupported default wire types</td>
+<td>Convert fields under an explicit wire schema</td>
+</tr>
+<tr class="even">
+<td>JSON parses but data is invalid</td>
+<td>Syntax confused with schema</td>
+<td>Validate fields, types, identity, and domain</td>
+</tr>
+<tr class="odd">
+<td>Earlier field disappears</td>
+<td>Repeated JSON member name</td>
+<td>Reject duplicate members during decoding</td>
+</tr>
+<tr class="even">
+<td>Amount acquires float artifacts</td>
+<td>Conversion passed through float</td>
+<td>Parse decimal text directly</td>
+</tr>
+<tr class="odd">
+<td>Invalid calendar date rejected</td>
+<td>Impossible day/month combination</td>
+<td>Correct the source rather than coercing the date</td>
+</tr>
+<tr class="even">
+<td>Missing file becomes empty report</td>
+<td>Broad error suppression</td>
+<td>Preserve the I/O failure</td>
+</tr>
+<tr class="odd">
+<td>Unexpected imported library</td>
+<td>Local filename shadows dependency</td>
+<td>Inspect module origin and rename the collision</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="5313-exercises">5.3.13 Exercises</h2>
+<ol type="1">
+<li>Add an extra event field and verify the schema rejects it.</li>
+<li>Define a stricter decimal-text grammar with no exponent or underscore syntax. Add lexical and numeric-domain tests separately.</li>
+<li>Add explicit maximum payload length before JSON decoding. Document what that limit does and does not bound.</li>
+<li>Add a file test for malformed JSON in a correctly encoded UTF-8 file.</li>
+<li>Add a test rejecting an invalid later date while preserving the earlier valid events in the caller's source text.</li>
+<li>Design an explicit wire exporter for canonical date and Decimal fields, then test a round trip without converting through float.</li>
+<li>Explain why counting events is not the same as reconciling a cash balance.</li>
+<li>Identify additional fields required to distinguish planned and settled payments.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5314-key-takeaways">5.3.14 Key Takeaways</h2>
+<p>Use standard-library tools for general parsing, dates, decimal representation, paths, and tests. Keep financial schema and policy decisions explicit around those tools.</p>
+<p>Parsing, validation, and file handling have different failure modes. Preserve those distinctions and test the boundaries before adding financial calculations.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/">The Python Standard Library</a>. Verifies library scope and availability considerations.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/json.html">json</a>. Verifies serialization boundaries, object_pairs_hook, parse_constant, and decoding errors.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/decimal.html">decimal</a>. Verifies text construction, finiteness, and Decimal parsing errors.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/datetime.html">datetime</a>. Verifies date parsing and calendar values.</li>
+</ol>
+<p>All schedules, schema policies, code, explanations, and exercises are independently developed. No external financial data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed module map, three introductory examples, explicit wire/canonical boundary, file lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed repeated JSON members, signed finite amounts, exact date grammar, complete validation, and I/O failure propagation.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, references, filenames, and platform commands.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all three introductory blocks and nine lab test methods. Mypy 2.4.0 passed the complete lab with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Small local instructional inputs; no hostile-input resource certification, payment completeness, calendar adjustment, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.02-importing-modules.html">5.2 — Importing Modules</a><br>
+<strong>Next:</strong> 5.4 — Creating Financial Utility Modules</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.02-importing-modules.html">Previous · 5.2 — Importing Modules</a><a href="5.04-creating-financial-utility-modules.html">Next · 5.4 — Creating Financial Utility Modules</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

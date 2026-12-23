@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>19.4 — Excel Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="194--excel-data">19.4 — Excel Data</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 19 — Financial Data Engineering Foundations<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch19_review.md">Chapter 19 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Inspect financial workbooks, select sheets and ranges, distinguish formulas from cached values, parse dates and numeric cells, validate a documented schema, preserve source lineage, and identify spreadsheet-specific risks.</p>
+<h2 id="1-excel-as-a-financial-data-source">1. Excel as a financial data source</h2>
+<p>Workbooks are common for positions, prices, valuations and reconciliations. They can contain multiple sheets, formulas, formatting, hidden rows, merged cells and human-entered adjustments. A workbook is both a data container and potentially a calculation model.</p>
+<p>Before ingestion, define the workbook version, worksheet, range, headers, data types, units, dates, formula policy, source and availability time. A visually formatted cell does not guarantee the stored value or meaning.</p>
+<h2 id="2-workbook-structure">2. Workbook structure</h2>
+<p>A workbook contains worksheets; sheets contain cells addressed by row and column. Data may also appear in tables, named ranges or hidden sheets. A sheet's visible label or cell position can change between versions.</p>
+<p>Document whether hidden rows and columns are included. Merged cells can leave values only in the top-left cell; do not assume every displayed cell contains a separate value. Avoid silently forward-filling blanks without an approved rule.</p>
+<h2 id="3-synthetic-example">3. Synthetic example</h2>
+<p>The worksheet <code>Prices</code> contains:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>instrument</th>
+<th>date</th>
+<th style="text-align: right;">close</th>
+<th>currency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EXAMPLE</td>
+<td>2026-01-05</td>
+<td style="text-align: right;">100.00</td>
+<td>USD</td>
+</tr>
+<tr class="even">
+<td>EXAMPLE</td>
+<td>2026-01-06</td>
+<td style="text-align: right;">101.50</td>
+<td>USD</td>
+</tr>
+</tbody>
+</table>
+</div><p>For comparable closes, simple return is 101.50/100−1=<strong>.015</strong>, or 1.5%. This date is an observation date, not necessarily publication time or a timezone-aware event timestamp.</p>
+<h2 id="4-formats-and-libraries">4. Formats and libraries</h2>
+<p>The modern <code>.xlsx</code> format is a workbook format; other extensions and legacy formats may require different tools or handling. Python libraries such as <code>openpyxl</code> can read and write <code>.xlsx</code> workbooks. Pandas can read spreadsheets through an appropriate engine, but type inference and missing-value behavior must be reviewed.</p>
+<p>The following examples use <code>openpyxl</code>. Install it in an isolated environment and record the version during execution:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python -m pip install openpyxl</code></pre>
+<p>Only process files you are authorized to use. The runnable lab uses a workbook generated locally from synthetic values; it does not accept arbitrary external workbooks. The <a href="https://openpyxl.readthedocs.io/en/stable/index.html#security">openpyxl security guidance</a> recommends defusedxml to protect against XML entity expansion attacks. Before handling external files, use reviewed parser dependencies, enforce archive/resource limits and apply an approved input-screening policy; installing defusedxml alone does not establish safe ingestion. Treat macros according to organizational policy. The external-input hardening path is not executed by this lab.</p>
+<h2 id="5-formulas-and-cached-values">5. Formulas and cached values</h2>
+<p>A formula cell contains an expression such as <code>=C2*2</code>. Spreadsheet applications may also store a cached result. <code>openpyxl</code> does <strong>not</strong> calculate formulas. With <code>data_only=False</code>, it reads formulas; with <code>data_only=True</code>, it reads cached values where available. A cache may be missing or stale.</p>
+<p>An Excel error such as <code>#N/A</code> can reach Python as a nonempty string. Check the <a href="https://openpyxl.readthedocs.io/en/stable/_modules/openpyxl/cell/cell.html">openpyxl cell type</a> before accepting an identifier. The reader rejects error cells (<code>e</code>) and formula cells (<code>f</code>). A literal text identifier still needs a separate check against an instrument master.</p>
+<p>Choose and document a formula policy. The reference implementation below rejects formulas in the imported data range. If cached results are used in another workflow, identify the calculation engine, recalculation time and validation process; cached output is not automatically current.</p>
+<h2 id="6-numeric-cells-and-precision">6. Numeric cells and precision</h2>
+<p>Excel numeric cells are commonly stored as floating-point values even when formatting displays two decimals. Formatting does not necessarily round the stored value. Converting a Python float with <code>Decimal(str(value))</code> captures its displayed Python decimal representation, not the original user's exact entry or an authoritative accounting value.</p>
+<p>For exact decimal text, a contract can require string cells or a source that preserves decimal values explicitly. Define scale and rounding policy and reconcile with the system of record. Do not silently round intermediate calculations.</p>
+<h2 id="7-dates-and-times">7. Dates and times</h2>
+<p>Spreadsheet dates may be stored as numeric serials with date formatting. Workbooks can use different date systems; libraries interpret them using workbook metadata, and legacy date-system quirks deserve attention. Some cells may be text instead of dates.</p>
+<p>A date alone has no timezone or publication time. A datetime with a non-midnight time should not be silently treated as a date unless the contract permits it. For point-in-time analysis, retain information availability and revision history separately.</p>
+<h2 id="8-data-quality-and-schema">8. Data quality and schema</h2>
+<p>Check the sheet exists, headers are unique and expected, required cells are populated, data types are valid and record keys are unique. Define how blank rows, hidden content, merged cells, currency and price type are handled. A negative yield may be valid even when a specific close-price field must be positive.</p>
+<p>A ticker can change or be reused. A duplicate instrument/date may be legitimate if venue, price type or version differs; choose the key for the actual dataset.</p>
+<h2 id="9-safe-ingestion-and-lineage">9. Safe ingestion and lineage</h2>
+<p>Read source workbooks without overwriting them. Record the original byte hash, source, retrieval time, workbook version, sheet, range, formula policy, code and library versions. A hash identifies bytes; it does not prove source correctness or authenticity.</p>
+<p>Consider file size and resource limits for untrusted input. Do not execute workbook macros as part of ingestion. When exporting untrusted text for spreadsheet use, apply a documented formula-injection handling policy appropriate to the consuming application.</p>
+<h2 id="10-reading-with-openpyxl">10. Reading with openpyxl</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from openpyxl import load_workbook
+
+workbook = load_workbook("prices.xlsx", read_only=True, data_only=False)
+try:
+    sheet = workbook["Prices"]
+    sheet.reset_dimensions()
+    for row in sheet.iter_rows(values_only=True):
+        print(row)
+finally:
+    workbook.close()</code></pre>
+<p>This only inspects rows. It does not validate formulas, hidden content, dates, identifiers or financial meaning. <code>read_only=True</code> can reduce memory use, but actual memory and processing behavior depend on workbook structure.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>excel_financial_data.py</code>. It reads a synthetic <code>Prices</code> sheet with exact headers. It skips entirely blank rows and rejects partial rows, formulas or Excel errors in imported cells and duplicate instrument/date keys. In read-only mode a stale worksheet dimension can hide later prices. Resetting the dimensions lets the reader inspect every stored row. It accepts ISO date strings or date/datetime cells at midnight and positive numeric or decimal-string prices.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import hashlib
+import math
+from datetime import date, datetime, time
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+)
+from fractions import Fraction
+from io import BytesIO
+import unittest
+from openpyxl import Workbook, load_workbook
+
+FIELDS = ("instrument", "date", "close", "currency")
+
+from typing import TypedDict
+
+
+class Record(TypedDict):
+    instrument: str
+    date: date
+    close: Decimal
+    currency: str
+
+
+def raw_sha256(raw: bytes) -&gt; str:
+    if not isinstance(raw, bytes):
+        raise ValueError("raw bytes required")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def parse_day(value: object) -&gt; date:
+    if isinstance(value, datetime):
+        if value.tzinfo is not None or value.time() != time(0, 0):
+            raise ValueError("naive midnight datetime required")
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError("invalid ISO date") from exc
+    raise ValueError("date cell or ISO date string required")
+
+
+def parse_price(value: object) -&gt; Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
+        raise ValueError("numeric or decimal-string price required")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("finite price required")
+    try:
+        price = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ValueError("invalid decimal price") from exc
+    if not price.is_finite() or price &lt;= 0:
+        raise ValueError("positive finite price required")
+    return price
+
+
+def parse_workbook(raw: bytes) -&gt; list[Record]:
+    if not isinstance(raw, bytes):
+        raise ValueError("workbook bytes required")
+    workbook = load_workbook(BytesIO(raw), read_only=True, data_only=False)
+    try:
+        if "Prices" not in workbook.sheetnames:
+            raise ValueError("Prices sheet required")
+        sheet = workbook["Prices"]
+        # The saved used range may omit rows. Scan the actual worksheet.
+        sheet.reset_dimensions()
+        rows = sheet.iter_rows()
+        header = next(rows, None)
+        if header is None or any(cell.data_type in {"f", "e"} for cell in header):
+            raise ValueError("valid header required")
+        names = tuple(cell.value for cell in header)
+        if names != FIELDS:
+            raise ValueError("exact ordered headers required")
+        records: list[Record] = []
+        seen = set()
+        for row in rows:
+            if all(cell.value is None for cell in row):
+                continue
+            if len(row) != len(FIELDS) or any(cell.data_type in {"f", "e"} for cell in row):
+                raise ValueError("wrong width, formula or Excel error in data")
+            instrument, day, close, currency = (cell.value for cell in row)
+            if (
+                not isinstance(instrument, str)
+                or not instrument.strip()
+                or not isinstance(currency, str)
+                or currency != "USD"
+            ):
+                raise ValueError("instrument and USD currency required")
+            day = parse_day(day)
+            price = parse_price(close)
+            key = (instrument.strip(), day)
+            if key in seen:
+                raise ValueError("duplicate instrument/date")
+            seen.add(key)
+            records.append(
+                {"instrument": key[0], "date": day, "close": price, "currency": currency}
+            )
+        if len(records) &lt; 2:
+            raise ValueError("at least two records required")
+        return records
+    finally:
+        workbook.close()
+
+
+def simple_return(start: Decimal, end: Decimal) -&gt; Decimal:
+    if not isinstance(start, Decimal) or not isinstance(end, Decimal):
+        raise ValueError("Decimal prices required")
+    if not start.is_finite() or not end.is_finite() or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive starting price and nonnegative ending price required")
+    # Complete quotient before reporting; do not round end/start to one first.
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        with localcontext(
+            Context(
+                prec=34,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            result = Decimal(exact.numerator) / Decimal(exact.denominator)
+    except DecimalException as exc:
+        raise ValueError("return outside decimal reporting range") from exc
+    if not result.is_finite() or (exact != 0 and result == 0):
+        raise ValueError("return outside decimal reporting range")
+    return result
+
+
+def example_workbook() -&gt; bytes:
+    workbook = Workbook()
+    sheet = workbook.worksheets[0]
+    sheet.title = "Prices"
+    sheet.append(list(FIELDS))
+    sheet.append(["EXAMPLE", "2026-01-05", "100.00", "USD"])
+    sheet.append(["EXAMPLE", "2026-01-06", "101.50", "USD"])
+    buffer = BytesIO()
+    workbook.save(buffer)
+    workbook.close()
+    return buffer.getvalue()
+
+
+class ExcelTests(unittest.TestCase):
+    def test_parse(self) -&gt; None:
+        self.assertEqual(len(parse_workbook(example_workbook())), 2)
+
+    def test_return(self) -&gt; None:
+        rows = parse_workbook(example_workbook())
+        self.assertEqual(simple_return(rows[0]["close"], rows[1]["close"]), Decimal(".015"))
+
+    def test_price_text(self) -&gt; None:
+        self.assertEqual(parse_price("101.50"), Decimal("101.50"))
+
+    def test_bad_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_price("NaN")
+
+    def test_boolean_price(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_price(True)
+
+    def test_bad_date(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_day("bad")
+
+    def test_nonmidnight(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            parse_day(datetime(2026, 1, 1, 12))
+
+    def test_hash(self) -&gt; None:
+        raw = example_workbook()
+        self.assertEqual(raw_sha256(raw), raw_sha256(raw))
+
+    def test_formula_rejected(self) -&gt; None:
+        wb = Workbook()
+        ws = wb.worksheets[0]
+        ws.title = "Prices"
+        ws.append(list(FIELDS))
+        ws.append(["EXAMPLE", "2026-01-05", "100", "USD"])
+        ws.append(["EXAMPLE", "2026-01-06", "=100+1.5", "USD"])
+        buf = BytesIO()
+        wb.save(buf)
+        wb.close()
+        with self.assertRaises(ValueError):
+            parse_workbook(buf.getvalue())
+
+    def test_excel_error_is_not_an_identifier(self) -&gt; None:
+        wb = load_workbook(BytesIO(example_workbook()))
+        try:
+            ws = wb.worksheets[0]
+            ws["A2"] = "#N/A"
+            self.assertEqual(ws["A2"].data_type, "e")
+            buf = BytesIO()
+            wb.save(buf)
+        finally:
+            wb.close()
+        with self.assertRaisesRegex(ValueError, "Excel error"):
+            parse_workbook(buf.getvalue())
+
+    def test_zero_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(Decimal("0"), Decimal("1"))
+
+
+if __name__ == "__main__":
+    raw = example_workbook()
+    records = parse_workbook(raw)
+    print("return:", simple_return(records[0]["close"], records[1]["close"]))
+    print("raw workbook sha256:", raw_sha256(raw))
+    unittest.main(verbosity=2)</code></pre>
+<p>As in Section 19.1, <code>simple_return</code> subtracts the starting price before dividing and rounds the exact result once to 34 significant digits using half-even rounding. A private decimal context isolates the calculation from caller settings. The helper accepts a zero ending price and raises <code>ValueError</code> if a nonzero return would round to zero. Currency rounding and input size limits require separate policies.</p>
+<p>The implementation reads the workbook bytes into memory and stores all accepted rows and keys; it is not a bounded-memory ingestion pipeline. It skips entirely blank rows, includes rows regardless of visibility, requires the worksheet's used width to match four headers, and assumes USD and one price per instrument/date. Its synthetic workbook has no formulas. It does not validate publication times, corporate actions, workbook trust, external links, source authenticity or an exchange calendar.</p>
+<p>For arbitrary workbooks, library-level parsing errors can also be raised. Apply appropriate resource limits and error handling at the ingestion boundary.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python excel_financial_data.py
+python -m compileall -q excel_financial_data.py</code></pre>
+<p>The embedded tests check selected software behavior. They do not certify workbook quality, security or production readiness.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the source, sheet, columns, currency and formula policy.</li>
+<li>Create a synthetic workbook with the two price rows in Section 3.</li>
+<li>Record a hash of the original workbook bytes.</li>
+<li>Save the reference implementation and record Python and openpyxl versions.</li>
+<li>Parse the generated example workbook and calculate its return.</li>
+<li>Compare with the analytical 1.5% benchmark.</li>
+<li>Add a formula in the imported range and observe the rejection.</li>
+<li>Investigate how formula and cached values differ with <code>data_only</code>.</li>
+<li>Add a duplicate key, missing price or invalid date and inspect handling.</li>
+<li>Explain whether hidden rows and blank rows are included under this implementation.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Record source, schema, assumptions and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Workbook:</strong> What contains worksheets? <strong>Answer:</strong> The workbook.</li>
+<li><strong>Sheet:</strong> Is its name necessarily stable? <strong>Answer:</strong> No.</li>
+<li><strong>Cell formatting:</strong> Does it prove stored value is rounded? <strong>Answer:</strong> No.</li>
+<li><strong>Formula:</strong> Does openpyxl calculate it? <strong>Answer:</strong> No.</li>
+<li><strong>data_only:</strong> What does it request? <strong>Answer:</strong> Cached formula values when available.</li>
+<li><strong>Cache:</strong> Is it automatically current? <strong>Answer:</strong> No.</li>
+<li><strong>Formula policy:</strong> What does reference code do? <strong>Answer:</strong> Reject formulas in imported cells.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 1.5%.</li>
+<li><strong>Date:</strong> Is a date a timezone-aware instant? <strong>Answer:</strong> No.</li>
+<li><strong>Datetime:</strong> Does reference parser accept noon? <strong>Answer:</strong> No.</li>
+<li><strong>Date system:</strong> Why record workbook metadata? <strong>Answer:</strong> Serial dates depend on workbook date-system conventions.</li>
+<li><strong>Boolean price:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>NaN price:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Negative yield:</strong> Always invalid? <strong>Answer:</strong> No.</li>
+<li><strong>Negative close:</strong> Accepted in this example? <strong>Answer:</strong> No.</li>
+<li><strong>Numeric float:</strong> Does Decimal(str(value)) recover an exact original entry? <strong>Answer:</strong> Not necessarily.</li>
+<li><strong>Decimal string:</strong> Why use it? <strong>Answer:</strong> To preserve the supplied decimal text under the contract.</li>
+<li><strong>Blank row:</strong> What does reference code do? <strong>Answer:</strong> Skip an entirely blank row.</li>
+<li><strong>Hidden row:</strong> Is it excluded by reference code? <strong>Answer:</strong> No.</li>
+<li><strong>Merged cells:</strong> Can displayed values occupy cells with no stored value? <strong>Answer:</strong> Yes.</li>
+<li><strong>Duplicate key:</strong> Is instrument/date universally sufficient? <strong>Answer:</strong> No.</li>
+<li><strong>Hash:</strong> Does it prove workbook accuracy? <strong>Answer:</strong> No.</li>
+<li><strong>Raw workbook:</strong> Why retain it where permitted? <strong>Answer:</strong> For lineage and reprocessing.</li>
+<li><strong>Macro:</strong> Should ingestion execute it automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Untrusted input:</strong> Why set size limits? <strong>Answer:</strong> To manage resource use.</li>
+<li><strong>Source date:</strong> Is it automatically availability time? <strong>Answer:</strong> No.</li>
+<li><strong>Revision:</strong> Can a later correction cause look-ahead? <strong>Answer:</strong> Yes, if used before it was available.</li>
+<li><strong>Sheet name:</strong> How should absence be handled? <strong>Answer:</strong> Explicitly report the schema failure.</li>
+<li><strong>Header:</strong> What is required by the example? <strong>Answer:</strong> Four exact ordered headers.</li>
+<li><strong>Currency:</strong> Is EUR accepted by the example? <strong>Answer:</strong> No.</li>
+<li><strong>File size:</strong> Does read_only make the entire reference implementation bounded-memory? <strong>Answer:</strong> No; raw bytes and records are retained.</li>
+<li><strong>Formula cache:</strong> Can it be missing? <strong>Answer:</strong> Yes.</li>
+<li><strong>Publication time:</strong> Is it recorded in the synthetic workbook? <strong>Answer:</strong> No.</li>
+<li><strong>Rounding:</strong> Should intermediates always be rounded to two decimals? <strong>Answer:</strong> No.</li>
+<li><strong>Source version:</strong> Why record it? <strong>Answer:</strong> To identify the workbook used.</li>
+<li><strong>Library version:</strong> Why record it? <strong>Answer:</strong> To support reproducibility.</li>
+<li><strong>Extra columns:</strong> Accepted by this example? <strong>Answer:</strong> No.</li>
+<li><strong>Currency conversion:</strong> Included? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Are they executed simply because they are included? <strong>Answer:</strong> No.</li>
+<li><strong>Source accuracy:</strong> Do parser tests certify it? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Formula value is missing</td>
+<td>No cached result</td>
+<td>Inspect formula and approved recalculation workflow</td>
+</tr>
+<tr class="even">
+<td>Unexpected precision</td>
+<td>Numeric storage differs from display formatting</td>
+<td>Compare source system and rounding policy</td>
+</tr>
+<tr class="odd">
+<td>Date shifts or parses incorrectly</td>
+<td>Workbook date system or text ambiguity</td>
+<td>Inspect metadata and cell type</td>
+</tr>
+<tr class="even">
+<td>Duplicate records</td>
+<td>Key omits venue or revision</td>
+<td>Review source contract and identity</td>
+</tr>
+<tr class="odd">
+<td>More rows than expected</td>
+<td>Hidden rows included</td>
+<td>Define visibility policy explicitly</td>
+</tr>
+<tr class="even">
+<td>Memory grows on large files</td>
+<td>Raw bytes and records retained</td>
+<td>Design a bounded-memory ingestion pipeline</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.5 — APIs and Financial Data.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><p><a href="https://openpyxl.readthedocs.io/en/stable/optimized.html">openpyxl read-only worksheet dimensions</a></p></li>
+<li><p><a href="https://openpyxl.readthedocs.io/en/stable/tutorial.html">openpyxl tutorial</a></p></li>
+<li><p><a href="https://openpyxl.readthedocs.io/en/stable/datetime.html">openpyxl dates and times</a></p></li>
+<li><p><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></p></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="19.03-json-data.html">Previous · 19.3 — JSON Data</a><a href="19.05-apis-and-financial-data.html">Next · 19.5 — APIs and Financial Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

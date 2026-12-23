@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.11 — Correlation and Diversification</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1611--correlation-and-diversification">16.11 — Correlation and Diversification</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate covariance and Pearson correlation from aligned returns; construct covariance matrices from volatilities and correlations; quantify correlation's effect on portfolio risk; distinguish correlation from independence and causation; and evaluate correlation instability, positive semidefiniteness, and diversification under stress.</p>
+<h2 id="1-why-correlation-matters">1. Why correlation matters</h2>
+<p>Diversification is determined not only by individual asset volatility but also by how asset returns move together. Correlation summarizes the strength and direction of <strong>linear</strong> co-movement.</p>
+<p>For random returns X and Y with finite, strictly positive variances:</p>
+<p><strong>ρ(X,Y)=Cov(X,Y)/(σ_Xσ_Y).</strong></p>
+<p>Pearson correlation lies between −1 and +1. It is undefined when either variable has zero variance.</p>
+<p>Correlation is dimensionless, unlike covariance, and permits comparison across return series with different scales.</p>
+<h2 id="2-covariance-versus-correlation">2. Covariance versus correlation</h2>
+<p>Covariance is:</p>
+<p><strong>Cov(X,Y)=E[(X−E[X])(Y−E[Y])].</strong></p>
+<p>Correlation normalizes covariance:</p>
+<p><strong>ρ=Cov(X,Y)/(σ_Xσ_Y).</strong></p>
+<p>Equivalently:</p>
+<p><strong>Cov(X,Y)=ρσ_Xσ_Y.</strong></p>
+<p>Example: if σ_A=.20, σ_B=.30, and ρ=.50, covariance is:</p>
+<p><strong>Cov(A,B)=.5(.2)(.3)=.03.</strong></p>
+<p>This is covariance in squared decimal-return units for the chosen horizon.</p>
+<h2 id="3-interpreting-correlation">3. Interpreting correlation</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Correlation</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+1</td>
+<td>Perfect positive linear relationship</td>
+</tr>
+<tr class="even">
+<td>+0.5</td>
+<td>Positive linear co-movement</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>No linear correlation</td>
+</tr>
+<tr class="even">
+<td>−0.5</td>
+<td>Negative linear co-movement</td>
+</tr>
+<tr class="odd">
+<td>−1</td>
+<td>Perfect negative linear relationship</td>
+</tr>
+</tbody>
+</table>
+</div><p>These descriptions are not statements about causation. <strong>Zero correlation does not imply independence</strong>, except under additional distributional assumptions, such as jointly Gaussian variables.</p>
+<p>Correlation can also miss nonlinear relationships and tail dependence.</p>
+<h2 id="4-sample-covariance-and-sample-correlation">4. Sample covariance and sample correlation</h2>
+<p>Given T aligned observations of X and Y, with T≥2:</p>
+<p><strong>s_XY=Σₜ(Xₜ−X̄)(Yₜ−Ȳ)/(T−1).</strong></p>
+<p>Sample variances are calculated with the same denominator convention. Then:</p>
+<p><strong>r_XY=s_XY/(s_Xs_Y).</strong></p>
+<p>Use the same observation dates and return convention for both series. Correlating raw prices rather than returns can introduce misleading trends.</p>
+<h2 id="5-worked-sample-calculation">5. Worked sample calculation</h2>
+<p>Let:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>X = [1, 2, 3]
+Y = [2, 4, 6]</code></pre>
+<p>The sample means are 2 and 4. The centered values are [−1,0,1] and [−2,0,2].</p>
+<p>The sample covariance is:</p>
+<p><strong>s_XY=[(−1)(−2)+0+(1)(2)]/(3−1)=2.</strong></p>
+<p>The sample variances are <strong>s_X²=1</strong> and <strong>s_Y²=4</strong>, so:</p>
+<p><strong>r_XY=2/(1×2)=1.</strong></p>
+<p>The series exhibit perfect positive sample linear correlation.</p>
+<h2 id="6-correlation-and-two-asset-portfolio-variance">6. Correlation and two-asset portfolio variance</h2>
+<p>For weights w_A and w_B:</p>
+<p><strong>σₚ²=w_A²σ_A²+w_B²σ_B²+2w_Aw_Bσ_Aσ_Bρ_AB.</strong></p>
+<p>With equal 50/50 weights and σ_A=σ_B=.2:</p>
+<p><strong>σₚ²=.02+.02ρ_AB.</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Correlation</th>
+<th style="text-align: right;">Variance</th>
+<th style="text-align: right;">Volatility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+1</td>
+<td style="text-align: right;">.04</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td style="text-align: right;">.02</td>
+<td style="text-align: right;">14.14%</td>
+</tr>
+<tr class="odd">
+<td>−1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+</div><p>For positive weights, lower correlation reduces portfolio variance when all other inputs are fixed. Short positions can reverse this sensitivity.</p>
+<h2 id="7-correlation-sensitivity">7. Correlation sensitivity</h2>
+<p>Differentiate the two-asset variance with respect to correlation:</p>
+<p><strong>∂σₚ²/∂ρ_AB=2w_Aw_Bσ_Aσ_B.</strong></p>
+<p>With w_A=w_B=.5, σ_A=.2, and σ_B=.3:</p>
+<p><strong>∂σₚ²/∂ρ=.03.</strong></p>
+<p>An increase in correlation of .1 increases portfolio variance by .003, holding weights and standalone volatilities fixed.</p>
+<h2 id="8-correlation-matrices">8. Correlation matrices</h2>
+<p>For n assets, the correlation matrix <strong>C</strong> contains entries:</p>
+<p><strong>Cᵢⱼ=ρ(Rᵢ,Rⱼ).</strong></p>
+<p>A valid correlation matrix is symmetric, has ones on its diagonal for nondegenerate return series, and is positive semidefinite.</p>
+<p>Let <strong>D=diag(σ₁,…,σₙ)</strong>. The covariance matrix is:</p>
+<p><strong>Σ=DCD.</strong></p>
+<p>This transformation separates standalone volatility from the correlation structure.</p>
+<h2 id="9-why-positive-semidefiniteness-matters">9. Why positive semidefiniteness matters</h2>
+<p>A covariance matrix must satisfy:</p>
+<p><strong>aᵀΣa≥0</strong> for every vector a.</p>
+<p>Similarly, a valid correlation matrix must be positive semidefinite. A collection of pairwise correlations individually between −1 and +1 is <strong>not sufficient</strong> to ensure a valid joint correlation matrix.</p>
+<p>For example, three assets cannot all have common pairwise correlation −.75. The equicorrelation lower bound for three assets is −.5.</p>
+<p>Invalid correlation matrices can yield impossible negative portfolio variances.</p>
+<h2 id="10-equal-correlation-model">10. Equal-correlation model</h2>
+<p>Suppose N assets have identical volatility σ, identical pairwise correlation ρ, and equal weights.</p>
+<p>Then:</p>
+<p><strong>σₚ²=σ²[ρ+(1−ρ)/N].</strong></p>
+<p>For N=5, σ=.2, and ρ=.25:</p>
+<p><strong>σₚ²=.04[.25+.75/5]=.016.</strong></p>
+<p><strong>σₚ≈12.65%.</strong></p>
+<p>As N grows, the idiosyncratic component declines, while the shared correlation component remains.</p>
+<p>For ρ≥0:</p>
+<p><strong>lim₍N→∞₎σₚ²=σ²ρ.</strong></p>
+<p>With σ=.2 and ρ=.25, the limiting volatility is 10%.</p>
+<h2 id="11-feasible-equicorrelation-bounds">11. Feasible equicorrelation bounds</h2>
+<p>For N≥2, the equal-correlation matrix is positive semidefinite exactly when:</p>
+<p><strong>−1/(N−1)≤ρ≤1.</strong></p>
+<p>For N=3, the lower bound is −.5. For N=4, it is −1/3.</p>
+<p>The lower bound approaches zero from below as N increases. It is impossible for arbitrarily many assets to maintain a fixed, strictly negative common pairwise correlation.</p>
+<h2 id="12-correlation-versus-diversification">12. Correlation versus diversification</h2>
+<p>Low correlation can improve volatility diversification, but it is not the same as low total portfolio risk.</p>
+<p>A low-correlation asset with extremely high standalone volatility can still increase risk, depending on its weight. A portfolio can also remain exposed to common economic factors even when pairwise sample correlations look moderate.</p>
+<p>Assess diversification through covariance, weights, factor exposures, and stress outcomes—not correlation alone.</p>
+<h2 id="13-rolling-correlations-and-regime-changes">13. Rolling correlations and regime changes</h2>
+<p>Correlation estimates depend on the observation window. A 60-day rolling estimate may differ substantially from a 252-day estimate.</p>
+<p>During market stress, correlations among risky assets may increase. Historical diversification may therefore be weaker precisely when it is most needed.</p>
+<p>Useful monitoring practices include rolling correlation matrices, correlation heatmaps, regime comparisons, and stress scenarios that raise selected correlations toward one while preserving a valid covariance structure.</p>
+<h2 id="14-missing-data-and-estimation-artifacts">14. Missing data and estimation artifacts</h2>
+<p>Correlation estimation requires synchronized return observations. Pairwise deletion of missing observations can result in each correlation being calculated from a different sample.</p>
+<p>The resulting matrix may fail to be positive semidefinite. A common aligned sample avoids some inconsistencies but can reduce the number of usable observations.</p>
+<p>Document missing-data rules, observation counts, and covariance estimation methods. For production systems, consider PSD-aware covariance estimators or carefully justified matrix repair.</p>
+<h2 id="15-outliers-nonlinear-dependence-and-tail-risk">15. Outliers, nonlinear dependence, and tail risk</h2>
+<p>Pearson correlation is sensitive to extreme observations and measures only linear dependence. Two assets can have near-zero Pearson correlation but still be strongly dependent through nonlinear relationships.</p>
+<p>Correlation also does not directly describe joint extreme losses. Stress testing and tail-dependence analysis can complement ordinary covariance-based portfolio risk.</p>
+<h2 id="16-currency-horizon-and-return-definitions">16. Currency, horizon, and return definitions</h2>
+<p>Asset returns must be aligned in currency, frequency, and valuation timestamps. A foreign asset's base-currency return incorporates both the local asset return and the exchange-rate movement.</p>
+<p>Daily correlation need not equal monthly correlation. Simple and log returns can also differ materially for large moves.</p>
+<p>Consistency of inputs is essential before interpreting diversification results.</p>
+<h2 id="17-python-reference-implementation">17. Python reference implementation</h2>
+<p>Save as <code>correlation_and_diversification.py</code>. This standard-library reference calculates sample covariance, Pearson correlation, correlation matrices, covariance matrices derived from volatility and correlation, portfolio volatility, and equicorrelation matrices. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+from typing import Sequence, Union
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator)/Decimal(x.denominator)).sqrt()
+
+def psd(a: list[list[Fraction]]) -&gt; bool:
+    # Exact Schur complements; a zero pivot must have an all-zero row.
+    exact_a=[row[:] for row in a]
+    for k in range(len(exact_a)):
+        pivot=exact_a[k][k]
+        if pivot&lt;0:
+            return False
+        if pivot==0:
+            if any(exact_a[k][j]!=0 for j in range(k+1,len(exact_a))):
+                return False
+            continue
+        for i in range(k+1,len(exact_a)):
+            for j in range(i,len(exact_a)):
+                exact_a[i][j]-=exact_a[i][k]*exact_a[k][j]/pivot
+                exact_a[j][i]=exact_a[i][j]
+    return True
+
+def _covariance(cov: Sequence[Sequence[float]], tolerance: float = 1e-10) -&gt; tuple[list[list[Fraction]], Fraction]:
+    relative=exact(tolerance)
+    if relative&lt;0 or relative&gt;Fraction(1,10**6):
+        raise ValueError("relative tolerance must be in [0,1e-6]")
+    n=None
+    if not isinstance(cov,(list,tuple)) or not cov:
+        raise ValueError("nonempty square covariance required")
+    if n is None:
+        n=len(cov)
+    if len(cov)!=n or any(not isinstance(row,(list,tuple)) or len(row)!=n for row in cov):
+        raise ValueError("square aligned covariance required")
+    a=[[exact(x) for x in row] for row in cov]
+    if any(a[i][i]&lt;0 for i in range(n)):
+        raise ValueError("negative asset variance")
+    scale=max(a[i][i] for i in range(n))
+    delta=scale*relative
+    for i in range(n):
+        for j in range(i+1,n):
+            if abs(a[i][j]-a[j][i])&gt;max(abs(a[i][j]),abs(a[j][i]))*relative+delta:
+                raise ValueError("covariance must be symmetric within stated tolerance")
+            a[i][j]=a[j][i]=(a[i][j]+a[j][i])/2
+    if any(a[i][i]==0 and any(a[i][j]!=0 for j in range(n)) for i in range(n)):
+        raise ValueError("zero variance requires zero covariance row")
+    shifted=[[a[i][j]+(delta if i==j else 0) for j in range(n)] for i in range(n)]
+    if not psd(shifted):
+        raise ValueError("covariance is not PSD within scale-relative tolerance")
+    return a,delta
+
+def _numbers(xs: Sequence[float], label: str) -&gt; list[Fraction]:
+    if not isinstance(xs,(list,tuple)) or not xs:
+        raise ValueError(label+" must be a nonempty list/tuple")
+    return [exact(x) for x in xs]
+
+def _samples(x: Sequence[float], y: Sequence[float]) -&gt; tuple[list[Fraction], list[Fraction]]:
+    exact_x=_numbers(x,"x");exact_y=_numbers(y,"y")
+    if len(exact_x)!=len(exact_y) or len(exact_x)&lt;2:
+        raise ValueError("aligned samples with at least two observations required")
+    return exact_x,exact_y
+
+def _centered_covariance(x: list[Fraction], y: list[Fraction]) -&gt; Fraction:
+    mx=sum(x, Fraction(0))/len(x);my=sum(y, Fraction(0))/len(y)
+    return sum(((a-mx)*(b-my) for a,b in zip(x,y)), Fraction(0))/(len(x)-1)
+
+def sample_covariance(x: Sequence[float], y: Sequence[float]) -&gt; float:
+    return report(_centered_covariance(*_samples(x,y)))
+
+def _correlation_from_series(x: list[Fraction], y: list[Fraction]) -&gt; float:
+    vx=_centered_covariance(x,x);vy=_centered_covariance(y,y)
+    if vx==0 or vy==0:
+        raise ValueError("correlation undefined for constant series")
+    cross=_centered_covariance(x,y)
+    magnitude=report(root(cross*cross/(vx*vy)))
+    return -magnitude if cross&lt;0 else magnitude
+
+def sample_correlation(x: Sequence[float], y: Sequence[float]) -&gt; float:
+    return _correlation_from_series(*_samples(x,y))
+
+def correlation_matrix(series: Sequence[Sequence[float]]) -&gt; list[list[float]]:
+    if not isinstance(series,(list,tuple)) or not series:
+        raise ValueError("asset-major return series required")
+    data=[_numbers(x,"asset returns") for x in series]
+    if len(set(map(len,data)))!=1 or len(data[0])&lt;2:
+        raise ValueError("common aligned sample required")
+    return [[_correlation_from_series(x,y) for y in data] for x in data]
+
+def _correlation_input(correlations: Sequence[Sequence[float]], n: int) -&gt; list[list[Fraction]]:
+    if not isinstance(correlations,(list,tuple)) or len(correlations)!=n:
+        raise ValueError("aligned square correlation required")
+    rows=[_numbers(x,"correlation row") for x in correlations]
+    if any(len(row)!=n for row in rows):
+        raise ValueError("square correlation required")
+    tolerance=Fraction(1,10**10)
+    for i in range(n):
+        if abs(rows[i][i]-1)&gt;tolerance:
+            raise ValueError("unit correlation diagonal required")
+        rows[i][i]=Fraction(1)
+        for j in range(i+1,n):
+            a,b=rows[i][j],rows[j][i]
+            if abs(a)&gt;1+tolerance or abs(b)&gt;1+tolerance:
+                raise ValueError("correlation outside [-1,1]")
+            if abs(a-b)&gt;max(abs(a),abs(b))*tolerance+Fraction(1,10**12):
+                raise ValueError("symmetric correlation required")
+            rows[i][j]=rows[j][i]=min(Fraction(1),max(Fraction(-1),(a+b)/2))
+    if not psd([[rows[i][j]+(tolerance if i==j else 0) for j in range(n)] for i in range(n)]):
+        raise ValueError("full correlation matrix not PSD within tolerance")
+    return rows
+
+def covariance_from_volatility(volatilities: Sequence[float], correlations: Sequence[Sequence[float]]) -&gt; list[list[float]]:
+    sd=_numbers(volatilities,"volatilities")
+    if any(x&lt;0 for x in sd):
+        raise ValueError("nonnegative volatility required")
+    rows=_correlation_input(correlations,len(sd))
+    return [[report(sd[i]*rows[i][j]*sd[j]) for j in range(len(sd))] for i in range(len(sd))]
+
+def portfolio_volatility(weights: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; float:
+    w=_numbers(weights,"weights")
+    budget=sum(w, Fraction(0))
+    if any(x&lt;0 for x in w) or abs(budget-1)&gt;Fraction(1,10**10):
+        raise ValueError("long-only unit budget required")
+    w=[x/budget for x in w]
+    rows,_=_covariance(covariance)
+    if len(rows)!=len(w):
+        raise ValueError("weights and covariance must align")
+    variance=sum((w[i]*rows[i][j]*w[j] for i in range(len(w)) for j in range(len(w))), Fraction(0))
+    if variance&lt;0:
+        raise ValueError("negative exact requested quadratic form")
+    return report(root(variance))
+
+def equicorrelation(n: int, rho: float) -&gt; list[list[float]]:
+    if type(n) is not int or n&lt;2:
+        raise ValueError("integer n &gt;= 2 required")
+    exact_rho=exact(rho);lower=Fraction(-1,n-1);tolerance=Fraction(1,10**12)
+    if exact_rho&lt;lower-tolerance or exact_rho&gt;1+tolerance:
+        raise ValueError("equicorrelation violates PSD bound")
+    if abs(exact_rho-lower)&lt;=tolerance:
+        exact_rho=lower
+    elif abs(exact_rho-1)&lt;=tolerance:
+        exact_rho=Fraction(1)
+    off=report(exact_rho)
+    while exact(off)&lt;lower:
+        off=math.nextafter(off,0.0)
+    return [[1.0 if i==j else off for j in range(n)] for i in range(n)]
+
+class CorrelationTests(unittest.TestCase):
+    def test_01_positive(self) -&gt; None: self.assertAlmostEqual(sample_correlation([1,2,3],[2,4,6]),1)
+    def test_02_negative(self) -&gt; None: self.assertAlmostEqual(sample_correlation([1,2,3],[6,4,2]),-1)
+    def test_03_zero(self) -&gt; None: self.assertAlmostEqual(sample_correlation([-1,0,1],[1,-2,1]),0)
+    def test_04_covariance(self) -&gt; None: self.assertAlmostEqual(sample_covariance([1,2,3],[2,4,6]),2)
+    def test_05_matrix(self) -&gt; None:
+        c=correlation_matrix([[1,2,3],[3,2,1]])
+        self.assertAlmostEqual(c[0][1],-1)
+    def test_06_cov_from_corr(self) -&gt; None:
+        c=covariance_from_volatility([.2,.3],[[1,.5],[.5,1]])
+        self.assertAlmostEqual(c[0][1],.03)
+    def test_07_risk_zero(self) -&gt; None:
+        c=covariance_from_volatility([.2,.2],[[1,0],[0,1]])
+        self.assertAlmostEqual(portfolio_volatility([.5,.5],c),math.sqrt(.02))
+    def test_08_risk_positive(self) -&gt; None:
+        c=covariance_from_volatility([.2,.2],[[1,1],[1,1]])
+        self.assertAlmostEqual(portfolio_volatility([.5,.5],c),.2)
+    def test_09_risk_negative(self) -&gt; None:
+        c=covariance_from_volatility([.2,.2],[[1,-1],[-1,1]])
+        self.assertAlmostEqual(portfolio_volatility([.5,.5],c),0)
+    def test_10_equicorrelation(self) -&gt; None:
+        self.assertAlmostEqual(equicorrelation(3,-.5)[0][1],-.5)
+    def test_11_constant(self) -&gt; None:
+        with self.assertRaises(ValueError):sample_correlation([1,1,1],[1,2,3])
+    def test_12_invalid(self) -&gt; None:
+        for fn in (lambda:sample_covariance([1,2],[1]),
+                   lambda:equicorrelation(3,-.75),
+                   lambda:covariance_from_volatility([.2,.3],[[1,2],[2,1]]),
+                   lambda:portfolio_volatility([.6,.3],[[.04,0],[0,.09]])):
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    r=equicorrelation(3,.25)
+    c=covariance_from_volatility([.2,.2,.2],r)
+    print("Three-asset volatility:",portfolio_volatility([1/3]*3,c))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python correlation_and_diversification.py
+python -m compileall -q correlation_and_diversification.py</code></pre>
+<p><strong>Validation boundary:</strong> Integer/displayed-decimal rational moments precede 80-digit Decimal roots and final finite/nonzero-preserving float outputs. <code>sample_correlation</code> uses internal exact moments, so it can remain reportable even when a standalone covariance output would underflow or overflow. Series are asset-major complete common samples; the API cannot infer timestamps or missing-data alignment.</p>
+<p>For supplied correlation matrices, diagonals accepted within <code>1e-10</code> of one are set to one; within-bound-tolerance off-diagonals are symmetrized and clipped to [-1,1]. A full rational Schur-complement screen requires <code>C+1e-10*I</code> to be PSD. Arbitrary covariance inputs receive the Section 16.7 scale-relative full screen with <code>delta=1e-10*max(diagonal)</code>; negative diagonals and nonzero zero-variance rows reject. Requested exact negative variance rejects, not clips. This numerical screening is not exact PSD/model certification. Covariance conversion may round near-singular outputs; it does not promise exact rank preservation. Supplied zero SDs are allowed under a model convention, while Pearson correlation estimated from a constant series remains undefined.</p>
+<p>Long-only weight budgets accepted within <code>1e-10</code> of one are explicitly normalized. Portfolio SD is rooted before float conversion of variance. Generated equicorrelation rho within <code>1e-12</code> of an endpoint snaps to that endpoint; negative reported endpoints are rounded inward if necessary. This is a declared boundary convention, not permission for materially invalid correlations.</p>
+<p>Scoped runtime, lab and answer evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-correlation-review/README.md">Section 16.11 review</a>. Actual source timing/FX/horizon alignment, production conditioning/performance, empirical calibration and independent acceptance remain open.</p>
+<h2 id="18-hands-on-lab--correlation-stress-and-portfolio-diversification">18. Hands-on lab — Correlation stress and portfolio diversification</h2>
+<p><strong>Scenario:</strong> Fictional asset order [A,B,C], common hypothetical return period and fictional common USD. Use four synchronized observation labels 1–4, no missing entries and asset-major decimal returns:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="text"><code>A=[−.01,0,.01,0]
+B=[.01,−.02,.01,0]
+C=[0,.01,0,−.01]</code></pre>
+<p>The sample estimator, a model rescaled to assumed 20% standalone SDs, and hypothetical equicorrelation stresses are separate models. No real dates, estimator window or calibration are supplied.</p>
+<ol type="1">
+<li>Use the explicit four-observation common dataset above; confirm asset-major orientation and matching labels.</li>
+<li>Calculate pairwise sample covariances.</li>
+<li>Calculate pairwise sample correlations.</li>
+<li>Assemble the correlation matrix.</li>
+<li>Check symmetry and unit diagonal.</li>
+<li>Separately rescale the estimated dependence matrix to assumed standalone SDs [.2,.2,.2] using source covariance conversion. This is not the sample covariance of the original small-return data; source equal-weight SD is about .0905612.</li>
+<li>Build a separate hypothetical common-correlation model with rho0 and SDs .2; equal-weight variance .04/3, SD≈.1154701.</li>
+<li>Repeat that hypothetical common model at rho.25: variance .02, SD≈.1414214.</li>
+<li>Repeat at rho.75: variance 1/30, SD≈.1825742.</li>
+<li>Test an invalid three-asset common correlation of −.75 and verify rejection.</li>
+<li>Explain why portfolio volatility increases as positive common correlation rises.</li>
+<li>Preserve sample/stress labels, assumed SDs, common observation IDs, complete-case policy, input/listing hashes, code revision and actual outputs. Actual dates, sample-window suitability, FX and independent acceptance remain unexecuted.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> With N=3, σ=.2, and ρ=.25, variance=.04[.25+.75/3]=.02, so volatility≈14.14%.</p>
+<h2 id="19-thirty-worked-exercises">19. Thirty worked exercises</h2>
+<h3 id="exercise-01--perfect-positive-correlation">Exercise 01 — Perfect positive correlation</h3>
+<p><strong>Question:</strong> x=[1,2,3], y=[2,4,6].</p>
+<p><strong>Worked solution:</strong> r=1.</p>
+<h3 id="exercise-02--perfect-negative-correlation">Exercise 02 — Perfect negative correlation</h3>
+<p><strong>Question:</strong> x=[1,2,3], y=[6,4,2].</p>
+<p><strong>Worked solution:</strong> r=−1.</p>
+<h3 id="exercise-03--zero-sample-correlation">Exercise 03 — Zero sample correlation</h3>
+<p><strong>Question:</strong> x=[−1,0,1], y=[1,−2,1].</p>
+<p><strong>Worked solution:</strong> r=0.</p>
+<h3 id="exercise-04--sample-covariance">Exercise 04 — Sample covariance</h3>
+<p><strong>Question:</strong> x=[1,2,3], y=[2,4,6].</p>
+<p><strong>Worked solution:</strong> Sample covariance=2.</p>
+<h3 id="exercise-05--covariance-from-correlation">Exercise 05 — Covariance from correlation</h3>
+<p><strong>Question:</strong> σA=.2, σB=.3, ρ=.5.</p>
+<p><strong>Worked solution:</strong> Covariance=.03.</p>
+<h3 id="exercise-06--correlation-from-covariance">Exercise 06 — Correlation from covariance</h3>
+<p><strong>Question:</strong> Covariance=.01, σA=.2, σB=.3.</p>
+<p><strong>Worked solution:</strong> ρ=1/6.</p>
+<h3 id="exercise-07--portfolio-risk-at-zero-correlation">Exercise 07 — Portfolio risk at zero correlation</h3>
+<p><strong>Question:</strong> σA=σB=.2, weights [.5,.5].</p>
+<p><strong>Worked solution:</strong> Variance=.02; volatility≈14.14%.</p>
+<h3 id="exercise-08--portfolio-risk-at-positive-correlation">Exercise 08 — Portfolio risk at positive correlation</h3>
+<p><strong>Question:</strong> Same, ρ=1.</p>
+<p><strong>Worked solution:</strong> Volatility=20%.</p>
+<h3 id="exercise-09--portfolio-risk-at-negative-correlation">Exercise 09 — Portfolio risk at negative correlation</h3>
+<p><strong>Question:</strong> Same, ρ=−1.</p>
+<p><strong>Worked solution:</strong> Volatility=0.</p>
+<h3 id="exercise-10--correlation-sensitivity">Exercise 10 — Correlation sensitivity</h3>
+<p><strong>Question:</strong> Weights [.5,.5], σA=.2, σB=.3.</p>
+<p><strong>Worked solution:</strong> dVar/dρ=.03.</p>
+<h3 id="exercise-11--three-asset-correlation-lower-bound">Exercise 11 — Three-asset correlation lower bound</h3>
+<p><strong>Question:</strong> N=3.</p>
+<p><strong>Worked solution:</strong> Minimum common ρ=−.5.</p>
+<h3 id="exercise-12--four-asset-correlation-lower-bound">Exercise 12 — Four-asset correlation lower bound</h3>
+<p><strong>Question:</strong> N=4.</p>
+<p><strong>Worked solution:</strong> Minimum common ρ=−1/3.</p>
+<h3 id="exercise-13--five-asset-common-correlation">Exercise 13 — Five-asset common correlation</h3>
+<p><strong>Question:</strong> N=5, ρ=.25, σ=.2.</p>
+<p><strong>Worked solution:</strong> Variance=.016; volatility≈12.65%.</p>
+<h3 id="exercise-14--large-portfolio-floor">Exercise 14 — Large portfolio floor</h3>
+<p><strong>Question:</strong> Common correlation .25, σ=.2.</p>
+<p><strong>Worked solution:</strong> Limiting volatility=10%.</p>
+<h3 id="exercise-15--constant-series">Exercise 15 — Constant series</h3>
+<p><strong>Question:</strong> Returns [1,1,1].</p>
+<p><strong>Worked solution:</strong> Correlation undefined.</p>
+<h3 id="exercise-16--correlation-diagonal">Exercise 16 — Correlation diagonal</h3>
+<p><strong>Question:</strong> Valid nondegenerate asset series.</p>
+<p><strong>Worked solution:</strong> Diagonal correlation=1.</p>
+<h3 id="exercise-17--symmetry">Exercise 17 — Symmetry</h3>
+<p><strong>Question:</strong> ρAB=.4.</p>
+<p><strong>Worked solution:</strong> ρBA=.4.</p>
+<h3 id="exercise-18--invalid-correlation">Exercise 18 — Invalid correlation</h3>
+<p><strong>Question:</strong> ρ=1.2.</p>
+<p><strong>Worked solution:</strong> Impossible for valid Pearson correlation.</p>
+<h3 id="exercise-19--zero-correlation-and-dependence">Exercise 19 — Zero correlation and dependence</h3>
+<p><strong>Question:</strong> Nonlinear relationship Y=X² with symmetric X.</p>
+<p><strong>Worked solution:</strong> Pearson correlation can be zero despite dependence.</p>
+<h3 id="exercise-20--pairwise-missing-data">Exercise 20 — Pairwise missing data</h3>
+<p><strong>Question:</strong> Different date pairs for each estimate.</p>
+<p><strong>Worked solution:</strong> Resulting correlation matrix can be non-PSD.</p>
+<h3 id="exercise-21--correlation-stress">Exercise 21 — Correlation stress</h3>
+<p><strong>Question:</strong> ρ increases from 0 to .8.</p>
+<p><strong>Worked solution:</strong> Positive-weight portfolio variance rises.</p>
+<h3 id="exercise-22--rolling-window">Exercise 22 — Rolling window</h3>
+<p><strong>Question:</strong> 60-day vs 252-day estimates.</p>
+<p><strong>Worked solution:</strong> Different windows can produce different correlations.</p>
+<h3 id="exercise-23--spurious-correlation">Exercise 23 — Spurious correlation</h3>
+<p><strong>Question:</strong> Two assets trend over time.</p>
+<p><strong>Worked solution:</strong> Use aligned return changes rather than raw price levels.</p>
+<h3 id="exercise-24--currency-consistency">Exercise 24 — Currency consistency</h3>
+<p><strong>Question:</strong> USD and EUR assets.</p>
+<p><strong>Worked solution:</strong> Use common base-currency return series.</p>
+<h3 id="exercise-25--outliers">Exercise 25 — Outliers</h3>
+<p><strong>Question:</strong> One extreme common observation.</p>
+<p><strong>Worked solution:</strong> Pearson correlation can be sensitive to it.</p>
+<h3 id="exercise-26--small-samples">Exercise 26 — Small samples</h3>
+<p><strong>Question:</strong> T=3 observations.</p>
+<p><strong>Worked solution:</strong> Correlation estimate can be highly unstable.</p>
+<h3 id="exercise-27--negative-risk-contribution">Exercise 27 — Negative risk contribution</h3>
+<p><strong>Question:</strong> Short hedge exposure.</p>
+<p><strong>Worked solution:</strong> Possible despite positive total risk.</p>
+<h3 id="exercise-28--factor-concentration">Exercise 28 — Factor concentration</h3>
+<p><strong>Question:</strong> Many assets share one sector.</p>
+<p><strong>Worked solution:</strong> Common correlation can undermine diversification.</p>
+<h3 id="exercise-29--return-horizon">Exercise 29 — Return horizon</h3>
+<p><strong>Question:</strong> Daily vs monthly correlation.</p>
+<p><strong>Worked solution:</strong> Do not assume identical values across horizons.</p>
+<h3 id="exercise-30--correlation-and-causality">Exercise 30 — Correlation and causality</h3>
+<p><strong>Question:</strong> Observed correlation .9.</p>
+<p><strong>Worked solution:</strong> Does not establish causation.</p>
+<h2 id="20-troubleshooting">20. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correlation exceeds ±1</td>
+<td>Numerical error or mismatched formulas</td>
+<td>Reconcile covariance and variance estimators</td>
+</tr>
+<tr class="even">
+<td>Correlation undefined</td>
+<td>Constant return series</td>
+<td>Exclude or handle zero-variance assets explicitly</td>
+</tr>
+<tr class="odd">
+<td>Correlation matrix not PSD</td>
+<td>Inconsistent pairwise samples</td>
+<td>Use aligned observations or PSD-aware estimation</td>
+</tr>
+<tr class="even">
+<td>Portfolio variance negative</td>
+<td>Invalid covariance matrix</td>
+<td>Check PSD and data alignment</td>
+</tr>
+<tr class="odd">
+<td>Diversification disappears in stress</td>
+<td>Correlation regime change</td>
+<td>Apply correlation stress tests</td>
+</tr>
+<tr class="even">
+<td>Correlation differs across systems</td>
+<td>Different sample windows or missing-data rules</td>
+<td>Standardize estimation policy</td>
+</tr>
+<tr class="odd">
+<td>Correlation appears implausibly high</td>
+<td>Correlated price trends</td>
+<td>Use returns, not price levels</td>
+</tr>
+<tr class="even">
+<td>Risk estimate misses joint crashes</td>
+<td>Linear correlation limitation</td>
+<td>Add tail and scenario analysis</td>
+</tr>
+<tr class="odd">
+<td>Currency changes results</td>
+<td>Inconsistent FX basis</td>
+<td>Convert returns to a common currency</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="21-publication-status">21. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.12 — Efficient Portfolio Concepts.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html">NumPy correlation coefficients</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings independent of the caller's Decimal context. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-portfolio-sibling-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="16.10-multi-asset-portfolios.html">Previous · 16.10 — Multi-Asset Portfolios</a><a href="16.12-efficient-portfolio-concepts.html">Next · 16.12 — Efficient Portfolio Concepts</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

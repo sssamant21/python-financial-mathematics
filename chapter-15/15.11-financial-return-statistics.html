@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.11 — Financial Return Statistics</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1511--financial-return-statistics">15.11 — Financial Return Statistics</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate simple and logarithmic returns, arithmetic and geometric averages, cumulative growth, sample and annualized volatility, excess returns, historical value at risk (VaR), and historical expected shortfall (ES). Interpret assumptions, data alignment, and financial risks in a reproducible Python workflow.</p>
+<h2 id="1-return-measurement-is-the-foundation">1. Return measurement is the foundation</h2>
+<p>Financial statistics must begin with a precise definition of return. The answer depends on whether data are raw prices, split-adjusted prices, total-return indices, cash-flow-adjusted portfolio values, or futures prices. A statistically correct formula applied to the wrong price series produces misleading results.</p>
+<p>For an asset price Pₜ&gt;0, the one-period <strong>simple price return</strong> is:</p>
+<p><strong>Rₜ=Pₜ/Pₜ₋₁−1.</strong></p>
+<p>The <strong>log return</strong> is:</p>
+<p><strong>rₜ=ln(Pₜ/Pₜ₋₁)=ln(1+Rₜ).</strong></p>
+<p>For a cash dividend Dₜ paid during the period, a simplified holding-period total return is <strong>(Pₜ+Dₜ)/Pₜ₋₁−1</strong>, subject to the exact corporate-action and reinvestment conventions.</p>
+<h2 id="2-simple-versus-logarithmic-returns">2. Simple versus logarithmic returns</h2>
+<p>Suppose prices move <strong>100→110→99</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Period</th>
+<th style="text-align: right;">Simple return</th>
+<th style="text-align: right;">Log return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>100→110</td>
+<td style="text-align: right;">+10%</td>
+<td style="text-align: right;">ln(1.1)≈+.0953102</td>
+</tr>
+<tr class="even">
+<td>110→99</td>
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">ln(.9)≈−.1053605</td>
+</tr>
+<tr class="odd">
+<td>Entire horizon</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">ln(.99)≈−.0100503</td>
+</tr>
+</tbody>
+</table>
+</div><p>Simple returns <strong>compound multiplicatively</strong>:</p>
+<p><strong>1+R_total=∏(1+Rₜ).</strong></p>
+<p>Log returns <strong>add across consecutive periods</strong>:</p>
+<p><strong>r_total=Σrₜ=ln(P_T/P₀).</strong></p>
+<p>Simple returns are intuitive for wealth changes and portfolio weights. Log returns are convenient for time aggregation and some modeling assumptions. They are not interchangeable, especially for large returns.</p>
+<h2 id="3-arithmetic-mean-return">3. Arithmetic mean return</h2>
+<p>For n observed simple returns:</p>
+<p><strong>R̄=(1/n)ΣRᵢ.</strong></p>
+<p>For returns [+10%,−10%], the arithmetic mean is <strong>0%</strong>.</p>
+<p>The arithmetic mean summarizes the average observed one-period return; it is not the realized compounded growth rate across those periods.</p>
+<h2 id="4-geometric-mean-and-compounding">4. Geometric mean and compounding</h2>
+<p>For simple returns greater than −100%, the geometric mean per period is:</p>
+<p><strong>G=[∏(1+Rᵢ)]^(1/n)−1.</strong></p>
+<p>Equivalently, for numerical stability:</p>
+<p><strong>G=exp[(1/n)Σln(1+Rᵢ)]−1.</strong></p>
+<p>For [+10%,−10%]:</p>
+<p><strong>G=√(1.1×.9)−1=√.99−1≈−.00501256</strong>, or approximately <strong>−0.5013%</strong> per period.</p>
+<p>The cumulative return is <strong>−1%</strong>. This illustrates <strong>volatility drag</strong>: alternating gains and losses can produce negative compound growth even when the arithmetic average is zero.</p>
+<p>The geometric mean is undefined for a sample containing a −100% return under the positive-wealth geometric-growth formula. The cumulative simple return remains −100% after a total loss.</p>
+<h2 id="5-sample-variance-and-volatility">5. Sample variance and volatility</h2>
+<p>Sample return variance:</p>
+<p><strong>s²=[1/(n−1)]Σ(Rᵢ−R̄)²</strong>, for n≥2.</p>
+<p>Sample volatility:</p>
+<p><strong>s=√s²</strong>.</p>
+<p>For returns [.01,.02,.03], R̄=.02, sample variance=.0001, and sample SD=.01, or <strong>1 percentage point per observation</strong>.</p>
+<p>Volatility measures dispersion, not necessarily downside loss, and its estimate can be sensitive to outliers, sampling frequency, stale prices, and regime shifts.</p>
+<h2 id="6-annualization-and-its-assumptions">6. Annualization and its assumptions</h2>
+<p>If observations are daily and there are approximately <strong>252 trading sessions per year</strong>, the common square-root-of-time approximation is:</p>
+<p><strong>σ_annual≈σ_daily√252</strong>.</p>
+<p>For σ_daily=.01, this gives approximately <strong>15.87%</strong>.</p>
+<p>This scaling is justified under conditions such as stationary uncorrelated increments with finite variance. Serial correlation, volatility clustering, overlapping returns, and changing regimes can invalidate the approximation.</p>
+<p>For the arithmetic mean, <strong>252×daily mean</strong> is a linear annualized mean convention, not a realized compounded annual return. Compounded annual growth requires an explicit reinvestment model and horizon.</p>
+<h2 id="7-excess-returns-and-risk-adjusted-statistics">7. Excess returns and risk-adjusted statistics</h2>
+<p>A common simple-return excess-return approximation is:</p>
+<p><strong>R_excess,t=R_asset,t−R_riskfree,t</strong>, using consistent periods and conventions.</p>
+<p>A per-period sample Sharpe ratio is:</p>
+<p><strong>Sharpe=mean(R_excess)/SD(R_excess)</strong>, when the denominator is positive.</p>
+<p>Annualizing a Sharpe ratio by √252 requires assumptions about dependence and scaling. A Sharpe ratio is not a complete risk measure; downside tails, leverage, liquidity, and nonlinear exposures may remain hidden.</p>
+<h2 id="8-historical-value-at-risk">8. Historical value at risk</h2>
+<p>Define <strong>loss L=−R</strong> for a one-period return R. Historical VaR at confidence level 1−α is a chosen empirical upper-tail quantile of loss.</p>
+<p>The reference implementation uses a simple <strong>nearest-rank left-tail return convention</strong>: sort n returns ascending, take the observation at one-based rank <strong>max(1,ceil(αn))</strong>, and negate it.</p>
+<p>For returns <strong>[−.10,−.05,.01,.02]</strong> and α=.25, the selected return is −.10, giving <strong>VaR=.10 (10% loss)</strong>.</p>
+<p>Empirical quantile conventions vary; interpolation and tail definitions can yield different results. Negating a nearest-rank left-return quantile is not generally identical to applying nearest rank directly to sorted losses at 1−alpha; this section deliberately uses the former convention. The implementation returns a <strong>signed loss threshold</strong>, so VaR can be negative if every observed return is positive. Some reporting systems floor VaR at zero; that is a separate convention and must be stated.</p>
+<p>VaR does not describe how large losses become beyond the selected quantile.</p>
+<h2 id="9-historical-expected-shortfall">9. Historical expected shortfall</h2>
+<p>Expected shortfall (ES), also called conditional VaR under certain conventions, measures tail loss severity. A simplified finite-sample historical estimator averages the worst <strong>max(1,ceil(αn))</strong> observations.</p>
+<p>For returns [−.10,−.05,.01,.02] and α=.5, the worst two are −.10 and −.05, so:</p>
+<p><strong>ES=−[(−.10−.05)/2]=.075 (7.5% loss)</strong>.</p>
+<p>This discrete estimator differs from fractional-tail and interpolated ES definitions. With very small samples, tail estimates are extremely unstable. Neither historical VaR nor ES guarantees future tail coverage.</p>
+<h2 id="10-data-engineering-controls-for-return-series">10. Data engineering controls for return series</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Risk</th>
+<th>Potential distortion</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stock splits</td>
+<td>Artificial price jumps</td>
+<td>Corporate-action adjustments</td>
+</tr>
+<tr class="even">
+<td>Dividends</td>
+<td>Understated total returns</td>
+<td>Total-return conventions</td>
+</tr>
+<tr class="odd">
+<td>Stale quotes</td>
+<td>Suppressed volatility</td>
+<td>Price-quality checks</td>
+</tr>
+<tr class="even">
+<td>Different market calendars</td>
+<td>Invalid cross-asset comparisons</td>
+<td>Timestamp alignment</td>
+</tr>
+<tr class="odd">
+<td>Delistings omitted</td>
+<td>Survivorship bias</td>
+<td>Point-in-time universe</td>
+</tr>
+<tr class="even">
+<td>Intraday versus close data</td>
+<td>Frequency mismatch</td>
+<td>Document bar definition</td>
+</tr>
+<tr class="odd">
+<td>Futures roll</td>
+<td>Artificial discontinuities</td>
+<td>Consistent roll methodology</td>
+</tr>
+<tr class="even">
+<td>FX conversion</td>
+<td>Currency exposure mixed with local returns</td>
+<td>Define base currency</td>
+</tr>
+<tr class="odd">
+<td>Negative or zero prices</td>
+<td>Log return invalid</td>
+<td>Enforce instrument-specific domain</td>
+</tr>
+<tr class="even">
+<td>Data revisions</td>
+<td>Unreproducible backtests</td>
+<td>Immutable source snapshots</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-python-reference-implementation">11. Python reference implementation</h2>
+<p>Save as <code>financial_return_statistics.py</code>. This standard-library implementation calculates simple/log returns, arithmetic/geometric means, cumulative returns, volatility, and discrete historical VaR/ES. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Sequence, Union
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def clean(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError("nonempty list or tuple required")
+    if any(not finite_number(v) for v in values):
+        raise ValueError("finite numeric values required")
+    return list(values)
+
+def price_gross_returns(prices: Sequence[float]) -&gt; list[Fraction]:
+    p=clean(prices)
+    if len(p)&lt;2 or any(x&lt;=0 for x in p):
+        raise ValueError("at least two strictly positive prices required")
+    return [exact(p[i])/exact(p[i-1]) for i in range(1,len(p))]
+
+def growth_return(gross: Fraction) -&gt; float:
+    result=report(gross-1)
+    if gross&gt;0 and result==-1:
+        raise ValueError("positive wealth would falsely round to total loss")
+    return result
+
+def simple_returns(prices: Sequence[float]) -&gt; list[float]:
+    return [growth_return(g) for g in price_gross_returns(prices)]
+
+def log_gross(gross: Fraction) -&gt; float:
+    change=gross-1
+    if abs(change)&lt;=Fraction(1,2):
+        return math.log1p(report(change))
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report((Decimal(gross.numerator)/Decimal(gross.denominator)).ln())
+
+def log_returns(prices: Sequence[float]) -&gt; list[float]:
+    return [log_gross(g) for g in price_gross_returns(prices)]
+
+def arithmetic_mean(returns: Sequence[float]) -&gt; float:
+    r=clean(returns)
+    return report(sum(map(exact,r), Fraction(0))/len(r))
+
+def geometric_mean(returns: Sequence[float]) -&gt; float:
+    r=clean(returns)
+    if any(x&lt;=-1 for x in r):
+        raise ValueError("geometric mean requires returns greater than -100%")
+    gross=math.prod((1+exact(x) for x in r),start=Fraction(1))
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        if abs(gross-1)&lt;=Fraction(1,2):
+            average_log=Decimal(str(log_gross(gross)))/len(r)
+            result=math.expm1(report(average_log))
+        else:
+            average_log=(Decimal(gross.numerator)/Decimal(gross.denominator)).ln()/len(r)
+            result=report(average_log.exp()-1)
+    if not math.isfinite(result) or (average_log and result==0) or result==-1:
+        raise ValueError("geometric return outside reportable range")
+    return result
+
+def cumulative_return(returns: Sequence[float]) -&gt; float:
+    """Link supplied returns. With original prices, use growth_return(exact(last)/exact(first)) after validation."""
+    r=clean(returns)
+    if any(x &lt; -1 for x in r):
+        raise ValueError("simple return cannot be below -100%")
+    if any(x==-1 for x in r):
+        return -1.0
+    gross=math.prod((1+exact(x) for x in r),start=Fraction(1))
+    return growth_return(gross)
+
+def exact_sample_variance(returns: Sequence[float]) -&gt; Fraction:
+    r=list(map(exact,clean(returns)))
+    if len(r)&lt;2:
+        raise ValueError("at least two observations required")
+    mean=sum(r, Fraction(0))/len(r)
+    return sum(((x-mean)**2 for x in r), Fraction(0))/(len(r)-1)
+
+def sample_volatility(returns: Sequence[float]) -&gt; float:
+    return root(exact_sample_variance(returns))
+
+def annualized_volatility(returns: Sequence[float], periods_per_year: float = 252) -&gt; float:
+    if not finite_number(periods_per_year) or periods_per_year&lt;=0:
+        raise ValueError("positive periods_per_year required")
+    return root(exact_sample_variance(returns)*exact(periods_per_year))
+
+def tail_sample(returns: Sequence[float], alpha: float) -&gt; tuple[list[float], int]:
+    r=sorted(clean(returns),key=exact)
+    if not finite_number(alpha) or not 0&lt;alpha&lt;1:
+        raise ValueError("alpha in (0,1) required")
+    return r,max(1,math.ceil(exact(alpha)*len(r)))
+
+def historical_var(returns: Sequence[float], alpha: float = .05) -&gt; float:
+    r,count=tail_sample(returns,alpha)
+    return report(-exact(r[count-1]))
+
+def historical_expected_shortfall(returns: Sequence[float], alpha: float = .05) -&gt; float:
+    r,count=tail_sample(returns,alpha)
+    return report(-sum(map(exact,r[:count]), Fraction(0))/count)
+
+class ReturnStatisticsTests(unittest.TestCase):
+    def test_01_simple(self) -&gt; None: self.assertAlmostEqual(simple_returns([100,110])[0],.1)
+    def test_02_log(self) -&gt; None: self.assertAlmostEqual(log_returns([100,110])[0],math.log(1.1))
+    def test_03_mean(self) -&gt; None: self.assertAlmostEqual(arithmetic_mean([.1,-.1]),0)
+    def test_04_geometric(self) -&gt; None: self.assertAlmostEqual(geometric_mean([.1,-.1]),math.sqrt(.99)-1)
+    def test_05_cumulative(self) -&gt; None: self.assertAlmostEqual(cumulative_return([.1,-.1]),-.01)
+    def test_06_bankruptcy(self) -&gt; None: self.assertEqual(cumulative_return([-.5,-1]),-1)
+    def test_07_volatility(self) -&gt; None: self.assertAlmostEqual(sample_volatility([.01,.02,.03]),.01)
+    def test_08_annual_vol(self) -&gt; None: self.assertAlmostEqual(annualized_volatility([.01,.02,.03],4),.02)
+    def test_09_var(self) -&gt; None: self.assertAlmostEqual(historical_var([-.1,-.05,.01,.02],.25),.1)
+    def test_10_es(self) -&gt; None: self.assertAlmostEqual(historical_expected_shortfall([-.1,-.05,.01,.02],.5),.075)
+    def test_11_log_additivity(self) -&gt; None:
+        p=[100,110,99]
+        self.assertAlmostEqual(math.fsum(log_returns(p)),math.log(p[-1]/p[0]))
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:simple_returns([100,0]),lambda:geometric_mean([-.999,-1]),
+                  lambda:cumulative_return([-1.01]),lambda:sample_volatility([.1]),
+                  lambda:historical_var([.1],0),lambda:annualized_volatility([.1,.2],0),
+                  lambda:arithmetic_mean([float("nan")]))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    r=[.1,-.1]
+    print("Arithmetic:",arithmetic_mean(r))
+    print("Geometric:",geometric_mean(r))
+    print("Cumulative:",cumulative_return(r))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integers retain their precision and intermediate ratios, compounding, moments and tail counts use exact fractions of integers or displayed decimal float values. Logs near unit gross growth use <code>log1p</code>; other ratios use an 80-digit Decimal logarithm, and roots use the same Decimal precision before float reporting. Nonzero outputs outside float range raise <code>ValueError</code>. Positive wealth that would round to a −100% simple/cumulative return is rejected, while a true −100% observed return still locks cumulative wealth at zero. Geometric means require strictly positive gross returns. These educational conventions do not promise binary-float compatibility or performance suitability.</p>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_return_statistics.py
+python -m compileall -q financial_return_statistics.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-return-statistics-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="12-hands-on-project--financial-returns-and-risk-summary">12. Hands-on project — Financial returns and risk summary</h2>
+<p><strong>Scenario:</strong> Produce a defensible return-statistics report for a fictional asset.</p>
+<ol type="1">
+<li>Use synthetic prices [100,110,99], currency fictional USD and synthetic daily labels 0–2. Real dates/calendar are unspecified; no dividends, splits or other cash flows are supplied.</li>
+<li>Calculate simple and log returns and verify compounding identities.</li>
+<li>Compare arithmetic and geometric means.</li>
+<li>Compute cumulative return and explain volatility drag.</li>
+<li>Use a separate longer synthetic daily simple-return fixture [−.04,−.01,0,.02,.08,.01] and calculate sample volatility; it is not derived from the three-price fixture.</li>
+<li>Use 252 periods per year and state the stationary uncorrelated-increment scaling assumptions.</li>
+<li>For the six-return fixture, use a hypothetical same-period risk-free simple return .001 each day and form arithmetic excess differences; record this as a supplemental calculation.</li>
+<li>On the six-return fixture use alpha=.05 for signed VaR and ceil-count ES, with no zero flooring. Document that a one-observation tail is unstable.</li>
+<li>Record that real corporate actions, stale quotes, delistings and missing dates cannot be audited from synthetic inputs; specify the required checks for a real source without asserting they were performed.</li>
+<li>Record input data, code revision, statistical conventions, and limitations for deferred QA.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> For [100,110,99], simple returns are +.10 and −.10; total simple return=−.01; total log return=ln(.99); geometric mean=√.99−1.</p>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Simple return:</strong> Price 100→110. <strong>Worked solution:</strong> 110/100−1=.10.</p></li>
+<li><p><strong>Log return:</strong> Price 100→110. <strong>Worked solution:</strong> ln(1.1)≈.0953102.</p></li>
+<li><p><strong>Negative simple return:</strong> Price 110→99. <strong>Worked solution:</strong> 99/110−1=−.10.</p></li>
+<li><p><strong>Log additivity:</strong> Prices 100→110→99. <strong>Worked solution:</strong> ln(1.1)+ln(.9)=ln(.99).</p></li>
+<li><p><strong>Arithmetic mean:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> 0%.</p></li>
+<li><p><strong>Geometric mean:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> √(.99)−1≈−0.50126%.</p></li>
+<li><p><strong>Cumulative return:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> 1.1×.9−1=−1%.</p></li>
+<li><p><strong>Volatility drag:</strong> Arithmetic 0%, geometric negative. <strong>Worked solution:</strong> Compounding reduces growth when returns fluctuate.</p></li>
+<li><p><strong>Sample variance:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> s²=.0001.</p></li>
+<li><p><strong>Sample volatility:</strong> Same returns. <strong>Worked solution:</strong> s=.01=1% per observation.</p></li>
+<li><p><strong>Annualized volatility:</strong> Daily s=.01, 252 sessions. <strong>Worked solution:</strong> s_ann=.01√252≈.158745 under scaling assumptions.</p></li>
+<li><p><strong>Annualized arithmetic mean:</strong> Daily mean .001, 252 sessions. <strong>Worked solution:</strong> 252×.001=.252 as linear annualized arithmetic mean; not compounded return.</p></li>
+<li><p><strong>Annualized geometric growth:</strong> Daily geometric mean .001. <strong>Worked solution:</strong> (1.001)^252−1, assuming stable compounding.</p></li>
+<li><p><strong>Simple return floor:</strong> Asset price cannot be negative. <strong>Worked solution:</strong> Simple long-only unlevered price return ≥−100%.</p></li>
+<li><p><strong>Log return domain:</strong> Price 0. <strong>Worked solution:</strong> Undefined; do not compute ln(0).</p></li>
+<li><p><strong>Total-return adjustment:</strong> Dividend on ex-date. <strong>Worked solution:</strong> Use adjusted or total-return data where appropriate.</p></li>
+<li><p><strong>Historical VaR:</strong> Returns [−.10,−.05,.01,.02], α=.25. <strong>Worked solution:</strong> Nearest-rank left-tail loss VaR=.10.</p></li>
+<li><p><strong>Historical ES:</strong> Same returns, α=.5. <strong>Worked solution:</strong> Average worst two returns −.075; ES loss=.075.</p></li>
+<li><p><strong>Negative VaR:</strong> All historical returns positive. <strong>Worked solution:</strong> Unfloored signed VaR can be negative; define loss convention.</p></li>
+<li><p><strong>ES sample count:</strong> n=10, α=.05. <strong>Worked solution:</strong> Nearest-rank empirical tail uses at least one observation; extremely unstable.</p></li>
+<li><p><strong>Excess return:</strong> Asset .012, risk-free .002 same period. <strong>Worked solution:</strong> Excess simple return≈.010 using arithmetic difference convention.</p></li>
+<li><p><strong>Sharpe convention:</strong> Mean excess .01, SD .02. <strong>Worked solution:</strong> Per-period Sharpe=.5 under chosen convention.</p></li>
+<li><p><strong>Stale prices:</strong> Repeated unchanged closes. <strong>Worked solution:</strong> Can artificially suppress estimated volatility.</p></li>
+<li><p><strong>Return alignment:</strong> Two assets with different calendars. <strong>Worked solution:</strong> Join same observation timestamps before covariance/correlation.</p></li>
+</ol>
+<h2 id="14-troubleshooting-and-operational-checks">14. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Return jumps hundreds of percent</td>
+<td>Unadjusted split</td>
+<td>Reconcile corporate actions</td>
+</tr>
+<tr class="even">
+<td>Log return domain error</td>
+<td>Nonpositive price</td>
+<td>Validate instrument and price definition</td>
+</tr>
+<tr class="odd">
+<td>Arithmetic and geometric means differ</td>
+<td>Compounding</td>
+<td>Use correct measure for question</td>
+</tr>
+<tr class="even">
+<td>VaR negative</td>
+<td>Signed quantile convention</td>
+<td>Document flooring policy if any</td>
+</tr>
+<tr class="odd">
+<td>Tail estimates change drastically</td>
+<td>Small sample</td>
+<td>Add history, sensitivity, stress scenarios</td>
+</tr>
+<tr class="even">
+<td>Volatility unexpectedly low</td>
+<td>Stale or repeated prices</td>
+<td>Audit quote freshness</td>
+</tr>
+<tr class="odd">
+<td>Annualized volatility misleading</td>
+<td>Serial dependence</td>
+<td>Examine autocovariance and regimes</td>
+</tr>
+<tr class="even">
+<td>Cross-asset covariance nonsensical</td>
+<td>Misaligned calendars</td>
+<td>Join on identical dates</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.12 — Rolling Statistics.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.statistics.html">NumPy statistical functions</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST Engineering Statistics Handbook §1.3.5.6, sample variance and scale</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal report calculations use an explicit local 80-digit context, including rounding, exponent bounds and traps, independent of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-regression-return-rolling-context-2026-11-29/README.md">scoped numerical context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.10-linear-regression.html">Previous · 15.10 — Linear Regression</a><a href="15.12-rolling-statistics.html">Next · 15.12 — Rolling Statistics</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.6 — Variable Scope</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="36--variable-scope">3.6 — Variable Scope</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Scoped author-side validation recorded; independent acceptance pending<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<hr>
+<h2 id="361-purpose">3.6.1 Purpose</h2>
+<p>A financial function should make it clear where its inputs come from and which state it can change. Scope determines which binding a name refers to; it does not determine whether the underlying object is shared or financially appropriate.</p>
+<p>This section explains local names, enclosing function scopes, module globals, built-ins, shadowing, and common name-resolution failures. It also connects scope to scenario isolation and reproducibility.</p>
+<p>Examples use ordinary Python functions. Classes, annotation scopes, dynamic execution, and asynchronous behavior require additional rules and are outside this section's introductory scope.</p>
+<h2 id="362-learning-objectives">3.6.2 Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Identify local, enclosing, global, and built-in name lookups.</li>
+<li>Explain why a parameter can have the same spelling as a caller's variable.</li>
+<li>Diagnose NameError and UnboundLocalError.</li>
+<li>Distinguish rebinding a name from mutating an object.</li>
+<li>Recognize global and nonlocal declarations.</li>
+<li>Avoid hidden rate dependencies and cross-scenario state contamination.</li>
+<li>Verify scope behavior with a complete runnable lab.</li>
+</ol>
+<h2 id="363-names-objects-and-namespaces">3.6.3 Names, Objects, and Namespaces</h2>
+<p>A name refers to an object. A namespace associates names with objects. Different namespaces can contain the same spelling without those names being the same binding.</p>
+<p>For example, a module may have a name balance while a function invocation has its own local balance parameter. Both may initially refer to the same Decimal object, yet rebinding one name does not automatically rebind the other.</p>
+<p>Scope concerns name visibility and resolution. Object identity and mutability are related but separate concerns.</p>
+<h2 id="364-parameters-and-local-variables">3.6.4 Parameters and Local Variables</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def next_balance(balance: Decimal, periodic_rate: Decimal) -&gt; Decimal:
+    interest = balance * periodic_rate
+    ending_balance = balance + interest
+    return ending_balance
+
+
+balance = Decimal("1000")
+result = next_balance(balance, Decimal("0.05"))
+
+assert result == Decimal("1050")
+assert balance == Decimal("1000")</code></pre>
+<p>The parameters balance and periodic_rate, and the assigned names interest and ending_balance, are local to this invocation.</p>
+<p>The function models one period’s growth at an effective periodic rate, with no contributions, withdrawals, taxes, or fees. The interest-then-add sequence can round differently from multiplying by one plus the rate under finite precision. All amounts use the same currency. These teaching examples assume validated finite Decimal inputs, compatible units and an appropriate Decimal context unless validation is shown explicitly. Growth examples use an effective rate greater than -1.</p>
+<h2 id="365-rebinding-a-parameter-does-not-rebind-the-caller">3.6.5 Rebinding a Parameter Does Not Rebind the Caller</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal
+
+
+def replace_local_balance(balance: Decimal) -&gt; Decimal:
+    balance = Decimal("0")
+    return balance
+
+
+account_balance = Decimal("1000")
+replacement = replace_local_balance(account_balance)
+
+assert replacement == Decimal("0")
+assert account_balance == Decimal("1000")</code></pre>
+<p>The assignment changes the local name's binding. It does not reach into the caller and assign to account_balance.</p>
+<p>Returning the new amount lets the caller explicitly choose whether to update its own binding:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>account_balance = replace_local_balance(account_balance)
+assert account_balance == Decimal("0")</code></pre>
+<h2 id="366-local-names-are-not-caller-variables">3.6.6 Local Names Are Not Caller Variables</h2>
+<p>A local name is not automatically installed in the caller's namespace:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
+
+
+def compute_interest(balance: Decimal, periodic_rate: Decimal) -&gt; Decimal:
+    section36_interest = balance * periodic_rate
+    return section36_interest
+
+
+assert compute_interest(Decimal("1000"), Decimal("0.05")) == Decimal("50")
+
+try:
+    section36_interest
+except NameError:
+    pass
+else:
+    raise AssertionError("Function-local name unexpectedly visible")</code></pre>
+<p>Run this demonstration in a fresh script. Interactive sessions can retain an unrelated name from an earlier cell or command and mask the intended failure.</p>
+<p>A returned object may remain alive after the function returns. Closures can also retain access to enclosing bindings. Avoid assuming that every object created locally disappears immediately on return.</p>
+<h2 id="367-the-legb-lookup-guide">3.6.7 The LEGB Lookup Guide</h2>
+<p>For ordinary bare-name references in the nested functions used here, a useful lookup guide is Local → Enclosing function scopes → Global module scope → Built-ins.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Lookup location</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Local</td>
+<td>A parameter named periodic_rate</td>
+</tr>
+<tr class="even">
+<td>Enclosing function</td>
+<td>A rate parameter captured by an inner function</td>
+</tr>
+<tr class="odd">
+<td>Global</td>
+<td>A name defined at module level</td>
+</tr>
+<tr class="even">
+<td>Built-ins</td>
+<td>len, sum, or ValueError</td>
+</tr>
+</tbody>
+</table>
+</div><p>LEGB is an instructional guide rather than the complete rule for every Python construct. Assignment, global, nonlocal, class bodies, comprehensions, and newer annotation-related constructs need their specific rules.</p>
+<h2 id="368-reading-a-module-global">3.6.8 Reading a Module Global</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from decimal import Decimal
+
+MODEL_RATE = Decimal("0.05")
+
+
+def balance_using_module_rate(balance: Decimal) -&gt; Decimal:
+    return balance * (Decimal("1") + MODEL_RATE)
+
+
+assert balance_using_module_rate(Decimal("1000")) == Decimal("1050")
+
+MODEL_RATE = Decimal("0.10")
+
+assert balance_using_module_rate(Decimal("1000")) == Decimal("1100")</code></pre>
+<p>The function resolves MODEL_RATE when it executes. The same explicit argument now produces a different answer because another dependency changed.</p>
+<p>Uppercase naming signals a constant by convention; Python does not enforce immutability of the binding.</p>
+<p>A global belongs to the module where the function was defined. It does not mean one universal namespace shared automatically by every module or process.</p>
+<h2 id="369-make-changing-financial-inputs-explicit">3.6.9 Make Changing Financial Inputs Explicit</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
+
+
+def balance_with_explicit_rate(balance: Decimal, periodic_rate: Decimal) -&gt; Decimal:
+    return balance * (Decimal("1") + periodic_rate)
+
+
+assert balance_with_explicit_rate(Decimal("1000"), Decimal("0.05")) == Decimal("1050")
+assert balance_with_explicit_rate(Decimal("1000"), Decimal("0.10")) == Decimal("1100")</code></pre>
+<p>This interface makes the rate dependency visible to callers and tests. A configuration layer can still choose a rate, but it should pass the selected value to the calculation.</p>
+<p>Explicit arguments do not alone guarantee full reproducibility: Decimal context, input data, timing conventions, and other dependencies also need control.</p>
+<h2 id="3610-shadowing">3.6.10 Shadowing</h2>
+<p>A nearer binding can hide a name with the same spelling in an outer scope:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from decimal import Decimal
+
+periodic_rate = Decimal("0.10")
+
+
+def local_rate_example(balance: Decimal) -&gt; Decimal:
+    periodic_rate = Decimal("0.05")
+    return balance * (Decimal("1") + periodic_rate)
+
+
+assert local_rate_example(Decimal("1000")) == Decimal("1050")
+assert periodic_rate == Decimal("0.10")</code></pre>
+<p>This is legal. It can become confusing when a reviewer assumes that the outer rate governs the calculation.</p>
+<p>Avoid assigning financial amounts to built-in names such as sum, list, or input. Such shadowing can make later calls fail because the name now refers to an amount or container rather than the built-in function.</p>
+<h2 id="3611-unboundlocalerror">3.6.11 UnboundLocalError</h2>
+<p>A name assigned within a function is normally treated as local throughout that function's body, even before the assignment executes.</p>
+<p>This intentional defect demonstrates the consequence:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>from decimal import Decimal
+
+scenario_rate = Decimal("0.05")
+
+
+def broken_rate_adjustment() -&gt; Decimal:
+    scenario_rate = scenario_rate + Decimal("0.01")
+    return scenario_rate
+
+
+try:
+    broken_rate_adjustment()
+except UnboundLocalError:
+    pass
+else:
+    raise AssertionError("Expected UnboundLocalError")</code></pre>
+<p>The right side attempts to read the local scenario_rate before it has a value. Python does not fall back to the module binding just because that local read fails.</p>
+<p>Prefer an explicit input and returned result:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>from decimal import Decimal
+
+
+def adjusted_rate(periodic_rate: Decimal, spread: Decimal) -&gt; Decimal:
+    return periodic_rate + spread
+
+
+assert adjusted_rate(Decimal("0.05"), Decimal("0.01")) == Decimal("0.06")
+assert scenario_rate == Decimal("0.05")</code></pre>
+<p>The spread uses the same rate convention and period units. Adding spreads is an assumption of this simple scenario transformation, not a general conversion between rate conventions.</p>
+<h2 id="3612-conditional-assignment-can-leave-a-local-unbound">3.6.12 Conditional Assignment Can Leave a Local Unbound</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>from decimal import Decimal
+
+
+def incomplete_gain(starting_amount: Decimal, ending_amount: Decimal) -&gt; Decimal:
+    if ending_amount &gt; starting_amount:
+        gain = ending_amount - starting_amount
+    return gain
+
+
+try:
+    incomplete_gain(Decimal("100"), Decimal("100"))
+except UnboundLocalError:
+    pass
+else:
+    raise AssertionError("Expected unbound local")</code></pre>
+<p>The name is local, but the equal-balance path never binds it. For signed gain, calculate it unconditionally:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>from decimal import Decimal
+
+
+def signed_gain(starting_amount: Decimal, ending_amount: Decimal) -&gt; Decimal:
+    gain = ending_amount - starting_amount
+    return gain
+
+
+assert signed_gain(Decimal("100"), Decimal("100")) == Decimal("0")
+assert signed_gain(Decimal("100"), Decimal("90")) == Decimal("-10")</code></pre>
+<p>This amount comparison assumes no intervening cash flows.</p>
+<h2 id="3613-if-and-for-do-not-create-separate-function-local-scopes">3.6.13 If and For Do Not Create Separate Function-Local Scopes</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>from decimal import Decimal
+
+
+def sum_cash_flows(cash_flows: list[Decimal]) -&gt; Decimal:
+    total = Decimal("0")
+    for cash_flow in cash_flows:
+        total += cash_flow
+    return total
+
+
+assert sum_cash_flows([]) == Decimal("0")
+assert sum_cash_flows([Decimal("100"), Decimal("-20")]) == Decimal("80")</code></pre>
+<p>The loop reuses bindings in the surrounding function scope. A loop target may remain available after a nonempty loop, but it will not be newly bound if the iterable is empty.</p>
+<p>Initialize accumulated results before a loop. Do not rely on the last loop item existing when the input might be empty.</p>
+<p>Comprehensions have their own scope behavior in modern Python and are developed with data structures later.</p>
+<h2 id="3614-global-rebinding">3.6.14 Global Rebinding</h2>
+<p>The global declaration directs assignments to the defining module's namespace:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
+
+active_rate = Decimal("0.05")
+
+
+def set_active_rate(new_rate: Decimal) -&gt; None:
+    global active_rate
+    active_rate = new_rate
+
+
+set_active_rate(Decimal("0.07"))
+assert active_rate == Decimal("0.07")</code></pre>
+<p>Declare the name before using or assigning it in that function. A declaration does not validate the replacement or coordinate simultaneous callers.</p>
+<p>Module-level mutable configuration may be appropriate in some application designs, but using it inside valuation functions creates dependencies that must be managed. Passing scenario inputs explicitly usually makes educational financial models easier to review and isolate.</p>
+<h2 id="3615-enclosing-functions-and-closures">3.6.15 Enclosing Functions and Closures</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>from decimal import Decimal
+from collections.abc import Callable
+
+
+def make_growth_function(periodic_rate: Decimal) -&gt; Callable[[Decimal], Decimal]:
+    def grow(balance: Decimal) -&gt; Decimal:
+        return balance * (Decimal("1") + periodic_rate)
+
+    return grow
+
+
+grow_at_five_percent = make_growth_function(Decimal("0.05"))
+grow_at_ten_percent = make_growth_function(Decimal("0.10"))
+
+assert grow_at_five_percent(Decimal("1000")) == Decimal("1050")
+assert grow_at_ten_percent(Decimal("1000")) == Decimal("1100")</code></pre>
+<p>The inner function accesses periodic_rate from its enclosing function scope. Separate factory calls establish separate enclosing bindings.</p>
+<p>This returned function is a closure. It retains access to the selected rate binding without requiring a module-global rate. Capturing a Decimal rate does not capture the arithmetic context or make other dependencies immutable.</p>
+<h2 id="3616-nonlocal-rebinding">3.6.16 Nonlocal Rebinding</h2>
+<p>The nonlocal declaration permits rebinding an existing name in a nearest enclosing function scope:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
+from collections.abc import Callable
+
+
+def make_running_total() -&gt; Callable[[Decimal], Decimal]:
+    total = Decimal("0")
+
+    def add(amount: Decimal) -&gt; Decimal:
+        nonlocal total
+        total += amount
+        return total
+
+    return add
+
+
+add_to_total = make_running_total()
+
+assert add_to_total(Decimal("100")) == Decimal("100")
+assert add_to_total(Decimal("-20")) == Decimal("80")</code></pre>
+<p>Here each call depends on previous calls. This stateful accumulator is an educational scope example, not a thread-safe ledger.</p>
+<p>Nonlocal requires an existing binding in an enclosing function scope. It cannot create an arbitrary outer name or target a module-global binding.</p>
+<h2 id="3617-closure-lookup-is-not-automatically-a-frozen-snapshot">3.6.17 Closure Lookup Is Not Automatically a Frozen Snapshot</h2>
+<p>Closures resolve captured names when called. Functions created in a loop can therefore share the same later binding:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>from decimal import Decimal
+from collections.abc import Callable
+
+
+def make_shared_rate_functions(
+    rates: list[Decimal],
+) -&gt; list[Callable[[Decimal], Decimal]]:
+    functions: list[Callable[[Decimal], Decimal]] = []
+    for rate in rates:
+
+        def grow(balance: Decimal) -&gt; Decimal:
+            return balance * (Decimal("1") + rate)
+
+        functions.append(grow)
+    return functions
+
+
+shared = make_shared_rate_functions([Decimal("0.03"), Decimal("0.07")])
+assert shared[0](Decimal("1000")) == Decimal("1070")
+assert shared[1](Decimal("1000")) == Decimal("1070")</code></pre>
+<p>Use the earlier factory to establish separate bindings:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>separate = [
+    make_growth_function(Decimal("0.03")),
+    make_growth_function(Decimal("0.07")),
+]
+
+assert separate[0](Decimal("1000")) == Decimal("1030")
+assert separate[1](Decimal("1000")) == Decimal("1070")</code></pre>
+<p>A default argument evaluated during each function definition can also capture a chosen object, as Section 3.5 explains. The factory is useful here because it exposes the rate-selection step clearly.</p>
+<h2 id="3618-mutation-is-separate-from-scope">3.6.18 Mutation Is Separate from Scope</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import Decimal
+
+
+def append_observation(observations: list[Decimal], amount: Decimal) -&gt; None:
+    observations.append(amount)
+
+
+observations: list[Decimal] = []
+append_observation(observations, Decimal("100"))
+
+assert observations == [Decimal("100")]</code></pre>
+<p>The parameter is local, but the list object is shared. No global or nonlocal declaration is needed to mutate the list through the local reference.</p>
+<p>A local dictionary reference can likewise mutate a shared configuration dictionary. Scope isolation does not automatically provide object isolation.</p>
+<h2 id="3619-hands-on-lab--independent-financial-scenarios">3.6.19 Hands-On Lab — Independent Financial Scenarios</h2>
+<p>Save this complete program as variable_scope_lab.py. It uses only the standard library.</p>
+<p>The model compounds a period-0 principal at a constant effective rate for matching periods, without intermediate cash flows. It returns a Decimal in the original currency and does not explicitly quantize to cents. Arithmetic uses the active Decimal context.</p>
+<p>The supported domain is finite nonnegative Decimal principal, finite Decimal rate greater than -1, and integer periods from 0 to 1000, excluding bool. Arithmetic signals and flags remain context-dependent. The guarded projection rejects non-finite or nonpositive growth factors, non-finite balances and a positive balance rounded to zero. Trapped exceptions propagate. Finite rounding and subnormal results remain possible; computing iteratively can round differently from direct exponentiation. A zero horizon returns the original principal after validation.</p>
+<p>The guarded projection requires exact <code>Decimal</code> amounts/rates and exact <code>int</code> periods.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>from collections.abc import Callable
+from typing import cast
+from decimal import Decimal
+
+
+def project_balance(
+    principal: Decimal, periodic_rate: Decimal, periods: int
+) -&gt; Decimal:
+    if type(principal) is not Decimal:
+        raise TypeError("principal must be Decimal")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError("periodic_rate must be Decimal")
+    if type(periods) is not int:
+        raise TypeError("periods must be an integer excluding bool")
+    if not principal.is_finite() or principal &lt; 0:
+        raise ValueError("principal must be finite and nonnegative")
+    if not periodic_rate.is_finite() or periodic_rate &lt;= Decimal("-1"):
+        raise ValueError("periodic_rate must be finite and greater than -1")
+    if not 0 &lt;= periods &lt;= 1000:
+        raise ValueError("periods must be between 0 and 1000")
+
+    if periods == 0:
+        return principal
+    factor = Decimal("1") + periodic_rate
+    if not factor.is_finite() or factor &lt;= 0:
+        raise ValueError("growth factor must be finite and positive")
+    balance = principal
+    for period in range(periods):
+        balance *= factor
+        if not balance.is_finite() or (principal &gt; 0 and balance == 0):
+            raise ValueError("unusable projected balance")
+    return balance
+
+
+def make_projector(periodic_rate: Decimal) -&gt; Callable[[Decimal, int], Decimal]:
+    def project(principal: Decimal, periods: int) -&gt; Decimal:
+        return project_balance(principal, periodic_rate, periods)
+
+    return project
+
+
+principal = Decimal("1000")
+rates = [Decimal("0.03"), Decimal("0.07")]
+
+first_results = [project_balance(principal, rate, 2) for rate in rates]
+reverse_results = [project_balance(principal, rate, 2) for rate in reversed(rates)]
+
+assert first_results == [Decimal("1060.90"), Decimal("1144.90")]
+assert reverse_results == list(reversed(first_results))
+assert principal == Decimal("1000")
+assert rates == [Decimal("0.03"), Decimal("0.07")]
+
+low_projector = make_projector(rates[0])
+high_projector = make_projector(rates[1])
+assert low_projector(principal, 2) == first_results[0]
+assert high_projector(principal, 2) == first_results[1]
+
+assert project_balance(principal, Decimal("0"), 2) == principal
+assert project_balance(principal, Decimal("0.05"), 0) == principal
+assert project_balance(principal, Decimal("-0.10"), 1) == Decimal("900")
+assert project_balance(Decimal("0"), Decimal("0.05"), 2) == Decimal("0")
+
+module_rate = Decimal("0.05")
+
+
+def broken_adjustment() -&gt; Decimal:
+    module_rate += Decimal("0.01")
+    return module_rate
+
+
+try:
+    broken_adjustment()
+except UnboundLocalError:
+    pass
+else:
+    raise AssertionError("Expected UnboundLocalError")
+
+assert module_rate == Decimal("0.05")
+
+invalid_cases = [
+    (1000, Decimal("0.05"), 2, TypeError),
+    (principal, 0.05, 2, TypeError),
+    (principal, Decimal("0.05"), True, TypeError),
+    (principal, Decimal("0.05"), 1.5, TypeError),
+    (Decimal("-1"), Decimal("0.05"), 2, ValueError),
+    (Decimal("NaN"), Decimal("0.05"), 2, ValueError),
+    (principal, Decimal("Infinity"), 2, ValueError),
+    (principal, Decimal("-1"), 2, ValueError),
+    (principal, Decimal("0.05"), -1, ValueError),
+    (principal, Decimal("0.05"), 1001, ValueError),
+]
+
+for amount, rate, periods, expected_error in invalid_cases:
+    try:
+        # Deliberately malformed inputs exercise runtime checks.
+        project_balance(cast(Decimal, amount), cast(Decimal, rate), cast(int, periods))
+    except expected_error:
+        pass
+    else:
+        raise AssertionError("Expected input rejection")
+
+print(f"3% scenario: {first_results[0]:.2f}")
+print(f"7% scenario: {first_results[1]:.2f}")
+print(f"Original principal: {principal:.2f}")
+print("PASS: variable scope and scenario isolation checks")</code></pre>
+<p>Run on Windows:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="powershell"><code>py variable_scope_lab.py</code></pre>
+<p>Run on macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="bash"><code>python3 variable_scope_lab.py</code></pre>
+<p>Expected output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>3% scenario: 1060.90
+7% scenario: 1144.90
+Original principal: 1000.00
+PASS: variable scope and scenario isolation checks</code></pre>
+<p>The lab checks order independence for these scenarios, separate captured rates, unchanged inputs, boundary cases, and a deliberate local-binding failure. It does not establish concurrency safety or production model certification.</p>
+<p>Run normally without -O so the instructional assertions execute. External input validation uses exceptions.</p>
+<h2 id="3620-exercises-and-applied-problems">3.6.20 Exercises and Applied Problems</h2>
+<ol type="1">
+<li>Give a local parameter the same name as a module-global principal. Demonstrate that local rebinding leaves the module binding unchanged.</li>
+<li>Add a negative-return scenario to the lab and verify that reversing evaluation order does not change its result.</li>
+<li>Explain why a function can read a global without a global declaration but normally needs that declaration to rebind it.</li>
+<li>Demonstrate a conditional assignment that raises UnboundLocalError for an empty input.</li>
+<li>Build two running-total closures and show that each retains independent state.</li>
+<li>Explain why a returned closure can access an enclosing rate after the outer function has returned.</li>
+<li>Rewrite a function that reads a global rate to accept an explicit rate parameter.</li>
+<li>Show that a local reference can mutate a caller-owned list without global or nonlocal.</li>
+<li>Explain why explicit inputs alone do not establish numerical reproducibility.</li>
+</ol>
+<p>See <a href="3.15-exercises-and-applied-problems.html">Chapter-wide exercises</a> and <a href="solutions/3.15-solutions-and-reference-implementations.html">companion solutions</a>. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-04-06/README.md">scoped section exercise review</a> distinguishes source execution, supplemental demonstrations and conceptual responses.</p>
+<h2 id="3621-troubleshooting-guide">3.6.21 Troubleshooting Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely explanation</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NameError</td>
+<td>No accessible binding</td>
+<td>Check spelling and intended namespace</td>
+</tr>
+<tr class="even">
+<td>UnboundLocalError</td>
+<td>Function-local name read before binding</td>
+<td>Initialize every path or accept an explicit input</td>
+</tr>
+<tr class="odd">
+<td>Same arguments produce different valuations</td>
+<td>Hidden dependency changed</td>
+<td>Pass and record effective inputs</td>
+</tr>
+<tr class="even">
+<td>Every generated function uses the final rate</td>
+<td>Closures share an enclosing binding</td>
+<td>Create independent factory invocations</td>
+</tr>
+<tr class="odd">
+<td>Caller data changes unexpectedly</td>
+<td>Shared mutable object</td>
+<td>Clarify ownership and mutation policy</td>
+</tr>
+<tr class="even">
+<td>Built-in call raises a type error</td>
+<td>Built-in name was shadowed</td>
+<td>Rename the conflicting binding</td>
+</tr>
+<tr class="odd">
+<td>Notebook behaves differently from script</td>
+<td>Retained interactive state</td>
+<td>Restart and execute from a clean state</td>
+</tr>
+<tr class="even">
+<td>Separate scenarios affect each other</td>
+<td>Shared global or enclosing state</td>
+<td>Reset state locally and verify order independence</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="3622-key-takeaways">3.6.22 Key Takeaways</h2>
+<p>Scope determines which binding a name resolves to. Parameters and assignments establish local names, while ordinary reads can access enclosing functions, module globals, and built-ins.</p>
+<p>Keep changing financial inputs visible. Distinguish local rebinding from shared-object mutation, recognize closure state, and verify scenario independence. These habits prepare for type hints, documented contracts, and pure-function design in later sections.</p>
+<h2 id="references">References</h2>
+<p>Sources checked for relevance in the detailed review on 2026-12-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/executionmodel.html#naming-and-binding">Execution model — Naming and binding</a>. Supports local binding, lookup, NameError, and UnboundLocalError.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/tutorial/classes.html#python-scopes-and-namespaces">Python Scopes and Namespaces</a>. Supports namespace distinctions and enclosing, global, and built-in lookup.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/simple_stmts.html#the-global-statement">The global statement</a> and <a href="https://docs.python.org/3.12/reference/simple_stmts.html#the-nonlocal-statement">the nonlocal statement</a>. Support explicit rebinding declarations.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions">Function definitions</a>. Supports function execution and the definition-time defaults discussed in Section 3.5.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports numerical qualifications already established in Sections 3.4–3.5.</li>
+</ol>
+<p>The accumulation model applies the stated effective periodic growth factor once per modeled period; see <a href="https://openstax.org/books/principles-finance/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax Principles of Finance, 7.3</a> for the corresponding time-value convention. The examples are presented as instructional synthesis; no external dataset or figure is used here. Author provenance, originality and distribution rights remain subject to review.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed scope explanations, financial examples, exercises, and references together.</li>
+<li><strong>Technical + Source Review:</strong> Checked ordinary lookup rules, rebinding, closure capture, global and nonlocal, error paths, scenario timing, and numerical qualifications. Executed all Python blocks in manuscript order and the standalone lab separately.</li>
+<li><strong>Production + Copyright Review:</strong> Checked the locked title, section progression, code presentation, reference links, expected output, and text and code with a scoped expression comparison; this does not determine originality or distribution rights.</li>
+<li><strong>Validation scope:</strong> Local Python execution of examples and selected scenario checks; no production or concurrent-system certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="3.05-default-and-keyword-arguments.html">3.5 — Default and Keyword Arguments</a><br>
+<strong>Next:</strong> 3.7 — Type Hints for Financial Functions</p>
+<p><strong>3.6 — Variable Scope — revised manuscript; see scoped QA evidence.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="3.05-default-and-keyword-arguments.html">Previous · 3.5 — Default and Keyword Arguments</a><a href="3.07-type-hints-for-financial-functions.html">Next · 3.7 — Type Hints for Financial Functions</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

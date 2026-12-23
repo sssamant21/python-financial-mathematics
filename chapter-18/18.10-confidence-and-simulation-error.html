@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.10 — Confidence and Simulation Error</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1810--confidence-and-simulation-error">18.10 — Confidence and Simulation Error</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate and interpret Monte Carlo standard errors and confidence intervals; distinguish simulation uncertainty from outcome volatility and model error; evaluate event probabilities and rare-event limitations; design a sample-size study; and report uncertainty with appropriate assumptions.</p>
+<h2 id="1-why-report-simulation-error">1. Why report simulation error?</h2>
+<p>A Monte Carlo estimate changes from sample to sample. Reporting only a point estimate hides how much variation can arise from finite sampling. A standard error and a suitable interval help communicate that variation under the specified model and sampling method.</p>
+<p>Sampling uncertainty is only one source of error. Input estimates, model assumptions, discretization, implementation defects and market changes can dominate it. More simulated paths do not automatically address these sources.</p>
+<h2 id="2-outcome-volatility-versus-estimator-uncertainty">2. Outcome volatility versus estimator uncertainty</h2>
+<p>For IID observations Xᵢ with finite variance σ², the sample mean X̄ estimates E[X]. Individual outcomes have standard deviation σ; the mean has standard error <strong>σ/√N</strong>. Estimate the latter with <strong>s/√N</strong>, where s is the sample standard deviation.</p>
+<p>Example: σ=20 and N=10,000 gives theoretical SE=.2. Individual outcomes remain variable with SD 20; the average is estimated more precisely. Four times as many independent observations approximately halves SE.</p>
+<p>The formula requires independent observations or an appropriate independent unit. Correlated paths, weighted observations and variance-reduction schemes need a suitable estimator-specific uncertainty calculation.</p>
+<h2 id="3-a-fixed-sample-confidence-interval">3. A fixed-sample confidence interval</h2>
+<p>For a sample mean, a common large-sample normal approximation is:</p>
+<p><strong>X̄ ± 1.96 s/√N</strong> for a nominal 95% confidence interval.</p>
+<p>If X̄=100.1 and SE=.2, the interval is <strong>[99.708,100.492]</strong>. In frequentist terms, under the method's assumptions, approximately 95% of intervals produced by repeated samples would cover the fixed model mean. The observed interval either contains that mean or does not.</p>
+<p>The normal approximation may be poor for small, highly skewed or heavy-tailed samples. For IID normal observations with unknown variance, a Student-t interval using N−1 degrees of freedom is an exact classical interval under that normal model. Other settings require an appropriate method.</p>
+<h2 id="4-confidence-level-and-width">4. Confidence level and width</h2>
+<p>For the same estimate and SE, a higher nominal confidence level generally uses a larger critical value and produces a wider interval. For a fixed method and sample distribution, increasing N tends to narrow the interval at rate 1/√N.</p>
+<p>A narrow interval indicates precision about the <strong>model estimand</strong> under the sampling assumptions. It does not demonstrate that the model, inputs or financial assumptions are correct.</p>
+<h2 id="5-analytical-benchmark">5. Analytical benchmark</h2>
+<p>Suppose a payoff X is 80, 100 or 120 with probabilities .25, .50 and .25. Its exact mean is <strong>100</strong> and variance is <strong>200</strong>. For N=10,000 independent draws, theoretical SE=√200/100≈<strong>.14142</strong>; a normal interval centered on an observed estimate has approximate half-width 1.96×√200/100≈<strong>.27719</strong> if the theoretical SE is used.</p>
+<p>This is a theoretical benchmark. A practical estimated SE uses sample variation and will itself vary.</p>
+<h2 id="6-probability-estimates-and-rare-events">6. Probability estimates and rare events</h2>
+<p>For an event indicator Iᵢ∈{0,1}, p̂=ΣIᵢ/N estimates the model probability. Under independent Bernoulli sampling, theoretical SE is <strong>√[p(1−p)/N]</strong>; the plug-in estimate uses p̂.</p>
+<p>For P(X&lt;100)=.25 and N=10,000, theoretical SE≈.00433. The normal approximation can be unreliable near 0 or 1 or for rare events. Zero observed events does not establish zero probability; the plug-in SE of zero is misleading as a full uncertainty statement. Use an appropriate binomial interval, such as Wilson or exact binomial, and assess the sampling design.</p>
+<h2 id="7-wilson-interval">7. Wilson interval</h2>
+<p>For k events in N independent Bernoulli trials, p̂=k/N and normal critical value z, the Wilson interval is:</p>
+<p><strong>center = (p̂+z²/(2N))/(1+z²/N)</strong></p>
+<p><strong>half-width = z√[p̂(1−p̂)/N+z²/(4N²)]/(1+z²/N)</strong>.</p>
+<p>The endpoints are center ± half-width. For k=0, N=100 and z≈1.96, the interval is approximately [0, .0370], illustrating uncertainty despite zero observed events. Its coverage is not exact for every p and N; assumptions and method selection matter.</p>
+<h2 id="8-discounted-payoffs">8. Discounted payoffs</h2>
+<p>If a one-year payoff has model expectation 100 and is discounted at a constant annual effective rate of 5%, its discounted expectation is 100/1.05≈95.2381. Its standard deviation and SE are also divided by 1.05.</p>
+<p>Specify the measure and discounting assumptions. Discounting a real-world expectation does not automatically produce a market-consistent price. A confidence interval for a numerical model estimate is not an interval for future realized payoff.</p>
+<h2 id="9-sample-size-planning">9. Sample-size planning</h2>
+<p>Given a preliminary SD estimate σ, target approximate 95% half-width h and an appropriate normal approximation, <strong>N≈(1.96σ/h)²</strong>, rounded upward. With σ=20 and h=.5, N=6,147 after rounding up.</p>
+<p>This is planning guidance: σ may be uncertain, observations may be dependent and a skewed payoff may require more careful analysis. Decide the sample size or a valid sequential method before examining the result.</p>
+<h2 id="10-sequential-stopping">10. Sequential stopping</h2>
+<p>Repeatedly computing a fixed-N confidence interval and stopping when it first becomes narrow can change its coverage. Use a prespecified N or a confidence sequence / sequential procedure designed for that stopping rule. Record any adaptive procedure and assumptions.</p>
+<h2 id="11-independent-units-and-variance-reduction">11. Independent units and variance reduction</h2>
+<p>With antithetic samples, compute uncertainty from independent pair averages when pairs are the independent units. For common random numbers, compare models using paired differences and their standard error. Reusing the same stream accidentally across workers can duplicate paths and understate uncertainty.</p>
+<p>Different arbitrary seeds do not prove independence. Use documented stream-spawning mechanisms and retain generator and worker assignments.</p>
+<h2 id="12-error-budget-and-reporting">12. Error budget and reporting</h2>
+<p>Report the point estimate, sample count, method, standard error, interval and confidence level, units, seed, generator, probability measure, model assumptions and known limitations. State whether an interval addresses sampling uncertainty only. Separate input uncertainty, discretization, model and numerical error from sampling variability; a single interval usually does not quantify all of them.</p>
+<p>Validate against analytical cases, inspect boundary behavior, use independent replications where appropriate, and retain actual results and software versions. Do not interpret a small SE as model validation.</p>
+<h2 id="13-reference-implementation">13. Reference implementation</h2>
+<p>Save as <code>simulation_error.py</code>. It calculates an illustrative normal interval for a mean and a Wilson interval for an independent Bernoulli event. It uses only the standard library.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Iterable, TypedDict, Union
+
+
+class Summary(TypedDict):
+    count: int
+    mean: float
+    standard_error: float
+    interval: tuple[float, float]
+    critical_value: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _report(value: Fraction) -&gt; float:
+    # Preserve exact whole-number outcomes/means within the stated finite range.
+    result = _float(value)
+    return value.numerator if value.denominator == 1 else result
+
+
+def _sqrt(value: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100 + len(str(abs(value.numerator))) + len(str(value.denominator)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float((Decimal(value.numerator) / Decimal(value.denominator)).sqrt())
+
+
+def finite_number(x: object) -&gt; bool:
+    try:
+        _number(x)
+    except ValueError:
+        return False
+    return True
+
+
+def mean_interval(values: Iterable[float], z: float = 1.96) -&gt; Summary:
+    try:
+        raw = list(values)
+    except TypeError as exc:
+        raise ValueError("iterable observations required") from exc
+    if len(raw) &lt; 2:
+        raise ValueError("at least two observations required")
+    vals = list(map(_number, raw))
+    exact_z = _number(z)
+    if exact_z &lt;= 0:
+        raise ValueError("positive critical value required")
+    n = len(vals)
+    mean = sum(vals, Fraction(0)) / n
+    variance = sum(((x - mean) ** 2 for x in vals), Fraction(0)) / (n - 1)
+    se = _sqrt(variance / n)
+    if variance == 0:
+        interval = (_report(mean), _report(mean))
+    else:
+        with localcontext(
+            Context(
+                prec=100
+                + len(str(abs(mean.numerator)))
+                + len(str(mean.denominator))
+                + len(str(variance.numerator))
+                + len(str(variance.denominator))
+                + len(str(exact_z.numerator))
+                + len(str(exact_z.denominator)),
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            center = Decimal(mean.numerator) / Decimal(mean.denominator)
+            half = (Decimal(exact_z.numerator) / Decimal(exact_z.denominator)) * (
+                Decimal(variance.numerator) / Decimal(variance.denominator) / n
+            ).sqrt()
+            interval = (_report(Fraction(center - half)), _report(Fraction(center + half)))
+    return {
+        "count": n,
+        "mean": _report(mean),
+        "standard_error": se,
+        "interval": interval,
+        "critical_value": _report(exact_z),
+    }
+
+
+def _wilson_lower(events: int, trials: int, z2: Fraction) -&gt; Decimal:
+    p = Fraction(events, trials)
+    denominator = 1 + z2 / trials
+    center = (p + z2 / (2 * trials)) / denominator
+    half_squared = (
+        z2 * (p * (1 - p) / trials + z2 / (4 * trials * trials)) / (denominator * denominator)
+    )
+    product = p * p / denominator
+    with localcontext(
+        Context(
+            prec=100
+            + sum(
+                len(str(abs(x.numerator))) + len(str(x.denominator))
+                for x in (center, half_squared, product)
+            ),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        upper = (
+            Decimal(center.numerator) / Decimal(center.denominator)
+            + (Decimal(half_squared.numerator) / Decimal(half_squared.denominator)).sqrt()
+        )
+        # Product of quadratic roots divided by the upper root avoids cancellation.
+        return (Decimal(product.numerator) / Decimal(product.denominator)) / upper
+
+
+def wilson_interval(events: int, trials: int, z: float = 1.96) -&gt; tuple[float, float]:
+    if (
+        type(events) is not int
+        or type(trials) is not int
+        or trials &lt; 1
+        or not 0 &lt;= events &lt;= trials
+    ):
+        raise ValueError("integer events in [0,trials] and positive trials required")
+    exact_z = _number(z)
+    if exact_z &lt;= 0:
+        raise ValueError("positive critical value required")
+    z2 = exact_z * exact_z
+    if events == 0:
+        return 0, _report(z2 / (trials + z2))
+    if events == trials:
+        return _report(Fraction(trials) / (trials + z2)), 1
+    lo = _float(_wilson_lower(events, trials, z2))
+    hi = _float(Fraction(1) - Fraction(_wilson_lower(trials - events, trials, z2)))
+    if not 0 &lt;= lo &lt;= hi &lt;= 1:
+        raise ValueError("unreportable Wilson bounds")
+    return lo, hi
+
+
+def planned_count(sd: float, half_width: float, z: float = 1.96) -&gt; int:
+    exact_sd, exact_half_width, exact_z = map(_number, (sd, half_width, z))
+    if exact_sd &lt; 0 or exact_half_width &lt;= 0 or exact_z &lt;= 0:
+        raise ValueError("nonnegative SD and positive width and z required")
+    return math.ceil((exact_z * exact_sd / exact_half_width) ** 2)
+
+
+class ErrorTests(unittest.TestCase):
+    def test_mean(self) -&gt; None:
+        self.assertEqual(mean_interval([80, 100, 120])["mean"], 100)
+
+    def test_se(self) -&gt; None:
+        self.assertAlmostEqual(
+            mean_interval([80, 100, 120])["standard_error"], 20 / math.sqrt(3)
+        )
+
+    def test_constant(self) -&gt; None:
+        self.assertEqual(mean_interval([100, 100])["interval"], (100, 100))
+
+    def test_wilson_boundary(self) -&gt; None:
+        lo, hi = wilson_interval(0, 100)
+        self.assertAlmostEqual(lo, 0)
+        self.assertAlmostEqual(hi, 0.0369948, places=6)
+
+    def test_wilson_center(self) -&gt; None:
+        lo, hi = wilson_interval(50, 100)
+        self.assertAlmostEqual((lo + hi) / 2, 0.5)
+
+    def test_wilson_bounds(self) -&gt; None:
+        lo, hi = wilson_interval(100, 100)
+        self.assertGreaterEqual(lo, 0)
+        self.assertLessEqual(hi, 1)
+
+    def test_planning(self) -&gt; None:
+        self.assertEqual(planned_count(20, 0.5), 6147)
+
+    def test_bad_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            wilson_interval(1, 0)
+
+    def test_bad_events(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            wilson_interval(11, 10)
+
+    def test_bad_width(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            planned_count(20, 0)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            mean_interval([1, float("nan")])
+
+    def test_short_sample(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            mean_interval([1])
+
+
+if __name__ == "__main__":
+    print("mean example:", mean_interval([80, 100, 120]))
+    print("zero events Wilson:", wilson_interval(0, 100))
+    print("planned paths:", planned_count(20, 0.5))
+    unittest.main(verbosity=2)</code></pre>
+<p>The planning example yields <strong>ceil((1.96×20/.5)²)=6,147</strong>; the unrounded value is 6,146.56. The code's interval methods assume independent observations and do not quantify model or parameter uncertainty.</p>
+<p>Numeric observation/SD/width/critical-value inputs must be finite int/float values within finite float range, excluding booleans; integers remain exact and floats use displayed-decimal values. Invalid inputs and unreportable nonzero endpoints or SE (overflow or underflow to zero) raise <code>ValueError</code>; <code>finite_number</code> returns False for invalid/oversized values. Constant interval endpoints preserve integer identity; SE and interval arithmetic precede rounded reports. Wilson uses stable quadratic-root products and symmetry rather than subtracting nearly equal values for the lower endpoint. Zero/all-event endpoints use closed forms. Positive endpoints too small to report are rejected rather than silently treated as exact zero; this explicit reportability policy extends the earlier rounding-clamp behavior. Finite reporting can still collapse a narrow interval, and no arbitrary-precision or coverage certification is implied.</p>
+<p>Wilson events/trials are exact integers; extremely large trial counts here are formula inputs, not evidence those experiments were executed. Planned count uses exact rational arithmetic before rounding upward and can return a large integer without simulating that count. It returns zero for SD=0, a mathematical planning result rather than a sample-variance policy; callers still need an appropriate executable sample design (at least two observations for mean_interval). Positive theoretical requirements below one round to one. Critical values are supplied by the caller; the functions do not infer a confidence level or provide a Student-t critical-value implementation.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python simulation_error.py
+python -m compileall -q simulation_error.py</code></pre>
+<p>The twelve existing methods, reference demo, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-error-review/README.md">Section 18.10 QA review</a>; baseline failures, observer transitions and corrected execution are retained. They do not certify model suitability, coverage for all distributions or production readiness.</p>
+<h2 id="14-twelve-step-hands-on-lab">14. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the model estimand, payoff units and sample design.</li>
+<li>Calculate the three-state model's exact mean and variance.</li>
+<li>Calculate theoretical SE for 10,000 independent draws.</li>
+<li>Calculate a nominal 95% interval around a hypothetical estimate of 100.1 using that SE.</li>
+<li>Explain the repeated-sampling interpretation of the interval.</li>
+<li>Calculate theoretical SE for p=.25 and N=10,000.</li>
+<li>Compare a zero-event plug-in SE with a Wilson interval for 0/100.</li>
+<li>Calculate an approximate planned N for SD=20 and half-width .5.</li>
+<li>Describe how antithetic pairs change the independent unit.</li>
+<li>Explain why a fixed-N interval may not retain coverage under optional stopping.</li>
+<li>Save and run the reference tests; retain actual outputs and Python version.</li>
+<li>Document sampling assumptions, model risks and deferred QA evidence.</li>
+</ol>
+<h2 id="15-forty-worked-exercises">15. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Outcome SD:</strong> σ=20. <strong>Answer:</strong> Individual outcomes have SD 20.</li>
+<li><strong>Mean SE:</strong> σ=20, N=10,000. <strong>Answer:</strong> .2.</li>
+<li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it.</li>
+<li><strong>Half-width:</strong> SE=.2, z=1.96. <strong>Answer:</strong> .392.</li>
+<li><strong>Interval:</strong> Mean=100.1, SE=.2. <strong>Answer:</strong> [99.708,100.492].</li>
+<li><strong>Confidence:</strong> Is the model mean random after data are observed in the frequentist setup? <strong>Answer:</strong> No.</li>
+<li><strong>Coverage:</strong> Does nominal 95% guarantee every interval covers? <strong>Answer:</strong> No.</li>
+<li><strong>Higher confidence:</strong> Usual effect on interval width? <strong>Answer:</strong> Wider for the same sample and method.</li>
+<li><strong>Model risk:</strong> Does the interval automatically cover it? <strong>Answer:</strong> No.</li>
+<li><strong>Three-state mean:</strong> 80,100,120 at .25,.5,.25. <strong>Answer:</strong> 100.</li>
+<li><strong>Three-state variance:</strong> Same. <strong>Answer:</strong> 200.</li>
+<li><strong>Theoretical SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>Half-width:</strong> 1.96×√200/100, using the unrounded theoretical SE. <strong>Answer:</strong> Approximately .27719. Using the rounded input .14142 instead gives .2771832, which rounds to .27718 at five decimal places.</li>
+<li><strong>Event:</strong> P(X&lt;100). <strong>Answer:</strong> .25.</li>
+<li><strong>Probability SE:</strong> p=.25, N=10,000. <strong>Answer:</strong> Approximately .00433.</li>
+<li><strong>Zero events:</strong> Is p definitely zero? <strong>Answer:</strong> No.</li>
+<li><strong>Plug-in SE:</strong> What happens at p̂=0? <strong>Answer:</strong> It is zero and is inadequate as a full uncertainty statement.</li>
+<li><strong>Wilson:</strong> 0 events in 100, z=1.96. <strong>Answer:</strong> Approximately [0,.0370].</li>
+<li><strong>Discount:</strong> 100 at 5% for one year. <strong>Answer:</strong> Approximately 95.2381.</li>
+<li><strong>Discounted SE:</strong> How changes under a constant positive discount factor? <strong>Answer:</strong> It scales by that factor.</li>
+<li><strong>Real-world mean:</strong> Automatically a risk-neutral price? <strong>Answer:</strong> No.</li>
+<li><strong>Plan N:</strong> SD=20, h=.5, z=1.96. <strong>Answer:</strong> 6,147 after rounding up.</li>
+<li><strong>Plan N:</strong> Is this a coverage guarantee? <strong>Answer:</strong> No.</li>
+<li><strong>Sequential stopping:</strong> Does an ordinary fixed-N interval automatically preserve coverage? <strong>Answer:</strong> No.</li>
+<li><strong>Student-t:</strong> When is the classical interval exact? <strong>Answer:</strong> IID normal observations with unknown variance, under its assumptions.</li>
+<li><strong>Skew:</strong> Is a normal interval always reliable? <strong>Answer:</strong> No.</li>
+<li><strong>Dependence:</strong> Can IID SE be applied blindly? <strong>Answer:</strong> No.</li>
+<li><strong>Antithetic:</strong> What is the independent unit? <strong>Answer:</strong> The pair average when pairs are independent.</li>
+<li><strong>Paired models:</strong> What values determine comparison SE? <strong>Answer:</strong> Paired differences.</li>
+<li><strong>Duplicate workers:</strong> Risk? <strong>Answer:</strong> Understated uncertainty due to duplicated paths.</li>
+<li><strong>Seed:</strong> Does it prove model correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Sample variance:</strong> Common denominator? <strong>Answer:</strong> N−1.</li>
+<li><strong>N=1:</strong> Is ordinary sample SD defined? <strong>Answer:</strong> No.</li>
+<li><strong>Constant sample:</strong> Estimated SE? <strong>Answer:</strong> Zero; it does not establish that the underlying model has no uncertainty.</li>
+<li><strong>Large N:</strong> Does it remove discretization bias? <strong>Answer:</strong> No.</li>
+<li><strong>Interval:</strong> Is it a range of individual future payoffs? <strong>Answer:</strong> No; it concerns an estimand.</li>
+<li><strong>Model output:</strong> Why retain units? <strong>Answer:</strong> To interpret error and materiality.</li>
+<li><strong>Variance reduction:</strong> Is improved precision guaranteed? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> What does an analytical case provide? <strong>Answer:</strong> An independent target for comparison.</li>
+<li><strong>Audit:</strong> What should be recorded? <strong>Answer:</strong> Inputs, method, assumptions, seed, N, interval, versions and limitations.</li>
+</ol>
+<h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Narrow interval but wrong benchmark</td>
+<td>Bias or model error</td>
+<td>Review payoff, inputs and independent target</td>
+</tr>
+<tr class="even">
+<td>Zero estimated event error</td>
+<td>No observed events</td>
+<td>Use a suitable binomial interval</td>
+</tr>
+<tr class="odd">
+<td>Different SE across replications</td>
+<td>Sampling variation</td>
+<td>Compare assumptions and repeated results</td>
+</tr>
+<tr class="even">
+<td>CI coverage appears poor</td>
+<td>Small or skewed sample, dependence</td>
+<td>Assess method and sampling design</td>
+</tr>
+<tr class="odd">
+<td>Workers return duplicate paths</td>
+<td>Reused stream</td>
+<td>Review stream spawning and assignments</td>
+</tr>
+<tr class="even">
+<td>Interval widens unexpectedly</td>
+<td>Higher variability or confidence level</td>
+<td>Check units, parameters and critical value</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="17-publication-status">17. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.11 — Portfolio Simulation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html">SciPy binomial test and proportion confidence intervals</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm">NIST Engineering Statistics Handbook §7.1.4, interval interpretation</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm">NIST Engineering Statistics Handbook §7.2.4.1, Wilson proportion intervals</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+</ul>
+<p>Decimal report calculations use explicit local arithmetic settings independent of the caller context. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-simulation-confidence-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="18.09-convergence.html">Previous · 18.9 — Convergence</a><a href="18.11-portfolio-simulation.html">Next · 18.11 — Portfolio Simulation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

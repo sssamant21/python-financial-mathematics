@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.15 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1815--exercises-and-applied-problems">18.15 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Apply simulation concepts to returns, paths, portfolios and risk; compute analytical benchmarks; interpret uncertainty and convergence; distinguish model assumptions from sampling error; and design reproducible validation evidence.</p>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Attempt each problem before reading its worked answer. Unless otherwise stated, values are in the same currency, rates are decimals, and samples are independent. Round only for presentation. Simulation estimates describe the specified model, not guaranteed future outcomes. A confidence interval for a model expectation is not a range of future payoffs.</p>
+<h2 id="part-a--simulation-foundations">Part A — Simulation foundations</h2>
+<h3 id="1-outcome-and-expectation">1. Outcome and expectation</h3>
+<p><strong>Problem:</strong> A value is 90 or 110 with equal probability. Find its expected value.</p>
+<p><strong>Solution:</strong> .5(90)+.5(110)=<strong>100</strong>.</p>
+<h3 id="2-unequal-probabilities">2. Unequal probabilities</h3>
+<p><strong>Problem:</strong> The probability of 110 is .6. Find the expected value.</p>
+<p><strong>Solution:</strong> .6(110)+.4(90)=<strong>102</strong>.</p>
+<h3 id="3-sample-mean">3. Sample mean</h3>
+<p><strong>Problem:</strong> A sample is [90,110,110,110]. Calculate its mean.</p>
+<p><strong>Solution:</strong> 420/4=<strong>105</strong>. The equal-probability model in Exercise 1 has mean 100. The model in Exercise 2 has mean 102. A sample of four can differ from either population mean.</p>
+<h3 id="4-loss-frequency">4. Loss frequency</h3>
+<p><strong>Problem:</strong> Initial value 100; use the sample in Exercise 3. Define loss as terminal value &lt;100.</p>
+<p><strong>Solution:</strong> One of four observations is below 100, so observed loss frequency is <strong>.25</strong>.</p>
+<h3 id="5-scenario-versus-probability">5. Scenario versus probability</h3>
+<p><strong>Problem:</strong> A stress assumes a 20% asset decline. Is its probability known?</p>
+<p><strong>Solution:</strong> No. A deterministic stress is a conditional calculation; a probability requires an explicit justified model.</p>
+<h3 id="6-pseudorandom-state">6. Pseudorandom state</h3>
+<p><strong>Problem:</strong> What happens when a generator consumes an additional draw?</p>
+<p><strong>Solution:</strong> Its state advances, so later draws typically change. A seed alone is insufficient if operation order changes.</p>
+<h3 id="7-reproducibility">7. Reproducibility</h3>
+<p><strong>Problem:</strong> What must be recorded beyond a seed?</p>
+<p><strong>Solution:</strong> Model inputs, generator and implementation, versions, code, path count, draw order, stream assignment and relevant platform settings.</p>
+<h3 id="8-parallel-streams">8. Parallel streams</h3>
+<p><strong>Problem:</strong> Four workers each start with the same seed. What risk arises?</p>
+<p><strong>Solution:</strong> They may produce duplicate sequences, overstating the effective sample size. Use documented stream spawning and record assignments.</p>
+<h3 id="9-uniform-mapping">9. Uniform mapping</h3>
+<p><strong>Problem:</strong> U is uniform on [0,1); use U&lt;.25 for down, .25≤U&lt;.75 for flat, and U≥.75 for up. What state is U=.75?</p>
+<p><strong>Solution:</strong> <strong>Up</strong>, because the final interval includes .75.</p>
+<h3 id="10-model-versus-data">10. Model versus data</h3>
+<p><strong>Problem:</strong> Does a large simulation sample make a poorly specified model correct?</p>
+<p><strong>Solution:</strong> No. More paths can reduce sampling variability but do not repair wrong assumptions or inputs.</p>
+<h2 id="part-b--outcomes-and-returns">Part B — Outcomes and returns</h2>
+<h3 id="11-simple-return">11. Simple return</h3>
+<p><strong>Problem:</strong> Price increases from 100 to 110. Calculate simple return.</p>
+<p><strong>Solution:</strong> (110−100)/100=<strong>.10</strong>, or 10%.</p>
+<h3 id="12-log-return">12. Log return</h3>
+<p><strong>Problem:</strong> Calculate log return for 100→110.</p>
+<p><strong>Solution:</strong> ln(1.1)≈<strong>.0953102</strong>.</p>
+<h3 id="13-compounding">13. Compounding</h3>
+<p><strong>Problem:</strong> Starting at 100, return +10% then −10%.</p>
+<p><strong>Solution:</strong> 100×1.1×.9=<strong>99</strong>, a cumulative simple return of −1%.</p>
+<h3 id="14-simple-return-boundary">14. Simple-return boundary</h3>
+<p><strong>Problem:</strong> What simple return corresponds to a price falling from 100 to zero?</p>
+<p><strong>Solution:</strong> <strong>−1</strong>, or −100%. A finite log return is not defined at zero terminal price.</p>
+<h3 id="15-normal-simple-return-model">15. Normal simple-return model</h3>
+<p><strong>Problem:</strong> Why can an unbounded normal simple-return model be unsuitable for a limited-liability asset?</p>
+<p><strong>Solution:</strong> It assigns positive probability to returns below −1, implying negative values. Clipping or discarding those draws changes the distribution.</p>
+<h3 id="16-normal-log-return-expectation">16. Normal log-return expectation</h3>
+<p><strong>Problem:</strong> V₀=100, one-year log return L~N(.04,.20²). Find expected terminal value.</p>
+<p><strong>Solution:</strong> E[V₁]=100exp(.04+.20²/2)=100exp(.06)≈<strong>106.18365</strong>.</p>
+<h3 id="17-median-terminal-value">17. Median terminal value</h3>
+<p><strong>Problem:</strong> Find the median under Exercise 16.</p>
+<p><strong>Solution:</strong> 100exp(.04)≈<strong>104.08108</strong>. It differs from the mean because the terminal distribution is right-skewed.</p>
+<h3 id="18-discounting">18. Discounting</h3>
+<p><strong>Problem:</strong> A one-year expected payoff is 100 and the annual effective rate is .05. Find its discounted expectation.</p>
+<p><strong>Solution:</strong> 100/1.05≈<strong>95.2381</strong> under the stated assumptions. This is not automatically a risk-neutral price.</p>
+<h3 id="19-costs">19. Costs</h3>
+<p><strong>Problem:</strong> A fixed fee of 2 is paid at the end of the year from an expected terminal value of 100.</p>
+<p><strong>Solution:</strong> Expected net terminal value is <strong>98</strong>. State fee timing and avoid double counting.</p>
+<h3 id="20-model-probability">20. Model probability</h3>
+<p><strong>Problem:</strong> Values 80, 100, 120 have probabilities .25, .5, .25. Find P(V₁&lt;100).</p>
+<p><strong>Solution:</strong> Only the 80 state qualifies, so <strong>.25</strong>.</p>
+<h2 id="part-c--estimation-and-convergence">Part C — Estimation and convergence</h2>
+<h3 id="21-model-variance">21. Model variance</h3>
+<p><strong>Problem:</strong> Calculate variance of the distribution in Exercise 20.</p>
+<p><strong>Solution:</strong> .25(80−100)²+.5(0)²+.25(120−100)²=<strong>200</strong>.</p>
+<h3 id="22-standard-error">22. Standard error</h3>
+<p><strong>Problem:</strong> For 10,000 independent draws from that model, calculate theoretical SE of the mean.</p>
+<p><strong>Solution:</strong> √200/√10000≈<strong>.14142</strong>. Outcome SD is √200≈14.1421.</p>
+<h3 id="23-fourfold-sample-size">23. Fourfold sample size</h3>
+<p><strong>Problem:</strong> What is the approximate effect of quadrupling independent paths?</p>
+<p><strong>Solution:</strong> Mean SE is halved, assuming the same finite-variance model and appropriate independent observations.</p>
+<h3 id="24-one-realization">24. One realization</h3>
+<p><strong>Problem:</strong> Must a particular estimate improve when path count increases?</p>
+<p><strong>Solution:</strong> No. Sampling error is random, so observed absolute error need not decrease monotonically.</p>
+<h3 id="25-sample-variance">25. Sample variance</h3>
+<p><strong>Problem:</strong> For [80,100,120], find the sample variance using N−1.</p>
+<p><strong>Solution:</strong> [(−20)²+0²+20²]/2=<strong>400</strong>; sample SD is 20.</p>
+<h3 id="26-nominal-normal-interval">26. Nominal normal interval</h3>
+<p><strong>Problem:</strong> An estimated mean is 100.1 with SE=.2. Calculate the nominal 95% normal interval.</p>
+<p><strong>Solution:</strong> 100.1±1.96(.2)=<strong>[99.708,100.492]</strong>. This interval is an approximation under suitable assumptions.</p>
+<h3 id="27-confidence-interpretation">27. Confidence interpretation</h3>
+<p><strong>Problem:</strong> What does nominal 95% coverage mean in frequentist repeated sampling?</p>
+<p><strong>Solution:</strong> Under the method's assumptions, approximately 95% of such intervals across repeated samples cover the fixed model mean. The realized interval either covers it or does not.</p>
+<h3 id="28-rare-events">28. Rare events</h3>
+<p><strong>Problem:</strong> An event has model probability .001 and N=1,000 independent paths. What is the expected event count?</p>
+<p><strong>Solution:</strong> Np=<strong>1</strong>. Observing zero events does not prove the probability is zero.</p>
+<h3 id="29-optional-stopping">29. Optional stopping</h3>
+<p><strong>Problem:</strong> Can a fixed-N interval be checked repeatedly and stopped when narrow while retaining its stated coverage automatically?</p>
+<p><strong>Solution:</strong> No. Prespecify N or use a method designed for sequential stopping.</p>
+<h3 id="30-model-error">30. Model error</h3>
+<p><strong>Problem:</strong> A Monte Carlo interval is narrow but the underlying parameters are wrong. What does the interval establish?</p>
+<p><strong>Solution:</strong> At most sampling precision for the specified model under its assumptions; it does not quantify the model error automatically.</p>
+<h2 id="part-d--paths-portfolios-and-risk">Part D — Paths, portfolios and risk</h2>
+<h3 id="31-time-grid">31. Time grid</h3>
+<p><strong>Problem:</strong> Simulate one year using 12 equal steps. What is Δt?</p>
+<p><strong>Solution:</strong> <strong>1/12 year</strong>. The number of steps is distinct from the number of paths.</p>
+<h3 id="32-gbm-log-drift">32. GBM log drift</h3>
+<p><strong>Problem:</strong> For GBM with μ=.05 and σ=.20, find μ−σ²/2.</p>
+<p><strong>Solution:</strong> .05−.04/2=<strong>.03</strong> per year.</p>
+<h3 id="33-gbm-benchmark">33. GBM benchmark</h3>
+<p><strong>Problem:</strong> Under constant-parameter GBM, S₀=100, μ=.05, T=1. Find E[Sₜ].</p>
+<p><strong>Solution:</strong> 100e^.05≈<strong>105.12711</strong>, under the specified probability measure.</p>
+<h3 id="34-barrier-monitoring">34. Barrier monitoring</h3>
+<p><strong>Problem:</strong> Can a path observed only at month-end miss a barrier crossing between observations?</p>
+<p><strong>Solution:</strong> Yes. Exact GBM updates at grid times do not provide continuous monitoring.</p>
+<h3 id="35-portfolio-return">35. Portfolio return</h3>
+<p><strong>Problem:</strong> Weights .6 and .4, returns +10% and −5%.</p>
+<p><strong>Solution:</strong> .6(.10)+.4(−.05)=<strong>.04</strong>, or 4%.</p>
+<h3 id="36-portfolio-variance">36. Portfolio variance</h3>
+<p><strong>Problem:</strong> Weights .6/.4, standard deviations .2/.1 and correlation .25.</p>
+<p><strong>Solution:</strong> Covariance=.25(.2)(.1)=.005; variance=.6²(.2²)+.4²(.1²)+2(.6)(.4)(.005)=<strong>.0184</strong>.</p>
+<h3 id="37-rebalancing">37. Rebalancing</h3>
+<p><strong>Problem:</strong> Do weights remain fixed automatically in a buy-and-hold portfolio?</p>
+<p><strong>Solution:</strong> No. They drift as asset values change. Resetting weights requires an explicit rebalancing rule and cost assumptions.</p>
+<h3 id="38-loss-sign">38. Loss sign</h3>
+<p><strong>Problem:</strong> Initial value 100, terminal value 80. Define loss as initial minus terminal.</p>
+<p><strong>Solution:</strong> Loss is <strong>20</strong>. Terminal value 110 would produce loss −10, a gain.</p>
+<h3 id="39-empirical-var">39. Empirical VaR</h3>
+<p><strong>Problem:</strong> Sorted equally weighted losses [−10,0,20,40], α=.75. Use nearest rank ceil(αN).</p>
+<p><strong>Solution:</strong> Rank=ceil(3)=3; <strong>VaR=20</strong>.</p>
+<h3 id="40-empirical-expected-shortfall">40. Empirical Expected Shortfall</h3>
+<p><strong>Problem:</strong> Using the same sample and α=.75, average the upper 25% of empirical quantile mass.</p>
+<p><strong>Solution:</strong> One observation-equivalent lies in the tail, so <strong>ES=40</strong>.</p>
+<h3 id="41-fractional-tail">41. Fractional tail</h3>
+<p><strong>Problem:</strong> Same losses, α=.625. Calculate empirical ES with fractional boundary weight.</p>
+<p><strong>Solution:</strong> Upper tail contains 1.5 observation-equivalents: (40+.5×20)/1.5=<strong>100/3≈33.3333</strong>.</p>
+<h3 id="42-discrete-var-boundary">42. Discrete VaR boundary</h3>
+<p><strong>Problem:</strong> Same four-point distribution at α=.80. Find VaR and P(L&gt;VaR).</p>
+<p><strong>Solution:</strong> VaR=40 and P(L&gt;40)=0. Discrete mass means the strict exceedance probability need not equal 1−α.</p>
+<h2 id="part-e--performance-and-applied-cases">Part E — Performance and applied cases</h2>
+<h3 id="43-memory-estimate">43. Memory estimate</h3>
+<p><strong>Problem:</strong> Store 100,000 paths with 253 binary64 values each. Calculate element storage.</p>
+<p><strong>Solution:</strong> 100,000×253×8=202,400,000 bytes, about <strong>193.0 MiB</strong>, excluding overhead and temporary arrays.</p>
+<h3 id="44-batching">44. Batching</h3>
+<p><strong>Problem:</strong> Process 100,001 paths in batches of 10,000.</p>
+<p><strong>Solution:</strong> Ten full batches and one final batch of one path. Batch size and draw order can affect reproducibility.</p>
+<h3 id="45-streaming-statistics">45. Streaming statistics</h3>
+<p><strong>Problem:</strong> Does a running mean and variance retain enough information to calculate exact empirical VaR?</p>
+<p><strong>Solution:</strong> No. The distribution's ordering is not determined by its first two moments.</p>
+<h3 id="46-paired-comparisons">46. Paired comparisons</h3>
+<p><strong>Problem:</strong> Two scenarios share random draws intentionally. How should uncertainty of their difference be calculated?</p>
+<p><strong>Solution:</strong> Use independent paired differences and their variability, subject to the sampling design. Pairing does not guarantee variance reduction.</p>
+<h3 id="47-deterministic-stress">47. Deterministic stress</h3>
+<p><strong>Problem:</strong> A 60/40 portfolio experiences asset returns −20% and −10%. Find portfolio return.</p>
+<p><strong>Solution:</strong> .6(−.2)+.4(−.1)=<strong>−.16</strong>. For initial value 100, loss is 16 before costs.</p>
+<h3 id="48-currency-scenario">48. Currency scenario</h3>
+<p><strong>Problem:</strong> EUR 100 at 1.10 USD/EUR moves to 1.05 USD/EUR with no change in EUR value.</p>
+<p><strong>Solution:</strong> USD value moves from 110 to 105, a <strong>−5 USD P&amp;L</strong>. Quote direction is essential.</p>
+<h3 id="49-rare-event-plug-in-error">49. Rare-event plug-in error</h3>
+<p><strong>Problem:</strong> No losses occur in 100 paths. Does a plug-in SE of zero imply no uncertainty?</p>
+<p><strong>Solution:</strong> No. A suitable binomial interval recognizes uncertainty at the boundary; model and sampling assumptions remain important.</p>
+<h3 id="50-review-decision">50. Review decision</h3>
+<p><strong>Problem:</strong> A result is reproducible and its sampling interval is narrow, but input volatility and dependence have not been reviewed. Is the model validated?</p>
+<p><strong>Solution:</strong> No. Reproducibility and sampling precision do not establish appropriate inputs, dependence or model suitability.</p>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol type="1">
+<li>Document the three-state payoff model, horizon, probabilities and seed.</li>
+<li>Calculate exact mean, variance and loss probability.</li>
+<li>Calculate theoretical mean SE for 10,000 independent samples.</li>
+<li>Run the Section 18.14 simulator and retain actual outputs.</li>
+<li>Compare mean and loss frequency with their benchmarks, accounting for sampling variation.</li>
+<li>Independently calculate the VaR and ES examples in Exercises 39–41.</li>
+<li>Repeat with a different stream and compare estimates.</li>
+<li>Calculate the portfolio variance and deterministic stress in Exercises 36 and 47.</li>
+<li>Explain why a discrete barrier check can miss crossings.</li>
+<li>Estimate element memory for the workload in Exercise 43 and propose a batch size.</li>
+<li>Run the reference tests from Section 18.14 and retain actual results and versions.</li>
+<li>Document model, numerical, sampling and performance limitations for the later Book 1 QA phase.</li>
+</ol>
+<h2 id="reference-snippet--three-state-simulation">Reference snippet — three-state simulation</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import unittest
+import random
+import statistics
+import math
+
+rng = random.Random(42)
+values: list[int] = []
+for _ in range(10_000):
+    u = rng.random()
+    values.append(80 if u &lt; 0.25 else (100 if u &lt; 0.75 else 120))
+mean = statistics.mean(values)
+se = statistics.stdev(values) / math.sqrt(len(values))
+print("mean:", mean, "estimated SE:", se)
+
+
+class ExerciseTests(unittest.TestCase):
+    def test_count(self) -&gt; None:
+        self.assertEqual(len(values), 10_000)
+
+    def test_support(self) -&gt; None:
+        self.assertTrue(set(values) &lt;= {80, 100, 120})
+
+    def test_seeded_counts(self) -&gt; None:
+        self.assertEqual([values.count(v) for v in (80, 100, 120)], [2481, 5058, 2461])
+
+    def test_mean_from_counts(self) -&gt; None:
+        self.assertAlmostEqual(mean, 100 + 20 * (values.count(120) - values.count(80)) / len(values))
+
+    def test_se_from_centered_sum(self) -&gt; None:
+        n = len(values)
+        ss = math.fsum((v - mean) ** 2 for v in values)
+        self.assertAlmostEqual(se, math.sqrt(ss / (n * (n - 1))))
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>The count test checks the specific Python random stream for seed 42 and this draw order. A different generator requires its own reference. The snippet assumes independent draws and a finite-variance model. Its inclusion is not evidence that it was executed or independently validated.</p>
+<h2 id="publication-status">Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 19.1 — Financial Data Sources and Formats.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html">NumPy quantile</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm">NIST Engineering Statistics Handbook §7.1.4, interval interpretation</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="18.14-chapter-project-monte-carlo-financial-simulator.html">Previous · 18.14 — Chapter Project — Monte Carlo Financial Simulator</a><a href="../chapter-19/19.01-financial-data-sources-and-formats.html">Next · 19.1 — Financial Data Sources and Formats</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

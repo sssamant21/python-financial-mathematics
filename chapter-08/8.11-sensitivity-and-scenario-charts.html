@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.11 — Sensitivity and Scenario Charts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="811--sensitivity-and-scenario-charts">8.11 — Sensitivity and Scenario Charts</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 8 — Visualization for Financial Mathematics</p></details>
+<h2 id="1-purpose">1. Purpose</h2>
+<p><strong>Array inputs.</strong> Pass plain NumPy arrays. The lab rejects subclasses, including masked arrays, because a downstream operation can count the stored value behind a mask. Use NaN only where the stated field permits missing observations.</p>
+<p>A sensitivity chart asks how a model output changes when a specified input changes while the other inputs stay fixed. A scenario chart evaluates explicitly defined combinations of assumptions. Both are conditional calculations; neither automatically assigns probabilities or forecasts outcomes.</p>
+<p>This section uses an annual-compound balance model from Section 8.10 to build three complementary views: a one-factor rate curve, named joint scenarios, and a two-factor rate/horizon grid. Their different axes and baselines are labeled so that a reader can distinguish the questions they answer.</p>
+<p>The complete lab verifies the matrix orientation, reference case, scenario differences, and a local derivative against an independent formula. It does not choose investment assumptions for a real account.</p>
+<h2 id="2-learning-objectives">2. Learning Objectives</h2>
+<p>After completing this section, you should be able to:</p>
+<ol type="1">
+<li>Define a reference case and state which inputs are held fixed.</li>
+<li>Distinguish one-factor sensitivity, joint scenarios, and probabilistic uncertainty.</li>
+<li>Label rate shocks in decimal units, percentage points, and basis points correctly.</li>
+<li>Evaluate a two-factor grid with explicit row/column orientation.</li>
+<li>Present scenario outputs as levels or differences with a named denominator/baseline.</li>
+<li>Interpret a color-mapped grid without treating its cells as probabilities.</li>
+<li>Reconcile local finite differences and full model revaluations.</li>
+</ol>
+<p>Prerequisites: NumPy arrays and broadcasting, Sections 8.1–8.10, and basic unit testing.</p>
+<h2 id="3-model-reference-case-and-units">3. Model, Reference Case, and Units</h2>
+<p>For principal <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>, effective annual rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, and a whole-year horizon <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, define the deterministic terminal balance:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">F(P,r,n)=P(1+r)^n.</annotation></semantics></math></span></p>
+<p>The reference inputs are <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">P_0=1{,}000</annotation></semantics></math></span> USD, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r_0=0.05</annotation></semantics></math></span>, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>0</mn></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">n_0=10</annotation></semantics></math></span> years. Its output is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 8"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>10</mn></msup><mo>≈</mo><mn>1</mn><mo>,</mo><mn>628.894627</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">F_0=1{,}000(1.05)^{10}\approx1{,}628.894627\text{ USD}.</annotation></semantics></math></span></p>
+<p>All credited amounts remain invested. There are no contributions, withdrawals, fees, taxes, defaults, or inflation adjustments. Rate is held constant over each evaluated horizon. This is a mathematical illustration, not an estimated return distribution or a market quote.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>View</th>
+<th>Varying inputs</th>
+<th>Fixed inputs</th>
+<th>Plotted output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One-factor curve</td>
+<td>Effective annual rate from 0% to 10%</td>
+<td>USD 1,000 principal; 10 years</td>
+<td>Terminal balance, USD</td>
+</tr>
+<tr class="even">
+<td>Named scenarios</td>
+<td>Both rate and horizon</td>
+<td>USD 1,000 principal</td>
+<td>USD difference from reference terminal balance</td>
+</tr>
+<tr class="odd">
+<td>Two-factor grid</td>
+<td>Rates 1%, 3%, 5%, 7%, 9%; horizons 5, 10, 15, 20 years</td>
+<td>USD 1,000 principal</td>
+<td>Terminal balance, USD at each sampled pair</td>
+</tr>
+</tbody>
+</table>
+</div><p>The reference is an input definition, not a claim that it is the most likely outcome. Named scenarios below use their actual assumptions rather than labels such as “expected” or “95% case.”</p>
+<h2 id="4-one-factor-sensitivity">4. One-Factor Sensitivity</h2>
+<p>The left panel evaluates <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>000</mn><mo>,</mo><mi>r</mi><mo>,</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(1{,}000,r,10)</annotation></semantics></math></span> while changing only <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>. A marker identifies the reference rate of 5% and balance near USD 1,628.89.</p>
+<p>Every plotted x-value is an assumed effective annual rate, not an observation date. The line is a sampled model-response curve. It does not represent a sequence of annual returns or gradual changes in a market forecast.</p>
+<p>Holding inputs fixed is part of the question, not evidence that those inputs are independent in the real world. A real change in rates might coincide with changes in cash flows, prices, or other assumptions. One-factor analysis intentionally isolates a model relationship; a jointly specified scenario asks a different question.</p>
+<p>The curve rises with rate for this positive-principal, positive-horizon fixture. The implemented helper also supports bounded negative rates, but the positive-rate figure should not be interpreted as covering all possible return behavior.</p>
+<h2 id="5-shock-size-and-local-sensitivity">5. Shock Size and Local Sensitivity</h2>
+<p>A move from 5% to 6% is one percentage point, or 100 basis points, represented by a decimal change of <code>0.01</code>. It is a 20% relative increase in the numerical rate, not a 1% relative increase. A 1% relative increase from 5% would instead give 5.05%.</p>
+<p>For this model, the partial derivative with respect to the decimal rate is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 11"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>F</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac><mo>=</mo><mi>P</mi><mi>n</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial F}{\partial r}=Pn(1+r)^{n-1}.</annotation></semantics></math></span></p>
+<p>At the reference case it is approximately USD 15,513.28 per unit decimal rate. Multiplying by a small decimal rate shock gives a local linear approximation. A one-percentage-point shock therefore has a first-order approximation of about USD 155.13, not USD 15,513.28.</p>
+<p>The central finite-difference approximation is:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 12"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo>,</mo><msub><mi>r</mi><mn>0</mn></msub><mo>+</mo><mi>h</mi><mo>,</mo><msub><mi>n</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo>,</mo><msub><mi>r</mi><mn>0</mn></msub><mo>−</mo><mi>h</mi><mo>,</mo><msub><mi>n</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{F(P_0,r_0+h,n_0)-F(P_0,r_0-h,n_0)}{2h}.</annotation></semantics></math></span></p>
+<p>The tests use <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">h=10^{-5}</annotation></semantics></math></span> and reconcile the result with the analytic derivative. This numerical agreement checks the implementation near the reference point. It does not establish that a derivative remains accurate for large shocks.</p>
+<p>Full revaluation computes <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> at the shocked inputs without replacing it by a local straight-line approximation. Because the rate response is curved, positive and negative shocks of equal size can produce different absolute changes. Do not force symmetric bars unless the calculated model outputs or explicitly chosen approximation justify them.</p>
+<h2 id="6-joint-scenarios-and-reference-differences">6. Joint Scenarios and Reference Differences</h2>
+<p>The middle panel evaluates three independently specified input combinations:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Scenario definition</th>
+<th style="text-align: right;">Effective annual rate</th>
+<th style="text-align: right;">Horizon</th>
+<th style="text-align: right;">Terminal balance, USD</th>
+<th style="text-align: right;">Difference from reference, USD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3% rate, 8 years</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">8 years</td>
+<td style="text-align: right;">1,266.77</td>
+<td style="text-align: right;">-362.12</td>
+</tr>
+<tr class="even">
+<td>Reference: 5%, 10 years</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">10 years</td>
+<td style="text-align: right;">1,628.89</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="odd">
+<td>7% rate, 12 years</td>
+<td style="text-align: right;">7%</td>
+<td style="text-align: right;">12 years</td>
+<td style="text-align: right;">2,252.19</td>
+<td style="text-align: right;">+623.30</td>
+</tr>
+</tbody>
+</table>
+</div><p>The plotted difference is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>F</mi><mo>=</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\Delta F=F(P_0,r,n)-F_0</annotation></semantics></math></span>. It is an absolute USD amount. It is not a percentage change, profit, investment return, or loss relative to principal.</p>
+<p>Rate and horizon change together. The bars therefore cannot be interpreted as the isolated effect of the rate change. In particular, the cases have different terminal dates in model time, so the dollar comparisons are not same-date economic valuations. They are explicit examples of conditional outputs with differing inputs. A common-date comparison would require fixing the horizon or introducing a documented time-value conversion.</p>
+<p>The zero reference case receives a visible marker because its zero-width bar alone could be overlooked. The ordering is the declared scenario ordering; it is not a ranking by probability or suitability.</p>
+<h2 id="7-two-factor-grid-and-matrix-orientation">7. Two-Factor Grid and Matrix Orientation</h2>
+<p>The right panel evaluates every pair of selected rates and horizons. Its matrix uses <strong>rates as rows</strong> and <strong>horizons as columns</strong>. NumPy's explicit mesh indexing makes that choice reviewable [1]:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>rr, nn = np.meshgrid(rates, years, indexing="ij")
+balances = principal * np.exp(nn * np.log1p(rr))</code></pre>
+<p>Here the inputs stand for validated vectors. With five rates and four horizons, the output shape is <code>(5,4)</code>. Entry <code>[2,1]</code> is rate 5% and horizon 10, the reference balance. Transposing the matrix without updating the coordinates would mislabel the financial scenarios even if the color pattern looked plausible.</p>
+<p>The grid reports all 20 combinations under the model. It does not claim that every combination is equally likely, economically feasible for a particular product, or jointly independent. Input-grid coverage and probability coverage are different concepts.</p>
+<p>Each cell's number is the terminal balance rounded to whole USD for display. Its color encodes the same unrounded balance. Rows of fixed positive rate rise with horizon; columns of fixed positive horizon rise with rate in this fixture. The tests verify both directions before plotting.</p>
+<h2 id="8-color-mapping-without-invented-probability-meaning">8. Color Mapping Without Invented Probability Meaning</h2>
+<p>Matplotlib's <code>pcolormesh</code> draws a coordinate-aligned colored grid [2]. For <code>shading="flat"</code>, the figure supplies explicit cell edges around the sampled input centers. These cell boundaries are a rendering layout, not additional evaluated scenarios and not rate/horizon uncertainty bands.</p>
+<p>For example, the cell centered at rate 5% and horizon 10 contains the balance calculated at exactly those inputs. Its rectangular extent does not assert that the same output applies to every input inside the rectangle. No interpolation or interval bound is calculated by coloring that cell.</p>
+<p>A labeled colorbar identifies the mapping from color to <strong>terminal balance in USD</strong> [3]. The figure uses one sequential colormap for positive balances, not a red/green judgment about whether a scenario is acceptable. Numeric cell labels provide an additional reading route.</p>
+<p>If comparing multiple grids, preserve a common color normalization when the goal is cross-panel magnitude comparison. Independent color scales can make very different values look equally intense. Difference grids may warrant a diverging map centered on a declared zero, but that is another output convention and must be labeled accordingly.</p>
+<h2 id="9-scenarios-stress-tests-and-uncertainty-are-different-products">9. Scenarios, Stress Tests, and Uncertainty Are Different Products</h2>
+<p>A set of named assumptions is not a probability distribution. A shaded area between selected scenario curves is not automatically a confidence interval. A confidence or prediction band requires a probability model, estimation procedure, and a precise statement of what coverage means.</p>
+<p>Likewise, a stress case requires a rationale for the shock or combination being examined. Calling a case “severe” does not establish historical plausibility, regulatory relevance, or a quantified tail probability. The present cases are purely synthetic teaching definitions.</p>
+<p>A tornado chart can compare one-factor output changes, but its ranking depends on the chosen baseline, shock sizes, and units. Changing one rate by 100 basis points and another parameter by 1% relative is not a neutral comparison of their importance. Disclose the experiment before interpreting the bar order.</p>
+<p>Interactions also matter. When multiple inputs change, adding their separate one-factor effects may fail to reproduce joint revaluation in a nonlinear model. The lab calculates joint cases directly rather than adding isolated changes. It does not decompose the joint result into uniquely attributed contributions.</p>
+<h2 id="10-lab-contract-and-implementation">10. Lab Contract and Implementation</h2>
+<p>Create <code>visualization_lab_811</code> and save the following files. The lab is standalone and requires NumPy and Matplotlib.</p>
+<p>Principal must be a finite real scalar in <code>(0,1e9]</code>, excluding Booleans. Rate and horizon inputs must be one-dimensional real numeric NumPy arrays with 1–101 values each. Rates must be finite, strictly increasing, and within <code>[-0.5,1]</code>. Horizons must be finite, strictly increasing whole years from 0 through 50. Singleton arrays support evaluation of one fixed input.</p>
+<p>The helper returns copied rate/horizon vectors and a matrix with shape <code>(number of rates, number of horizons)</code>. It rejects NaNs and unsupported inputs rather than plotting partial scenarios. The bounds limit input size and magnitude; every computed float64 balance must also be finite and strictly positive. A positive theoretical balance that rounds to zero is rejected. These are teaching limits, not product restrictions.</p>
+<p>The figure uses fixed reference, scenario definitions, and cell edges. When adapting it, change the labels, grid centers, edges, and reference together. The general numerical helper does not choose probabilities, scenario names, cash-flow assumptions, or plotting ranges.</p>
+<h3 id="scenario_chartspy"><code>scenario_charts.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Conditional annual-compound sensitivities and explicit joint scenarios."""
+from numbers import Real
+from operator import le, lt
+from pathlib import Path
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.ticker import PercentFormatter
+import numpy as np
+
+
+def balance_grid(principal: object, rates: np.ndarray, years: np.ndarray) -&gt; tuple[np.ndarray, np.ndarray, np.ndarray]:
+    if (isinstance(principal, (bool, np.bool_)) or not isinstance(principal, Real)
+            or not (lt(0, principal) and le(principal, 1e9))):
+        raise ValueError('principal must be a finite real scalar in (0,1e9]')
+    principal = float(principal)
+    if not 0 &lt; principal &lt;= 1e9:
+        raise ValueError('principal rounds outside supported float64 range')
+    for name, values in [('rates', rates), ('years', years)]:
+        if (type(values) is not np.ndarray or values.ndim != 1
+                or values.dtype.kind not in 'iuf' or not 1 &lt;= len(values) &lt;= 101):
+            raise ValueError(f'{name} must be a 1-D real numeric array with 1..101 entries')
+    r = rates.astype(float, copy=True); n = years.astype(float, copy=True)
+    if (not np.isfinite(r).all() or (r &lt; -.5).any() or (r &gt; 1).any()
+            or (len(r)&gt;1 and not np.all(r[1:] &gt; r[:-1]))):
+        raise ValueError('rates must increase strictly within [-0.5,1]')
+    if (not np.isfinite(n).all() or (n &lt; 0).any() or (n &gt; 50).any()
+            or not np.array_equal(n, np.rint(n))
+            or (len(n)&gt;1 and not np.all(n[1:] &gt; n[:-1]))):
+        raise ValueError('years must be distinct increasing whole years in 0..50')
+    # Rows are rates, columns are horizons: explicit matrix indexing.
+    rr, nn = np.meshgrid(r, n, indexing='ij')
+    balances = float(principal)*np.exp(nn*np.log1p(rr))
+    if not np.isfinite(balances).all() or not (balances &gt; 0).all():
+        raise ValueError("the balance grid must be finite and strictly positive")
+    return r, n, balances
+
+
+def scenario_table() -&gt; tuple[list[tuple[str, float, int, float, float]], float]:
+    definitions = [('3% rate, 8 years', .03, 8),
+                   ('Reference: 5%, 10 years', .05, 10),
+                   ('7% rate, 12 years', .07, 12)]
+    baseline = float(balance_grid(1000, np.array([.05]), np.array([10]))[2][0, 0])
+    rows = []
+    for label, rate, horizon in definitions:
+        value = float(balance_grid(1000, np.array([rate]), np.array([horizon]))[2][0, 0])
+        rows.append((label, rate, horizon, value, value-baseline))
+    return rows, baseline
+
+
+def build_figure() -&gt; tuple[Figure, np.ndarray]:
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5), layout='constrained')
+    r, _, values = balance_grid(1000, np.linspace(0, .10, 101), np.array([10]))
+    axes[0].plot(r, values[:, 0], color='#0072B2')
+    _, baseline = scenario_table()
+    axes[0].scatter([.05], [baseline], color='black', s=25, label='Reference 5%, 10 years')
+    axes[0].set(title='One-factor sensitivity\nPrincipal 1,000; horizon 10 years fixed',
+                xlabel='Assumed effective annual rate', ylabel='Terminal balance (USD)')
+    axes[0].xaxis.set_major_formatter(PercentFormatter(xmax=1., decimals=0))
+    axes[0].legend(fontsize=7, loc='upper left'); axes[0].grid(alpha=.2)
+    rows, _ = scenario_table()
+    deltas = [row[4] for row in rows]
+    axes[1].barh(np.arange(3), deltas, color=['#D55E00', '#777777', '#009E73'])
+    axes[1].plot([0], [1], marker='o', color='black', linestyle='none')
+    axes[1].set_yticks(np.arange(3), [row[0] for row in rows])
+    axes[1].invert_yaxis(); axes[1].axvline(0, color='black', linewidth=.8)
+    axes[1].set(title='Joint input scenarios\nRate and horizon change together',
+                xlabel='USD difference from reference balance')
+    axes[1].grid(axis='x', alpha=.2)
+    rates = np.array([.01, .03, .05, .07, .09]); years = np.array([5, 10, 15, 20])
+    _, _, grid = balance_grid(1000, rates, years)
+    mesh = axes[2].pcolormesh(np.array([2.5, 7.5, 12.5, 17.5, 22.5]),
+                              np.array([0, .02, .04, .06, .08, .10]), grid,
+                              shading='flat', cmap='viridis')
+    for i, rate in enumerate(rates):
+        for j, year in enumerate(years):
+            axes[2].text(year, rate, f'{grid[i,j]:,.0f}', ha='center', va='center',
+                          color='white' if grid[i,j] &lt; 3500 else 'black', fontsize=7)
+    axes[2].set(title='Two-factor grid\nCell labels: USD at sampled inputs',
+                xlabel='Horizon (whole years)', ylabel='Effective annual rate',
+                xticks=years, yticks=rates)
+    axes[2].yaxis.set_major_formatter(PercentFormatter(xmax=1., decimals=0))
+    fig.colorbar(mesh, ax=axes[2], label='Terminal balance (USD)', shrink=.85)
+    fig.suptitle('Synthetic annual compounding | principal USD 1,000 | deterministic conditional outputs', fontsize=13)
+    fig.supxlabel('No scenario probabilities or confidence bands. No flows, fees, taxes, inflation adjustment, or forecast.', fontsize=10)
+    return fig, axes
+
+
+def main() -&gt; None:
+    rows, baseline = scenario_table()
+    print(f'Reference terminal balance: USD {baseline:.2f}')
+    for label, rate, horizon, value, delta in rows:
+        print(f'{label}: balance USD {value:.2f}; difference USD {delta:+.2f}')
+    fig, _ = build_figure()
+    try:
+        Path('output').mkdir(exist_ok=True)
+        fig.savefig('output/scenario_charts.png', dpi=150)
+    finally:
+        plt.close(fig)
+    print('Saved output/scenario_charts.png')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The figure's three views all call the same validated numerical helper. The named-case table stores the explicit rate/horizon inputs alongside the full revalued output and its reference difference. The colorbar is attached to the actual mesh returned by the grid drawing call.</p>
+<p>Agg produces a file without a desktop window. The caller saves and closes its Figure in <code>finally</code>; re-running the demonstration replaces the PNG.</p>
+<h2 id="11-reference-tests">11. Reference Tests</h2>
+<h3 id="test_scenario_chartspy"><code>test_scenario_charts.py</code></h3>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import tempfile
+import unittest
+from fractions import Fraction
+from pathlib import Path
+import numpy as np
+from numpy.testing import assert_allclose, assert_array_equal
+from scenario_charts import balance_grid, scenario_table, build_figure
+import matplotlib.pyplot as plt
+
+
+class ScenarioTests(unittest.TestCase):
+    def test_known_values_and_matrix_orientation(self) -&gt; None:
+        assert_allclose(balance_grid(Fraction(1000), np.array([.05]), np.array([10]))[2],
+                        np.array([[1000*1.05**10]]))
+        _, _, grid = balance_grid(1000, np.array([0., .05]), np.array([0, 10, 20]))
+        self.assertEqual(grid.shape, (2, 3))
+        assert_allclose(grid[0], 1000)
+        assert_allclose(grid[1], [1000, 1000*1.05**10, 1000*1.05**20])
+
+    def test_monotonicity_for_positive_fixture(self) -&gt; None:
+        _, _, grid = balance_grid(1000, np.array([.01, .05, .09]), np.array([5, 10, 20]))
+        self.assertTrue((np.diff(grid, axis=0)&gt;0).all())
+        self.assertTrue((np.diff(grid, axis=1)&gt;0).all())
+
+    def test_local_derivative_independent_formula(self) -&gt; None:
+        h = 1e-5
+        _, _, values = balance_grid(1000, np.array([.05-h, .05+h]), np.array([10]))
+        difference = (values[1,0]-values[0,0])/(2*h)
+        derivative = 1000*10*1.05**9
+        self.assertAlmostEqual(difference/derivative, 1., places=7)
+
+    def test_named_scenarios_full_revaluation(self) -&gt; None:
+        rows, baseline = scenario_table()
+        self.assertAlmostEqual(baseline, 1000*1.05**10)
+        for label, rate, horizon, value, delta in rows:
+            self.assertAlmostEqual(value, 1000*(1+rate)**horizon)
+            self.assertAlmostEqual(delta, value-baseline)
+        self.assertEqual(rows[1][-1], 0)
+
+    def test_invalid_principal_and_rates(self) -&gt; None:
+        for principal in [True, 0, -1, np.inf, '1000']:
+            with self.assertRaises(ValueError): balance_grid(principal, np.array([.05]), np.array([10]))
+        for rates in [np.array([np.nan]), np.array([1.1]), np.array([.05, .03]),
+                      np.array([.05, .05]), np.array(['.05']), np.array([[.05]])]:
+            with self.assertRaises(ValueError): balance_grid(1000, rates, np.array([10]))
+
+        with self.assertRaises(ValueError):
+            balance_grid(np.nextafter(0., 1.), np.array([-.5]), np.array([2]))
+
+    def test_invalid_horizons(self) -&gt; None:
+        for years in [np.array([]), np.array([np.nan]), np.array([-1]), np.array([51]),
+                      np.array([1.5]), np.array([10, 5]), np.array([10, 10])]:
+            with self.assertRaises(ValueError): balance_grid(1000, np.array([.05]), years)
+
+    def test_source_copies_scaling_and_negative_rates(self) -&gt; None:
+        rates = np.array([-.1, 0., .05]); years = np.array([0, 10])
+        r, n, a = balance_grid(1000, rates, years)
+        _, _, b = balance_grid(2000, rates, years)
+        assert_allclose(b, 2*a); self.assertLess(a[0,-1], 1000)
+        r[0]=99; n[0]=99
+        assert_array_equal(rates, [-.1, 0., .05]); assert_array_equal(years, [0, 10])
+
+    def test_artists_heatmap_export_and_cleanup(self) -&gt; None:
+        before=set(plt.get_fignums()); fig, axes=build_figure()
+        try:
+            assert_allclose(axes[0].lines[0].get_ydata()[50], 1000*1.05**10)
+            assert_allclose([bar.get_width() for bar in axes[1].patches],
+                            [row[-1] for row in scenario_table()[0]])
+            grid=axes[2].collections[0].get_array()
+            self.assertEqual(grid.shape, (5,4))
+            self.assertAlmostEqual(grid[2,1], 1000*1.05**10)
+            self.assertEqual(len(fig.axes), 4)  # Three data panels and a colorbar.
+            with tempfile.TemporaryDirectory() as folder:
+                path=Path(folder)/'scenario.png'; fig.savefig(path)
+                self.assertEqual(path.read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        finally:
+            plt.close(fig)
+        self.assertEqual(set(plt.get_fignums()), before)
+
+
+if __name__ == '__main__':
+    unittest.main()</code></pre>
+<p>The eight methods cover known values and matrix orientation, fixture monotonicity, a central finite-difference check against an independent derivative, named-case full revaluation, invalid principal/rates/horizons, source-copy and scaling behavior, negative-rate support, plotted curve/bar/mesh values, and PNG export with cleanup.</p>
+<p>The matrix-orientation checks use asymmetric dimensions so an unintended transpose cannot pass solely because a square matrix has the expected shape. The named-case test independently evaluates <code>(1 + rate)**horizon</code>. The derivative check tests a different local property rather than simply duplicating the implementation expression.</p>
+<p>File and Artist checks establish the supplied plotted values and output format. Visual inspection remains necessary for label placement, colorbar units, and readability.</p>
+<h2 id="12-environment-and-execution">12. Environment and Execution</h2>
+<p>Validated runtime: Python 3.12.14, NumPy 2.3.5, and Matplotlib 3.10.8 on Linux. These are tested versions, not a claim about the latest releases.</p>
+<p>Windows PowerShell, from the parent of the lab directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3.12 -m venv .venv-811
+.\.venv-811\Scripts\python.exe -m pip install numpy==2.3.5 matplotlib==3.10.8
+Set-Location visualization_lab_811
+..\.venv-811\Scripts\python.exe -m unittest -v
+..\.venv-811\Scripts\python.exe scenario_charts.py
+..\.venv-811\Scripts\python.exe -m compileall -q .</code></pre>
+<p>Linux/macOS shell, from the same parent directory:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3.12 -m venv .venv-811
+.venv-811/bin/python -m pip install numpy==2.3.5 matplotlib==3.10.8
+cd visualization_lab_811
+../.venv-811/bin/python -m unittest -v
+../.venv-811/bin/python scenario_charts.py
+../.venv-811/bin/python -m compileall -q .</code></pre>
+<p>Windows and macOS command paths are provided for readers; publication execution was on Linux. Expected output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>Reference terminal balance: USD 1628.89
+3% rate, 8 years: balance USD 1266.77; difference USD -362.12
+Reference: 5%, 10 years: balance USD 1628.89; difference USD +0.00
+7% rate, 12 years: balance USD 2252.19; difference USD +623.30
+Saved output/scenario_charts.png</code></pre>
+<p>The suite reports eight passing test methods; compilation succeeds quietly. Printed amounts are display rounding, not the values used for subsequent calculations.</p>
+<h2 id="13-inspect-and-reconcile-the-export">13. Inspect and Reconcile the Export</h2>
+<p>Open <code>output/scenario_charts.png</code> and verify:</p>
+<ol type="1">
+<li>The left curve varies only rate and labels principal/horizon as fixed.</li>
+<li>Its reference marker occurs at 5% and approximately USD 1,628.89.</li>
+<li>The middle bars show USD differences, with a visible zero marker for the reference case.</li>
+<li>Each joint-case label includes both the rate and the horizon.</li>
+<li>The grid has five rate rows and four horizon columns, and its 5%/10-year cell reads approximately 1,629 after display rounding.</li>
+<li>The colorbar says terminal balance in USD; it does not say probability or confidence.</li>
+<li>The subtitle/note makes the deterministic model and excluded assumptions explicit.</li>
+</ol>
+<p>A smooth curve or a complete colored rectangle is not evidence that the assumptions are realistic. It is evidence only that the chosen model has been evaluated at the supplied inputs, subject to its implementation checks.</p>
+<h2 id="14-common-errors-and-corrections">14. Common Errors and Corrections</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Consequence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Changing several inputs but labeling the view one-factor sensitivity</td>
+<td>Attributes a joint effect to one variable</td>
+<td>State all changing and fixed assumptions</td>
+</tr>
+<tr class="even">
+<td>Confusing a percentage-point shock with a relative-percent shock</td>
+<td>Evaluates the wrong rate change</td>
+<td>Convert and label shocks explicitly</td>
+</tr>
+<tr class="odd">
+<td>Plotting levels but labeling reference differences</td>
+<td>Changes the result's meaning</td>
+<td>Compute and label the chosen output convention</td>
+</tr>
+<tr class="even">
+<td>Transposing the grid without matching coordinates</td>
+<td>Rate/horizon scenarios are mislabeled</td>
+<td>Test asymmetric shapes and known cells</td>
+</tr>
+<tr class="odd">
+<td>Using a heatmap without a labeled colorbar</td>
+<td>Color has no readable numerical meaning</td>
+<td>Attach the colorbar to the actual mesh and name units</td>
+</tr>
+<tr class="even">
+<td>Treating cell extent as an input interval bound</td>
+<td>Implies uncomputed range coverage</td>
+<td>Explain sampled centers and rendering edges</td>
+</tr>
+<tr class="odd">
+<td>Calling scenario envelopes confidence bands</td>
+<td>Adds unsupported probability claims</td>
+<td>Define a probability model or retain scenario language</td>
+</tr>
+<tr class="even">
+<td>Adding isolated changes to approximate every joint case</td>
+<td>Misses nonlinear interactions</td>
+<td>Revalue the full joint inputs or state an approximation</td>
+</tr>
+<tr class="odd">
+<td>Comparing different horizons as same-date value</td>
+<td>Mixes timing bases</td>
+<td>Fix a common horizon or model the time conversion</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-exercises-and-answer-guidance">15. Exercises and Answer Guidance</h2>
+<ol type="1">
+<li><strong>Reference:</strong> What inputs define the reference balance?<br>
+<strong>Guidance:</strong> USD 1,000 principal, 5% effective annual rate, 10 whole years, no flows/costs/inflation adjustment.</li>
+<li><strong>Shock units:</strong> What decimal rate represents a 100-basis-point increase from 5%?<br>
+<strong>Guidance:</strong> 0.06; the decimal change is 0.01.</li>
+<li><strong>Local units:</strong> Why is the derivative near USD 15,513 not the estimated effect of a one-percentage-point change?<br>
+<strong>Guidance:</strong> It is per unit decimal rate; multiply by 0.01 for that first-order shock estimate.</li>
+<li><strong>Joint case:</strong> May the +USD 623.30 bar be attributed only to the 7% rate?<br>
+<strong>Guidance:</strong> No. Its horizon also changes from 10 to 12 years.</li>
+<li><strong>Orientation:</strong> Which matrix element represents 5% and 10 years in the plotted grid?<br>
+<strong>Guidance:</strong> <code>[2,1]</code> with zero-based indexing: rates are rows, horizons columns.</li>
+<li><strong>Color meaning:</strong> Does a bright cell mean a more probable scenario?<br>
+<strong>Guidance:</strong> No. It represents a larger modeled terminal USD balance on this color scale.</li>
+<li><strong>Scenario coverage:</strong> Do the colored cell edges bound every possible value within each rectangle?<br>
+<strong>Guidance:</strong> No. Each cell displays the calculation at its labeled center inputs; no within-cell range analysis is performed.</li>
+<li><strong>Probability:</strong> What would be needed to label a band as a 95% prediction interval?<br>
+<strong>Guidance:</strong> A defined probabilistic model, prediction target, estimation/validation procedure, and an explicit coverage interpretation. The current scenarios supply none of those.</li>
+</ol>
+<h2 id="16-verified-primary-references">16. Verified Primary References</h2>
+<ol type="1">
+<li><p>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.meshgrid.html"><code>numpy.meshgrid</code></a>: coordinate matrices and explicit <code>ij</code> indexing.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.axes.Axes.pcolormesh.html"><code>Axes.pcolormesh</code></a>: colored grid coordinates, cell edges, and flat shading.</p></li>
+<li><p>Matplotlib 3.10.8, <a href="https://matplotlib.org/3.10.8/api/_as_gen/matplotlib.figure.Figure.colorbar.html"><code>Figure.colorbar</code></a>: attaching a color scale to a plotted mappable.</p></li>
+<li><p>OpenStax, <a href="https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics">Time Value of Money (TVM) Basics</a>: annual compound growth; sensitivity and scenario arithmetic here are independently derived from that model.</p></li>
+</ol>
+<p>The annual-compound model is explicitly defined here and connects to Section 8.10. The derivative, scenario values, fixture, labels, implementation, tests, exercises, and prose were independently developed. No external stress model, market scenario, regulatory calibration, probability forecast, or source example implementation was copied.</p>
+<h2 id="17-editorial-and-validation-record">17. Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Original sensitivity/scenario explanation, deterministic reference and cases, three-view figure, full implementation, tests, and exercises completed.</li>
+<li><strong>Technical + Source Review:</strong> Official version-specific documentation checked; eight tests, demonstration, and compilation passed in the stated Linux runtime. Known values, derivative, joint revaluation, matrix orientation, monotonicity, and plotted values were reconciled.</li>
+<li><strong>Production + Copyright Review:</strong> PNG rendered and visually inspected for fixed/changing input labels, reference differences, cell annotations, colorbar units, and readability. Full code and primary references retained.</li>
+<li><strong>Revised Final / Canonical Edition:</strong> Complete for this section's teaching scope. Review was author-performed, not independent financial-model validation, external editorial certification, or Windows runtime evidence.</li>
+</ul>
+<p><strong>Next:</strong> 8.12 — Effective Financial Chart Design.</p>
+<nav class="reading" aria-label="Section navigation"><a href="8.10-interest-and-investment-growth-curves.html">Previous · 8.10 — Interest and Investment Growth Curves</a><a href="8.12-effective-financial-chart-design.html">Next · 8.12 — Effective Financial Chart Design</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

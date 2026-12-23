@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.12 — Efficient Portfolio Concepts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1612--efficient-portfolio-concepts">16.12 — Efficient Portfolio Concepts</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define feasible and efficient portfolios; distinguish the global minimum-variance portfolio from the efficient frontier; identify mean–variance dominance; solve target-return and risk-budget questions; interpret the Sharpe ratio and capital allocation; and implement a transparent, constrained grid-search reference in standard-library Python.</p>
+<h2 id="1-from-portfolio-arithmetic-to-portfolio-choice">1. From portfolio arithmetic to portfolio choice</h2>
+<p>Earlier sections established how portfolio expected return and volatility depend on weights, asset means, and covariance. Portfolio selection adds a decision: <strong>which feasible weights should an investor choose?</strong></p>
+<p>For n assets, let <strong>w</strong> denote portfolio weights, <strong>μ</strong> the expected-return vector, and <strong>Σ</strong> the covariance matrix. Under fixed one-period weights:</p>
+<p><strong>μₚ=wᵀμ</strong>, and <strong>σₚ²=wᵀΣw</strong>.</p>
+<p>These are forecasts based on estimated inputs. The mathematics is exact for the specified model, but the inputs are uncertain.</p>
+<h2 id="2-feasible-portfolio-set">2. Feasible portfolio set</h2>
+<p>A portfolio is <strong>feasible</strong> if its weights satisfy the chosen constraints.</p>
+<p>For a fully invested long-only portfolio:</p>
+<p><strong>Σᵢwᵢ=1</strong> and <strong>wᵢ≥0</strong>.</p>
+<p>Additional constraints may limit sector weights, leverage, turnover, liquidity, position sizes, or exposure to individual issuers.</p>
+<p>The feasible set is a mathematical representation of what the investor can actually hold. Changing constraints changes the opportunity set and its efficient boundary.</p>
+<h2 id="3-the-meanvariance-opportunity-set">3. The mean–variance opportunity set</h2>
+<p>Each feasible portfolio maps to a point in expected-return/risk space:</p>
+<p><strong>(σₚ, μₚ)</strong>.</p>
+<p>Plotting all feasible portfolios reveals the tradeoffs available under the chosen universe and assumptions.</p>
+<p>A high-return portfolio can also be high-risk. A low-risk portfolio may have lower expected return. Efficiency asks whether one portfolio is <strong>unambiguously worse</strong> than another under the two selected criteria.</p>
+<h2 id="4-meanvariance-dominance">4. Mean–variance dominance</h2>
+<p>Portfolio A <strong>dominates</strong> portfolio B when:</p>
+<p><strong>μ_A≥μ_B</strong> and <strong>σ_A²≤σ_B²</strong>,</p>
+<p>with at least one strict inequality.</p>
+<p>For example:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Portfolio</th>
+<th style="text-align: right;">Expected return</th>
+<th style="text-align: right;">Variance</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">.020</td>
+<td>Dominates B</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">.030</td>
+<td>Dominated</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">9%</td>
+<td style="text-align: right;">.040</td>
+<td>Tradeoff versus A</td>
+</tr>
+</tbody>
+</table>
+</div><p>A dominates B because it offers both a higher expected return and lower variance. Neither A nor C dominates the other: C offers more expected return at more risk.</p>
+<p>Mean–variance dominance is conditional on the two modeled criteria; investors may also care about taxes, liquidity, tail risk, and nonfinancial objectives.</p>
+<h2 id="5-the-efficient-set-and-efficient-frontier">5. The efficient set and efficient frontier</h2>
+<p>The <strong>mean–variance efficient set</strong> contains feasible portfolios not dominated by another feasible portfolio.</p>
+<p>The <strong>efficient frontier</strong> is the boundary of the attainable mean–variance region that gives the greatest expected return for a specified variance, or the least variance for a specified expected-return requirement, subject to the chosen constraints.</p>
+<p>A portfolio can be feasible without being efficient. A low-return/high-risk allocation may be dominated by a better combination of the same assets.</p>
+<p>The efficient frontier is not a guarantee of future outperformance.</p>
+<h2 id="6-the-global-minimum-variance-portfolio">6. The global minimum-variance portfolio</h2>
+<p>The <strong>global minimum-variance (GMV) portfolio</strong> minimizes:</p>
+<p><strong>min_w wᵀΣw</strong></p>
+<p>subject to the relevant feasibility constraints.</p>
+<p>The GMV portfolio has the smallest modeled variance in the feasible set, regardless of expected return.</p>
+<p>For two assets with σ_A=.2, σ_B=.3, and zero covariance:</p>
+<p><strong>w_A,GMV=.09/(.04+.09)=.09/.13≈.6923</strong>.</p>
+<p><strong>w_B,GMV≈.3077</strong>.</p>
+<p>The minimum variance is:</p>
+<p><strong>(.04×.09)/(.04+.09)=.0036/.13≈.0276923</strong>.</p>
+<p>Thus <strong>σ_GMV≈16.64%</strong>.</p>
+<p>This is the analytical optimum for this simple two-asset example, not a numerical grid approximation.</p>
+<h2 id="7-minimum-variance-for-a-required-expected-return">7. Minimum variance for a required expected return</h2>
+<p>A common constrained formulation is:</p>
+<p><strong>min_w wᵀΣw</strong></p>
+<p>subject to:</p>
+<p><strong>wᵀμ≥μ_target</strong>, <strong>Σᵢwᵢ=1</strong>, and <strong>wᵢ≥0</strong>.</p>
+<p>For two assets with μ_A=.08 and μ_B=.04:</p>
+<p><strong>μₚ=.04+.04w_A</strong>.</p>
+<p>A target of 7% requires:</p>
+<p><strong>.04+.04w_A≥.07</strong>, so <strong>w_A≥.75</strong>.</p>
+<p>A target of 10% is infeasible in this long-only two-asset universe because neither asset has an expected return above 8%.</p>
+<h2 id="8-the-upper-efficient-branch">8. The upper efficient branch</h2>
+<p>For two assets with different expected returns and a nondegenerate covariance matrix, the opportunity set generally contains a lower-return branch and a higher-return branch around the GMV point.</p>
+<p>When higher expected return requires more of asset A, the branch extending from the GMV allocation toward greater A exposure may form the efficient frontier, subject to the feasible interval and the actual expected-return ordering.</p>
+<p>Do not assume every point with a high weight in one asset is efficient. Test dominance against the entire feasible set.</p>
+<h2 id="9-variance-versus-volatility-as-the-risk-axis">9. Variance versus volatility as the risk axis</h2>
+<p>Variance and volatility rank portfolios identically because square root is increasing for nonnegative values.</p>
+<p>Thus a portfolio with minimum variance also has minimum volatility. The shape of the frontier changes when the horizontal axis uses σ rather than σ², but the underlying dominance ordering does not.</p>
+<p>Volatility is generally easier to interpret because it is measured in the same units as returns.</p>
+<h2 id="10-introducing-a-risk-free-asset">10. Introducing a risk-free asset</h2>
+<p>A hypothetical risk-free asset offers a known payoff over a specified horizon and currency. With a risky portfolio and a risk-free asset, combinations can be formed by varying the fraction invested in the risky portfolio.</p>
+<p>If risky-portfolio expected return is μ_R, volatility σ_R, and the risk-free rate is r_f, then for risky allocation y:</p>
+<p><strong>μ_C=r_f+y(μ_R−r_f)</strong>,</p>
+<p><strong>σ_C=|y|σ_R</strong>,</p>
+<p>under the simplified assumption that the risk-free asset has zero return variance and covariance over the matched horizon.</p>
+<p>Borrowing and lending rates may differ, and leveraged positions have financing and collateral constraints.</p>
+<h2 id="11-sharpe-ratio">11. Sharpe ratio</h2>
+<p>For positive volatility:</p>
+<p><strong>Sharpe=(μₚ−r_f)/σₚ</strong>.</p>
+<p>If μₚ=.08, r_f=.02, and σₚ=.20:</p>
+<p><strong>Sharpe=(.08−.02)/.20=.30</strong>.</p>
+<p>This is an expected Sharpe ratio under the assumed inputs, not an observed performance statistic.</p>
+<p>A zero-volatility portfolio requires separate handling; the usual ratio divides by zero. Sharpe ratios also do not fully describe skewness, tail risk, or nonlinear payoffs.</p>
+<h2 id="12-capital-allocation-line-intuition">12. Capital allocation line intuition</h2>
+<p>Under frictionless borrowing/lending at a common risk-free rate, combinations of a fixed risky portfolio and the risk-free asset trace a line in expected-return/volatility space.</p>
+<p>Its slope is the risky portfolio's Sharpe ratio when y≥0. Among feasible risky portfolios, the maximum-Sharpe portfolio defines the steepest such line under the assumptions.</p>
+<p>This <strong>tangency portfolio</strong> is distinct from the GMV portfolio in general. Both depend on the expected-return and covariance estimates and the allowed investment universe.</p>
+<h2 id="13-constraints-change-efficiency">13. Constraints change efficiency</h2>
+<p>Real portfolio constraints may include:</p>
+<ul>
+<li>Long-only or limited short selling.</li>
+<li>Maximum position, sector, and country exposures.</li>
+<li>Minimum cash and liquidity buffers.</li>
+<li>Gross and net leverage limits.</li>
+<li>Turnover budgets and trading costs.</li>
+<li>Issuer, duration, currency, or credit-quality limits.</li>
+<li>Tax, regulatory, or mandate restrictions.</li>
+</ul>
+<p>A portfolio efficient in an unconstrained model may be infeasible for a real account.</p>
+<h2 id="14-discrete-grids-versus-continuous-optimization">14. Discrete grids versus continuous optimization</h2>
+<p>A simple way to explore an efficient set is to enumerate feasible weight vectors on a grid.</p>
+<p>For two assets with weights in increments of .1, the grid contains <strong>11 portfolios</strong>. For three assets with weights in increments of .25, it contains <strong>15 portfolios</strong>.</p>
+<p>A grid is transparent and useful for teaching, but it is only an approximation to a continuous optimization problem. The true optimum may lie between grid points, and the number of grid portfolios grows rapidly with asset count and resolution.</p>
+<h2 id="15-pareto-filtering">15. Pareto filtering</h2>
+<p>After generating candidate portfolios:</p>
+<ol type="1">
+<li>Compute expected return and variance for each.</li>
+<li>Compare each candidate with every other candidate.</li>
+<li>Remove candidates dominated on both criteria.</li>
+<li>Keep nondominated portfolios as the <strong>grid-efficient subset</strong>.</li>
+<li>Sort the remaining points by volatility or expected return for presentation.</li>
+</ol>
+<p>Floating-point tolerances must be documented. A coarse grid can produce a jagged approximation even when the continuous efficient frontier is smooth.</p>
+<h2 id="16-estimation-uncertainty-and-optimizer-instability">16. Estimation uncertainty and optimizer instability</h2>
+<p>Expected-return estimates are particularly noisy. Small changes in forecasts can create large changes in optimized weights.</p>
+<p>Covariance estimates can also be unstable when assets are highly correlated or the sample is small.</p>
+<p>Practical controls include shrinkage, exposure limits, regularization, turnover penalties, scenario testing, and out-of-sample evaluation. A mathematically optimal allocation for an unreliable forecast is not necessarily a sensible investment.</p>
+<h2 id="17-stress-testing-the-frontier">17. Stress testing the frontier</h2>
+<p>The efficient frontier depends on assumptions about μ and Σ. It should be recalculated under alternative scenarios:</p>
+<ul>
+<li>Correlations rise during a market shock.</li>
+<li>Equity volatility increases.</li>
+<li>Expected returns fall.</li>
+<li>Cash yields change.</li>
+<li>A major asset becomes illiquid.</li>
+<li>Borrowing costs rise.</li>
+<li>Transaction costs constrain rebalancing.</li>
+</ul>
+<p>Compare both frontier shape and portfolio weight sensitivity. A fragile frontier is a warning about model dependence.</p>
+<h2 id="18-python-reference-implementation">18. Python reference implementation</h2>
+<p>Save as <code>efficient_portfolio_concepts.py</code>. This standard-library reference evaluates long-only portfolios, enumerates simplex weight grids, filters dominated portfolios, finds a grid minimum-variance portfolio, solves a minimum-variance target-return requirement over the grid, and computes Sharpe ratios. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+from typing import Iterator, Mapping, Sequence, TypedDict, Union
+
+Candidate = TypedDict("Candidate", {
+    "weights": tuple[float, ...],
+    "expected_return": float,
+    "variance": float,
+    "volatility": float,
+})
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator)/Decimal(x.denominator)).sqrt()
+
+def psd(a: list[list[Fraction]]) -&gt; bool:
+    # Exact Schur complements; a zero pivot must have an all-zero row.
+    exact_a=[row[:] for row in a]
+    for k in range(len(exact_a)):
+        pivot=exact_a[k][k]
+        if pivot&lt;0:
+            return False
+        if pivot==0:
+            if any(exact_a[k][j]!=0 for j in range(k+1,len(exact_a))):
+                return False
+            continue
+        for i in range(k+1,len(exact_a)):
+            for j in range(i,len(exact_a)):
+                exact_a[i][j]-=exact_a[i][k]*exact_a[k][j]/pivot
+                exact_a[j][i]=exact_a[i][j]
+    return True
+
+def _covariance(cov: Sequence[Sequence[float]], tolerance: float = 1e-10) -&gt; tuple[list[list[Fraction]], Fraction]:
+    relative=exact(tolerance)
+    if relative&lt;0 or relative&gt;Fraction(1,10**6):
+        raise ValueError("relative tolerance must be in [0,1e-6]")
+    n=None
+    if not isinstance(cov,(list,tuple)) or not cov:
+        raise ValueError("nonempty square covariance required")
+    if n is None:
+        n=len(cov)
+    if len(cov)!=n or any(not isinstance(row,(list,tuple)) or len(row)!=n for row in cov):
+        raise ValueError("square aligned covariance required")
+    a=[[exact(x) for x in row] for row in cov]
+    if any(a[i][i]&lt;0 for i in range(n)):
+        raise ValueError("negative asset variance")
+    scale=max(a[i][i] for i in range(n))
+    delta=scale*relative
+    for i in range(n):
+        for j in range(i+1,n):
+            if abs(a[i][j]-a[j][i])&gt;max(abs(a[i][j]),abs(a[j][i]))*relative+delta:
+                raise ValueError("covariance must be symmetric within stated tolerance")
+            a[i][j]=a[j][i]=(a[i][j]+a[j][i])/2
+    if any(a[i][i]==0 and any(a[i][j]!=0 for j in range(n)) for i in range(n)):
+        raise ValueError("zero variance requires zero covariance row")
+    shifted=[[a[i][j]+(delta if i==j else 0) for j in range(n)] for i in range(n)]
+    if not psd(shifted):
+        raise ValueError("covariance is not PSD within scale-relative tolerance")
+    return a,delta
+
+def _numbers(values: Sequence[float], name: str) -&gt; list[Fraction]:
+    if not isinstance(values,(list,tuple)) or not values:
+        raise ValueError(name+" must be a nonempty list/tuple")
+    return [exact(x) for x in values]
+
+def evaluate(weights: Sequence[float], means: Sequence[float], covariance: Sequence[Sequence[float]]) -&gt; Candidate:
+    w=_numbers(weights,"weights");mu=_numbers(means,"means")
+    c,_=_covariance(covariance)
+    if len(w)!=len(mu) or len(w)!=len(c):
+        raise ValueError("dimensions must agree")
+    budget=sum(w, Fraction(0))
+    if min(w)&lt;0 or abs(budget-1)&gt;Fraction(1,10**10):
+        raise ValueError("long-only unit budget required")
+    w=[x/budget for x in w]
+    expectation=sum((w[i]*mu[i] for i in range(len(w))), Fraction(0))
+    variance=sum((w[i]*c[i][j]*w[j] for i in range(len(w)) for j in range(len(w))), Fraction(0))
+    if variance&lt;0:
+        raise ValueError("negative exact requested variance")
+    displayed=tuple(report(x) for x in w)
+    if not math.isclose(math.fsum(displayed),1,rel_tol=0,abs_tol=1e-10):
+        raise ValueError("reported weights lose budget reconciliation")
+    return {"weights":displayed,"expected_return":report(expectation),
+            "variance":report(variance),"volatility":report(root(variance))}
+
+def simplex_grid(n: int, steps: int) -&gt; Iterator[tuple[float, ...]]:
+    if type(n) is not int or n&lt;1 or type(steps) is not int or steps&lt;1:
+        raise ValueError("n and steps must be positive integers")
+    def rec(remaining: int, count: int) -&gt; Iterator[tuple[int, ...]]:
+        if count==1:
+            yield (remaining,)
+        else:
+            for k in range(remaining+1):
+                for tail in rec(remaining-k,count-1):
+                    yield (k,)+tail
+    for parts in rec(steps,n):
+        yield tuple(k/steps for k in parts)
+
+def candidates(means: Sequence[float], covariance: Sequence[Sequence[float]], steps: int = 20) -&gt; list[Candidate]:
+    _numbers(means,"means")
+    return [evaluate(w,means,covariance) for w in simplex_grid(len(means),steps)]
+
+def _record(p: Mapping[str, object]) -&gt; tuple[Fraction, Fraction]:
+    if not isinstance(p,dict) or not all(key in p for key in ("expected_return","variance")):
+        raise ValueError("candidate needs expected_return and variance")
+    mu=exact(p["expected_return"]);variance=exact(p["variance"])
+    if variance&lt;0:
+        raise ValueError("candidate variance must be nonnegative")
+    return mu,variance
+
+def _records(portfolios: Sequence[Candidate], allow_empty: bool = False) -&gt; Sequence[Candidate]:
+    if not isinstance(portfolios,(list,tuple)) or (not portfolios and not allow_empty):
+        raise ValueError("finite candidate list/tuple required")
+    for p in portfolios:
+        _record(p)
+    return portfolios
+
+def _tolerance(tol: float) -&gt; Fraction:
+    value=exact(tol)
+    if value&lt;0:
+        raise ValueError("nonnegative finite tolerance required")
+    return value
+
+def dominates(a: Mapping[str, object], b: Mapping[str, object], tol: float = 0) -&gt; bool:
+    am,av=_record(a);bm,bv=_record(b);t=_tolerance(tol)
+    return am&gt;=bm-t and av&lt;=bv+t and (am&gt;bm+t or av&lt;bv-t)
+
+def efficient_subset(portfolios: Sequence[Candidate], tol: float = 0) -&gt; list[Candidate]:
+    validated_portfolios=_records(portfolios,allow_empty=True);_tolerance(tol)
+    return [p for p in validated_portfolios if not any(dominates(q,p,tol) for q in validated_portfolios if q is not p)]
+
+def min_variance_portfolio(portfolios: Sequence[Candidate]) -&gt; Candidate:
+    validated_portfolios=_records(portfolios)
+    return min(validated_portfolios,key=lambda p:(_record(p)[1],-_record(p)[0]))
+
+def min_variance_for_target(portfolios: Sequence[Candidate], target: float, tol: float = 0) -&gt; Candidate:
+    validated_portfolios=_records(portfolios);exact_target=exact(target);t=_tolerance(tol)
+    feasible=[p for p in validated_portfolios if _record(p)[0]&gt;=exact_target-t]
+    if not feasible:
+        raise ValueError("target infeasible on supplied candidates")
+    return min_variance_portfolio(feasible)
+
+def sharpe_ratio(expected_return: float, volatility: float, risk_free: float) -&gt; float:
+    mu,sigma,rf=(exact(x) for x in (expected_return,volatility,risk_free))
+    if sigma&lt;=0:
+        raise ValueError("positive volatility required")
+    return report((mu-rf)/sigma)
+
+class EfficientTests(unittest.TestCase):
+    MU=[.08,.04]
+    C=[[.04,0],[0,.09]]
+    def test_01_return(self) -&gt; None:
+        self.assertAlmostEqual(evaluate([.5,.5],self.MU,self.C)["expected_return"],.06)
+    def test_02_variance(self) -&gt; None:
+        self.assertAlmostEqual(evaluate([.5,.5],self.MU,self.C)["variance"],.0325)
+    def test_03_volatility(self) -&gt; None:
+        self.assertAlmostEqual(evaluate([.5,.5],self.MU,self.C)["volatility"],math.sqrt(.0325))
+    def test_04_grid_count(self) -&gt; None:self.assertEqual(len(list(simplex_grid(2,10))),11)
+    def test_05_three_asset_count(self) -&gt; None:self.assertEqual(len(list(simplex_grid(3,4))),15)
+    def test_06_sum(self) -&gt; None:
+        self.assertTrue(all(math.isclose(sum(w),1) for w in simplex_grid(3,4)))
+    def test_07_dominance(self) -&gt; None:
+        a={"expected_return":.08,"variance":.02}
+        b={"expected_return":.06,"variance":.03}
+        self.assertTrue(dominates(a,b))
+        self.assertFalse(dominates(b,a))
+    def test_08_nondominance(self) -&gt; None:
+        a={"expected_return":.08,"variance":.04}
+        b={"expected_return":.06,"variance":.02}
+        self.assertFalse(dominates(a,b))
+    def test_09_min_variance(self) -&gt; None:
+        p=min_variance_portfolio(candidates(self.MU,self.C,13))
+        self.assertAlmostEqual(p["weights"][0],9/13)
+    def test_10_target(self) -&gt; None:
+        p=min_variance_for_target(candidates(self.MU,self.C,20),.07)
+        self.assertGreaterEqual(p["expected_return"],.07-1e-12)
+    def test_11_sharpe(self) -&gt; None:self.assertAlmostEqual(sharpe_ratio(.08,.2,.02),.3)
+    def test_12_invalid(self) -&gt; None:
+        for fn in (lambda:evaluate([.5,.4],self.MU,self.C),
+                   lambda:list(simplex_grid(2,0)),
+                   lambda:min_variance_for_target(candidates(self.MU,self.C,4),.2),
+                   lambda:sharpe_ratio(.08,0,.02)):
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    grid=candidates([.08,.04],[[.04,0],[0,.09]],20)
+    print("Grid minimum variance:",min_variance_portfolio(grid))
+    print("Grid efficient count:",len(efficient_subset(grid)))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python efficient_portfolio_concepts.py
+python -m compileall -q efficient_portfolio_concepts.py</code></pre>
+<p><strong>Important boundaries:</strong> This is a finite reported-candidate grid search, not continuous quadratic programming or future-performance acceptance. Integer/displayed-decimal rational calculations and 80-digit Decimal roots precede float output. Every required field must remain finite and preserve a nonzero exact value or <code>ValueError</code> is deliberate. Weight budgets accepted within <code>1e-10</code> are explicitly normalized and displayed weights checked for unit reconciliation. <code>evaluate</code> returns variance as well as SD, so an unreportable variance rejects the report even if SD alone would be representable.</p>
+<p>The full covariance screen uses rational Schur complements on covariance plus <code>delta*I</code>, <code>delta=1e-10*max(diagonal)</code>, following Section 16.7. Accepted within-tolerance asymmetric pairs are averaged; negative diagonals/nonzero zero-variance rows reject. Requested negative exact forms reject rather than clip. Numerical screening is not exact PSD/model certification, and exact arithmetic does not cure economic conditioning or uncertain inputs.</p>
+<p>Default dominance and target filtering now use <code>tol=0</code>: exact comparisons of the supplied finite candidate metrics under the displayed-decimal policy. This avoids erasing small tradeoffs or silently accepting a below-target return. Explicit positive <code>tol</code> selects an approximate rule: in <code>dominates</code> the same numerical tolerance applies separately in return and squared-return units; the rule can permit a slight worsening of one criterion and need not be transitive. Such output is a tolerance-filtered set, not a strict Pareto guarantee. Target <code>tol&gt;0</code> explicitly relaxes the return requirement by that amount. Tolerances must be finite and nonnegative. Candidate records are validated for finite mean/nonnegative variance; externally supplied records are not thereby proven feasible in any portfolio universe.</p>
+<p>Scoped source execution and lab evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-efficiency-review/README.md">Section 16.12 review</a>. Actual source timing/FX, estimator suitability, borrowing/costs, platform coverage and independent acceptance remain outside scope.</p>
+<h2 id="19-hands-on-lab--build-a-discrete-efficient-frontier">19. Hands-on lab — Build a discrete efficient frontier</h2>
+<p><strong>Scenario:</strong> Fictional asset order [A,B], means [.08,.04], variances [.04,.09], covariance0, one common hypothetical return period and fictional common USD. Long-only fully invested weights, decimal simple-return means and squared decimal covariance. No real dates, estimator window or calibration are supplied.</p>
+<ol type="1">
+<li>Record asset means, covariance, and investment constraints.</li>
+<li>Enumerate weights in increments of .05.</li>
+<li>Calculate expected return for each portfolio.</li>
+<li>Calculate variance and volatility for each portfolio.</li>
+<li>At steps=20, identify grid GMV weights [.7,.3], variance .0277.</li>
+<li>Independently derive analytical A weight9/13 and variance9/325; the source here exports only grid search.</li>
+<li>Compare the grid variance .0277 with analytical9/325: gap1/130000≈.0000076923077. A steps=13 grid contains9/13 and recovers that allocation within reporting precision.</li>
+<li>Using default strict comparisons, verify seven grid-efficient A weights [.7,.75,.8,.85,.9,.95,1]. These are efficient only among the supplied candidates, not certified continuous optima.</li>
+<li>Require mean≥.07 without default slack: source grid target solution [.75,.25], variance .028125.</li>
+<li>Calculate each source grid Sharpe at hypothetical matched-horizon rf=.02. Grid maximum is A=.85, distinct from grid GMV=.7. No empirical/risk-free instrument or borrowing arrangement is established.</li>
+<li>Keep means/variances fixed and use rho.5 then1 (symmetric off-diagonals .03 then.06). Source grid GMV A weights become .85 and1, variances .038575 and .04. Recompute each grid-efficient set; these are feasible synthetic model stresses, not observed crisis forecasts.</li>
+<li>Preserve resolution, strict/tolerant comparison policy, labelled fixtures, hashes, actual outputs and approximation error. Actual timestamps, borrowing/costs, unseen evaluation and independent acceptance remain unexecuted.</li>
+</ol>
+<p><strong>Acceptance references:</strong> Analytical GMV weight A≈.6923; minimum variance≈.0276923; minimum volatility≈16.64%; target expected return of 7% requires A weight at least .75.</p>
+<h2 id="20-thirty-worked-exercises">20. Thirty worked exercises</h2>
+<h3 id="exercise-01--expected-return">Exercise 01 — Expected return</h3>
+<p><strong>Question:</strong> w=[.5,.5], means [.08,.04].</p>
+<p><strong>Worked solution:</strong> μp=.06.</p>
+<h3 id="exercise-02--portfolio-variance">Exercise 02 — Portfolio variance</h3>
+<p><strong>Question:</strong> w=[.5,.5], variances [.04,.09], zero covariance.</p>
+<p><strong>Worked solution:</strong> Var=.0325.</p>
+<h3 id="exercise-03--portfolio-volatility">Exercise 03 — Portfolio volatility</h3>
+<p><strong>Question:</strong> Variance .0325.</p>
+<p><strong>Worked solution:</strong> σ≈18.03%.</p>
+<h3 id="exercise-04--two-asset-grid-count">Exercise 04 — Two-asset grid count</h3>
+<p><strong>Question:</strong> Weights from 0 to 1 in steps .1.</p>
+<p><strong>Worked solution:</strong> 11 candidates.</p>
+<h3 id="exercise-05--three-asset-grid-count">Exercise 05 — Three-asset grid count</h3>
+<p><strong>Question:</strong> Weights multiples of .25.</p>
+<p><strong>Worked solution:</strong> 15 candidates.</p>
+<h3 id="exercise-06--budget-constraint">Exercise 06 — Budget constraint</h3>
+<p><strong>Question:</strong> w=[.2,.3,.5].</p>
+<p><strong>Worked solution:</strong> Weights sum to one.</p>
+<h3 id="exercise-07--dominance-a">Exercise 07 — Dominance A</h3>
+<p><strong>Question:</strong> A μ=.08, variance=.02; B μ=.06, variance=.03.</p>
+<p><strong>Worked solution:</strong> A dominates B.</p>
+<h3 id="exercise-08--tradeoff">Exercise 08 — Tradeoff</h3>
+<p><strong>Question:</strong> A μ=.08, variance=.04; B μ=.06, variance=.02.</p>
+<p><strong>Worked solution:</strong> Neither dominates the other.</p>
+<h3 id="exercise-09--equal-risk">Exercise 09 — Equal risk</h3>
+<p><strong>Question:</strong> A and B variance=.02; A has higher expected return.</p>
+<p><strong>Worked solution:</strong> A dominates B.</p>
+<h3 id="exercise-10--equal-return">Exercise 10 — Equal return</h3>
+<p><strong>Question:</strong> A and B mean=.06; A has lower variance.</p>
+<p><strong>Worked solution:</strong> A dominates B.</p>
+<h3 id="exercise-11--global-minimum-variance">Exercise 11 — Global minimum variance</h3>
+<p><strong>Question:</strong> Two assets σA=.2, σB=.3, zero covariance.</p>
+<p><strong>Worked solution:</strong> wA=.09/.13≈.6923.</p>
+<h3 id="exercise-12--minimum-variance">Exercise 12 — Minimum variance</h3>
+<p><strong>Question:</strong> Same example.</p>
+<p><strong>Worked solution:</strong> Variance=.0036/.13≈.0276923.</p>
+<h3 id="exercise-13--minimum-volatility">Exercise 13 — Minimum volatility</h3>
+<p><strong>Question:</strong> Previous.</p>
+<p><strong>Worked solution:</strong> ≈16.64%.</p>
+<h3 id="exercise-14--return-target">Exercise 14 — Return target</h3>
+<p><strong>Question:</strong> μA=.08, μB=.04, target=.07.</p>
+<p><strong>Worked solution:</strong> wA≥.75 in long-only universe.</p>
+<h3 id="exercise-15--target-infeasibility">Exercise 15 — Target infeasibility</h3>
+<p><strong>Question:</strong> Target=.10, max asset mean=.08.</p>
+<p><strong>Worked solution:</strong> Infeasible long-only.</p>
+<h3 id="exercise-16--sharpe-ratio">Exercise 16 — Sharpe ratio</h3>
+<p><strong>Question:</strong> μ=.08, rf=.02, σ=.2.</p>
+<p><strong>Worked solution:</strong> Sharpe=.30.</p>
+<h3 id="exercise-17--excess-return">Exercise 17 — Excess return</h3>
+<p><strong>Question:</strong> μ=.08, rf=.02.</p>
+<p><strong>Worked solution:</strong> Excess expected return=.06.</p>
+<h3 id="exercise-18--zero-volatility-sharpe">Exercise 18 — Zero-volatility Sharpe</h3>
+<p><strong>Question:</strong> σ=0.</p>
+<p><strong>Worked solution:</strong> Standard Sharpe division undefined.</p>
+<h3 id="exercise-19--risk-free-asset">Exercise 19 — Risk-free asset</h3>
+<p><strong>Question:</strong> Cash return=.02.</p>
+<p><strong>Worked solution:</strong> Cash can alter efficient set if permitted.</p>
+<h3 id="exercise-20--correlation-sensitivity">Exercise 20 — Correlation sensitivity</h3>
+<p><strong>Question:</strong> ρ increases, weights positive.</p>
+<p><strong>Worked solution:</strong> Variance increases when standalone risks fixed.</p>
+<h3 id="exercise-21--short-constraints">Exercise 21 — Short constraints</h3>
+<p><strong>Question:</strong> Weight −.2.</p>
+<p><strong>Worked solution:</strong> Not feasible in long-only grid.</p>
+<h3 id="exercise-22--gross-exposure">Exercise 22 — Gross exposure</h3>
+<p><strong>Question:</strong> Weights [1.2,−.2].</p>
+<p><strong>Worked solution:</strong> Gross exposure=1.4.</p>
+<h3 id="exercise-23--discrete-grid">Exercise 23 — Discrete grid</h3>
+<p><strong>Question:</strong> 20 steps for 2 assets.</p>
+<p><strong>Worked solution:</strong> 21 candidates; continuous optimum may fall between.</p>
+<h3 id="exercise-24--approximation-error">Exercise 24 — Approximation error</h3>
+<p><strong>Question:</strong> Grid min differs from analytic min.</p>
+<p><strong>Worked solution:</strong> Increase grid resolution or use validated optimizer.</p>
+<h3 id="exercise-25--estimation-error">Exercise 25 — Estimation error</h3>
+<p><strong>Question:</strong> Means estimated from short sample.</p>
+<p><strong>Worked solution:</strong> Frontier may be unstable.</p>
+<h3 id="exercise-26--covariance-psd">Exercise 26 — Covariance PSD</h3>
+<p><strong>Question:</strong> Matrix with negative eigenvalue.</p>
+<p><strong>Worked solution:</strong> Not a valid covariance model.</p>
+<h3 id="exercise-27--factor-concentration">Exercise 27 — Factor concentration</h3>
+<p><strong>Question:</strong> Many highly correlated securities.</p>
+<p><strong>Worked solution:</strong> Name count does not imply independent risk.</p>
+<h3 id="exercise-28--transaction-costs">Exercise 28 — Transaction costs</h3>
+<p><strong>Question:</strong> Frequent optimization and rebalancing.</p>
+<p><strong>Worked solution:</strong> Net return can be below modeled return.</p>
+<h3 id="exercise-29--stress-test">Exercise 29 — Stress test</h3>
+<p><strong>Question:</strong> Correlation shock from 0 to 1.</p>
+<p><strong>Worked solution:</strong> Recompute feasible frontier with stressed covariance.</p>
+<h3 id="exercise-30--out-of-sample">Exercise 30 — Out-of-sample</h3>
+<p><strong>Question:</strong> Weights optimized using training period.</p>
+<p><strong>Worked solution:</strong> Evaluate on unseen periods without look-ahead.</p>
+<h2 id="21-troubleshooting">21. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No feasible portfolio reaches target</td>
+<td>Target too high for constraints</td>
+<td>Revise target or feasible universe</td>
+</tr>
+<tr class="even">
+<td>Grid optimum differs from analytical result</td>
+<td>Coarse weight grid</td>
+<td>Increase resolution or use validated optimizer</td>
+</tr>
+<tr class="odd">
+<td>Efficient frontier contains dominated points</td>
+<td>Incorrect dominance logic</td>
+<td>Compare both mean and variance</td>
+</tr>
+<tr class="even">
+<td>Weights are extreme</td>
+<td>Noisy expected-return estimates</td>
+<td>Apply estimation controls and constraints</td>
+</tr>
+<tr class="odd">
+<td>Negative portfolio variance</td>
+<td>Invalid covariance matrix</td>
+<td>Verify PSD and input ordering</td>
+</tr>
+<tr class="even">
+<td>Sharpe ratio divides by zero</td>
+<td>Zero-volatility candidate</td>
+<td>Handle undefined ratio explicitly</td>
+</tr>
+<tr class="odd">
+<td>Results change dramatically under stress</td>
+<td>Model sensitivity</td>
+<td>Report scenario-dependent allocations</td>
+</tr>
+<tr class="even">
+<td>Apparent superior return ignores costs</td>
+<td>Frictionless model</td>
+<td>Include financing, fees, and turnover</td>
+</tr>
+<tr class="odd">
+<td>High dimensional grid is slow</td>
+<td>Combinatorial growth</td>
+<td>Use appropriate constrained optimization</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="22-publication-status">22. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.13 — Portfolio Constraints.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/optimize.html">SciPy constrained optimization documentation</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=97">Boyd and Vandenberghe, Convex Optimization lecture slides, convex optimization problems</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal root reports use explicit local arithmetic settings independent of caller Decimal policy. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-portfolio-project-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="16.11-correlation-and-diversification.html">Previous · 16.11 — Correlation and Diversification</a><a href="16.13-portfolio-constraints.html">Next · 16.13 — Portfolio Constraints</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

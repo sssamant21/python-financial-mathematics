@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.10 — Refinancing Analysis</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1110--refinancing-analysis">11.10 — Refinancing Analysis</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Compare keeping an existing loan with refinancing it; distinguish payment reduction from true economic savings; calculate cash and financed closing costs; derive simple break-even time; compare loan alternatives over a common holding horizon; and implement a reproducible Python analysis.</p>
+<h2 id="1-what-is-refinancing">1. What is refinancing?</h2>
+<p><strong>Refinancing</strong> replaces an existing loan with a new loan. A borrower may refinance to change the interest rate, scheduled payment, repayment term, or loan structure. The new loan pays off the old obligation, subject to lender and contractual conditions.</p>
+<p>A lower monthly payment is not sufficient evidence that refinancing is beneficial. Extending a repayment term may lower monthly payments while increasing total interest, and closing costs may outweigh near-term savings.</p>
+<h2 id="2-define-both-alternatives">2. Define both alternatives</h2>
+<p>A sound comparison begins at the same valuation date:</p>
+<ul>
+<li><strong>Keep the old loan:</strong> principal balance B, old periodic rate r_old, and m remaining scheduled installments.</li>
+<li><strong>Refinance:</strong> new periodic rate r_new, new term n, and closing costs C. If eligible costs are financed, they increase the new principal; otherwise, they are paid upfront.</li>
+</ul>
+<p>The fixed-payment formula is:</p>
+<p><strong>A(L,r,n) = Lr/[1-(1+r)^(-n)]</strong> for r&gt;0, and <strong>A=L/n</strong> for r=0.</p>
+<p>Thus:</p>
+<p><strong>Old payment = A(B,r_old,m).</strong></p>
+<p><strong>New payment = A(B+C_financed,r_new,n).</strong></p>
+<h2 id="3-worked-example-lower-rate-same-remaining-term">3. Worked example: lower rate, same remaining term</h2>
+<p>Suppose the existing principal balance is $200,000, with 20 years (240 monthly installments) remaining at a nominal annual 6% rate compounded monthly.</p>
+<p>A refinance offer has a nominal annual 4.5% rate, the same 240-month amortization term, and $3,000 closing costs paid in cash.</p>
+<p><strong>Old payment = A(200000,0.06/12,240).</strong></p>
+<p><strong>New payment = A(200000,0.045/12,240).</strong></p>
+<p><strong>Monthly payment savings = Old payment - New payment.</strong></p>
+<p>The Python lab calculates both exact values and the simple break-even period.</p>
+<h2 id="4-simple-break-even-calculation">4. Simple break-even calculation</h2>
+<p>If the borrower pays closing costs upfront and saves a constant positive amount S per month:</p>
+<p><strong>Simple break-even months = C/S.</strong></p>
+<p>For whole payment periods, use the ceiling of this ratio. If the result exceeds the time during which both scheduled installments apply, it extrapolates the savings and does not establish a break-even date. A zero upfront amount gives a zero threshold under this heuristic, even when the refinance payment is higher. If S≤0 and C&gt;0, there is no positive simple payment-savings break-even.</p>
+<p>This is a <strong>cash-flow heuristic</strong>, not a complete economic valuation. It ignores discounting, changes in outstanding principal, tax effects, other charges, and what happens when the property is sold or the loan is repaid early.</p>
+<p>If costs are financed, the upfront amount may be zero, but the larger loan principal creates additional repayment obligations. A zero upfront amount does <strong>not</strong> mean refinancing is costless.</p>
+<h2 id="5-compare-at-a-common-horizon">5. Compare at a common horizon</h2>
+<p>Suppose the borrower expects to sell the home or repay the loan after H months. Both alternatives must be compared over the same H months, including the outstanding balance at that horizon.</p>
+<p>For a loan with principal L, rate r, term n, and payment A, the outstanding balance after H installments is:</p>
+<p><strong>B(H) = A[1-(1+r)^(-(n-H))]/r</strong>, for r&gt;0, 0≤H≤n.</p>
+<p>At zero rate, <strong>B(H)=A(n-H)</strong>.</p>
+<p>With a monthly discount rate d, define the present value of financing-related cash outflows over horizon H:</p>
+<p><strong>PV_cost = Upfront cost + sum from k=1 to H of A/(1+d)^k + B(H)/(1+d)^H.</strong></p>
+<p>This expression includes the residual principal payoff at the horizon, so it does not unfairly favor a longer-term loan with lower monthly installments but more principal outstanding.</p>
+<p>Compare <strong>PV_cost(keep) - PV_cost(refinance)</strong>. A positive value means the refinance has lower modeled present-value cash outflows under the stated assumptions.</p>
+<p>For this simplified model, use H no greater than the shorter of the two remaining terms. Other horizons require explicit handling of the loan that matures earlier.</p>
+<h2 id="6-cash-versus-financed-closing-costs">6. Cash versus financed closing costs</h2>
+<p><strong>Cash closing costs:</strong> pay C at time zero; the new principal is usually the old payoff balance, subject to other adjustments.</p>
+<p><strong>Financed closing costs:</strong> add eligible C to the new principal; the borrower pays more interest on a larger balance and may face lender or LTV restrictions.</p>
+<p>Do not compare only the new monthly payments without including the financing of fees.</p>
+<h2 id="7-rate-apr-and-other-considerations">7. Rate, APR, and other considerations</h2>
+<p>The <strong>interest rate</strong> determines interest charges under the contract. <strong>APR</strong> is a disclosure measure incorporating specified finance charges under applicable rules; it is not simply the periodic rate used in an amortization formula.</p>
+<p>Other relevant items can include discount points, origination charges, prepayment penalties, mortgage insurance changes, escrow adjustments, credit requirements, and whether the new loan resets the repayment term.</p>
+<p>An expected sale date or early payoff can materially change the result. Tax treatment and opportunity cost of cash are outside the basic loan model.</p>
+<h2 id="8-numerical-and-model-safeguards">8. Numerical and model safeguards</h2>
+<p>Use rates consistent with payment frequency. Avoid rounding intermediate balances to cents unless a contractual rounding policy has been defined. Keep the discount rate separate from either loan's contractual rate; it represents the valuation assumption.</p>
+<p>A robust comparison should test multiple holding horizons and discount rates rather than rely on a single break-even month.</p>
+<h2 id="9-python-hands-on-lab">9. Python hands-on lab</h2>
+<p>Save as <code>refinancing_analysis.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python refinancing_analysis.py
+python -m compileall -q refinancing_analysis.py</code></pre>
+<p>Use Python 3.9 or later and its standard library. No earlier lab or data file is required. The lab treats the decimal text of each input as the modeled value, using exact rational arithmetic before converting reported amounts to floats. Exact powers are intended for teaching-sized terms, and nonzero results outside the supported float range are rejected. The standard-library lab computes payments, balances, simple break-even, and present-value cost at common horizons. It includes <strong>12 unit tests</strong> covering cash versus financed costs, payment savings, horizon balances, PV reconciliation, and invalid inputs.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Refinancing comparison with common-horizon cash flows."""
+import math
+import json
+import unittest
+from typing import Optional
+from typing import TypedDict
+
+class Loan(TypedDict):
+    principal: float
+    rate: float
+    term: int
+
+class Comparison(TypedDict):
+    old_payment: float
+    new_payment: float
+    monthly_savings: float
+    upfront_cost: float
+    new_principal: float
+    break_even_periods: Optional[int]
+
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite or value &lt; 0 or (positive and value == 0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT = Fraction(math.ulp(0.0))
+
+def _reported(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0 &lt; abs(value) &lt; _MIN_FLOAT:
+            raise OverflowError
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _term(n: int) -&gt; None:
+    if isinstance(n,bool) or not isinstance(n,int) or n&lt;1:
+        raise ValueError("invalid term")
+
+def _period(k: int, n: int) -&gt; None:
+    if isinstance(k,bool) or not isinstance(k,int) or not 0&lt;=k&lt;=n:
+        raise ValueError("period must be in 0..term")
+
+def _annuity(rate: Fraction, n: int) -&gt; Fraction:
+    return Fraction(n) if rate == 0 else (1-(1+rate)**-n)/rate
+
+def _loan(L: float, r: float, n: int) -&gt; tuple[Fraction, Fraction]:
+    _term(n)
+    return _number(L,"principal",positive=True),_number(r,"rate")
+
+def payment(L: float, r: float, n: int) -&gt; float:
+    principal,rate=_loan(L,r,n)
+    return _reported(principal/_annuity(rate,n),"payment")
+
+def balance(L: float, r: float, n: int, k: int) -&gt; float:
+    principal,rate=_loan(L,r,n)
+    _period(k,n)
+    if k==0:
+        return _reported(principal,"balance")
+    if k==n:
+        return 0.0
+    return _reported(principal*_annuity(rate,n-k)/_annuity(rate,n),"balance")
+
+def refinancing(old_balance: float, old_rate: float, old_remaining: int, new_rate: float, new_term: int, closing_cost: float = 0, finance_cost: bool = False) -&gt; Comparison:
+    if not isinstance(finance_cost,bool):
+        raise ValueError("finance_cost must be boolean")
+    cost=_number(closing_cost,"closing cost")
+    principal,r_old=_loan(old_balance,old_rate,old_remaining)
+    _term(new_term)
+    r_new=_number(new_rate,"new rate")
+    new_principal=principal+(cost if finance_cost else 0)
+    old=principal/_annuity(r_old,old_remaining)
+    new=new_principal/_annuity(r_new,new_term)
+    upfront=Fraction(0) if finance_cost else cost
+    savings=old-new
+    breakeven=math.ceil(upfront/savings) if upfront&gt;0 and savings&gt;0 else (0 if upfront==0 else None)
+    return dict(old_payment=_reported(old,"old payment"),new_payment=_reported(new,"new payment"),
+                monthly_savings=_reported(savings,"savings"),upfront_cost=_reported(upfront,"upfront cost"),
+                break_even_periods=breakeven,new_principal=_reported(new_principal,"new principal"))
+
+def discounted_cost(principal: float, rate: float, term: int, horizon: int, discount_rate: float = 0, upfront: float = 0) -&gt; float:
+    L,r=_loan(principal,rate,term)
+    _period(horizon,term)
+    d=_number(discount_rate,"discount rate")
+    cost=_number(upfront,"upfront cost")
+    if horizon==0:
+        return _reported(cost+L,"present cost")
+    A=L/_annuity(r,term)
+    residual=A*_annuity(r,term-horizon)
+    return _reported(cost+A*_annuity(d,horizon)+residual*(1+d)**-horizon,"present cost")
+
+class Tests(unittest.TestCase):
+    def test_01_old_payment(self) -&gt; None:
+        x=refinancing(200000,.06/12,240,.045/12,240)
+        self.assertAlmostEqual(x["old_payment"],payment(200000,.06/12,240))
+    def test_02_lower_new_rate(self) -&gt; None:
+        x=refinancing(200000,.06/12,240,.045/12,240)
+        self.assertGreater(x["monthly_savings"],0)
+    def test_03_cash_cost(self) -&gt; None:
+        x=refinancing(200000,.06/12,240,.045/12,240,3000)
+        self.assertEqual(x["upfront_cost"],3000)
+    def test_04_financed_cost(self) -&gt; None:
+        x=refinancing(200000,.06/12,240,.045/12,240,3000,True)
+        self.assertEqual(x["upfront_cost"],0)
+        self.assertEqual(x["new_principal"],203000)
+    def test_05_financing_increases_payment(self) -&gt; None:
+        a=refinancing(200000,.06/12,240,.045/12,240,3000,False)
+        b=refinancing(200000,.06/12,240,.045/12,240,3000,True)
+        self.assertGreater(b["new_payment"],a["new_payment"])
+    def test_06_break_even(self) -&gt; None:
+        x=refinancing(200000,.06/12,240,.045/12,240,3000)
+        self.assertEqual(x["break_even_periods"],math.ceil(3000/x["monthly_savings"]))
+    def test_07_no_savings(self) -&gt; None:
+        x=refinancing(200000,.04/12,240,.05/12,240,3000)
+        self.assertIsNone(x["break_even_periods"])
+    def test_08_horizon_zero(self) -&gt; None:
+        self.assertAlmostEqual(discounted_cost(1000,.01,12,0,0,100),1100)
+    def test_09_horizon_end(self) -&gt; None:
+        A=payment(1000,.01,12)
+        self.assertAlmostEqual(discounted_cost(1000,.01,12,12),12*A)
+    def test_10_pv_at_contract_rate(self) -&gt; None:
+        self.assertAlmostEqual(discounted_cost(1000,.01,12,6,.01),1000)
+    def test_11_balance_after(self) -&gt; None:
+        self.assertAlmostEqual(balance(1000,.01,12,1),1010-payment(1000,.01,12))
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): refinancing(1000,.01,12,.005,12,-1)
+        with self.assertRaises(ValueError): discounted_cost(1000,.01,12,13)
+        with self.assertRaises(ValueError): discounted_cost(1000,.01,12,6,-.01)
+        with self.assertRaises(ValueError): refinancing(1000,.01,12,.005,12,10,json.loads('"cash"'))
+        with self.assertRaises(ValueError): payment(1e308,1,1)
+        self.assertEqual(refinancing(1,0,1,0,20,2.85)["break_even_periods"],3)
+        self.assertEqual(balance(1e308,1,1,0),1e308)
+
+if __name__=="__main__":
+    old=Loan(principal=200000,rate=.06/12,term=240)
+    new=Loan(principal=200000,rate=.045/12,term=240)
+    print(refinancing(200000,.06/12,240,.045/12,240,3000))
+    for h in (12,36,60):
+        keep=discounted_cost(old["principal"],old["rate"],old["term"],h,.003)
+        refi=discounted_cost(new["principal"],new["rate"],new["term"],h,.003,3000)
+        print("Months",h,"PV savings",round(keep-refi,2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="10-exercises-with-worked-answers">10. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is refinancing? <strong>Answer:</strong> Replacing an existing loan with a new loan.</li>
+<li><strong>Old payment:</strong> How do you calculate the remaining old loan's installment? <strong>Answer:</strong> Apply A(B,r_old,m) using the current balance and remaining term.</li>
+<li><strong>New payment:</strong> How do financed fees affect the new payment calculation? <strong>Answer:</strong> Add eligible financed fees to the new principal.</li>
+<li><strong>Monthly savings:</strong> Express payment savings. <strong>Answer:</strong> Old payment minus new payment.</li>
+<li><strong>Simple break-even:</strong> If costs are $3,000 and monthly savings $100, how many months? <strong>Answer:</strong> 30 months.</li>
+<li><strong>No savings:</strong> What if the new payment is larger and closing costs are positive? <strong>Answer:</strong> No positive simple payment-savings break-even.</li>
+<li><strong>Term reset:</strong> Why can a longer new term be misleading? <strong>Answer:</strong> It can lower payments while leaving more principal and increasing total interest.</li>
+<li><strong>Common horizon:</strong> What must be included at the end of the holding period? <strong>Answer:</strong> The outstanding loan balance or payoff amount.</li>
+<li><strong>PV cost:</strong> List its three modeled components. <strong>Answer:</strong> Upfront costs, discounted installments, and discounted remaining balance.</li>
+<li><strong>Financed costs:</strong> Does zero cash at closing imply zero financing cost? <strong>Answer:</strong> No; financed fees increase the amount borrowed.</li>
+<li><strong>Discount rate:</strong> Is the discount rate necessarily equal to the mortgage rate? <strong>Answer:</strong> No; it is a separate valuation assumption.</li>
+<li><strong>APR:</strong> Is APR identical to the nominal note rate? <strong>Answer:</strong> Not necessarily; APR can reflect specified finance charges.</li>
+<li><strong>Holding period:</strong> Why does an early home sale matter? <strong>Answer:</strong> It limits payment savings and triggers payoff of remaining principal.</li>
+<li><strong>Decision:</strong> What does positive keep-minus-refinance PV cost indicate? <strong>Answer:</strong> The refinance has lower modeled financing cash outflows under the assumptions.</li>
+</ol>
+<h2 id="11-acceptance-checklist">11. Acceptance checklist</h2>
+<p>Record the payoff balance, both rates and their compounding conventions, remaining and new terms, financed and cash closing costs, expected holding horizon, discount rate, balloon or prepayment provisions, and treatment of taxes, insurance, and escrow. Reconcile the cash flows and remaining balances for both alternatives.</p>
+<h2 id="12-publication-status-and-next-section">12. Publication status and next section</h2>
+<p>The manuscript includes refinance payment calculations, cash and financed closing-cost analysis, break-even and common-horizon PV methods, fourteen worked exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.11 — Effective Borrowing Cost.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-payoff-amount-and-is-it-the-same-as-my-current-balance-en-205/">CFPB — Payoff amount versus outstanding balance</a></li>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/">CFPB — Mortgage interest rate versus APR</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">Consumer Financial Protection Bureau — Owning a Home</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">Consumer Financial Protection Bureau — Loan Estimate</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="11.09-extra-payments-and-prepayment.html">Previous · 11.9 — Extra Payments and Prepayment</a><a href="11.11-effective-borrowing-cost.html">Next · 11.11 — Effective Borrowing Cost</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

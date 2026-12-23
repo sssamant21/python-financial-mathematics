@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.9 — Time-Weighted Return</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="139--time-weighted-return">13.9 — Time-Weighted Return</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish investment performance from investor contributions and withdrawals; calculate exact time-weighted returns (TWR) using valuations at external cash flows; link subperiod returns; explain Modified Dietz approximations, valuation timing, and operational controls; and implement reproducible Python reference tests.</p>
+<h2 id="1-why-cash-flows-distort-naive-returns">1. Why cash flows distort naive returns</h2>
+<p>Portfolio balances change because of both investment gains/losses and <strong>external cash flows</strong>. An external contribution increases the account balance without generating investment profit; a withdrawal decreases the balance without necessarily implying a loss.</p>
+<p>A naive ending-versus-beginning account-value calculation confuses these effects. Time-weighted return aims to measure the <strong>performance of invested assets independently of the size and timing of external capital flows</strong>.</p>
+<p>This makes TWR useful for evaluating an investment manager's performance where the manager does not control investor deposits and withdrawals. It does not measure the investor's own dollar-weighted experience; Section 13.10 covers money-weighted return.</p>
+<h2 id="2-exact-twr-subperiod-segmentation">2. Exact TWR: subperiod segmentation</h2>
+<p>An <strong>exact TWR</strong> divides the measurement horizon at external cash-flow times and values the portfolio immediately before each flow. Under the convention used here:</p>
+<ol type="1">
+<li>Start with opening portfolio value B.</li>
+<li>Measure ending value E immediately <strong>before</strong> an external flow.</li>
+<li>Compute subperiod return <strong>r=E/B−1</strong>.</li>
+<li>Apply the external flow F (positive contribution, negative withdrawal) <strong>after</strong> the valuation.</li>
+<li>The next subperiod begins at <strong>B_next=E+F</strong>.</li>
+<li>Multiply subperiod gross factors.</li>
+</ol>
+<p>For subperiod returns r1,…,rn:</p>
+<p><strong>TWR = ∏(1+r_i)−1.</strong></p>
+<p>The flow itself is never treated as investment income.</p>
+<p><strong>Valuation timing is critical:</strong> if a deposit occurs at the beginning of a day, its impact must be included in the opening capital for that day's performance, not the prior day's ending pre-flow valuation.</p>
+<h2 id="3-worked-example--contribution-between-two-periods">3. Worked example — Contribution between two periods</h2>
+<p>A portfolio begins at $100 and grows to $110. The investor then deposits $50. The new capital base is $160. The portfolio subsequently falls to $144.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Event</th>
+<th style="text-align: right;">Value</th>
+<th style="text-align: right;">External flow</th>
+<th>Calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial valuation</td>
+<td style="text-align: right;">$100</td>
+<td style="text-align: right;">—</td>
+<td>Opening value</td>
+</tr>
+<tr class="even">
+<td>Before contribution</td>
+<td style="text-align: right;">$110</td>
+<td style="text-align: right;">+$50 afterward</td>
+<td>First subperiod +10%</td>
+</tr>
+<tr class="odd">
+<td>After contribution</td>
+<td style="text-align: right;">$160</td>
+<td style="text-align: right;">—</td>
+<td>New opening value</td>
+</tr>
+<tr class="even">
+<td>Final valuation</td>
+<td style="text-align: right;">$144</td>
+<td style="text-align: right;">$0</td>
+<td>Second subperiod −10%</td>
+</tr>
+</tbody>
+</table>
+</div><p>First subperiod: <strong>110/100−1=+10%</strong>.</p>
+<p>Second subperiod: <strong>144/160−1=−10%</strong>.</p>
+<p>Exact TWR: <strong>1.10×0.90−1=−1%</strong>.</p>
+<p>Naive account-value change: <strong>144/100−1=+44%</strong>. This is not the portfolio's investment return because $50 was added.</p>
+<h2 id="4-worked-example--withdrawal">4. Worked example — Withdrawal</h2>
+<p>A portfolio begins at $100 and grows to $110. The investor withdraws $20, leaving $90 invested. That amount grows to $99.</p>
+<p>First subperiod return: <strong>110/100−1=10%</strong>.</p>
+<p>Second subperiod return: <strong>99/90−1=10%</strong>.</p>
+<p>Exact TWR: <strong>1.10²−1=21%</strong>.</p>
+<p>The account ends at $99, below its original $100 balance, yet the investment performance is +21% because the investor also withdrew $20. TWR and account-balance growth answer different questions.</p>
+<h2 id="5-deriving-the-flow-adjusted-recursion">5. Deriving the flow-adjusted recursion</h2>
+<p>Let V_(i−1) be the post-flow opening value of subperiod i, and let V_i^− be its ending <strong>pre-flow</strong> valuation.</p>
+<p><strong>G_i=V_i^−/V_(i−1)</strong>.</p>
+<p>After an external flow F_i:</p>
+<p><strong>V_i^+=V_i^−+F_i</strong>.</p>
+<p>The next period begins with V_i^+.</p>
+<p>The linked factor is:</p>
+<p><strong>G_TWR=∏G_i</strong>.</p>
+<p>This product measures successive investment performance factors. The flow F_i changes the next period's capital base but does not enter the prior period's numerator as earned return.</p>
+<p>The final measurement date has no additional external flow in this convention; if one occurs, the portfolio must be valued and the measurement cutoff specified.</p>
+<h2 id="6-dividends-fees-and-internal-transfers">6. Dividends, fees, and internal transfers</h2>
+<p>A dividend paid by a portfolio holding is generally <strong>investment income</strong>, not an external investor contribution. If retained as portfolio cash or reinvested, it belongs in portfolio value. Similarly, selling one holding and buying another inside the account is an <strong>internal transaction</strong>, not an external flow.</p>
+<p>Fees require a documented reporting basis:</p>
+<ul>
+<li><strong>Gross-of-fees TWR</strong> may exclude specified management fees.</li>
+<li><strong>Net-of-fees TWR</strong> reflects the defined fees.</li>
+<li>Transaction costs and taxes require consistent accounting.</li>
+</ul>
+<p>A fee withdrawal must not be incorrectly classified as an ordinary investor withdrawal if doing so would remove a performance cost that the stated net-return methodology intends to include.</p>
+<h2 id="7-why-exact-valuations-matter">7. Why exact valuations matter</h2>
+<p>Exact TWR requires reliable portfolio valuations at cash-flow boundaries. Challenges include:</p>
+<ul>
+<li>Intraday deposits and withdrawals.</li>
+<li>Illiquid holdings without observable transaction prices.</li>
+<li>Stale or missing market data.</li>
+<li>Corporate actions and accrued income.</li>
+<li>Time zones and valuation cutoffs.</li>
+<li>Currency translation for foreign assets.</li>
+</ul>
+<p>Daily valuation can reduce approximation error but does not automatically solve timing ambiguities for material intraday flows. Performance standards may prescribe particular valuation frequency and large-cash-flow policies; the method used must be disclosed.</p>
+<h2 id="8-modified-dietz-approximation">8. Modified Dietz approximation</h2>
+<p>When exact valuations at each cash flow are unavailable, the <strong>Modified Dietz</strong> method approximates a period return using beginning value B, ending value E, external flows F_j, and weights w_j representing the fraction of the period remaining after each flow:</p>
+<p><strong>R_MD = (E−B−ΣF_j)/(B+Σw_jF_j).</strong></p>
+<p>A positive F is a contribution; a negative F is a withdrawal. The weight lies between 0 and 1 and depends on the defined time convention.</p>
+<p>Modified Dietz is an <strong>approximation</strong>, not exact TWR. Its accuracy depends on valuation frequency, flow size, flow timing, and the return path. A large flow during a volatile period can create a material difference from an exact subperiod calculation.</p>
+<h3 id="worked-example--midpoint-contribution">Worked example — Midpoint contribution</h3>
+<p>Opening value B=$100; ending value E=$165; a $50 contribution occurs halfway through the period.</p>
+<p>Numerator: <strong>165−100−50=15</strong>.</p>
+<p>Weighted capital: <strong>100+0.5×50=125</strong>.</p>
+<p><strong>Modified Dietz return = 15/125 = 12%</strong>.</p>
+<p>Without interim valuations, 12% is an approximation based on the midpoint-weighting assumption.</p>
+<h2 id="9-time-weighted-versus-money-weighted-return">9. Time-weighted versus money-weighted return</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Time-weighted return</th>
+<th>Money-weighted return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Main purpose</td>
+<td>Evaluate investment performance largely independent of investor flow timing</td>
+<td>Evaluate investor experience including flow timing</td>
+</tr>
+<tr class="even">
+<td>Cash-flow treatment</td>
+<td>Segment and geometrically link subperiod returns</td>
+<td>Solve a cash-flow discounting equation</td>
+</tr>
+<tr class="odd">
+<td>Sensitivity to contribution timing</td>
+<td>Reduced by exact segmentation</td>
+<td>Intentionally sensitive</td>
+</tr>
+<tr class="even">
+<td>Typical implementation</td>
+<td>Portfolio valuations and return linking</td>
+<td>IRR/XIRR-style root finding</td>
+</tr>
+</tbody>
+</table>
+</div><p>Neither measure is inherently misleading when properly defined. They answer different economic questions.</p>
+<h2 id="10-linking-across-reporting-periods">10. Linking across reporting periods</h2>
+<p>Exact subperiod returns can be linked into monthly, quarterly, or annual TWR if the periods are contiguous and the valuation and flow conventions are consistent.</p>
+<p>For monthly TWR of +3%, −2%, and +4%:</p>
+<p><strong>Quarterly TWR = 1.03×0.98×1.04−1 = 4.9776%.</strong></p>
+<p>Do not sum the three monthly returns (5%) and report that as exact compounded performance.</p>
+<p>A −100% subperiod return produces a zero cumulative factor. A subsequent recovery from zero requires fresh capital or a different economic model; it is not generated by ordinary multiplicative compounding of a fully depleted long-only investment.</p>
+<h2 id="11-reconciliation-and-controls">11. Reconciliation and controls</h2>
+<p>An auditable performance ledger should retain:</p>
+<ul>
+<li>Opening and ending valuations.</li>
+<li>Each external flow amount and timestamp.</li>
+<li>Pre-flow valuation and post-flow capital base.</li>
+<li>Each subperiod return and gross factor.</li>
+<li>The linked TWR.</li>
+<li>Currency and FX conventions.</li>
+<li>Fee basis, income accounting, and valuation policies.</li>
+</ul>
+<p>A core acceptance invariant is that <strong>flows change the post-flow capital base, but do not directly appear as investment return</strong>. Compare independently constructed ledgers and review large unexplained discrepancies.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>time_weighted_return.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python time_weighted_return.py
+python -m compileall -q time_weighted_return.py</code></pre>
+<p>The reference implementation models exact pre-flow valuation events, external cash flows, linked returns, and Modified Dietz approximations. Use Python 3.8 or later; the listing requires only the standard library. The first command prints both illustrations and runs <strong>12 reference unit tests</strong>. The second compiles the file without running it.</p>
+<p>The example uses exact fractions (integers as entered and floats interpreted via their decimal text) until the return is reported as a float. This preserves small gains and losses and lets opposing large factors offset before conversion. The exact methods reject a positive gross factor that would be reported as a total loss. All methods reject overflow or a nonzero return that would round to zero. For large production ledgers, choose and document a numeric policy and benchmark it.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from fractions import Fraction
+
+def _number(x: float, label: str) -&gt; Fraction:
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError(f"{label}: finite numeric value required")
+    if isinstance(x, float) and not math.isfinite(x):
+        raise ValueError(f"{label}: finite numeric value required")
+    return Fraction(x) if isinstance(x, int) else Fraction(str(x))
+
+def amount(x: float, label: str, *, positive: bool = False) -&gt; Fraction:
+    value = _number(x, label)
+    if value &lt; 0 or (positive and value == 0):
+        raise ValueError(f"{label}: invalid sign")
+    return value
+
+def _reported_return(value: Union[Fraction, float], *, long_only: bool = True) -&gt; float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("return exceeds finite float range") from exc
+    if result == 0 and value != 0:
+        raise ValueError("nonzero return rounds to zero")
+    if long_only and result == -1 and value != -1:
+        raise ValueError("positive gross factor rounds to total loss")
+    return result
+
+def subperiod_return(beginning: float, ending_before_flow: float) -&gt; float:
+    b = amount(beginning, "beginning", positive=True)
+    e = amount(ending_before_flow, "ending_before_flow")
+    return _reported_return((e - b) / b)
+
+def link_returns(returns: Sequence[float]) -&gt; float:
+    factors = []
+    for r in returns:
+        factor = 1 + _number(r, "subperiod return")
+        if factor &lt; 0:
+            raise ValueError("invalid long-only subperiod return")
+        factors.append(factor)
+    if not factors:
+        raise ValueError("at least one return required")
+    return _reported_return(math.prod(factors, start=Fraction(1)) - 1)
+
+def exact_twr(initial_value: float, events: Sequence[tuple[float, float]]) -&gt; float:
+    """Ordered sequence of (pre_flow_value, external_flow) pairs.
+    Positive external_flow = contribution; negative = withdrawal.
+    Flows occur after the pre-flow valuation; last event must have zero flow.
+    """
+    opening = amount(initial_value, "initial_value", positive=True)
+    if not events:
+        raise ValueError("events required")
+    factors = []
+    for i, (pre_flow, raw_flow) in enumerate(events):
+        ending = amount(pre_flow, "pre_flow")
+        flow = _number(raw_flow, "flow")
+        final = i == len(events) - 1
+        if final and flow != 0:
+            raise ValueError("final event must have zero flow")
+        factors.append(ending / opening)
+        opening = ending + flow
+        if not final and opening &lt;= 0:
+            raise ValueError("nonpositive post-flow opening value")
+    return _reported_return(math.prod(factors, start=Fraction(1)) - 1)
+
+def modified_dietz(beginning: float, ending: float, flows_with_weights: Sequence[tuple[float, float]]) -&gt; float:
+    """Flow weights are fractions of the period remaining, 0 &lt;= w &lt;= 1."""
+    b = amount(beginning, "beginning", positive=True)
+    e = amount(ending, "ending")
+    total_flows = weighted_flows = Fraction(0)
+    for raw_flow, raw_weight in flows_with_weights:
+        flow = _number(raw_flow, "flow")
+        weight = _number(raw_weight, "weight")
+        if not 0 &lt;= weight &lt;= 1:
+            raise ValueError("weight must be between zero and one")
+        total_flows += flow
+        weighted_flows += flow * weight
+    denominator = b + weighted_flows
+    if denominator &lt;= 0:
+        raise ValueError("nonpositive weighted capital base")
+    return _reported_return((e - b - total_flows) / denominator, long_only=False)
+
+class TWRTests(unittest.TestCase):
+    def test_01_one_period(self) -&gt; None: self.assertAlmostEqual(subperiod_return(100, 110), .1)
+    def test_02_loss(self) -&gt; None: self.assertAlmostEqual(subperiod_return(160, 144), -.1)
+    def test_03_link(self) -&gt; None: self.assertAlmostEqual(link_returns([.1,-.1]), -.01)
+    def test_04_exact_contribution(self) -&gt; None: self.assertAlmostEqual(exact_twr(100, [(110,50),(144,0)]), -.01)
+    def test_05_exact_withdrawal(self) -&gt; None: self.assertAlmostEqual(exact_twr(100, [(110,-20),(99,0)]), .21)
+    def test_06_no_flows(self) -&gt; None: self.assertAlmostEqual(exact_twr(100, [(121,0)]), .21)
+    def test_07_zero_return(self) -&gt; None: self.assertAlmostEqual(exact_twr(100, [(100,50),(150,0)]), 0)
+    def test_08_total_loss(self) -&gt; None: self.assertEqual(link_returns([.1,-1]), -1)
+    def test_09_dietz_no_flows(self) -&gt; None: self.assertAlmostEqual(modified_dietz(100,110,[]), .1)
+    def test_10_dietz_midpoint(self) -&gt; None: self.assertAlmostEqual(modified_dietz(100,165,[(50,.5)]), .12)
+    def test_11_dietz_zero(self) -&gt; None: self.assertAlmostEqual(modified_dietz(100,150,[(50,.5)]), 0)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda: exact_twr(0,[(100,0)]),
+                 lambda: exact_twr(100,[(100,-100),(0,0)]),
+                 lambda: exact_twr(100,[(110,5)]),
+                 lambda: link_returns([]),
+                 lambda: subperiod_return(0,100),
+                 lambda: modified_dietz(100,150,[(50,1.2)]),
+                 lambda: modified_dietz(100,100,[(-200,1)])]
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    events=[(110,50),(144,0)]
+    print("Exact TWR:", f"{exact_twr(100,events):.2%}")
+    print("Modified Dietz illustration:", f"{modified_dietz(100,165,[(50,.5)]):.2%}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-answers">13. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Simple subperiod:</strong> $100→$110 before a flow. <strong>Answer:</strong> +10%.</li>
+<li><strong>Second subperiod:</strong> $160→$144. <strong>Answer:</strong> −10%.</li>
+<li><strong>Linked TWR:</strong> +10%, then −10%. <strong>Answer:</strong> −1%.</li>
+<li><strong>Naive account growth:</strong> $100→$144 with a $50 contribution. <strong>Answer:</strong> +44% account-value change, not TWR.</li>
+<li><strong>Post-flow base:</strong> $110 plus $50 contribution. <strong>Answer:</strong> $160.</li>
+<li><strong>Withdrawal base:</strong> $110 less $20 withdrawal. <strong>Answer:</strong> $90.</li>
+<li><strong>Post-withdrawal return:</strong> $90→$99. <strong>Answer:</strong> +10%.</li>
+<li><strong>Withdrawal example TWR:</strong> +10% and +10%. <strong>Answer:</strong> +21%.</li>
+<li><strong>Account ending balance:</strong> Withdrawal example ends at $99. <strong>Answer:</strong> $99, despite +21% TWR.</li>
+<li><strong>Three periods:</strong> +3%, −2%, +4%. <strong>Answer:</strong> 1.03×0.98×1.04−1=4.9776%.</li>
+<li><strong>Modified Dietz numerator:</strong> B=100, E=165, F=50. <strong>Answer:</strong> 15.</li>
+<li><strong>Modified Dietz denominator:</strong> B=100 with midpoint F=50. <strong>Answer:</strong> 100+25=125.</li>
+<li><strong>Modified Dietz return:</strong> Same data. <strong>Answer:</strong> 12%.</li>
+<li><strong>Zero-return contribution:</strong> $100→$100, deposit $50, then $150→$150. <strong>Answer:</strong> TWR=0%.</li>
+<li><strong>Internal transfer:</strong> Move cash from portfolio bank balance to portfolio equity holdings. <strong>Answer:</strong> Not an external flow.</li>
+<li><strong>Dividend classification:</strong> Receive dividend into portfolio cash. <strong>Answer:</strong> Investment income, not an investor deposit.</li>
+<li><strong>Fee basis:</strong> Why label gross or net TWR? <strong>Answer:</strong> Different fee treatment changes reported performance.</li>
+<li><strong>Valuation timing:</strong> Why value immediately before a flow? <strong>Answer:</strong> To isolate investment gain/loss from the external capital movement.</li>
+</ol>
+<h2 id="14-applied-mini-project--auditable-twr-engine">14. Applied mini-project — Auditable TWR engine</h2>
+<p>Construct a portfolio performance ledger using the supplied event order as the chronology key:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Event order</th>
+<th>Event</th>
+<th style="text-align: right;">Pre-flow portfolio value</th>
+<th style="text-align: right;">External flow after valuation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>Opening</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>Event 1</td>
+<td style="text-align: right;">$1,080</td>
+<td style="text-align: right;">+$200</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>Event 2</td>
+<td style="text-align: right;">$1,216</td>
+<td style="text-align: right;">−$100</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>Final</td>
+<td style="text-align: right;">$1,227.60</td>
+<td style="text-align: right;">$0</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Treat row 0 as the initial capital, not a return event. Calculate the post-flow capital base after each subsequent event.</li>
+<li>Compute all three exact subperiod returns.</li>
+<li>Link the gross factors to obtain cumulative TWR.</li>
+<li>Compare TWR with the naive ending/opening balance change.</li>
+<li>Build a return index rebased to 100.</li>
+<li>Add validation for missing valuations, non-finite flows, nonpositive post-flow capital when another period follows, and duplicate or decreasing event order. The final row must have zero flow.</li>
+<li>Produce an audit-ready CSV containing each event's order key, opening value, pre-flow value, flow, post-flow value, return, and index.</li>
+</ol>
+<p><strong>Worked checks:</strong> First subperiod = 1,080/1,000−1=<strong>+8%</strong>. After a $200 deposit, the next opening value is $1,280; second subperiod = 1,216/1,280−1=<strong>−5%</strong>. After a $100 withdrawal, the third opening value is $1,116; third subperiod = 1,227.60/1,116−1=<strong>+10%</strong>. Linked TWR = <strong>1.08×0.95×1.10−1=12.86%</strong>.</p>
+<p>The return index runs <strong>100 → 108 → 102.60 → 112.86</strong>. Final post-flow capital equals the final pre-flow valuation, <strong>$1,227.60</strong>.</p>
+<p>The naive account-value change is <strong>22.76%</strong>, which is not the TWR because net external contributions total $100.</p>
+<p><strong>Acceptance criteria:</strong> Subperiod returns reconcile with pre-flow and post-flow valuations; linked TWR is 12.86%; all 12 reference tests pass; and external cash flows never count as investment income.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Store flow timestamps with explicit time zones and cutoff conventions.</li>
+<li>Identify external versus internal cash movements with an auditable classification.</li>
+<li>Detect duplicate and late-arriving transactions.</li>
+<li>Preserve corporate-action, dividend, and fee accounting.</li>
+<li>Use a documented policy for missing or stale valuations.</li>
+<li>Separate exact TWR from Modified Dietz approximations in reporting.</li>
+<li>Reconcile subperiod factor products against published performance indices.</li>
+<li>Document treatment of material intraday cash flows and unusual events.</li>
+<li>Validate extreme returns and zero-capital boundaries.</li>
+<li>Maintain versioned calculation methodology and repeatable QA evidence.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Time-weighted return isolates investment performance from the mechanical effects of external contributions and withdrawals. The next section studies <strong>money-weighted return</strong>, which intentionally incorporates the timing and size of investor cash flows.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.10 — Money-Weighted Return.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — §2 (true TWR, geometric linking and Modified Dietz estimation)</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.08-arithmetic-vs-geometric-mean-return.html">Previous · 13.8 — Arithmetic vs. Geometric Mean Return</a><a href="13.10-money-weighted-return.html">Next · 13.10 — Money-Weighted Return</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.16 — Chapter Project — Vectorized Portfolio Calculator</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="616--chapter-project--vectorized-portfolio-calculator">6.16 — Chapter Project — Vectorized Portfolio Calculator</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="6161-purpose">6.16.1 Purpose</h2>
+<p>Build a small calculator that connects labeled holdings to vectorized scenario results. The project combines arrays, broadcasting, aggregation, weights, matrix products, validation, numerical limits, and acceptance tests. It is a calculation component with an executable demonstration, rather than a market-data application.</p>
+<p>The central question is: given fixed opening holdings and several alternative closing-price scenarios, what happens to portfolio value in each scenario?</p>
+<h2 id="6162-learning-objectives">6.16.2 Learning Objectives</h2>
+<ol type="1">
+<li>Define a financial contract before implementing array expressions.</li>
+<li>Preserve asset identity and order across inputs.</li>
+<li>Derive opening weights and asset return contributions.</li>
+<li>Reconcile weighted returns with direct holdings valuation.</li>
+<li>Reject malformed, unsupported, or numerically unsafe inputs.</li>
+<li>Test an implementation with known answers and independent arithmetic.</li>
+<li>Explain the difference between independent scenarios and a time path.</li>
+<li>Keep reporting precision separate from calculation precision.</li>
+</ol>
+<h2 id="6163-project-contract">6.16.3 Project Contract</h2>
+<p>All quantities and prices are synthetic. Holdings are long-only, fixed throughout one common interval, and denominated in one currency with consistent per-unit price conventions. Fractional quantities are allowed. Opening prices must be strictly positive; closing prices may be zero, allowing total loss. At least one holding must have positive opening value.</p>
+<p>There are no trades, deposits, withdrawals, distributions, fees, taxes, borrowing, shorts, FX conversions, or rebalancing. The asset named CASH in the demo is simply an instrument with a constant supplied price. The calculator does not assign special cash-account behavior based on its name.</p>
+<p>Each scenario is an alternative end state from the same opening holdings. Rows are not successive dates. Do not compound the three demonstration returns or treat the scenario mean as an expected return: no probabilities or time sequence are supplied.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>assets</td>
+<td>tuple of N strings</td>
+<td>Ordered holding identities</td>
+</tr>
+<tr class="even">
+<td>quantities</td>
+<td>(N,)</td>
+<td>Fixed units held</td>
+</tr>
+<tr class="odd">
+<td>opening_prices</td>
+<td>(N,)</td>
+<td>Common opening unit prices</td>
+</tr>
+<tr class="even">
+<td>scenario_assets</td>
+<td>tuple of N strings</td>
+<td>Explicit closing-price column identities</td>
+</tr>
+<tr class="odd">
+<td>scenarios</td>
+<td>tuple of S strings</td>
+<td>Unique scenario row labels</td>
+</tr>
+<tr class="even">
+<td>closing_prices</td>
+<td>(S,N)</td>
+<td>One alternative closing-price row per scenario</td>
+</tr>
+</tbody>
+</table>
+</div><p>Numeric inputs must be exact ordinary NumPy arrays or rectangular built-in lists/tuples of real numeric scalars (ordinary ndarray rows are also allowed). Check the original representation before dtype inference: masked arrays encode unknown observations even when their underlying payload is finite, and Boolean values in mixed numeric sequences can be coerced into integers. Reject both. Conversion is approximate float64 arithmetic, so upstream conversion that already erased types or masks cannot be detected here.</p>
+<p>Both asset tuples must match exactly. The component rejects a mismatch rather than guessing a reordering. Shape agreement alone cannot establish identity. A caller can still mislabel a column; upstream data verification remains necessary.</p>
+<h2 id="6164-equations-and-reconciliation">6.16.4 Equations and Reconciliation</h2>
+<p>For asset i and scenario s:</p>
+<ul>
+<li>Opening asset value: v_i = q_i p_0i.</li>
+<li>Opening portfolio value: V_0 = sum_i v_i.</li>
+<li>Opening weight: w_i = v_i / V_0.</li>
+<li>Asset simple price return: R_si = p_si / p_0i − 1.</li>
+<li>Return contribution: C_si = w_i R_si.</li>
+<li>Portfolio return: r_s = sum_i C_si = (R @ w)_s.</li>
+<li>Ending value: V_s = sum_i q_i p_si = (P_1 @ q)_s.</li>
+<li>Price-only profit or loss: P&amp;L_s = V_s − V_0.</li>
+</ul>
+<p>For near-equal positive prices, use the equivalent relative price difference to avoid cancellation after rounding a gross factor close to one. The original gross division is retained to enforce the existing signaled range policy. In exact arithmetic, V_s = V_0(1+r_s). The implementation calculates ending values directly from holdings and prices, then uses tests to reconcile the two routes within explicit floating-point tolerances. This provides more useful evidence than checking only one expression against itself.</p>
+<p>The contributions are dimensionless return contributions, measured in percentage points when multiplied by 100. They are not currency P&amp;L. For the up scenario, contributions are 0.060, −0.015, and 0.000, summing to 0.045.</p>
+<p>NumPy's matrix product uses the contracted inner dimension. Here (S,N) @ (N,) gives (S,). Multiplication by weights broadcasts (N,) across the rows of (S,N), preserving the contribution matrix. See the primary references for API details.</p>
+<h2 id="6165-hand-calculated-acceptance-fixture">6.16.5 Hand-Calculated Acceptance Fixture</h2>
+<p>| Asset | Units | Opening price | Opening value | Weight | Up price | Down price | Flat price | |---|---:|---:|---:|---:|---:|---:|---:|---:| | ALPHA | 6 | 100 | 600 | 0.60 | 110 | 80 | 100 | | BETA | 3 | 100 | 300 | 0.30 | 95 | 105 | 100 | | CASH | 1 | 100 | 100 | 0.10 | 100 | 100 | 100 |</p>
+<p>Opening value is 1,000. In the up scenario, ending value is 6×110 + 3×95 + 1×100 = 1,045. Return is 45/1,000 = 4.50%. In the down scenario, ending value is 895, giving −10.50%. The flat scenario ends at 1,000 with zero return.</p>
+<p>The negative contribution from BETA in the up scenario illustrates why a positive portfolio outcome does not imply every asset rose.</p>
+<h2 id="6166-local-project-layout-and-setup">6.16.6 Local Project Layout and Setup</h2>
+<p>Continue in the Python environment from Section 6.1. The validation environment used Python 3.12.14 and NumPy 2.3.5 on Linux. Windows execution is documented but was not run in this validation session.</p>
+<p>Create a folder named <code>numpy_lab_616</code> and save the two complete listings below as <code>portfolio.py</code> and <code>test_portfolio.py</code> inside it. No prior chapter module is imported.</p>
+<p>If starting with a fresh environment, create and activate a virtual environment, then install the tested NumPy version. On PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install numpy==2.3.5
+New-Item -ItemType Directory -Force numpy_lab_616</code></pre>
+<p>On Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy==2.3.5
+mkdir -p numpy_lab_616</code></pre>
+<p>Use an existing activated environment if it already meets the requirements. These commands assume Python 3.12 is installed; interpreter installation and shell execution-policy configuration are outside this project.</p>
+<h2 id="6167-calculator-implementation--portfoliopy">6.16.7 Calculator Implementation — portfolio.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Long-only, fixed-quantity, single-interval scenario calculator."""
+from dataclasses import dataclass
+from math import fsum
+import numpy as np
+
+MAX_CELLS = 100_000
+
+
+@dataclass(frozen=True)
+class Report:
+    assets: tuple[str, ...]
+    scenarios: tuple[str, ...]
+    opening_value: float
+    weights: np.ndarray
+    asset_returns: np.ndarray
+    contributions: np.ndarray
+    portfolio_returns: np.ndarray
+    ending_values: np.ndarray
+    pnl: np.ndarray
+
+
+def labels(value: object, name: str) -&gt; tuple[str, ...]:
+    if type(value) is not tuple or not value:
+        raise ValueError(f"{name}: nonempty tuple required")
+    if any(type(x) is not str or not x or x != x.strip() for x in value):
+        raise ValueError(f"{name}: nonempty, trimmed strings required")
+    if len(set(value)) != len(value):
+        raise ValueError(f"{name}: duplicate label")
+    return value
+
+
+def numeric(value: object, ndim: int, name: str) -&gt; np.ndarray:
+    def inspect(item: object, depth: int) -&gt; int:
+        # Check the representation before NumPy can discard a mask or
+        # promote Boolean entries in a heterogeneous numeric sequence.
+        if depth &gt; 0 and type(item) is np.ndarray:
+            if (item.ndim != depth or not 1 &lt;= item.size &lt;= MAX_CELLS
+                    or item.dtype.kind not in "iuf"):
+                raise ValueError(f"{name}: bounded real numeric array required")
+            return item.size
+        if depth == 0:
+            if (type(item) in (int, float)
+                    or (isinstance(item, (np.integer, np.floating))
+                        and type(item) is item.dtype.type)):
+                return 1
+            raise ValueError(f"{name}: unmasked real numeric scalar required")
+        if (type(item) is not list and type(item) is not tuple) or not 1 &lt;= len(item) &lt;= MAX_CELLS:
+            raise ValueError(f"{name}: bounded plain array or sequence required")
+        cells = 0
+        for child in item:
+            cells += inspect(child, depth - 1)
+            if cells &gt; MAX_CELLS:
+                raise ValueError(f"{name}: numeric cell budget exceeded")
+        return cells
+
+    inspect(value, ndim)
+    try:
+        raw = np.asarray(value)
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"{name}: rectangular numeric input required") from exc
+    if (raw.ndim != ndim or not raw.size or raw.size &gt; MAX_CELLS
+            or raw.dtype.kind not in "iuf"):
+        raise ValueError(f"{name}: bounded real numeric array required")
+    with np.errstate(over="raise", invalid="raise"):
+        try:
+            result = np.array(raw, dtype=np.float64, copy=True)
+        except (ValueError, TypeError, FloatingPointError) as exc:
+            raise ValueError(f"{name}: float64 conversion failed") from exc
+    if not np.isfinite(result).all():
+        raise ValueError(f"{name}: finite values required")
+    return result
+
+
+def calculate(assets: object, quantities: object, opening_prices: object,
+              scenario_assets: object, scenarios: object, closing_prices: object) -&gt; Report:
+    """Return independent scenario outcomes; no cash flows or rebalancing.
+
+    Use built-in tuples of exact strings. Both asset axes must match in order. Quantities and
+    prices use exact plain ndarrays or bounded built-in numeric sequences.
+    Masks, Booleans (including mixed sequences), text, and complex/object
+    arrays are rejected before inference. Upstream coercion is out of scope.
+    """
+    assets = labels(assets, "assets")
+    scenario_assets = labels(scenario_assets, "scenario_assets")
+    scenarios = labels(scenarios, "scenarios")
+    if assets != scenario_assets:
+        raise ValueError("asset identities and order must match")
+    q = numeric(quantities, 1, "quantities")
+    p0 = numeric(opening_prices, 1, "opening_prices")
+    p1 = numeric(closing_prices, 2, "closing_prices")
+    n = len(assets)
+    if q.shape != (n,) or p0.shape != (n,) or p1.shape != (len(scenarios), n):
+        raise ValueError("shape does not match labeled axes")
+    if np.any(q &lt; 0) or np.any(p0 &lt;= 0) or np.any(p1 &lt; 0):
+        raise ValueError("require q &gt;= 0, opening prices &gt; 0, closing prices &gt;= 0")
+    try:
+        with np.errstate(over="raise", divide="raise", invalid="raise", under="raise"):
+            values = q * p0
+            total = float(np.sum(values, dtype=np.float64))
+            if total &lt;= 0:
+                raise ValueError("positive opening value required")
+            weights = values / total
+            gross = p1 / p0
+            returns = gross - 1.0
+            near = (gross &gt;= 0.5) &amp; (gross &lt;= 2.0)
+            np.divide(p1 - p0, p0, out=returns, where=near)
+            contributions = returns * weights
+            ending_values = p1 @ q
+            # Difference by asset before summing to retain small changes.
+            changes = (p1 - p0) * q
+            pnl = np.fromiter((fsum(row) for row in changes), dtype=np.float64,
+                              count=len(scenarios))
+            portfolio_returns = pnl / total
+    except (FloatingPointError, OverflowError) as exc:
+        raise ValueError("calculation outside supported float64 range") from exc
+    outputs = (weights, returns, contributions, portfolio_returns, ending_values, pnl)
+    if not all(np.isfinite(x).all() for x in outputs):
+        raise ValueError("nonfinite result")
+    # Owned read-only arrays prevent routine accidental edits through the report.
+    # This is an interface convention, not a security or deep-immutability boundary.
+    for array in outputs:
+        array.setflags(write=False)
+    return Report(assets, scenarios, total, *outputs)
+
+
+def demo() -&gt; None:
+    r = calculate(("ALPHA", "BETA", "CASH"), [6, 3, 1], [100, 100, 100],
+                  ("ALPHA", "BETA", "CASH"), ("up", "down", "flat"),
+                  [[110, 95, 100], [80, 105, 100], [100, 100, 100]])
+    print(f"Opening value: {r.opening_value:.2f}")
+    for name, ret, end, pnl in zip(r.scenarios, r.portfolio_returns,
+                                  r.ending_values, r.pnl):
+        print(f"{name}: return={ret:.2%}, ending={end:.2f}, pnl={pnl:.2f}")
+
+
+if __name__ == "__main__":
+    demo()</code></pre>
+<h2 id="6168-validation-and-ownership-decisions">6.16.8 Validation and Ownership Decisions</h2>
+<p>The numeric helper accepts nonempty one- or two-dimensional real numeric inputs with inferred integer, unsigned-integer, or floating dtype. Text, object, complex, and Boolean dtypes are rejected. Numeric strings are not silently parsed. Mixed Boolean/numeric Python sequences can lose their Boolean identity during NumPy inference; callers must exclude such mixtures before this boundary. This teaching API is not a general-purpose schema validator for arbitrary untrusted data.</p>
+<p>Every accepted numeric input is copied to float64. Calculations do not modify the caller's arrays. The report exposes read-only result arrays as protection against routine accidental writes. A frozen dataclass prevents ordinary field reassignment, but neither convention supplies deep or security-grade immutability.</p>
+<p>The 100,000-cell limit applies separately to each numeric input. The closing matrix controls the dominant output shapes; the calculator avoids an extra scenario-by-asset-by-portfolio tensor. This bound is an educational workload policy, not a guarantee of peak memory consumption: constructing or converting the caller's input may already require allocation. Labels and Python object overhead are not included in a numeric cell budget.</p>
+<p>Strict floating-point error handling rejects overflow, invalid operations, division errors, and detected underflow. It does not make float64 exact. Normal rounding still occurs; casting very large integers may lose precision without an exception. Use suitably scaled numeric inputs. The project is unsuitable for exact accounting ledgers, cent-exact settlement, or arbitrary extreme price ranges.</p>
+<p>The calculator stores float64 approximations. Compute P&amp;L as the sum of quantities times price changes. This equals the change in portfolio value in exact arithmetic. With one unit each of two assets, a flat price of 10¹⁶ and a move from 1 to 2 give a gain of 1. Subtracting the separately rounded portfolio values gives 2. A second example shows why summation order matters. For position changes of +10¹⁶, +1 and −10¹⁶, ordinary left-to-right addition can discard the unit gain. The calculator forms an additional scenario-by-asset array of changes and calls <code>math.fsum</code> once per row to retain small terms. This adds a Python loop over scenarios. It divides that P&amp;L by opening value to compute the portfolio return. The weighted-return formula remains an independent reconciliation check. Neither route can recover information lost when prices or products were first rounded. The demo formats values only for display. Repeatedly rounding intermediate weights or returns can break reconciliation.</p>
+<h2 id="6169-acceptance-tests--test_portfoliopy">6.16.9 Acceptance Tests — test_portfolio.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import unittest
+import numpy as np
+from portfolio import calculate, MAX_CELLS, Report
+
+
+def masked_row(values: list[int], index: int = 0) -&gt; np.ndarray:
+    row = np.asarray(values).view(np.ma.MaskedArray)
+    row[index] = np.ma.masked
+    return row
+
+
+class PortfolioTests(unittest.TestCase):
+    def run_case(self, **changes: object) -&gt; Report:
+        args: dict[str, object] = dict(assets=("A", "B", "C"), quantities=[6, 3, 1],
+                    opening_prices=[100, 100, 100], scenario_assets=("A", "B", "C"),
+                    scenarios=("up", "down", "flat"),
+                    closing_prices=[[110, 95, 100], [80, 105, 100], [100, 100, 100]])
+        args.update(changes)
+        return calculate(**args)
+
+    def test_known_answers(self) -&gt; None:
+        r = self.run_case()
+        self.assertEqual(r.opening_value, 1000)
+        np.testing.assert_allclose(r.weights, [.6, .3, .1], rtol=0, atol=1e-12)
+        np.testing.assert_allclose(r.portfolio_returns, [.045, -.105, 0], rtol=0, atol=1e-12)
+        np.testing.assert_allclose(r.ending_values, [1045, 895, 1000], rtol=0, atol=1e-10)
+        np.testing.assert_allclose(r.pnl, [45, -105, 0], rtol=0, atol=1e-10)
+
+    def test_scalar_oracle_and_reconciliation(self) -&gt; None:
+        q, p0 = [2, 7, 0], [40, 12, 80]
+        ends = [[44, 10, 90], [0, 0, 0]]
+        r = self.run_case(quantities=q, opening_prices=p0,
+                          scenarios=("mixed", "loss"), closing_prices=ends)
+        total = sum(qi * pi for qi, pi in zip(q, p0))
+        expected = [sum(qi * pi for qi, pi in zip(q, row)) for row in ends]
+        np.testing.assert_allclose(r.ending_values, expected, rtol=1e-12, atol=1e-10)
+        np.testing.assert_allclose(r.portfolio_returns,
+                                   [(e-total)/total for e in expected], rtol=1e-12, atol=1e-12)
+        np.testing.assert_allclose(r.contributions.sum(axis=1), r.portfolio_returns,
+                                   rtol=1e-12, atol=1e-12)
+
+    def test_column_permutation(self) -&gt; None:
+        r = self.run_case()
+        other = self.run_case(assets=("C", "A", "B"), scenario_assets=("C", "A", "B"),
+                              quantities=[1, 6, 3],
+                              closing_prices=[[100, 110, 95], [100, 80, 105], [100, 100, 100]])
+        np.testing.assert_allclose(other.portfolio_returns, r.portfolio_returns,
+                                   rtol=1e-12, atol=1e-12)
+
+    def test_labels_and_shapes(self) -&gt; None:
+        class Axis(tuple[str, ...]):
+            pass
+
+        class Label(str):
+            pass
+
+        with self.assertRaises(ValueError):
+            self.run_case(assets=Axis(("A", "B", "C")))
+        with self.assertRaises(ValueError):
+            self.run_case(assets=(Label("A"), "B", "C"))
+        cases: list[dict[str, object]] = [dict(scenario_assets=("B", "A", "C")), dict(assets=("A", "A", "C")),
+                       dict(scenarios=("",)), dict(assets=["A", "B", "C"]),
+                       dict(quantities=[1]), dict(closing_prices=[110, 95, 100]),
+                       dict(closing_prices=[[1, 2], [3, 4]])]
+        for change in cases:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.run_case(**change)
+
+    def test_invalid_numeric_and_domain(self) -&gt; None:
+        cases: list[dict[str, object]] = [dict(quantities=[True, False, True]), dict(quantities=[True, 3, 1]),
+                       dict(opening_prices=[100, np.bool_(True), 100]),
+                       dict(closing_prices=[[110, True, 100], [80, 105, 100], [100, 100, 100]]),
+                       dict(quantities=masked_row([6, 3, 1])),
+                       dict(opening_prices=masked_row([100, 100, 100], 1)),
+                       dict(closing_prices=[masked_row([110, 95, 100]),
+                                            [80, 105, 100], [100, 100, 100]]),
+                       dict(quantities=["6", "3", "1"]),
+                       dict(quantities=[1j, 2, 3]), dict(quantities=[-1, 3, 1]),
+                       dict(quantities=[0, 0, 0]), dict(opening_prices=[0, 100, 100]),
+                       dict(opening_prices=[np.nan, 100, 100]),
+                       dict(closing_prices=[[np.inf, 1, 1]] * 3),
+                       dict(closing_prices=[[-1, 1, 1]] * 3)]
+        for change in cases:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.run_case(**change)
+
+    def test_range_and_cell_limit(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            self.run_case(quantities=[1e308, 1, 1], opening_prices=[100, 100, 100])
+        with self.assertRaises(ValueError):
+            self.run_case(quantities=np.ones(MAX_CELLS + 1))
+
+    def test_source_and_output_ownership(self) -&gt; None:
+        q = np.array([6., 3., 1.])
+        r = self.run_case(quantities=q)
+        q[0] = 99
+        self.assertAlmostEqual(r.weights[0], .6)
+        with self.assertRaises(ValueError):
+            r.weights[0] = 0
+        self.assertEqual(r.asset_returns.dtype, np.float64)
+        self.assertEqual(r.contributions.shape, (3, 3))
+
+    def test_small_gain_beside_large_unchanged_position(self) -&gt; None:
+        ids = ("A", "B")
+        r = calculate(ids, [1, 1], [1e16, 1], ids, ("gain",), [[1e16, 2]])
+        self.assertEqual(r.pnl[0], 1.0)
+        self.assertAlmostEqual(r.portfolio_returns[0], 1e-16, delta=1e-30)
+
+        # Offsetting moves must leave the separate one-unit gain intact.
+        from itertools import permutations
+        for order in permutations(range(3)):
+            labels = tuple(("A", "B", "C")[i] for i in order)
+            opening = [[1e16, 1., 1e16][i] for i in order]
+            closing = [[2e16, 2., 0.][i] for i in order]
+            report = calculate(labels, [1, 1, 1], opening, labels, ("offset",), [closing])
+            self.assertEqual(report.pnl[0], 1.)
+            self.assertAlmostEqual(report.portfolio_returns[0], 5e-17, delta=1e-31)
+
+    def test_single_asset_total_loss(self) -&gt; None:
+        r = calculate(("A",), [2], [50], ("A",), ("loss",), [[0]])
+        self.assertEqual(r.portfolio_returns[0], -1)
+        self.assertEqual(r.ending_values[0], 0)
+        self.assertEqual(r.pnl[0], -100)
+        close = np.nextafter(100., np.inf)
+        near = calculate(("A",), [1], [100.], ("A",), ("gain",), [[close]])
+        np.testing.assert_allclose(near.asset_returns, [[2.**-46/100]],
+                                   rtol=2e-15, atol=0.)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<h2 id="61610-run-and-inspect">6.16.10 Run and Inspect</h2>
+<p>Run these commands from the parent folder containing <code>numpy_lab_616</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python numpy_lab_616/portfolio.py
+python -m unittest discover -s numpy_lab_616 -v
+python -m compileall -q numpy_lab_616</code></pre>
+<p>The same commands work in an activated PowerShell environment. Expected demonstration output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>Opening value: 1000.00
+up: return=4.50%, ending=1045.00, pnl=45.00
+down: return=-10.50%, ending=895.00, pnl=-105.00
+flat: return=0.00%, ending=1000.00, pnl=0.00</code></pre>
+<p>Earlier validation before the small-gain regression test: eight test methods passed, the demonstration matched this output, and compilation passed on the stated Linux environment. These checks validate this synthetic component. No external prices, brokerage data, Windows runtime, or deployment were exercised.</p>
+<h2 id="61611-what-the-tests-establish">6.16.11 What the Tests Establish</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Known answers</td>
+<td>Opening value, weights, scenario returns, ending values, P&amp;L</td>
+</tr>
+<tr class="even">
+<td>Independent scalar route</td>
+<td>Python holdings valuation reconciles with vectorized results</td>
+</tr>
+<tr class="odd">
+<td>Contribution identity</td>
+<td>Summed contributions agree with portfolio returns</td>
+</tr>
+<tr class="even">
+<td>Consistent column permutation</td>
+<td>Reordering all aligned asset data preserves portfolio outcomes</td>
+</tr>
+<tr class="odd">
+<td>Label and shape failures</td>
+<td>Wrong order, duplicates, empty labels, vectors in matrix slots</td>
+</tr>
+<tr class="even">
+<td>Numeric and domain failures</td>
+<td>Text, Boolean values including mixed sequences, masked data, complex values, nonfinite and forbidden negatives</td>
+</tr>
+<tr class="odd">
+<td>Range and size policies</td>
+<td>Overflow and oversized numeric input fail</td>
+</tr>
+<tr class="even">
+<td>Ownership and edge case</td>
+<td>Caller mutation isolation, ordinary read-only writes, one-asset total loss</td>
+</tr>
+</tbody>
+</table>
+</div><p>Return tolerances are dimensionless; value tolerances are in the fixture currency units. The tests use rtol and atol deliberately. They are suitable for these small synthetic fixtures, not universal thresholds for every portfolio size or numerical scale. There are no wall-clock performance assertions; Section 6.15 explains how to benchmark a specified boundary separately.</p>
+<h2 id="61612-troubleshooting">6.16.12 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely explanation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Asset order error</td>
+<td>Closing columns use another ordering</td>
+<td>Align columns explicitly and carry their labels together</td>
+</tr>
+<tr class="even">
+<td>Shape error</td>
+<td>One scenario was passed as a vector</td>
+<td>Use a matrix such as <code>[[110, 95, 100]]</code> and one row label</td>
+</tr>
+<tr class="odd">
+<td>Positive opening value error</td>
+<td>All quantities are zero</td>
+<td>Supply an invested holding or handle an empty portfolio in a separate contract</td>
+</tr>
+<tr class="even">
+<td>Numeric dtype error</td>
+<td>Prices were read as strings or objects</td>
+<td>Parse and validate at the ingestion boundary</td>
+</tr>
+<tr class="odd">
+<td>Range error</td>
+<td>Unsupported magnitudes or tiny intermediate operations</td>
+<td>Inspect units and scale; do not suppress the error blindly</td>
+</tr>
+<tr class="even">
+<td>Assignment fails</td>
+<td>Report array is read-only</td>
+<td>Make an explicit copy for separate analysis</td>
+</tr>
+<tr class="odd">
+<td>Returns seem off by 100</td>
+<td>Percent display confused with decimal return</td>
+<td>Store 0.045 and format as 4.50%</td>
+</tr>
+<tr class="even">
+<td>Reconciliation differs materially</td>
+<td>Data conventions, alignment, or model assumptions differ</td>
+<td>Verify units, currency, opening holdings, and omitted cash flows</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="61613-project-extensions">6.16.13 Project Extensions</h2>
+<ol type="1">
+<li>Add a renderer that displays each asset contribution as percentage points without changing stored precision.</li>
+<li>Add a named scenario lookup. Reject unknown names and test that lookup preserves row identity.</li>
+<li>Add an ingestion adapter that aligns a labeled mapping to the asset tuple; test missing, extra, and duplicate identifiers before constructing arrays.</li>
+<li>Replace the constant-price CASH fixture with a supplied interest-bearing instrument. State whether the closing quote already includes interest.</li>
+<li>Add a batch-of-portfolios interface using the shape contract from Section 6.11. Define portfolio labels and memory limits before writing a matrix product.</li>
+<li>Add distributions only after specifying per-unit cash amounts and timing. Update both return and direct valuation routes together.</li>
+<li>Benchmark repeated validated calls and compare them with a separately validated resident-array kernel. Report the two boundaries independently.</li>
+<li>Add a test with tiny price changes and explain when direct P&amp;L and return reconstruction lose significant digits differently.</li>
+</ol>
+<p>These are optional extensions. The next section provides the chapter-wide exercise set and its companion solutions.</p>
+<h2 id="61614-acceptance-checklist">6.16.14 Acceptance Checklist</h2>
+<p>The project is complete when a reader can reproduce the three demonstration outcomes, execute all nine tests, explain every input axis, reject a mislabeled closing-price matrix, reconcile currency P&amp;L with dimensionless return, and explain why these scenario rows must not be compounded.</p>
+<p>A successful local run does not validate economic assumptions for a real portfolio. Extend the contract and corresponding independent checks whenever adding shorts, trades, distributions, currencies, fees, or time paths.</p>
+<h2 id="61615-primary-references">6.16.15 Primary References</h2>
+<ul>
+<li><p>Python <a href="https://docs.python.org/3/library/math.html#math.fsum">math.fsum</a> explains partial sums and rounding limits.</p></li>
+<li><p>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.matmul.html"><code>numpy.matmul</code></a>: matrix products and vector dimension behavior.</p></li>
+<li><p>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/generated/numpy.asarray.html"><code>numpy.asarray</code></a>: inferred dtype, conversion, and copy behavior. Review source representations before conversion, then make an owned float64 copy.</p></li>
+<li><p>NumPy 2.3, <a href="https://numpy.org/doc/2.3/reference/maskedarray.html">Masked arrays</a>: preserve missing-value semantics before ordinary ndarray conversion.</p></li>
+</ul>
+<p>References checked against the versioned official documentation for this section. Financial fixtures, explanations, implementation, and tests are original instructional material.</p>
+<h2 id="61616-editorial-record">6.16.16 Editorial Record</h2>
+<ul>
+<li><strong>Draft:</strong> defined a fixed-quantity, long-only scenario contract and hand-calculated acceptance fixture.</li>
+<li><strong>Technical + Source Review:</strong> checked shape algebra, direct valuation reconciliation, official NumPy references, validation behavior, and local execution.</li>
+<li><strong>Production + Copyright Review:</strong> checked complete file listings, run commands, table consistency, units, limitations, and attribution; no copied source passages.</li>
+<li><strong>Earlier Revised Final / Canonical Edition:</strong> eight tests, executable demonstration, and compilation passed. Review stages describe the author's workflow, not independent external review.</li>
+</ul>
+<p><strong>Next:</strong> 6.17 — Exercises and Applied Problems.</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.15-performance-python-loops-vs-vectorization.html">Previous · 6.15 — Performance: Python Loops vs. Vectorization</a><a href="6.17-exercises-and-applied-problems.html">Next · 6.17 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

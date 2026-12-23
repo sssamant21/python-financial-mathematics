@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>14.5 — Independence</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="145--independence">14.5 — Independence</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 14 — Probability for Financial Mathematics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define independence rigorously; distinguish it from mutually exclusive events; calculate joint, union, and conditional probabilities under independence; distinguish pairwise from mutual independence; recognize dependence in portfolio, credit, and operational risks; and implement a reproducible Python acceptance lab.</p>
+<h2 id="1-why-independence-matters-in-finance">1. Why independence matters in finance</h2>
+<p>Financial models often combine several uncertain events: loan defaults, equity drawdowns, interest-rate shocks, and counterparty failures. Assuming independence can simplify calculations, but an unjustified assumption may seriously understate risk.</p>
+<p><strong>Independence is a property of a probability model, not a default property of different assets or borrowers.</strong> Shared exposures, economic conditions, and feedback loops can create dependence.</p>
+<h2 id="2-definition-of-independence">2. Definition of independence</h2>
+<p>Two events A and B are independent if:</p>
+<p><strong>P(A∩B)=P(A)P(B).</strong></p>
+<p>When P(B)&gt;0, this is equivalent to:</p>
+<p><strong>P(A|B)=P(A).</strong></p>
+<p>Similarly, when P(A)&gt;0, independence implies P(B|A)=P(B).</p>
+<p>Knowing that one event occurred does not change the probability of the other <strong>within the specified model</strong>.</p>
+<h2 id="3-worked-example--independent-loan-defaults">3. Worked example — Independent loan defaults</h2>
+<p>Suppose two hypothetical loans have one-year default probabilities:</p>
+<ul>
+<li>Loan A: 2%.</li>
+<li>Loan B: 3%.</li>
+</ul>
+<p>Assume their default events are independent.</p>
+<p><strong>P(both default)=0.02×0.03=0.0006=0.06%.</strong></p>
+<p><strong>P(neither defaults)=0.98×0.97=0.9506=95.06%.</strong></p>
+<p><strong>P(at least one defaults)=1−0.9506=0.0494=4.94%.</strong></p>
+<p><strong>P(exactly one defaults)=0.02×0.97+0.98×0.03=0.0488=4.88%.</strong></p>
+<p>These results rely on the independence assumption. A shared employer, industry, or region may make it inappropriate.</p>
+<h2 id="4-independence-versus-mutual-exclusivity">4. Independence versus mutual exclusivity</h2>
+<p>Two events are mutually exclusive if:</p>
+<p><strong>A∩B=∅.</strong></p>
+<p>If both events have positive probability, they cannot be independent, because:</p>
+<p><strong>P(A∩B)=0</strong>, but <strong>P(A)P(B)&gt;0</strong>.</p>
+<p>Example: in a one-period market-state model, “market rises” and “market falls” are mutually exclusive, not independent.</p>
+<p>A zero-probability event and a probability-one event are each independent of every event under the product definition.</p>
+<h2 id="5-union-probability-under-independence">5. Union probability under independence</h2>
+<p>The general addition rule is:</p>
+<p><strong>P(A∪B)=P(A)+P(B)−P(A∩B).</strong></p>
+<p>Under independence:</p>
+<p><strong>P(A∪B)=P(A)+P(B)−P(A)P(B).</strong></p>
+<p>For events with probabilities 20% and 30%:</p>
+<p><strong>P(A∪B)=.20+.30−(.20×.30)=.44=44%.</strong></p>
+<p>Do not use this simplified formula when the independence assumption is unsupported.</p>
+<h2 id="6-three-or-more-independent-events">6. Three or more independent events</h2>
+<p>For <strong>mutually independent</strong> events A₁,...,Aₙ:</p>
+<p><strong>P(A₁∩...∩Aₙ)=∏P(Aᵢ).</strong></p>
+<p>For independent default events with probabilities p₁,...,pₙ:</p>
+<p><strong>P(at least one default)=1−∏(1−pᵢ).</strong></p>
+<p>For 1%, 2%, and 3% independent defaults:</p>
+<p><strong>P(no defaults)=.99×.98×.97=.941094.</strong></p>
+<p><strong>P(at least one default)=1−.941094=.058906=5.8906%.</strong></p>
+<h2 id="7-pairwise-independence-is-not-mutual-independence">7. Pairwise independence is not mutual independence</h2>
+<p>Three events may be independent in every pair yet fail to be mutually independent.</p>
+<p>Consider four equally likely binary triples:</p>
+<p><strong>Ω={(0,0,0),(0,1,1),(1,0,1),(1,1,0)}.</strong></p>
+<p>Let A, B, and C denote that the first, second, or third bit equals 1.</p>
+<p>Each has probability 1/2, and every pair has intersection probability 1/4, so the events are pairwise independent.</p>
+<p>But:</p>
+<p><strong>P(A∩B∩C)=0</strong>, whereas <strong>P(A)P(B)P(C)=1/8</strong>.</p>
+<p>Therefore they are not mutually independent. Checking only pairwise relationships is insufficient for high-dimensional joint-risk models.</p>
+<h2 id="8-independence-and-correlation">8. Independence and correlation</h2>
+<p>For random variables with finite second moments, independence implies zero covariance and therefore zero correlation when both variances are positive.</p>
+<p>The converse is generally false: zero covariance or correlation does <strong>not</strong> imply independence.</p>
+<p>For example, if X is equally likely to be −1, 0, or +1 and Y=X², then Cov(X,Y)=0 by symmetry, yet Y is completely determined by X.</p>
+<p>Portfolio risk analysis should not treat a zero estimated correlation as proof of independence.</p>
+<h2 id="9-conditional-independence">9. Conditional independence</h2>
+<p>Two events may be conditionally independent given a third variable or event even if they are dependent unconditionally, and vice versa.</p>
+<p>For a conditioning event C with P(C)&gt;0:</p>
+<p><strong>P(A∩B|C)=P(A|C)P(B|C)</strong></p>
+<p>defines conditional independence given C.</p>
+<p>In credit modeling, borrowers may be approximately independent <strong>conditional on an economic regime</strong> while remaining dependent overall because they share exposure to that regime.</p>
+<h2 id="10-financial-dependence-and-tail-events">10. Financial dependence and tail events</h2>
+<p>Dependence matters especially during market stress. Asset correlations and default clustering may increase in crises. Independence-based models can underestimate joint losses if they ignore common factors.</p>
+<p>Operational systems also exhibit dependence: a single cloud-region outage can affect several services simultaneously. Modeling each service failure as independent would miss the shared failure domain.</p>
+<p>A useful engineering practice is to compare a baseline independence scenario with one or more stressed-dependence scenarios.</p>
+<h2 id="11-python-hands-on-lab">11. Python hands-on lab</h2>
+<p>Save the following as <strong>independence.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python independence.py
+python -m compileall -q independence.py</code></pre>
+<p>The standard-library implementation checks finite distributions, event probabilities, conditional probabilities, and the independence product criterion; it also constructs independent Bernoulli joint distributions and computes at-least-one-event probabilities. Use Python 3.8 or later. The first command runs <strong>12 reference unit tests</strong>; the second compiles without running. Distribution keys declare event labels; weights within 1e−12 of unit mass are normalized. The Bernoulli constructor returns exact fractions that can be passed directly to the event functions. Independence is exact by default for the supplied weights. A nonzero tolerance tests an absolute discrepancy and can mask relative differences in rare outcomes.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+from typing import Callable, Iterable, Mapping, Sequence, Union, Hashable, TypeVar
+K = TypeVar("K", bound=Hashable)
+from fractions import Fraction
+from math import prod
+import unittest
+
+def _unit(value: Union[float, Fraction]) -&gt; Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Fraction)) or not 0 &lt;= value &lt;= 1:
+        raise ValueError("invalid probability or tolerance")
+    return value if isinstance(value, Fraction) else Fraction(str(value))
+
+def check(weights: Mapping[K, Union[float, Fraction]]) -&gt; dict[K, Fraction]:
+    exact = {key: _unit(value) for key, value in weights.items()}
+    total = sum(exact.values(), Fraction(0))
+    if abs(total - 1) &gt; Fraction(1, 10**12):
+        raise ValueError("probabilities must sum to one within 1e-12")
+    return {key: value / total for key, value in exact.items()}
+
+def _event(weights: Mapping[K, Fraction], event: Iterable[K]) -&gt; set[K]:
+    selected = set(event)
+    if not selected.issubset(weights):
+        raise ValueError("event outside sample space")
+    return selected
+
+def _mass(weights: Mapping[K, Fraction], event: Iterable[K]) -&gt; Fraction:
+    return sum((weights[x] for x in event), Fraction(0))
+
+def p(weights: Mapping[K, Union[float, Fraction]], event: Iterable[K]) -&gt; float:
+    w = check(weights)
+    return float(_mass(w, _event(w, event)))
+
+def independent(weights: Mapping[K, Union[float, Fraction]], a: Iterable[K], b: Iterable[K], tol: float = 0) -&gt; bool:
+    w = check(weights)
+    a, b = _event(w, a), _event(w, b)
+    return abs(_mass(w, a &amp; b) - _mass(w, a) * _mass(w, b)) &lt;= _unit(tol)
+
+def conditional(weights: Mapping[K, Union[float, Fraction]], a: Iterable[K], given: Iterable[K]) -&gt; float:
+    w = check(weights)
+    a, given = _event(w, a), _event(w, given)
+    denominator = _mass(w, given)
+    if denominator == 0:
+        raise ValueError("conditioning event has zero probability")
+    return float(_mass(w, a &amp; given) / denominator)
+
+def bernoulli_joint(pa: float, pb: float) -&gt; dict[tuple[int, int], Fraction]:
+    exact_pa, exact_pb = _unit(pa), _unit(pb)
+    return {(0,0):(1-exact_pa)*(1-exact_pb),(0,1):(1-exact_pa)*exact_pb,
+            (1,0):exact_pa*(1-exact_pb),(1,1):exact_pa*exact_pb}
+
+def at_least_one_independent(probabilities: Sequence[float]) -&gt; float:
+    exact_probabilities = [_unit(x) for x in probabilities]
+    if not exact_probabilities:
+        raise ValueError("empty probabilities")
+    return float(1 - prod(1-x for x in exact_probabilities))
+
+class IndependenceTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.w={(0,0):.72,(0,1):.08,(1,0):.15,(1,1):.05}
+        self.stress={(1,0),(1,1)}
+        self.default={(0,1),(1,1)}
+    def test_01_marginals(self) -&gt; None:
+        self.assertAlmostEqual(p(self.w,self.stress),.2)
+    def test_02_joint(self) -&gt; None:
+        self.assertAlmostEqual(p(self.w,self.stress &amp; self.default),.05)
+    def test_03_dependence(self) -&gt; None:
+        self.assertFalse(independent(self.w,self.stress,self.default))
+    def test_04_conditional(self) -&gt; None:
+        self.assertAlmostEqual(conditional(self.w,self.default,self.stress),.25)
+    def test_05_independent_joint(self) -&gt; None:
+        w=bernoulli_joint(.2,.13)
+        a={(1,0),(1,1)}
+        b={(0,1),(1,1)}
+        self.assertTrue(independent(w,a,b))
+    def test_06_independent_intersection(self) -&gt; None:
+        self.assertEqual(bernoulli_joint(.2,.13)[(1,1)],Fraction(13,500))
+    def test_07_at_least_one(self) -&gt; None:
+        self.assertAlmostEqual(at_least_one_independent([.02,.03]),.0494)
+    def test_08_certain_event(self) -&gt; None:
+        self.assertTrue(independent(self.w,set(self.w),self.stress))
+    def test_09_impossible_event(self) -&gt; None:
+        self.assertTrue(independent(self.w,set(),self.stress))
+    def test_10_disjoint_positive(self) -&gt; None:
+        self.assertFalse(independent(self.w,{(0,0)},{(0,1)}))
+    def test_11_invalid_weights(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            p({"a":.7,"b":.4},{"a"})
+    def test_12_invalid_inputs(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:bernoulli_joint(-.1,.2),
+                  lambda:at_least_one_independent([]),
+                  lambda:conditional(self.w,self.default,set()),
+                  lambda:p(self.w,{(9,9)}))
+        for f in cases:
+            with self.assertRaises(ValueError): f()
+
+if __name__=="__main__":
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(IndependenceTests)
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful():
+        raise SystemExit(1)</code></pre>
+<h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Product rule:</strong> P(A)=.2,P(B)=.3; independent. <strong>Worked answer:</strong> P(A∩B)=.06.</p></li>
+<li><p><strong>Union:</strong> Same independent events. <strong>Worked answer:</strong> P(A∪B)=.2+.3−.06=.44.</p></li>
+<li><p><strong>At least one:</strong> Two independent defaults with probabilities .02,.03. <strong>Worked answer:</strong> 1−(.98)(.97)=.0494.</p></li>
+<li><p><strong>Neither:</strong> Same defaults. <strong>Worked answer:</strong> (.98)(.97)=.9506.</p></li>
+<li><p><strong>Exactly one:</strong> Same defaults. <strong>Worked answer:</strong> (.02)(.97)+(.98)(.03)=.0488.</p></li>
+<li><p><strong>Both:</strong> Same defaults. <strong>Worked answer:</strong> (.02)(.03)=.0006.</p></li>
+<li><p><strong>Conditioning under independence:</strong> A,B independent; P(B)&gt;0. <strong>Worked answer:</strong> P(A|B)=P(A).</p></li>
+<li><p><strong>Dependence check:</strong> P(A)=.2,P(B)=.13,P(A∩B)=.05. <strong>Worked answer:</strong> Dependent: .05≠.026.</p></li>
+<li><p><strong>Joint credit risk:</strong> P(default|stress)=.25, P(default)=.13. <strong>Worked answer:</strong> Stress and default are dependent.</p></li>
+<li><p><strong>Disjointness:</strong> P(A)=.3,P(B)=.4, A∩B=∅. <strong>Worked answer:</strong> Not independent: 0≠.12.</p></li>
+<li><p><strong>Zero event:</strong> P(A)=0. <strong>Worked answer:</strong> A is independent of any event under the product criterion.</p></li>
+<li><p><strong>Certain event:</strong> P(A)=1. <strong>Worked answer:</strong> A is independent of any event under the product criterion.</p></li>
+<li><p><strong>Pairwise versus mutual:</strong> Three binary variables with even parity and equally likely 000,011,101,110. <strong>Worked answer:</strong> Pairwise independent but not mutually independent.</p></li>
+<li><p><strong>Independent survival:</strong> Three independent loan default rates .01,.02,.03. <strong>Worked answer:</strong> P(no defaults)=.99×.98×.97=.941094.</p></li>
+<li><p><strong>Any default:</strong> Same three loans. <strong>Worked answer:</strong> 1−.941094=.058906.</p></li>
+<li><p><strong>Conditional counterexample:</strong> Use the even-parity model from Exercise 13 to show that unconditional independence need not survive conditioning. <strong>Worked answer:</strong> Given C=1, the only possibilities are 011 and 101. Then P(A|C)=P(B|C)=1/2 but P(A∩B|C)=0, so A and B are conditionally dependent.</p></li>
+<li><p><strong>Correlation zero:</strong> Two random variables have covariance zero. <strong>Worked answer:</strong> This alone does not establish independence.</p></li>
+<li><p><strong>Covariance under independence:</strong> Two finite-variance independent variables. <strong>Worked answer:</strong> Their covariance is zero.</p></li>
+<li><p><strong>Systemic shock:</strong> Two banks share the same collateral market. <strong>Worked answer:</strong> A common shock may violate independence.</p></li>
+<li><p><strong>Time-series returns:</strong> Daily returns exhibit volatility clustering. <strong>Worked answer:</strong> Independence is not automatically justified.</p></li>
+<li><p><strong>Scenario assumption:</strong> Two risk drivers sampled independently. <strong>Worked answer:</strong> Document the assumption and test sensitivity to dependence.</p></li>
+<li><p><strong>Marginal constraints:</strong> P(A)=.8,P(B)=.7. <strong>Worked answer:</strong> Intersection lies between .5 and .7.</p></li>
+<li><p><strong>Joint probability:</strong> P(A)=.2,P(B)=.3, P(A∩B)=.06. <strong>Worked answer:</strong> Consistent with independence.</p></li>
+<li><p><strong>Portfolio interpretation:</strong> Two assets have positive dependence in stress. <strong>Worked answer:</strong> Diversification may be weaker during downturns.</p></li>
+</ol>
+<h2 id="13-applied-mini-project--loan-portfolio-dependence-stress-test">13. Applied mini-project — Loan portfolio dependence stress test</h2>
+<p>A credit portfolio contains two loans with marginal default probabilities of 2% and 3%.</p>
+<h3 id="baseline-independence">Baseline: independence</h3>
+<p>The joint default probability is <strong>0.06%</strong>. Probability of at least one default is <strong>4.94%</strong>.</p>
+<h3 id="stressed-dependence-scenario">Stressed-dependence scenario</h3>
+<p>Suppose the probability of both defaults is <strong>1%</strong>, while the marginal default probabilities remain 2% and 3%.</p>
+<p>This is a valid joint distribution because the intersection lies between 0% and 2%. The four outcome probabilities are:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th style="text-align: right;">Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Neither defaults</td>
+<td style="text-align: right;">96%</td>
+</tr>
+<tr class="even">
+<td>Only A defaults</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr class="odd">
+<td>Only B defaults</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr class="even">
+<td>Both default</td>
+<td style="text-align: right;">1%</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>P(at least one default)=2%+3%−1%=4%.</strong></p>
+<p>The joint default probability rises by a factor of <strong>1%/0.06%=50/3≈16.67</strong>. Although the chance of any default is lower than under independence, the probability of <strong>both</strong> defaults is much higher: 1% versus 0.06%. This illustrates why monitoring only “at least one loss” can conceal joint-tail risk.</p>
+<h3 id="tasks">Tasks</h3>
+<ol type="1">
+<li>Validate both joint distributions.</li>
+<li>Verify that both models preserve the same marginal default probabilities.</li>
+<li>Compute P(both default), P(neither), and P(at least one).</li>
+<li>Test the independence criterion in both models.</li>
+<li>Calculate the ratio of stressed joint default probability to baseline.</li>
+<li>Discuss why common-factor stress can increase portfolio tail loss.</li>
+<li>Create an auditable summary with scenario names and assumptions.</li>
+<li>Run all 12 reference tests and record results.</li>
+</ol>
+<h3 id="acceptance-checkpoints">Acceptance checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Independent baseline</th>
+<th style="text-align: right;">Stressed dependence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P(A defaults)</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr class="even">
+<td>P(B defaults)</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr class="odd">
+<td>P(both default)</td>
+<td style="text-align: right;">0.06%</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr class="even">
+<td>P(at least one)</td>
+<td style="text-align: right;">4.94%</td>
+<td style="text-align: right;">4%</td>
+</tr>
+<tr class="odd">
+<td>Independent?</td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">No</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="14-operational-runbook-and-troubleshooting">14. Operational runbook and troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Issue</th>
+<th>Root-cause question</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Joint loss unexpectedly low</td>
+<td>Was independence assumed by default?</td>
+<td>Review common-factor exposure</td>
+</tr>
+<tr class="even">
+<td>Marginals do not reconcile</td>
+<td>Is the joint table valid?</td>
+<td>Recompute and validate row/column totals</td>
+</tr>
+<tr class="odd">
+<td>Zero correlation interpreted as independent</td>
+<td>Was only covariance tested?</td>
+<td>Review nonlinear dependence</td>
+</tr>
+<tr class="even">
+<td>Pairwise checks pass but joint failures occur</td>
+<td>Was mutual independence assumed?</td>
+<td>Examine higher-order interactions</td>
+</tr>
+<tr class="odd">
+<td>Stress results change after data refresh</td>
+<td>Did scenario dependence shift?</td>
+<td>Version assumptions and reconcile</td>
+</tr>
+<tr class="even">
+<td>At-least-one probability overstated</td>
+<td>Were events treated as disjoint?</td>
+<td>Use inclusion–exclusion</td>
+</tr>
+<tr class="odd">
+<td>Simulation cannot reproduce results</td>
+<td>Were seed and scenario versions captured?</td>
+<td>Persist reproducibility metadata</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-completion-and-next-section">15. Completion and next section</h2>
+<p>Independence is a powerful simplifying assumption, but its validity must be justified and tested. Financial risk systems should explicitly document dependence assumptions and evaluate sensitivity to common shocks.</p>
+<p>Editorial review remains open.</p>
+<p><strong>Next:</strong> 14.6 — Random Variables.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Introduction to Investing</a> (general investing background)</li>
+<li><a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability">OpenStax Introductory Statistics 2e §3.3, probability rules</a></li>
+<li><a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php">Pishro-Nik, Introduction to Probability, §5.3.1, covariance and correlation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="14.04-conditional-probability.html">Previous · 14.4 — Conditional Probability</a><a href="14.06-random-variables.html">Next · 14.6 — Random Variables</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

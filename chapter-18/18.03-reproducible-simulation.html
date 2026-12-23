@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>18.3 — Reproducible Simulation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="183--reproducible-simulation">18.3 — Reproducible Simulation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 18 — Monte Carlo Simulation for Finance<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch18_review.md">Chapter 18 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Reproduce a simulation within a documented environment; explain why a seed alone is insufficient; record inputs, generator, code and software versions; distinguish exact replay from tolerance-based comparison; manage parallel streams; and retain evidence for review.</p>
+<h2 id="1-what-does-reproducibility-mean">1. What does reproducibility mean?</h2>
+<p>A reproducible simulation allows another run to be traced to its model, input data, code, random generator and environment. Define the expected level of agreement before comparing results:</p>
+<ul>
+<li><strong>Exact replay:</strong> the same random sequence and outputs under a controlled implementation, inputs, state and operation order.</li>
+<li><strong>Numerical agreement:</strong> results differ only within an agreed tolerance, appropriate when platform or numerical-library differences affect rounding.</li>
+<li><strong>Statistical agreement:</strong> independent runs are consistent within an appropriate uncertainty assessment; their individual draws are not expected to match.</li>
+</ul>
+<p>These are different goals. A reproducible wrong model remains wrong, and a repeated seed does not validate market assumptions or establish independence.</p>
+<h2 id="2-simulation-contract">2. Simulation contract</h2>
+<p>Write down the purpose, horizon, currency, input source and timestamp, payoff, probability model, sample count and output measures. State whether returns are simple or logarithmic and whether the run represents a real-world or risk-neutral model.</p>
+<p>For illustration, an asset starts at 100 and ends at 110 with probability .6 or 90 otherwise. Its model expectation is .6×110+.4×90=<strong>102</strong>. A simulation estimates 102; it does not forecast an individual outcome.</p>
+<h2 id="3-the-seed-and-generator">3. The seed and generator</h2>
+<p>A pseudorandom generator is deterministic given its state and operation sequence. Record the seed <strong>and</strong> generator family, implementation and software versions. Equal integer seeds across different libraries or algorithms need not yield the same sequence.</p>
+<p>A local generator limits interference from other functions:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import random
+
+rng = random.Random(42)
+print([rng.random() for _ in range(5)])</code></pre>
+<p>Creating a new generator with the same seed for every path can repeat the same first draw. Initialize once per intended stream, then advance it normally.</p>
+<h2 id="4-draw-order-and-state">4. Draw order and state</h2>
+<p>A new draw consumes generator state. Adding a random operation before an existing one changes subsequent draws even if the seed stays the same. Changes to batching, loop order and parallel scheduling can also alter which path receives which draw.</p>
+<p>Within a compatible implementation, save and restore state when exact continuation is required:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>import random
+
+rng = random.Random(42)
+checkpoint = rng.getstate()
+first = rng.random()
+rng.setstate(checkpoint)
+assert rng.random() == first</code></pre>
+<p>Store state only in a trusted and compatible form. Record what point in the simulation it represents; the state alone does not capture the model, data or program.</p>
+<h2 id="5-environment-and-inputs">5. Environment and inputs</h2>
+<p>Record at least:</p>
+<ul>
+<li>Code revision or source checksum, configuration and command.</li>
+<li>Python, numerical libraries, generator family and relevant platform details.</li>
+<li>Seed, state or stream construction, sample count and draw order.</li>
+<li>Input dataset version, source, timestamp, units and content checksum where appropriate.</li>
+<li>Model parameters, time horizon, conventions, payoff, tolerances and output summaries.</li>
+</ul>
+<p>A hash can identify bytes and detect accidental changes; it does not prove the input data are correct or trustworthy. Protect sensitive data and evidence according to organizational policy.</p>
+<h2 id="6-floating-point-and-platform-effects">6. Floating-point and platform effects</h2>
+<p>Even with identical draws, floating-point results can vary due to hardware, library versions, parallel reduction order or compiler choices. Addition is not associative. For numerical comparison specify an absolute and relative tolerance and the reference scale:</p>
+<p><strong>|actual−reference| ≤ atol + rtol |reference|.</strong></p>
+<p>Tolerance-based comparisons should reflect units and intended use; they do not excuse a changed model or data. Bitwise equality requires a sufficiently controlled environment and algorithm.</p>
+<h2 id="7-parallel-streams">7. Parallel streams</h2>
+<p>Starting every worker with the same seed can duplicate draws. Use a generator's documented stream-spawning method. Different manually chosen seeds alone do not prove independence or non-overlap.</p>
+<p>For example, NumPy's <code>SeedSequence.spawn</code> derives child streams. Record parent seed, NumPy version, child identifiers, mapping to tasks, partition sizes and reduction order. Child streams are designed to be very probably independent, not guaranteed non-overlapping for every possible use.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import numpy as np
+
+parent = np.random.SeedSequence(42)
+children = parent.spawn(2)
+streams = [np.random.default_rng(child) for child in children]
+print([stream.random() for stream in streams])</code></pre>
+<p>Changing the worker count or path-to-worker assignment can change outputs even with the same parent seed. Define a stable partition if exact replay matters.</p>
+<h2 id="8-common-random-numbers">8. Common random numbers</h2>
+<p>To compare two model configurations, one can intentionally feed the same underlying draws to both. This paired design can reduce the variance of the estimated difference when outputs respond similarly to the shared randomness; it is not guaranteed to improve every comparison.</p>
+<p>Use standard errors for the <strong>paired differences</strong>, not a formula that assumes the two estimates are independent. Preserve the draw mapping and clearly distinguish deliberate coupling from accidental duplicate worker streams.</p>
+<h2 id="9-repeated-seeds-and-independent-replications">9. Repeated seeds and independent replications</h2>
+<p>A fixed seed supports debugging and regression testing. Multiple properly constructed independent replications help assess sampling variability. They do not remove model bias, coding errors or time-discretization bias. A confidence interval has assumptions and does not automatically quantify the uncertainty in the financial model.</p>
+<h2 id="10-run-manifest">10. Run manifest</h2>
+<p>A manifest can contain a schema version, run ID, model name, parameters, seed, generator, sample count, code revision, runtime versions, input identity and summary. Avoid relying on a human-readable label as a data identity; where appropriate, use a content hash.</p>
+<p>The following reference implementation stores a simple JSON manifest and an SHA-256 digest of its canonical JSON representation. The digest identifies the encoded manifest, not an external dataset or the correctness of the run. It intentionally excludes timestamps so identical inputs in the same environment can produce identical manifests. A real system may include timestamps as metadata outside a comparison of deterministic fields.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>reproducible_simulation.py</code>. It models the two-outcome example and uses the standard-library generator. This is a teaching example rather than a production audit framework.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import hashlib
+import json
+import math
+import platform
+import random
+import unittest
+from fractions import Fraction
+
+from typing import TypedDict, Mapping
+
+
+class Manifest(TypedDict):
+    schema_version: int
+    model: str
+    initial_value: float
+    up_value: float
+    down_value: float
+    up_probability: float
+    seed: int
+    count: int
+    generator: str
+    python_implementation: str
+    python_version: str
+    up_count: int
+    mean: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def run(seed: int, count: int, up_probability: float) -&gt; Manifest:
+    if type(seed) is not int or type(count) is not int or count &lt; 2:
+        raise ValueError("integer seed and count &gt;= 2 required")
+    probability = _number(up_probability)
+    if not 0 &lt;= probability &lt;= 1:
+        raise ValueError("probability must be finite and in [0,1]")
+    rng = random.Random(seed)
+    up_count = sum(Fraction.from_float(rng.random()) &lt; probability for _ in range(count))
+    # Integer-valued outcomes keep this example's summary simple.
+    mean = (110 * up_count + 90 * (count - up_count)) / count
+    return {
+        "schema_version": 1,
+        "model": "two-outcome-terminal-value",
+        "initial_value": 100,
+        "up_value": 110,
+        "down_value": 90,
+        "up_probability": up_probability,
+        "seed": seed,
+        "count": count,
+        "generator": "random.Random / Mersenne Twister",
+        "python_implementation": platform.python_implementation(),
+        "python_version": platform.python_version(),
+        "up_count": up_count,
+        "mean": mean,
+    }
+
+
+def canonical_json(manifest: Mapping[str, object]) -&gt; str:
+    return json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def manifest_digest(manifest: Mapping[str, object]) -&gt; str:
+    return hashlib.sha256(canonical_json(manifest).encode("utf-8")).hexdigest()
+
+
+def within_tolerance(actual: float, reference: float, atol: float, rtol: float) -&gt; bool:
+    exact_actual, exact_reference, exact_atol, exact_rtol = map(
+        _number, (actual, reference, atol, rtol)
+    )
+    if exact_atol &lt; 0 or exact_rtol &lt; 0:
+        raise ValueError("nonnegative tolerances required")
+    return abs(exact_actual - exact_reference) &lt;= exact_atol + exact_rtol * abs(
+        exact_reference
+    )
+
+
+class ReproducibilityTests(unittest.TestCase):
+    def test_replay(self) -&gt; None:
+        self.assertEqual(run(42, 100, 0.6), run(42, 100, 0.6))
+
+    def test_digest_replay(self) -&gt; None:
+        self.assertEqual(
+            manifest_digest(run(42, 100, 0.6)), manifest_digest(run(42, 100, 0.6))
+        )
+
+    def test_all_up(self) -&gt; None:
+        self.assertEqual(run(1, 10, 1)["mean"], 110)
+
+    def test_all_down(self) -&gt; None:
+        self.assertEqual(run(1, 10, 0)["mean"], 90)
+
+    def test_canonical_key_order(self) -&gt; None:
+        self.assertEqual(manifest_digest({"a": 1, "b": 2}), manifest_digest({"b": 2, "a": 1}))
+
+    def test_digest_changes(self) -&gt; None:
+        self.assertNotEqual(manifest_digest({"seed": 1}), manifest_digest({"seed": 2}))
+
+    def test_tolerance_pass(self) -&gt; None:
+        self.assertTrue(within_tolerance(100.01, 100, 0.02, 0))
+
+    def test_tolerance_fail(self) -&gt; None:
+        self.assertFalse(within_tolerance(100.02, 100, 0.01, 0))
+
+    def test_invalid_probability(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run(1, 10, 1.1)
+
+    def test_invalid_count(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run(1, 1, 0.5)
+
+
+if __name__ == "__main__":
+    manifest = run(42, 10000, 0.6)
+    print(canonical_json(manifest))
+    print("manifest_sha256:", manifest_digest(manifest))
+    unittest.main(verbosity=2)</code></pre>
+<p>For deferred QA, run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python reproducible_simulation.py
+python -m compileall -q reproducible_simulation.py</code></pre>
+<p>The ten existing methods, all four Python listings, quiet import and compilation ran in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-reproducibility-review/README.md">Section 18.3 QA review</a>; original failures and corrected results are retained. They check selected behavior; they do not certify the model, generator quality, environment portability or production readiness.</p>
+<p>The numeric API accepts finite int/float values within the finite float range, excludes booleans, and reports invalid numeric inputs as <code>ValueError</code>, including oversized integers. For probability/tolerance arithmetic, integers remain exact and floats are interpreted as their displayed decimal values (<code>Fraction(str(x))</code>); this explicit policy makes boundary behavior reproducible and avoids intermediate float overflow/underflow. The additive tolerance inequality is asymmetric in its reference scale; it is not the same rule as <code>math.isclose</code>. Python uniform draws have finite 53-bit resolution, so the Bernoulli model is approximate for arbitrary probabilities.</p>
+<p>This deliberately small manifest identifies its own chosen JSON encoding. It does not implement a portable canonical-JSON standard or normalize numerically equal values such as 1 and 1.0. This fixed teaching fixture has no external dataset; retain code revision/checksum, command, horizon, units and modeling conventions alongside its manifest, as the QA evidence does. A digest alone does not supply those missing fields or prove data/model correctness.</p>
+<h2 id="12-twelve-step-lab">12. Twelve-step lab</h2>
+<ol type="1">
+<li>Record Python implementation and version.</li>
+<li>Save the reference implementation and define its two-outcome assumptions.</li>
+<li>Calculate the analytical expected terminal value, 102.</li>
+<li>Run with seed 42, 10,000 samples and p=.6; retain the manifest and digest.</li>
+<li>Repeat with the same inputs and environment; compare deterministic fields and digest.</li>
+<li>Change the seed and compare the sample mean; do not expect exact agreement.</li>
+<li>Change p to .5 and calculate the new analytical expectation.</li>
+<li>Change the sample count and record the new manifest.</li>
+<li>Demonstrate saving and restoring generator state.</li>
+<li>Add one extra draw before the sample and observe the effect on draw order.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document what is needed to replay the run and what model risks remain for the planned QA phase.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Exact replay:</strong> What must match? <strong>Answer:</strong> State, algorithm, operations, inputs and a compatible environment.</li>
+<li><strong>Seed:</strong> Is it sufficient by itself? <strong>Answer:</strong> No.</li>
+<li><strong>Different generator:</strong> Same seed guarantees same sequence? <strong>Answer:</strong> No.</li>
+<li><strong>Extra draw:</strong> Effect? <strong>Answer:</strong> It advances state and changes later draws.</li>
+<li><strong>Local generator:</strong> Benefit? <strong>Answer:</strong> It reduces interference from shared state.</li>
+<li><strong>Generator state:</strong> What does restoring it allow? <strong>Answer:</strong> Replay from that point in a compatible implementation.</li>
+<li><strong>Model:</strong> Values 110 and 90, p=.6. Expected value? <strong>Answer:</strong> 102.</li>
+<li><strong>Model:</strong> Same values, p=.5. <strong>Answer:</strong> 100.</li>
+<li><strong>Sample mean:</strong> Must a 10,000-draw estimate equal 102 exactly? <strong>Answer:</strong> No.</li>
+<li><strong>Seed reuse:</strong> Reinitialize with the same seed on every path. Risk? <strong>Answer:</strong> Repeated draws.</li>
+<li><strong>Parallel workers:</strong> Same seed for each. Risk? <strong>Answer:</strong> Duplicate streams.</li>
+<li><strong>Different seeds:</strong> Do they prove independence? <strong>Answer:</strong> No.</li>
+<li><strong>Spawning:</strong> What should be recorded? <strong>Answer:</strong> Parent seed, child mapping, generator and configuration.</li>
+<li><strong>Worker count:</strong> Can changing it affect replay? <strong>Answer:</strong> Yes.</li>
+<li><strong>Checksum:</strong> What does it identify? <strong>Answer:</strong> The bytes hashed.</li>
+<li><strong>Checksum:</strong> Does it prove data correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Canonical JSON:</strong> Why sort keys? <strong>Answer:</strong> To make equivalent key order serialize consistently under the chosen encoding.</li>
+<li><strong>Timestamp:</strong> Why exclude it from exact deterministic comparisons? <strong>Answer:</strong> It changes between runs.</li>
+<li><strong>Tolerance:</strong> Actual 100.01, reference 100, atol .02, rtol 0. <strong>Answer:</strong> Pass.</li>
+<li><strong>Tolerance:</strong> Actual 100.02, reference 100, atol .01, rtol 0. <strong>Answer:</strong> Fail.</li>
+<li><strong>Near zero:</strong> Why use absolute tolerance? <strong>Answer:</strong> Relative error can be undefined or unhelpful.</li>
+<li><strong>Floating point:</strong> Why can reduction order matter? <strong>Answer:</strong> Addition is not associative.</li>
+<li><strong>Numerical agreement:</strong> Does it require identical bytes? <strong>Answer:</strong> No.</li>
+<li><strong>Statistical agreement:</strong> Must independent draws match? <strong>Answer:</strong> No.</li>
+<li><strong>Fixed seed:</strong> What does it help with? <strong>Answer:</strong> Debugging and regression replay.</li>
+<li><strong>Multiple replications:</strong> What do they assess? <strong>Answer:</strong> Sampling variability under the specified setup.</li>
+<li><strong>Bias:</strong> Does more sampling remove wrong assumptions? <strong>Answer:</strong> No.</li>
+<li><strong>Model validation:</strong> Does replay prove correctness? <strong>Answer:</strong> No.</li>
+<li><strong>Common random numbers:</strong> Purpose? <strong>Answer:</strong> Pair model comparisons using shared draws.</li>
+<li><strong>Paired SE:</strong> Which observations matter? <strong>Answer:</strong> The paired outcome differences.</li>
+<li><strong>Variance reduction:</strong> Is it guaranteed by pairing? <strong>Answer:</strong> No.</li>
+<li><strong>Dataset:</strong> What should be recorded? <strong>Answer:</strong> Source, version, timestamp, units and suitable identity or hash.</li>
+<li><strong>Sensitivity:</strong> Why vary parameters? <strong>Answer:</strong> To assess dependence on assumptions.</li>
+<li><strong>Python version:</strong> Why record it? <strong>Answer:</strong> It helps establish a compatible runtime.</li>
+<li><strong>Code revision:</strong> Why record it? <strong>Answer:</strong> It identifies implementation used.</li>
+<li><strong>Manifest hash:</strong> Does it hash external data automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Security:</strong> Is a simulation PRNG suitable for secret tokens? <strong>Answer:</strong> Not generally; use a cryptographic source.</li>
+<li><strong>Failure:</strong> A changed digest appears. Next step? <strong>Answer:</strong> Compare manifest fields and inputs before drawing conclusions.</li>
+<li><strong>Evidence:</strong> Are illustrative results execution evidence? <strong>Answer:</strong> No.</li>
+<li><strong>Scope:</strong> Is reproducibility a replacement for model validation? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Same seed, different results</td>
+<td>Generator, version or draw order changed</td>
+<td>Compare manifest and code</td>
+</tr>
+<tr class="even">
+<td>Identical workers</td>
+<td>Seed or state duplicated</td>
+<td>Inspect child stream assignment</td>
+</tr>
+<tr class="odd">
+<td>Digest differs</td>
+<td>Manifest fields or encoding differ</td>
+<td>Compare canonical representations</td>
+</tr>
+<tr class="even">
+<td>Same draws, small numerical differences</td>
+<td>Platform or reduction order</td>
+<td>Use justified tolerances and investigate</td>
+</tr>
+<tr class="odd">
+<td>Repeatable but implausible result</td>
+<td>Wrong inputs or model</td>
+<td>Compare independent benchmarks</td>
+</tr>
+<tr class="even">
+<td>Different runs disagree beyond expected sampling error</td>
+<td>Dependence, defect or assumptions</td>
+<td>Inspect streams, uncertainty and model</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 18.4 — Simulating Financial Outcomes.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/random.html">Python random</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/parallel.html">NumPy parallel random generation</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="18.02-random-number-generators.html">Previous · 18.2 — Random Number Generators</a><a href="18.04-simulating-financial-outcomes.html">Next · 18.4 — Simulating Financial Outcomes</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

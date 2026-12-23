@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.6 — Deferred Annuities</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="106--deferred-annuities">10.6 — Deferred Annuities</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Identify the deferral period of a level annuity, distinguish the first payment date from the valuation date, derive a deferred-annuity present-value formula, compare alternative deferral periods, solve for periodic payment, and independently validate results against a dated cash-flow timeline.</p>
+<h2 id="1-definition-and-timing">1. Definition and timing</h2>
+<p>A <strong>deferred annuity</strong> is a payment stream whose first payment occurs after an initial waiting period. This section models a deferred <strong>ordinary annuity</strong> with equal end-of-period payments.</p>
+<p>Let <strong>d</strong> be the number of complete payment periods before the ordinary annuity begins. For n payments, the first payment is at period <strong>d+1</strong> and the final payment is at <strong>d+n</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Period       0       1       2       3       4       5
+             |-------|-------|-------|-------|-------|
+Example      -       -       -       C       C       C
+                     deferral        first payment
+d = 2, n = 3; payment dates = 3, 4, 5.</code></pre>
+<p>The term "two-period deferral" must be defined carefully. Some contracts describe deferral using the number of periods until the first payment instead. Always store the <strong>actual first payment date</strong> or state the convention explicitly.</p>
+<h2 id="2-present-value-derivation">2. Present-value derivation</h2>
+<p>For payment C, periodic rate i greater than -1, n payments, and d complete periods of deferral:</p>
+<p>PV = sum over k = 1 through n of C / (1+i)^(d+k).</p>
+<p>Factor out the additional d-period discount:</p>
+<p><strong>PV_deferred = PV_ordinary × (1+i)^(-d).</strong></p>
+<p>For nonzero i:</p>
+<p><strong>PV_deferred = C × [1 - (1+i)^(-n)] / i × (1+i)^(-d).</strong></p>
+<p>For i = 0, PV_deferred = n × C. For n = 0, the value is zero. If d = 0, this reduces to an ordinary annuity.</p>
+<h2 id="3-worked-example">3. Worked example</h2>
+<p>Suppose an investment pays <strong>$100 at the end of years 3, 4, and 5</strong>, discounted at a 10% effective annual rate. This is a three-payment ordinary annuity deferred by two periods.</p>
+<p>PV = 100/1.1³ + 100/1.1⁴ + 100/1.1⁵.</p>
+<p>Equivalently, first value the ordinary annuity at the end of year 2:</p>
+<p>PV_at_year_2 = 100 × [1 - 1.1^(-3)] / 0.10.</p>
+<p>Then discount that result two more periods:</p>
+<p>PV_at_year_0 = PV_at_year_2 / 1.1².</p>
+<p>Both methods produce approximately $205.52 and should agree to numerical tolerance.</p>
+<h2 id="4-changing-the-deferral-period">4. Changing the deferral period</h2>
+<p>For positive receipts at a positive discount rate, extending the waiting period reduces present value, all else equal. For signed outflows it reduces the magnitude of the negative present value. For an unchanged stream of n payments:</p>
+<p>PV(d+1) = PV(d)/(1+i).</p>
+<p>At a zero rate, deferral has no effect on present value in this simplified model. At a negative periodic rate greater than -1, later positive receipts have a higher present value; for negative payments their present-value magnitude increases.</p>
+<p>This comparison assumes the payment amount, number of payments, periodic rate, and valuation date are unchanged.</p>
+<h2 id="5-solving-for-payment-amount">5. Solving for payment amount</h2>
+<p>Given a present-value target P and positive n, divide P by the deferred-annuity factor:</p>
+<p>C = P / { [1 - (1+i)^(-n)] / i × (1+i)^(-d) } for nonzero i.</p>
+<p>For i = 0, C = P/n. When n = 0, no unique periodic payment can be inferred.</p>
+<p>For example, a deferred stream designed to have a present value of $1,000 at 5% per period with ten payments starting in period 4 has d = 3. Compute the deferred-annuity factor and divide $1,000 by it; then verify by discounting payments at periods 4 through 13.</p>
+<h2 id="6-model-assumptions-and-operational-safeguards">6. Model assumptions and operational safeguards</h2>
+<p>The reference model uses integer payment periods, an integer deferral count, constant equal payments, and a periodic rate matching the payment interval. A monthly annuity requires a monthly periodic rate. Calendar-based payment schedules, leap years, business-day adjustments, taxes, fees, inflation-linked growth, and contractual rounding are not modeled here.</p>
+<p>For stable numerical evaluation, the code uses Python's <code>math.log1p</code>, <code>math.expm1</code>, and <code>math.fsum</code>. It validates finite inputs, integer counts, and rates greater than -1. Unit annuity factors are formed before monetary multiplication; the deferral discount is combined with the unit factor before scaling the payment, so an intermediate ordinary monetary PV need not be representable. Finite and nonzero range checks cover zero-rate results, deferral/timeline factors, nonzero valued payments and inverse outputs. Unsupported factors or nonzero values lost to zero raise explicit errors; arbitrary-range precision is not promised. The mathematical formulas do not predict whether payments will actually be received.</p>
+<h2 id="7-hands-on-python-lab">7. Hands-on Python lab</h2>
+<p>Save as <code>deferred_annuities.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python deferred_annuities.py
+python -m compileall -q deferred_annuities.py</code></pre>
+<p>The standalone reference implementation includes <strong>12 unit tests</strong> for first-payment timing, zero deferral, positive deferral, the discount identity, zero and negative rates, zero payments, timeline reconciliation, inverse payment, signed flows, and invalid input.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Deferred annuities: standard-library reference implementation."""
+import math
+from collections.abc import Callable
+import json
+import unittest
+
+def validate(payment: float, rate: float, periods: int, delay: int) -&gt; None:
+    for name, number in (("periods", periods), ("delay", delay)):
+        if isinstance(number, bool) or not isinstance(number, int):
+            raise TypeError(f"{name} must be an integer")
+        if number &lt; 0:
+            raise ValueError(f"{name} cannot be negative")
+    for name, amount in (("payment", payment), ("rate", rate)):
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)):
+            raise TypeError(f"{name} must be numeric")
+        if not math.isfinite(amount):
+            raise ValueError(f"{name} must be finite")
+    if rate &lt;= -1:
+        raise ValueError("rate must exceed -1")
+
+def checked(value: float, nonzero: bool = False) -&gt; float:
+    if not math.isfinite(value) or (nonzero and value == 0):
+        raise ValueError("annuity value outside supported range")
+    return value
+
+def ordinary_factor(rate: float, periods: int) -&gt; float:
+    if periods == 0:
+        return 0.0
+    try:
+        factor = periods if rate == 0 else -math.expm1(-periods * math.log1p(rate)) / rate
+    except OverflowError as exc:
+        raise ValueError("annuity factor overflow") from exc
+    return checked(factor, nonzero=True)
+
+def ordinary_pv(payment: float, rate: float, periods: int) -&gt; float:
+    validate(payment, rate, periods, 0)
+    if periods == 0:
+        return 0.0
+    return checked(payment * ordinary_factor(rate, periods), nonzero=(payment != 0))
+
+def deferred_pv(payment: float, rate: float, periods: int, delay: int) -&gt; float:
+    validate(payment, rate, periods, delay)
+    if periods == 0:
+        return 0.0
+    try:
+        discount = math.exp(-delay * math.log1p(rate))
+    except OverflowError as exc:
+        raise ValueError("discount factor overflow") from exc
+    checked(discount, nonzero=True)
+    # Combine unit factors before scaling money; ordinary PV need not fit.
+    factor = checked(ordinary_factor(rate, periods) * discount, nonzero=True)
+    return checked(payment * factor, nonzero=(payment != 0))
+
+def timeline_pv(payment: float, rate: float, periods: int, delay: int) -&gt; float:
+    validate(payment, rate, periods, delay)
+    values = []
+    for k in range(1, periods+1):
+        try:
+            factor = math.exp(-(delay+k) * math.log1p(rate))
+        except OverflowError as exc:
+            raise ValueError("timeline factor overflow") from exc
+        checked(factor, nonzero=True)
+        values.append(checked(payment * factor, nonzero=(payment != 0)))
+    try:
+        result = math.fsum(values)
+    except OverflowError as exc:
+        raise ValueError("timeline total overflow") from exc
+    return checked(result)
+
+def deferred_payment(target_pv: float, rate: float, periods: int, delay: int) -&gt; float:
+    validate(target_pv, rate, periods, delay)
+    if periods == 0:
+        raise ValueError("payment cannot be inferred with no payments")
+    factor = deferred_pv(1, rate, periods, delay)
+    return checked(target_pv / factor, nonzero=(target_pv != 0))
+
+class DeferredAnnuityTests(unittest.TestCase):
+    def test_01_dates(self) -&gt; None:
+        self.assertEqual([2+k for k in range(1,4)], [3,4,5])
+    def test_02_ordinary_at_zero_delay(self) -&gt; None:
+        self.assertAlmostEqual(deferred_pv(100,.1,3,0),
+                               ordinary_pv(100,.1,3))
+    def test_03_two_period_delay(self) -&gt; None:
+        self.assertAlmostEqual(deferred_pv(100,.1,3,2),
+                               sum(100/1.1**k for k in (3,4,5)))
+    def test_04_discount_identity(self) -&gt; None:
+        self.assertAlmostEqual(deferred_pv(100,.1,3,2),
+                               ordinary_pv(100,.1,3)/1.1**2)
+    def test_05_zero_rate(self) -&gt; None:
+        self.assertEqual(deferred_pv(200,0,5,4),1000)
+    def test_06_zero_payments(self) -&gt; None:
+        self.assertEqual(deferred_pv(100,.05,0,10),0)
+    def test_07_negative_rate(self) -&gt; None:
+        self.assertAlmostEqual(deferred_pv(100,-.1,2,1),
+                               100/.9**2+100/.9**3)
+    def test_08_timeline_reconciliation(self) -&gt; None:
+        self.assertAlmostEqual(deferred_pv(125,.04,24,7),
+                               timeline_pv(125,.04,24,7),places=8)
+    def test_09_inverse_payment(self) -&gt; None:
+        p=deferred_payment(1000,.05,10,3)
+        self.assertAlmostEqual(deferred_pv(p,.05,10,3),1000)
+    def test_10_signed_flows(self) -&gt; None:
+        self.assertAlmostEqual(deferred_pv(-100,.1,3,2),
+                               -deferred_pv(100,.1,3,2))
+    def test_11_delay_effect(self) -&gt; None:
+        self.assertLess(deferred_pv(100,.1,3,3),
+                        deferred_pv(100,.1,3,2))
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): deferred_pv(100,-1,3,2)
+        with self.assertRaises(ValueError): deferred_pv(100,.05,3,-1)
+        with self.assertRaises(TypeError): deferred_pv(100,.05,json.loads("2.5"),1)
+        with self.assertRaises(ValueError): deferred_payment(100,.05,0,2)
+        self.assertAlmostEqual(ordinary_pv(.1,5e-324,1),.1)
+        self.assertAlmostEqual(deferred_pv(.1,5e-324,1,0),.1)
+        self.assertTrue(math.isfinite(deferred_pv(1e308,.05,10,100)))
+        cases: tuple[Callable[[], object], ...] = (lambda: ordinary_pv(1e308,0,2),
+                     lambda: deferred_pv(100,.1,1,10000),
+                     lambda: deferred_pv(5e-324,1,1,0),
+                     lambda: timeline_pv(100,1e308,1,1),
+                     lambda: timeline_pv(5e-324,1,1,0),
+                     lambda: deferred_payment(5e-324,0,2,0))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__ == "__main__":
+    print(f"PV deferred: {deferred_pv(100,.10,3,2):.2f}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="8-applied-exercises-with-answers">8. Applied exercises with answers</h2>
+<ol type="1">
+<li><strong>Payment dates:</strong> If d = 2 and n = 3, list the payment periods. <strong>Answer:</strong> 3, 4, and 5.</li>
+<li><strong>Ordinary comparison:</strong> What happens when d = 0? <strong>Answer:</strong> The deferred-annuity formula becomes the ordinary-annuity formula.</li>
+<li><strong>Present value:</strong> Find the PV of $100 at years 3, 4, and 5 at 10%. <strong>Answer:</strong> 100/1.1³ + 100/1.1⁴ + 100/1.1⁵, approximately $205.52.</li>
+<li><strong>Factor identity:</strong> How is deferred PV related to ordinary PV? <strong>Answer:</strong> Multiply ordinary PV by (1+i)^(-d).</li>
+<li><strong>Zero interest:</strong> Five payments of $200 after any finite delay at 0%. <strong>Answer:</strong> $1,000.</li>
+<li><strong>Zero payments:</strong> What is PV when n = 0? <strong>Answer:</strong> Zero.</li>
+<li><strong>Negative interest:</strong> Payments of $100 at periods 2 and 3 with i = -10%. <strong>Answer:</strong> 100/0.9² + 100/0.9³, approximately $260.63.</li>
+<li><strong>Additional delay:</strong> How does one extra period change PV at 10%? <strong>Answer:</strong> Divide the previous PV by 1.1.</li>
+<li><strong>Monthly rate:</strong> What periodic rate corresponds to 6% nominal annual convertible monthly? <strong>Answer:</strong> 0.005.</li>
+<li><strong>Inverse:</strong> How is payment C obtained from target PV? <strong>Answer:</strong> Divide the target by the deferred-annuity factor.</li>
+<li><strong>Perspective:</strong> What sign represents outgoing deferred payments? <strong>Answer:</strong> Negative, from the payer's perspective.</li>
+<li><strong>Audit:</strong> How can a closed-form result be independently verified? <strong>Answer:</strong> Generate payment dates d+1 through d+n, discount each signed payment, and sum.</li>
+</ol>
+<h2 id="9-review-and-continuation">9. Review and continuation</h2>
+<p>The manuscript contains the deferred ordinary-annuity model, explicit timing convention, derivation, examples, twelve exercises, and twelve reference tests. Independent runtime execution and editorial review remain pending.</p>
+<p><strong>Next:</strong> 10.7 — Growing Annuities.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-2-annuities">OpenStax — Principles of Finance 2e, §8.2 Annuities</a> — annuity valuation and time value of money.</li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a> — stable logarithmic, exponential, and summation operations.</li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> — automated checks.</li>
+</ul>
+<p><em>Original educational content. Publication does not imply independent certification.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.05-annuities-due.html">Previous · 10.5 — Annuities Due</a><a href="10.07-growing-annuities.html">Next · 10.7 — Growing Annuities</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

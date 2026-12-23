@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.9 — Two-Asset Portfolios</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="169--two-asset-portfolios">16.9 — Two-Asset Portfolios</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive the two-asset expected-return and variance equations; evaluate correlation and diversification; solve the minimum-variance allocation; calculate allocations for target returns; trace the risk–return opportunity set; and understand long-only constraints, leverage, degeneracy, and estimation uncertainty.</p>
+<h2 id="1-why-study-two-asset-portfolios">1. Why study two-asset portfolios?</h2>
+<p>A two-asset portfolio is the smallest useful model of diversification. It makes the relationship between weights, expected returns, variances, and covariance explicit, and it provides a foundation for multi-asset portfolio optimization.</p>
+<p>Let asset A have weight <strong>w</strong> and asset B have weight <strong>1−w</strong>. For a fully invested long-only portfolio, <strong>0≤w≤1</strong>. Allowing short sales permits w outside that interval but introduces additional funding and risk considerations.</p>
+<h2 id="2-portfolio-return-and-expectation">2. Portfolio return and expectation</h2>
+<p>The one-period portfolio return is:</p>
+<p><strong>Rₚ=wR_A+(1−w)R_B.</strong></p>
+<p>For fixed beginning weights, linearity of expectation gives:</p>
+<p><strong>E[Rₚ]=wμ_A+(1−w)μ_B.</strong></p>
+<p>If w=.6, μ_A=.08, and μ_B=.04:</p>
+<p><strong>E[Rₚ]=.6(.08)+.4(.04)=.064=6.4%.</strong></p>
+<p>Correlation is not needed for this expectation. It matters for risk.</p>
+<h2 id="3-portfolio-variance-and-volatility">3. Portfolio variance and volatility</h2>
+<p>The variance is:</p>
+<p><strong>σₚ²=w²σ_A²+(1−w)²σ_B²+2w(1−w)σ_Aσ_Bρ.</strong></p>
+<p>Portfolio volatility is:</p>
+<p><strong>σₚ=√σₚ².</strong></p>
+<p>The covariance is <strong>Cov(R_A,R_B)=σ_Aσ_Bρ</strong>.</p>
+<p>For σ_A=.2, σ_B=.3, ρ=1/6:</p>
+<p><strong>Cov=.2(.3)(1/6)=.01.</strong></p>
+<p>With w=.6:</p>
+<p><strong>σₚ²=.6²(.04)+.4²(.09)+2(.6)(.4)(.01)=.0336.</strong></p>
+<p>Thus <strong>σₚ≈18.33%</strong>.</p>
+<h2 id="4-how-correlation-changes-risk">4. How correlation changes risk</h2>
+<p>Consider equal weights and two assets with σ_A=σ_B=.2:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Correlation</th>
+<th style="text-align: right;">Portfolio variance</th>
+<th style="text-align: right;">Volatility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+1</td>
+<td style="text-align: right;">.04</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td style="text-align: right;">.02</td>
+<td style="text-align: right;">14.14%</td>
+</tr>
+<tr class="odd">
+<td>−1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are idealized examples. A historical negative correlation is not guaranteed to persist. Zero correlation does not necessarily imply statistical independence.</p>
+<h2 id="5-the-minimum-variance-weight">5. The minimum-variance weight</h2>
+<p>To minimize two-asset variance, write:</p>
+<p><strong>V(w)=w²σ_A²+(1−w)²σ_B²+2w(1−w)c</strong>, where <strong>c=Cov(R_A,R_B)</strong>.</p>
+<p>Differentiate:</p>
+<p><strong>dV/dw=2wσ_A²−2(1−w)σ_B²+2(1−2w)c.</strong></p>
+<p>Set the derivative to zero and solve:</p>
+<p><strong>w_A,MV=(σ_B²−c)/(σ_A²+σ_B²−2c).</strong></p>
+<p>The denominator is <strong>Var(R_A−R_B)</strong>, which is nonnegative for a valid covariance matrix.</p>
+<p>For a nondegenerate model with positive denominator, this is the unconstrained minimum-variance weight. In the long-only case, the optimal w is this result <strong>clamped to [0,1]</strong>.</p>
+<h2 id="6-minimum-variance-worked-example">6. Minimum-variance worked example</h2>
+<p>Suppose σ_A=.2, σ_B=.3, and ρ=0. Then c=0.</p>
+<p><strong>w_A,MV=.09/(.04+.09)=.09/.13≈.692308.</strong></p>
+<p><strong>w_B,MV=.04/.13≈.307692.</strong></p>
+<p>The minimum variance is:</p>
+<p><strong>V_min=(.04×.09)/(.04+.09)=.0036/.13≈.0276923.</strong></p>
+<p>The minimum volatility is:</p>
+<p><strong>σ_min≈√.0276923≈16.64%.</strong></p>
+<p>This is less than either standalone volatility of 20% or 30%.</p>
+<h2 id="7-long-only-boundary-solutions">7. Long-only boundary solutions</h2>
+<p>The unconstrained minimum-variance weight may be negative or greater than one. When short selling is prohibited, the minimum is then attained at the closest feasible boundary, w=0 or w=1.</p>
+<p>Example: σ_A=.1, σ_B=.2, and ρ=+1. The minimum-variance long-only allocation is 100% A.</p>
+<p>A boundary optimum is not a numerical failure; it reflects the constraints and covariance structure.</p>
+<h2 id="8-degenerate-identical-return-risk">8. Degenerate identical-return risk</h2>
+<p>If:</p>
+<p><strong>σ_A²+σ_B²−2c=0</strong>,</p>
+<p>then <strong>Var(R_A−R_B)=0</strong>. For a valid covariance model, the two assets have identical random return deviations almost surely.</p>
+<p>If σ_A=σ_B and ρ=+1, all fully invested weights have the same portfolio variance. There is no unique minimum-variance allocation.</p>
+<p>A robust implementation must detect this case rather than divide by zero or return an arbitrary optimizer weight.</p>
+<h2 id="9-solving-for-a-target-expected-return">9. Solving for a target expected return</h2>
+<p>Given target expected return μ_target and unequal asset expected returns:</p>
+<p><strong>μ_target=wμ_A+(1−w)μ_B.</strong></p>
+<p>Therefore:</p>
+<p><strong>w=(μ_target−μ_B)/(μ_A−μ_B).</strong></p>
+<p>If μ_A=.09, μ_B=.05, and μ_target=.07:</p>
+<p><strong>w=(.07−.05)/(.09−.05)=.5.</strong></p>
+<p>For long-only portfolios, the target must lie between the two expected asset returns. A target outside this interval requires leverage, short selling, another asset, or a revised target.</p>
+<p>If μ_A=μ_B, every fully invested allocation has the same expected return; a different target is unattainable.</p>
+<h2 id="10-the-two-asset-opportunity-set">10. The two-asset opportunity set</h2>
+<p>As w varies, each portfolio produces a point:</p>
+<p><strong>(σₚ(w), E[Rₚ(w)]).</strong></p>
+<p>Plotting these points with volatility on the horizontal axis and expected return on the vertical axis traces the feasible two-asset opportunity set.</p>
+<p>For long-only portfolios, w runs from 0 to 1. With shorting, the set extends beyond the endpoints.</p>
+<p>The shape depends on expected returns, volatilities, and correlation. When correlation is less than +1, the opportunity set generally bends toward lower risk compared with the straight weighted-volatility combination.</p>
+<h2 id="11-efficient-versus-inefficient-portfolios">11. Efficient versus inefficient portfolios</h2>
+<p>A portfolio is <strong>mean–variance dominated</strong> if another feasible portfolio has at least as high expected return and no greater variance, with at least one strict improvement.</p>
+<p>The efficient portion of the opportunity set contains portfolios not dominated under the chosen feasible set and estimated moments.</p>
+<p>If μ_A&gt;μ_B and the minimum-variance weight lies strictly inside [0,1], then allocations on the branch toward greater weight in A can be efficient, while allocations on the opposite branch can be dominated by portfolios with the same or greater expected return and lower risk. Boundary cases and equal means require separate treatment.</p>
+<p>Efficiency is always relative to the available assets, assumptions, and constraints.</p>
+<h2 id="12-correlation-sensitivity">12. Correlation sensitivity</h2>
+<p>For fixed w, σ_A, and σ_B:</p>
+<p><strong>∂σₚ²/∂ρ=2w(1−w)σ_Aσ_B.</strong></p>
+<p>For long-only interior weights, this derivative is nonnegative.</p>
+<p>At w=.5, σ_A=.2, σ_B=.3:</p>
+<p><strong>∂σₚ²/∂ρ=2(.5)(.5)(.2)(.3)=.03.</strong></p>
+<p>An increase in correlation of .1 therefore increases portfolio variance by .003 in this example, with all other parameters held fixed.</p>
+<h2 id="13-short-selling-and-leverage">13. Short selling and leverage</h2>
+<p>If w=1.2, the second weight is −.2. The portfolio has a 120% long position and a 20% short position relative to NAV.</p>
+<p>With expected returns μ_A=.10 and μ_B=.05:</p>
+<p><strong>E[Rₚ]=1.2(.10)−.2(.05)=.11.</strong></p>
+<p>This simplified expected exposure return omits financing, borrowing fees, short-sale rebates, margin, and execution costs. A production model must account for these effects.</p>
+<h2 id="14-estimation-risk-and-practical-limitations">14. Estimation risk and practical limitations</h2>
+<p>The mathematical frontier assumes expected returns, variances, and covariance are known. In practice they are estimated from imperfect data.</p>
+<p>Important sources of error include:</p>
+<ul>
+<li>Short or nonrepresentative historical windows.</li>
+<li>Correlation regime changes.</li>
+<li>Survivorship and look-ahead bias.</li>
+<li>Stale or misaligned prices.</li>
+<li>Currency and return-horizon mismatches.</li>
+<li>Trading costs and rebalancing drift.</li>
+<li>Shorting, borrowing, liquidity, and leverage constraints.</li>
+<li>Nonlinear derivatives and tail-risk exposures.</li>
+</ul>
+<p>A precise frontier calculated from noisy inputs can create false confidence. Stress scenarios and sensitivity analysis are essential.</p>
+<h2 id="15-python-reference-implementation">15. Python reference implementation</h2>
+<p>Save as <code>two_asset_portfolios.py</code>. This standard-library implementation calculates expected return, variance, volatility, minimum-variance weights, target-return weights, and a grid of two-asset portfolios. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+from typing import Optional, TypedDict, Union
+
+PortfolioResult = TypedDict("PortfolioResult", {
+    "w1": float,
+    "w2": float,
+    "expected_return": float,
+    "variance": float,
+    "volatility": float,
+})
+
+MinimumVarianceWeightResult = TypedDict("MinimumVarianceWeightResult", {
+    "w1": Optional[float],
+    "note": str,
+})
+
+TargetReturnWeightResult = TypedDict("TargetReturnWeightResult", {
+    "w1": Optional[float],
+    "note": str,
+})
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def root(x: Fraction) -&gt; Decimal:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return (Decimal(x.numerator)/Decimal(x.denominator)).sqrt()
+
+def finite(x: object) -&gt; bool:
+    try:
+        exact(x)
+    except ValueError:
+        return False
+    return True
+
+def _parameters(mu1: float, mu2: float, sigma1: float, sigma2: float, rho: float) -&gt; tuple[Fraction, ...]:
+    values=tuple(exact(x) for x in (mu1,mu2,sigma1,sigma2,rho))
+    if values[2]&lt;0 or values[3]&lt;0 or not -1&lt;=values[4]&lt;=1:
+        raise ValueError("nonnegative volatilities and correlation in [-1,1] required")
+    return values
+
+def validate(mu1: float, mu2: float, sigma1: float, sigma2: float, rho: float) -&gt; None:
+    _parameters(mu1,mu2,sigma1,sigma2,rho)
+
+def portfolio(w: float, mu1: float, mu2: float, sigma1: float, sigma2: float, rho: float, allow_short: bool = False) -&gt; PortfolioResult:
+    exact_mu1,exact_mu2,s1,s2,exact_rho=_parameters(mu1,mu2,sigma1,sigma2,rho)
+    if type(allow_short) is not bool:
+        raise ValueError("allow_short must be boolean")
+    exact_w=exact(w);v=1-exact_w
+    if not allow_short and not 0&lt;=exact_w&lt;=1:
+        raise ValueError("invalid long-only weight")
+    displayed=[report(exact_w),report(v)]
+    if not math.isclose(math.fsum(displayed),1,rel_tol=0,abs_tol=1e-10):
+        raise ValueError("reported weights lose unit-budget reconciliation")
+    expected=exact_w*exact_mu1+v*exact_mu2
+    variance=(exact_w*s1)**2+(v*s2)**2+2*exact_w*v*s1*s2*exact_rho
+    if variance&lt;0:
+        raise ValueError("negative exact variance")
+    return {"w1":displayed[0],"w2":displayed[1],"expected_return":report(expected),
+            "variance":report(variance),"volatility":report(root(variance))}
+
+def minimum_variance_weight(sigma1: float, sigma2: float, rho: float, long_only: bool = True) -&gt; MinimumVarianceWeightResult:
+    _,_,s1,s2,exact_rho=_parameters(0,0,sigma1,sigma2,rho)
+    if type(long_only) is not bool:
+        raise ValueError("long_only must be boolean")
+    denominator=s1*s1+s2*s2-2*s1*s2*exact_rho
+    if denominator==0:
+        return {"w1":None,"note":"all weights have identical variance"}
+    w=(s2*s2-s1*s2*exact_rho)/denominator
+    if long_only:
+        w=min(Fraction(1),max(Fraction(0),w))
+    return {"w1":report(w),"note":"long-only optimum" if long_only else "unconstrained optimum"}
+
+def target_return_weight(target: float, mu1: float, mu2: float, long_only: bool = True) -&gt; TargetReturnWeightResult:
+    exact_target,exact_mu1,exact_mu2=(exact(x) for x in (target,mu1,mu2))
+    if type(long_only) is not bool:
+        raise ValueError("long_only must be boolean")
+    if exact_mu1==exact_mu2:
+        if exact_target==exact_mu1:
+            return {"w1":None,"note":"any fully invested weight matches target"}
+        raise ValueError("target unattainable for equal expected returns")
+    w=(exact_target-exact_mu2)/(exact_mu1-exact_mu2)
+    if long_only and not 0&lt;=w&lt;=1:
+        raise ValueError("target outside long-only attainable range")
+    return {"w1":report(w),"note":"target-return weight"}
+
+def frontier(mu1: float, mu2: float, sigma1: float, sigma2: float, rho: float, steps: int = 10) -&gt; list[PortfolioResult]:
+    if type(steps) is not int or steps&lt;1:
+        raise ValueError("positive integer steps required")
+    return [portfolio(i/steps,mu1,mu2,sigma1,sigma2,rho) for i in range(steps+1)]
+
+class TwoAssetTests(unittest.TestCase):
+    def test_01_expected(self) -&gt; None: self.assertAlmostEqual(portfolio(.6,.08,.04,.2,.3,1/6)["expected_return"],.064)
+    def test_02_variance(self) -&gt; None: self.assertAlmostEqual(portfolio(.6,.08,.04,.2,.3,1/6)["variance"],.0336)
+    def test_03_volatility(self) -&gt; None: self.assertAlmostEqual(portfolio(.6,.08,.04,.2,.3,1/6)["volatility"],math.sqrt(.0336))
+    def test_04_zero_corr(self) -&gt; None: self.assertAlmostEqual(portfolio(.5,0,0,.2,.2,0)["variance"],.02)
+    def test_05_perfect_pos(self) -&gt; None: self.assertAlmostEqual(portfolio(.5,0,0,.2,.2,1)["volatility"],.2)
+    def test_06_perfect_neg(self) -&gt; None: self.assertAlmostEqual(portfolio(.5,0,0,.2,.2,-1)["volatility"],0)
+    def test_07_min_variance(self) -&gt; None:
+        weight=minimum_variance_weight(.2,.3,0)["w1"]
+        assert weight is not None
+        self.assertAlmostEqual(weight,.09/.13)
+    def test_08_min_variance_boundary(self) -&gt; None: self.assertEqual(minimum_variance_weight(.1,.2,1)["w1"],1)
+    def test_09_target(self) -&gt; None:
+        weight=target_return_weight(.07,.09,.05)["w1"]
+        assert weight is not None
+        self.assertAlmostEqual(weight,.5)
+    def test_10_frontier(self) -&gt; None: self.assertEqual(len(frontier(.08,.04,.2,.3,0,10)),11)
+    def test_11_short(self) -&gt; None: self.assertAlmostEqual(portfolio(1.2,.1,.05,.2,.3,0,True)["expected_return"],.11)
+    def test_12_invalid(self) -&gt; None:
+        degenerate = minimum_variance_weight(.2,.2,1)
+        self.assertIsNone(degenerate["w1"])
+        self.assertEqual(degenerate["note"], "all weights have identical variance")
+        for fn in (lambda:portfolio(-.1,0,0,.2,.3,0),
+                   lambda:portfolio(.5,0,0,.2,.3,2),
+                   lambda:target_return_weight(.1,.09,.05),
+                   lambda:frontier(0,0,.2,.2,0,0)):
+            with self.assertRaises(ValueError):fn()
+
+if __name__=="__main__":
+    print("Example:",portfolio(.6,.08,.04,.2,.3,1/6))
+    print("Minimum variance:",minimum_variance_weight(.2,.3,0))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python two_asset_portfolios.py
+python -m compileall -q two_asset_portfolios.py</code></pre>
+<p><strong>Numeric and model boundary:</strong> Inputs use integer/displayed-decimal rational intermediates and 80-digit Decimal roots before float output. Every required float field must remain finite and preserve nonzero exact values, or <code>ValueError</code> is deliberate. <code>portfolio</code> returns both variance and SD, so an unreportable variance rejects that whole result even when SD alone could be reported. Reported weight pairs must reconcile to one within absolute <code>1e-10</code>; signed exposures too large to retain that budget in displayed floats reject. Short/long-only policy controls must be booleans.</p>
+<p>For valid two-asset nonnegative volatilities and rho in [-1,1], the covariance model is PSD; no tolerance expands that correlation interval. Minimum-variance and target-return degeneracy use exact denominators/equality under the declared input policy, not fixed absolute floors that erase small distinct models. Both zero volatilities are degenerate for any allowed rho. A tiny positive optimizer denominator remains a valid mathematical problem; exact arithmetic does not remove its economic sensitivity. An allocation returned by an optimizer/target solver may require subsequent reporting/feasibility checks when passed into <code>portfolio</code>.</p>
+<p>Scoped source execution, all lab/answer records and baseline failures: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-two-asset-review/README.md">Section 16.9 review</a>. Input estimation accuracy, actual source timing/FX/NAV alignment, costs/financing and independent acceptance remain outside scope.</p>
+<h2 id="16-hands-on-lab--build-a-two-asset-opportunity-set">16. Hands-on lab — Build a two-asset opportunity set</h2>
+<p><strong>Scenario:</strong> Two hypothetical assets A and B with μ_A=.08, μ_B=.04, σ_A=.2, σ_B=.3, and ρ=1/6.</p>
+<ol type="1">
+<li>Fix fictional asset order [A,B], a shared hypothetical one-period horizon, common fictional USD and decimal simple-return means/SD. No real dates, estimator window or calibration are supplied.</li>
+<li>Compute covariance c=.01.</li>
+<li>Calculate expected return at w=.6.</li>
+<li>Calculate portfolio variance and volatility at w=.6.</li>
+<li>Generate portfolio weights from 0 to 1 in increments of .1.</li>
+<li>Calculate expected return and volatility at each weight.</li>
+<li>In the original rho=1/6 model, identify grid minimum w_A=.7 with variance .0319.</li>
+<li>For that same original model, compute w_A=8/11≈.7272727, w_B=3/11 and minimum variance 7/220≈.03181818. The separate zero-correlation worked example uses 9/13, not 8/11.</li>
+<li>Compare the grid minimum with the analytical optimum.</li>
+<li>Solve for 6% expected return using the original means [.08,.04]: w_A=.5. This is separate from the 7% target exercise using means [.09,.05].</li>
+<li>Repeat with rho 0,+1,−1, retaining original means/SDs and grid: analytic long-only w_A values are 9/13,1,.6; grid minima .7,1,.6. Rho−1 gives an ideal exact hedge. All three two-asset correlation models are mathematically valid; financing and real-world persistence are not established.</li>
+<li>Preserve separately labelled fixtures, constraints, input/listing hashes, actual outputs, source revision and scoped limits. Economic conditioning and uncertainty remain even after numerical correction.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> At w=.6, expected return=6.4%, variance=.0336, volatility≈18.33%.</p>
+<h2 id="17-thirty-worked-exercises">17. Thirty worked exercises</h2>
+<h3 id="exercise-01--expected-return">Exercise 01 — Expected return</h3>
+<p><strong>Question:</strong> w=.6, μA=.08, μB=.04.</p>
+<p><strong>Worked solution:</strong> 6.4%.</p>
+<h3 id="exercise-02--covariance">Exercise 02 — Covariance</h3>
+<p><strong>Question:</strong> σA=.2, σB=.3, ρ=1/6.</p>
+<p><strong>Worked solution:</strong> .01.</p>
+<h3 id="exercise-03--portfolio-variance">Exercise 03 — Portfolio variance</h3>
+<p><strong>Question:</strong> w=.6, Σ=[[.04,.01],[.01,.09]].</p>
+<p><strong>Worked solution:</strong> .0336.</p>
+<h3 id="exercise-04--portfolio-volatility">Exercise 04 — Portfolio volatility</h3>
+<p><strong>Question:</strong> Previous.</p>
+<p><strong>Worked solution:</strong> √.0336≈18.33%.</p>
+<h3 id="exercise-05--all-a">Exercise 05 — All A</h3>
+<p><strong>Question:</strong> w=1.</p>
+<p><strong>Worked solution:</strong> Expected return μA; variance σA².</p>
+<h3 id="exercise-06--all-b">Exercise 06 — All B</h3>
+<p><strong>Question:</strong> w=0.</p>
+<p><strong>Worked solution:</strong> Expected return μB; variance σB².</p>
+<h3 id="exercise-07--equal-volatility-uncorrelated">Exercise 07 — Equal volatility, uncorrelated</h3>
+<p><strong>Question:</strong> σA=σB=.2, w=.5.</p>
+<p><strong>Worked solution:</strong> Variance .02.</p>
+<h3 id="exercise-08--perfect-positive-correlation">Exercise 08 — Perfect positive correlation</h3>
+<p><strong>Question:</strong> σA=σB=.2, w=.5.</p>
+<p><strong>Worked solution:</strong> Volatility .2.</p>
+<h3 id="exercise-09--perfect-negative-correlation">Exercise 09 — Perfect negative correlation</h3>
+<p><strong>Question:</strong> σA=σB=.2, w=.5.</p>
+<p><strong>Worked solution:</strong> Volatility 0.</p>
+<h3 id="exercise-10--target-return">Exercise 10 — Target return</h3>
+<p><strong>Question:</strong> μA=.09, μB=.05, target=.07.</p>
+<p><strong>Worked solution:</strong> wA=.5.</p>
+<h3 id="exercise-11--unattainable-target">Exercise 11 — Unattainable target</h3>
+<p><strong>Question:</strong> Same assets, target=.12, long-only.</p>
+<p><strong>Worked solution:</strong> Not attainable.</p>
+<h3 id="exercise-12--zero-correlation-minimum-variance">Exercise 12 — Zero correlation minimum variance</h3>
+<p><strong>Question:</strong> σA=.2, σB=.3.</p>
+<p><strong>Worked solution:</strong> wA=.09/.13≈.6923077.</p>
+<h3 id="exercise-13--minimum-variance-b-weight">Exercise 13 — Minimum variance B weight</h3>
+<p><strong>Question:</strong> Previous.</p>
+<p><strong>Worked solution:</strong> wB=.04/.13≈.3076923.</p>
+<h3 id="exercise-14--minimum-variance-portfolio">Exercise 14 — Minimum variance portfolio</h3>
+<p><strong>Question:</strong> Previous.</p>
+<p><strong>Worked solution:</strong> Variance≈.0276923; volatility≈16.64%.</p>
+<h3 id="exercise-15--perfect-correlation-boundary">Exercise 15 — Perfect correlation boundary</h3>
+<p><strong>Question:</strong> σA=.1, σB=.2, ρ=1.</p>
+<p><strong>Worked solution:</strong> Long-only min variance wA=1.</p>
+<h3 id="exercise-16--identical-assets">Exercise 16 — Identical assets</h3>
+<p><strong>Question:</strong> σA=σB=.2, ρ=1.</p>
+<p><strong>Worked solution:</strong> Every fully invested weight has the same variance.</p>
+<h3 id="exercise-17--correlation-sensitivity">Exercise 17 — Correlation sensitivity</h3>
+<p><strong>Question:</strong> w=.5, σA=.2, σB=.3.</p>
+<p><strong>Worked solution:</strong> ∂variance/∂ρ=2(.5)(.5)(.2)(.3)=.03.</p>
+<h3 id="exercise-18--short-exposure">Exercise 18 — Short exposure</h3>
+<p><strong>Question:</strong> wA=1.2, wB=−.2, μA=.1, μB=.05.</p>
+<p><strong>Worked solution:</strong> Expected return=.11 before costs.</p>
+<h3 id="exercise-19--weight-normalization">Exercise 19 — Weight normalization</h3>
+<p><strong>Question:</strong> wA=.3.</p>
+<p><strong>Worked solution:</strong> wB=.7.</p>
+<h3 id="exercise-20--grid-points">Exercise 20 — Grid points</h3>
+<p><strong>Question:</strong> steps=10 from 0 to 1 inclusive.</p>
+<p><strong>Worked solution:</strong> 11 portfolios.</p>
+<h3 id="exercise-21--efficient-branch">Exercise 21 — Efficient branch</h3>
+<p><strong>Question:</strong> μA&gt;μB and both long-only.</p>
+<p><strong>Worked solution:</strong> For unequal means with μA&gt;μB and an interior long-only minimum w*, the branch w≥w* is efficient within this two-asset model; w&lt;w* is dominated by w*. Boundary minima and equal means require separate analysis.</p>
+<h3 id="exercise-22--dominance">Exercise 22 — Dominance</h3>
+<p><strong>Question:</strong> Same return, lower variance.</p>
+<p><strong>Worked solution:</strong> Lower-variance portfolio dominates.</p>
+<h3 id="exercise-23--correlation-vs-independence">Exercise 23 — Correlation vs independence</h3>
+<p><strong>Question:</strong> ρ=0.</p>
+<p><strong>Worked solution:</strong> Uncorrelated does not necessarily mean independent.</p>
+<h3 id="exercise-24--return-uncertainty">Exercise 24 — Return uncertainty</h3>
+<p><strong>Question:</strong> Expected returns from estimates.</p>
+<p><strong>Worked solution:</strong> Frontier depends on uncertain inputs.</p>
+<h3 id="exercise-25--rebalancing">Exercise 25 — Rebalancing</h3>
+<p><strong>Question:</strong> Weights change after asset price moves.</p>
+<p><strong>Worked solution:</strong> Recompute expected return and variance using current weights.</p>
+<h3 id="exercise-26--annualization">Exercise 26 — Annualization</h3>
+<p><strong>Question:</strong> Daily covariance matrix.</p>
+<p><strong>Worked solution:</strong> Use consistent daily return assumptions before annualizing.</p>
+<h3 id="exercise-27--transaction-costs">Exercise 27 — Transaction costs</h3>
+<p><strong>Question:</strong> Rebalance each period.</p>
+<p><strong>Worked solution:</strong> Net realized performance may be below frictionless frontier.</p>
+<h3 id="exercise-28--nonlinear-instruments">Exercise 28 — Nonlinear instruments</h3>
+<p><strong>Question:</strong> Option position.</p>
+<p><strong>Worked solution:</strong> Linear covariance approximation may omit gamma risk.</p>
+<h3 id="exercise-29--currency">Exercise 29 — Currency</h3>
+<p><strong>Question:</strong> Asset A USD, B EUR.</p>
+<p><strong>Worked solution:</strong> Convert returns to common base currency.</p>
+<h3 id="exercise-30--sample-covariance">Exercise 30 — Sample covariance</h3>
+<p><strong>Question:</strong> Few observations.</p>
+<p><strong>Worked solution:</strong> Optimizer can be unstable due to estimation error.</p>
+<h2 id="18-troubleshooting">18. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Variance differs from expectation</td>
+<td>Covariance or units wrong</td>
+<td>Recompute σ_Aσ_Bρ</td>
+</tr>
+<tr class="even">
+<td>Minimum-variance weight outside [0,1]</td>
+<td>Unconstrained solution</td>
+<td>Apply long-only bounds</td>
+</tr>
+<tr class="odd">
+<td>Division by zero in optimizer</td>
+<td>Degenerate covariance</td>
+<td>Detect equal-risk case</td>
+</tr>
+<tr class="even">
+<td>Target-return solver fails</td>
+<td>Equal expected returns or infeasible target</td>
+<td>Check target and constraints</td>
+</tr>
+<tr class="odd">
+<td>Frontier looks unexpectedly linear</td>
+<td>Perfect correlation or incorrect formula</td>
+<td>Verify correlation and cross term</td>
+</tr>
+<tr class="even">
+<td>Negative variance</td>
+<td>Invalid correlation or numerical error</td>
+<td>Validate PSD and calculations</td>
+</tr>
+<tr class="odd">
+<td>Backtest frontier underperforms</td>
+<td>Estimation error or regime shift</td>
+<td>Stress-test inputs</td>
+</tr>
+<tr class="even">
+<td>Short portfolio returns too high</td>
+<td>Financing and trading costs omitted</td>
+<td>Model net returns</td>
+</tr>
+<tr class="odd">
+<td>Currency mix distorts covariance</td>
+<td>Inconsistent FX basis</td>
+<td>Convert to common currency</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="19-publication-status">19. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.10 — Multi-Asset Portfolios.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">NumPy covariance</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings independent of the caller's Decimal context. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-portfolio-sibling-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="16.08-diversification.html">Previous · 16.8 — Diversification</a><a href="16.10-multi-asset-portfolios.html">Next · 16.10 — Multi-Asset Portfolios</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

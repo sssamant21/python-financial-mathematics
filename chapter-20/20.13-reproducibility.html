@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.13 — Reproducibility</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="2013--reproducibility">20.13 — Reproducibility</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Identify the information needed to replay a financial calculation; distinguish exact from tolerance-based agreement; preserve input provenance and environment details; manage random streams; and design a minimal, safe run manifest.</p>
+<h2 id="1-what-reproducibility-means">1. What reproducibility means</h2>
+<p>A reproducible calculation can be rerun with recorded code, inputs, configuration and environment, and the result compared against retained evidence. Agreement can mean identical bytes or agreement within a justified numerical tolerance. State the target explicitly. Reproducing an incorrect calculation does not make its financial assumptions correct.</p>
+<p>For equally spaced cash flows, the effective rate applies per period and the first flow occurs at time zero:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>NPV</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mfrac><msub><mi>C</mi><mi>t</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{NPV}=\sum_{t=0}^{n}\frac{C_t}{(1+r)^t}.</annotation></semantics></math></span></p>
+<p>For −100 now and 110 one period later at 10%, the exact NPV is zero. A binary floating-point implementation may return a tiny nonzero value. Compare with an absolute tolerance in the cash-flow currency; relative tolerance alone is unhelpful for a zero benchmark.</p>
+<h2 id="2-identify-the-calculation">2. Identify the calculation</h2>
+<p>Record the repository and commit, any uncommitted changes, command or entry point, relevant configuration, valuation date, financial conventions and output identity. A branch name can move. A commit does not identify an uncommitted modification, external data, environment variables or runtime dependencies.</p>
+<p>State currency, units, timing, day count, compounding, price type, rounding and treatment of fees or missing observations where they matter. Make assumptions explicit enough for another person to reconstruct the calculation.</p>
+<h2 id="3-preserve-data-and-provenance">3. Preserve data and provenance</h2>
+<p>Retain an immutable input snapshot where rights and controls permit. Record its source, retrieval time, as-of and availability times, revision, schema, transformations and content digest. A digest verifies candidate bytes; it does not recover missing data, establish correctness or guarantee that data were available at the valuation time.</p>
+<p>Historical market data may be revised. Use the dataset actually available at the simulated decision time when evaluating a backtest, and disclose any missing provenance. A digest of predictable sensitive data may itself leak information through guessing; restrict it appropriately.</p>
+<h2 id="4-capture-the-environment">4. Capture the environment</h2>
+<p>Record Python and dependency versions, lockfiles and package artifact hashes when available, operating system, architecture, relevant numerical libraries and non-secret settings. Retain installation instructions and, where appropriate, container images or artifacts. Pinning versions alone cannot guarantee that packages remain available or behave identically across platforms.</p>
+<p>Floating-point summation order, processor instructions, parallel libraries and solver settings can change results. Define financially meaningful absolute and relative tolerances and investigate differences rather than silently accepting every deviation.</p>
+<h2 id="5-randomness-and-parallel-work">5. Randomness and parallel work</h2>
+<p>For simulations record the generator implementation, version, seed or initial state, number and order of draws, distribution parameters and stream allocation. An explicit local generator avoids accidental interference from unrelated code. A seed alone is not a universal cross-version or cross-library guarantee. Parallel scheduling and worker count can change stream consumption; define deterministic independent streams and retain their allocation.</p>
+<p>A reproducible simulation is still subject to sampling error and model risk. Record sample size and uncertainty alongside the estimate.</p>
+<h2 id="6-evidence-and-safe-manifests">6. Evidence and safe manifests</h2>
+<p>Retain the command, actual output, test results, run time and code/data identities. Separate a declared test from one that actually ran. Do not store passwords, access tokens or confidential raw data in a public manifest; apply access controls and retention rules to sensitive artifacts. A hash is an identity check, not an anonymization technique.</p>
+<p>The following example hashes deterministic JSON bytes for a small synthetic NPV input. It records a supplied revision label and Python version. It does not capture a full environment, verify the revision, retain external data or guarantee replay on another machine.</p>
+<h2 id="7-reference-implementation">7. Reference implementation</h2>
+<p>Save as <code>reproducible_npv.py</code>. Use synthetic data. Order determines the payment dates. For example, at 10%, [−100, 110] breaks even, while [110, −100] gives about 19.09. Sorting cash flows to make a digest repeatable would change the valuation.</p>
+<p>Following Section 20.8, both public functions reject direct mappings, sets, text and buffers. They accept up to 1,000 ordered payments and read at most one extra item to detect overflow. This example requires finite built-in floats. The run captures one list for both the digest and NPV. An iterator can hide an unordered source, so callers still need to verify chronology. The count limit does not bound waiting time or memory per item.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from typing import TypedDict, cast
+from collections.abc import Iterable, Mapping, Set
+from itertools import islice
+from array import array
+import sys
+import hashlib
+import json
+import math
+import platform
+import unittest
+
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def exports_buffer(value: object) -&gt; bool:
+    if sys.version_info &gt;= (3, 12):
+        from collections.abc import Buffer
+
+        return isinstance(value, Buffer)
+    # Earlier versions have no Buffer ABC. Probe without iterating.
+    from typing import TYPE_CHECKING
+
+    if TYPE_CHECKING:
+        from typing_extensions import Buffer as LegacyBuffer
+    try:
+        # The cast permits the probe. Only a successful call establishes support.
+        view = memoryview(cast("LegacyBuffer", value))
+    except TypeError:
+        return False
+    view.release()
+    return True
+
+
+def _validated(cashflows: Iterable[float], rate: float) -&gt; list[float]:
+    if type(rate) is not float or not math.isfinite(rate) or rate &lt;= -1:
+        raise ValueError("finite float rate &gt; -1 required")
+    if cashflows is None:
+        raise ValueError("cash flows required")
+    if isinstance(cashflows, (Mapping, Set, str, bytes, bytearray, memoryview)) or exports_buffer(
+        cashflows
+    ):
+        raise ValueError(
+            "ordered cash-flow iterable required; mappings, sets, text and buffers are not supported"
+        )
+    try:
+        iterator = iter(cashflows)
+    except TypeError as exc:
+        raise ValueError("cash flows must be iterable") from exc
+    # Later iterator failures are not misclassified as noniterability.
+    # Read one extra item to detect an exceeded teaching count bound.
+    flows = list(islice(iterator, 1001))
+    if len(flows) &gt; 1000:
+        raise ValueError("cash-flow count exceeds the supported limit of 1000")
+    if not flows or not all(type(x) is float and math.isfinite(x) for x in flows):
+        raise ValueError("nonempty finite float cash flows required")
+    return flows
+
+
+def input_bytes(flows: Iterable[float], rate: float) -&gt; bytes:
+    """Encode ordered, validated payments using the example's JSON convention."""
+    return _encode(_validated(flows, rate), rate)
+
+
+def _encode(values: list[float], rate: float) -&gt; bytes:
+    payload = {"cashflows": values, "rate": rate}
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
+
+
+class RunReport(TypedDict):
+    npv: float
+    manifest: dict[str, str]
+
+
+def run(flows: Iterable[float], rate: float, revision: str) -&gt; RunReport:
+    """Return NPV and a minimal manifest; revision is an unverified label."""
+    if not isinstance(revision, str) or not revision.strip():
+        raise ValueError("nonempty revision required")
+    values = _validated(flows, rate)
+    raw = _encode(values, rate)
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(values))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("calculation outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite result")
+    return {
+        "npv": result,
+        "manifest": {
+            "input_sha256": hashlib.sha256(raw).hexdigest(),
+            "revision": revision,
+            "python": platform.python_version(),
+            "model": "periodic-npv-v1",
+            "convention": "first flow at time zero; effective rate per period",
+        },
+    }
+
+
+class ReproducibilityTests(unittest.TestCase):
+    def test_known_value(self) -&gt; None:
+        self.assertEqual(run([0.0] * 550 + [2.0**1000], 3.0, "scale")["npv"], 2.0**-100)
+        self.assertEqual(run([0.0] * 550 + [2.0**-1000], -0.75, "scale")["npv"], 2.0**100)
+        self.assertTrue(
+            math.isclose(
+                run([-100.0, 110.0], 0.1, "demo")["npv"], 0.0, rel_tol=0, abs_tol=1e-10
+            )
+        )
+
+    def test_repeat_digest(self) -&gt; None:
+        flows = [-100.0, 110.0]
+        expected = b'{"cashflows":[-100.0,110.0],"rate":0.1}'
+        self.assertEqual(input_bytes(flows, 0.1), expected)
+        for source in (flows, iter(flows)):
+            report = run(source, 0.1, "v1")
+            self.assertEqual(
+                report["manifest"]["input_sha256"], hashlib.sha256(expected).hexdigest()
+            )
+            self.assertAlmostEqual(report["npv"], 0.0, delta=1e-10)
+
+    def test_reject_structural_inputs(self) -&gt; None:
+        for bad in ({110.0: -100.0}, {110.0, -100.0}, array("d", [110.0, -100.0])):
+            source = cast(Iterable[float], bad)
+            with self.assertRaises(ValueError):
+                input_bytes(source, 0.1)
+            with self.assertRaises(ValueError):
+                run(source, 0.1, "v1")
+
+    def test_limit_and_read_ahead(self) -&gt; None:
+        self.assertEqual(run([1.0] * 1000, 0.0, "v1")["npv"], 1000.0)
+        source = map(float, range(1002))
+        with self.assertRaises(ValueError):
+            run(source, 0.0, "v1")
+        self.assertEqual(next(source), 1001.0)
+
+    def test_rate_before_read(self) -&gt; None:
+        source = iter([3.0])
+        with self.assertRaises(ValueError):
+            run(source, -1.0, "v1")
+        self.assertEqual(next(source), 3.0)
+
+    def test_order_changes_value(self) -&gt; None:
+        self.assertAlmostEqual(run([110.0, -100.0], 0.1, "v1")["npv"], 210 / 11)
+
+
+    def test_digest_changes(self) -&gt; None:
+        a = run([1.0, 2.0], 0.1, "x")["manifest"]["input_sha256"]
+        b = run([1.0, 3.0], 0.1, "x")["manifest"]["input_sha256"]
+        self.assertNotEqual(a, b)
+
+    def test_order_matters(self) -&gt; None:
+        self.assertNotEqual(input_bytes([1.0, 2.0], 0.1), input_bytes([2.0, 1.0], 0.1))
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(run([1.0, 2.0], 0.0, "x")["npv"], 3.0)
+
+    def test_negative_rate(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(run([0.0, 95.0], -0.05, "x")["npv"], 100.0, rel_tol=0, abs_tol=1e-10)
+        )
+
+    def test_generator(self) -&gt; None:
+        self.assertEqual(run(iter([1.0, 2.0]), 0.0, "x")["npv"], 3.0)
+
+    def test_empty_flows(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run([], 0.1, "x")
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run([1.0], -1.0, "x")
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run([float("nan")], 0.1, "x")
+
+    def test_integer_rejected(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run([1], 0.1, "x")
+
+    def test_revision_required(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            run([1.0], 0.1, " ")
+
+
+if __name__ == "__main__":
+    print(run([-100.0, 110.0], 0.1, "synthetic-demo"))
+    unittest.main(verbosity=2)</code></pre>
+<p>The input digest identifies this example's serialized bytes, not the complete run. Identical decimal values may have distinct representations, such as negative zero; the serialization is specific to this implementation and its environment, not a universal JSON canonicalization standard. The calculation uses floats, rejects integers and booleans, and does not model dates, currencies, fees or taxes. Underflow and cancellation remain possible.</p>
+<p>During deferred QA, run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python reproducible_npv.py
+python -m compileall -q reproducible_npv.py</code></pre>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-20-repro-review/README.md">earlier reproducibility review</a> covers the original 12 tests. The current suite checks the input bytes, digest, ordering and consumption limits. Same-runtime replay cannot verify the supplied revision or establish cross-platform reproducibility.</p>
+<h2 id="8-twelve-step-hands-on-lab">8. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define a synthetic periodic cash-flow scenario and its units.</li>
+<li>Calculate an independent NPV benchmark.</li>
+<li>Save the example and identify the code revision and local changes.</li>
+<li>Record Python version and relevant platform details.</li>
+<li>Record the period rate, time-zero convention and valuation date.</li>
+<li>Serialize the inputs and retain the exact bytes.</li>
+<li>Calculate and record their SHA-256 digest.</li>
+<li>Run the calculation and preserve the actual output and command.</li>
+<li>Replay with the same inputs and compare using a justified tolerance.</li>
+<li>Change one flow and compare the input digest.</li>
+<li>Identify missing dependencies, provenance, access controls and assumptions.</li>
+<li>Run the tests during QA, preserve their actual output and record any discrepancies.</li>
+</ol>
+<h2 id="9-forty-worked-exercises">9. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Replay:</strong> What must accompany code? <strong>Answer:</strong> Inputs, configuration, environment and conventions.</li>
+<li><strong>Revision:</strong> Is a branch name enough? <strong>Answer:</strong> No; a commit identifies the revision more precisely.</li>
+<li><strong>Dirty tree:</strong> Why record uncommitted changes? <strong>Answer:</strong> The commit alone does not identify the executed code.</li>
+<li><strong>Dependencies:</strong> Why record versions? <strong>Answer:</strong> Changes may alter behavior or availability.</li>
+<li><strong>Platform:</strong> Why record architecture? <strong>Answer:</strong> Numerical behavior can depend on hardware and libraries.</li>
+<li><strong>Input hash:</strong> What does a SHA-256 digest identify? <strong>Answer:</strong> The exact bytes hashed, subject to collision assumptions.</li>
+<li><strong>Hash:</strong> Does a digest recover missing data? <strong>Answer:</strong> No.</li>
+<li><strong>Data:</strong> Why keep a snapshot? <strong>Answer:</strong> A source may change or be revised.</li>
+<li><strong>Time:</strong> Why record availability time? <strong>Answer:</strong> It helps prevent future information leaking into a historical analysis.</li>
+<li><strong>Calendar:</strong> Can a calendar revision change results? <strong>Answer:</strong> Yes, payment dates and schedules may change.</li>
+<li><strong>Rate:</strong> What does 0.05 mean here? <strong>Answer:</strong> A 5% effective rate per period.</li>
+<li><strong>Cash flows:</strong> When is the first flow? <strong>Answer:</strong> At time zero.</li>
+<li><strong>NPV:</strong> What is the exact NPV of −100 then 110 at 10%? <strong>Answer:</strong> Zero.</li>
+<li><strong>Seed:</strong> Does a seed prove a model is valid? <strong>Answer:</strong> No.</li>
+<li><strong>Generator:</strong> Why name the algorithm and version? <strong>Answer:</strong> A seed alone may not specify a stream across implementations.</li>
+<li><strong>Parallel simulation:</strong> Why allocate independent streams deliberately? <strong>Answer:</strong> Scheduling can change which worker consumes which draws.</li>
+<li><strong>Rounding:</strong> Why record the rounding policy? <strong>Answer:</strong> Different policies can change reported or settled amounts.</li>
+<li><strong>Float:</strong> Must replay be bitwise identical everywhere? <strong>Answer:</strong> No; use justified numerical tolerances where appropriate.</li>
+<li><strong>Summation:</strong> Can order matter? <strong>Answer:</strong> Yes, floating-point addition is not associative.</li>
+<li><strong>Configuration:</strong> Why include valuation date? <strong>Answer:</strong> It determines which data and assumptions apply.</li>
+<li><strong>Currency:</strong> Why include currency? <strong>Answer:</strong> A bare monetary value has ambiguous meaning.</li>
+<li><strong>Tolerance:</strong> Should one tolerance fit every quantity? <strong>Answer:</strong> No; units and scale matter.</li>
+<li><strong>Secrets:</strong> Should credentials be in a manifest? <strong>Answer:</strong> No; record a safe reference if needed.</li>
+<li><strong>Privacy:</strong> Can a hash be sensitive? <strong>Answer:</strong> Yes; low-entropy inputs can be guessed and checked.</li>
+<li><strong>Snapshot:</strong> Is an external URL a permanent snapshot? <strong>Answer:</strong> No; its content can change or disappear.</li>
+<li><strong>Serialization:</strong> Why define canonical bytes? <strong>Answer:</strong> Equivalent objects can otherwise serialize differently.</li>
+<li><strong>NaN:</strong> Why reject nonfinite JSON values in this example? <strong>Answer:</strong> They are unsuitable for the stated finite input contract.</li>
+<li><strong>Hash change:</strong> What if one input byte changes? <strong>Answer:</strong> The digest will normally change.</li>
+<li><strong>Input order:</strong> Does cash-flow order matter? <strong>Answer:</strong> Yes; it defines timing.</li>
+<li><strong>Tests:</strong> Does the presence of tests establish execution? <strong>Answer:</strong> No; preserve actual results separately.</li>
+<li><strong>Logs:</strong> Do logs replace input data? <strong>Answer:</strong> No; they may omit essential values and conventions.</li>
+<li><strong>Model:</strong> Does deterministic output prove correctness? <strong>Answer:</strong> No; a repeatable error remains an error.</li>
+<li><strong>Version:</strong> Does pinning packages guarantee future installation? <strong>Answer:</strong> No; artifacts and platform compatibility also matter.</li>
+<li><strong>Lockfile:</strong> Why retain package hashes? <strong>Answer:</strong> They help identify and verify downloaded artifacts.</li>
+<li><strong>Output:</strong> Why preserve an output digest? <strong>Answer:</strong> It helps compare exact output bytes.</li>
+<li><strong>Revision history:</strong> Can corrected market data alter an old result? <strong>Answer:</strong> Yes; retain the as-of dataset and revision.</li>
+<li><strong>Dates:</strong> Is a date a time zone? <strong>Answer:</strong> No; record the relevant time and zone when needed.</li>
+<li><strong>Environment variable:</strong> Can an unrecorded setting change a run? <strong>Answer:</strong> Yes, so capture relevant non-secret configuration.</li>
+<li><strong>Replay failure:</strong> What should be investigated first? <strong>Answer:</strong> Differences in code, data, configuration and environment.</li>
+<li><strong>Independent review:</strong> Does reproducibility replace model validation? <strong>Answer:</strong> No; the financial assumptions still need review.</li>
+</ol>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input digest differs</td>
+<td>Changed bytes or serialization</td>
+<td>Compare snapshots and serialization rules</td>
+</tr>
+<tr class="even">
+<td>Same input, different NPV</td>
+<td>Code, environment or configuration changed</td>
+<td>Compare revision, runtime and numerical settings</td>
+</tr>
+<tr class="odd">
+<td>Same seed, different simulation</td>
+<td>Generator or draw order changed</td>
+<td>Check implementation, versions and stream allocation</td>
+</tr>
+<tr class="even">
+<td>Historical backtest changes</td>
+<td>Data revised</td>
+<td>Restore the as-of snapshot and provenance</td>
+</tr>
+<tr class="odd">
+<td>Identical outputs but wrong decision</td>
+<td>Incorrect convention or model</td>
+<td>Independently review financial assumptions</td>
+</tr>
+<tr class="even">
+<td>Test status unclear</td>
+<td>Reference code confused with executed tests</td>
+<td>Retain actual command and output</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-publication-status">11. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.14 — Model Validation vs. Software Validation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python hashlib</a></li>
+<li><a href="https://docs.python.org/3/library/json.html">Python json</a></li>
+<li><a href="https://docs.python.org/3/library/random.html#notes-on-reproducibility">Python random reproducibility notes</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/venv.html">Python virtual environments</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.12-documentation.html">Previous · 20.12 — Documentation</a><a href="20.14-model-validation-vs-software-validation.html">Next · 20.14 — Model Validation vs. Software Validation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

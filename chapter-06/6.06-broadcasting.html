@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.6 — Broadcasting</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="66--broadcasting">6.6 — Broadcasting</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="661-purpose">6.6.1 Purpose</h2>
+<p>Broadcasting lets arrays with compatible shapes participate in one calculation. In financial work, the important question is which axis each quantity is meant to vary along.</p>
+<p>This section constructs a scenario-by-position table of synthetic price-only changes. It introduces singleton axes deliberately, checks an allocation budget, and compares the result with nested scalar arithmetic. No portfolio aggregation or scenario probability is implied.</p>
+<h2 id="662-learning-objectives">6.6.2 Learning Objectives</h2>
+<ol type="1">
+<li>Predict broadcast output shapes before calculating.</li>
+<li>Use explicit singleton axes for scenario and position roles.</li>
+<li>Detect silent errors when different axis lengths happen to match.</li>
+<li>Distinguish broadcast input views from allocated arithmetic outputs.</li>
+<li>Validate domain, numerical behavior, and output size.</li>
+<li>Preserve the financial scope of a common-shock experiment.</li>
+</ol>
+<h2 id="663-shape-compatibility">6.6.3 Shape Compatibility</h2>
+<p>Compare dimensions from the right. Aligned dimensions must match or one must be 1; missing leading dimensions act as 1. Compatibility permits an operation, but does not establish its business meaning.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Shapes</th>
+<th>Broadcast result</th>
+<th>Interpretation to review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(3,) and ()</td>
+<td>(3,)</td>
+<td>One scalar applied to three positions</td>
+</tr>
+<tr class="even">
+<td>(4, 3) and (3,)</td>
+<td>(4, 3)</td>
+<td>A position vector reused across four rows</td>
+</tr>
+<tr class="odd">
+<td>(4, 1) and (1, 3)</td>
+<td>(4, 3)</td>
+<td>Four scenarios crossed with three positions</td>
+</tr>
+<tr class="even">
+<td>(4,) and (3,)</td>
+<td>Incompatible</td>
+<td>Neither dimension is singleton</td>
+</tr>
+<tr class="odd">
+<td>(3,) and (3,)</td>
+<td>(3,)</td>
+<td>Elementwise pairing, not all combinations</td>
+</tr>
+</tbody>
+</table>
+</div><p>Use np.broadcast_shapes to inspect compatibility without allocating a result table. The shape check itself cannot tell whether an axis means scenario, date, or instrument.</p>
+<h2 id="664-define-the-scenario-contract">6.6.4 Define the Scenario Contract</h2>
+<p>Carry forward signed fixed quantities q and nonnegative prices P from Section 6.5. For each scenario s, apply one common proportional price shock h_s to every instrument:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>′</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>P</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>h</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Δ</mi><msub><mi>V</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>h</mi><mi>s</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">P'_{s,i}=P_i(1+h_s),\qquad
+\Delta V_{s,i}=(q_iP_i)h_s.</annotation></semantics></math></span></p>
+<p>These equations define this experiment. Shocks are decimal fractions, not percentage-point shifts to a yield. A shock of -0.10 means a ten-percent price decrease. The lower bound -1 prevents a negative hypothetical price under this convention. There is no finite upper bound beyond representability and the output budget.</p>
+<p>The kernel calculates the second expression directly, using (q*P)*h. It does not build or return shocked prices, subtract two computed marks, or claim bitwise equivalence with alternative arithmetic orders.</p>
+<p>Quantities do not change. Fees, distributions, FX, financing, trades, margin, and corporate actions are excluded. A common proportional shock is an illustrative assumption, not a calibrated stress model, correlation model, or forecast. No probabilities or portfolio totals are supplied.</p>
+<h2 id="665-assign-axis-roles-explicitly">6.6.5 Assign Axis Roles Explicitly</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Incoming shape</th>
+<th>Calculation shape</th>
+<th>Axis meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>quantity</td>
+<td>(N,)</td>
+<td>Used to build marks (N,)</td>
+<td>Position</td>
+</tr>
+<tr class="even">
+<td>price</td>
+<td>(N,)</td>
+<td>Used to build marks (N,)</td>
+<td>Position</td>
+</tr>
+<tr class="odd">
+<td>marks = quantity*price</td>
+<td>(N,)</td>
+<td>(1, N)</td>
+<td>One reusable row of position marks</td>
+</tr>
+<tr class="even">
+<td>shocks</td>
+<td>(S,)</td>
+<td>(S, 1)</td>
+<td>One shock per scenario row</td>
+</tr>
+<tr class="odd">
+<td>output</td>
+<td>—</td>
+<td>(S, N)</td>
+<td>Scenario, position</td>
+</tr>
+</tbody>
+</table>
+</div><p><code>shocks[:, None]</code> introduces the position singleton axis. <code>marks[None, :]</code> introduces the scenario singleton axis. Their multiplication produces every scenario-position combination.</p>
+<p>The labels remain caller-owned. Align quantity and price identities before entering the kernel and retain shock labels in their original order. Shape compatibility cannot correct mislabeled or reordered data.</p>
+<h2 id="666-the-silent-equal-length-error">6.6.6 The Silent Equal-Length Error</h2>
+<p>Suppose there are three shocks and three positions. Writing <code>marks * shocks</code> produces shape (3,), pairing shock 0 with position 0, shock 1 with position 1, and shock 2 with position 2. It runs successfully but answers a different question from the required nine combinations.</p>
+<p>The tests include this equal-length trap and a four-scenario, two-position case. The unequal case helps expose accidental assumptions that a square fixture alone can hide. Check values, shape, and axis interpretation together.</p>
+<p>Do not transpose or reshape inputs solely to silence an error. Write the intended output-axis contract first and derive the singleton placement from it.</p>
+<h2 id="667-known-scenario-results">6.6.7 Known Scenario Results</h2>
+<p>Opening signed marks are [1000, -400, 0]. Apply shocks [-0.10, 0.00, 0.10].</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Scenario shock</th>
+<th>Long mark 1000</th>
+<th>Short mark -400</th>
+<th>Flat mark 0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>-0.10</td>
+<td>-100</td>
+<td>40</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>0.00</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>0.10</td>
+<td>100</td>
+<td>-40</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div><p>A negative quantity makes a negative opening mark under this simplified convention. Multiplying it by a negative shock gives a positive price-only change. This does not describe total account equity or cash proceeds.</p>
+<p>The output may display -0.0 in some zero entries because floating-point multiplication preserves a zero sign. This lab treats either zero sign as the same financial zero and does not normalize the stored result merely for display.</p>
+<h2 id="668-memory-and-ownership">6.6.8 Memory and Ownership</h2>
+<p>Broadcasting can reuse input values without explicitly tiling them into full tables. np.broadcast_to exposes a read-only view that can share underlying storage; the test verifies that relationship and rejects direct writes through the view.</p>
+<p>The arithmetic output is still allocated. A table with S scenarios and N positions contains S<em>N float64 entries, requiring 8</em>S*N element bytes, plus other live arrays and overhead. A cheap input view does not make a huge result free.</p>
+<p>The API defaults to a maximum of 1,000,000 output cells and checks the Python-integer product before allocating the scenario result. This is a teaching allocation policy, not an operating-system memory reservation. Validation masks, marks, output checks, caller arrays, and other process memory are outside that cell count.</p>
+<p>If larger work is required, design chunking and output retention around the downstream task. Reducing each chunk may avoid retaining a full table, but aggregation semantics belong to the next section and require their own tests.</p>
+<h2 id="669-validation-and-numerical-policy">6.6.9 Validation and Numerical Policy</h2>
+<p>Inputs must be exact nonempty one-dimensional float64 ndarrays with finite entries. Quantity and price shapes must match. Prices are nonnegative, shocks must be at least -1, and the output-cell budget must be a positive exact Python int; booleans are rejected.</p>
+<p>Arithmetic raises on signaled overflow, underflow, divide, or invalid operations and checks that output values are finite. An overflowing opening mark fails even under a zero shock. This validates the declared operation order rather than silently rearranging it to avoid a failure.</p>
+<p>Float64 remains approximate. Comparisons use rtol=1e-12 and atol=1e-12 for these small fixtures with NaNs disallowed. The tolerance is not a general financial materiality threshold. Signal handling and finite checks do not establish adequate precision for every possible input magnitude.</p>
+<h2 id="6610-setup">6.6.10 Setup</h2>
+<p>Create broadcasting_lab.py and test_broadcasting_lab.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe broadcasting_lab.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python broadcasting_lab.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. That pin identifies the tested release, not the latest available version. Chapter 5 covers approved artifacts and offline recreation.</p>
+<h2 id="6611-file--broadcasting_labpy">6.6.11 File — broadcasting_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Apply common proportional price shocks across fixed positions."""
+import numpy as np
+
+
+def scenario_pnl(quantity: np.ndarray, price: np.ndarray,
+                 shocks: np.ndarray, *, max_cells: object = 1000000) -&gt; np.ndarray:
+    """Return shape (scenarios, positions), using (q*p)*shock.
+
+    Signed fixed quantities; nonnegative same-currency per-unit prices;
+    common proportional shocks &gt;= -1. No fees, cash flows, FX, or aggregation.
+    Caller aligns quantity/price identities and retains scenario labels.
+    """
+    for name,value in (('quantity',quantity),('price',price),('shocks',shocks)):
+        if type(value) is not np.ndarray or value.dtype != np.dtype('float64'):
+            raise TypeError(f'{name} must be an exact float64 ndarray')
+        if value.ndim != 1 or value.size == 0:
+            raise ValueError(f'{name} must be a nonempty vector')
+        if not np.isfinite(value).all():
+            raise ValueError(f'{name} must be finite')
+    if quantity.shape != price.shape:
+        raise ValueError('quantity and price must align')
+    if (price &lt; 0).any() or (shocks &lt; -1).any():
+        raise ValueError('price must be nonnegative and shocks at least -1')
+    if type(max_cells) is not int or max_cells &lt; 1:
+        raise ValueError('max_cells must be a positive exact int')
+    if int(shocks.size) * int(price.size) &gt; max_cells:
+        raise ValueError('scenario output exceeds cell budget')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        marks = quantity * price
+        result = shocks[:,None] * marks[None,:]
+    if not np.isfinite(result).all():
+        raise ValueError('nonfinite scenario output')
+    return np.asarray(result)
+
+
+def main() -&gt; None:
+    quantity = np.array([10.,-5.,0.])
+    price = np.array([100.,80.,50.])
+    shocks = np.array([-.1,0.,.1])
+    result = scenario_pnl(quantity,price,shocks)
+    print('Axes: scenario, position')
+    print('Expanded shapes:',shocks[:,None].shape,price[None,:].shape)
+    print('Output shape:',result.shape)
+    print('Scenario P&amp;L:',result.tolist())
+    print('Output element bytes:',result.nbytes)
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<h2 id="6612-file--test_broadcasting_labpy">6.6.12 File — test_broadcasting_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import unittest
+import numpy as np
+from broadcasting_lab import scenario_pnl
+
+
+def inputs() -&gt; tuple[np.ndarray, np.ndarray, np.ndarray]:
+    return np.array([10.,-5.,0.]),np.array([100.,80.,50.]),np.array([-.1,0.,.1])
+
+class BroadcastingTests(unittest.TestCase):
+    def test_known_grid(self) -&gt; None:
+        result = scenario_pnl(*inputs())
+        self.assertEqual(result.shape,(3,3))
+        self.assertEqual(result.dtype,np.dtype('float64'))
+        np.testing.assert_allclose(result,[[-100.,40.,0.],[0.,0.,0.],[100.,-40.,0.]],
+                                   rtol=1e-12,atol=1e-12,equal_nan=False)
+
+    def test_unequal_dimensions_and_scalar_reference(self) -&gt; None:
+        q,p = np.array([2.,-3.]),np.array([7.5,4.])
+        shocks = np.array([-.2,0.,.1,.25])
+        expected = [[(a*b)*s for a,b in zip(q.tolist(),p.tolist())] for s in shocks.tolist()]
+        result = scenario_pnl(q,p,shocks)
+        self.assertEqual(result.shape,(4,2))
+        np.testing.assert_allclose(result,expected,rtol=1e-12,atol=1e-12,equal_nan=False)
+
+    def test_axis_error_can_be_silent(self) -&gt; None:
+        q,p,s = inputs()
+        wrong = (q*p)*s
+        self.assertEqual(wrong.shape,(3,))
+        self.assertNotEqual(wrong.shape,scenario_pnl(q,p,s).shape)
+        self.assertEqual(scenario_pnl(np.array([2.]),np.array([5.]),np.array([.1])).shape,(1,1))
+
+    def test_budget(self) -&gt; None:
+        self.assertEqual(scenario_pnl(*inputs(),max_cells=9).size,9)
+        for budget in (8,0,-1,True,9.):
+            with self.assertRaises(ValueError):
+                scenario_pnl(*inputs(),max_cells=budget)
+
+    def test_shape_and_dtype(self) -&gt; None:
+        for value in (np.array([]),np.array([[1.,2.,3.]])):
+            with self.assertRaises(ValueError):
+                scenario_pnl(inputs()[0],inputs()[1],value)
+        with self.assertRaises(ValueError):
+            scenario_pnl(np.array([1.]),inputs()[1],inputs()[2])
+        with self.assertRaises(TypeError):
+            scenario_pnl(inputs()[0],inputs()[1],np.array([0,1]))
+
+    def test_domain_and_total_loss(self) -&gt; None:
+        for shocks in (np.array([-1.01]),np.array([np.nan]),np.array([np.inf])):
+            with self.assertRaises(ValueError):
+                scenario_pnl(inputs()[0],inputs()[1],shocks)
+        np.testing.assert_array_equal(scenario_pnl(np.array([2.]),np.array([5.]),np.array([-1.])),[[-10.]])
+        with self.assertRaises(ValueError):
+            scenario_pnl(np.array([0.]),np.array([-1.]),np.array([0.]))
+
+    def test_storage_and_readonly_broadcast_view(self) -&gt; None:
+        source = inputs()
+        before = tuple(value.copy() for value in source)
+        result = scenario_pnl(*source)
+        for value,original in zip(source,before):
+            np.testing.assert_array_equal(value,original)
+            self.assertFalse(np.shares_memory(value,result))
+        view = np.broadcast_to(source[1],(2,3))
+        self.assertTrue(np.shares_memory(view,source[1]))
+        self.assertFalse(view.flags.writeable)
+        with self.assertRaises(ValueError):
+            view[0,0] = 1.
+
+    def test_numerical_failure_restores_policy(self) -&gt; None:
+        before = np.geterr().copy()
+        with self.assertRaises(FloatingPointError):
+            scenario_pnl(np.array([1e308]),np.array([2.]),np.array([0.]))
+        self.assertEqual(np.geterr(),before)
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<p>The nested reference enumerates each shock and each aligned position explicitly. Its row order matches shocks and its column order matches quantities/prices. The one-scenario, one-position case retains both axes as (1, 1).</p>
+<h2 id="6613-execute-and-inspect">6.6.13 Execute and Inspect</h2>
+<p>Expected application output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Axes: scenario, position
+Expanded shapes: (3, 1) (1, 3)
+Output shape: (3, 3)
+Scenario P&amp;L: [[-100.0, 40.0, -0.0], [0.0, -0.0, 0.0], [100.0, -40.0, 0.0]]
+Output element bytes: 72</code></pre>
+<p>Eight discovered test methods should pass. They check known values, nested-loop agreement with unequal dimensions, the silent equal-length mistake, the allocation boundary, malformed shapes/types, shock domain, storage behavior, and error-policy restoration.</p>
+<p>No performance benchmark is included. No dense input tiling is required by the kernel, but that observation does not establish whole-program peak memory or speed. Section 6.15 develops performance measurement.</p>
+<h2 id="6614-troubleshooting">6.6.14 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Expected grid, got vector</td>
+<td>Equal-length position/shock pairing</td>
+<td>Add singleton axes according to the contract</td>
+</tr>
+<tr class="even">
+<td>Broadcast error</td>
+<td>Trailing dimensions</td>
+<td>Predict compatible shapes before arithmetic</td>
+</tr>
+<tr class="odd">
+<td>Scenarios applied along wrong axis</td>
+<td>Axis meaning</td>
+<td>Verify a nonsquare hand-calculated fixture</td>
+</tr>
+<tr class="even">
+<td>Broadcast view rejects assignment</td>
+<td>Read-only shared view</td>
+<td>Make a deliberate independent copy if mutation is needed</td>
+</tr>
+<tr class="odd">
+<td>Cell-budget failure</td>
+<td>S*N and max_cells</td>
+<td>Reduce workload or design chunking deliberately</td>
+</tr>
+<tr class="even">
+<td>Large result despite small inputs</td>
+<td>Cross-product size</td>
+<td>Estimate output allocation, not only input sizes</td>
+</tr>
+<tr class="odd">
+<td>Price shock below -1 rejected</td>
+<td>Nonnegative hypothetical-price assumption</td>
+<td>Review model scope rather than clipping silently</td>
+</tr>
+<tr class="even">
+<td>Zero shock still raises</td>
+<td>Opening-mark overflow</td>
+<td>Review numerical bounds and declared operation order</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="6615-exercises">6.6.15 Exercises</h2>
+<ol type="1">
+<li>Add a fourth shock of 0.25 and derive the output row for all three positions.</li>
+<li>Predict np.broadcast_shapes((7, 1), (1, 4)) and verify it without allocating a 7-by-4 calculation result.</li>
+<li>Add a test for one scenario and multiple positions, preserving shape (1, N).</li>
+<li>Design an instrument-specific shock matrix contract rather than reusing the common-shock vector silently.</li>
+<li>Calculate the element payload for 10,000 scenarios and 2,000 positions; distinguish it from peak process memory.</li>
+<li>Add a test proving a zero-quantity position still rejects an invalid price.</li>
+<li>Explain why forcing a broadcast view writable would undermine an ordinary independent-scenario assumption.</li>
+<li>Outline chunk processing that preserves scenario labels and avoids an unintended reduction axis.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="6616-key-takeaways">6.6.16 Key Takeaways</h2>
+<p>Broadcasting is a shape mechanism. Financial meaning comes from deliberate axis roles, input alignment, units, and scenario assumptions.</p>
+<p>Use singleton axes to express all-combination calculations, test nonsquare cases, and budget the actual output. Shared input views and independently allocated results have different ownership and memory implications.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/user/basics.broadcasting.html">Broadcasting, version 2.3</a>. Shape compatibility.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.broadcast_to.html">numpy.broadcast_to, version 2.3</a>. Broadcast-view behavior.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.broadcast_shapes.html">numpy.broadcast_shapes, version 2.3</a>. Shape-only inspection.</li>
+</ol>
+<p>The common-shock experiment, allocation policy, fixtures, code, tests, explanations, and exercises are independently developed. No external market data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed axis derivation, common-shock kernel, silent-error example, allocation budget, storage checks, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed scalar agreement, shock domain, output shape, allocation bounds, signed zero, and numerical failures.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original material, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance/peak-memory measurement, and calibrated financial stress validation were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.05-vectorized-financial-calculations.html">6.5 — Vectorized Financial Calculations</a><br>
+<strong>Next:</strong> 6.7 — Aggregation and Statistical Operations</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.05-vectorized-financial-calculations.html">Previous · 6.5 — Vectorized Financial Calculations</a><a href="6.07-aggregation-and-statistical-operations.html">Next · 6.7 — Aggregation and Statistical Operations</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.1 — Descriptive Statistics</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="151--descriptive-statistics">15.1 — Descriptive Statistics</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>This section introduces the descriptive-statistics workflow for financial data. Learners will distinguish populations from samples, choose meaningful summaries, calculate measures of location and dispersion, interpret return units, handle missing observations, and build a reproducible standard-library Python summary tool.</p>
+<h2 id="1-what-descriptive-statistics-does">1. What descriptive statistics does</h2>
+<p>Descriptive statistics organizes and summarizes observed data without asserting that a particular model generated it. For financial returns, useful summaries include the number of valid observations, mean, median, extremes, range, variance, standard deviation, and the fraction of observations below zero.</p>
+<p>A summary of historical returns is <strong>not</strong> a forecast. Descriptive statistics cannot establish causality, stationarity, or future loss probabilities.</p>
+<h2 id="2-observation-design-and-data-quality">2. Observation design and data quality</h2>
+<p>Before computing anything, define the unit of observation. A time series of daily returns for one stock is not equivalent to a cross-section of stock returns on one date.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Example</th>
+<th>Review requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instrument</td>
+<td>Fictional ETF A</td>
+<td>Stable identifier</td>
+</tr>
+<tr class="even">
+<td>Observation date</td>
+<td>Trading date</td>
+<td>Chronological, nonduplicate</td>
+</tr>
+<tr class="odd">
+<td>Return</td>
+<td>0.02</td>
+<td>Decimal simple-return convention</td>
+</tr>
+<tr class="even">
+<td>Frequency</td>
+<td>Daily</td>
+<td>Consistent calendar</td>
+</tr>
+<tr class="odd">
+<td>Currency</td>
+<td>USD</td>
+<td>Consistent denomination</td>
+</tr>
+<tr class="even">
+<td>Corporate actions</td>
+<td>Adjusted prices</td>
+<td>Consistent adjustment policy</td>
+</tr>
+<tr class="odd">
+<td>Missing values</td>
+<td>Missing, not zero</td>
+<td>Explicit handling</td>
+</tr>
+</tbody>
+</table>
+</div><p>A return of 0.02 means <strong>2%</strong>, not 0.02%. A missing observation must not silently be treated as a zero return. Handle duplicate timestamps, stale prices, nontrading days, and survivorship bias before interpreting results.</p>
+<h2 id="3-measures-of-location">3. Measures of location</h2>
+<p>For n observed values x₁,…,xₙ, the arithmetic mean is:</p>
+<p><strong>x̄=(1/n)Σxᵢ.</strong></p>
+<p>The median is the middle sorted observation for odd n or the average of the two central observations for even n. It is less sensitive to extreme observations than the mean.</p>
+<p>For decimal returns <strong>[.02, −.01, .03, 0]</strong>:</p>
+<ul>
+<li>Sorted observations: <strong>[−.01, 0, .02, .03]</strong>.</li>
+<li>Arithmetic mean: <strong>(.02−.01+.03+0)/4=.01=1%</strong>.</li>
+<li>Median: <strong>(0+.02)/2=.01=1%</strong>.</li>
+<li>Minimum: <strong>−1%</strong>; maximum: <strong>3%</strong>.</li>
+</ul>
+<h2 id="4-measures-of-dispersion">4. Measures of dispersion</h2>
+<p>The range is <strong>max(x)−min(x)</strong>. For this sample it is <strong>.04</strong>, or four percentage points.</p>
+<p>Population variance:</p>
+<p><strong>σ²=(1/n)Σ(xᵢ−μ)²</strong>.</p>
+<p>Sample variance:</p>
+<p><strong>s²=[1/(n−1)]Σ(xᵢ−x̄)²</strong>, defined for n≥2.</p>
+<p>The deviations from the mean are [.01, −.02, .02, −.01]. Their squared sum is <strong>.001</strong> in decimal-return-squared units.</p>
+<p>Therefore:</p>
+<p><strong>Population variance=.001/4=.00025.</strong></p>
+<p><strong>Sample variance=.001/3≈.0003333333.</strong></p>
+<p><strong>Population SD=√.00025≈.0158114</strong>, or <strong>1.58114 percentage points</strong>.</p>
+<p><strong>Sample SD=√(.001/3)≈.0182574</strong>, or <strong>1.82574 percentage points</strong>.</p>
+<p>The denominator n−1 is used in the conventional unbiased sample-variance estimator under iid sampling. Sample SD itself is not generally an unbiased estimator of population SD.</p>
+<h2 id="5-frequencies-and-distribution-shape">5. Frequencies and distribution shape</h2>
+<p>For the four returns, one is negative, two are positive, and one is zero.</p>
+<p><strong>Negative-return fraction=1/4=.25.</strong></p>
+<p>The fraction of historical negative returns is an empirical frequency, not a calibrated probability of future loss.</p>
+<p>Mean and SD can conceal asymmetry, outliers, clustered volatility, or heavy tails. Subsequent sections develop quantiles, skewness, kurtosis, and more robust financial statistics.</p>
+<h2 id="6-arithmetic-versus-compounded-performance">6. Arithmetic versus compounded performance</h2>
+<p>For sequential simple returns r₁,…,rₙ, cumulative compounded return is:</p>
+<p><strong>R=Π(1+rᵢ)−1.</strong></p>
+<p>The per-period geometric mean return is:</p>
+<p><strong>g=[Π(1+rᵢ)]^(1/n)−1</strong>, provided all gross-return factors are nonnegative and the interpretation is appropriate.</p>
+<p>For +10% then −10%:</p>
+<p><strong>R=1.1×.9−1=−1%.</strong></p>
+<p><strong>g=√(.99)−1≈−0.501256% per period.</strong></p>
+<p>Arithmetic mean is zero, illustrating why arithmetic averaging cannot substitute for compounded performance.</p>
+<p>A simple return below −100% is invalid for an unlevered long position; leveraged or synthetic exposures may require a different model and explicit interpretation.</p>
+<h2 id="7-outliers-and-robust-interpretation">7. Outliers and robust interpretation</h2>
+<p>For returns [1%,2%,3%,20%], mean is 6.5% and median is 2.5%. The difference highlights the influence of an extreme observation.</p>
+<p>Do not delete outliers solely because they are inconvenient. Investigate source errors, corporate actions, flash events, and regime shifts. If winsorization or trimming is applied, disclose the rule and report unadjusted results alongside it.</p>
+<h2 id="8-reproducible-python-lab">8. Reproducible Python lab</h2>
+<p>Create <code>descriptive_statistics.py</code> using the following self-contained standard-library implementation. It deliberately rejects missing/nonfinite values rather than silently imputing them.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import TypedDict, Callable, Optional, Sequence, Union
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import math
+import statistics
+import unittest
+
+def clean_returns(values: Sequence[float]) -&gt; list[float]:
+    if not isinstance(values, (list, tuple)) or not values:
+        raise ValueError("nonempty sequence required")
+    if any(type(x) not in (int, float) or (isinstance(x,float) and not math.isfinite(x)) for x in values):
+        raise ValueError("finite numeric returns required")
+    return list(values)
+
+def _exact(values: Sequence[float]) -&gt; list[Fraction]:
+    return [Fraction(str(x)) if isinstance(x,float) else Fraction(x) for x in clean_returns(values)]
+
+def _report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        result = float(x)
+    except OverflowError as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(result) or (result == 0 and x != 0):
+        raise ValueError("result outside reportable float range")
+    return result
+
+def _root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=60,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return _report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+class Description(TypedDict):
+    count: int
+    mean: float
+    median: float
+    minimum: float
+    maximum: float
+    range: float
+    population_variance: float
+    population_sd: float
+    sample_variance: Optional[float]
+    sample_sd: Optional[float]
+    negative_fraction: float
+
+def describe(values: Sequence[float]) -&gt; Description:
+    xs = _exact(values)
+    n = len(xs)
+    mu = sum(xs, Fraction(0))/n
+    ordered = sorted(xs)
+    median = ordered[n//2] if n%2 else (ordered[n//2-1]+ordered[n//2])/2
+    squares = sum(((x-mu)**2 for x in xs), Fraction(0))
+    population = squares/n
+    sample = squares/(n-1) if n&gt;1 else None
+    return {
+        "count": n, "mean": _report(mu), "median": _report(median),
+        "minimum": _report(ordered[0]), "maximum": _report(ordered[-1]),
+        "range": _report(ordered[-1]-ordered[0]),
+        "population_variance": _report(population), "population_sd": _root(population),
+        "sample_variance": None if sample is None else _report(sample),
+        "sample_sd": None if sample is None else _root(sample),
+        "negative_fraction": float(Fraction(sum(x&lt;0 for x in xs),n)),
+    }
+
+def _gross(returns: Sequence[float]) -&gt; tuple[Fraction, int]:
+    xs = _exact(returns)
+    if any(x &lt; -1 for x in xs):
+        raise ValueError("simple return below -100%")
+    return math.prod((1+x for x in xs), start=Fraction(1)), len(xs)
+
+def _reported_return(x: Union[float, Fraction, Decimal]) -&gt; float:
+    r = _report(x)
+    if r == -1 and x != -1:
+        raise ValueError("positive gross factor rounds to complete loss")
+    return r
+
+def compounded_return(returns: Sequence[float]) -&gt; float:
+    return _reported_return(_gross(returns)[0]-1)
+
+def geometric_mean_return(returns: Sequence[float]) -&gt; float:
+    gross, n = _gross(returns)
+    if gross == 0:
+        return -1.0
+    with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        result=(Decimal(gross.numerator)/Decimal(gross.denominator))**(Decimal(1)/n)-1
+    if (result == 0 and gross != 1) or result == -1:
+        raise ValueError("geometric return outside reportable range")
+    return _reported_return(result)
+
+class DescriptiveStatisticsTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.r = [.02, -.01, .03, 0.0]
+    def test_01_count(self) -&gt; None: self.assertEqual(describe(self.r)["count"],4)
+    def test_02_mean(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["mean"],.01)
+    def test_03_median(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["median"],.01)
+    def test_04_min(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["minimum"],-.01)
+    def test_05_max(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["maximum"],.03)
+    def test_06_range(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["range"],.04)
+    def test_07_population_variance(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["population_variance"],.00025)
+    def test_08_sample_variance(self) -&gt; None:
+        value = describe(self.r)["sample_variance"]
+        if value is None:
+            self.fail("missing sample variance")
+        self.assertAlmostEqual(value,.001/3)
+    def test_09_negative_fraction(self) -&gt; None: self.assertAlmostEqual(describe(self.r)["negative_fraction"],.25)
+    def test_10_compound(self) -&gt; None: self.assertAlmostEqual(compounded_return([.1,-.1]),-.01)
+    def test_11_geometric(self) -&gt; None: self.assertAlmostEqual(geometric_mean_return([.1,-.1]),math.sqrt(.99)-1)
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda: describe([]), lambda: describe([float("nan")]),
+                   lambda: compounded_return([-1.01]), lambda: geometric_mean_return([-1.01]))
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    print("Example return summary:", describe([.02,-.01,.03,0]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python descriptive_statistics.py
+python -m compileall -q descriptive_statistics.py</code></pre>
+<p>Use Python 3.8 or later. The first command prints the example and runs <strong>12 reference unit tests</strong>; the second compiles without executing. Supply nonempty lists or tuples of finite numeric observations. Exact fractional intermediates (floats interpreted via decimal text) preserve moment calculations; unreportable float outputs raise an error. The geometric calculation uses a high-precision decimal root. This is an educational implementation, not a benchmark for high-volume data.</p>
+<h2 id="9-financial-data-mini-project">9. Financial data mini-project</h2>
+<p><strong>Project:</strong> Build a daily return profile for a fictional four-observation strategy.</p>
+<p>Input: <code>[.02, -.01, .03, 0.0]</code>.</p>
+<p>Deliverables:</p>
+<ol type="1">
+<li>Record instrument, date range, frequency, units, and adjustment policy. This fixture has no supplied dates or currency; label those fields unspecified rather than inventing provenance.</li>
+<li>Compute count, mean, median, extrema, range, sample/population variance, SD, and negative frequency.</li>
+<li>Compute compounded return and geometric mean separately from arithmetic statistics.</li>
+<li>Export a structured report and retain the source data and Python version.</li>
+<li>Compare an alternative series with an extreme observation and discuss sensitivity.</li>
+<li>Explain why four observations are insufficient for reliable tail-risk estimation.</li>
+</ol>
+<p><strong>Acceptance checks:</strong> exact mean .01, median .01, sample variance .001/3, negative fraction .25, compounded return .040094 and geometric mean about .009876225. Execute the 12 reference test methods and retain their output.</p>
+<h2 id="10-twenty-four-worked-exercises">10. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Arithmetic mean:</strong> Returns 2%, −1%, 3%, 0%. <strong>Solution:</strong> (2−1+3+0)/4=1%.</p></li>
+<li><p><strong>Median:</strong> Sorted values −1,0,2,3. <strong>Solution:</strong> (0+2)/2=1%.</p></li>
+<li><p><strong>Minimum:</strong> Same values. <strong>Solution:</strong> −1%.</p></li>
+<li><p><strong>Maximum:</strong> Same values. <strong>Solution:</strong> 3%.</p></li>
+<li><p><strong>Range:</strong> Same values. <strong>Solution:</strong> 3−(−1)=4 percentage points.</p></li>
+<li><p><strong>Count:</strong> Four observed returns. <strong>Solution:</strong> n=4.</p></li>
+<li><p><strong>Sum:</strong> Returns .02,−.01,.03,0. <strong>Solution:</strong> .04.</p></li>
+<li><p><strong>Population variance:</strong> Returns 2,−1,3,0 in percentage-point units. <strong>Solution:</strong> [(1)²+(−2)²+(2)²+(−1)²]/4=2.5 squared percentage points.</p></li>
+<li><p><strong>Sample variance:</strong> Same observations. <strong>Solution:</strong> 10/3≈3.3333 squared percentage points.</p></li>
+<li><p><strong>Population SD:</strong> Same observations. <strong>Solution:</strong> √2.5≈1.5811 percentage points.</p></li>
+<li><p><strong>Sample SD:</strong> Same observations. <strong>Solution:</strong> √(10/3)≈1.8257 percentage points.</p></li>
+<li><p><strong>Frequency:</strong> One negative return in four observations. <strong>Solution:</strong> 25% negative.</p></li>
+<li><p><strong>Positive frequency:</strong> Two positive returns in four. <strong>Solution:</strong> 50% positive.</p></li>
+<li><p><strong>Zero frequency:</strong> One zero return in four. <strong>Solution:</strong> 25% zero.</p></li>
+<li><p><strong>Geometric return:</strong> Two returns +10% and −10%. <strong>Solution:</strong> √(1.1×.9)−1≈−0.50126% per period.</p></li>
+<li><p><strong>Total compounded return:</strong> Two returns +10% and −10%. <strong>Solution:</strong> 1.1×.9−1=−1%.</p></li>
+<li><p><strong>Outlier influence:</strong> Returns 1%,2%,3%,20%. <strong>Solution:</strong> Mean=6.5%, median=2.5%.</p></li>
+<li><p><strong>Trimmed mean:</strong> Sorted 1,2,3,20; remove one each end. <strong>Solution:</strong> (2+3)/2=2.5%.</p></li>
+<li><p><strong>Missing data:</strong> Five dates, one missing return. <strong>Solution:</strong> Valid return count=4; do not silently substitute zero.</p></li>
+<li><p><strong>Sample size:</strong> n=1. <strong>Solution:</strong> Sample SD undefined; population SD of one value is zero.</p></li>
+<li><p><strong>Scale invariance:</strong> Convert .02 decimal return to percent. <strong>Solution:</strong> 2%; numerical SD scales by 100.</p></li>
+<li><p><strong>Linear shift:</strong> Add 1 percentage point to every return. <strong>Solution:</strong> Mean increases by 1 pp; SD unchanged.</p></li>
+<li><p><strong>Cross-sectional vs time-series:</strong> Four stocks on one date versus one stock over four dates. <strong>Solution:</strong> Different observational units; report explicitly.</p></li>
+<li><p><strong>Annualization caveat:</strong> Daily arithmetic mean .1%. <strong>Solution:</strong> 252×.1%=25.2% is a linear annualized mean approximation, not a compounded annual return.</p></li>
+</ol>
+<h2 id="11-troubleshooting-and-operational-considerations">11. Troubleshooting and operational considerations</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean appears 100× too large</td>
+<td>Percent/decimal mismatch</td>
+<td>Standardize units</td>
+</tr>
+<tr class="even">
+<td>SD differs between tools</td>
+<td>Sample vs population denominator</td>
+<td>Confirm ddof and sample definition</td>
+</tr>
+<tr class="odd">
+<td>Zero returns unexpectedly frequent</td>
+<td>Missing values imputed as zero</td>
+<td>Audit ingestion and calendars</td>
+</tr>
+<tr class="even">
+<td>Apparent outlier</td>
+<td>Split/dividend adjustment error</td>
+<td>Inspect corporate-action data</td>
+</tr>
+<tr class="odd">
+<td>Geometric mean differs from arithmetic</td>
+<td>Compounding</td>
+<td>Validate gross-return products</td>
+</tr>
+<tr class="even">
+<td>Single-observation sample SD fails</td>
+<td>n&lt;2</td>
+<td>Return undefined, not zero</td>
+</tr>
+<tr class="odd">
+<td>Statistics shift after backfill</td>
+<td>Data corrections</td>
+<td>Version inputs and rerun reports</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="12-editorial-and-validation-status">12. Editorial and validation status</h2>
+<p>This section is a <strong>published draft</strong>. Scoped execution and answer review is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 QA tracker</a>; final independent acceptance remains pending.</p>
+<p><strong>Next:</strong> 15.2 — Mean, Median, and Quantiles.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm">NIST Engineering Statistics Handbook §1.3.5.1, location</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST Engineering Statistics Handbook §1.3.5.6, sample variance and scale</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal root/power reporting calculations use an explicit local context, preserving the stated precision while fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-descriptive-correlation-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-14/14.17-exercises-and-applied-problems.html">Previous · 14.17 — Exercises and Applied Problems</a><a href="15.02-mean-median-and-quantiles.html">Next · 15.2 — Mean, Median, and Quantiles</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

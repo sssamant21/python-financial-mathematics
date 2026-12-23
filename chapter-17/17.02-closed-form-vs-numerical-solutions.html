@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.2 — Closed-Form vs. Numerical Solutions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="172--closed-form-vs-numerical-solutions">17.2 — Closed-Form vs. Numerical Solutions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this section, readers can distinguish analytic formulas from numerical algorithms, identify when financial problems require inversion or approximation, compare precision and stability, implement independent closed-form and numerical checks, and interpret solver results without confusing convergence with economic validity.</p>
+<h2 id="1-what-is-a-closed-form-solution">1. What is a closed-form solution?</h2>
+<p>A <strong>closed-form solution</strong> expresses the unknown directly through a finite sequence of mathematical operations and recognized functions. For example, compound growth is</p>
+<p><strong>FV=PV(1+r)ᵗ</strong>.</p>
+<p>If PV, FV, and t are known and positive, the periodic growth rate is</p>
+<p><strong>r=(FV/PV)^(1/t)−1</strong>.</p>
+<p>This inversion is analytic; no iterative solver is necessary. For PV=$100, FV=$121, and t=2, r=10%.</p>
+<p>A formula can be analytically correct yet numerically fragile. Implementations must still consider overflow, underflow, cancellation, and input domains.</p>
+<h2 id="2-what-is-a-numerical-solution">2. What is a numerical solution?</h2>
+<p>A numerical method approximates a mathematical quantity through a finite algorithm. Typical outputs include a root, integral, interpolated value, or constrained optimum.</p>
+<p>For an equation <strong>f(x)=0</strong>, a root solver generates trial values until a stopping rule is met. For an integral, quadrature evaluates the integrand at selected points and combines the values. For optimization, an algorithm searches for an objective minimum subject to constraints.</p>
+<p>A numerical answer should be accompanied by a residual, tolerance, convergence status, and independent interpretation.</p>
+<h2 id="3-comparison-table">3. Comparison table</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Closed-form</th>
+<th>Numerical</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Result</td>
+<td>Explicit expression</td>
+<td>Approximate computed value</td>
+</tr>
+<tr class="even">
+<td>Existence</td>
+<td>Depends on solvability</td>
+<td>Depends on problem and algorithm</td>
+</tr>
+<tr class="odd">
+<td>Error</td>
+<td>Floating-point evaluation and model error</td>
+<td>Plus discretization/iteration error</td>
+</tr>
+<tr class="even">
+<td>Speed</td>
+<td>Often low cost for simple formulas</td>
+<td>May require many evaluations</td>
+</tr>
+<tr class="odd">
+<td>Flexibility</td>
+<td>Limited by available formulas</td>
+<td>Handles more complex models</td>
+</tr>
+<tr class="even">
+<td>Multiple solutions</td>
+<td>May reveal roots explicitly</td>
+<td>May return only one solution</td>
+</tr>
+<tr class="odd">
+<td>Validation</td>
+<td>Check domains and substitutions</td>
+<td>Also check convergence, residuals, constraints</td>
+</tr>
+<tr class="even">
+<td>Financial example</td>
+<td>Future value of a deposit</td>
+<td>IRR of irregular cash flows</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Decision principle:</strong> Prefer a correct, stable closed-form expression when available; otherwise use an appropriate numerical method, ideally cross-checked against an analytic special case.</p>
+<h2 id="4-worked-example--future-value-and-implied-rate">4. Worked example — future value and implied rate</h2>
+<p>Suppose $100 grows to $121 over two years.</p>
+<p>Forward calculation:</p>
+<p><strong>FV=100(1.10)²=121</strong>.</p>
+<p>Inverse calculation:</p>
+<p><strong>r=(121/100)^(1/2)−1=.10</strong>.</p>
+<p>The corrected code forms FV/PV exactly under its integer/displayed-decimal input policy, then evaluates the inverse using Decimal logarithm/exponential with precision increased for small relative differences. This retains integer-offset rate differences and avoids intermediate float ratio overflow. An implied rate that rounds to −1 despite positive future value is rejected as unreportable.</p>
+<h2 id="5-worked-example--ordinary-annuity">5. Worked example — ordinary annuity</h2>
+<p>For a payment C at the end of each period, positive integer n, and periodic rate r≠0:</p>
+<p><strong>PV=C[1−(1+r)^(-n)]/r</strong>.</p>
+<p>At r=0, <strong>PV=Cn</strong>.</p>
+<p>The equivalent finite sum is:</p>
+<p><strong>PV=Σₜ₌₁ⁿ C/(1+r)ᵗ</strong>.</p>
+<p>The closed-form expression is efficient, while the direct sum provides an independent numerical check. For ordinary float implementations, <code>log1p</code> and <code>expm1</code> can avoid cancellation. This corrected educational reference instead evaluates the geometric closed form with rational intermediates, independently cross-checked against a direct rational discounted-payment sum. It does not subtract nearly equal rounded floats.</p>
+<h2 id="6-worked-example--bond-yield-as-an-inverse-problem">6. Worked example — bond yield as an inverse problem</h2>
+<p>A bond's price can be computed from a known yield by discounting its promised cash flows:</p>
+<p><strong>P(y)=Σₜ CFₜ/(1+y)ᵗ</strong>,</p>
+<p>for compatible cash-flow timing and yield convention.</p>
+<p>Given the market price Pm, the inverse problem is:</p>
+<p><strong>f(y)=P(y)−Pm=0</strong>.</p>
+<p>For a single cash flow, the yield may have a closed-form solution. For multiple coupons and irregular dates, numerical root finding is often more practical.</p>
+<p>The solver must respect the discounting convention, coupon frequency, accrued interest treatment, day-count basis, and valid yield domain.</p>
+<h2 id="7-internal-rate-of-return">7. Internal rate of return</h2>
+<p>For periodic cash flows CF₀,...,CFₙ, the IRR equation is:</p>
+<p><strong>NPV(r)=Σₜ₌₀ⁿ CFₜ/(1+r)ᵗ=0</strong>.</p>
+<p>The simple investment [-100,110] has IRR=10%.</p>
+<p>For [-100,230,-132], the NPV equation has <strong>two valid real roots</strong>, 10% and 20%. A root finder that returns 10% has not established uniqueness.</p>
+<p>If all cash flows are zero, every valid rate is a root, so a unique IRR is not identifiable. If no real root exists in the economically admissible domain, reporting an IRR would be misleading.</p>
+<h2 id="8-closed-form-polynomial-roots-versus-general-solvers">8. Closed-form polynomial roots versus general solvers</h2>
+<p>A quadratic equation <strong>ax²+bx+c=0</strong> has roots:</p>
+<p><strong>x=[−b±√(b²−4ac)]/(2a)</strong>.</p>
+<p>For <strong>x²−3x+2=0</strong>, roots are 1 and 2.</p>
+<p>A naive quadratic implementation can lose precision through cancellation. The Python reference uses a more stable formula based on</p>
+<p><strong>q=−½[b+sign(b)√(b²−4ac)]</strong>,</p>
+<p>then obtains roots <strong>q/a</strong> and <strong>c/q</strong> when safe, taking sign(b)=+1 when b=0. A zero discriminant is handled directly.</p>
+<p>This illustrates a critical distinction: <em>analytic formula</em> does not necessarily mean <em>numerically stable evaluation</em>.</p>
+<h2 id="9-bisection-as-a-numerical-baseline">9. Bisection as a numerical baseline</h2>
+<p>Suppose f is continuous on [a,b] and f(a) and f(b) have opposite signs. The intermediate value theorem guarantees at least one root inside the interval.</p>
+<p>Bisection repeatedly halves the bracket. After n interval halvings, a starting width L shrinks to <strong>L/2ⁿ</strong>; the midpoint error is bounded by <strong>L/2ⁿ⁺¹</strong>, assuming a root remains bracketed.</p>
+<p>Advantages: simple implementation, predictable convergence, no derivative needed.</p>
+<p>Limitations: requires a valid bracket, can be slower than more sophisticated methods, and does not identify all roots.</p>
+<h2 id="10-newtons-method-and-its-tradeoffs">10. Newton's method and its tradeoffs</h2>
+<p>Newton's iteration is:</p>
+<p><strong>xₖ₊₁=xₖ−f(xₖ)/f′(xₖ)</strong>.</p>
+<p>For f(x)=x²−2 starting at x=1, the next estimate is 1.5.</p>
+<p>Newton's method can converge rapidly near a simple root but can fail when the derivative is zero, the initial guess is poor, or the iteration leaves the allowed financial domain. Safeguarded methods and bracketing are useful in risk-sensitive applications.</p>
+<h2 id="11-analytic-integration-versus-quadrature">11. Analytic integration versus quadrature</h2>
+<p>For f(x)=x²,</p>
+<p><strong>∫₀¹ x²dx=1/3</strong> analytically.</p>
+<p>The trapezoidal rule with N intervals approximates the same quantity:</p>
+<p><strong>T_N=h[f(0)/2+Σᵢ₌₁ᴺ⁻¹f(ih)+f(1)/2]</strong>, where h=1/N.</p>
+<p>For this smooth function, increasing N reduces discretization error. The exact integral is an independent benchmark for testing the numerical algorithm.</p>
+<p>Finance applications include discounted continuous cash flows, expected payoffs, probability calculations, and numerical option valuation.</p>
+<h2 id="12-analytic-versus-numerical-optimization">12. Analytic versus numerical optimization</h2>
+<p>The unconstrained minimum of <strong>f(x)=(x−.3)²</strong> is x=.3.</p>
+<p>If a constraint requires <strong>x∈[.5,1]</strong>, the constrained optimum is x=.5.</p>
+<p>Real portfolio optimization may involve many weights, a covariance matrix, issuer and sector caps, transaction costs, and turnover limits. Numerical constrained optimization is generally more flexible than deriving a closed-form solution for each mandate.</p>
+<p>Even if an algorithm reports success, independently check budget constraints, bounds, risk units, and objective value.</p>
+<h2 id="13-model-calibration-and-curve-construction">13. Model calibration and curve construction</h2>
+<p>Financial model calibration seeks parameters θ that match market prices. This may be expressed as:</p>
+<p><strong>minimize Σᵢ ωᵢ[P_model,i(θ)−P_market,i]²</strong>.</p>
+<p>Curve construction can involve sequential or simultaneous root finding, interpolation, and constrained optimization.</p>
+<p>A small pricing residual does not prove that inferred parameters are unique or stable. Parameter sensitivity, data quality, and financial conventions remain essential.</p>
+<h2 id="14-error-taxonomy">14. Error taxonomy</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Error type</th>
+<th>Example</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Modeling</td>
+<td>Wrong coupon timing</td>
+<td>Correct financial specification</td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td>Stale market price</td>
+<td>Improve data controls</td>
+</tr>
+<tr class="odd">
+<td>Roundoff</td>
+<td>Cancellation near zero</td>
+<td>Use stable formulas and scaling</td>
+</tr>
+<tr class="even">
+<td>Iteration</td>
+<td>Solver stops too early</td>
+<td>Adjust tolerance and inspect status</td>
+</tr>
+<tr class="odd">
+<td>Discretization</td>
+<td>Coarse integration grid</td>
+<td>Refine grid and compare</td>
+</tr>
+<tr class="even">
+<td>Conditioning</td>
+<td>Yield highly sensitive to price</td>
+<td>Sensitivity and uncertainty analysis</td>
+</tr>
+<tr class="odd">
+<td>Implementation</td>
+<td>Incorrect asset ordering</td>
+<td>Independent tests and reviews</td>
+</tr>
+</tbody>
+</table>
+</div><p>Numerical precision cannot repair a wrong financial model.</p>
+<h2 id="15-accuracy-residual-and-conditioning">15. Accuracy, residual, and conditioning</h2>
+<p>A root solver may report a small residual <strong>|f(x̂)|</strong>, but this is not the same as a small root error <em><em>|x̂−x</em>|</em>*. When f is flat near its root, small residuals can correspond to substantial uncertainty in the root.</p>
+<p>Use absolute and relative tolerances appropriate to the units. For example, a price residual of $0.000001 is not a statement that the yield is accurate to one-millionth.</p>
+<p>Compare with independent calculations and test how outputs respond to small input perturbations.</p>
+<h2 id="16-choosing-an-approach-in-practice">16. Choosing an approach in practice</h2>
+<ol type="1">
+<li>Define the economic quantity and its domain.</li>
+<li>Determine whether a stable closed-form expression exists.</li>
+<li>Use analytic special cases as benchmarks.</li>
+<li>If solving numerically, identify roots, integrals, or optimization structure.</li>
+<li>Choose an algorithm consistent with continuity, differentiability, convexity, and constraints.</li>
+<li>Scale variables and tolerances appropriately.</li>
+<li>Inspect convergence status and residuals.</li>
+<li>Check for multiple solutions and invalid domains.</li>
+<li>Recompute the original financial equation.</li>
+<li>Record assumptions, software versions, and independent validation evidence.</li>
+</ol>
+<p>Later Chapter 17 sections will introduce SciPy's root-finding, optimization, integration, and interpolation capabilities.</p>
+<h2 id="17-complete-standard-library-reference-implementation">17. Complete standard-library reference implementation</h2>
+<p>Save as <code>closed_form_vs_numerical_solutions.py</code>. This educational reference includes compound interest, analytic implied rates, annuity PV cross-checks, a stable quadratic solver, bisection, numerical IRR, and trapezoidal integration, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Chapter 17.2: closed-form and numerical comparisons, standard-library reference."""
+
+import math
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Callable, Sequence, TypedDict, Union
+
+
+class BracketResult(TypedDict):
+    root: float
+    iterations: int
+    residual: float
+    bracket: tuple[float, float]
+    x_error_bound: float
+    interval_halvings: int
+    termination: str
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def _cashflows(cashflows: Sequence[float]) -&gt; list[Fraction]:
+    if not isinstance(cashflows, (list, tuple)) or len(cashflows) &lt; 2:
+        raise ValueError("initial and future cashflows required")
+    return [_number(x) for x in cashflows]
+
+
+def _npv(rate: float, cashflows: Sequence[float]) -&gt; float:
+    exact_rate = _number(rate)
+    exact_cashflows = _cashflows(cashflows)
+    if exact_rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    return _float(
+        sum((c / (1 + exact_rate) ** t for t, c in enumerate(exact_cashflows)), Fraction(0))
+    )
+
+
+def _bisection(
+    f: Callable[[float], float],
+    lo: float,
+    hi: float,
+    tolerance: float = 1e-12,
+    max_iter: int = 200,
+) -&gt; BracketResult:
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    tol = _number(tolerance)
+    if lo &gt;= hi or tol &lt;= 0 or type(max_iter) is not int or max_iter &lt;= 0:
+        raise ValueError("ordered float coordinates and positive stopping rule required")
+    flo = _call(f, lo)
+    fhi = _call(f, hi)
+
+    def result(
+        x: float, value: float, i: int, a: float, b: float, radius: Fraction, reason: str
+    ) -&gt; BracketResult:
+        return {
+            "root": x,
+            "iterations": i,
+            "residual": value,
+            "bracket": (a, b),
+            "x_error_bound": _float(radius),
+            "interval_halvings": max(0, i - 1),
+            "termination": reason,
+        }
+
+    if flo == 0:
+        return result(lo, flo, 0, lo, lo, Fraction(0), "endpoint_callback_zero")
+    if fhi == 0:
+        return result(hi, fhi, 0, hi, hi, Fraction(0), "endpoint_callback_zero")
+    if (flo &gt; 0) == (fhi &gt; 0):
+        raise ValueError("endpoints must have opposite signs")
+    for i in range(1, max_iter + 1):
+        left = Fraction.from_float(lo)
+        right = Fraction.from_float(hi)
+        mid = float((left + right) / 2)
+        fm = _call(f, mid)
+        radius = max(Fraction.from_float(mid) - left, right - Fraction.from_float(mid))
+        if fm == 0:
+            return result(mid, fm, i, mid, mid, Fraction(0), "midpoint_callback_zero")
+        if radius &lt;= tol:
+            return result(mid, fm, i, lo, hi, radius, "interval_tolerance")
+        if mid == lo or mid == hi:
+            raise RuntimeError("float coordinates exhausted before requested tolerance")
+        if (flo &gt; 0) == (fm &gt; 0):
+            lo = mid
+            flo = fm
+        else:
+            hi = mid
+    raise RuntimeError("iteration limit reached")
+
+
+def _irr(cashflows: Sequence[float], lo: float = -0.9, hi: float = 1.0) -&gt; BracketResult:
+    if all(x == 0 for x in _cashflows(cashflows)):
+        raise ValueError("all-zero cashflows: IRR is non-identifiable")
+    return _bisection(lambda r: npv(r, cashflows), lo, hi)
+
+
+def _grid(
+    lo: float, hi: float, steps: int, allow_equal: bool = False
+) -&gt; tuple[list[float], Fraction]:
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if type(steps) is not int or steps &lt; 1 or (lo &gt; hi if allow_equal else lo &gt;= hi):
+        raise ValueError("ordered finite bounds and positive integer steps required")
+    left = Fraction.from_float(lo)
+    right = Fraction.from_float(hi)
+    if lo == hi:
+        return [lo], Fraction(0)
+    spacing = (right - left) / steps
+    points = [float(left + i * spacing) for i in range(steps + 1)]
+    if any(points[i] &gt;= points[i + 1] for i in range(steps)):
+        raise ValueError("grid refinement exceeds distinct float coordinates")
+    return points, spacing
+
+
+def _trapezoid(f: Callable[[float], float], a: float, b: float, steps: int) -&gt; float:
+    points, h = _grid(a, b, steps)
+    vals = [_number(_call(f, x)) for x in points]
+    return _float(h * (vals[0] / 2 + sum((vals[1:-1]), Fraction(0)) + vals[-1] / 2))
+
+
+def finite(x: object) -&gt; bool:
+    try:
+        _number(x)
+    except ValueError:
+        return False
+    return True
+
+
+def _periods(n: int, zero: bool = False) -&gt; int:
+    if type(n) is not int or n &lt; (0 if zero else 1):
+        raise ValueError("valid integer period count required")
+    return n
+
+
+def _decimal(x: Fraction) -&gt; Decimal:
+    return Decimal(x.numerator) / Decimal(x.denominator)
+
+
+def future_value(principal: float, rate: float, periods: int) -&gt; float:
+    exact_principal = _number(principal)
+    exact_rate = _number(rate)
+    periods = _periods(periods, zero=True)
+    if exact_rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    return _float(exact_principal * (1 + exact_rate) ** periods)
+
+
+def implied_rate(principal: float, future: float, periods: int) -&gt; float:
+    p = _number(principal)
+    f = _number(future)
+    n = _periods(periods)
+    if p &lt;= 0 or f &lt;= 0:
+        raise ValueError("positive amounts required")
+    delta = (f - p) / p
+    if delta == 0:
+        return 0.0
+    leading = max(0, len(str(delta.denominator)) - len(str(abs(delta.numerator))))
+    with localcontext(
+        Context(
+            prec=80 + leading + len(str(n)),
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        ratio = f / p
+        rate = (_decimal(ratio).ln() / Decimal(n)).exp() - 1
+        result = _float(rate)
+    if result &lt;= -1:
+        raise ValueError("positive future value cannot report rate -1")
+    return result
+
+
+def npv(rate: float, flows: Sequence[float]) -&gt; float:
+    return _npv(rate, flows)
+
+
+def bisect(
+    f: Callable[[float], float], a: float, b: float, tol: float = 1e-12, limit: int = 200
+) -&gt; float:
+    return _bisection(f, a, b, tol, limit)["root"]
+
+
+def irr(flows: Sequence[float], a: float = -0.9, b: float = 1) -&gt; float:
+    return _irr(flows, a, b)["root"]
+
+
+def quadratic(a: float, b: float, c: float) -&gt; tuple[float, float]:
+    exact_a, exact_b, exact_c = (_number(x) for x in (a, b, c))
+    if exact_a == 0:
+        raise ValueError("quadratic coefficient a must be nonzero")
+    disc = exact_b * exact_b - 4 * exact_a * exact_c
+    if disc &lt; 0:
+        raise ValueError("no real roots")
+    if disc == 0:
+        value = _float(-exact_b / (2 * exact_a))
+        return (value, value)
+    with localcontext(
+        Context(
+            prec=80,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        root_disc = _decimal(disc).sqrt()
+        q = -(_decimal(exact_b) + (root_disc if exact_b &gt;= 0 else -root_disc)) / 2
+        return (_float(q / _decimal(exact_a)), _float(_decimal(exact_c) / q))
+
+
+def annuity_pv(payment: float, rate: float, periods: int) -&gt; float:
+    exact_payment = _number(payment)
+    exact_rate = _number(rate)
+    n = _periods(periods)
+    if exact_rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    value = (
+        exact_payment * n
+        if exact_rate == 0
+        else exact_payment * (1 - (1 + exact_rate) ** (-n)) / exact_rate
+    )
+    return _float(value)
+
+
+def annuity_pv_sum(payment: float, rate: float, periods: int) -&gt; float:
+    exact_payment = _number(payment)
+    exact_rate = _number(rate)
+    n = _periods(periods)
+    if exact_rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    return _float(
+        sum((exact_payment / (1 + exact_rate) ** t for t in range(1, n + 1)), Fraction(0))
+    )
+
+
+def trapezoid(f: Callable[[float], float], a: float, b: float, n: int) -&gt; float:
+    return _trapezoid(f, a, b, n)
+
+
+class Tests(unittest.TestCase):
+    def test_01_fv(self) -&gt; None:
+        self.assertAlmostEqual(future_value(100, 0.1, 2), 121)
+
+    def test_02_inverse(self) -&gt; None:
+        self.assertAlmostEqual(implied_rate(100, 121, 2), 0.1)
+
+    def test_03_npv(self) -&gt; None:
+        self.assertAlmostEqual(npv(0.1, [-100, 110]), 0)
+
+    def test_04_irr(self) -&gt; None:
+        self.assertAlmostEqual(irr([-100, 110]), 0.1, places=9)
+
+    def test_05_quadratic(self) -&gt; None:
+        roots = quadratic(1, -3, 2)
+        self.assertAlmostEqual(min(roots), 1)
+        self.assertAlmostEqual(max(roots), 2)
+
+    def test_06_annuity(self) -&gt; None:
+        self.assertAlmostEqual(annuity_pv(100, 0.05, 5), annuity_pv_sum(100, 0.05, 5))
+
+    def test_07_zero_rate(self) -&gt; None:
+        self.assertEqual(annuity_pv(100, 0, 5), 500)
+
+    def test_08_integral(self) -&gt; None:
+        self.assertAlmostEqual(trapezoid(lambda x: x, 0, 1, 10), 0.5)
+
+    def test_09_convergence(self) -&gt; None:
+        e1 = abs(trapezoid(lambda x: x * x, 0, 1, 10) - 1 / 3)
+        e2 = abs(trapezoid(lambda x: x * x, 0, 1, 20) - 1 / 3)
+        self.assertLess(e2, e1)
+
+    def test_10_bad_bracket(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            bisect(lambda x: x * x + 1, -1, 1)
+
+    def test_11_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv(-1, [-100, 110])
+
+    def test_12_multiple_roots(self) -&gt; None:
+        self.assertAlmostEqual(npv(0.1, [-100, 230, -132]), 0, places=9)
+        self.assertAlmostEqual(npv(0.2, [-100, 230, -132]), 0, places=9)
+
+
+if __name__ == "__main__":
+    print("Closed-form rate:", implied_rate(100, 121, 2))
+    print("Numerical IRR:", irr([-100, 110]))
+    print("Annuity cross-check:", annuity_pv(100, 0.05, 5), annuity_pv_sum(100, 0.05, 5))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python closed_form_vs_numerical_solutions.py
+python -m compileall -q closed_form_vs_numerical_solutions.py</code></pre>
+<p><strong>Validation boundary:</strong> Standard-library educational comparison, not a continuous optimizer, all-IRR enumerator, financial calibration engine or certification. Forward compounding, NPV and the closed-form geometric annuity use integer/displayed-decimal rational arithmetic before finite float reporting. The direct annuity sum is a separate finite discounted-payment algorithm. Required nonzero outputs that would become zero and nonfinite outputs raise <code>ValueError</code>.</p>
+<p>Implied rates use Decimal precision increased for small relative amount differences/large period counts; quadratic discriminants are exact rational quantities and stable-q roots use80-digit Decimal arithmetic before reporting. This avoids overflow/underflow of the discriminant, but does not prove that noisy coefficients or financially inferred parameters are well-conditioned. Both quadratic roots must be reportable; negative discriminants reject. An implied rate at or below−1 after rounding rejects despite positive input amounts.</p>
+<p>Bisection/quadrature use the corrected finite-float callback protocol from Section 17.1, stable coordinate construction, distinct-node checks, typed finite callbacks and stagnation/iteration failure. Public <code>bisect</code>/<code>irr</code> retain scalar-root returns here; residual substitution is recorded independently, not presented as a complete solver-status interface. Width inference still requires continuity and correctly evaluated signs. All-zero IRR rejects as non-identifiable. No SciPy backend is executed in this section.</p>
+<p>Scoped exact-source execution, independent comparisons and limits: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-closed-form-review/README.md">Section 17.2 review</a>. Equal period timing, units and yield conventions remain caller contracts; actual source/platform, empirical calibration and independent acceptance remain open.</p>
+<h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create a clean project directory and save the reference Python file.</li>
+<li>Calculate future value for $100 at 10% for two years.</li>
+<li>Recover the rate analytically from $100 and $121.</li>
+<li>Compare end-of-period payment100, rate.05, periods5 through the geometric closed form and the independently summed discounted payments; verify against exact rational expectation, not only agreement between implementations.</li>
+<li>Verify the zero-rate annuity special case.</li>
+<li>Calculate NPV for [-100,110] at 10%.</li>
+<li>Recover IRR numerically using a sign-changing bracket.</li>
+<li>Verify both NPV roots.1/.2 and solve separately on brackets[.05,.15] and[.15,.25], with t0/t1/t2 equally spaced fictional USD cashflows. Do not treat a returned root as unique.</li>
+<li>Solve x²−3x+2 using the stable quadratic reference.</li>
+<li>Compare N10/N20 trapezoids with exact finite-grid oracle1/3+1/(6N²); the error ratio is4 for this quadratic.</li>
+<li>Attempt invalid brackets and discount rates to verify error handling.</li>
+<li>Retain exact demonstration/tests, silent import/compile output, runtime, input/listing/source hashes, original-equation residuals, independent benchmarks and limits. Extended-scale probes are separate from the ordinary lab; no empirical/backend/independent acceptance is implied.</li>
+</ol>
+<h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
+<h3 id="exercise-01--compound-interest">Exercise 01 — Compound interest</h3>
+<p><strong>Problem:</strong> P=100, r=.10, t=2.</p>
+<p><strong>Worked solution:</strong> FV=100(1.1)²=121.</p>
+<h3 id="exercise-02--inverse-compound-rate">Exercise 02 — Inverse compound rate</h3>
+<p><strong>Problem:</strong> PV=100, FV=121, t=2.</p>
+<p><strong>Worked solution:</strong> r=(121/100)^(1/2)−1=.10.</p>
+<h3 id="exercise-03--discounting">Exercise 03 — Discounting</h3>
+<p><strong>Problem:</strong> Receive 121 in two years, r=.10.</p>
+<p><strong>Worked solution:</strong> PV=121/(1.1)²=100.</p>
+<h3 id="exercise-04--zero-rate-annuity">Exercise 04 — Zero-rate annuity</h3>
+<p><strong>Problem:</strong> Five annual payments of $100, r=0.</p>
+<p><strong>Worked solution:</strong> PV=5×100=$500.</p>
+<h3 id="exercise-05--annuity-formula">Exercise 05 — Annuity formula</h3>
+<p><strong>Problem:</strong> Five payments of $100, r=.05.</p>
+<p><strong>Worked solution:</strong> PV=100[1−(1.05)^−5]/.05.</p>
+<h3 id="exercise-06--annuity-numerical-sum">Exercise 06 — Annuity numerical sum</h3>
+<p><strong>Problem:</strong> Same five payments.</p>
+<p><strong>Worked solution:</strong> Sum 100/(1.05)^t for t=1..5; equals closed-form PV.</p>
+<h3 id="exercise-07--npv">Exercise 07 — NPV</h3>
+<p><strong>Problem:</strong> Cash flows [-100,110] and r=.10.</p>
+<p><strong>Worked solution:</strong> NPV=0.</p>
+<h3 id="exercise-08--irr">Exercise 08 — IRR</h3>
+<p><strong>Problem:</strong> Cash flows [-100,110].</p>
+<p><strong>Worked solution:</strong> IRR=.10.</p>
+<h3 id="exercise-09--root-function">Exercise 09 — Root function</h3>
+<p><strong>Problem:</strong> IRR on [-100,110].</p>
+<p><strong>Worked solution:</strong> f(r)=−100+110/(1+r).</p>
+<h3 id="exercise-10--quadratic-roots">Exercise 10 — Quadratic roots</h3>
+<p><strong>Problem:</strong> x²−3x+2=0.</p>
+<p><strong>Worked solution:</strong> Roots x=1 and x=2.</p>
+<h3 id="exercise-11--discriminant">Exercise 11 — Discriminant</h3>
+<p><strong>Problem:</strong> x²+1=0.</p>
+<p><strong>Worked solution:</strong> Discriminant −4; no real roots.</p>
+<h3 id="exercise-12--multiple-irr">Exercise 12 — Multiple IRR</h3>
+<p><strong>Problem:</strong> Cash flows [-100,230,-132].</p>
+<p><strong>Worked solution:</strong> IRR roots .10 and .20.</p>
+<h3 id="exercise-13--sign-changing-bracket">Exercise 13 — Sign-changing bracket</h3>
+<p><strong>Problem:</strong> f(a)&lt;0 and f(b)&gt;0; continuous f.</p>
+<p><strong>Worked solution:</strong> At least one root exists between a and b.</p>
+<h3 id="exercise-14--bisection-midpoint">Exercise 14 — Bisection midpoint</h3>
+<p><strong>Problem:</strong> Bracket [0,2].</p>
+<p><strong>Worked solution:</strong> Midpoint=1.</p>
+<h3 id="exercise-15--bisection-width">Exercise 15 — Bisection width</h3>
+<p><strong>Problem:</strong> Initial width 2, n=10 interval halvings.</p>
+<p><strong>Worked solution:</strong> Width=2/1024=.001953125.</p>
+<h3 id="exercise-16--residual-check">Exercise 16 — Residual check</h3>
+<p><strong>Problem:</strong> Solver reports r=.1 for [-100,110].</p>
+<p><strong>Worked solution:</strong> NPV(.1)=0 verifies original equation.</p>
+<h3 id="exercise-17--poor-bracket">Exercise 17 — Poor bracket</h3>
+<p><strong>Problem:</strong> f(x)=x²+1 on [-1,1].</p>
+<p><strong>Worked solution:</strong> No sign-changing bracket and no real root.</p>
+<h3 id="exercise-18--newton-step">Exercise 18 — Newton step</h3>
+<p><strong>Problem:</strong> f(x)=x²−2, x=1.</p>
+<p><strong>Worked solution:</strong> x_new=1−(−1)/2=1.5.</p>
+<h3 id="exercise-19--newton-singularity">Exercise 19 — Newton singularity</h3>
+<p><strong>Problem:</strong> f′(x)=0.</p>
+<p><strong>Worked solution:</strong> Newton update may be undefined.</p>
+<h3 id="exercise-20--integration-analytic">Exercise 20 — Integration analytic</h3>
+<p><strong>Problem:</strong> Integral of x from 0 to 1.</p>
+<p><strong>Worked solution:</strong> 1/2.</p>
+<h3 id="exercise-21--integration-numerical">Exercise 21 — Integration numerical</h3>
+<p><strong>Problem:</strong> Trapezoid f(x)=x on [0,1].</p>
+<p><strong>Worked solution:</strong> Exactly 1/2 for any uniform grid.</p>
+<h3 id="exercise-22--quadratic-integral">Exercise 22 — Quadratic integral</h3>
+<p><strong>Problem:</strong> Integral x² from 0 to 1.</p>
+<p><strong>Worked solution:</strong> 1/3.</p>
+<h3 id="exercise-23--trapezoid-convergence">Exercise 23 — Trapezoid convergence</h3>
+<p><strong>Problem:</strong> N=10 then N=20 for x².</p>
+<p><strong>Worked solution:</strong> Finer grid reduces error for this smooth function.</p>
+<h3 id="exercise-24--optimization-analytic">Exercise 24 — Optimization analytic</h3>
+<p><strong>Problem:</strong> Minimize (x−.3)².</p>
+<p><strong>Worked solution:</strong> Minimum x=.3.</p>
+<h3 id="exercise-25--optimization-constrained">Exercise 25 — Optimization constrained</h3>
+<p><strong>Problem:</strong> Minimize (x−.3)² on [.5,1].</p>
+<p><strong>Worked solution:</strong> Minimum x=.5.</p>
+<h3 id="exercise-26--portfolio-variance">Exercise 26 — Portfolio variance</h3>
+<p><strong>Problem:</strong> Weights [.5,.5], variances [.04,.09], covariance 0.</p>
+<p><strong>Worked solution:</strong> Variance=.25(.04)+.25(.09)=.0325.</p>
+<h3 id="exercise-27--portfolio-optimization">Exercise 27 — Portfolio optimization</h3>
+<p><strong>Problem:</strong> Minimize wᵀΣw with weights summing to 1.</p>
+<p><strong>Worked solution:</strong> A constrained optimization formulation.</p>
+<h3 id="exercise-28--calibration">Exercise 28 — Calibration</h3>
+<p><strong>Problem:</strong> Price model P(θ), observed price Pm.</p>
+<p><strong>Worked solution:</strong> Solve P(θ)−Pm=0 or minimize squared residual.</p>
+<h3 id="exercise-29--tolerance">Exercise 29 — Tolerance</h3>
+<p><strong>Problem:</strong> Price residual 1e-6 dollars.</p>
+<p><strong>Worked solution:</strong> Not necessarily 1e-6 accuracy in yield.</p>
+<h3 id="exercise-30--conditioning">Exercise 30 — Conditioning</h3>
+<p><strong>Problem:</strong> Price nearly insensitive to yield.</p>
+<p><strong>Worked solution:</strong> Small price errors may produce large yield errors.</p>
+<h3 id="exercise-31--scale">Exercise 31 — Scale</h3>
+<p><strong>Problem:</strong> Cash flows in millions vs dollars.</p>
+<p><strong>Worked solution:</strong> Absolute residual tolerances need unit awareness.</p>
+<h3 id="exercise-32--cancellation">Exercise 32 — Cancellation</h3>
+<p><strong>Problem:</strong> Subtract nearly equal large numbers.</p>
+<p><strong>Worked solution:</strong> Can lose relative precision.</p>
+<h3 id="exercise-33--floating-point">Exercise 33 — Floating point</h3>
+<p><strong>Problem:</strong> 0.1+0.2 in binary floating point.</p>
+<p><strong>Worked solution:</strong> May not equal 0.3 exactly; use tolerance.</p>
+<h3 id="exercise-34--interpolation">Exercise 34 — Interpolation</h3>
+<p><strong>Problem:</strong> Observed 1y and 3y yields.</p>
+<p><strong>Worked solution:</strong> 2y yield depends on interpolation convention.</p>
+<h3 id="exercise-35--closed-form-limitations">Exercise 35 — Closed-form limitations</h3>
+<p><strong>Problem:</strong> Irregular cash-flow IRR.</p>
+<p><strong>Worked solution:</strong> Generally solve numerically.</p>
+<h3 id="exercise-36--numerical-limitations">Exercise 36 — Numerical limitations</h3>
+<p><strong>Problem:</strong> Algorithm converges to one root.</p>
+<p><strong>Worked solution:</strong> Does not prove root uniqueness.</p>
+<h3 id="exercise-37--solver-validation">Exercise 37 — Solver validation</h3>
+<p><strong>Problem:</strong> A returned optimum violates a cap.</p>
+<p><strong>Worked solution:</strong> Reject as infeasible despite solver success.</p>
+<h3 id="exercise-38--model-error">Exercise 38 — Model error</h3>
+<p><strong>Problem:</strong> Perfect numerical convergence but wrong pricing convention.</p>
+<p><strong>Worked solution:</strong> Result still economically wrong.</p>
+<h3 id="exercise-39--error-classification">Exercise 39 — Error classification</h3>
+<p><strong>Problem:</strong> Coarse quadrature grid.</p>
+<p><strong>Worked solution:</strong> Discretization error.</p>
+<h3 id="exercise-40--error-classification-2">Exercise 40 — Error classification 2</h3>
+<p><strong>Problem:</strong> Incorrect coupon schedule.</p>
+<p><strong>Worked solution:</strong> Model/input error, not floating-point error.</p>
+<h2 id="20-troubleshooting">20. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Explanation</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Analytic and numerical answers differ</td>
+<td>Units, conventions, or precision</td>
+<td>Reconcile assumptions and intermediate values</td>
+</tr>
+<tr class="even">
+<td>IRR solver fails to bracket</td>
+<td>No sign change or poor interval</td>
+<td>Inspect NPV curve and select justified bracket</td>
+</tr>
+<tr class="odd">
+<td>Two IRR answers appear</td>
+<td>Multiple cash-flow sign changes</td>
+<td>Report all economically relevant roots</td>
+</tr>
+<tr class="even">
+<td>Newton iteration diverges</td>
+<td>Poor start or small derivative</td>
+<td>Use safeguarded bracketed method</td>
+</tr>
+<tr class="odd">
+<td>Annuity formula unstable near zero rate</td>
+<td>Subtracting nearly equal numbers</td>
+<td>Use log1p/expm1 or zero-rate limit</td>
+</tr>
+<tr class="even">
+<td>Quadratic roots inaccurate</td>
+<td>Catastrophic cancellation</td>
+<td>Use stable root formula</td>
+</tr>
+<tr class="odd">
+<td>Integral depends strongly on N</td>
+<td>Discretization error</td>
+<td>Study grid convergence</td>
+</tr>
+<tr class="even">
+<td>Optimization violates a limit</td>
+<td>Constraints missing or unchecked</td>
+<td>Validate final solution independently</td>
+</tr>
+<tr class="odd">
+<td>Residual tiny but parameter implausible</td>
+<td>Ill-conditioning or wrong model</td>
+<td>Check sensitivity and model assumptions</td>
+</tr>
+<tr class="even">
+<td>Code supplied but no test evidence</td>
+<td>Runtime validation deferred</td>
+<td>Execute and record evidence during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="21-publication-status">21. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.3 — Numerical Root Finding.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/optimize.html">SciPy optimize</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/integrate.html">SciPy integrate</a></li>
+<li><a href="https://fncbook.com/rootproblem/">Driscoll and Braun, Fundamentals of Numerical Computation, scalar root problem</a></li>
+<li><a href="https://fncbook.com/integration/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical integration</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings preserving the original precision policy, independent of caller rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-method-yield-portfolio-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.01-why-numerical-methods-are-needed.html">Previous · 17.1 — Why Numerical Methods Are Needed</a><a href="17.03-numerical-root-finding.html">Next · 17.3 — Numerical Root Finding</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

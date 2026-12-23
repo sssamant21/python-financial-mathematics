@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.16 — Chapter Project — Time Value of Money Engine</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="916--chapter-project--time-value-of-money-engine">9.16 — Chapter Project — Time Value of Money Engine</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
+<h2 id="project-brief">Project brief</h2>
+<p>Build an auditable, reusable <strong>Time Value of Money (TVM) Engine</strong> for financial analysts and Python learners. The engine must support valuation under explicitly declared interest-rate conventions, reverse calculations, dated cash flows, reproducible CSV input, machine-readable JSON output, and acceptance tests.</p>
+<p>This project integrates Sections 9.1–9.15. It is an educational reference implementation, not an approved trading, lending, regulatory, or accounting system.</p>
+<h2 id="learning-outcomes-and-acceptance-criteria">Learning outcomes and acceptance criteria</h2>
+<p>By completion, the learner should be able to:</p>
+<ol type="1">
+<li>Represent a nominal annual rate and compounding frequency with a validated immutable configuration.</li>
+<li>Compute future and present values under discrete and continuous compounding.</li>
+<li>Convert nominal annual rates into effective annual rates.</li>
+<li>Recover an implied annual nominal rate or a nonnegative investment horizon from two matching-sign balances.</li>
+<li>Calculate the NPV of multiple dated signed cash flows without double-counting the initial investment.</li>
+<li>Import a strictly defined CSV cash-flow schedule and produce an auditable JSON report.</li>
+<li>Reject invalid frequencies, unsupported growth factors, nonfinite values, and impossible inverse problems.</li>
+<li>Run a twelve-test acceptance suite and inspect the evidence rather than relying on a single demonstration.</li>
+</ol>
+<h2 id="architecture">Architecture</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>CSV cash-flow schedule (year,amount)
+          |
+          v
+   Strict CSV parser
+          |
+          v
+ Convention(rate, frequency)
+          |
+          +----&gt; FV / PV / continuous valuation
+          |
+          +----&gt; implied rate / time solvers
+          |
+          v
+  Cash-flow discounting
+          |
+          v
+  Event-level audit rows + NPV
+          |
+          v
+   JSON report and tests</code></pre>
+<p>All dates are nonnegative real years relative to valuation time zero. Amounts are signed: costs/outflows are negative and receipts/inflows are positive. The model assumes a flat deterministic rate, no fees, no taxes, and no interim cash flows except those supplied explicitly.</p>
+<h2 id="core-formulas">Core formulas</h2>
+<p>For nominal annual decimal rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>, positive integer compounding frequency <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>, and years <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>m</mi><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=PV(1+j/m)^{mt},\qquad PV=FV(1+j/m)^{-mt}.</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mi>R</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>j</mi><mo>=</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">EAR=(1+j/m)^m-1,\qquad
+j=m[(FV/PV)^{1/(mt)}-1].</annotation></semantics></math></span></p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>V</mi><mi>/</mi><mi>P</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>m</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>N</mi><mi>P</mi><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>C</mi><mi>k</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>m</mi><msub><mi>t</mi><mi>k</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">t=\frac{\ln(FV/PV)}{m\ln(1+j/m)},\qquad
+NPV=\sum_{k=1}^N C_k(1+j/m)^{-mt_k}.</annotation></semantics></math></span></p>
+<p>For continuous compounding with annual rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 7"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>c</mi></msub><annotation encoding="application/x-tex">r_c</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 8"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>c</mi></msub><mi>t</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><mi>V</mi><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mi>c</mi></msub><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=PV e^{r_ct},\qquad PV=FV e^{-r_ct}.</annotation></semantics></math></span></p>
+<p>Rates are entered as decimals: 8% is <code>0.08</code>. A monthly compounding frequency is <code>12</code>. Continuous compounding uses a distinct function to prevent rate-convention confusion.</p>
+<h2 id="project-files-and-setup">Project files and setup</h2>
+<p>The minimum runnable project is one Python file, <code>tvm_engine.py</code>, using only the Python standard library. A separate example CSV is optional.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>chapter-09-tvm-engine/
+  tvm_engine.py
+  example_cash_flows.csv
+  evidence/
+    acceptance-output.txt
+    sample-report.json</code></pre>
+<p>Use a small, in-memory CSV with a header of exactly <code>year,amount</code>. Malformed quoting fails before valuation. Numeric fields use Python Decimal syntax and must remain finite after conversion to float. The parser does not validate a currency or payment calendar.</p>
+<p>Example CSV:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="csv"><code>year,amount
+0,-1000
+1,400
+2,500
+3,300</code></pre>
+<p>To run from PowerShell or a POSIX shell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python tvm_engine.py
+python -m compileall -q tvm_engine.py</code></pre>
+<h2 id="complete-standalone-reference-implementation">Complete standalone reference implementation</h2>
+<p>Copy the code below into <code>tvm_engine.py</code>. It includes twelve acceptance tests, an example report, and a self-contained audit pipeline.</p>
+<p>Tripling a balance in 0.001 years implies an annual effective rate of <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>1000</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3^{1000}-1</annotation></semantics></math></span>, beyond the finite float range. The solver reports a <code>ValueError</code> even though the input balances are finite. The same exception flags overflow during NPV summation. Even when later cash flows would offset the sum, an intermediate subtotal can exceed the float range.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>"""Chapter 9 capstone: auditable Time Value of Money Engine."""
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+import csv
+import io
+import json
+import math
+from numbers import Real
+import unittest
+from collections.abc import Iterable
+
+def real(value: object, name: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{name} must be a real number")
+    original = value
+    try:
+        value = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} out of range") from exc
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be finite")
+    if original != 0 and value == 0:
+        raise ValueError(f"{name} underflow during float conversion")
+    return value
+
+@dataclass(frozen=True)
+class Convention:
+    """Annual nominal decimal rate and compounding periods per year."""
+    rate: float | Fraction
+    frequency: int = 1
+
+    def __post_init__(self) -&gt; None:
+        r = real(self.rate, "rate")
+        if isinstance(self.frequency, bool) or not isinstance(self.frequency, int):
+            raise TypeError("frequency must be a positive integer")
+        if self.frequency &lt;= 0:
+            raise ValueError("frequency must be positive")
+        try:
+            periodic = r / self.frequency
+        except OverflowError as exc:
+            raise ValueError("frequency outside float range") from exc
+        if r != 0 and periodic == 0:
+            raise ValueError("periodic rate underflow")
+        if periodic &lt;= -1:
+            raise ValueError("periodic accumulation factor must be positive")
+        object.__setattr__(self, "rate", r)
+
+    def log_growth(self) -&gt; float:
+        result = self.frequency * math.log1p(self.rate / self.frequency)
+        if not math.isfinite(result):
+            raise ValueError("log growth outside supported range")
+        return result
+
+    def effective_annual(self) -&gt; float:
+        try:
+            value = math.expm1(self.log_growth())
+        except OverflowError as exc:
+            raise ValueError("effective annual rate overflow") from exc
+        if not math.isfinite(value) or value &lt;= -1:
+            raise ValueError("effective annual rate not representable")
+        return value
+
+def years(value: object) -&gt; float:
+    t = real(value, "time in years")
+    if t &lt; 0:
+        raise ValueError("time must be nonnegative")
+    return t
+
+def scaled(amount: object, log_growth: float) -&gt; float:
+    amount = real(amount, "amount")
+    if not math.isfinite(log_growth):
+        raise ValueError("nonfinite exponent")
+    if amount == 0:
+        return 0.0
+    # A time-zero or zero-rate flow must retain its exact input float.
+    if log_growth == 0:
+        return amount
+    # Use a conservative range where exp produces a normal float.
+    if -708 &lt;= log_growth &lt;= 709:
+        result = amount * math.exp(log_growth)
+        if not math.isfinite(result) or result == 0:
+            raise ValueError("result underflow or overflow")
+        return result
+    # Avoid an intermediate growth-factor overflow when amount is small.
+    log_magnitude = math.log(abs(amount)) + log_growth
+    if log_magnitude &gt; math.log(float.fromhex("0x1.fffffffffffffp1023")):
+        raise ValueError("result overflow")
+    try:
+        magnitude = math.exp(log_magnitude)
+    except OverflowError as exc:
+        raise ValueError("result overflow") from exc
+    if magnitude == 0 or not math.isfinite(magnitude):
+        raise ValueError("result underflow or overflow")
+    return math.copysign(magnitude, amount)
+
+def future_value(present: object, convention: Convention, time: object) -&gt; float:
+    return scaled(present, convention.log_growth() * years(time))
+
+def present_value(future: object, convention: Convention, time: object) -&gt; float:
+    return scaled(future, -convention.log_growth() * years(time))
+
+def continuous_future_value(present: object, annual_rate: object, time: object) -&gt; float:
+    return scaled(present, real(annual_rate, "continuous rate") * years(time))
+
+def continuous_present_value(future: object, annual_rate: object, time: object) -&gt; float:
+    return scaled(future, -real(annual_rate, "continuous rate") * years(time))
+
+def log_balance_ratio(present: object, future: object) -&gt; float:
+    p, f = real(present, "present"), real(future, "future")
+    if p == 0 or f == 0 or (p &gt; 0) != (f &gt; 0):
+        raise ValueError("balances must be nonzero and have matching signs")
+    pa, fa = abs(p), abs(f)
+    if pa / 2 &lt;= fa and fa / 2 &lt;= pa:
+        return math.log1p((fa - pa) / pa)
+    return math.log(fa) - math.log(pa)
+
+def solve_rate(present: object, future: object, time: object, frequency: int = 1) -&gt; float:
+    t = years(time)
+    if t == 0:
+        raise ValueError("rate not identifiable at zero horizon")
+    # Reuse Convention validation for frequency and the resulting rate.
+    Convention(0.0, frequency)
+    periods = frequency * t
+    if not math.isfinite(periods):
+        raise ValueError("total periods outside supported range")
+    change = log_balance_ratio(present, future)
+    try:
+        nominal = frequency * math.expm1(change / periods)
+    except OverflowError as exc:
+        raise ValueError("implied rate outside float range") from exc
+    if change != 0 and nominal == 0:
+        raise ValueError("implied rate underflow")
+    return float(Convention(nominal, frequency).rate)
+
+def solve_time(present: object, future: object, convention: Convention) -&gt; float:
+    growth = convention.log_growth()
+    if growth == 0:
+        raise ValueError("zero growth gives no unique finite time")
+    change = log_balance_ratio(present, future)
+    result = change / growth
+    if (not math.isfinite(result) or result &lt; 0
+            or (change != 0 and result == 0)):
+        raise ValueError("target unreachable at nonnegative finite time")
+    return result
+
+from typing import TypedDict
+
+
+class AuditRow(TypedDict):
+    event: int
+    year: float
+    amount: float
+    discount_factor: float
+    present_value: float
+
+
+class Report(TypedDict):
+    rate_convention: str
+    nominal_annual_rate: float
+    compounds_per_year: int
+    effective_annual_rate: float
+    event_count: int
+    cash_flows: list[AuditRow]
+    npv: float
+
+
+def cashflow_audit(events: Iterable[tuple[object, object]], convention: Convention) -&gt; tuple[list[AuditRow], float]:
+    """Return per-event audit records and total NPV; events are (years, amount)."""
+    rows: list[AuditRow] = []
+    for number, (when, amount) in enumerate(events, 1):
+        t, a = years(when), real(amount, "cash flow")
+        try:
+            discount = math.exp(-convention.log_growth() * t)
+        except OverflowError as exc:
+            raise ValueError("discount factor outside float range") from exc
+        if not math.isfinite(discount) or discount == 0:
+            raise ValueError("discount factor outside float range")
+        pv = scaled(a, -convention.log_growth() * t)
+        rows.append({"event": number, "year": t, "amount": a,
+                     "discount_factor": discount, "present_value": pv})
+    try:
+        total = math.fsum(row["present_value"] for row in rows)
+    except OverflowError as exc:
+        raise ValueError("NPV summation outside float range") from exc
+    if not math.isfinite(total):
+        raise ValueError("NPV outside float range")
+    return rows, total
+
+def csv_number(text: str, name: str) -&gt; float:
+    """Validate the represented CSV number before conversion loses information."""
+    try:
+        original = Decimal(text)
+    except InvalidOperation as exc:
+        raise ValueError(f"invalid {name}") from exc
+    if not original.is_finite():
+        raise ValueError(f"{name} must be finite")
+    value = float(original)
+    if original != 0 and value == 0:
+        raise ValueError(f"{name} underflow during float conversion")
+    return real(value, name)
+
+def parse_cashflow_csv(csv_text: str) -&gt; list[tuple[float, float]]:
+    """CSV columns: year,amount. No implicit initial investment."""
+    try:
+        reader = csv.DictReader(io.StringIO(csv_text, newline=""), strict=True)
+        records = list(reader)
+    except csv.Error as exc:
+        raise ValueError("malformed cash-flow CSV") from exc
+    if reader.fieldnames != ["year", "amount"]:
+        raise ValueError("CSV header must be exactly year,amount")
+    events = []
+    for line, row in enumerate(records, 2):
+        try:
+            if None in row:
+                raise ValueError("extra field")
+            if row.get("year") is None or row.get("amount") is None:
+                raise ValueError("missing field")
+            events.append((years(csv_number(row["year"], "year")),
+                           csv_number(row["amount"], "amount")))
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"invalid CSV record {line - 1}") from exc
+    return events
+
+def report(events: Iterable[tuple[object, object]], convention: Convention) -&gt; Report:
+    rows, npv = cashflow_audit(events, convention)
+    return {"rate_convention": "nominal_annual",
+            "nominal_annual_rate": float(convention.rate),
+            "compounds_per_year": convention.frequency,
+            "effective_annual_rate": convention.effective_annual(),
+            "event_count": len(rows), "cash_flows": rows, "npv": npv}
+
+class EngineAcceptanceTests(unittest.TestCase):
+    def test_01_future_present_round_trip(self) -&gt; None:
+        c = Convention(.06, 12)
+        self.assertAlmostEqual(present_value(future_value(1000, c, 2), c, 2),
+                               1000, places=9)
+    def test_02_effective_annual(self) -&gt; None:
+        self.assertAlmostEqual(Convention(.06, 12).effective_annual(),
+                               (1 + .06/12)**12 - 1)
+    def test_03_continuous_round_trip(self) -&gt; None:
+        self.assertAlmostEqual(continuous_present_value(
+            continuous_future_value(2500, .04, 3), .04, 3), 2500)
+    def test_04_inverse_rate(self) -&gt; None:
+        self.assertAlmostEqual(solve_rate(1000, 1210, 2), .1)
+    def test_05_inverse_time(self) -&gt; None:
+        self.assertAlmostEqual(solve_time(1000, 1210, Convention(.1)), 2)
+    def test_06_npv_break_even(self) -&gt; None:
+        rows, npv = cashflow_audit([(0, -1000), (1, 1100)],
+                                   Convention(.1))
+        self.assertEqual(len(rows), 2)
+        self.assertAlmostEqual(npv, 0, places=8)
+    def test_07_csv_json_audit(self) -&gt; None:
+        data = "year,amount\n0,-1000\n1,1100\n"
+        result = report(parse_cashflow_csv(data), Convention(.1))
+        self.assertEqual(json.loads(json.dumps(result))["event_count"], 2)
+        self.assertAlmostEqual(result["npv"], 0, places=8)
+    def test_08_negative_rate(self) -&gt; None:
+        self.assertAlmostEqual(future_value(100, Convention(-.1), 2), 81)
+    def test_09_zero_rate(self) -&gt; None:
+        self.assertAlmostEqual(present_value(100, Convention(0), 5), 100)
+        with self.assertRaises(ValueError):
+            solve_time(100, 100, Convention(0))
+    def test_10_invalid_inputs(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            solve_rate(1, 3, .001)
+        with self.assertRaises(ValueError):
+            cashflow_audit([(0, 1e308)] * 2, Convention(0))
+        with self.assertRaises(ValueError):
+            cashflow_audit([(1100, 1)], Convention(-.5))
+        with self.assertRaises(ValueError):
+            Convention(.05, 10**400)
+        with self.assertRaises(ValueError):
+            Convention(-1, 1)
+        with self.assertRaises(TypeError):
+            Convention(.05, True)
+        with self.assertRaises(ValueError):
+            future_value(100, Convention(.05), -1)
+        with self.assertRaises(ValueError):
+            solve_rate(100, -110, 2)
+        with self.assertRaises(ValueError):
+            parse_cashflow_csv("year,amount\nx,100\n")
+        tiny = Fraction(1, 10**400)
+        for call in (lambda: future_value(tiny, Convention(.05), 1),
+                     lambda: Convention(tiny),
+                     lambda: future_value(100, Convention(.05), tiny),
+                     lambda: solve_rate(1, 2, 1e308, 12),
+                     lambda: solve_rate(1, math.nextafter(1., 2.), 1e308),
+                     lambda: solve_time(1, math.nextafter(1., 0.),
+                                        Convention(-8e307, 10**308)),
+                     lambda: solve_time(100, 50, Convention(-9e307, 10**308))):
+            with self.assertRaises(ValueError):
+                call()
+        for text in ('year,amount\n0,"100', "year,amount\n0,-100,unexpected\n",
+                     "year,amount\n0,1e-400\n",
+                     "year,amount\n-1e-400,100\n"):
+            with self.assertRaises(ValueError):
+                parse_cashflow_csv(text)
+        p = 1e300
+        up, down = math.nextafter(p, math.inf), math.nextafter(p, 0.)
+        self.assertGreater(solve_time(p, up, Convention(.05)), 0)
+        self.assertGreater(solve_time(p, down, Convention(-.05)), 0)
+        self.assertGreater(solve_rate(p, up, 1), 0)
+        self.assertLess(solve_rate(p, down, 1), 0)
+        with self.assertRaises(ValueError):
+            solve_time(p, up, Convention(-.05))
+    def test_11_same_date_netting(self) -&gt; None:
+        # A log/exp round trip on each amount can corrupt cancellation.
+        events = [(0, 1e16), (0, 1), (0, -1e16 + 2)]
+        rows, net = cashflow_audit(events, Convention(.05))
+        self.assertEqual(net, 3.0)
+        self.assertEqual([r["present_value"] for r in rows], [x[1] for x in events])
+        self.assertEqual(future_value(1000, Convention(0), 7), 1000)
+        result = report([(0, -100), (0, 40), (0, 60)], Convention(.07))
+        self.assertAlmostEqual(result["npv"], 0)
+    def test_12_no_hidden_initial_cost(self) -&gt; None:
+        result = report([(1, 110)], Convention(.1))
+        self.assertAlmostEqual(result["npv"], 100)
+
+if __name__ == "__main__":
+    example = "year,amount\n0,-1000\n1,400\n2,500\n3,300\n"
+    print(json.dumps(report(parse_cashflow_csv(example),
+                            Convention(.08, 12)), indent=2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="validation-matrix">Validation matrix</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Acceptance gate</th>
+<th>Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FV/PV inverse</td>
+<td>Recover starting balance within floating-point tolerance</td>
+</tr>
+<tr class="even">
+<td>Effective annual rate</td>
+<td>Match direct nominal-to-effective formula</td>
+</tr>
+<tr class="odd">
+<td>Continuous inverse</td>
+<td>Recover starting balance</td>
+</tr>
+<tr class="even">
+<td>Rate solver</td>
+<td>Recover 10% annual nominal from 1,000 → 1,210 in two years</td>
+</tr>
+<tr class="odd">
+<td>Time solver</td>
+<td>Recover two years</td>
+</tr>
+<tr class="even">
+<td>Break-even NPV</td>
+<td>-1,000 now and +1,100 after one year at 10% gives approximately zero</td>
+</tr>
+<tr class="odd">
+<td>CSV-to-JSON</td>
+<td>Parse two events and serialize the report</td>
+</tr>
+<tr class="even">
+<td>Negative rate</td>
+<td>100 declines to 81 over two years at -10% annually</td>
+</tr>
+<tr class="odd">
+<td>Zero rate</td>
+<td>Constant valuation, inverse time non-identifiable</td>
+</tr>
+<tr class="even">
+<td>Input validation</td>
+<td>Reject unsupported rates, frequencies, dates, and CSV rows</td>
+</tr>
+<tr class="odd">
+<td>Same-date netting</td>
+<td>-100 + 40 + 60 at time zero nets to zero</td>
+</tr>
+<tr class="even">
+<td>Initial-cost policy</td>
+<td>No hidden cost is subtracted from a cash-flow-only valuation</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="evidence-capture">Evidence capture</h3>
+<p>For a reproducible local review, save the exact source commit hash, Python version, terminal test output, CSV input, and resulting JSON. On Windows PowerShell, for example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code>python --version
+python -m compileall -q .\tvm_engine.py
+python .\tvm_engine.py *&gt; .\acceptance-output.txt
+Get-Content .\acceptance-output.txt</code></pre>
+<p>The printed JSON report is a demonstration; for production use, separate library functions from command-line execution and provide an explicit <code>--input</code>/<code>--output</code> interface. The acceptance tests do not constitute end-to-end production certification.</p>
+<h2 id="operational-and-numerical-considerations">Operational and numerical considerations</h2>
+<p><strong>Time-zero identity.</strong> A discount factor of one leaves the amount unchanged. Passing a large amount through a logarithm and exponential can change its last digits. When two large flows nearly cancel, that change can exceed the net cash flow. The engine preserves the supplied float exactly at zero growth and uses direct multiplication for ordinary growth factors.</p>
+<p><strong>Precision:</strong> <code>math.log1p</code> is used for small rates and <code>math.fsum</code> for NPV summation. Nearby balance magnitudes use <code>log1p</code> of their relative change to retain small represented growth; separated magnitudes use log differences to avoid ratio overflow. Nonzero inputs lost during float conversion, nonfinite log growth/total periods, and nonzero inferred rates or times lost to zero are rejected. CSV numbers are checked with <code>Decimal</code> before conversion so tiny nonzero values do not become valid zeros; surplus CSV fields are rejected. Binary floats remain unsuitable for accounting-ledger rounding policies; use <code>decimal.Decimal</code> with a documented precision and rounding regime if exact cent-level handling is required.</p>
+<p><strong>Boundaries:</strong> A nominal periodic growth factor must remain positive. A rate of <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">-100\%</annotation></semantics></math></span> per period is excluded from the logarithmic inverse model. Rate and time solvers require two nonzero same-sign balances; a zero-rate time problem cannot identify a unique horizon.</p>
+<p><strong>Timing:</strong> Fractional years use the mathematical compound-interest extension. Real day-count conventions, holidays, settlement dates, and discrete crediting schedules require additional specifications.</p>
+<p><strong>Auditability:</strong> Every event produces its original amount, valuation year, discount factor, and discounted value. The report states the rate convention and frequency. The initial cost is entered exactly once as a negative cash flow, usually at year zero.</p>
+<p><strong>Security:</strong> CSV parsing does not execute input as code. Still, production ingestion should impose file-size, row-count, schema, and resource limits.</p>
+<h2 id="applied-exercises-with-solutions">Applied exercises with solutions</h2>
+<ol type="1">
+<li><strong>Monthly accumulation:</strong> 1,000 USD at 6% nominal monthly for two years. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>.06</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>24</mn></msup><mo>≈</mo><mn>1127.16</mn></mrow><annotation encoding="application/x-tex">1000(1+.06/12)^{24}\approx1127.16</annotation></semantics></math></span> USD.</li>
+<li><strong>Annual effective rate:</strong> Convert 6% nominal monthly. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>.06</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>6.1678</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">(1+.06/12)^{12}-1\approx6.1678\%</annotation></semantics></math></span>.</li>
+<li><strong>NPV:</strong> Enter <code>[(0,-1000),(1,1100)]</code> at 10% effective annual. <strong>Answer:</strong> Approximately zero.</li>
+<li><strong>Reverse rate:</strong> Find the annual rate from 1,000 to 1,210 in two years. <strong>Answer:</strong> 10%.</li>
+<li><strong>Reverse time:</strong> At 10% effective annually, find the time from 1,000 to 1,210. <strong>Answer:</strong> Two years.</li>
+<li><strong>Failure handling:</strong> What should happen if a user supplies a frequency of zero? <strong>Answer:</strong> Reject the request with a clear validation error.</li>
+<li><strong>Audit reconciliation:</strong> What should the report contain for three time-zero flows of -100, +40, and +60? <strong>Answer:</strong> Three separate audit rows and total NPV of zero.</li>
+<li><strong>Extension:</strong> Design a day-count-aware input model. <strong>Answer:</strong> Store an explicit valuation date, payment dates, selected day-count convention, and compounding schedule; convert dates to model times only after validation.</li>
+</ol>
+<h2 id="definition-of-done">Definition of done</h2>
+<p>The manuscript and reference code are published; the twelve tests cover the documented acceptance gates. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-09-project-review/RUNTIME-REVIEW.md">Existing project runtime evidence</a> records scoped source execution and compilation; <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/ch09-claim-review-2026-12-21/README.md">Chapter 9 review</a> records a further local rerun. Supported-platform validation remains deferred under the release scope; independent acceptance remains pending. Production readiness additionally requires security review, input-volume limits, fixed-point accounting decisions, and independently verified financial test vectors.</p>
+<p><strong>Next:</strong> 9.17 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates">OpenStax — Principles of Finance 2e, 8.4: Stated versus Effective Rates</a> — interest-rate conventions.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/math.html">Python 3.12 — math</a> — numerical functions.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/csv.html">Python 3.12 — csv</a> — CSV input.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/json.html">Python 3.12 — json</a> — JSON reporting.</p></li>
+<li><p><a href="https://docs.python.org/3.12/library/unittest.html">Python 3.12 — unittest</a> — test suite.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems">OpenStax — Principles of Finance 2e, 7.3: Methods for Solving Time Value of Money Problems</a> — PV/FV and inverse single-payment valuation.</p></li>
+<li><p><a href="https://openstax.org/books/principles-finance-2e/pages/16-2-net-present-value-npv-method">OpenStax — Principles of Finance 2e, 16.2: Net Present Value (NPV) Method</a> — dated signed cash-flow NPV; the engine and JSON schema are original teaching implementations.</p></li>
+</ol>
+<h2 id="review-record">Review record</h2>
+<p>Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. The manuscript, examples, implementation, and acceptance criteria are original educational material; scoped source execution is recorded; independent runtime certification remains pending.</p>
+<nav class="reading" aria-label="Section navigation"><a href="9.15-python-tvm-functions.html">Previous · 9.15 — Python TVM Functions</a><a href="9.17-exercises-and-applied-problems.html">Next · 9.17 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

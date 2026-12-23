@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.2 — Importing Modules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="52--importing-modules">5.2 — Importing Modules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<h2 id="521-purpose">5.2.1 Purpose</h2>
+<p>Import statements connect a caller to definitions owned by another module. The spelling controls which names appear in the caller; it does not copy a financial implementation or validate its assumptions.</p>
+<p>This section compares qualified imports, aliases, and explicit from-imports. The lab demonstrates their bindings in fresh interpreters and uses all three styles against the same validated quantity function. It also distinguishes missing modules, missing imported names, and missing attributes.</p>
+<h2 id="522-learning-objectives">5.2.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>State which local name each import form binds.</li>
+<li>Use aliases to resolve naming collisions clearly.</li>
+<li>Explain why from-import is not a live attribute link.</li>
+<li>Distinguish name rebinding from mutation of a shared object.</li>
+<li>Diagnose import failures without masking dependency errors.</li>
+<li>Inspect the actual source file used by a local import.</li>
+<li>Test equivalent financial behavior across import forms.</li>
+</ol>
+<h2 id="523-import-forms-and-call-sites">5.2.3 Import Forms and Call Sites</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Statement</th>
+<th>Name bound in caller</th>
+<th>Example use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>import quantity_rules</td>
+<td>quantity_rules</td>
+<td>quantity_rules.checked_quantity(value)</td>
+</tr>
+<tr class="even">
+<td>import quantity_rules as qr</td>
+<td>qr</td>
+<td>qr.checked_quantity(value)</td>
+</tr>
+<tr class="odd">
+<td>from quantity_rules import checked_quantity</td>
+<td>checked_quantity</td>
+<td>checked_quantity(value)</td>
+</tr>
+<tr class="even">
+<td>from quantity_rules import checked_quantity as validate_units</td>
+<td>validate_units</td>
+<td>validate_units(value)</td>
+</tr>
+</tbody>
+</table>
+</div><p>These forms initialize or locate the same named module through the import system. A from-import binds the requested attribute in the caller; it does not bind quantity_rules there as an additional convenience. Ordinary aliases do not create independent module copies.</p>
+<p>Qualified names make ownership visible in longer financial programs. Explicit from-imports can be convenient for a small, clear API. Choose a readable convention and avoid reusing an imported function's name for an unrelated variable.</p>
+<p>The table is a syntax guide. The complete files below are the runnable examples.</p>
+<h2 id="524-rebinding-is-not-a-live-link">5.2.4 Rebinding Is Not a Live Link</h2>
+<p>Suppose a caller binds a module attribute using from-import. Later assigning a new object to that module attribute does not automatically rebind the caller's existing name. Conversely, a qualified lookup obtains the attribute currently stored on the module.</p>
+<p>If both names refer to one mutable object, mutating that object may be visible through both references. Importing a list does not copy it. This is the same ownership principle developed in Chapter 4, now applied to module attributes.</p>
+<p>The tests demonstrate these rules using a harmless string label and list inside a disposable child process. They do not modify financial validation functions or retain modified module state between tests.</p>
+<h2 id="525-avoid-wildcard-imports-in-application-code">5.2.5 Avoid Wildcard Imports in Application Code</h2>
+<p>A wildcard import makes the origins and possible collisions of names harder to inspect. Its selected names are governed by <strong>all</strong> when defined, or the module's public-name convention otherwise. It is not a mechanism for importing every dependency safely, and <strong>all</strong> is not access control.</p>
+<p>This lab uses only explicit imports. It does not rely on <strong>all</strong>. A leading underscore may indicate an internal helper, but Python does not enforce that convention as a privacy boundary.</p>
+<h2 id="526-imports-execute-initialization">5.2.6 Imports Execute Initialization</h2>
+<p>Normal imports reuse a cached module for the same name in an interpreter. The first initialization can execute arbitrary top-level statements, including imports of dependencies. A name imported with from-import does not bypass initialization.</p>
+<p>Keep required dependencies visible near the top of a module. Moving an import into a function can defer it, but it does not repair a circular design or install a dependency. Circular imports may expose a partially initialized module before the requested name exists. Move shared low-level logic to a separate module when that resolves the dependency relationship; do not broadly suppress the error.</p>
+<p>Packages and relative imports are developed in Section 5.5. The current lab uses three sibling source files and absolute module names.</p>
+<h2 id="527-recognize-the-failure-boundary">5.2.7 Recognize the Failure Boundary</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Typical failure</th>
+<th>Meaning to investigate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>import missing_name</td>
+<td>ModuleNotFoundError</td>
+<td>Requested module or one of its dependencies cannot be found</td>
+</tr>
+<tr class="even">
+<td>from existing_module import missing_name</td>
+<td>ImportError</td>
+<td>Requested name cannot be imported in this case</td>
+</tr>
+<tr class="odd">
+<td>existing_module.missing_name</td>
+<td>AttributeError</td>
+<td>Module object lacks the requested attribute</td>
+</tr>
+<tr class="even">
+<td>Imported module initializes</td>
+<td>Other exceptions possible</td>
+<td>Top-level module or dependency code failed</td>
+</tr>
+</tbody>
+</table>
+</div><p>ModuleNotFoundError is a subclass of ImportError. Catching ImportError broadly can therefore hide a missing transitive dependency or a broken module. Inspect the exception and traceback before deciding whether a dependency is optional. Do not replace an import failure with zero prices or an empty portfolio.</p>
+<p>The lab deliberately exercises predictable missing-name cases using existing modules. It does not assume every ImportError has the same cause.</p>
+<h2 id="528-lab-layout-and-contract">5.2.8 Lab Layout and Contract</h2>
+<p>Create a fresh directory for these files; the previous section's files are not required.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>quantity_rules.py</td>
+<td>One validated quantity policy and a label</td>
+</tr>
+<tr class="even">
+<td>import_styles.py</td>
+<td>Calls the same policy through three import bindings</td>
+</tr>
+<tr class="odd">
+<td>test_import_styles.py</td>
+<td>Behavior, binding, failure, and origin tests</td>
+</tr>
+</tbody>
+</table>
+</div><p>A quantity is an exact finite nonnegative Decimal in instrument units. Negative, NaN, and infinite values raise ValueError; other types raise TypeError. Zero and fractional units are accepted. No amount arithmetic or valuation occurs.</p>
+<p>The client returns three equal validated quantities. This is an import demonstration, not three independent financial checks. All styles share the same implementation and contract.</p>
+<h2 id="529-file-1--quantity-policy">5.2.9 File 1 — Quantity Policy</h2>
+<p>Save as quantity_rules.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Shared teaching policy for nonnegative instrument units."""
+
+from decimal import Decimal
+
+POLICY_LABEL = "nonnegative-units-v1"
+
+
+def checked_quantity(value: object) -&gt; Decimal:
+    """Accept an exact finite nonnegative Decimal; perform no arithmetic."""
+    if type(value) is not Decimal:
+        raise TypeError("quantity must be an exact Decimal")
+    if not value.is_finite() or value &lt; 0:
+        raise ValueError("quantity must be finite and nonnegative")
+    return value</code></pre>
+<p>The label documents this teaching policy; it is not a dependency lock, code digest, or proof that two installations contain identical source. Numeric conventions and version reproducibility require more than a module attribute.</p>
+<h2 id="5210-file-2--explicit-import-styles">5.2.10 File 2 — Explicit Import Styles</h2>
+<p>Save as import_styles.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Compare explicit import bindings without copying implementation code."""
+
+from decimal import Decimal
+import quantity_rules
+import quantity_rules as qr
+from quantity_rules import checked_quantity as validate_units
+
+
+def validate_three_ways(value: object) -&gt; tuple[Decimal, Decimal, Decimal]:
+    """Call the same quantity policy via three names."""
+    return (
+        quantity_rules.checked_quantity(value),
+        qr.checked_quantity(value),
+        validate_units(value),
+    )
+
+
+def main() -&gt; int:
+    values = validate_three_ways(Decimal("12.5"))
+    print("Validated units: " + ", ".join(str(value) for value in values))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>The module alias qr and quantity_rules refer to the same module. validate_units refers to the imported function object at the time the from-import executes. The sample runner prints <code>Validated units: 12.5, 12.5, 12.5</code>.</p>
+<p>The tuple expressions are evaluated in order. If validation raises on the first call, later calls are not reached. That is ordinary exception behavior, not evidence that a particular import form accepts different inputs.</p>
+<h2 id="5211-file-3--binding-and-behavior-tests">5.2.11 File 3 — Binding and Behavior Tests</h2>
+<p>Save as test_import_styles.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Test import bindings in fresh processes and the shared quantity contract."""
+
+from decimal import Decimal
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+import import_styles
+import quantity_rules
+import quantity_rules as qr
+from quantity_rules import checked_quantity as validate_units
+
+LAB_DIR = Path(__file__).resolve().parent
+
+
+def launch(*arguments: str) -&gt; subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, *arguments], cwd=LAB_DIR, text=True,
+        capture_output=True, check=False, timeout=10,
+    )
+
+
+class ImportTests(unittest.TestCase):
+    def check_child(self, code: str, expected_output: str = "") -&gt; None:
+        result = launch("-c", code)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, expected_output)
+        self.assertEqual(result.stderr, "")
+
+    def test_valid_quantities(self) -&gt; None:
+        for value in (Decimal("0"), Decimal("12.5")):
+            with self.subTest(value=value):
+                self.assertEqual(import_styles.validate_three_ways(value), (value, value, value))
+
+    def test_invalid_quantities_for_every_binding(self) -&gt; None:
+        validators = (
+            quantity_rules.checked_quantity,
+            qr.checked_quantity,
+            validate_units,
+        )
+        for validator in validators:
+            for value in (None, True, 1, 1.5, "1"):
+                with self.subTest(validator=validator, value=value):
+                    with self.assertRaises(TypeError):
+                        validator(value)
+            for value in ("NaN", "sNaN", "Infinity", "-Infinity", "-1"):
+                with self.assertRaises(ValueError):
+                    validator(Decimal(value))
+
+    def test_aliases_share_module_and_function(self) -&gt; None:
+        self.check_child(
+            "import import_styles, quantity_rules\n"
+            "assert import_styles.quantity_rules is import_styles.qr\n"
+            "assert import_styles.validate_units is quantity_rules.checked_quantity\n"
+        )
+
+    def test_from_import_binds_only_requested_name(self) -&gt; None:
+        self.check_child(
+            "from quantity_rules import checked_quantity as validate_units\n"
+            "assert 'quantity_rules' not in globals()\n"
+            "assert callable(validate_units)\n"
+        )
+
+    def test_rebinding_does_not_update_imported_name(self) -&gt; None:
+        self.check_child(
+            "import quantity_rules as qr\n"
+            "from quantity_rules import POLICY_LABEL as original_label\n"
+            "qr.POLICY_LABEL = 'temporary-label'\n"
+            "assert original_label == 'nonnegative-units-v1'\n"
+            "assert qr.POLICY_LABEL == 'temporary-label'\n"
+        )
+        self.assertEqual(quantity_rules.POLICY_LABEL, "nonnegative-units-v1")
+
+    def test_mutable_import_is_not_a_copy(self) -&gt; None:
+        self.check_child(
+            "import quantity_rules as qr\n"
+            "qr.demo_rows = []\n"
+            "from quantity_rules import demo_rows\n"
+            "demo_rows.append('A')\n"
+            "assert qr.demo_rows == ['A']\n"
+            "qr.demo_rows = []\n"
+            "assert demo_rows == ['A']\n"
+        )
+        self.assertFalse(hasattr(quantity_rules, "demo_rows"))
+
+    def test_import_error_and_attribute_error(self) -&gt; None:
+        with self.assertRaises(ImportError):
+            exec("from quantity_rules import name_not_present_in_this_lab", {})
+        with self.assertRaises(AttributeError):
+            getattr(quantity_rules, "name_not_present_in_this_lab")
+        # A missing top-level module name is checked in a disposable empty path.
+        self.check_child(
+            "import importlib, sys\n"
+            "sys.path[:] = []\n"
+            "try:\n"
+            "    importlib.import_module('missing_lab_quantity_dependency_52')\n"
+            "except ModuleNotFoundError as exc:\n"
+            "    assert exc.name == 'missing_lab_quantity_dependency_52'\n"
+            "else:\n"
+            "    raise AssertionError('missing module unexpectedly imported')\n"
+        )
+
+    def test_quiet_import_and_origin(self) -&gt; None:
+        self.check_child(
+            "import import_styles, quantity_rules\n"
+            "from pathlib import Path\n"
+            "assert Path(quantity_rules.__file__).resolve() == Path('quantity_rules.py').resolve()\n"
+        )
+
+    def test_runner(self) -&gt; None:
+        for args in (("import_styles.py",), ("-m", "import_styles")):
+            with self.subTest(args=args):
+                result = launch(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, "Validated units: 12.5, 12.5, 12.5\n")
+                self.assertEqual(result.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Only the disposable missing-module test empties its own import path to isolate the deliberate failure. This is a test fixture, not an application configuration technique. Other tests use the normal sibling-file layout.</p>
+<p>The subprocess strings deliberately contain dynamic namespace experiments. Static checking of the surrounding test file does not type-check those strings. The tests execute them in fresh processes and verify both successful exit and captured output.</p>
+<h2 id="5212-run-and-inspect">5.2.12 Run and Inspect</h2>
+<p>Run from the directory containing the three files.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="powershell"><code>py -3 import_styles.py
+py -3 test_import_styles.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3 import_styles.py
+python3 test_import_styles.py</code></pre>
+<p>Expected result: the runner prints its three equal quantities; the tests report nine passing methods and <code>OK</code>. The runner test also exercises -m launch.</p>
+<p>The label-rebinding and shared-list experiments end when their child processes exit. They cannot leave altered policy attributes in the parent test process. Avoid similar rebinding in application code; pass configuration explicitly rather than modifying modules as hidden global state.</p>
+<h2 id="5213-diagnosing-real-import-problems">5.2.13 Diagnosing Real Import Problems</h2>
+<p>Confirm the intended interpreter, file names, and launch directory first. A package installed for one interpreter may not be available in another; package installation and environments are covered later in this chapter.</p>
+<p>Inspect a source module's <strong>file</strong> attribute where available to detect local shadowing. Some modules do not have source-file locations, so do not assume <strong>file</strong> exists universally. Restart long-running interpreters after renaming conflicting files or changing source.</p>
+<p>Keep the original traceback. If importing your module fails while it imports a dependency, correcting the top-level module name alone will not resolve the nested failure. Do not create fake replacement modules or silently switch implementations to hide that condition.</p>
+<h2 id="5214-exercises">5.2.14 Exercises</h2>
+<ol type="1">
+<li>Add an explicit unaliased from-import in a fourth caller and verify its output matches the existing three bindings.</li>
+<li>Define a caller variable with the same name as an imported function. Explain why the module-qualified function remains accessible if the module name is preserved.</li>
+<li>Add a fresh-process test showing that assigning a new local POLICY_LABEL name does not update quantity_rules.POLICY_LABEL.</li>
+<li>Explain why changing a mutable imported list can affect another module, while assigning a new list to the local name does not.</li>
+<li>Create two modules exposing a same-named validator. Use descriptive aliases to make the call sites unambiguous.</li>
+<li>Explain why catching ImportError and returning an empty report conceals a broken application.</li>
+<li>Inspect the loaded module path in your lab and compare it with the file you edited.</li>
+<li>Explain the difference between importing a function and copying its source into another file.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5215-key-takeaways">5.2.15 Key Takeaways</h2>
+<p>Import spelling determines local bindings and affects how clearly call sites reveal their dependencies. Aliases and explicit imports share existing objects; they do not create isolated financial implementations.</p>
+<p>Keep ownership, module initialization, and exception behavior explicit. Use fresh processes to verify import behavior without relying on stale interpreter state.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/modules.html">Modules</a>. Verifies qualified imports, aliases, from-imports, caching, and module discovery.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/reference/simple_stmts.html#the-import-statement">The import statement</a>. Verifies name binding and wildcard export rules.</li>
+</ol>
+<p>All policy examples, lab code, explanations, and exercises are independently developed. No external financial data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed import-form comparison, binding and ownership examples, failure analysis, and complete three-file lab.</li>
+<li><strong>Technical + Source Review:</strong> Checked official references; reviewed alias identity, from-import rebinding, process isolation, error distinctions, and quantity validation.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, filenames, platform commands, and references.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all nine test methods and the demonstration runner. Mypy 2.4.0 passed all three extracted lab files with <code>--strict</code>; embedded child-process code was executed by the runtime tests.</li>
+<li><strong>Validation scope:</strong> Local instructional import and quantity checks; no packaging, optional-dependency fallback, deployment, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="5.01-python-modules.html">5.1 — Python Modules</a><br>
+<strong>Next:</strong> 5.3 — The Python Standard Library</p>
+<nav class="reading" aria-label="Section navigation"><a href="5.01-python-modules.html">Previous · 5.1 — Python Modules</a><a href="5.03-the-python-standard-library.html">Next · 5.3 — The Python Standard Library</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

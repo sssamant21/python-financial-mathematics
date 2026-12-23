@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.15 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1715--exercises-and-applied-problems">17.15 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Apply numerical root finding, optimization, integration, interpolation, curve construction, stability, convergence and validation to financial examples. Explain assumptions, interpret numerical output, and distinguish a plausible calculation from a validated result.</p>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Attempt the exercises before reading the worked answers. Unless stated otherwise, rates are decimal annual effective rates, cash flows occur at integer year ends, and time-zero cash flows occur immediately. Prices and cash flows use the same currency units. Answers are rounded for presentation; retain full precision in intermediate calculations.</p>
+<p>A root, price or optimizer result is meaningful only for its specified model and inputs. Record the numerical method, tolerances, assumptions and residuals. These examples are educational; actual instruments require explicit calendars, day-count and settlement conventions.</p>
+<h2 id="part-a--numerical-foundations-and-root-finding">Part A — Numerical foundations and root finding</h2>
+<h3 id="1-analytical-and-numerical-answers">1. Analytical and numerical answers</h3>
+<p><strong>Problem:</strong> A payment of 110 is received after one year. Find its present value at 10%.</p>
+<p><strong>Solution:</strong> PV = 110/1.10 = <strong>100</strong>. This closed-form value is a benchmark for a numerical implementation.</p>
+<h3 id="2-root-equation">2. Root equation</h3>
+<p><strong>Problem:</strong> An investment pays −100 now and 110 in one year. Define the yield equation.</p>
+<p><strong>Solution:</strong> f(r) = −100 + 110/(1+r) = 0 for r &gt; −1. The solution is <strong>r = 0.10</strong>, or 10% per year.</p>
+<h3 id="3-verify-a-bracket">3. Verify a bracket</h3>
+<p><strong>Problem:</strong> For Exercise 2, check [0, 0.2].</p>
+<p><strong>Solution:</strong> f(0)=10 and f(0.2)=−8.3333. The function is continuous on this interval and changes sign, so at least one root exists in it.</p>
+<h3 id="4-bisection-step">4. Bisection step</h3>
+<p><strong>Problem:</strong> Find the midpoint of [0, 0.2] and evaluate the preceding NPV.</p>
+<p><strong>Solution:</strong> Midpoint = 0.1; NPV = 0 in exact arithmetic. This is the root.</p>
+<h3 id="5-bisection-bound">5. Bisection bound</h3>
+<p><strong>Problem:</strong> An initial bracket has width 0.2. What are width and midpoint error bound after 10 halvings?</p>
+<p><strong>Solution:</strong> Width = 0.2/2¹⁰ = 0.0001953125. The midpoint is at most half this width from a root retained in the bracket: <strong>0.00009765625</strong>, about <strong>0.9766 basis points</strong>.</p>
+<h3 id="6-invalid-bracket">6. Invalid bracket</h3>
+<p><strong>Problem:</strong> f(r) above is evaluated at 0.2 and 0.3. Both are negative. Can a sign-change solver use that bracket?</p>
+<p><strong>Solution:</strong> No; its sign-change requirement is not met. Inspect the model and choose an economically meaningful bracket. Same-sign endpoints alone do not prove that every possible function has no root inside.</p>
+<h3 id="7-residual">7. Residual</h3>
+<p><strong>Problem:</strong> A solver reports r=0.101. Calculate f(r) for [−100,110].</p>
+<p><strong>Solution:</strong> f(0.101)=−100 + 110/1.101 ≈ <strong>−0.090827</strong> currency units. Compare the absolute residual with a price tolerance.</p>
+<h3 id="8-rate-and-price-tolerances">8. Rate and price tolerances</h3>
+<p><strong>Problem:</strong> Are a rate tolerance of 10⁻⁸ and an NPV tolerance of 10⁻⁸ interchangeable?</p>
+<p><strong>Solution:</strong> No. The first is in decimal rate units; the second is in currency units. Local price sensitivity connects them approximately, subject to conditioning and model assumptions.</p>
+<h3 id="9-multiple-irrs">9. Multiple IRRs</h3>
+<p><strong>Problem:</strong> Show that [−100,230,−132] has roots 10% and 20%.</p>
+<p><strong>Solution:</strong> Multiply its NPV by (1+r)² and set u=1+r: −100u²+230u−132=0. This factors as −100(u−1.1)(u−1.2)=0, giving <strong>r=.1 and .2</strong>. One solver result does not establish uniqueness.</p>
+<h3 id="10-endpoint-root">10. Endpoint root</h3>
+<p><strong>Problem:</strong> For [−100,100], what is the rate at the lower endpoint of [0,0.2]?</p>
+<p><strong>Solution:</strong> At r=0, NPV = −100+100=0. The endpoint itself is a root.</p>
+<h2 id="part-b--optimization-and-portfolio-risk">Part B — Optimization and portfolio risk</h2>
+<h3 id="11-quadratic-minimum">11. Quadratic minimum</h3>
+<p><strong>Problem:</strong> Minimize f(x)=(x−3)²+2 over real x.</p>
+<p><strong>Solution:</strong> Since the square is nonnegative, the unique minimum is <strong>x=3</strong>, f(3)=2.</p>
+<h3 id="12-bound-constraint">12. Bound constraint</h3>
+<p><strong>Problem:</strong> Minimize the same function subject to 0≤x≤2.</p>
+<p><strong>Solution:</strong> The unconstrained minimum 3 is infeasible. The constrained minimum is at <strong>x=2</strong>, with objective 3.</p>
+<h3 id="13-budget-constraint">13. Budget constraint</h3>
+<p><strong>Problem:</strong> A portfolio has weights 0.4 and 0.6. Check its fully invested constraint.</p>
+<p><strong>Solution:</strong> 0.4+0.6=1, so the budget residual is 0.</p>
+<h3 id="14-feasibility">14. Feasibility</h3>
+<p><strong>Problem:</strong> An optimizer returns weights 0.4 and 0.61 with a target sum of 1. Find the residual.</p>
+<p><strong>Solution:</strong> 0.4+0.61−1=<strong>0.01</strong>. Compare it with the explicitly defined feasibility tolerance.</p>
+<h3 id="15-portfolio-variance">15. Portfolio variance</h3>
+<p><strong>Problem:</strong> Two assets have weights 0.5 each, variances 0.04 and 0.09, covariance 0.</p>
+<p><strong>Solution:</strong> Variance = .5²(.04)+.5²(.09)+2(.5)(.5)(0)=<strong>0.0325</strong>. Volatility = √.0325 ≈ <strong>0.18028</strong>, or 18.03%.</p>
+<h3 id="16-covariance-effect">16. Covariance effect</h3>
+<p><strong>Problem:</strong> Repeat Exercise 15 with covariance 0.03.</p>
+<p><strong>Solution:</strong> Add 2(.5)(.5)(.03)=.015. Variance becomes <strong>.0475</strong>, volatility ≈ <strong>.21794</strong>. The covariance is feasible because .03 ≤ √(.04×.09)=.06.</p>
+<h3 id="17-positive-semidefiniteness">17. Positive semidefiniteness</h3>
+<p><strong>Problem:</strong> Is covariance 0.07 consistent with variances 0.04 and 0.09?</p>
+<p><strong>Solution:</strong> No. The magnitude must not exceed √(.04×.09)=.06 for this two-asset covariance matrix to be positive semidefinite.</p>
+<h3 id="18-global-versus-local-optimum">18. Global versus local optimum</h3>
+<p><strong>Problem:</strong> A local optimizer reports success. What additional evidence is needed before calling its result globally optimal?</p>
+<p><strong>Solution:</strong> Analyze objective and constraints, problem structure, feasibility and relevant optimality conditions; consider multiple starts or an appropriate global method. A success flag alone is insufficient.</p>
+<h3 id="19-scaling">19. Scaling</h3>
+<p><strong>Problem:</strong> Portfolio weights are dimensionless, while one objective component is expressed in dollars and another in basis points. What must be checked?</p>
+<p><strong>Solution:</strong> Convert units consistently and document the coefficients and intended economic tradeoffs. Numerical scaling should not silently change the objective.</p>
+<h3 id="20-sensitivity">20. Sensitivity</h3>
+<p><strong>Problem:</strong> Small changes to estimated correlations cause large changes in unconstrained weights. What might this indicate?</p>
+<p><strong>Solution:</strong> A poorly conditioned covariance matrix or unstable estimates. Inspect eigenvalues, input uncertainty, constraints and regularization; regularization changes the model and must be documented.</p>
+<h2 id="part-c--integration-and-interpolation">Part C — Integration and interpolation</h2>
+<h3 id="21-known-integral">21. Known integral</h3>
+<p><strong>Problem:</strong> Evaluate ∫₀¹x² dx.</p>
+<p><strong>Solution:</strong> [x³/3]₀¹=<strong>1/3</strong>.</p>
+<h3 id="22-trapezoid-approximation">22. Trapezoid approximation</h3>
+<p><strong>Problem:</strong> Approximate that integral using two equal panels.</p>
+<p><strong>Solution:</strong> h=.5; T₂=.5[(0+1)/2+.25]=<strong>.375</strong>. Error is .375−1/3=<strong>1/24</strong>.</p>
+<h3 id="23-grid-refinement">23. Grid refinement</h3>
+<p><strong>Problem:</strong> Four-panel trapezoidal approximation is .34375. Compare errors with Exercise 22.</p>
+<p><strong>Solution:</strong> Error for four panels is 1/96, a quarter of 1/24. This is consistent with second-order behavior for this smooth example.</p>
+<h3 id="24-continuous-annuity">24. Continuous annuity</h3>
+<p><strong>Problem:</strong> A continuous payment intensity is 100 per year for two years, with a continuously compounded rate of 5%. Find PV.</p>
+<p><strong>Solution:</strong> 100(1−e⁻⁰·¹)/.05 ≈ <strong>190.32516</strong>. At rate zero the limit is 200.</p>
+<h3 id="25-stable-annuity-calculation">25. Stable annuity calculation</h3>
+<p><strong>Problem:</strong> How should 1−exp(−x) be computed when x is very small?</p>
+<p><strong>Solution:</strong> Use <strong>−expm1(−x)</strong> to avoid subtracting nearly equal numbers.</p>
+<h3 id="26-linear-interpolation">26. Linear interpolation</h3>
+<p><strong>Problem:</strong> A rate is 4% at year 1 and 6% at year 3. Find the linearly interpolated rate at year 2.</p>
+<p><strong>Solution:</strong> The midpoint is <strong>5%</strong>. State that the interpolated quantity is the rate and that this is a chosen interpolation assumption.</p>
+<h3 id="27-interpolation-versus-extrapolation">27. Interpolation versus extrapolation</h3>
+<p><strong>Problem:</strong> Is estimating the same curve at year 4 interpolation?</p>
+<p><strong>Solution:</strong> No; year 4 is outside the supplied interval, so it is extrapolation and requires an explicit policy.</p>
+<h3 id="28-log-discount-factors">28. Log discount factors</h3>
+<p><strong>Problem:</strong> D(1)=e⁻⁰·⁰⁴ and D(2)=e⁻⁰·¹. Find the continuously compounded forward rate for [1,2].</p>
+<p><strong>Solution:</strong> [ln D(1)−ln D(2)]/(2−1) = −.04−(−.1)=<strong>.06</strong>, or 6%.</p>
+<h3 id="29-repricing-a-curve">29. Repricing a curve</h3>
+<p><strong>Problem:</strong> Why reprice calibration instruments after constructing a curve?</p>
+<p><strong>Solution:</strong> Compare model prices with the input quotes under identical conventions. The resulting residuals test calibration but do not prove the chosen interpolation or market data is appropriate.</p>
+<h3 id="30-quadrature-error-estimate">30. Quadrature error estimate</h3>
+<p><strong>Problem:</strong> A numerical integrator reports an estimated error of 10⁻⁸. Does that cover wrong cash-flow assumptions?</p>
+<p><strong>Solution:</strong> No. It is an estimate of numerical integration error under the algorithm's conditions, not model or input error.</p>
+<h2 id="part-d--stability-and-validation">Part D — Stability and validation</h2>
+<h3 id="31-floating-point-addition">31. Floating-point addition</h3>
+<p><strong>Problem:</strong> Why might (10¹⁶+1)−10¹⁶ evaluate to zero in binary64?</p>
+<p><strong>Solution:</strong> The unit increment is below the representable spacing at that magnitude and may be rounded away.</p>
+<h3 id="32-accurate-summation">32. Accurate summation</h3>
+<p><strong>Problem:</strong> How can [10¹⁶,1,−10¹⁶] be summed more accurately in Python?</p>
+<p><strong>Solution:</strong> Use <code>math.fsum</code>; for this example it returns 1. It is not a guarantee against all overflow or input errors.</p>
+<h3 id="33-log-return">33. Log return</h3>
+<p><strong>Problem:</strong> A price rises from 100 to 101. What is its log return?</p>
+<p><strong>Solution:</strong> ln(101/100)=ln(1.01)≈<strong>0.00995033</strong>. For small simple returns use <code>math.log1p(r)</code>.</p>
+<h3 id="34-overflow">34. Overflow</h3>
+<p><strong>Problem:</strong> Why can direct computation of log(exp(1000)+exp(1000)) fail?</p>
+<p><strong>Solution:</strong> exp(1000) overflows binary64. Log-sum-exp gives <strong>1000+ln 2</strong> without evaluating exp(1000).</p>
+<h3 id="35-relative-error">35. Relative error</h3>
+<p><strong>Problem:</strong> Estimate 100.02 compared with reference 100. What are absolute and relative errors?</p>
+<p><strong>Solution:</strong> Absolute error .02; relative error .02/100=.0002=<strong>.02%</strong>.</p>
+<h3 id="36-near-zero-comparison">36. Near-zero comparison</h3>
+<p><strong>Problem:</strong> Why is relative error alone unsuitable against a reference of zero?</p>
+<p><strong>Solution:</strong> Division by zero is undefined. Use a justified absolute tolerance, optionally combined with a relative term.</p>
+<h3 id="37-mixed-tolerance">37. Mixed tolerance</h3>
+<p><strong>Problem:</strong> Is 100.02 acceptable versus 100 with atol=.01 and rtol=.00005, using |a−b|≤atol+rtol|b|?</p>
+<p><strong>Solution:</strong> Threshold .01+.00005×100=.015. Error .02 exceeds it, so <strong>fail</strong>.</p>
+<h3 id="38-residual-and-conditioning">38. Residual and conditioning</h3>
+<p><strong>Problem:</strong> For f(x)=(x−1)³ and x̂=1.01, compare residual and root error.</p>
+<p><strong>Solution:</strong> |f(x̂)|=10⁻⁶, while |x̂−1|=.01. A small residual alone does not guarantee an accurate root.</p>
+<h3 id="39-convergence">39. Convergence</h3>
+<p><strong>Problem:</strong> An iteration stops moving but the residual remains large. Is that evidence of success?</p>
+<p><strong>Solution:</strong> No. It may have stagnated due to precision, scaling or method failure. Inspect termination and residual.</p>
+<h3 id="40-validation-evidence">40. Validation evidence</h3>
+<p><strong>Problem:</strong> What should be retained for a numerical result?</p>
+<p><strong>Solution:</strong> Inputs, units, conventions, code and dependency versions, method, tolerances, termination, residual, benchmark, outcome, limitations and reviewer decision.</p>
+<h2 id="part-e--applied-cases">Part E — Applied cases</h2>
+<h3 id="41-coupon-cash-flows">41. Coupon cash flows</h3>
+<p><strong>Problem:</strong> Calculate the PV of 5 at year 1 and 105 at year 2 at 5% annual effective yield.</p>
+<p><strong>Solution:</strong> 5/1.05+105/1.05²=4.7619048+95.2380952=<strong>100</strong>. This is a simplified annual bond example without accrued interest.</p>
+<h3 id="42-coupon-repricing">42. Coupon repricing</h3>
+<p><strong>Problem:</strong> If an instrument with the preceding cash flows is quoted at 100 and a solver returns yield 5%, what is its price residual?</p>
+<p><strong>Solution:</strong> Model price minus quoted price = <strong>0</strong> in exact arithmetic. Verify the same settlement and cash-flow conventions before comparing actual bond prices.</p>
+<h3 id="43-yield-change">43. Yield change</h3>
+<p><strong>Problem:</strong> Price a single payment of 110 one year from now at 11%.</p>
+<p><strong>Solution:</strong> 110/1.11≈<strong>99.099099</strong>. Relative to a price of 100, the change is approximately −.900901.</p>
+<h3 id="44-one-basis-point-shift">44. One-basis-point shift</h3>
+<p><strong>Problem:</strong> Reprice the same payment at 10.01%, starting from 10%.</p>
+<p><strong>Solution:</strong> 110/1.1001≈<strong>99.990910</strong>; the change is approximately <strong>−.009090</strong>. This is a finite price change for +1 bp.</p>
+<h3 id="45-currency-scaling">45. Currency scaling</h3>
+<p><strong>Problem:</strong> Scale [−100,110] by 1,000. What happens to NPV and IRR?</p>
+<p><strong>Solution:</strong> NPV scales by 1,000 at each rate; roots remain the same, subject to numerical tolerances.</p>
+<h3 id="46-two-period-npv">46. Two-period NPV</h3>
+<p><strong>Problem:</strong> Compute NPV for [−100,60,60] at 10%.</p>
+<p><strong>Solution:</strong> −100+60/1.1+60/1.1²≈<strong>4.13223</strong>.</p>
+<h3 id="47-two-period-irr">47. Two-period IRR</h3>
+<p><strong>Problem:</strong> Find the positive IRR of [−100,60,60].</p>
+<p><strong>Solution:</strong> Let u=1+r. Then −100u²+60u+60=0, with positive u=(60+√27600)/200≈1.130662; <strong>r≈.130662</strong>, or 13.0662%.</p>
+<h3 id="48-position-materiality">48. Position materiality</h3>
+<p><strong>Problem:</strong> A price discrepancy is .02 per unit across 500,000 units.</p>
+<p><strong>Solution:</strong> Aggregate discrepancy = .02×500,000=<strong>10,000</strong> currency units. Materiality depends on the decision and applicable policy.</p>
+<h3 id="49-sampling-error">49. Sampling error</h3>
+<p><strong>Problem:</strong> For independent samples with estimated standard deviation 20 and N=10,000, estimate the standard error of the mean.</p>
+<p><strong>Solution:</strong> 20/√10,000=<strong>0.2</strong>. This does not capture model bias or discretization error.</p>
+<h3 id="50-review-decision">50. Review decision</h3>
+<p><strong>Problem:</strong> The solver converged and passes a residual threshold, but coupon dates are unverified. Is the result ready for use?</p>
+<p><strong>Solution:</strong> Numerical convergence is established only within the stated solver criteria. The input schedule still needs verification before an appropriate use decision.</p>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol type="1">
+<li>Record Python and SciPy versions in an isolated environment.</li>
+<li>Implement the cash-flow model from Section 17.14 and document the rate convention.</li>
+<li>Calculate exercises 2, 41 and 46.</li>
+<li>Solve Exercises 2 and 47 with an appropriate bracketed method.</li>
+<li>Recalculate each NPV residual and compare it with a preselected absolute currency tolerance.</li>
+<li>Search the two separate brackets in Exercise 9 and explain why a single answer is incomplete.</li>
+<li>Reproduce the portfolio variance in Exercises 15–16.</li>
+<li>Calculate trapezoid approximations using two and four panels.</li>
+<li>Compare direct subtraction with <code>math.expm1</code> for a small argument.</li>
+<li>Test invalid rates and nonfinite input.</li>
+<li>Record actual commands, versions, outputs, criteria and failures.</li>
+<li>Compare results with the worked answers, investigate differences, and retain evidence for the planned Book 1 QA phase.</li>
+</ol>
+<h2 id="scipy-exercise-checks">SciPy exercise checks</h2>
+<p>Save as <code>exercise_checks.py</code> and run <code>python exercise_checks.py</code>. The rate tolerance is in decimal rate units. The separate absolute NPV tolerance of 10⁻⁸ is in the currency units of these small examples. Choose a threshold appropriate to the actual position before solving. Scaling all cash flows leaves the exact root unchanged but scales the currency residual.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from scipy.optimize import root_scalar
+
+
+def npv(rate: float, flows: list[float]) -&gt; float:
+    if not math.isfinite(rate) or rate &lt;= -1 or not flows:
+        raise ValueError("a finite rate above -1 and cash flows are required")
+    if not all(math.isfinite(c) for c in flows):
+        raise ValueError("nonfinite cash flow")
+    value = math.fsum(c / (1 + rate) ** t for t, c in enumerate(flows))
+    if not math.isfinite(value):
+        raise ValueError("nonfinite NPV")
+    return value
+
+
+def check_residual(residual: float, limit: float) -&gt; None:
+    if not math.isfinite(limit) or limit &lt; 0:
+        raise ValueError("invalid currency tolerance")
+    if not math.isfinite(residual) or abs(residual) &gt; limit:
+        raise RuntimeError("NPV residual exceeds the currency tolerance")
+
+
+def solve(flows: list[float], low: float, high: float, limit: float = 1e-8) -&gt; float:
+    if not (-1 &lt; low &lt; high &lt; math.inf):
+        raise ValueError("invalid bracket")
+    if not any(c &lt; 0 for c in flows) or not any(c &gt; 0 for c in flows):
+        raise ValueError("both cash-flow signs required")
+    result = root_scalar(lambda r: npv(r, flows), bracket=(low, high),
+                         method="brentq", xtol=1e-12)
+    if not result.converged:
+        raise RuntimeError(str(result.flag))
+    rate = float(result.root)
+    check_residual(npv(rate, flows), limit)
+    return rate
+
+
+class ExerciseTests(unittest.TestCase):
+    def test_one_period(self) -&gt; None:
+        self.assertAlmostEqual(solve([-100, 110], 0, .2), .1)
+
+    def test_coupon(self) -&gt; None:
+        self.assertAlmostEqual(npv(.05, [-100, 5, 105]), 0)
+
+    def test_two_period(self) -&gt; None:
+        self.assertAlmostEqual(solve([-100, 60, 60], 0, .3),
+                               (60 + math.sqrt(27600))/200 - 1)
+
+    def test_separate_brackets(self) -&gt; None:
+        flows = [-100.0, 230.0, -132.0]
+        self.assertAlmostEqual(solve(flows, 0, .15), .1)
+        self.assertAlmostEqual(solve(flows, .15, .30), .2)
+        with self.assertRaises(ValueError):
+            solve(flows, 0, .30)
+
+    def test_endpoint(self) -&gt; None:
+        self.assertEqual(solve([-100, 100], 0, .2), 0)
+
+    def test_invalid_inputs(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv(-1, [-100, 110])
+        with self.assertRaises(ValueError):
+            solve([-100, math.inf], 0, .2)
+        with self.assertRaises(ValueError):
+            solve([0, 0], 0, .2)
+
+    def test_currency_limit(self) -&gt; None:
+        check_residual(-.01, .01)
+        with self.assertRaises(RuntimeError):
+            check_residual(npv(.101, [-100, 110]), .01)
+
+    def test_nonfinite_residual(self) -&gt; None:
+        with self.assertRaises(RuntimeError):
+            check_residual(math.nan, .01)
+
+
+if __name__ == "__main__":
+    flows = [-100.0, 60.0, 60.0]
+    rate = solve(flows, 0, .3)
+    print("rate:", rate)
+    print("NPV residual:", npv(rate, flows))
+    unittest.main(verbosity=2)</code></pre>
+<p>The two roots in Exercise 9 lie inside [0, 0.30], but NPV has the same sign at both ends. A failed bracket does not establish that no root exists. Choose the two narrower brackets shown in the tests. These checks use direct float arithmetic for short classroom examples. Use the safeguards in Section 17.14 for larger scales or longer horizons.</p>
+<p>Scoped execution, linked-source lab runs, independent analytical expectations and the fifty-answer review are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-applied-answers-review/README.md">Chapter 17 assessment QA evidence</a>; this does not establish general solver, model or external independent acceptance.</p>
+<h2 id="publication-status">Publication status</h2>
+<p><strong>Chapter 17 manuscript complete:</strong> all 15 sections are drafted. Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; deferred platform and independent acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 18.1 — Simulation Fundamentals.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html">SciPy root_scalar</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/integrate.html">SciPy integrate</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://fncbook.com/rootproblem/">Driscoll and Braun, Fundamentals of Numerical Computation, scalar root problem</a></li>
+<li><a href="https://fncbook.com/integration/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical integration</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=97">Boyd and Vandenberghe, Convex Optimization lecture slides, convex optimization problems</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="17.14-chapter-project-financial-numerical-solver.html">Previous · 17.14 — Chapter Project — Financial Numerical Solver</a><a href="../chapter-18/18.01-simulation-fundamentals.html">Next · 18.1 — Simulation Fundamentals</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

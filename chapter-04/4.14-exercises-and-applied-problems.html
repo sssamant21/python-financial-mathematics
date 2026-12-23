@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>4.14 — Exercises and Applied Problems</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="414--exercises-and-applied-problems">4.14 — Exercises and Applied Problems</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript / detailed scoped review<br>
+<strong>Status:</strong> Scoped review recorded. Independent release acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
+<hr>
+<p><strong>Input policy.</strong> The shared programming contract uses built-in lists and dictionaries with exact string field names. Container subclasses can change iteration or field access, so validation rejects them with <code>TypeError</code>. Keep the inputs stable during the call. Check for repeated field names when parsing raw data, before dictionary construction can discard an earlier value.</p>
+<h2 id="4141-purpose-and-submission-rules">4.14.1 Purpose and Submission Rules</h2>
+<p>These twenty chapter-wide exercises test representation, identity, validation, ordering, and ownership. Work through the problems before opening the <a href="solutions/4.14-solutions-and-reference-implementations.html">companion solutions</a>.</p>
+<p>For programming answers, provide a function contract, independently stated expected values, a successful case, an empty/boundary case, and an invalid-input or ownership check where applicable. Preserve source data unless the problem explicitly asks you to demonstrate mutation.</p>
+<p>Use Python 3.10 or later. All records are synthetic. Decimal quantities are instrument units; amounts in cash-flow examples are signed currency amounts from the investor perspective. No exercise requires prices, aggregation of unrelated units, FX conversion, or discounting.</p>
+<h2 id="4142-shared-holdings-contract">4.14.2 Shared Holdings Contract</h2>
+<p>For Exercises 7–10, 12, and 16, a holdings input is a list of dictionaries containing exactly security_id and quantity. IDs are exact nonempty unpadded strings unique within this input. Quantities are exact finite nonnegative Decimal values. Zero and fractional units are valid. Wrong types raise TypeError; field/domain/duplicate errors raise ValueError.</p>
+<p>Validate every row before selecting or returning a result. Returned mutable containers must not share record dictionaries with the source. Use the following fixture unless a problem specifies otherwise:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+holdings = [
+    {"security_id": "SEC-B", "quantity": Decimal("0")},
+    {"security_id": "SEC-A", "quantity": Decimal("12.5")},
+    {"security_id": "SEC-C", "quantity": Decimal("3")},
+]</code></pre>
+<p>This is an aggregate-position model, not a tax-lot model. Its ordering is source order unless the exercise defines a new order.</p>
+<h2 id="4143-foundations--exercises-16">4.14.3 Foundations — Exercises 1–6</h2>
+<h3 id="exercise-1--select-a-representation">Exercise 1 — Select a Representation</h3>
+<p>Choose structures for (a) a working list of payment events that may share a date, (b) a catalog lookup by unique security ID, (c) an immutable set of allowed currency labels, and (d) a holdings baseline containing only validated scalar pairs. Explain what each choice preserves and what it cannot establish about financial correctness.</p>
+<h3 id="exercise-2--mutation-and-rebinding">Exercise 2 — Mutation and Rebinding</h3>
+<p>Predict the contents of both names after each operation, then run this isolated example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>original = [{"security_id": "A", "quantity": 1}]
+other = original
+other[0]["quantity"] = 2
+other = []</code></pre>
+<p>The integer quantity is used only to demonstrate object behavior, outside the shared financial input contract. Explain the difference between changing a dictionary entry and rebinding other.</p>
+<h3 id="exercise-3--tuple-descendants">Exercise 3 — Tuple Descendants</h3>
+<p>Explain why <code>({"quantity": 1},)</code> can expose a changed quantity. Propose a representation with no mutable descendants for a validated security ID and Decimal quantity. Explain why a type annotation alone does not freeze a list.</p>
+<h3 id="exercise-4--duplicate-key-loss">Exercise 4 — Duplicate-Key Loss</h3>
+<p>Given pairs A/1, A/2, and B/0, all quantities Decimal, state the result of a dictionary comprehension keyed by ID and a set of IDs. Which information is lost? Why is neither result an aggregation of lots?</p>
+<h3 id="exercise-5--missing-zero-and-empty">Exercise 5 — Missing, Zero, and Empty</h3>
+<p>Explain the distinct meanings of a holding with quantity zero, a row lacking quantity, and a portfolio with no holdings. State which are valid under this chapter's contract and where portfolio identity should remain available.</p>
+<h3 id="exercise-6--identity-scope">Exercise 6 — Identity Scope</h3>
+<p>Design keys for one aggregate holding per security per portfolio and for multiple lots of that security in the same portfolio. Explain why payment date alone is not sufficient cash-flow event identity.</p>
+<h2 id="4144-holdings-transformations--exercises-712">4.14.4 Holdings Transformations — Exercises 7–12</h2>
+<h3 id="exercise-7--immutable-capture">Exercise 7 — Immutable Capture</h3>
+<p>Implement <code>capture(value: object)</code> returning a tuple of (security_id, quantity) pairs under the shared contract. Preserve source order. The fixture result begins with SEC-B/0. Mutating the original dictionaries afterward must not change the capture. Reject duplicates before indexing.</p>
+<h3 id="exercise-8--active-records">Exercise 8 — Active Records</h3>
+<p>Implement <code>active_rows(value: object)</code> returning fresh record dictionaries for strictly positive quantities, in source order. The fixture selects SEC-A then SEC-C. An invalid final row must be rejected even if an earlier valid subset could have been returned.</p>
+<h3 id="exercise-9--lookup-view">Exercise 9 — Lookup View</h3>
+<p>Implement <code>quantity_lookup(value: object)</code> returning all validated IDs mapped to quantities, including zero holdings. Check the fixture's SEC-B value is Decimal zero. Explain whether editing the lookup updates the capture from Exercise 7.</p>
+<h3 id="exercise-10--deterministic-id-report">Exercise 10 — Deterministic ID Report</h3>
+<p>Implement <code>id_report(value: object)</code> returning fresh holding dictionaries sorted by ID ascending. The fixture order is SEC-A, SEC-B, SEC-C. Show that reversing input changes the captured order but does not change this report.</p>
+<h3 id="exercise-11--membership-reconciliation">Exercise 11 — Membership Reconciliation</h3>
+<p>Implement <code>compare_ids(expected: object, actual: object)</code> accepting two lists of exact nonempty unpadded string IDs. Repetitions are allowed because the function compares membership only. Return a dictionary with sorted missing and unexpected lists. For expected [A, B, B] and actual [B, C], return missing [A], unexpected [C]. Do not imply that this verifies quantities or duplicate records.</p>
+<h3 id="exercise-12--inclusive-subset">Exercise 12 — Inclusive Subset</h3>
+<p>Implement <code>at_least(value: object, minimum: object)</code> selecting quantities greater than or equal to an exact finite nonnegative Decimal threshold. Preserve source order and return fresh records. With minimum 3, select SEC-A/12.5 and SEC-C/3. With minimum zero retain all rows. The caller must restrict use to quantities whose unit comparison is meaningful; do not describe the result as ranked economic exposure.</p>
+<h2 id="4145-cash-flow-representation--exercises-1315">4.14.5 Cash-Flow Representation — Exercises 13–15</h2>
+<h3 id="exercise-13--preserve-same-day-events">Exercise 13 — Preserve Same-Day Events</h3>
+<p>Implement <code>group_events(value: object)</code> for a list of records with exactly event_id, payment_date, amount. Event IDs are exact nonempty unpadded strings unique in the list. Dates must be exact Python date objects, excluding datetime. Amounts must be exact finite Decimal values, and may be negative, zero, or positive.</p>
+<p>Return a dictionary keyed by date with fresh event dictionaries in each list. Order dates ascending and events within a date by event_id ascending. Empty input returns an empty dictionary. Two events on the same date must remain separate. Test duplicate IDs across different dates and invalid later records. Currency and investor perspective are supplied by the surrounding schedule, not inferred by this function.</p>
+<h3 id="exercise-14--calendar-and-model-time">Exercise 14 — Calendar and Model Time</h3>
+<p>Explain why period index 1 does not automatically mean one year, why a date is not an intraday settlement timestamp, and why adding thirty days is not a general monthly contractual schedule generator. Identify metadata needed before discounting a dated amount.</p>
+<h3 id="exercise-15--do-not-hide-unknown-data">Exercise 15 — Do Not Hide Unknown Data</h3>
+<p>Review a proposal to replace every missing amount with zero and to key a schedule by date to one amount. Identify two independent losses of meaning and propose a representation plus rejection policy that preserves source event identity.</p>
+<h2 id="4146-ownership-and-project-integration--exercises-1620">4.14.6 Ownership and Project Integration — Exercises 16–20</h2>
+<h3 id="exercise-16--independent-views">Exercise 16 — Independent Views</h3>
+<p>Using Exercises 7 and 9, return an immutable snapshot, a fresh lookup dictionary, and a frozenset of all IDs. Demonstrate source edits and lookup edits cannot change the snapshot or membership view. Explain how to rebuild all views after a corrected input snapshot.</p>
+<h3 id="exercise-17--extend-the-manager-with-lookup">Exercise 17 — Extend the Manager with Lookup</h3>
+<p>Use the complete project module from Section 4.13, saved as portfolio_holdings_manager.py. Implement <code>find_holding(catalog, portfolio, security_id)</code> using the project's shared validation and text rules. Return a fresh security_id/quantity dictionary for an existing holding, including zero. Unknown or unheld IDs raise ValueError. Validate the complete input before returning.</p>
+<h3 id="exercise-18--scenario-sequence">Exercise 18 — Scenario Sequence</h3>
+<p>Starting with the project's S0 fixture, add SEC-C/3 at S1, replace SEC-A with 20 at S2, then remove SEC-B at S3. At S1, compare the stored holding order with the full report order. Explain why S3 alone cannot test the sorting rule. Verify final source holding order SEC-A, SEC-C; report order SEC-A, SEC-C; and preservation of S0. Explain why replace uses an absolute quantity rather than a trade delta.</p>
+<h3 id="exercise-19--rejection-matrix">Exercise 19 — Rejection Matrix</h3>
+<p>Write tests showing that the project rejects a duplicate add, a replacement for an unheld security, a repeated immediate snapshot label, a boolean quantity, an unsupported currency in an unused catalog row, and an unknown zero holding even in an active-only report. Each failed command must preserve its baseline.</p>
+<h3 id="exercise-20--design-review">Exercise 20 — Design Review</h3>
+<p>Write a short review of a proposed production extension. Cover tax-lot identity, currency/price units, observation and catalog versions, missing references, source ownership, revision uniqueness, concurrent updates, persistence, and reproducibility. Explain what passing local tests establishes and which production claims still need evidence.</p>
+<h2 id="4147-assessment-and-completion">4.14.7 Assessment and Completion</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Exercises</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Structure and identity reasoning</td>
+<td>1–6</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td>Holdings transformations and membership</td>
+<td>7–12</td>
+<td>30</td>
+</tr>
+<tr class="odd">
+<td>Cash-flow meaning and preservation</td>
+<td>13–15</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td>Ownership and project integration</td>
+<td>16–19</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>Design review and evidence boundaries</td>
+<td>20</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+</div><p>A complete programming answer states output ordering, duplicate policy, empty-input behavior, exceptions, and ownership. Use explicit expected values rather than comparing one call only with another call to the same function.</p>
+<p>The <a href="solutions/4.14-solutions-and-reference-implementations.html">companion</a> answers all twenty exercises and supplies runnable reference implementations. Alternative designs are acceptable when they satisfy the stated contracts and preserve the required information.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/datastructures.html">Data Structures</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/datetime.html">datetime</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/unittest.html">unittest</a>.</li>
+</ol>
+<p>Sources verify Python behavior and test APIs. All exercises, fixtures, contracts, and assessment criteria are independently developed; no external holdings or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<p>The following record describes earlier revisions. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/README.md">current validation evidence</a> for the checks repeated here.</p>
+<ul>
+<li><strong>Draft:</strong> Developed twenty numbered chapter-wide problems with explicit contracts and assessment criteria.</li>
+<li><strong>Technical + Source Review:</strong> Checked identity scope, ordering, duplicate loss, exact scalar validation, signed events, and project continuity against the reference answers.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked section title, complete numbering, original content, links, and companion coverage.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 executed both exercise fixtures, thirteen companion test methods, and ten project test methods successfully. Mypy 2.4.0 passed the companion and project files with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Local instructional representations and command workflows; no production accounting, valuation, or concurrency certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="4.13-chapter-project-portfolio-holdings-manager.html">4.13 — Chapter Project — Portfolio Holdings Manager</a><br>
+<strong>Companion:</strong> <a href="solutions/4.14-solutions-and-reference-implementations.html">Solutions and Reference Implementations</a><br>
+<strong>Next:</strong> 5.1 — Python Modules</p>
+<p><strong>4.14 — Exercises and Applied Problems → Validation in progress.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="4.13-chapter-project-portfolio-holdings-manager.html">Previous · 4.13 — Chapter Project — Portfolio Holdings Manager</a><a href="../chapter-05/5.01-python-modules.html">Next · 5.1 — Python Modules</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

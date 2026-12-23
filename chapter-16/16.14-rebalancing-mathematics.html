@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>16.14 — Rebalancing Mathematics</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1614--rebalancing-mathematics">16.14 — Rebalancing Mathematics</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 16 — Portfolio Mathematics<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate weight drift and portfolio returns; convert target allocations into trade sizes; distinguish one-way turnover from gross traded notional; model transaction costs and post-cost NAV; compare calendar and threshold rebalancing; and identify implementation risks involving cash flows, taxes, liquidity, and execution.</p>
+<h2 id="1-why-portfolios-need-rebalancing">1. Why portfolios need rebalancing</h2>
+<p>Asset prices change at different rates. Even without trading, a portfolio's allocation drifts away from its initial weights. This may change expected return, volatility, sector concentration, and compliance with an investment mandate.</p>
+<p><strong>Rebalancing</strong> is the process of trading to restore or revise target exposures. Its purpose may be risk control, maintaining a policy allocation, or implementing a new investment decision.</p>
+<p>Rebalancing is not guaranteed to improve realized returns. It can create trading costs, taxes, and market-impact risk.</p>
+<h2 id="2-beginning-weights-and-one-period-returns">2. Beginning weights and one-period returns</h2>
+<p>Let beginning-of-period asset weights be <strong>wᵢ,0</strong> with <strong>Σᵢwᵢ,0=1</strong>, and let asset i earn simple total return <strong>Rᵢ</strong>.</p>
+<p>For a long-only, unleveraged portfolio with no external cash flows, the portfolio's simple total return is:</p>
+<p><strong>Rₚ=Σᵢwᵢ,0Rᵢ</strong>.</p>
+<p>This assumes beginning weights are fixed during the period, with distributions treated consistently in total returns.</p>
+<h2 id="3-end-of-period-position-values">3. End-of-period position values</h2>
+<p>If initial portfolio NAV is <strong>V₀</strong>, the beginning position value of asset i is:</p>
+<p><strong>Vᵢ,0=V₀wᵢ,0</strong>.</p>
+<p>After the asset return:</p>
+<p><strong>Vᵢ,1=Vᵢ,0(1+Rᵢ)</strong>.</p>
+<p>Total ending NAV before trading and costs is:</p>
+<p><strong>V₁=ΣᵢVᵢ,1=V₀(1+Rₚ)</strong>.</p>
+<p>This identity is the basis for drift and self-financing trade calculations.</p>
+<h2 id="4-deriving-weight-drift">4. Deriving weight drift</h2>
+<p>The new weight of asset i is its ending position value divided by total ending NAV:</p>
+<p><strong>wᵢ,1=wᵢ,0(1+Rᵢ)/(1+Rₚ)</strong>.</p>
+<p>This formula requires positive ending NAV. It applies to simple total returns and a buy-and-hold, no-external-flow period.</p>
+<p>The weight of an outperforming asset generally rises relative to the others.</p>
+<h2 id="5-worked-example--5050-portfolio">5. Worked example — 50/50 portfolio</h2>
+<p>Suppose a portfolio begins with 50% in A and 50% in B.</p>
+<p>Asset A earns +10% and B earns 0%.</p>
+<p><strong>Rₚ=.5(.10)+.5(0)=.05</strong>.</p>
+<p>Starting from $100 NAV:</p>
+<ul>
+<li>A grows from $50 to $55.</li>
+<li>B remains at $50.</li>
+<li>Portfolio NAV becomes $105.</li>
+</ul>
+<p>Ending weights are:</p>
+<p><strong>w_A,1=55/105≈52.381%</strong>.</p>
+<p><strong>w_B,1=50/105≈47.619%</strong>.</p>
+<p>The portfolio has drifted from its 50/50 target.</p>
+<h2 id="6-from-current-weights-to-target-weights">6. From current weights to target weights</h2>
+<p>Let <strong>w_current</strong> be the weights immediately before rebalancing and <strong>w_target</strong> the desired allocation.</p>
+<p>Ignoring costs and assuming a fully invested portfolio:</p>
+<p><strong>Δwᵢ=w_target,ᵢ−w_current,ᵢ</strong>.</p>
+<p>The dollar trade is:</p>
+<p><strong>Tradeᵢ=V×Δwᵢ</strong>,</p>
+<p>where V is pre-trade NAV.</p>
+<p>A positive trade is a buy; a negative trade is a sale.</p>
+<h2 id="7-worked-example--restoring-target-weights">7. Worked example — restoring target weights</h2>
+<p>Current weights: [.4,.6]. Target weights: [.5,.5]. NAV: $100.</p>
+<p><strong>Δw=[+.1,−.1]</strong>.</p>
+<p>Thus:</p>
+<ul>
+<li>Buy $10 of A.</li>
+<li>Sell $10 of B.</li>
+</ul>
+<p>Total buys and sells both equal $10 in the frictionless, self-financing model.</p>
+<p>Actual order sizes may differ due to commissions, spreads, taxes, lot sizes, and price movements during execution.</p>
+<h2 id="8-one-way-turnover">8. One-way turnover</h2>
+<p>A common one-way turnover definition for a self-financing, fully invested rebalance is:</p>
+<p><strong>T=.5Σᵢ|w_target,ᵢ−w_current,ᵢ|</strong>.</p>
+<p>For [.4,.6] to [.5,.5]:</p>
+<p><strong>T=.5(.1+.1)=.1=10% of NAV</strong>.</p>
+<p>The one-half factor avoids counting both the sale and the purchase as separate turnover in the summary statistic.</p>
+<p>Some reports instead use total buys plus sells. Always state which convention is used.</p>
+<h2 id="9-gross-traded-notional">9. Gross traded notional</h2>
+<p>The gross dollar amount traded is:</p>
+<p><strong>GrossTraded=Σᵢ|Tradeᵢ|</strong>.</p>
+<p>Under a frictionless self-financing rebalance:</p>
+<p><strong>GrossTraded=2VT</strong>.</p>
+<p>For NAV=$100 and one-way turnover=.1:</p>
+<p><strong>GrossTraded=$20</strong>.</p>
+<p>A broker's fee schedule may charge on both buy and sell notional, so cost models must use the correct trading volume definition.</p>
+<h2 id="10-transaction-cost-approximation">10. Transaction-cost approximation</h2>
+<p>A simple proportional transaction-cost model is:</p>
+<p><strong>Cost=cΣᵢ|Tradeᵢ|</strong>,</p>
+<p>where c is a per-dollar traded rate.</p>
+<p>For $20 gross traded notional and c=.001 (0.1%):</p>
+<p><strong>Cost≈$0.02</strong>.</p>
+<p>This approximation uses trade amounts computed from pre-cost NAV. If target weights must be exact <strong>after</strong> costs, trade amounts and cost must be solved together.</p>
+<h2 id="11-exact-post-cost-nav-accounting">11. Exact post-cost NAV accounting</h2>
+<p>Let <strong>Hᵢ</strong> be the current dollar holding, <strong>V=ΣᵢHᵢ</strong> pre-cost NAV, <strong>tᵢ</strong> target weights, and <strong>C</strong> total proportional transaction cost.</p>
+<p>The target post-cost position value is:</p>
+<p><strong>Hᵢ,new=tᵢ(V−C)</strong>.</p>
+<p>Required trade:</p>
+<p><strong>qᵢ=tᵢ(V−C)−Hᵢ</strong>.</p>
+<p>With common proportional cost rate c on absolute traded notional:</p>
+<p><strong>C=cΣᵢ|qᵢ|=cΣᵢ|tᵢ(V−C)−Hᵢ|</strong>.</p>
+<p>This is a fixed-point equation. The corrected reference solves its piecewise-linear segments with rational arithmetic under long-only, positive-NAV assumptions. With y=(V−C)/V, solve 1−y=cΣ|tᵢy−aᵢ|. Breakpoints occur at y=aᵢ/tᵢ for tᵢ&gt;0; within each segment the equation is linear. For c&lt;1 its residual is strictly decreasing because its slope is bounded above by −1+c&lt;0, so the solution is unique. Zero cost rate or unchanged normalized allocation gives exactly zero cost.</p>
+<p>The resulting trades satisfy <strong>Σᵢqᵢ=−C</strong>, meaning sales finance both purchases and costs.</p>
+<h2 id="12-why-pre-cost-targets-can-be-misleading">12. Why pre-cost targets can be misleading</h2>
+<p>Suppose a portfolio buys and sells to reach exact pre-cost target dollars, then deducts costs from cash or NAV. The post-cost allocation may no longer equal the desired target.</p>
+<p>A cost-aware execution engine should specify whether targets are measured against pre-trade NAV, post-cost NAV, or a cash-reserved NAV.</p>
+<p>The accounting convention is part of the strategy definition, not an implementation detail.</p>
+<h2 id="13-calendar-based-rebalancing">13. Calendar-based rebalancing</h2>
+<p>A calendar policy rebalances at predefined intervals, such as monthly, quarterly, or annually.</p>
+<p>Advantages include predictable operational scheduling and clear governance.</p>
+<p>Disadvantages include unnecessary trades when weights remain near targets and delayed correction when a major drift occurs between scheduled dates.</p>
+<p>Calendar frequency should be evaluated against portfolio risk, transaction costs, taxes, and market liquidity.</p>
+<h2 id="14-threshold-based-rebalancing">14. Threshold-based rebalancing</h2>
+<p>A threshold policy trades when a weight deviates beyond a specified band.</p>
+<p>For an <strong>absolute weight band</strong> b:</p>
+<p><strong>Trigger if maxᵢ|w_current,ᵢ−w_target,ᵢ|&gt;b</strong>.</p>
+<p>For a 50% target and a five-percentage-point band, weights outside 45%–55% trigger.</p>
+<p>A <strong>relative band</strong> instead measures deviation as a percentage of target weight; it requires special treatment when the target weight is zero.</p>
+<h2 id="15-calendar-plus-threshold-policy">15. Calendar plus threshold policy</h2>
+<p>A hybrid policy may evaluate portfolio weights at scheduled dates but trade only if a threshold is exceeded.</p>
+<p>This reduces some unnecessary trading while preserving a regular review process.</p>
+<p>A separate emergency breach rule can trigger risk reduction outside the normal schedule.</p>
+<p>The choice of band and review frequency should be validated with realistic execution assumptions.</p>
+<h2 id="16-partial-rebalancing">16. Partial rebalancing</h2>
+<p>A portfolio does not always need to trade fully back to target.</p>
+<p>A partial rebalance may move only part of the way:</p>
+<p><strong>w_new=w_current+α(w_target−w_current)</strong>,</p>
+<p>where <strong>0≤α≤1</strong>.</p>
+<p>For α=.5, the portfolio closes half of each weight gap before costs.</p>
+<p>Partial rebalancing can reduce turnover but leaves residual allocation drift.</p>
+<h2 id="17-cash-flows-dividends-and-distributions">17. Cash flows, dividends, and distributions</h2>
+<p>External deposits and withdrawals must be separated from investment performance.</p>
+<p>A deposit changes portfolio NAV and may provide cash to rebalance without selling existing assets. A withdrawal may force sales.</p>
+<p>Dividends may be reinvested, held as cash, or distributed. The chosen convention affects weight drift and turnover.</p>
+<p>A performance calculation should not count an investor deposit as portfolio return.</p>
+<h2 id="18-taxes-and-tax-aware-rebalancing">18. Taxes and tax-aware rebalancing</h2>
+<p>Selling appreciated holdings can realize taxable gains. Tax-aware rebalancing may consider holding periods, cost basis, loss harvesting, and account restrictions.</p>
+<p>Tax treatment varies by jurisdiction and investor. The educational formulas here exclude taxes; they are not tax advice.</p>
+<p>A portfolio can satisfy a target allocation before taxes yet be economically worse after tax costs.</p>
+<h2 id="19-bid-ask-spreads-and-market-impact">19. Bid-ask spreads and market impact</h2>
+<p>Transaction costs are not always proportional.</p>
+<p>Trading costs can include:</p>
+<ul>
+<li>Commissions and exchange fees.</li>
+<li>Bid-ask spreads.</li>
+<li>Market impact and slippage.</li>
+<li>Borrowing and financing costs.</li>
+<li>Taxes.</li>
+<li>Settlement and currency conversion costs.</li>
+</ul>
+<p>Large trades relative to market liquidity may experience nonlinear costs. A production engine should estimate execution costs using asset-specific assumptions.</p>
+<h2 id="20-rebalancing-and-portfolio-risk">20. Rebalancing and portfolio risk</h2>
+<p>Because weights determine portfolio variance:</p>
+<p><strong>σₚ²=wᵀΣw</strong>,</p>
+<p>weight drift can change risk even if covariance estimates stay constant.</p>
+<p>After a strong equity rally, equity exposure may rise, increasing sensitivity to equity market declines.</p>
+<p>Rebalancing can restore risk limits, but a fixed target is not automatically optimal under changing market conditions.</p>
+<h2 id="21-rebalancing-and-portfolio-constraints">21. Rebalancing and portfolio constraints</h2>
+<p>Before generating trades, validate target weights against position limits, sector caps, liquidity requirements, leverage restrictions, and turnover budgets.</p>
+<p>After execution, reconcile actual holdings and recheck the constraints. Rounding, partial fills, costs, and price movement can create differences from planned allocations.</p>
+<p>Document approved exceptions and operational ownership.</p>
+<h2 id="22-return-attribution-and-backtesting">22. Return attribution and backtesting</h2>
+<p>To compare buy-and-hold and rebalanced strategies fairly:</p>
+<ol type="1">
+<li>Use identical starting assets and initial NAV.</li>
+<li>Apply the same historical return observations.</li>
+<li>Rebalance only at permitted decision dates.</li>
+<li>Use information available at each decision time.</li>
+<li>Apply consistent trading costs, taxes, and cash-flow conventions.</li>
+<li>Reconcile NAV and holdings at each period.</li>
+<li>Compare risk and return out of sample.</li>
+</ol>
+<p>Rebalancing does not create a guaranteed return premium. Outcomes depend on the return path, correlation, timing, and costs.</p>
+<h2 id="23-python-reference-implementation">23. Python reference implementation</h2>
+<p>Save as <code>rebalancing_mathematics.py</code>. This standard-library reference calculates portfolio returns, drifted weights, target trade plans, one-way turnover, absolute-band triggers, and exact post-cost target allocations under a common proportional transaction-cost rate. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>import math
+import unittest
+from fractions import Fraction
+
+from typing import Sequence, TypedDict, Union
+from decimal import Decimal
+
+DriftResult = TypedDict("DriftResult", {
+    "portfolio_return": float,
+    "ending_weights": list[float],
+    "ending_nav_per_unit": float,
+})
+
+TradePlanResult = TypedDict("TradePlanResult", {
+    "trade_weights": list[float],
+    "trade_dollars": list[float],
+    "buys": float,
+    "sells": float,
+    "one_way_turnover": float,
+})
+
+NetAfterProportionalCostResult = TypedDict("NetAfterProportionalCostResult", {
+    "cost": float,
+    "post_cost_nav": float,
+    "trade_dollars": list[float],
+    "post_cost_weights": list[float],
+    "total_traded": float,
+})
+
+def exact(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite int/float required")
+    except OverflowError as exc:
+        raise ValueError("input outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[int, Fraction, Decimal, float]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+def vec(x: Sequence[float], name: str) -&gt; list[Fraction]:
+    if not isinstance(x,(list,tuple)) or not x:
+        raise ValueError(name+" must be a nonempty list/tuple")
+    return [exact(v) for v in x]
+
+def weights(x: Sequence[float]) -&gt; list[Fraction]:
+    w=vec(x,"weights");budget=sum(w, Fraction(0))
+    if min(w)&lt;0 or abs(budget-1)&gt;Fraction(1,10**10):
+        raise ValueError("long-only weights must sum to one")
+    return [v/budget for v in w]
+
+def _nav(value: float) -&gt; Fraction:
+    exact_value=exact(value)
+    if exact_value&lt;=0:
+        raise ValueError("positive NAV required")
+    return exact_value
+
+def _reconcile(values: Sequence[float], total: Fraction, scale: Fraction) -&gt; None:
+    if abs(sum((Fraction(str(x)) for x in values), Fraction(0))-total)&gt;Fraction(1,10**12)*scale:
+        raise ValueError("reported accounting does not reconcile at declared scale")
+
+def drift(start: Sequence[float], returns: Sequence[float]) -&gt; DriftResult:
+    w=weights(start);r=vec(returns,"returns")
+    if len(w)!=len(r) or min(r)&lt;-1:
+        raise ValueError("aligned simple returns &gt;= -100% required")
+    holdings=[w[i]*(1+r[i]) for i in range(len(w))];gross=sum(holdings, Fraction(0))
+    if gross&lt;=0:
+        raise ValueError("NAV exhausted")
+    realized=sum((w[i]*r[i] for i in range(len(w))), Fraction(0))
+    reported_return=report(realized)
+    if reported_return==-1:
+        raise ValueError("positive ending NAV cannot be reported as total loss")
+    ending=[report(x/gross) for x in holdings]
+    _reconcile(ending,Fraction(1),Fraction(1))
+    return {"portfolio_return":reported_return,"ending_weights":ending,
+            "ending_nav_per_unit":report(gross)}
+
+def trade_plan(current: Sequence[float], target: Sequence[float], nav: float) -&gt; TradePlanResult:
+    a=weights(current);b=weights(target);exact_nav=_nav(nav)
+    if len(a)!=len(b):
+        raise ValueError("aligned weights required")
+    delta=[b[i]-a[i] for i in range(len(a))];dollars=[exact_nav*x for x in delta]
+    buy=sum((max(Fraction(0),x) for x in dollars), Fraction(0));sell=sum((max(Fraction(0),-x) for x in dollars), Fraction(0))
+    reported=[report(x) for x in dollars]
+    _reconcile(reported,Fraction(0),buy+sell)
+    return {"trade_weights":[report(x) for x in delta],"trade_dollars":reported,
+            "buys":report(buy),"sells":report(sell),
+            "one_way_turnover":report(sum((abs(x) for x in delta), Fraction(0))/2)}
+
+def _post_fraction(a: list[Fraction], b: list[Fraction], c: Fraction) -&gt; Fraction:
+    # y = post-cost NAV / pre-cost NAV; 1-y = c*sum |b_i*y-a_i|.
+    if c==0 or a==b:
+        return Fraction(1)
+    points=sorted({Fraction(0),Fraction(1)}|{a[i]/b[i] for i in range(len(a)) if b[i]&gt;0 and 0&lt;a[i]/b[i]&lt;1})
+    for lo,hi in zip(points,points[1:]):
+        mid=(lo+hi)/2
+        signs=[1 if b[i]*mid&gt;=a[i] else -1 for i in range(len(a))]
+        slope=sum((signs[i]*b[i] for i in range(len(a))), Fraction(0))
+        intercept=-sum((signs[i]*a[i] for i in range(len(a))), Fraction(0))
+        y=(1-c*intercept)/(1+c*slope)
+        if lo&lt;=y&lt;=hi:
+            return y
+    raise ValueError("no feasible piecewise cost solution")
+
+def net_after_proportional_cost(current: Sequence[float], target: Sequence[float], nav: float, cost_rate: float) -&gt; NetAfterProportionalCostResult:
+    a=weights(current);b=weights(target);exact_nav=_nav(nav);c=exact(cost_rate)
+    if len(a)!=len(b) or not 0&lt;=c&lt;1:
+        raise ValueError("aligned weights and cost rate in [0,1) required")
+    post=exact_nav*_post_fraction(a,b,c);cost=exact_nav-post
+    trades=[b[i]*post-exact_nav*a[i] for i in range(len(a))]
+    total=sum((abs(x) for x in trades), Fraction(0))
+    reported=[report(x) for x in trades]
+    _reconcile(reported,-cost,total+cost)
+    return {"cost":report(cost),"post_cost_nav":report(post),"trade_dollars":reported,
+            "post_cost_weights":[report(x) for x in b],"total_traded":report(total)}
+
+def band_trigger(current: Sequence[float], target: Sequence[float], tolerance: float) -&gt; bool:
+    a=weights(current);b=weights(target);band=exact(tolerance)
+    if len(a)!=len(b) or band&lt;0:
+        raise ValueError("aligned weights and nonnegative band required")
+    return any(abs(x-y)&gt;band for x,y in zip(a,b))
+
+class RebalancingTests(unittest.TestCase):
+    def test_01_return(self) -&gt; None:self.assertAlmostEqual(drift([.5,.5],[.1,0])["portfolio_return"],.05)
+    def test_02_drift(self) -&gt; None:self.assertAlmostEqual(drift([.5,.5],[.1,0])["ending_weights"][0],.55/1.05)
+    def test_03_no_change(self) -&gt; None:self.assertEqual(drift([.4,.6],[0,0])["ending_weights"],[.4,.6])
+    def test_04_turnover(self) -&gt; None:self.assertAlmostEqual(trade_plan([.4,.6],[.5,.5],100)["one_way_turnover"],.1)
+    def test_05_buy(self) -&gt; None:self.assertAlmostEqual(trade_plan([.4,.6],[.5,.5],100)["buys"],10)
+    def test_06_sell(self) -&gt; None:self.assertAlmostEqual(trade_plan([.4,.6],[.5,.5],100)["sells"],10)
+    def test_07_cost_zero(self) -&gt; None:self.assertAlmostEqual(net_after_proportional_cost([.4,.6],[.5,.5],100,0)["cost"],0,places=10)
+    def test_08_cost_positive(self) -&gt; None:
+        r=net_after_proportional_cost([.4,.6],[.5,.5],100,.001)
+        self.assertAlmostEqual(r["cost"],.001*r["total_traded"],places=10)
+    def test_09_cost_accounting(self) -&gt; None:
+        r=net_after_proportional_cost([.4,.6],[.5,.5],100,.001)
+        self.assertAlmostEqual(r["post_cost_nav"]+r["cost"],100)
+        self.assertAlmostEqual(math.fsum(r["trade_dollars"]),-r["cost"],places=10)
+    def test_10_trigger(self) -&gt; None:self.assertTrue(band_trigger([.4,.6],[.5,.5],.05))
+    def test_11_no_trigger(self) -&gt; None:self.assertFalse(band_trigger([.49,.51],[.5,.5],.02))
+    def test_12_invalid(self) -&gt; None:
+        for f in (lambda:drift([.5,.5],[-1,-1]),
+                  lambda:drift([.5,.5],[0]),
+                  lambda:trade_plan([.5,.5],[.6,.4],0),
+                  lambda:net_after_proportional_cost([.5,.5],[.5,.5],100,1),
+                  lambda:band_trigger([.5,.5],[.5,.5],-.1)):
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    print("Drift:",drift([.5,.5],[.1,0]))
+    print("Rebalance:",trade_plan([.4,.6],[.5,.5],100))
+    print("After costs:",net_after_proportional_cost([.4,.6],[.5,.5],100,.001))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python rebalancing_mathematics.py
+python -m compileall -q rebalancing_mathematics.py</code></pre>
+<p><strong>Model boundaries:</strong> Long-only fully invested simple-return model, no external flows, positive NAV and a common proportional rate on total buys plus sells. Targets are against post-cost NAV. No taxes, market impact, integer lots, settlement timing or leveraged accounting. The plan is a continuous-dollar model, not executable orders or actual fills.</p>
+<p>Integer/displayed-decimal rational intermediates normalize budgets accepted within <code>1e-10</code>, retain tiny return/fee differences and solve piecewise cost segments before float output. Required float fields must stay finite and preserve a nonzero exact value or raise <code>ValueError</code>. A positive ending NAV that would be reported as a −100% return rejects rather than implying bankruptcy. Portfolio return is calculated directly from exact weighted returns, not by subtracting one from an already rounded gross NAV. A reported gross NAV can still round to one while a separately reported tiny return is nonzero.</p>
+<p>Reported weight sums reconcile within <code>1e-12</code> of unit mass, and reported trade cash sums within <code>1e-12</code> times the exact gross-trades-plus-cost scale (gross trades for frictionless plans). Algebraic self-financing is exact internally; displayed floats are rounded and cannot preserve every tiny fee increment against much larger holdings/trades. Absolute-band comparisons are strict at the exact normalized input values: equality to the band does not trigger.</p>
+<p>Scoped source execution and accounting evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-rebalancing-review/README.md">Section 16.14 review</a>. Actual as-of inputs, NAV/FX/settlement integration, production performance, platform coverage and independent acceptance remain open.</p>
+<h2 id="24-hands-on-lab--rebalance-a-drifting-portfolio">24. Hands-on lab — Rebalance a drifting portfolio</h2>
+<p><strong>Scenario:</strong> Fictional order [A,B], common USD NAV $100 at synthetic t0, 50/50 beginning weights. Over one shared hypothetical period, total returns are [.10,0]. Rebalance at synthetic t1 close at fixed post-return values, no external flows, to 50/50 of post-cost NAV. No real price dates, fills or calibration are supplied.</p>
+<ol type="1">
+<li>Record initial weights and dollar holdings.</li>
+<li>Calculate the one-period portfolio return.</li>
+<li>Calculate ending NAV before rebalancing.</li>
+<li>Calculate ending dollar holdings.</li>
+<li>Derive the drifted weights.</li>
+<li>Feed source drifted weights and NAV105 into the source frictionless plan: sell2.50 A and buy2.50 B. This differs from the separate [.4,.6]/NAV100 worked example.</li>
+<li>Source one-way turnover is1/42≈.0238095, gross frictionless traded notional5 USD.</li>
+<li>Add a proportional transaction-cost rate of 0.1%.</li>
+<li>Solve the source post-cost target plan at c=.001: fee .005 USD, post-cost NAV104.995, trades [−2.5025,+2.4975] to reporting precision.</li>
+<li>Reconstruct holdings from original [55,50] plus trades: [52.4975,52.4975], sum104.995; signed trades sum−.005, funding fees.</li>
+<li>Evaluate an absolute five-percentage-point rebalance band.</li>
+<li>Preserve observation/decision labels, cost convention, input/listing hashes, source revision, actual outputs and rounding limits. This is one source-executed local chain, not actual execution, mandate authorization or out-of-sample performance evidence.</li>
+</ol>
+<p><strong>Acceptance references:</strong> Pre-trade NAV=$105; weights ≈[.52381,.47619]. A five-percentage-point absolute band does <strong>not</strong> trigger because the largest deviation is about 2.381 percentage points.</p>
+<h2 id="25-thirty-worked-exercises">25. Thirty worked exercises</h2>
+<h3 id="exercise-01--portfolio-realized-return">Exercise 01 — Portfolio realized return</h3>
+<p><strong>Question:</strong> Starting weights [.5,.5], returns [.1,0].</p>
+<p><strong>Worked solution:</strong> Return=.05=5%.</p>
+<h3 id="exercise-02--ending-weight-a">Exercise 02 — Ending weight A</h3>
+<p><strong>Question:</strong> Same portfolio.</p>
+<p><strong>Worked solution:</strong> wA=.55/1.05≈.52381.</p>
+<h3 id="exercise-03--ending-weight-b">Exercise 03 — Ending weight B</h3>
+<p><strong>Question:</strong> Same portfolio.</p>
+<p><strong>Worked solution:</strong> wB=.5/1.05≈.47619.</p>
+<h3 id="exercise-04--ending-nav">Exercise 04 — Ending NAV</h3>
+<p><strong>Question:</strong> Initial NAV $100, portfolio return 5%.</p>
+<p><strong>Worked solution:</strong> $105.</p>
+<h3 id="exercise-05--no-drift">Exercise 05 — No drift</h3>
+<p><strong>Question:</strong> All assets return 0.</p>
+<p><strong>Worked solution:</strong> Weights unchanged.</p>
+<h3 id="exercise-06--equal-returns">Exercise 06 — Equal returns</h3>
+<p><strong>Question:</strong> All assets return 10%.</p>
+<p><strong>Worked solution:</strong> Weights unchanged.</p>
+<h3 id="exercise-07--target-trade-a">Exercise 07 — Target trade A</h3>
+<p><strong>Question:</strong> Current [.4,.6], target [.5,.5], NAV $100.</p>
+<p><strong>Worked solution:</strong> Buy $10 A before costs.</p>
+<h3 id="exercise-08--target-trade-b">Exercise 08 — Target trade B</h3>
+<p><strong>Question:</strong> Same.</p>
+<p><strong>Worked solution:</strong> Sell $10 B before costs.</p>
+<h3 id="exercise-09--one-way-turnover">Exercise 09 — One-way turnover</h3>
+<p><strong>Question:</strong> Current [.4,.6], target [.5,.5].</p>
+<p><strong>Worked solution:</strong> T=.5(.1+.1)=.1.</p>
+<h3 id="exercise-10--gross-traded-notional">Exercise 10 — Gross traded notional</h3>
+<p><strong>Question:</strong> Same, NAV $100.</p>
+<p><strong>Worked solution:</strong> $20 before costs.</p>
+<h3 id="exercise-11--no-cost-nav">Exercise 11 — No-cost NAV</h3>
+<p><strong>Question:</strong> NAV $100, zero fees.</p>
+<p><strong>Worked solution:</strong> NAV remains $100.</p>
+<h3 id="exercise-12--cost-estimate">Exercise 12 — Cost estimate</h3>
+<p><strong>Question:</strong> Total traded $20, cost rate .1%.</p>
+<p><strong>Worked solution:</strong> Approximate cost $.02.</p>
+<h3 id="exercise-13--post-cost-nav-approximation">Exercise 13 — Post-cost NAV approximation</h3>
+<p><strong>Question:</strong> NAV $100, approximate cost $.02.</p>
+<p><strong>Worked solution:</strong> ≈$99.98.</p>
+<h3 id="exercise-14--band-trigger">Exercise 14 — Band trigger</h3>
+<p><strong>Question:</strong> Current [.4,.6], target [.5,.5], band .05.</p>
+<p><strong>Worked solution:</strong> Trigger; max deviation .1.</p>
+<h3 id="exercise-15--no-band-trigger">Exercise 15 — No band trigger</h3>
+<p><strong>Question:</strong> Current [.49,.51], target [.5,.5], band .02.</p>
+<p><strong>Worked solution:</strong> No trigger.</p>
+<h3 id="exercise-16--absolute-band">Exercise 16 — Absolute band</h3>
+<p><strong>Question:</strong> Target .5, actual .56, band .05.</p>
+<p><strong>Worked solution:</strong> Trigger.</p>
+<h3 id="exercise-17--relative-band">Exercise 17 — Relative band</h3>
+<p><strong>Question:</strong> Target .2, actual .24, relative band 10%.</p>
+<p><strong>Worked solution:</strong> Trigger; relative deviation 20%.</p>
+<h3 id="exercise-18--cash-flows">Exercise 18 — Cash flows</h3>
+<p><strong>Question:</strong> Investor deposits $20.</p>
+<p><strong>Worked solution:</strong> Separate external flow from investment return.</p>
+<h3 id="exercise-19--dividends">Exercise 19 — Dividends</h3>
+<p><strong>Question:</strong> Dividend received in cash.</p>
+<p><strong>Worked solution:</strong> Cash weight increases unless reinvested.</p>
+<h3 id="exercise-20--corporate-action">Exercise 20 — Corporate action</h3>
+<p><strong>Question:</strong> 2-for-1 stock split.</p>
+<p><strong>Worked solution:</strong> Share count doubles; split alone does not change market value.</p>
+<h3 id="exercise-21--taxes">Exercise 21 — Taxes</h3>
+<p><strong>Question:</strong> Realized gain after sale.</p>
+<p><strong>Worked solution:</strong> May create tax cost depending on jurisdiction.</p>
+<h3 id="exercise-22--spread">Exercise 22 — Spread</h3>
+<p><strong>Question:</strong> Buy and sell across bid-ask.</p>
+<p><strong>Worked solution:</strong> Increases execution cost.</p>
+<h3 id="exercise-23--price-impact">Exercise 23 — Price impact</h3>
+<p><strong>Question:</strong> Large trade relative to liquidity.</p>
+<p><strong>Worked solution:</strong> Execution cost may be nonlinear.</p>
+<h3 id="exercise-24--rebalancing-frequency">Exercise 24 — Rebalancing frequency</h3>
+<p><strong>Question:</strong> Daily versus quarterly.</p>
+<p><strong>Worked solution:</strong> Higher frequency can increase trading, but not always realized turnover.</p>
+<h3 id="exercise-25--threshold-versus-calendar">Exercise 25 — Threshold versus calendar</h3>
+<p><strong>Question:</strong> Weight breach occurs before quarter-end.</p>
+<p><strong>Worked solution:</strong> Threshold policy can trade earlier.</p>
+<h3 id="exercise-26--risk-drift">Exercise 26 — Risk drift</h3>
+<p><strong>Question:</strong> Equity rally increases equity weight.</p>
+<p><strong>Worked solution:</strong> Portfolio risk may rise.</p>
+<h3 id="exercise-27--target-change">Exercise 27 — Target change</h3>
+<p><strong>Question:</strong> Investment policy moves target from .6 to .5.</p>
+<p><strong>Worked solution:</strong> Differentiate policy change from drift correction.</p>
+<h3 id="exercise-28--uninvested-cash">Exercise 28 — Uninvested cash</h3>
+<p><strong>Question:</strong> Trades require funding for costs.</p>
+<p><strong>Worked solution:</strong> Target post-cost NAV, not pre-cost NAV.</p>
+<h3 id="exercise-29--leverage">Exercise 29 — Leverage</h3>
+<p><strong>Question:</strong> Short portfolio with signed weights.</p>
+<p><strong>Worked solution:</strong> Use a NAV-consistent leveraged accounting model.</p>
+<h3 id="exercise-30--performance-attribution">Exercise 30 — Performance attribution</h3>
+<p><strong>Question:</strong> Rebalanced strategy versus buy-and-hold.</p>
+<p><strong>Worked solution:</strong> Use matched dates, cash flows, costs, and assumptions.</p>
+<h2 id="26-troubleshooting">26. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ending weights do not sum to one</td>
+<td>Incorrect NAV normalization</td>
+<td>Divide by total ending NAV</td>
+</tr>
+<tr class="even">
+<td>Portfolio return includes deposits</td>
+<td>External flow counted as performance</td>
+<td>Separate flows from investment return</td>
+</tr>
+<tr class="odd">
+<td>Turnover differs across reports</td>
+<td>One-way versus gross-traded convention</td>
+<td>Document and reconcile definitions</td>
+</tr>
+<tr class="even">
+<td>Post-cost target weights are wrong</td>
+<td>Pre-cost target sizing</td>
+<td>Solve cost and trades jointly</td>
+</tr>
+<tr class="odd">
+<td>Trades do not fund fees</td>
+<td>Costs omitted from cash equation</td>
+<td>Reconcile sum of trades to negative fees</td>
+</tr>
+<tr class="even">
+<td>Rebalance trigger differs</td>
+<td>Absolute versus relative band</td>
+<td>Specify threshold convention</td>
+</tr>
+<tr class="odd">
+<td>Simulated performance too strong</td>
+<td>Costs or slippage omitted</td>
+<td>Add realistic execution assumptions</td>
+</tr>
+<tr class="even">
+<td>Rebalance breaches limits</td>
+<td>Missing post-trade constraint check</td>
+<td>Validate actual holdings after fills</td>
+</tr>
+<tr class="odd">
+<td>Leveraged account gives strange drift</td>
+<td>Long-only model applied to signed weights</td>
+<td>Use leveraged NAV accounting</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="27-publication-status">27. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 16.15 — Chapter Project — Portfolio Risk and Return Engine.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://numpy.org/doc/stable/">NumPy documentation — array and statistical operations</a></li>
+<li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/overview-asset-allocation">CFA Institute — Overview of Asset Allocation: rebalancing (public summary)</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="16.13-portfolio-constraints.html">Previous · 16.13 — Portfolio Constraints</a><a href="16.15-chapter-project-portfolio-risk-and-return-engine.html">Next · 16.15 — Chapter Project — Portfolio Risk and Return Engine</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

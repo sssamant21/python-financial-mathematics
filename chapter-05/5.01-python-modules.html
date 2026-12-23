@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.1 — Python Modules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="51--python-modules">5.1 — Python Modules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 5 — Modules, Packages, Environments, and Reproducibility</p></details>
+<hr>
+<p><strong>Input contract.</strong> As in Chapter 4, use built-in lists and dictionaries with exact string keys. A subclass can override iteration and hide a row from validation. The public validator raises <code>TypeError</code> for these subclasses. Keep inputs stable during the call.</p>
+<h2 id="511-purpose">5.1.1 Purpose</h2>
+<p>The previous chapter built reusable holdings functions. Copying those definitions into every report would make corrections difficult to track. A module gives related definitions a named home that other code can use.</p>
+<p>This section introduces a source-file module, its namespace, and the distinction between importing it and running it as a program. The lab separates validated holdings logic, a demonstration runner, and tests. Import syntax is used minimally here and explored systematically in Section 5.2; broader financial utility design follows in Section 5.4.</p>
+<h2 id="512-learning-objectives">5.1.2 Learning Objectives</h2>
+<p>You should be able to:</p>
+<ol type="1">
+<li>Describe a module and its namespace.</li>
+<li>Create and import a local Python source module.</li>
+<li>Distinguish function definition from function execution.</li>
+<li>Explain the role of the <strong>name</strong> guard.</li>
+<li>Keep demonstration work separate from reusable logic.</li>
+<li>Diagnose an unexpected module location.</li>
+<li>Verify fresh-process imports, direct execution, and financial input contracts.</li>
+</ol>
+<h2 id="513-a-module-gives-definitions-a-home">5.1.3 A Module Gives Definitions a Home</h2>
+<p>For this section, a source module is a .py file containing definitions and statements. Python also supplies other module forms, including built-in and extension modules. We will work with ordinary source files.</p>
+<p>Save reusable logic in holdings_core.py and access its functions through the holdings_core name. That name identifies a module object; its attributes include the functions defined by the file.</p>
+<p>A script describes how code is launched. The same source file can be imported as a module or run directly as a script. A package organizes modules under a package namespace; package layout is developed in Section 5.5.</p>
+<h2 id="514-namespaces-and-qualified-access">5.1.4 Namespaces and Qualified Access</h2>
+<p>In the lab, <code>import holdings_core</code> binds a module name in the caller. The expression <code>holdings_core.active_ids(...)</code> makes the function's origin visible. A caller can have its own variable named holdings without replacing the core module's function-local variables.</p>
+<p>A module namespace is not an access-control boundary. Callers can inspect attributes and can rebind module attributes. Uppercase names conventionally mark constants; the spelling does not enforce immutability.</p>
+<p>The core below avoids a mutable module-level portfolio. Each call receives its data explicitly. That keeps a report from depending on the contents left behind by an earlier call.</p>
+<h2 id="515-what-happens-during-import">5.1.5 What Happens During Import</h2>
+<p>An initial normal import executes a module's top-level statements. Function definitions bind function objects; their bodies run only when called. Imports and other top-level expressions can still perform work.</p>
+<p>Normal repeated imports under the same name reuse the cached module in the interpreter. Importing again is not a general way to rerun a demonstration or pick up file edits. Restart a development interpreter after changes when a clean state is needed.</p>
+<p>The lab's core imports Decimal and defines functions, but does not print reports, request user input, or change application data during import. That is a deliberate module contract rather than a property automatically provided by Python.</p>
+<h2 id="516-direct-execution-and-the-main-guard">5.1.6 Direct Execution and the Main Guard</h2>
+<p>When the runner is imported normally its <strong>name</strong> is run_holdings. When launched as the top-level program, its <strong>name</strong> is <strong>main</strong>. The guard invokes main only for that top-level execution:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>This is a pattern excerpt; the complete runnable runner appears below. Its main function constructs synthetic input, calls the core, prints one result, and returns zero for a successful process exit.</p>
+<p>The guard does not skip the rest of the file during import. Unguarded top-level print statements or function calls would still run. Keep the application work inside main and put only the entry-point invocation under the guard.</p>
+<h2 id="517-file-names-and-import-location">5.1.7 File Names and Import Location</h2>
+<p>Create a fresh working directory containing exactly these three lab source files:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>holdings_core.py</td>
+<td>Validation and active-ID selection</td>
+</tr>
+<tr class="even">
+<td>run_holdings.py</td>
+<td>Small executable demonstration</td>
+</tr>
+<tr class="odd">
+<td>test_holdings_modules.py</td>
+<td>Function and process-boundary verification</td>
+</tr>
+</tbody>
+</table>
+</div><p>Use import-friendly names with letters, digits, and underscores; do not name these files decimal.py, unittest.py, subprocess.py, or holdings_core.py.txt. A local name matching a dependency can cause Python to load an unintended file.</p>
+<p>For the commands below, open the terminal in this directory. A direct file launch normally makes the script directory available for imports. The -m launch locates a module through the import path; running it from this lab directory makes the sibling modules discoverable under the normal interpreter configuration.</p>
+<p>If a module resolves unexpectedly, inspect its <strong>file</strong> attribute where available. Do not copy files into the Python installation or append arbitrary directories to sys.path to conceal a layout mistake.</p>
+<h2 id="518-lab-input-and-output-contract">5.1.8 Lab Input and Output Contract</h2>
+<p>The module handles one supplied aggregate-holdings list, using the previous chapter's narrow domain rules.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>List of records with exactly security_id and quantity</td>
+</tr>
+<tr class="even">
+<td>security_id</td>
+<td>Exact nonempty unpadded str, unique within input</td>
+</tr>
+<tr class="odd">
+<td>quantity</td>
+<td>Exact finite nonnegative Decimal instrument units</td>
+</tr>
+<tr class="even">
+<td>capture_holdings</td>
+<td>Tuple of scalar ID/quantity pairs in source order</td>
+</tr>
+<tr class="odd">
+<td>active_ids</td>
+<td>Tuple of strictly positive holding IDs in source order</td>
+</tr>
+<tr class="even">
+<td>Zero</td>
+<td>Valid, captured, omitted only from active_ids</td>
+</tr>
+<tr class="odd">
+<td>Empty</td>
+<td>Empty tuple from both functions</td>
+</tr>
+<tr class="even">
+<td>Failure</td>
+<td>TypeError for types; ValueError for schema/domain/duplicates</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>Source dictionaries not retained or changed</td>
+</tr>
+<tr class="even">
+<td>Import behavior</td>
+<td>No application output or demonstration execution</td>
+</tr>
+</tbody>
+</table>
+</div><p>All rows are validated before active selection. An invalid later or zero-like record cannot be hidden by a filter. No quantity arithmetic, price lookup, valuation, or currency conversion is performed.</p>
+<h2 id="519-file-1--reusable-core">5.1.9 File 1 — Reusable Core</h2>
+<p>Save as holdings_core.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Validated aggregate-holdings views with no application work at import."""
+
+from decimal import Decimal
+
+Holding = tuple[str, Decimal]
+Snapshot = tuple[Holding, ...]
+
+
+def capture_holdings(value: object) -&gt; Snapshot:
+    """Capture ordered scalar holdings; reject duplicates and invalid quantities.
+
+    Quantity is finite nonnegative Decimal instrument units, not market value.
+    Source records are never changed or retained in the result.
+    """
+    if type(value) is not list:
+        raise TypeError("holdings must be a list")
+    result: list[Holding] = []
+    seen: set[str] = set()
+    for index, row in enumerate(value):
+        if type(row) is not dict:
+            raise TypeError(f"holding {index} must be a dictionary")
+        if any(type(key) is not str for key in row):
+            raise TypeError("field names must be exact strings")
+        if set(row) != {"security_id", "quantity"}:
+            raise ValueError(f"holding {index} has incorrect fields")
+        security_id = row["security_id"]
+        quantity = row["quantity"]
+        if type(security_id) is not str:
+            raise TypeError(f"holding {index} security_id must be an exact str")
+        if not security_id or security_id.strip() != security_id:
+            raise ValueError(f"holding {index} security_id is blank or padded")
+        if type(quantity) is not Decimal:
+            raise TypeError(f"holding {index} quantity must be an exact Decimal")
+        if not quantity.is_finite() or quantity &lt; 0:
+            raise ValueError(f"holding {index} quantity must be finite and nonnegative")
+        if security_id in seen:
+            raise ValueError(f"duplicate security_id: {security_id}")
+        seen.add(security_id)
+        result.append((security_id, quantity))
+    return tuple(result)
+
+
+def active_ids(value: object) -&gt; tuple[str, ...]:
+    """Return positive-quantity IDs in source order after complete validation."""
+    snapshot = capture_holdings(value)
+    return tuple(security_id for security_id, quantity in snapshot if quantity &gt; 0)</code></pre>
+<p>Calling active_ids delegates validation to capture_holdings. The shared function keeps the two public operations consistent. The module-level aliases describe the pair and snapshot types; they do not store a portfolio or enforce validation by themselves.</p>
+<h2 id="5110-file-2--demonstration-runner">5.1.10 File 2 — Demonstration Runner</h2>
+<p>Save as run_holdings.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Demonstrate holdings_core when launched as a program."""
+
+from decimal import Decimal
+import holdings_core
+
+
+def main() -&gt; int:
+    holdings = [
+        {"security_id": "SEC-B", "quantity": Decimal("0")},
+        {"security_id": "SEC-A", "quantity": Decimal("12.5")},
+        {"security_id": "SEC-C", "quantity": Decimal("3")},
+    ]
+    ids = holdings_core.active_ids(holdings)
+    print("Active IDs: " + ", ".join(ids))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>A terminal run prints <code>Active IDs: SEC-A, SEC-C</code>. Importing run_holdings defines main without calling it. Running the core file directly produces no application output because it contains no entry-point call.</p>
+<h2 id="5111-file-3--tests">5.1.11 File 3 — Tests</h2>
+<p>Save as test_holdings_modules.py:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Verify holdings contracts and fresh-process module behavior."""
+
+from decimal import Decimal
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+import holdings_core
+
+LAB_DIR = Path(__file__).resolve().parent
+
+
+def sample_holdings() -&gt; list[dict[str, object]]:
+    return [
+        {"security_id": "SEC-B", "quantity": Decimal("0")},
+        {"security_id": "SEC-A", "quantity": Decimal("12.5")},
+        {"security_id": "SEC-C", "quantity": Decimal("3")},
+    ]
+
+
+def launch(*arguments: str) -&gt; subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, *arguments], cwd=LAB_DIR, text=True,
+        capture_output=True, check=False, timeout=10,
+    )
+
+
+class ModuleTests(unittest.TestCase):
+    def test_values_and_empty(self) -&gt; None:
+        source = sample_holdings()
+        self.assertEqual(holdings_core.capture_holdings(source), (
+            ("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5")), ("SEC-C", Decimal("3"))
+        ))
+        self.assertEqual(holdings_core.active_ids(source), ("SEC-A", "SEC-C"))
+        self.assertEqual(holdings_core.capture_holdings([]), ())
+        self.assertEqual(holdings_core.active_ids([]), ())
+
+    def test_source_independence(self) -&gt; None:
+        source = sample_holdings()
+        captured = holdings_core.capture_holdings(source)
+        self.assertEqual(source, sample_holdings())
+        source[1]["quantity"] = Decimal("99")
+        source.append({"security_id": "SEC-D", "quantity": Decimal("1")})
+        self.assertEqual(captured, (
+            ("SEC-B", Decimal("0")), ("SEC-A", Decimal("12.5")), ("SEC-C", Decimal("3"))
+        ))
+
+    def test_validation(self) -&gt; None:
+        class Rows(list[object]):
+            pass
+
+        with self.assertRaises(TypeError):
+            holdings_core.active_ids(Rows())
+        for quantity in (None, True, 1, 1.5, "1"):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(TypeError):
+                    holdings_core.active_ids([{"security_id": "A", "quantity": quantity}])
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity", "-1"):
+            with self.assertRaises(ValueError):
+                holdings_core.capture_holdings([{"security_id": "A", "quantity": Decimal(value)}])
+        with self.assertRaises(ValueError):
+            holdings_core.capture_holdings([{}])
+        with self.assertRaises(TypeError):
+            holdings_core.capture_holdings(())
+        for sid in ("", " A", "A "):
+            with self.assertRaises(ValueError):
+                holdings_core.capture_holdings([{"security_id": sid, "quantity": Decimal("0")}])
+
+    def test_duplicate_and_invalid_later_row(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            holdings_core.active_ids([
+                {"security_id": "A", "quantity": Decimal("0")},
+                {"security_id": "A", "quantity": Decimal("1")},
+            ])
+        source = sample_holdings() + [{"security_id": "BAD", "quantity": "invalid"}]
+        before = [dict(row) for row in source]
+        with self.assertRaises(TypeError):
+            holdings_core.active_ids(source)
+        self.assertEqual(source, before)
+
+    def test_fresh_import_is_quiet(self) -&gt; None:
+        # A fresh interpreter avoids passing merely because imports were cached.
+        result = launch("-c", "import holdings_core; import run_holdings")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+    def test_script_and_module_launch(self) -&gt; None:
+        for arguments in (("run_holdings.py",), ("-m", "run_holdings")):
+            with self.subTest(arguments=arguments):
+                result = launch(*arguments)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, "Active IDs: SEC-A, SEC-C\n")
+                self.assertEqual(result.stderr, "")
+
+    def test_namespace_cache_and_origin(self) -&gt; None:
+        result = launch("-c", (
+            "import holdings_core; import holdings_core as again; "
+            "from pathlib import Path; "
+            "assert holdings_core is again; "
+            "assert holdings_core.__name__ == 'holdings_core'; "
+            "assert Path(holdings_core.__file__).resolve() == Path('holdings_core.py').resolve(); "
+            "assert callable(holdings_core.active_ids)"
+        ))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+    def test_core_direct_execution_is_quiet(self) -&gt; None:
+        result = launch("holdings_core.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>The child-process helper uses the same interpreter as the test runner and an explicit working directory. It captures output and checks the return code, so an import error cannot masquerade as a successful quiet import. Its timeout prevents a misplaced input prompt from hanging the test indefinitely.</p>
+<p>The quiet-import test checks observed output and successful initialization, not every possible filesystem or network side effect. Review the core's top-level statements as well. Python may create bytecode cache files under its normal configuration; this is not application report execution.</p>
+<h2 id="5112-run-the-lab">5.1.12 Run the Lab</h2>
+<p>Open a terminal in the directory containing the three files.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="powershell"><code>py -3 run_holdings.py
+py -3 -m run_holdings
+py -3 test_holdings_modules.py</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python3 run_holdings.py
+python3 -m run_holdings
+python3 test_holdings_modules.py</code></pre>
+<p>Both runner commands print <code>Active IDs: SEC-A, SEC-C</code>. The tests report eight passing methods and <code>OK</code>. Repeating these commands starts fresh interpreter processes; this also avoids stale notebook or interactive-session imports.</p>
+<p>An editor's run button may choose a different working directory or interpreter. Compare its interpreter configuration with the terminal used for the lab rather than changing the financial functions to compensate.</p>
+<h2 id="5113-common-problems">5.1.13 Common Problems</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ModuleNotFoundError for holdings_core</td>
+<td>File name and launch directory</td>
+<td>Keep sibling lab files together and use stated commands</td>
+</tr>
+<tr class="even">
+<td>AttributeError after import</td>
+<td>Actual module path and saved code</td>
+<td>Inspect <strong>file</strong> and spelling; remove name collisions</td>
+</tr>
+<tr class="odd">
+<td>Demo prints during import</td>
+<td>Unguarded top-level work</td>
+<td>Put application work in main and guard its invocation</td>
+</tr>
+<tr class="even">
+<td>Edits appear ignored</td>
+<td>Cached module in a long-running interpreter</td>
+<td>Restart and rerun the lab</td>
+</tr>
+<tr class="odd">
+<td>Decimal import fails unexpectedly</td>
+<td>Local decimal.py or decimal directory</td>
+<td>Rename the conflicting local file and restart</td>
+</tr>
+<tr class="even">
+<td>Same portfolio state leaks across calls</td>
+<td>Mutable global state</td>
+<td>Pass holdings explicitly and return fresh results</td>
+</tr>
+<tr class="odd">
+<td>Core script prints nothing</td>
+<td>No application entry point in core</td>
+<td>Run run_holdings.py for the demonstration</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="5114-exercises">5.1.14 Exercises</h2>
+<ol type="1">
+<li>Add a second runner using the same core and different synthetic quantities. Verify neither runner changes the core or the other's inputs.</li>
+<li>Add a test rejecting a numeric security ID and another rejecting an extra record field.</li>
+<li>Move a print call outside main temporarily. Observe which fresh-import test detects the change, then restore the guard-based design.</li>
+<li>Explain why the guard does not prevent top-level imports and definitions from running.</li>
+<li>Add a test checking the active-ID order for a reversed valid source list.</li>
+<li>Describe what happens when you edit holdings_core.py in a running interactive session and import it again normally.</li>
+<li>Explain why copying core definitions into each runner creates a maintenance problem.</li>
+<li>Identify what additional metadata is needed before these holdings can support a reproducible valuation.</li>
+</ol>
+<p>Section 5.13 contains the chapter exercises and companion solutions.</p>
+<h2 id="5115-key-takeaways">5.1.15 Key Takeaways</h2>
+<p>A module gives reusable definitions a namespace. Keep application execution explicit so importing a module does not unexpectedly run a report.</p>
+<p>Separate core logic, the runner, and tests. Verify both financial contracts and process behavior, and check the loaded file when import resolution surprises you.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/modules.html">Modules</a>. Verifies source modules, namespace access, normal import caching, and script execution.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/library/__main__.html"><strong>main</strong> — Top-level code environment</a>. Verifies guarded entry points and main-function structure.</li>
+</ol>
+<p>All holdings, module design, explanations, code, tests, and exercises are independently developed. No external financial data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed module concepts, ownership contracts, three-file lab, process checks, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official Python references; reviewed namespace/caching explanations, quiet import, guarded execution, complete holdings validation, and launch behavior.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, continuity, original content, filenames, platform commands, and references.</li>
+<li><strong>Execution evidence:</strong> Python 3.12.14 passed all eight test methods and the demonstration runner. Mypy 2.4.0 passed all three extracted lab files with <code>--strict</code>.</li>
+<li><strong>Validation scope:</strong> Local instructional modules and selected holdings/process checks; no packaging, distribution, deployment, or valuation certification.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="../chapter-04/4.14-exercises-and-applied-problems.html">4.14 — Exercises and Applied Problems</a><br>
+<strong>Next:</strong> 5.2 — Importing Modules</p>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-04/4.14-exercises-and-applied-problems.html">Previous · 4.14 — Exercises and Applied Problems</a><a href="5.02-importing-modules.html">Next · 5.2 — Importing Modules</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.7 — Portfolio Optimization</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="177--portfolio-optimization">17.7 — Portfolio Optimization</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this section, readers can calculate portfolio expected return, variance, volatility, Sharpe ratio, and tracking error; formulate minimum-variance and target-return optimization; derive a two-asset global minimum-variance portfolio; build and interpret an efficient frontier; impose investment constraints; use SciPy SLSQP for a numerical portfolio example; and validate risk-model assumptions.</p>
+<h2 id="1-portfolio-optimization-in-practice">1. Portfolio optimization in practice</h2>
+<p>Portfolio optimization selects asset weights to achieve a financial objective while satisfying investment rules. Common objectives include minimizing variance, meeting a target expected return with minimum risk, maximizing risk-adjusted performance, minimizing tracking error, and controlling turnover or transaction costs.</p>
+<p>A portfolio optimizer is a <strong>decision-support model</strong>, not a guarantee of future returns. Its output depends on estimated expected returns, covariance, liquidity, constraints, and market regime.</p>
+<h2 id="2-notation-and-model-assumptions">2. Notation and model assumptions</h2>
+<p>Let:</p>
+<ul>
+<li><strong>w</strong> be the n-dimensional portfolio weight vector.</li>
+<li><strong>μ</strong> be the vector of expected asset returns.</li>
+<li><strong>Σ</strong> be the covariance matrix of asset returns.</li>
+<li><strong>r_f</strong> be the risk-free return over the same horizon.</li>
+<li><strong>1ᵀw=1</strong> represent full investment.</li>
+</ul>
+<p>For long-only portfolios, <strong>wᵢ≥0</strong>. For a valid covariance matrix, Σ is symmetric and positive semidefinite.</p>
+<p>Assume all returns are measured on compatible horizons and use a consistent convention.</p>
+<h2 id="3-expected-portfolio-return">3. Expected portfolio return</h2>
+<p>The expected portfolio return is:</p>
+<p><strong>E[Rₚ]=wᵀμ=Σᵢwᵢμᵢ</strong>.</p>
+<p>For two assets with expected returns 8% and 4%, equally weighted:</p>
+<p><strong>E[Rₚ]=.5(.08)+.5(.04)=.06</strong>, or 6%.</p>
+<p>Expected return is a model estimate, not a realized or guaranteed result.</p>
+<h2 id="4-portfolio-variance-and-volatility">4. Portfolio variance and volatility</h2>
+<p>Portfolio variance is:</p>
+<p><strong>σₚ²=wᵀΣw</strong>.</p>
+<p>Portfolio volatility is:</p>
+<p><strong>σₚ=√(wᵀΣw)</strong>.</p>
+<p>For two assets A and B:</p>
+<p><strong>σₚ²=wA²σA²+wB²σB²+2wAwB Cov(A,B)</strong>.</p>
+<p>For weights [.5,.5], variances [.04,.09], and zero covariance:</p>
+<p><strong>σₚ²=.25(.04)+.25(.09)=.0325</strong>.</p>
+<p>Therefore volatility is <strong>√.0325≈18.03%</strong>.</p>
+<h2 id="5-correlation-and-diversification">5. Correlation and diversification</h2>
+<p>Covariance is related to correlation by:</p>
+<p><strong>Cov(A,B)=ρAB σA σB</strong>.</p>
+<p>With σA=.2, σB=.3, and ρ=.5, covariance is .03.</p>
+<p>Correlation changes the potential diversification benefit. Lower correlation can reduce portfolio volatility for a given allocation, but correlations are estimated and can shift during stressed markets.</p>
+<h2 id="6-minimum-variance-portfolio">6. Minimum-variance portfolio</h2>
+<p>The global minimum-variance (GMV) problem is:</p>
+<p><strong>minimize wᵀΣw</strong></p>
+<p>subject to <strong>1ᵀw=1</strong>, and any applicable investment constraints.</p>
+<p>When Σ is positive definite and unrestricted short selling is allowed, the unconstrained fully invested solution is:</p>
+<p><strong>w_GMV=Σ⁻¹1/(1ᵀΣ⁻¹1)</strong>.</p>
+<p>This expression is not directly applicable when Σ is singular or when box, sector, or other investment constraints bind. In practice, solve a linear system rather than explicitly forming a matrix inverse.</p>
+<h2 id="7-worked-two-asset-gmv-derivation">7. Worked two-asset GMV derivation</h2>
+<p>For A=σA², B=σB², and C=Cov(A,B), write wA=w and wB=1−w:</p>
+<p><strong>V(w)=Aw²+B(1−w)²+2Cw(1−w)</strong>.</p>
+<p>Differentiate:</p>
+<p><strong>V′(w)=2(A+B−2C)w−2(B−C)</strong>.</p>
+<p>If the denominator is positive, the unconstrained optimum is:</p>
+<p><em><em>wA</em>=(B−C)/(A+B−2C)</em>*.</p>
+<p>For A=.04, B=.09, C=0:</p>
+<p><strong>wA=9/13≈69.23%</strong>, <strong>wB=4/13≈30.77%</strong>.</p>
+<p>Variance is <strong>.0036/.13≈.0276923</strong> and volatility is approximately <strong>16.64%</strong>.</p>
+<h2 id="8-long-only-and-position-cap-constraints">8. Long-only and position-cap constraints</h2>
+<p>A long-only portfolio imposes <strong>wᵢ≥0</strong>. A position cap imposes <strong>wᵢ≤uᵢ</strong>.</p>
+<p>If the GMV allocation calls for 69.23% in A but the mandate caps A at 40%, the constrained two-asset optimum is:</p>
+<p><strong>wA=.4, wB=.6</strong>.</p>
+<p>Its variance is <strong>.0388</strong>, higher than the uncapped GMV variance.</p>
+<p>The difference reflects the risk cost of the cap under the assumed covariance model.</p>
+<h2 id="9-target-return-optimization">9. Target-return optimization</h2>
+<p>A target-return minimum-variance problem is:</p>
+<p><strong>minimize wᵀΣw</strong></p>
+<p>subject to:</p>
+<p><strong>1ᵀw=1</strong>, <strong>μᵀw≥R_target</strong>, and portfolio bounds.</p>
+<p>For μA=.08, μB=.04, and target return 7%:</p>
+<p><strong>.08wA+.04(1−wA)≥.07</strong>,</p>
+<p>so <strong>wA≥.75</strong>.</p>
+<p>For this example, remove the previous 40% cap on A. Keeping it would limit expected return to 5.6%, making the 7% floor infeasible. For this example, remove the previous 40% cap on A. Keeping it would limit expected return to 5.6%, making the 7% floor infeasible. With zero covariance and the same variances, the unconstrained GMV weight is below .75; therefore the target-return minimum-variance solution is <strong>wA=.75, wB=.25</strong>.</p>
+<p>Its variance is:</p>
+<p><strong>.04(.75)²+.09(.25)²=.028125</strong>.</p>
+<h2 id="10-efficient-frontier">10. Efficient frontier</h2>
+<p>A portfolio is efficient if no feasible alternative offers at least as much expected return with at most as much variance and a strict improvement in either measure. A return floor below the global minimum-variance portfolio’s return can produce the same optimum repeatedly. For example, without the cap, both 5% and 6% floors give a weight of 9/13 in A and an expected return of about 6.77%. Requiring an exact return of 5% instead would give 25% in A and a higher variance.</p>
+<p>To construct a numerical frontier:</p>
+<ol type="1">
+<li>Choose a grid of feasible return targets.</li>
+<li>Solve minimum variance for each target.</li>
+<li>Record expected return and volatility.</li>
+<li>Exclude infeasible targets.</li>
+<li>Remove duplicates and dominated solutions, including lower-return ties at the same variance. Plot risk versus achieved return.</li>
+<li>Check every solution's budget, bounds, and target residuals.</li>
+</ol>
+<p>The frontier changes when expected returns, covariance, or constraints change.</p>
+<h2 id="11-sharpe-ratio-and-tangency-portfolios">11. Sharpe ratio and tangency portfolios</h2>
+<p>The Sharpe ratio is:</p>
+<p><strong>S=(E[Rₚ]−r_f)/σₚ</strong>, for σₚ&gt;0.</p>
+<p>For expected return 8%, risk-free rate 2%, and volatility 20%:</p>
+<p><strong>S=(.08−.02)/.20=.30</strong>.</p>
+<p>Maximizing Sharpe is a nonlinear objective. It can be numerically difficult near zero volatility and may yield misleading results when estimated expected returns are unstable. Ensure the risk-free rate uses the same horizon as portfolio returns.</p>
+<h2 id="12-tracking-error-and-benchmark-relative-objectives">12. Tracking error and benchmark-relative objectives</h2>
+<p>For benchmark weights b, active weights are <strong>a=w−b</strong>.</p>
+<p>Tracking-error variance is:</p>
+<p><strong>TE²=aᵀΣa</strong>,</p>
+<p>with tracking error <strong>TE=√(aᵀΣa)</strong>.</p>
+<p>The information ratio is active expected return divided by tracking error, when tracking error is positive.</p>
+<p>These measures support benchmark-aware investment mandates. A portfolio with low absolute variance need not have low tracking error.</p>
+<h2 id="13-transaction-costs-and-turnover">13. Transaction costs and turnover</h2>
+<p>Portfolio rebalancing creates implementation costs. A common gross turnover measure is:</p>
+<p><strong>T_gross=Σᵢ|w_new,i−w_old,i|</strong>.</p>
+<p>For old weights [.5,.5] and new weights [.6,.4], gross turnover is .2. Some reporting conventions define one-way turnover as half this amount, .1, for a fully invested self-financing rebalance.</p>
+<p>A realistic optimization model may penalize trading costs or constrain turnover:</p>
+<p><strong>Σᵢ|w_new,i−w_old,i|≤T_max</strong>.</p>
+<p>Use explicit cost units, execution assumptions, and turnover conventions.</p>
+<h2 id="14-covariance-estimation-and-model-risk">14. Covariance estimation and model risk</h2>
+<p>Sample covariance estimates are noisy, especially when asset counts are large relative to historical observations.</p>
+<p>Practical controls include:</p>
+<ul>
+<li>Validate matrix symmetry and positive semidefiniteness.</li>
+<li>Consider shrinkage or factor-based covariance estimates.</li>
+<li>Test sensitivity to sample window.</li>
+<li>Compare normal and stressed correlations.</li>
+<li>Avoid look-ahead bias in backtests.</li>
+<li>Record the exact data window and return convention.</li>
+</ul>
+<p>A numerically converged optimum can be economically fragile if the input estimates are unreliable.</p>
+<h2 id="15-scipy-numerical-optimization-example">15. SciPy numerical optimization example</h2>
+<p>The following example minimizes variance for two assets, with long-only weights, a 40% cap on asset A, and a fully invested budget.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from scipy.optimize import LinearConstraint
+import numpy as np
+from scipy.optimize import minimize
+
+cov = np.array([[0.04, 0.0], [0.0, 0.09]])
+mu = np.array([0.08, 0.04])
+
+
+def variance(w: np.typing.NDArray[np.float64]) -&gt; float:
+    return float(w @ cov @ w)
+
+
+result = minimize(
+    variance,
+    x0=np.array([0.4, 0.6]),
+    method="SLSQP",
+    bounds=[(0.0, 0.4), (0.0, 1.0)],
+    constraints=LinearConstraint([[1.0, 1.0]], 1.0, 1.0),
+    options={"ftol": 1e-12, "maxiter": 500},
+)
+
+if not result.success:
+    raise RuntimeError(result.message)
+assert abs(sum(result.x) - 1.0) &lt; 1e-8
+assert result.x[0] &lt;= 0.4 + 1e-8
+assert abs(variance(result.x) - 0.0388) &lt; 1e-7
+print(result.x, float(mu @ result.x), variance(result.x))</code></pre>
+<p>The snippet requires NumPy and SciPy. A solver's success flag does not replace independent checks of constraints and risk calculations.</p>
+<h2 id="16-complete-standard-library-reference-implementation">16. Complete standard-library reference implementation</h2>
+<p>Save as <code>portfolio_optimization.py</code>. The reference provides two-asset statistics, a capped GMV solution, target-return minimum variance, grid-based maximum Sharpe, and <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""17.7: two-asset exact model arithmetic and explicit finite reporting."""
+
+import math
+import unittest
+from fractions import Fraction
+from decimal import (
+    Decimal,
+    DecimalException,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+from typing import Optional, Sequence, TypedDict, Union
+
+
+class Stats(TypedDict):
+    weights: tuple[float, float]
+    expected_return: float
+    variance: float
+    volatility: float
+    reported_budget_residual: float
+
+
+class Allocation(Stats):
+    nonunique: bool
+    feasible_weight_interval: tuple[float, float]
+    method: str
+    status: str
+
+
+class TargetResult(Allocation):
+    target: float
+
+
+class SharpeResult(Stats):
+    sharpe: float
+    method: str
+    steps: int
+    evaluations: int
+    zero_volatility_skipped: int
+    termination: str
+    grid_spacing: float
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def validate(
+    mu: Sequence[float], cov: Sequence[Sequence[float]]
+) -&gt; tuple[Fraction, Fraction, Fraction]:
+    if (
+        not isinstance(mu, (list, tuple))
+        or len(mu) != 2
+        or not isinstance(cov, (list, tuple))
+        or len(cov) != 2
+        or any(not isinstance(row, (list, tuple)) or len(row) != 2 for row in cov)
+    ):
+        raise ValueError("two-asset list/tuple inputs required")
+    for value in mu:
+        _number(value)
+    a, b, c, d = map(_number, (cov[0][0], cov[1][1], cov[0][1], cov[1][0]))
+    if c != d:
+        raise ValueError("exact displayed covariance symmetry required")
+    if a &lt; 0 or b &lt; 0 or c * c &gt; a * b:
+        raise ValueError("covariance is not PSD")
+    return a, b, c
+
+
+def _decimal(q: Fraction) -&gt; Decimal:
+    return Decimal(q.numerator) / Decimal(q.denominator)
+
+
+def _sqrt(q: Fraction) -&gt; float:
+    with localcontext(
+        Context(
+            prec=100,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
+        return _float(_decimal(q).sqrt())
+
+
+def _moments(
+    w: Fraction, means: Sequence[Fraction], risk: tuple[Fraction, Fraction, Fraction]
+) -&gt; tuple[Fraction, Fraction]:
+    a, b, c = risk
+    mean = w * means[0] + (1 - w) * means[1]
+    var = w * w * a + (1 - w) * (1 - w) * b + 2 * w * (1 - w) * c
+    return mean, var
+
+
+def _stats(
+    w: Fraction, means: Sequence[Fraction], risk: tuple[Fraction, Fraction, Fraction]
+) -&gt; Stats:
+    mean, var = _moments(w, means, risk)
+    wa, wb = _float(w), _float(1 - w)
+    return {
+        "weights": (wa, wb),
+        "expected_return": _float(mean),
+        "variance": _float(var),
+        "volatility": _sqrt(var),
+        "reported_budget_residual": _float(_number(wa) + _number(wb) - 1),
+    }
+
+
+def portfolio_stats(
+    weight_a: float, mu: Sequence[float], cov: Sequence[Sequence[float]]
+) -&gt; Stats:
+    risk = validate(mu, cov)
+    w = _number(weight_a)
+    if w &lt; 0 or w &gt; 1:
+        raise ValueError("long-only weight required")
+    return _stats(w, tuple(map(_number, mu)), risk)
+
+
+def _interval(cap_a: float, cap_b: float) -&gt; tuple[Fraction, Fraction, Fraction, Fraction]:
+    ca, cb = map(_number, (cap_a, cap_b))
+    if not (0 &lt;= ca &lt;= 1 and 0 &lt;= cb &lt;= 1):
+        raise ValueError("caps outside [0,1]")
+    lo, hi = 1 - cb, ca
+    if lo &gt; hi:
+        raise ValueError("infeasible caps")
+    return lo, hi, ca, cb
+
+
+def _report_interval(lo: Fraction, hi: Fraction) -&gt; tuple[float, float]:
+    a, b = _float(lo), _float(hi)
+    if _number(a) &lt; lo or _number(b) &gt; hi or a &gt; b:
+        raise ValueError("reported interval would relax a hard bound")
+    return a, b
+
+
+def _solution(
+    lo: Fraction,
+    hi: Fraction,
+    means: Sequence[Fraction],
+    risk: tuple[Fraction, Fraction, Fraction],
+    ca: Fraction,
+    cb: Fraction,
+    target: Optional[Fraction] = None,
+) -&gt; Allocation:
+    a, b, c = risk
+    den = a + b - 2 * c
+    w = (lo + hi) / 2 if den == 0 else min(hi, max(lo, (b - c) / den))
+    result = _stats(w, means, risk)
+    wa, wb = map(_number, result["weights"])
+    if not (0 &lt;= wa &lt;= ca and 0 &lt;= wb &lt;= cb):
+        raise ValueError("reported weights would violate caps")
+    if target is not None and wa * means[0] + wb * means[1] &lt; target:
+        raise ValueError("reported weights would violate target return")
+    return {
+        **result,
+        "nonunique": den == 0 and lo &lt; hi,
+        "feasible_weight_interval": _report_interval(lo, hi),
+        "method": "analytic_convex_projection",
+        "status": "feasible_analytic_solution",
+    }
+
+
+def gmv(
+    mu: Sequence[float], cov: Sequence[Sequence[float]], cap_a: float = 1, cap_b: float = 1
+) -&gt; Allocation:
+    risk = validate(mu, cov)
+    means = tuple(map(_number, mu))
+    lo, hi, ca, cb = _interval(cap_a, cap_b)
+    return _solution(lo, hi, means, risk, ca, cb)
+
+
+def efficient_target(
+    mu: Sequence[float],
+    cov: Sequence[Sequence[float]],
+    target: float,
+    cap_a: float = 1,
+    cap_b: float = 1,
+) -&gt; TargetResult:
+    risk = validate(mu, cov)
+    means = tuple(map(_number, mu))
+    exact_target = _number(target)
+    lo, hi, ca, cb = _interval(cap_a, cap_b)
+    difference = means[0] - means[1]
+    if difference &gt; 0:
+        lo = max(lo, (exact_target - means[1]) / difference)
+    elif difference &lt; 0:
+        hi = min(hi, (exact_target - means[1]) / difference)
+    elif means[0] &lt; exact_target:
+        raise ValueError("unreachable equal-means target")
+    if lo &gt; hi:
+        raise ValueError("unreachable target; no policy tolerance relaxation")
+    return {
+        **_solution(lo, hi, means, risk, ca, cb, exact_target),
+        "target": _float(exact_target),
+    }
+
+
+def sharpe(mean: float, volatility: float, risk_free: float) -&gt; float:
+    exact_mean, exact_volatility, exact_risk_free = map(
+        _number, (mean, volatility, risk_free)
+    )
+    if exact_volatility &lt;= 0:
+        raise ValueError("positive volatility required")
+    return _float((exact_mean - exact_risk_free) / exact_volatility)
+
+
+def grid_max_sharpe(
+    mu: Sequence[float], cov: Sequence[Sequence[float]], risk_free: float, steps: int = 10000
+) -&gt; SharpeResult:
+    risk = validate(mu, cov)
+    means = tuple(map(_number, mu))
+    rf = _number(risk_free)
+    if type(steps) is not int or steps &lt; 1:
+        raise ValueError("positive integer steps required")
+    best = None
+    skipped = 0
+    for i in range(steps + 1):
+        w = Fraction(i, steps)
+        mean, var = _moments(w, means, risk)
+        if var == 0:
+            skipped += 1
+            continue
+        with localcontext(
+            Context(
+                prec=100,
+                rounding=ROUND_HALF_EVEN,
+                Emin=-999999,
+                Emax=999999,
+                capitals=1,
+                clamp=0,
+                flags=[],
+                traps=[InvalidOperation, DivisionByZero, Overflow],
+            )
+        ):
+            score = _decimal(mean - rf) / _decimal(var).sqrt()
+        if best is None or score &gt; best[0]:
+            best = (score, w)
+    if best is None:
+        raise ValueError("all grid candidates have zero volatility")
+    score, w = best
+    return {
+        **_stats(w, means, risk),
+        "sharpe": _float(score),
+        "method": "finite_grid_max_sharpe",
+        "steps": steps,
+        "evaluations": steps + 1,
+        "zero_volatility_skipped": skipped,
+        "termination": "all_grid_points_evaluated",
+        "grid_spacing": _float(Fraction(1, steps)),
+    }
+
+
+class PortfolioTests(unittest.TestCase):
+    MU = (0.08, 0.04)
+    COV = ((0.04, 0), (0, 0.09))
+
+    def test_01_equal_return(self) -&gt; None:
+        self.assertAlmostEqual(
+            portfolio_stats(0.5, self.MU, self.COV)["expected_return"], 0.06
+        )
+
+    def test_02_equal_variance(self) -&gt; None:
+        self.assertAlmostEqual(portfolio_stats(0.5, self.MU, self.COV)["variance"], 0.0325)
+
+    def test_03_gmv_weight(self) -&gt; None:
+        self.assertAlmostEqual(gmv(self.MU, self.COV)["weights"][0], 9 / 13)
+
+    def test_04_gmv_variance(self) -&gt; None:
+        self.assertAlmostEqual(gmv(self.MU, self.COV)["variance"], 0.0036 / 0.13)
+
+    def test_05_cap(self) -&gt; None:
+        self.assertAlmostEqual(gmv(self.MU, self.COV, cap_a=0.4)["weights"][0], 0.4)
+
+    def test_06_target(self) -&gt; None:
+        self.assertGreaterEqual(
+            efficient_target(self.MU, self.COV, 0.07)["expected_return"], 0.07 - 1e-12
+        )
+
+    def test_07_target_infeasible(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            efficient_target(self.MU, self.COV, 0.1)
+
+    def test_08_sharpe(self) -&gt; None:
+        self.assertAlmostEqual(sharpe(0.08, 0.2, 0.02), 0.3)
+
+    def test_09_grid(self) -&gt; None:
+        self.assertTrue(0 &lt;= grid_max_sharpe(self.MU, self.COV, 0.02, 100)["weights"][0] &lt;= 1)
+
+    def test_10_bad_cov(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            gmv(self.MU, ((0.04, 0.1), (0.1, 0.09)))
+
+    def test_11_bad_cap(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            gmv(self.MU, self.COV, cap_a=0.4, cap_b=0.4)
+
+    def test_12_zero_vol(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            sharpe(0.08, 0, 0.02)
+
+
+if __name__ == "__main__":
+    print("GMV:", gmv((0.08, 0.04), ((0.04, 0), (0, 0.09))))
+    print("Target return:", efficient_target((0.08, 0.04), ((0.04, 0), (0, 0.09)), 0.07))
+    print(
+        "Max Sharpe grid:", grid_max_sharpe((0.08, 0.04), ((0.04, 0), (0, 0.09)), 0.02, 1000)
+    )
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python portfolio_optimization.py
+python -m compileall -q portfolio_optimization.py</code></pre>
+<p><strong>Scope:</strong> The reference is intentionally limited to two assets and long-only portfolios. Its Sharpe grid is approximate, and its covariance validation is specialized to two dimensions. It does not implement general multivariate constraints, robust estimation, or transaction-cost-aware optimization. Scoped exact-source execution, independent expectations and remaining acceptance controls are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-portfolio-review/README.md">Section 17.7 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
+<p><strong>Numeric and policy contract:</strong> Finite Python int/float inputs only, booleans excluded; list/tuple two-asset means/covariance. Integer/displayed-decimal arithmetic is rational through symmetry/PSD screening, means, variance, cap/target feasibility and analytic projection. There is no absolute tolerance for hard caps, return targets, PSD or nonuniqueness. A flat objective is nonunique only on an interval containing multiple feasible points. All required nonzero reported values must remain finite and nonzero or raise ValueError.</p>
+<p>Exact analytic weights sum to one; displayed floats may have the disclosed <code>reported_budget_residual</code>. Risk/return fields concern exact model weights before conversion. Reported weights must respect caps and any target; if rounding would violate them or relax the reported feasible interval, reporting rejects conservatively. Such rejection is not proof of mathematical infeasibility. Volatility and Sharpe ranking use100-digit Decimal square roots; grid scores use unrounded exact model means/variance, not rounded report fields. This is a scoped approximation, not correctly rounded arbitrary-conditioning certification. Zero-volatility candidates are skipped explicitly; ties retain the first candidate. The Sharpe grid spans the full long-only interval and has no cap/target arguments; do not treat it as a capped optimizer.</p>
+<h2 id="17-portfolio-optimization-acceptance-checklist">17. Portfolio optimization acceptance checklist</h2>
+<p>Before using an optimized portfolio in a financial workflow:</p>
+<ol type="1">
+<li>Confirm the asset universe and order.</li>
+<li>Verify return horizon and data timestamps.</li>
+<li>Validate covariance symmetry and PSD.</li>
+<li>Check expected-return assumptions.</li>
+<li>Confirm budget, bounds, and sector limits.</li>
+<li>Recompute return, variance, and volatility independently.</li>
+<li>Check risk-free rate units.</li>
+<li>Evaluate turnover and implementation costs.</li>
+<li>Stress correlations and expected returns.</li>
+<li>Review out-of-sample performance without look-ahead.</li>
+<li>Retain solver status, iterations, and tolerance.</li>
+<li>Record approvals, limitations, and reproducible inputs.</li>
+</ol>
+<h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Save the standard-library Python reference.</li>
+<li>Calculate equal-weight expected return and volatility.</li>
+<li>Derive the two-asset GMV weights by hand.</li>
+<li>Compare the analytic GMV against reference code.</li>
+<li>Apply a 40% cap to asset A.</li>
+<li>Quantify the increase in minimum variance.</li>
+<li>Remove the cap on A and impose a 7% expected return floor.</li>
+<li>Derive the minimum required weight in asset A.</li>
+<li>Compare the target portfolio’s variance with the uncapped GMV variance. Then restore the 40% cap and explain why the 7% floor is infeasible.</li>
+<li>Remove the cap and the return floor. Maximize the Sharpe ratio over 1,000 equal subintervals of the long-only weight range using a 2% risk-free return. Compare the grid optimum of 0.871 in A with the continuous tangency weight of 27/31 ≈ 0.8709677. Record the spacing and the number of zero-volatility candidates skipped.</li>
+<li>Trigger invalid covariance, infeasible cap, and unreachable target errors.</li>
+<li>Run the 12 reference tests locally and retain results for deferred Book 1 QA.</li>
+</ol>
+<h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
+<h3 id="exercise-01--portfolio-budget">Exercise 01 — Portfolio budget</h3>
+<p><strong>Problem:</strong> wA=.4.</p>
+<p><strong>Worked solution:</strong> wB=.6 under full investment.</p>
+<h3 id="exercise-02--expected-return">Exercise 02 — Expected return</h3>
+<p><strong>Problem:</strong> w=[.5,.5], μ=[.08,.04].</p>
+<p><strong>Worked solution:</strong> E[R]=.06.</p>
+<h3 id="exercise-03--variance">Exercise 03 — Variance</h3>
+<p><strong>Problem:</strong> w=[.5,.5], variances .04,.09, covariance 0.</p>
+<p><strong>Worked solution:</strong> Variance=.0325.</p>
+<h3 id="exercise-04--volatility">Exercise 04 — Volatility</h3>
+<p><strong>Problem:</strong> Variance .0325.</p>
+<p><strong>Worked solution:</strong> Volatility=√.0325≈.18028.</p>
+<h3 id="exercise-05--covariance">Exercise 05 — Covariance</h3>
+<p><strong>Problem:</strong> σA=.2, σB=.3, ρ=.5.</p>
+<p><strong>Worked solution:</strong> Covariance=.03.</p>
+<h3 id="exercise-06--correlation-bound">Exercise 06 — Correlation bound</h3>
+<p><strong>Problem:</strong> σA=.2, σB=.3.</p>
+<p><strong>Worked solution:</strong> Covariance must lie in [−.06,.06].</p>
+<h3 id="exercise-07--diversification">Exercise 07 — Diversification</h3>
+<p><strong>Problem:</strong> ρ=0, positive variances.</p>
+<p><strong>Worked solution:</strong> Mixed weights may reduce variance below both individual asset variances.</p>
+<h3 id="exercise-08--perfect-correlation">Exercise 08 — Perfect correlation</h3>
+<p><strong>Problem:</strong> ρ=1.</p>
+<p><strong>Worked solution:</strong> Diversification benefit may be limited.</p>
+<h3 id="exercise-09--negative-correlation">Exercise 09 — Negative correlation</h3>
+<p><strong>Problem:</strong> ρ&lt;0.</p>
+<p><strong>Worked solution:</strong> Diversification can reduce portfolio variance more strongly.</p>
+<h3 id="exercise-10--gmv-formula">Exercise 10 — GMV formula</h3>
+<p><strong>Problem:</strong> A=.04, B=.09, C=0.</p>
+<p><strong>Worked solution:</strong> wA=.09/.13=9/13.</p>
+<h3 id="exercise-11--gmv-b-weight">Exercise 11 — GMV B weight</h3>
+<p><strong>Problem:</strong> wA=9/13.</p>
+<p><strong>Worked solution:</strong> wB=4/13.</p>
+<h3 id="exercise-12--gmv-return">Exercise 12 — GMV return</h3>
+<p><strong>Problem:</strong> μA=.08, μB=.04, weights 9/13 and 4/13.</p>
+<p><strong>Worked solution:</strong> Return=.88/13≈.0676923.</p>
+<h3 id="exercise-13--gmv-variance">Exercise 13 — GMV variance</h3>
+<p><strong>Problem:</strong> A=.04, B=.09, C=0.</p>
+<p><strong>Worked solution:</strong> Variance=.0036/.13≈.0276923.</p>
+<h3 id="exercise-14--gmv-volatility">Exercise 14 — GMV volatility</h3>
+<p><strong>Problem:</strong> Variance .0276923.</p>
+<p><strong>Worked solution:</strong> Volatility≈.16641.</p>
+<h3 id="exercise-15--cap-constraint">Exercise 15 — Cap constraint</h3>
+<p><strong>Problem:</strong> wA≤.4.</p>
+<p><strong>Worked solution:</strong> Unconstrained GMV violates cap; constrained wA=.4.</p>
+<h3 id="exercise-16--capped-variance">Exercise 16 — Capped variance</h3>
+<p><strong>Problem:</strong> wA=.4, wB=.6, zero covariance.</p>
+<p><strong>Worked solution:</strong> Variance=.0388.</p>
+<h3 id="exercise-17--capped-expected-return">Exercise 17 — Capped expected return</h3>
+<p><strong>Problem:</strong> wA=.4, wB=.6, μ=[.08,.04].</p>
+<p><strong>Worked solution:</strong> Return=.056.</p>
+<h3 id="exercise-18--return-target">Exercise 18 — Return target</h3>
+<p><strong>Problem:</strong> μA=.08, μB=.04, target .07.</p>
+<p><strong>Worked solution:</strong> Require wA≥(.07−.04)/(.08−.04)=.75.</p>
+<h3 id="exercise-19--target-variance">Exercise 19 — Target variance</h3>
+<p><strong>Problem:</strong> wA=.75, wB=.25, C=0.</p>
+<p><strong>Worked solution:</strong> Variance=.04(.75²)+.09(.25²)=.028125.</p>
+<h3 id="exercise-20--target-infeasible">Exercise 20 — Target infeasible</h3>
+<p><strong>Problem:</strong> Both assets expected returns below .10, long-only.</p>
+<p><strong>Worked solution:</strong> Target return .10 cannot be achieved.</p>
+<h3 id="exercise-21--efficient-frontier">Exercise 21 — Efficient frontier</h3>
+<p><strong>Problem:</strong> Vary target return.</p>
+<p><strong>Worked solution:</strong> Solve minimum variance for each feasible target.</p>
+<h3 id="exercise-22--dominance">Exercise 22 — Dominance</h3>
+<p><strong>Problem:</strong> Two portfolios equal risk, one higher return.</p>
+<p><strong>Worked solution:</strong> Higher-return portfolio dominates.</p>
+<h3 id="exercise-23--sharpe-ratio">Exercise 23 — Sharpe ratio</h3>
+<p><strong>Problem:</strong> μ=.08, rf=.02, σ=.2.</p>
+<p><strong>Worked solution:</strong> Sharpe=.3.</p>
+<h3 id="exercise-24--zero-volatility">Exercise 24 — Zero volatility</h3>
+<p><strong>Problem:</strong> σ=0.</p>
+<p><strong>Worked solution:</strong> Standard Sharpe ratio undefined; do not divide by zero.</p>
+<h3 id="exercise-25--risk-free-rate-units">Exercise 25 — Risk-free rate units</h3>
+<p><strong>Problem:</strong> Annual return with monthly rf.</p>
+<p><strong>Worked solution:</strong> Convert to consistent horizon before Sharpe calculation.</p>
+<h3 id="exercise-26--tracking-error">Exercise 26 — Tracking error</h3>
+<p><strong>Problem:</strong> Active weights a=w−benchmark.</p>
+<p><strong>Worked solution:</strong> TE²=aᵀΣa.</p>
+<h3 id="exercise-27--information-ratio">Exercise 27 — Information ratio</h3>
+<p><strong>Problem:</strong> Active return .02, tracking error .04.</p>
+<p><strong>Worked solution:</strong> IR=.5.</p>
+<h3 id="exercise-28--transaction-costs">Exercise 28 — Transaction costs</h3>
+<p><strong>Problem:</strong> Turnover 20%, fee 10 bps per traded notional.</p>
+<p><strong>Worked solution:</strong> Approximate cost 2 bps of portfolio value.</p>
+<h3 id="exercise-29--turnover">Exercise 29 — Turnover</h3>
+<p><strong>Problem:</strong> Old [.5,.5], new [.6,.4].</p>
+<p><strong>Worked solution:</strong> Sum absolute weight changes=.2; one-way turnover convention may be .1.</p>
+<h3 id="exercise-30--position-cap">Exercise 30 — Position cap</h3>
+<p><strong>Problem:</strong> Tech sector ≤.3.</p>
+<p><strong>Worked solution:</strong> Sum all tech weights must be ≤.3.</p>
+<h3 id="exercise-31--leverage">Exercise 31 — Leverage</h3>
+<p><strong>Problem:</strong> Weights [1.2,−.2].</p>
+<p><strong>Worked solution:</strong> Net=1, gross=1.4.</p>
+<h3 id="exercise-32--long-only">Exercise 32 — Long-only</h3>
+<p><strong>Problem:</strong> wᵢ≥0.</p>
+<p><strong>Worked solution:</strong> No short positions allowed.</p>
+<h3 id="exercise-33--covariance-psd">Exercise 33 — Covariance PSD</h3>
+<p><strong>Problem:</strong> Σ symmetric with nonnegative eigenvalues.</p>
+<p><strong>Worked solution:</strong> Necessary for valid covariance matrix.</p>
+<h3 id="exercise-34--nonunique-gmv">Exercise 34 — Nonunique GMV</h3>
+<p><strong>Problem:</strong> Two perfectly identical assets.</p>
+<p><strong>Worked solution:</strong> Many weights yield identical variance.</p>
+<h3 id="exercise-35--estimation-error">Exercise 35 — Estimation error</h3>
+<p><strong>Problem:</strong> μ estimates unstable.</p>
+<p><strong>Worked solution:</strong> Max-return portfolios may be highly sensitive.</p>
+<h3 id="exercise-36--shrinkage">Exercise 36 — Shrinkage</h3>
+<p><strong>Problem:</strong> Sample covariance noisy.</p>
+<p><strong>Worked solution:</strong> Shrinkage can improve estimation stability but changes the model.</p>
+<h3 id="exercise-37--stress-testing">Exercise 37 — Stress testing</h3>
+<p><strong>Problem:</strong> Correlation rises in crisis.</p>
+<p><strong>Worked solution:</strong> Recalculate risk and constraint feasibility under stress covariance.</p>
+<h3 id="exercise-38--rebalancing">Exercise 38 — Rebalancing</h3>
+<p><strong>Problem:</strong> Market prices move.</p>
+<p><strong>Worked solution:</strong> Weights drift; update holdings and constraints.</p>
+<h3 id="exercise-39--backtest-leakage">Exercise 39 — Backtest leakage</h3>
+<p><strong>Problem:</strong> Using future returns to estimate μ.</p>
+<p><strong>Worked solution:</strong> Invalid out-of-sample evaluation.</p>
+<h3 id="exercise-40--audit-trail">Exercise 40 — Audit trail</h3>
+<p><strong>Problem:</strong> Portfolio optimization run.</p>
+<p><strong>Worked solution:</strong> Retain data snapshot, Σ, μ, bounds, solver status, and independent checks.</p>
+<h2 id="20-troubleshooting">20. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Optimizer returns negative weights</td>
+<td>Long-only constraints omitted</td>
+<td>Add and independently check bounds</td>
+</tr>
+<tr class="even">
+<td>Weights do not sum to one</td>
+<td>Budget constraint missing or loose</td>
+<td>Validate budget residual</td>
+</tr>
+<tr class="odd">
+<td>Negative portfolio variance</td>
+<td>Invalid covariance or numerical issue</td>
+<td>Check symmetry and PSD</td>
+</tr>
+<tr class="even">
+<td>Extreme concentration</td>
+<td>No position caps or unstable return estimates</td>
+<td>Add mandates and stress inputs</td>
+</tr>
+<tr class="odd">
+<td>Return target unreachable</td>
+<td>Constraints inconsistent with target</td>
+<td>Check feasible return range</td>
+</tr>
+<tr class="even">
+<td>Sharpe undefined</td>
+<td>Zero volatility</td>
+<td>Do not divide by zero</td>
+</tr>
+<tr class="odd">
+<td>Solver converges but performance disappoints</td>
+<td>Estimation error and regime changes</td>
+<td>Conduct out-of-sample and stress analysis</td>
+</tr>
+<tr class="even">
+<td>Tracking error differs from volatility</td>
+<td>Benchmark-relative vs absolute risk</td>
+<td>Recompute using active weights</td>
+</tr>
+<tr class="odd">
+<td>Turnover unexpectedly high</td>
+<td>Trading costs not modeled</td>
+<td>Add turnover constraints or costs</td>
+</tr>
+<tr class="even">
+<td>Runtime test evidence absent</td>
+<td>QA intentionally deferred</td>
+<td>Execute and retain tests during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="21-publication-status">21. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.8 — Numerical Integration.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">SciPy minimize</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html">NumPy linear algebra</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=97">Boyd and Vandenberghe, Convex Optimization lecture slides, convex optimization problems</a></li>
+<li><a href="https://faculty.washington.edu/ezivot/econ424/introductionPortfolioTheory.pdf#page=4">Eric Zivot, Introduction to Portfolio Theory, §§1.1–1.2, mean–variance equations</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>Decimal report calculations use explicit local arithmetic settings preserving the original precision policy, independent of caller rounding, exponent range and traps. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-method-yield-portfolio-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="17.06-constrained-optimization.html">Previous · 17.6 — Constrained Optimization</a><a href="17.08-numerical-integration.html">Next · 17.8 — Numerical Integration</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

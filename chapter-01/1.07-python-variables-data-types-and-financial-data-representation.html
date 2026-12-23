@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.7 — Python Variables, Data Types, and Financial Data Representation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="17--python-variables-data-types-and-financial-data-representation">1.7 — Python Variables, Data Types, and Financial Data Representation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> <em>Python Foundations for Financial Mathematics</em><br>
+<strong>Chapter 1:</strong> Introduction to Python for Financial Mathematics<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition. <strong>Review Gates:</strong> Technical + Source Review — PASS; Production + Copyright Review — PASS</p></details>
+<h2 id="171-why-data-representation-matters-in-finance">1.7.1 Why Data Representation Matters in Finance</h2>
+<p>Financial mathematics deals with values that have both computational representation and financial meaning.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>principal = 10_000
+annual_effective_rate = 0.0525
+periods = 10</code></pre>
+<p>A value such as <code>0.05</code> does not tell us whether it represents an annual rate, monthly rate, portfolio weight, probability, volatility, or discount rate.</p>
+<p><strong>Financial Data = Value + Type + Unit + Convention + Meaning</strong></p>
+<h2 id="172-variables-and-names">1.7.2 Variables and Names</h2>
+<p>Python names can be rebound to different objects. Financial programs should nevertheless use names with stable, descriptive financial semantics.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>principal = 10_000
+annual_effective_rate = 0.05
+investment_years = 10
+future_value = principal * (1 + annual_effective_rate) ** investment_years</code></pre>
+<p>Concise mathematical notation such as <code>P</code>, <code>r</code>, and <code>n</code> remains useful in derivations, while descriptive names generally improve implementation clarity.</p>
+<h2 id="173-core-numeric-types">1.7.3 Core Numeric Types</h2>
+<p>Python's principal built-in numeric types are <code>int</code>, <code>float</code>, and <code>complex</code>; <code>bool</code> is a subtype of <code>int</code>. The standard library also provides facilities such as <code>decimal.Decimal</code> and <code>fractions.Fraction</code>. [1]</p>
+<p>Early financial work in this book focuses primarily on <code>int</code>, <code>float</code>, and <code>Decimal</code>.</p>
+<h2 id="174-integers">1.7.4 Integers</h2>
+<p>Integers are useful for whole-number quantities such as periods, simulation counts, and integer security quantities. Python integers have arbitrary precision subject to available memory. [1]</p>
+<p>A digit-based identifier should not automatically be represented as an integer:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>account_id = "001234567"</code></pre>
+<p>This preserves leading zeros and avoids implying that arithmetic is meaningful.</p>
+<p><strong>Looks Numeric ≠ Should Be Numeric.</strong></p>
+<h2 id="175-floating-point-numbers">1.7.5 Floating-Point Numbers</h2>
+<p>Rates, model prices, weights, volatilities, and many other numerical-model quantities are commonly represented using <code>float</code>:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>interest_rate = 0.0525
+volatility = 0.18
+portfolio_weight = 0.35</code></pre>
+<p>Python floating-point values use binary floating-point representation. Most decimal fractions cannot be represented exactly as finite binary fractions. [2]</p>
+<h2 id="176-representation-error">1.7.6 Representation Error</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>print(0.1 + 0.2)
+print(0.1 + 0.1 + 0.1 == 0.3)</code></pre>
+<p>The first expression commonly displays <code>0.30000000000000004</code>; the second evaluates to <code>False</code>. This is a representation issue, not failed arithmetic: decimal <code>0.1</code> has no exact finite binary floating-point representation. [2]</p>
+<h2 id="177-float-is-not-inherently-wrong-for-finance">1.7.7 <code>float</code> Is Not Inherently Wrong for Finance</h2>
+<p>Binary floating point is fundamental to numerical computing. Statistical estimation, Monte Carlo simulation, matrix operations, optimization, regression, and many quantitative models naturally use floating-point arithmetic.</p>
+<p>Conversely, contractual decimal rules, accounting, ledger reconciliation, or strict decimal behavior may require another representation.</p>
+<p><strong>Choose numeric representation from requirements.</strong></p>
+<h2 id="178-comparing-floating-point-results">1.7.8 Comparing Floating-Point Results</h2>
+<p>Exact equality may be inappropriate for approximate floating-point calculations. Python provides <code>math.isclose()</code> for approximate comparisons. [5]</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>import math
+
+result = 0.1 + 0.1 + 0.1
+expected = 0.3
+
+print(math.isclose(result, expected))</code></pre>
+<p>Explicit tolerances can be supplied:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>math.isclose(result, expected, rel_tol=1e-9, abs_tol=0.0)</code></pre>
+<p>The tolerance shown is an example, not a universal financial tolerance. Appropriate tolerances must follow the numerical algorithm, scale, units, financial requirements, and validation policy.</p>
+<h2 id="179-decimal-arithmetic">1.7.9 Decimal Arithmetic</h2>
+<p>Python's <code>decimal.Decimal</code> supports decimal arithmetic with configurable precision, rounding modes, contexts, and signals. [3]</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>from decimal import Decimal
+
+price = Decimal("19.99")
+tax_rate = Decimal("0.07")
+tax = price * tax_rate</code></pre>
+<p>The raw tax is 1.3993. If the rule requires half-up rounding to cents for this item, the posted tax is 1.40. A rule that rounds the whole invoice requires keeping the raw value until aggregation.</p>
+<p><code>Decimal</code> is particularly relevant when decimal representation and explicit decimal arithmetic behavior are requirements.</p>
+<h2 id="1710-constructing-decimal-carefully">1.7.10 Constructing <code>Decimal</code> Carefully</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>Decimal("0.1")</code></pre>
+<p>starts from exact decimal text. In contrast:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>Decimal(0.1)</code></pre>
+<p>converts the actual already-existing binary floating-point value exactly, which can expose a long decimal expansion. [3]</p>
+<p>When the intended source value is human-entered exact decimal text, construction from a string is often an appropriate boundary representation.</p>
+<h2 id="1711-exact-decimal-representation-vs-arithmetic-precision">1.7.11 Exact Decimal Representation vs. Arithmetic Precision</h2>
+<p>It is misleading to say simply that <code>Decimal</code> is exact. <code>Decimal</code> can exactly represent finite decimal inputs such as <code>"0.1"</code>, while arithmetic remains governed by the active decimal context and the mathematical operation. [3]</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>from decimal import Decimal, getcontext
+
+getcontext().prec = 10
+result = Decimal(1) / Decimal(3)</code></pre>
+<p><code>1/3</code> has no finite decimal representation, so the result is constrained by the configured precision.</p>
+<p><strong>Exact decimal input ≠ every arithmetic result is exact.</strong></p>
+<h2 id="1712-avoid-careless-float--decimal-boundaries">1.7.12 Avoid Careless <code>float</code> / <code>Decimal</code> Boundaries</h2>
+<p>If decimal arithmetic is intentionally required, inputs should be converted deliberately at the boundary and handled consistently:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>amount = Decimal("100.00")
+rate = Decimal("0.05")</code></pre>
+<p>Avoid uncontrolled conversion chains among <code>float</code>, text, and <code>Decimal</code>. The <code>decimal</code> module also provides a <code>FloatOperation</code> signal that can help detect certain accidental interactions with binary floating-point values. [3]</p>
+<p><strong>Choose representation at the boundary → remain deliberate throughout the calculation.</strong></p>
+<h2 id="1713-money-is-more-than-a-number">1.7.13 Money Is More Than a Number</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>amount = Decimal("1000.00")
+currency = "USD"</code></pre>
+<p>A monetary model also needs applicable business, contractual, accounting, or rounding rules.</p>
+<p><strong>Money = Amount + Currency + Rules.</strong></p>
+<p>Production systems may additionally require currency-specific minor-unit rules, contractual rounding, accounting policies, settlement rules, and domain-specific money types.</p>
+<h2 id="1714-strings-and-financial-identifiers">1.7.14 Strings and Financial Identifiers</h2>
+<p>Strings are appropriate for tickers, currency codes, names, and identifiers whose textual semantics or leading zeros matter:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>ticker = "AAPL"
+currency = "USD"
+security_id = "00012345"</code></pre>
+<h2 id="1715-booleans">1.7.15 Booleans</h2>
+<p>Booleans represent genuinely binary conditions:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>is_callable = False
+is_market_open = True</code></pre>
+<p>A domain containing states such as approved, rejected, and pending should not be compressed into one Boolean without justification.</p>
+<h2 id="1716-missing-financial-data-is-not-zero">1.7.16 Missing Financial Data Is Not Zero</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>interest_rate = 0.0</code></pre>
+<p>states that the rate is zero. This differs from:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>interest_rate = None</code></pre>
+<p>which can represent absence in ordinary Python application logic.</p>
+<p><strong>0 ≠ Missing. False ≠ Missing. <code>""</code> ≠ Missing.</strong></p>
+<p>Later NumPy and pandas sections introduce additional missing-data representations and semantics; <code>None</code> is not a universal missing-data representation.</p>
+<h2 id="1717-collections">1.7.17 Collections</h2>
+<p>Lists are mutable sequences, tuples are immutable sequences, and dictionaries associate keys with values. [1]</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>cash_flows = [100.0, 150.0, 200.0, 250.0]
+price_range = (95.0, 105.0)
+
+bond = {
+    "face_value": 1_000,
+    "coupon_rate": 0.05,
+    "maturity_years": 10,
+    "currency": "USD",
+}</code></pre>
+<p>These are introductory structures; later sections introduce stronger numerical, tabular, and domain representations.</p>
+<h2 id="1718-dates-are-financial-data">1.7.18 Dates Are Financial Data</h2>
+<p>Finance is time-dependent. Important dates include valuation, trade, settlement, coupon, payment, and maturity dates.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>from datetime import date
+maturity_date = date(2035, 6, 30)</code></pre>
+<p>Python's <code>datetime</code> module provides dedicated date/time types. [4]</p>
+<h2 id="1719-date-time-datetime-and-awareness">1.7.19 <code>date</code>, <code>time</code>, <code>datetime</code>, and Awareness</h2>
+<p>The <code>datetime</code> module provides types including <code>date</code>, <code>time</code>, <code>datetime</code>, and <code>timedelta</code>. <code>date</code> objects are always naive; <code>time</code> and <code>datetime</code> objects may be aware or naive with respect to timezone information. [4]</p>
+<p>Timezone semantics matter for market data, transaction timestamps, trading systems, and global portfolios.</p>
+<h2 id="1720-calendar-time-is-not-automatically-financial-time">1.7.20 Calendar Time Is Not Automatically Financial Time</h2>
+<p>A financial year fraction should not automatically be calculated as calendar days divided by 365.</p>
+<p>Financial instruments may use contractual or market-specific day-count conventions, including Actual/360, Actual/365-family, Actual/Actual-family, and 30/360-family conventions. Their precise definitions and variants are deferred to later sections using appropriate financial-industry references.</p>
+<p><strong>Calendar Difference ≠ Automatically a Financial Year Fraction.</strong></p>
+<h2 id="1721-type-conversion-at-boundaries">1.7.21 Type Conversion at Boundaries</h2>
+<p>Raw financial input often arrives as text. A disciplined workflow is:</p>
+<p><strong>Raw Input → Validation → Conversion → Financial Representation</strong></p>
+<p>For decimal requirements:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>principal = Decimal(principal_text)
+rate = Decimal(rate_text)
+periods = int(periods_text)</code></pre>
+<h2 id="1722-external-data-requires-interpretation">1.7.22 External Data Requires Interpretation</h2>
+<p>Values such as <code>$1,250.75</code>, <code>5.25%</code>, <code>N/A</code>, <code>—</code>, and date strings cannot all be processed by one generic numeric conversion. Robust workflows parse, validate, normalize, and only then calculate.</p>
+<p><strong>Acquire → Parse → Validate → Normalize → Calculate.</strong></p>
+<h2 id="1723-units-must-be-explicit">1.7.23 Units Must Be Explicit</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>spread_bps = 125
+spread_decimal = spread_bps / 10_000</code></pre>
+<p>One basis point is <code>0.01% = 0.0001</code>, so 125 basis points correspond to <code>0.0125</code> in decimal-rate form.</p>
+<p><strong>Numbers without units are dangerous.</strong></p>
+<h2 id="1724-percent-decimal-and-basis-points">1.7.24 Percent, Decimal, and Basis Points</h2>
+<p><code>5% = 0.05 = 500 bp</code> represents the same rate magnitude under three unit representations, but the raw numeric values differ.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>rate_percent = 5
+rate_decimal = 0.05
+rate_bps = 500</code></pre>
+<p>Likewise, <code>250 bp = 2.5% = 0.025</code>.</p>
+<h2 id="1725-precision-is-not-formatting">1.7.25 Precision Is Not Formatting</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>result = 10.0 / 3.0
+print(f"{result:.2f}")</code></pre>
+<p>Formatting changes presentation; it does not define the internal representation, calculation precision, comparison tolerance, financial rounding policy, or settlement rule. [2]</p>
+<p><strong>Representation ≠ Arithmetic Precision ≠ Tolerance ≠ Rounding Policy ≠ Display Precision.</strong></p>
+<h2 id="1726-a-small-financial-data-model">1.7.26 A Small Financial Data Model</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>from datetime import date
+from decimal import Decimal
+
+investment = {
+    "instrument": "Example Bond",
+    "face_value": Decimal("1000.00"),
+    "coupon_rate": Decimal("0.05"),
+    "quantity": 10,
+    "currency": "USD",
+    "maturity_date": date(2035, 6, 30),
+    "is_callable": False,
+}</code></pre>
+<p>This is intentionally an introductory structure, not a universal production financial-domain model.</p>
+<p><strong>Financial software manipulates structured information, not merely numbers.</strong></p>
+<h2 id="1727-python-type-vs-financial-semantics">1.7.27 Python Type vs. Financial Semantics</h2>
+<p><code>type(0.05)</code> tells us that the object is a <code>float</code>; it does not tell us whether it represents annual interest, monthly interest, volatility, portfolio weight, or probability.</p>
+<p><strong>Python type ≠ financial semantics.</strong></p>
+<h2 id="1728-practical-representation-guide">1.7.28 Practical Representation Guide</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Financial information</th>
+<th>Possible introductory representation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number of periods</td>
+<td><code>int</code></td>
+</tr>
+<tr class="even">
+<td>Simulation count</td>
+<td><code>int</code></td>
+</tr>
+<tr class="odd">
+<td>Numerical-model rate</td>
+<td>often <code>float</code></td>
+</tr>
+<tr class="even">
+<td>Numerical-model price</td>
+<td>often <code>float</code></td>
+</tr>
+<tr class="odd">
+<td>Decimal monetary/accounting amount</td>
+<td>often <code>Decimal</code> when exact decimal behavior is required</td>
+</tr>
+<tr class="even">
+<td>Currency code</td>
+<td><code>str</code></td>
+</tr>
+<tr class="odd">
+<td>Security identifier</td>
+<td>usually <code>str</code></td>
+</tr>
+<tr class="even">
+<td>Binary condition</td>
+<td><code>bool</code></td>
+</tr>
+<tr class="odd">
+<td>Absent optional application value</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>Introductory cash-flow sequence</td>
+<td><code>list</code></td>
+</tr>
+<tr class="odd">
+<td>Fixed small sequence</td>
+<td><code>tuple</code></td>
+</tr>
+<tr class="even">
+<td>Simple structured instrument</td>
+<td><code>dict</code></td>
+</tr>
+<tr class="odd">
+<td>Calendar date</td>
+<td><code>datetime.date</code></td>
+</tr>
+<tr class="even">
+<td>Timestamp</td>
+<td><code>datetime.datetime</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>These are teaching defaults, not universal production architecture. Correct representation depends on domain, calculation method, precision requirements, performance, scale, interfaces, and data contracts.</p>
+<h2 id="1729-common-failure-patterns">1.7.29 Common Failure Patterns</h2>
+<p>Common risks include treating identifiers as numbers, treating missing values as zero, assuming <code>float</code> stores decimal fractions exactly, unintentionally constructing <code>Decimal</code> from <code>float</code>, mixing rate units, treating formatting as a numerical policy, using exact equality blindly for approximate calculations, and treating calendar differences as financial year fractions.</p>
+<h2 id="1730-exercises">1.7.30 Exercises</h2>
+<ol type="1">
+<li>Inspect the types of a principal, rate, periods, currency, and Boolean condition and explain why type alone does not define financial meaning.</li>
+<li>Compare <code>0.1 + 0.1 + 0.1</code> using <code>float</code> with the equivalent <code>Decimal</code> calculation.</li>
+<li>Compare the floating-point result with <code>0.3</code> using both <code>==</code> and <code>math.isclose()</code> and explain why they differ.</li>
+<li>Build a bond dictionary containing name, face value, coupon rate, currency, maturity date, and callable status.</li>
+<li>Convert 250 basis points to decimal rate form (<code>0.025</code>).</li>
+<li>Explain why a zero coupon and a missing coupon value are not equivalent.</li>
+</ol>
+<h2 id="1731-key-takeaways">1.7.31 Key Takeaways</h2>
+<p>Financial data requires value, type, unit, convention, and meaning. <code>float</code> uses binary floating point and remains appropriate for many numerical workloads. <code>Decimal</code> supports exact representation of finite decimal inputs and configurable decimal arithmetic where required, but arithmetic remains governed by precision and rounding rules. Approximate numerical comparisons require justified tolerances. Strings, booleans, missing-value semantics, collections, dates, and explicit units are all part of reliable financial modeling.</p>
+<p>The canonical design rule is:</p>
+<p><strong>Financial Data = Value + Type + Unit + Convention + Meaning</strong></p>
+<h2 id="verified-references">Verified References</h2>
+<ol type="1">
+<li>Python Software Foundation, <em>Built-in Types</em>: <a href="https://docs.python.org/3/library/stdtypes.html">Python 3 — Built-in Types</a></li>
+<li>Python Software Foundation, <em>Floating-Point Arithmetic: Issues and Limitations</em>: <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python 3 — 15. Floating-Point Arithmetic: Issues and Limitations</a></li>
+<li>Python Software Foundation, <em>decimal — Decimal Fixed-Point and Floating-Point Arithmetic</em>: <a href="https://docs.python.org/3/library/decimal.html">Python 3 — decimal — Decimal fixed-point and floating-point arithmetic</a></li>
+<li>Python Software Foundation, <em>datetime — Basic Date and Time Types</em>: <a href="https://docs.python.org/3/library/datetime.html">Python 3 — datetime — Basic date and time types</a></li>
+<li>Python Software Foundation, <em>math — Mathematical Functions (<code>math.isclose</code>)</em>: <a href="https://docs.python.org/3/library/math.html#math.isclose">Python 3 — math.isclose</a></li>
+</ol>
+<h2 id="source-and-copyright-record">Source and Copyright Record</h2>
+<p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<ul>
+<li>Python numeric-type, floating-point, <code>Decimal</code>, collection, date/time, and <code>math.isclose()</code> claims are grounded in official Python documentation.</li>
+<li>Exact day-count definitions are intentionally deferred until appropriate financial-industry sources are introduced.</li>
+<li>Financial representation frameworks, examples, exercises, and explanatory synthesis are independently developed for this book.</li>
+<li>No external figures, datasets, tables, long quotations, or substantial third-party source code are reproduced.</li>
+<li>Technical + Source Review: PASS.</li>
+<li>Production + Copyright Review: PASS.</li>
+<li>Copyright posture: PASS.</li>
+</ul>
+<p><strong>Canonical status: COMPLETE.</strong></p>
+<nav class="reading" aria-label="Section navigation"><a href="1.06-your-first-python-program-for-financial-mathematics.html">Previous · 1.6 — Your First Python Program for Financial Mathematics</a><a href="1.08-operators-and-financial-calculations.html">Next · 1.8 — Operators and Financial Calculations</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

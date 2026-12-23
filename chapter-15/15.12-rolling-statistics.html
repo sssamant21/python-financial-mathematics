@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>15.12 — Rolling Statistics</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1512--rolling-statistics">15.12 — Rolling Statistics</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 15 — Statistics for Financial Data<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">section tracker</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">prior validation record</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Compute trailing rolling means, sample volatility, correlations, and compounded returns; interpret window alignment, warm-up periods, missing observations, annualization, and overlapping-window dependence; prevent look-ahead bias in trading signals; and implement reproducible rolling calculations in Python.</p>
+<h2 id="1-why-rolling-statistics-matter">1. Why rolling statistics matter</h2>
+<p>A full-sample mean or standard deviation summarizes an entire historical interval, but market behavior can change. Rolling statistics update a descriptive measure as new observations arrive. They are widely used for volatility monitoring, factor exposure diagnostics, moving-average signals, correlation risk, and regime detection.</p>
+<p>A rolling statistic describes a <strong>chosen trailing window</strong>. It is not automatically a forecast or evidence of a structural break.</p>
+<h2 id="2-trailing-window-definition">2. Trailing-window definition</h2>
+<p>Let x₁,…,xₙ be observations in chronological order. For a window length w, the trailing window ending at time t contains:</p>
+<p><strong>Wₜ={xₜ₋w₊₁,…,xₜ}</strong>, for t≥w.</p>
+<p>There are <strong>n−w+1 complete windows</strong> when n≥w.</p>
+<p>The rolling mean is:</p>
+<p><strong>mₜ=(1/w)Σⱼ₌ₜ₋w₊₁ᵗ xⱼ</strong>.</p>
+<p>For [1,2,3,4] and w=2, the full-window rolling means are <strong>[1.5,2.5,3.5]</strong>.</p>
+<h3 id="alignment-matters">Alignment matters</h3>
+<p>A trailing window ending at t may be calculated only once observation xₜ is available. If xₜ is a closing return, a decision executed before that close cannot legitimately use it.</p>
+<h2 id="3-rolling-sample-variance-and-volatility">3. Rolling sample variance and volatility</h2>
+<p>For a trailing window of w≥2 observations, calculate:</p>
+<p><strong>s²ₜ=[1/(w−1)]Σⱼ₌ₜ₋w₊₁ᵗ(xⱼ−mₜ)²</strong>.</p>
+<p><strong>sₜ=√s²ₜ</strong>.</p>
+<p>For [1,2,3] and w=3, the sample SD is <strong>1</strong>.</p>
+<p>When observations are daily returns, a common annualized rolling volatility approximation is:</p>
+<p><strong>σₜ,annual≈sₜ√252</strong>.</p>
+<p>The square-root-of-time convention relies on assumptions about return dependence, frequency, and variance stability. Volatility clustering and overlapping returns complicate interpretation.</p>
+<h2 id="4-rolling-correlation">4. Rolling correlation</h2>
+<p>For aligned series x and y, compute Pearson correlation separately inside each trailing window:</p>
+<p><strong>rₜ = Σ(xⱼ−x̄ₜ)(yⱼ−ȳₜ) / √[Σ(xⱼ−x̄ₜ)² Σ(yⱼ−ȳₜ)²]</strong>.</p>
+<p>For x=[1,2,3] and y=[2,4,6], r=+1.</p>
+<p>For y=[6,4,2], r=−1.</p>
+<p>If either series has zero variance within a window, correlation is <strong>undefined</strong>, not zero. The reference implementation returns <code>None</code> for this case.</p>
+<p>Rolling correlation can change quickly with window size and extreme observations. Short-window correlations are particularly noisy.</p>
+<h2 id="5-rolling-compounded-returns">5. Rolling compounded returns</h2>
+<p>For simple returns Rⱼ greater than or equal to −1, the w-period compounded simple return is:</p>
+<p><strong>Rₜ,w=∏ⱼ₌ₜ₋w₊₁ᵗ(1+Rⱼ)−1</strong>.</p>
+<p>For returns [+10%,−10%], the two-period compounded return is <strong>−1%</strong>, not zero.</p>
+<p>When all window returns exceed −100%, the stable log form is:</p>
+<p><strong>Rₜ,w=expm1[Σ log1p(Rⱼ)]</strong>.</p>
+<p>A window containing −100% return yields −100% compounded return under the simple wealth model. Returns below −100% are invalid for an unlevered positive-price simple-return model; leveraged instruments and P&amp;L conventions require separate handling.</p>
+<h2 id="6-warm-up-periods-and-missing-data">6. Warm-up periods and missing data</h2>
+<p>A full trailing window cannot be calculated until w observations are available. With w=5, the first four positions are a <strong>warm-up period</strong>.</p>
+<p>Possible policies:</p>
+<ul>
+<li>Return only full-window results, as in this chapter's Python reference.</li>
+<li>Preserve original timestamps and fill warm-up positions with explicit missing markers.</li>
+<li>Allow a minimum number of observations, but document changed estimators and degrees of freedom.</li>
+</ul>
+<p>Missing market dates are not always missing data: weekends and exchange holidays are usually excluded from trading-day series. Actual missing quotes require a separate data-quality policy.</p>
+<p>Do not silently forward-fill missing returns or prices without analyzing the effect on volatility and correlation.</p>
+<h2 id="7-overlapping-window-dependence">7. Overlapping-window dependence</h2>
+<p>Adjacent rolling windows share w−1 observations. Their statistics are therefore generally serially dependent, even when the underlying observations are independent.</p>
+<p>Consequences include:</p>
+<ul>
+<li>Adjacent rolling estimates are not independent samples.</li>
+<li>Naive standard errors for trends in rolling estimates can be misleading.</li>
+<li>Repeated threshold testing on overlapping windows can generate false alarms.</li>
+<li>A smooth rolling chart may conceal abrupt underlying shocks.</li>
+</ul>
+<p>For formal inference, account for overlap and time-series dependence.</p>
+<h2 id="8-rolling-versus-expanding-windows">8. Rolling versus expanding windows</h2>
+<p>A <strong>rolling window</strong> holds the observation count fixed, dropping older data as new data arrive.</p>
+<p>An <strong>expanding window</strong> starts at a fixed historical point and grows as observations arrive.</p>
+<p>Rolling windows adapt more quickly to regime changes but have greater sampling variability. Expanding windows are often more stable but can be slow to reflect structural breaks.</p>
+<p>Window selection should reflect the operational question and be evaluated out of sample rather than optimized solely for a visually attractive backtest.</p>
+<h2 id="9-exponentially-weighted-alternatives">9. Exponentially weighted alternatives</h2>
+<p>An exponentially weighted variance model can emphasize recent shocks:</p>
+<p><strong>vₜ=λvₜ₋₁+(1−λ)rₜ₋₁²</strong>, for 0&lt;λ&lt;1, under a zero-mean innovation convention.</p>
+<p>The timing index matters: vₜ uses information available before period t. The decay parameter controls the weight of older observations.</p>
+<p>This is not the same estimator as a fixed-length rolling sample variance. Initialization, mean treatment, data frequency, and stability assumptions must be documented.</p>
+<h2 id="10-preventing-look-ahead-bias">10. Preventing look-ahead bias</h2>
+<p>A common error is to calculate a rolling signal using the close at t and assume a strategy could execute at the same close without any execution delay.</p>
+<p>A defensible backtest should define:</p>
+<ol type="1">
+<li>When each source observation becomes available.</li>
+<li>When the rolling statistic is calculated.</li>
+<li>When a decision is issued.</li>
+<li>When an order can actually execute.</li>
+<li>What costs, spreads, slippage, and market constraints apply.</li>
+</ol>
+<p>The reference <code>lagged_signal</code> helper shifts a full-window output by one <strong>output position</strong>, illustrating the concept. A real implementation must map signals to original timestamps and enforce actual data-availability and execution timing.</p>
+<h2 id="11-python-reference-implementation">11. Python reference implementation</h2>
+<p>Save as <code>rolling_statistics.py</code>. This standard-library reference calculates full-window trailing means, sample SDs, Pearson correlations, compounded simple returns, and a one-position lag. It includes <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from __future__ import annotations
+from typing import Callable, Optional, Sequence, Union
+import math
+import unittest
+from fractions import Fraction
+from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+
+def finite_number(x: object) -&gt; bool:
+    if type(x) is not int and type(x) is not float:
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
+
+def exact(x: float) -&gt; Fraction:
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+def report(x: Union[float, Fraction, Decimal]) -&gt; float:
+    try:
+        value=float(x)
+    except (OverflowError,ValueError) as exc:
+        raise ValueError("result outside float range") from exc
+    if not math.isfinite(value) or (x and value==0):
+        raise ValueError("result outside float range")
+    return value
+
+def root(x: Fraction) -&gt; float:
+    with localcontext(Context(prec=80,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return report((Decimal(x.numerator)/Decimal(x.denominator)).sqrt())
+
+def validate(xs: Sequence[float]) -&gt; list[float]:
+    if not isinstance(xs,(list,tuple)) or not xs:
+        raise ValueError("nonempty sequence required")
+    if any(not finite_number(x) for x in xs):
+        raise ValueError("finite numeric values required")
+    return list(xs)
+
+def check_window(window: int, n: int) -&gt; None:
+    if type(window) is not int or not 1&lt;=window&lt;=n:
+        raise ValueError("integer window in [1,n] required")
+
+def rolling_mean(values: Sequence[float], window: int) -&gt; list[float]:
+    xs=list(map(exact,validate(values)))
+    check_window(window,len(xs))
+    return [report(sum(xs[i-window+1:i+1], Fraction(0))/window) for i in range(window-1,len(xs))]
+
+def rolling_sample_std(values: Sequence[float], window: int) -&gt; list[float]:
+    xs=list(map(exact,validate(values)))
+    check_window(window,len(xs))
+    if window&lt;2:
+        raise ValueError("sample standard deviation requires window &gt;= 2")
+    result=[]
+    for i in range(window-1,len(xs)):
+        w=xs[i-window+1:i+1];mean=sum(w, Fraction(0))/window
+        result.append(root(sum(((x-mean)**2 for x in w), Fraction(0))/(window-1)))
+    return result
+
+def rolling_correlation(x: Sequence[float], y: Sequence[float], window: int) -&gt; list[Optional[float]]:
+    a,b=list(map(exact,validate(x))),list(map(exact,validate(y)))
+    if len(a)!=len(b):
+        raise ValueError("equal-length positional sequences required")
+    check_window(window,len(a))
+    if window&lt;2:
+        raise ValueError("correlation requires window &gt;= 2")
+    out: list[Optional[float]]=[]
+    for i in range(window-1,len(a)):
+        xx=a[i-window+1:i+1];yy=b[i-window+1:i+1]
+        mx=sum(xx, Fraction(0))/window;my=sum(yy, Fraction(0))/window
+        dx=[v-mx for v in xx];dy=[v-my for v in yy]
+        sxx=sum((v*v for v in dx), Fraction(0));syy=sum((v*v for v in dy), Fraction(0))
+        if sxx==0 or syy==0:
+            out.append(None)
+        else:
+            cross=sum((u*v for u,v in zip(dx,dy)), Fraction(0))
+            out.append(root(cross**2/(sxx*syy))*(1 if cross&gt;=0 else -1))
+    return out
+
+def rolling_compounded_return(returns: Sequence[float], window: int) -&gt; list[float]:
+    r=list(map(exact,validate(returns)))
+    check_window(window,len(r))
+    if any(x &lt; -1 for x in r):
+        raise ValueError("simple returns below -100% invalid")
+    out=[]
+    for i in range(window-1,len(r)):
+        w=r[i-window+1:i+1]
+        if -1 in w:
+            out.append(-1.0)
+        else:
+            gross=math.prod((1+x for x in w),start=Fraction(1))
+            value=report(gross-1)
+            if value==-1:
+                raise ValueError("positive wealth would falsely round to total loss")
+            out.append(value)
+    return out
+
+def lagged_signal(rolling_values: Sequence[float]) -&gt; list[Optional[float]]:
+    if not isinstance(rolling_values,(list,tuple)):
+        raise ValueError("sequence required")
+    return [None]+list(rolling_values[:-1]) if rolling_values else []
+
+class RollingStatisticsTests(unittest.TestCase):
+    def test_01_means(self) -&gt; None: self.assertEqual(rolling_mean([1,2,3,4],2),[1.5,2.5,3.5])
+    def test_02_window_full(self) -&gt; None: self.assertEqual(rolling_mean([1,2,3],3),[2])
+    def test_03_window_one(self) -&gt; None: self.assertEqual(rolling_mean([1,2,3],1),[1,2,3])
+    def test_04_std(self) -&gt; None:
+        self.assertAlmostEqual(rolling_sample_std([1,2,3],3)[0],1)
+    def test_05_std_constant(self) -&gt; None:
+        self.assertEqual(rolling_sample_std([2,2,2],2),[0,0])
+    def test_06_correlation_positive(self) -&gt; None:
+        self.assertEqual(rolling_correlation([1,2,3],[2,4,6],3)[0],1)
+    def test_07_correlation_negative(self) -&gt; None:
+        self.assertEqual(rolling_correlation([1,2,3],[6,4,2],3)[0],-1)
+    def test_08_correlation_undefined(self) -&gt; None:
+        self.assertIsNone(rolling_correlation([1,1,1],[1,2,3],3)[0])
+    def test_09_compound(self) -&gt; None:
+        self.assertAlmostEqual(rolling_compounded_return([.1,-.1],2)[0],-.01)
+    def test_10_total_loss(self) -&gt; None:
+        self.assertEqual(rolling_compounded_return([.1,-1],2)[0],-1)
+    def test_11_lag(self) -&gt; None:
+        self.assertEqual(lagged_signal([2,3,4]),[None,2,3])
+    def test_12_invalid(self) -&gt; None:
+        cases: Sequence[Callable[[], object]] = (lambda:rolling_mean([1,2],0),
+                  lambda:rolling_mean([1,2],3),
+                  lambda:rolling_sample_std([1,2],1),
+                  lambda:rolling_correlation([1,2,3],[1,2],2),
+                  lambda:rolling_compounded_return([-1.01,0],2),
+                  lambda:rolling_mean([1,float("nan")],2))
+        for f in cases:
+            with self.assertRaises(ValueError):f()
+
+if __name__=="__main__":
+    returns=[.01,-.02,.03,.00,.02]
+    print("Rolling mean:",rolling_mean(returns,3))
+    print("Rolling volatility:",rolling_sample_std(returns,3))
+    print("Rolling compounded return:",rolling_compounded_return(returns,3))
+    unittest.main(verbosity=2)</code></pre>
+<p>Integers retain their precision; intermediate means, centered moments, correlations and compounded gross returns use exact fractions of integers or displayed decimal float values. Correlation cancels scale before an 80-digit Decimal square root, as does volatility reporting. Constant-window variance is exactly zero. Nonzero results outside float range raise <code>ValueError</code>, and positive gross wealth that would round to −100% is rejected. Each compounded window assumes fresh unit wealth at its own start: a later window excluding a prior bankruptcy is not a revival of a bankrupt global account. The lag helper preserves input length, including empty input. These educational conventions do not promise binary-float compatibility or performance suitability.</p>
+<p>Suggested learner commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python rolling_statistics.py
+python -m compileall -q rolling_statistics.py</code></pre>
+<p>Scoped exact-source execution and lab/answer review are recorded in <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-15-rolling-review/README.md">QA evidence</a>. Broader validation and independent acceptance remain open.</p>
+<h2 id="12-hands-on-project--rolling-risk-dashboard">12. Hands-on project — Rolling risk dashboard</h2>
+<p><strong>Scenario:</strong> Build a simple rolling risk report for a fictional multi-asset portfolio.</p>
+<ol type="1">
+<li>Use 30 synthetic daily labels 1–30, with real dates unspecified. Asset A is [.01]×10 + [.01,−.01]×5 + [.04,−.04]×5; asset B is [.005,−.005]×5 + [.02,−.02]×10. Pair by label; the numeric API checks lengths, not timestamps.</li>
+<li>Compute 5-, 10-, and 20-observation rolling means.</li>
+<li>For the same 5-, 10-, 20-observation windows, calculate sample SD; supplementally annualize by √252 under stationary uncorrelated-increment assumptions.</li>
+<li>Compute rolling correlations for two aligned return series.</li>
+<li>Calculate rolling compounded returns for the same windows.</li>
+<li>Identify warm-up periods and undefined-correlation windows.</li>
+<li>Compare rolling means with expanding means over labels 1 through each window end. The listing has no expanding helper: assemble full-prefix mean calls as supplemental workflow.</li>
+<li>Asset A introduces a fourfold alternating-return amplitude at label 21. Describe that a 5-observation window fully replaces prior observations at label 25, while the 20-window still mixes regimes at label 30; do not claim a statistically confirmed structural break.</li>
+<li>Lag the rolling means by one output position and map them to ending labels. At label t, the lagged value uses a full window ending at t−1. Real source availability, venue execution and costs are unavailable; record this limit rather than claim an executable trading audit.</li>
+<li>Retain source timestamps, window conventions, code revision, and limitations for deferred QA.</li>
+</ol>
+<p><strong>Acceptance reference:</strong> For [1,2,3,4] with w=2, rolling means=[1.5,2.5,3.5]. For [+10%,−10%] with w=2, rolling compounded return=−1%.</p>
+<h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
+<ol type="1">
+<li><p><strong>Rolling mean:</strong> [1,2,3,4], w=2. <strong>Worked solution:</strong> [1.5,2.5,3.5].</p></li>
+<li><p><strong>Rolling mean:</strong> [1,2,3], w=3. <strong>Worked solution:</strong> [2].</p></li>
+<li><p><strong>Window count:</strong> n=10, w=4. <strong>Worked solution:</strong> 10−4+1=7 full windows.</p></li>
+<li><p><strong>Rolling sum:</strong> [1,2,3,4], w=3. <strong>Worked solution:</strong> [6,9].</p></li>
+<li><p><strong>Rolling sample SD:</strong> [1,2,3], w=3. <strong>Worked solution:</strong> s=1.</p></li>
+<li><p><strong>Constant window:</strong> [2,2,2], w=2. <strong>Worked solution:</strong> Sample SD=0.</p></li>
+<li><p><strong>Correlation positive:</strong> x=[1,2,3], y=[2,4,6]. <strong>Worked solution:</strong> r=+1.</p></li>
+<li><p><strong>Correlation negative:</strong> x=[1,2,3], y=[6,4,2]. <strong>Worked solution:</strong> r=−1.</p></li>
+<li><p><strong>Undefined correlation:</strong> x=[1,1,1]. <strong>Worked solution:</strong> Zero variance: correlation undefined.</p></li>
+<li><p><strong>Compounded return:</strong> +10%,−10%. <strong>Worked solution:</strong> 1.1×.9−1=−1%.</p></li>
+<li><p><strong>Zero-price outcome:</strong> Window includes −100% simple return. <strong>Worked solution:</strong> Compounded simple return=−100%.</p></li>
+<li><p><strong>Annualized volatility:</strong> Daily rolling s=.01, 252 sessions. <strong>Worked solution:</strong> Annualized approximation=.01√252.</p></li>
+<li><p><strong>Window length:</strong> 20 observations, w=5. <strong>Worked solution:</strong> 16 full-window outputs.</p></li>
+<li><p><strong>Trailing convention:</strong> Window ending t. <strong>Worked solution:</strong> Includes t and w−1 preceding observations.</p></li>
+<li><p><strong>Lagging a signal:</strong> Signal at t from close t. <strong>Worked solution:</strong> For next-period strategy, trade no earlier than after close t.</p></li>
+<li><p><strong>Look-ahead:</strong> Use window centered at t for decision t. <strong>Worked solution:</strong> Invalid: includes future observations.</p></li>
+<li><p><strong>Warm-up:</strong> w=5 and 4 initial observations. <strong>Worked solution:</strong> No full-window estimate yet.</p></li>
+<li><p><strong>Missing dates:</strong> Holidays excluded from trading series. <strong>Worked solution:</strong> Five observations need not mean five calendar days.</p></li>
+<li><p><strong>NaN policy:</strong> A return missing inside window. <strong>Worked solution:</strong> Reject, omit, or impute only with documented policy.</p></li>
+<li><p><strong>EWMA:</strong> λ=.94, previous variance v, shock r². <strong>Worked solution:</strong> New variance=.94v+.06r² under the chosen convention.</p></li>
+<li><p><strong>Regime shift:</strong> Rolling volatility rises sharply. <strong>Worked solution:</strong> Investigate structural change, not just noise.</p></li>
+<li><p><strong>Overlapping windows:</strong> Adjacent rolling means share observations. <strong>Worked solution:</strong> Outputs are serially dependent.</p></li>
+<li><p><strong>Performance:</strong> Long dataset with repeated slicing. <strong>Worked solution:</strong> Incremental algorithms can improve runtime; verify stability.</p></li>
+<li><p><strong>Backtest audit:</strong> Signal uses timestamp t return. <strong>Worked solution:</strong> Lag or delay execution consistently with availability.</p></li>
+</ol>
+<h2 id="14-troubleshooting-and-operational-checks">14. Troubleshooting and operational checks</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Too few outputs</td>
+<td>Full-window warm-up</td>
+<td>Expect n−w+1 results</td>
+</tr>
+<tr class="even">
+<td>Undefined rolling correlation</td>
+<td>Zero variance in a window</td>
+<td>Return explicit missing marker</td>
+</tr>
+<tr class="odd">
+<td>Volatility unexpectedly zero</td>
+<td>Constant or stale returns</td>
+<td>Audit market data</td>
+</tr>
+<tr class="even">
+<td>Backtest appears unrealistically strong</td>
+<td>Look-ahead or execution timing</td>
+<td>Shift and timestamp signals</td>
+</tr>
+<tr class="odd">
+<td>Different window results across libraries</td>
+<td>ddof or min-period settings</td>
+<td>Document estimator conventions</td>
+</tr>
+<tr class="even">
+<td>Rolling mean lags regime shift</td>
+<td>Window too long</td>
+<td>Evaluate window tradeoff</td>
+</tr>
+<tr class="odd">
+<td>Spurious confidence from smooth charts</td>
+<td>Overlapping observations</td>
+<td>Account for serial dependence</td>
+</tr>
+<tr class="even">
+<td>Memory or runtime pressure</td>
+<td>Repeated slicing of large datasets</td>
+<td>Consider stable streaming algorithms</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped runtime and lab/answer review are recorded in QA evidence above. Book-wide validation, external platform checks, independent mathematical review and editorial acceptance remain open.</p>
+<p><strong>Next locked section:</strong> 15.13 — Statistical Pitfalls in Financial Data.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rolling.html">pandas rolling</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.ewm.html">pandas exponentially weighted</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm">NIST Engineering Statistics Handbook §1.3.5.1, location</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST Engineering Statistics Handbook §1.3.5.6, sample variance and scale</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<p>The Decimal report calculations use an explicit local 80-digit context, including rounding, exponent bounds and traps, independent of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-regression-return-rolling-context-2026-11-29/README.md">scoped numerical context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="15.11-financial-return-statistics.html">Previous · 15.11 — Financial Return Statistics</a><a href="15.13-statistical-pitfalls-in-financial-data.html">Next · 15.13 — Statistical Pitfalls in Financial Data</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

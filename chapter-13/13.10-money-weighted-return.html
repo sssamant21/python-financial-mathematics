@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.10 — Money-Weighted Return</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1310--money-weighted-return">13.10 — Money-Weighted Return</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Understand money-weighted return (MWR) and internal rate of return (IRR); construct investor-perspective cash flows; calculate periodic IRR and date-based XIRR; compare money-weighted and time-weighted returns; identify multiple-root and no-root cases; implement bracketed numerical solvers; and design audit-ready performance reports.</p>
+<h2 id="1-what-money-weighted-return-measures">1. What money-weighted return measures</h2>
+<p>Money-weighted return accounts for <strong>how much capital was invested and when it was invested</strong>. It is commonly calculated as an internal rate of return: the discount rate that makes the present value of all signed investment cash flows equal to zero.</p>
+<p>Money-weighted return differs from time-weighted return (Section 13.9). TWR geometrically links investment subperiod returns to largely neutralize investor cash-flow timing. MWR deliberately retains that timing, making it relevant to the investor's realized capital deployment.</p>
+<p><strong>Sign convention used throughout this section:</strong></p>
+<ul>
+<li>Investor contribution or purchase: <strong>negative cash flow</strong> (money paid out).</li>
+<li>Investor withdrawal, distribution, or final liquidation value: <strong>positive cash flow</strong> (money received).</li>
+<li>Final portfolio value is treated as a <strong>positive terminal cash flow</strong>, even if not actually liquidated, and must be clearly labeled as a valuation assumption.</li>
+</ul>
+<h2 id="2-periodic-irr-equation">2. Periodic IRR equation</h2>
+<p>For equally spaced cash flows CF0,...,CFn, the periodic IRR r solves:</p>
+<p><strong>0 = CF0 + CF1/(1+r) + CF2/(1+r)² + ... + CFn/(1+r)^n.</strong></p>
+<p>The discounting convention assumes the first cash flow occurs at time zero and each subsequent cash flow occurs at the end of a regular period.</p>
+<p>IRR is a root-finding problem; most cash-flow sequences do not have a convenient closed-form solution.</p>
+<h3 id="worked-example-a--one-year-investment">Worked example A — One-year investment</h3>
+<p>Invest $100 today and receive $110 one year later.</p>
+<p><strong>0 = −100 + 110/(1+r).</strong></p>
+<p>Therefore <strong>r=10%</strong>.</p>
+<p>The IRR coincides with the simple holding-period return in this special single-investment, single-distribution case.</p>
+<h2 id="3-multi-year-investment">3. Multi-year investment</h2>
+<p>Invest $100 now, receive nothing at the end of year 1, and receive $121 at the end of year 2.</p>
+<p><strong>0 = −100 + 121/(1+r)²</strong>.</p>
+<p>Thus <strong>(1+r)²=1.21</strong> and <strong>r=10% annually</strong>.</p>
+<p>A cumulative 21% gain over two years corresponds to a 10% effective annual compound return.</p>
+<h2 id="4-contributions-change-money-weighted-performance">4. Contributions change money-weighted performance</h2>
+<p>Suppose an investor contributes $100 at time 0 and another $50 at the end of year 1. At the end of year 2, the portfolio is worth $180.</p>
+<p>The cash-flow sequence is:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Time</th>
+<th style="text-align: right;">Investor cash flow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">−$100</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td style="text-align: right;">−$50</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">+$180</td>
+</tr>
+</tbody>
+</table>
+</div><p>The IRR solves:</p>
+<p><strong>−100−50/(1+r)+180/(1+r)²=0.</strong></p>
+<p>Multiplying by (1+r)² and writing x=1+r:</p>
+<p><strong>100x²+50x−180=0</strong>.</p>
+<p>The positive x root is:</p>
+<p><strong>x=[−50+sqrt(50²+4×100×180)]/200</strong>.</p>
+<p>Then <strong>r=x−1≈11.47%</strong>.</p>
+<p>The cash-flow timing matters: $100 was invested for two years, while $50 was invested for only one year.</p>
+<h2 id="5-money-weighted-versus-time-weighted-return">5. Money-weighted versus time-weighted return</h2>
+<p>Consider two investment periods:</p>
+<ul>
+<li>Portfolio starts with $100 and earns +10%, reaching $110.</li>
+<li>The investor contributes $50, bringing capital to $160.</li>
+<li>The portfolio then earns −10%, ending at $144.</li>
+</ul>
+<p><strong>TWR = (1.10)(0.90)−1 = −1% over the two periods.</strong></p>
+<p>Investor cash flows are −$100 at time 0, −$50 at time 1, and +$144 at time 2.</p>
+<p>MWR solves:</p>
+<p><strong>−100−50/(1+r)+144/(1+r)²=0</strong>.</p>
+<p>This gives a periodic IRR of approximately <strong>−2.42% per period</strong>. The investor committed additional capital immediately before the losing period, so the money-weighted outcome is worse than a constant-capital interpretation.</p>
+<p>Do not compare a two-period cumulative TWR directly to a one-period IRR without aligning the time horizons: if each period is one year, the two-year cumulative TWR is −1%, while the IRR is an annualized rate.</p>
+<h2 id="6-date-based-xirr-for-irregular-cash-flows">6. Date-based XIRR for irregular cash flows</h2>
+<p>Actual investment cash flows rarely occur at perfectly equal intervals. A date-based money-weighted return uses elapsed time fractions:</p>
+<p><strong>0 = Σ CF_i / (1+r)^((date_i−date_0)/365).</strong></p>
+<p>This example uses an explicit <strong>Actual/365 Fixed</strong> year fraction. The computed r is an annual-effective rate under that convention.</p>
+<h3 id="worked-example-b--one-calendar-year">Worked example B — One calendar year</h3>
+<p>Invest $100 on January 1, 2025, and receive $110 on January 1, 2026.</p>
+<p>Elapsed days = 365.</p>
+<p><strong>0 = −100 + 110/(1+r)^(365/365)</strong>.</p>
+<p>Therefore <strong>XIRR=10% annually</strong>.</p>
+<p>For an elapsed fraction T shorter than one year, the annual-effective XIRR can be converted to a holding-period rate as <strong>(1+r)^T−1</strong>. For performance subject to the GIPS Standards for Firms, Provision 2.A.12 calls for this conversion for a sub-year XIRR rather than presenting an annualized return. For leap years or other irregular intervals, the day-count convention must be explicitly recorded. Some spreadsheets use 365 in XIRR calculations; financial contracts and performance standards may prescribe other rules.</p>
+<h2 id="7-solving-irr-numerically">7. Solving IRR numerically</h2>
+<p>Define the net present value function:</p>
+<p><strong>NPV(r)=Σ CF_t/(1+r)^t</strong>.</p>
+<p>Find r such that <strong>NPV(r)=0</strong>.</p>
+<p>A bracketed bisection solver:</p>
+<ol type="1">
+<li>Chooses lower and upper candidate rates greater than −100%.</li>
+<li>Evaluates NPV at each endpoint.</li>
+<li>Returns an endpoint if its evaluated NPV is zero; otherwise requires opposite signs.</li>
+<li>Repeatedly halves the interval and retains the half with a sign change.</li>
+<li>Stops at a zero evaluated residual or when the interval reaches the rate tolerance. Check the currency residual separately, since scaling cash flows changes the residual without changing the root.</li>
+</ol>
+<p>Bisection is robust <strong>when a sign-changing bracket exists</strong>, but it does not guarantee that a root exists or that the root is unique.</p>
+<p>For numerical production use, carefully handle overflow, very long horizons, unusual cash-flow scales, and ill-conditioned roots.</p>
+<h2 id="8-multiple-irrs-and-ambiguous-cash-flows">8. Multiple IRRs and ambiguous cash flows</h2>
+<p>Cash flows that switch sign more than once can have <strong>multiple IRR roots</strong>.</p>
+<p>For example:</p>
+<p><strong>CF = [−100, +230, −132]</strong>.</p>
+<p>The NPV equation is:</p>
+<p><strong>−100+230/(1+r)−132/(1+r)²=0</strong>.</p>
+<p>Multiplying by (1+r)²:</p>
+<p><strong>−100(1+r)²+230(1+r)−132=0</strong>.</p>
+<p>The two valid roots are <strong>r=10%</strong> and <strong>r=20%</strong>.</p>
+<p>A root finder using a single bracket can return one root or fail to find either, depending on the endpoints. There is no uniquely defined single IRR without an additional decision rule.</p>
+<p>Other possible cases include no admissible real IRR or an economically unhelpful IRR. Alternative evaluation methods include NPV at an explicitly chosen discount rate and modified IRR, where assumptions are stated.</p>
+<h2 id="9-why-irr-can-mislead">9. Why IRR can mislead</h2>
+<p>IRR is a useful summary, but interpretation requires care:</p>
+<ul>
+<li>A high IRR on a small amount of invested capital may produce fewer dollars than a lower IRR on a much larger amount.</li>
+<li>Early distributions can raise IRR even if absolute gains are modest.</li>
+<li>Interim portfolio valuations are estimates rather than guaranteed proceeds.</li>
+<li>Multiple roots or no roots can make IRR ambiguous.</li>
+<li>Comparing IRRs across different horizons and risk profiles without context is misleading.</li>
+<li>IRR does not directly describe the investment's volatility, liquidity, or downside risk.</li>
+</ul>
+<p>Report invested capital, distributions, terminal value, measurement dates, and an absolute-value metric alongside IRR.</p>
+<h2 id="10-terminal-value-and-residual-value">10. Terminal value and residual value</h2>
+<p>For an ongoing investment, include the <strong>estimated terminal market value</strong> as a positive cash flow at the measurement date.</p>
+<p>Example:</p>
+<ul>
+<li>Initial investment: −$100.</li>
+<li>End-of-year distribution: +$10.</li>
+<li>Terminal value: +$105.</li>
+</ul>
+<p>For one year with both positive flows at the end:</p>
+<p><strong>0=−100+(10+105)/(1+r)</strong>.</p>
+<p><strong>r=15%</strong>.</p>
+<p>If the terminal value is omitted, the calculation would ignore an asset the investor still owns. Conversely, counting a terminal value and also counting an actual sale of the same asset at the same instant would double-count proceeds.</p>
+<h2 id="11-reconciliation-with-absolute-wealth">11. Reconciliation with absolute wealth</h2>
+<p>A money-weighted return must reconcile with the signed cash-flow ledger. A simple investment multiple can be useful:</p>
+<p><strong>Multiple of invested capital = (total realized distributions + terminal value) / total invested capital</strong>,</p>
+<p>provided categories are clearly defined and transfers are not double-counted.</p>
+<p>For a $100 investment, $20 distribution, and $100 terminal value:</p>
+<p><strong>Investment multiple = (20+100)/100=1.20×</strong>.</p>
+<p>The investment multiple ignores timing; IRR does not. They are complementary, not interchangeable.</p>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save as <strong>money_weighted_return.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python money_weighted_return.py
+python -m compileall -q money_weighted_return.py</code></pre>
+<p>Use Python 3.8 or later with the standard library. Save the complete listing in the named file. The first command prints the periodic example and runs <strong>12 reference unit tests</strong>; the second compiles without executing it. Supply finite signed cash flows, an increasing rate bracket above −100%, and plain dates in nondecreasing order for the dated methods. XIRR nets flows on the same date before testing whether the root is identifiable from a sign change. The solvers accept a zero endpoint or an opposite-sign bracket; they do not certify uniqueness or enumerate roots. This float example is intended for ordinary scales and horizons; production systems need a documented numerical range and a separate repricing check.</p>
+<p>During bisection the solver needs the sign of each trial value. For a 360-period loan or investment, computing (1 + r) to the 360th power in binary floating point at r = −0.999 can give zero. The periodic solver works backward one period at a time, using 80-digit decimal arithmetic for trial values. The rate bracket and reported results still use floats.</p>
+<p>Combine same-day cash flows in one currency before discounting them. For example, an initial outlay of $100 followed exactly 365 days later by receipts and payments totaling $120 gives XNPV = −100 + 120/1.10 ≈ $9.09 at 10%. The XIRR is 20%. Discounting large offsetting amounts separately can lose precision. Keep the first date as the valuation date even if its net flow is zero.</p>
+<p><strong>Zero return or indeterminate return?</strong> An outlay of 100 followed a year later by a receipt of 100 earns 0%. If every date instead nets to zero, XNPV is zero for every admissible rate and there is no unique XIRR. The code adds the decimal text of each validated float before discounting. This makes 0.10 + 0.20 − 0.30 exactly zero and prevents rounding noise from creating opposite signs on different dates. It cannot recover digits lost before conversion to float. The wide precision applies to daily totals only. Discounting still uses 80 digits.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence
+from datetime import date
+from decimal import Context, Decimal, localcontext
+
+def validate_cashflows(flows: Sequence[float]) -&gt; list[float]:
+    if len(flows) &lt; 2:
+        raise ValueError("at least two cash flows required")
+    values = []
+    for flow in flows:
+        values.append(_finite_number(flow, "cash flow"))
+    if not any(x &lt; 0 for x in values) or not any(x &gt; 0 for x in values):
+        raise ValueError("both negative and positive flows required")
+    return values
+
+def _finite_number(value: float, label: str) -&gt; float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be finite and numeric")
+    try:
+        value = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} exceeds float range") from exc
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be finite and numeric")
+    return value
+
+def _rate(value: float) -&gt; float:
+    value = _finite_number(value, "rate")
+    if value &lt;= -1:
+        raise ValueError("rate must exceed -100%")
+    return value
+
+def _periodic_value(rate: float, values: Sequence[float]) -&gt; Decimal:
+    # Work backward one period at a time. Keep the sign even when
+    # the value at a trial yield is too large for a float.
+    with localcontext(Context(prec=80)):
+        base = 1 + Decimal(str(rate))
+        total = Decimal(0)
+        for amount in reversed(values):
+            total = Decimal(str(amount)) + total / base
+        return total
+
+def _reported_value(value: Decimal) -&gt; float:
+    result = float(value)
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise ValueError("valuation outside float range")
+    return result
+
+def npv(rate: float, flows: Sequence[float]) -&gt; float:
+    return _reported_value(_periodic_value(_rate(rate), validate_cashflows(flows)))
+
+def _bisect(evaluate: Callable[[float], Decimal], low: float, high: float, tolerance: float, max_iterations: int) -&gt; float:
+    low, high = _rate(low), _rate(high)
+    tolerance = _finite_number(tolerance, "rate tolerance")
+    if low &gt;= high or tolerance &lt;= 0:
+        raise ValueError("require low &lt; high and a positive rate tolerance")
+    if type(max_iterations) is not int or max_iterations &lt;= 0:
+        raise ValueError("max_iterations must be a positive integer")
+
+    f_low, f_high = evaluate(low), evaluate(high)
+    if f_low == 0:
+        return low
+    if f_high == 0:
+        return high
+    if (f_low &lt; 0) == (f_high &lt; 0):
+        raise ValueError("no sign-changing root in bracket")
+
+    for _ in range(max_iterations):
+        mid = low + (high - low) / 2
+        f_mid = evaluate(mid)
+        if f_mid == 0 or high - low &lt;= tolerance:
+            return mid
+        if mid == low or mid == high:
+            raise RuntimeError("rate tolerance is below float resolution")
+        if (f_mid &lt; 0) == (f_low &lt; 0):
+            low, f_low = mid, f_mid
+        else:
+            high = mid
+    raise RuntimeError("solver did not converge")
+
+def irr_bisection(flows: Sequence[float], low: float = -0.999, high: float = 1.0, tolerance: float = 1e-12, max_iterations: int = 300) -&gt; float:
+    values = validate_cashflows(flows)
+    return _bisect(lambda r: _periodic_value(r, values), low, high, tolerance, max_iterations)
+
+def _dated_inputs(dated_flows: Sequence[tuple[date, float]]) -&gt; tuple[list[date], list[Decimal]]:
+    if len(dated_flows) &lt; 2:
+        raise ValueError("at least two dated flows required")
+    dates = [d for d, _ in dated_flows]
+    if any(type(d) is not date for d in dates):
+        raise ValueError("date objects required, without times")
+    if any(a &gt; b for a, b in zip(dates, dates[1:])):
+        raise ValueError("dates must be in nondecreasing order")
+    values = validate_cashflows([cf for _, cf in dated_flows])
+    daily: dict[date, list[float]] = {}
+    for day, amount in zip(dates, values):
+        daily.setdefault(day, []).append(amount)
+    # Binary64 decimal strings span at most 309 integer and 324 fractional
+    # places. Allow additional digits for the sum of all entries.
+    precision = 633 + len(str(len(values)))
+    with localcontext(Context(prec=precision)):
+        totals = [sum((Decimal(str(x)) for x in group), Decimal(0))
+                  for group in daily.values()]
+    return list(daily), totals
+
+def _dated_value(rate: float, dates: Sequence[date], values: Sequence[Decimal]) -&gt; Decimal:
+    with localcontext(Context(prec=80, Emin=-99999999, Emax=99999999)):
+        base = 1 + Decimal(str(rate))
+        total = Decimal(0)
+        for day, amount in zip(dates, values):
+            years = Decimal((day - dates[0]).days) / 365
+            total += amount / base**years
+        return total
+
+def xnpv(rate: float, dated_flows: Sequence[tuple[date, float]]) -&gt; float:
+    return _reported_value(_dated_value(_rate(rate), *_dated_inputs(dated_flows)))
+
+def xirr_bisection(dated_flows: Sequence[tuple[date, float]], low: float = -0.9, high: float = 1.0, tolerance: float = 1e-12) -&gt; float:
+    dates, totals = _dated_inputs(dated_flows)
+    if not any(t &lt; 0 for t in totals) or not any(t &gt; 0 for t in totals):
+        raise ValueError("XIRR requires opposite signs on distinct net cash-flow dates")
+    return _bisect(lambda r: _dated_value(r, dates, totals),
+                   low, high, tolerance, 300)
+
+class MoneyWeightedTests(unittest.TestCase):
+    def test_01_npv_zero(self) -&gt; None: self.assertAlmostEqual(npv(.1,[-100,110]),0)
+    def test_02_irr_gain(self) -&gt; None: self.assertAlmostEqual(irr_bisection([-100,110]),.1)
+    def test_03_irr_loss(self) -&gt; None: self.assertAlmostEqual(irr_bisection([-100,90]),-.1)
+    def test_04_irr_two_year(self) -&gt; None:
+        self.assertAlmostEqual(irr_bisection([-100,0,121]),.1)
+        long_rate = irr_bisection([-100]+[0]*359+[200])
+        self.assertAlmostEqual(long_rate,math.expm1(math.log(2)/360),places=11)
+    def test_05_irr_contribution(self) -&gt; None:
+        r=irr_bisection([-100,-50,180])
+        self.assertAlmostEqual(npv(r,[-100,-50,180]),0,places=8)
+    def test_06_xnpv(self) -&gt; None:
+        f=[(date(2025,1,1),-100),(date(2026,1,1),110)]
+        self.assertAlmostEqual(xnpv(.1,f),0)
+        day = date(2026,1,1)
+        offset = [(date(2025,1,1),-100),(day,1e16),(day,-1e16+120)]
+        self.assertAlmostEqual(xnpv(.1,offset),100/11)
+        self.assertAlmostEqual(xirr_bisection(offset),.2)
+        first = date(2025,1,1)
+        for entries in ((.1, .2, -.3), (1e308, 1e308, -1e308, -1e308)):
+            flat = [(first,x) for x in entries] + [(day,-x) for x in entries]
+            self.assertEqual(xnpv(.1,flat),0)
+            with self.assertRaises(ValueError):
+                xirr_bisection(flat)
+        self.assertAlmostEqual(xirr_bisection([(first,-100),(day,100)]),0)
+    def test_07_xirr(self) -&gt; None:
+        f=[(date(2025,1,1),-100),(date(2026,1,1),110)]
+        self.assertAlmostEqual(xirr_bisection(f),.1)
+    def test_08_zero_irr(self) -&gt; None: self.assertAlmostEqual(irr_bisection([-100,100]),0)
+    def test_09_multi_sign(self) -&gt; None:
+        self.assertAlmostEqual(npv(0,[-100,230,-132]),-2)
+    def test_10_dated_contribution(self) -&gt; None:
+        f=[(date(2025,1,1),-100),(date(2025,7,1),-50),(date(2026,1,1),170)]
+        r=xirr_bisection(f)
+        self.assertAlmostEqual(xnpv(r,f),0,places=7)
+    def test_11_no_bracket(self) -&gt; None:
+        with self.assertRaises(ValueError): irr_bisection([-100,1000],high=.1)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:irr_bisection([-100]),lambda:npv(-1,[-100,110]),
+               lambda:irr_bisection([10,20]),
+               lambda:xnpv(.1,[(date(2026,1,1),-100),(date(2025,1,1),110)])]
+        for fn in cases:
+            with self.assertRaises(ValueError): fn()
+
+if __name__ == "__main__":
+    cashflows=[-100,-50,180]
+    r=irr_bisection(cashflows)
+    print("Periodic money-weighted return:", f"{r:.4%}")
+    print("NPV residual:", npv(r,cashflows))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-solutions">13. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>Single-period IRR:</strong> Invest $100, receive $110. <strong>Answer:</strong> 10%.</li>
+<li><strong>Single-period loss:</strong> Invest $100, receive $90. <strong>Answer:</strong> −10%.</li>
+<li><strong>Two-year IRR:</strong> Invest $100, receive $121 after two years. <strong>Answer:</strong> 10% per year.</li>
+<li><strong>Zero IRR:</strong> Invest $100, receive $100 one period later. <strong>Answer:</strong> 0%.</li>
+<li><strong>Cash-flow signs:</strong> Invest $500. <strong>Answer:</strong> CF=−500 from the investor perspective.</li>
+<li><strong>Cash-flow signs:</strong> Withdraw $80. <strong>Answer:</strong> CF=+80.</li>
+<li><strong>Terminal valuation:</strong> Unsold portfolio worth $300. <strong>Answer:</strong> Include +300 terminal value at the measurement date.</li>
+<li><strong>Two contributions:</strong> Invest $100 now, $50 in one year, receive $180 after two years. <strong>Answer:</strong> Solve 100(1+r)²+50(1+r)−180=0; r≈11.47%.</li>
+<li><strong>TWR:</strong> +10% followed by −10%. <strong>Answer:</strong> −1% cumulative.</li>
+<li><strong>MWR with contribution:</strong> CF=[−100,−50,+144]. <strong>Answer:</strong> Approximately −2.42% per period.</li>
+<li><strong>XIRR horizon:</strong> January 1, 2025 to January 1, 2026. <strong>Answer:</strong> 365 elapsed days, giving a year fraction of 1 under Actual/365 Fixed.</li>
+<li><strong>Date-based return:</strong> −100 then +110 over 365 days. <strong>Answer:</strong> 10% annual XIRR.</li>
+<li><strong>NPV check:</strong> CF=[−100,+110] at r=10%. <strong>Answer:</strong> −100+110/1.1=0.</li>
+<li><strong>Two IRR roots:</strong> CF=[−100,+230,−132]. <strong>Answer:</strong> 10% and 20%.</li>
+<li><strong>No bracket:</strong> NPV has the same sign at both selected endpoints. <strong>Answer:</strong> Bisection cannot certify a root in that bracket.</li>
+<li><strong>Investment multiple:</strong> $100 invested, $20 distributed, $100 terminal value. <strong>Answer:</strong> 1.20×.</li>
+<li><strong>Terminal-value double count:</strong> Why not count both a sale and identical residual value? <strong>Answer:</strong> It would count the same proceeds twice.</li>
+<li><strong>Method selection:</strong> Evaluate manager skill independent of investor contribution timing. <strong>Answer:</strong> Use properly calculated TWR; MWR instead reflects investor capital timing.</li>
+</ol>
+<h2 id="14-applied-mini-project--investor-cash-flow-irr-reconciliation">14. Applied mini-project — Investor cash-flow IRR reconciliation</h2>
+<p>Build an auditable money-weighted performance analyzer with these transactions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Event</th>
+<th style="text-align: right;">Investor-perspective cash flow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2025-01-01</td>
+<td>Initial contribution</td>
+<td style="text-align: right;">−$10,000</td>
+</tr>
+<tr class="even">
+<td>2025-04-01</td>
+<td>Additional contribution</td>
+<td style="text-align: right;">−$2,000</td>
+</tr>
+<tr class="odd">
+<td>2025-09-01</td>
+<td>Distribution</td>
+<td style="text-align: right;">+$500</td>
+</tr>
+<tr class="even">
+<td>2026-01-01</td>
+<td>Terminal portfolio value</td>
+<td style="text-align: right;">+$12,700</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Store and validate cash-flow dates and signed amounts.</li>
+<li>Calculate annual-effective XIRR using Actual/365 Fixed.</li>
+<li>Recompute XNPV at the solved rate and report the residual.</li>
+<li>Compare with a periodic IRR assuming three equally spaced four-month intervals over the year. Annualize the periodic IRR before comparing it with XIRR.</li>
+<li>Calculate total invested capital, distributions, terminal value, and investment multiple.</li>
+<li>Stress-test the result if terminal value decreases by 15%.</li>
+<li>Add a synthetic nonconventional cash-flow series with two IRR roots and report the ambiguity.</li>
+<li>Export a dated ledger and a reproducible calculation summary.</li>
+</ol>
+<p><strong>Worked checks:</strong> Total contributed capital is <strong>$12,000</strong>. Realized distributions are <strong>$500</strong>. Terminal value is <strong>$12,700</strong>. The simple investment multiple is <strong>(500+12,700)/12,000=1.10×</strong>. This multiple is not an annualized rate and does not account for contribution timing.</p>
+<p>The Actual/365 Fixed XIRR is <strong>10.594687%</strong> (keep the unrounded rate for repricing). The equal-interval IRR is <strong>3.466088% per interval</strong>, or <strong>10.762842% annually</strong>; the assumed dates change the weights on contributions and distributions. Cutting the terminal value by 15% gives <strong>$10,795</strong> and an XIRR of <strong>−6.212551%</strong>. For the synthetic series in §8, report both 10% and 20% and label the result ambiguous. Include dates, event categories, signed amounts, the chosen rate bracket, rate, year-fraction basis, and the unrounded-rate residual in the export or its companion summary.</p>
+<p><strong>Acceptance criteria:</strong> XNPV residual at the reported root is within 1e−7 currency units for the reference dataset; invalid or ambiguous brackets are handled explicitly; no cash flow is counted twice; all 12 reference tests pass.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Record precise cash-flow dates, time zones, and cutoff policies.</li>
+<li>Distinguish external investor cash flows from internal portfolio transactions.</li>
+<li>Document sign conventions and terminal-value treatment.</li>
+<li>Reject duplicate or missing ledger events.</li>
+<li>Validate date ordering and year-fraction methodology.</li>
+<li>Detect multiple-root cases rather than assuming every IRR is unique.</li>
+<li>Use bracket searches and residual checks with explicit numerical tolerances.</li>
+<li>Track currency and FX conversion conventions.</li>
+<li>Preserve immutable input snapshots and solver-version metadata.</li>
+<li>Publish IRR alongside invested capital, distributions, terminal value, and TWR where relevant.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Money-weighted return measures investment performance from the perspective of capital invested at particular times. It complements, rather than replaces, time-weighted return.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.11 — Volatility.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><p><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — Provisions 2.A.12 and 2.A.29 (annualization and money-weighted return methodology)</a></p></li>
+<li><p><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></p></li>
+<li><p><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></p></li>
+<li><p><a href="https://docs.python.org/3/library/datetime.html">Python datetime documentation</a></p></li>
+<li><p><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></p></li>
+<li><p><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></p></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.09-time-weighted-return.html">Previous · 13.9 — Time-Weighted Return</a><a href="13.11-volatility.html">Next · 13.11 — Volatility</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

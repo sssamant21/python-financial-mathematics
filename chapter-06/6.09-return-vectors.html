@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.9 — Return Vectors</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="69--return-vectors">6.9 — Return Vectors</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="691-purpose">6.9.1 Purpose</h2>
+<p>A price vector describes observations; a return vector describes intervals between observations. Keeping that distinction explicit prevents off-by-one labeling and incorrect aggregation across time.</p>
+<p>This section calculates synthetic price-only interval returns and linked growth for one asset. It builds on the one-interval example in Section 6.1 and the timing discipline of Section 6.8. It does not estimate expected returns or investment risk.</p>
+<h2 id="692-learning-objectives">6.9.2 Learning Objectives</h2>
+<ol type="1">
+<li>Derive N-1 interval returns from N prices.</li>
+<li>Carry start and end timing labels with each return.</li>
+<li>Distinguish simple returns, gross factors, and linked growth.</li>
+<li>Demonstrate why adding interval simple returns does not generally give the linked return.</li>
+<li>Validate prices, chronology, representation, and numerical results.</li>
+<li>State the exclusions and limits of price-only calculations.</li>
+</ol>
+<h2 id="693-price-and-timing-contract">6.9.3 Price and Timing Contract</h2>
+<p>The input describes one asset using consistently defined, same-currency per-unit prices. Periods are integer offsets in one caller-defined unit, strictly increasing within [0, 1000000]. Prices are finite and strictly positive float64 values. There must be 2–10000 aligned observations.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Observation offset</th>
+<th>Price</th>
+<th>Interval ending here</th>
+<th>Simple price change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>100.00</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>110.00</td>
+<td>0 to 1</td>
+<td>10%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>99.00</td>
+<td>1 to 3</td>
+<td>-10%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>108.90</td>
+<td>3 to 4</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table>
+</div><p>There is no return before the first observation. The implementation does not prepend a zero, which would invent an additional interval observation.</p>
+<p>Offsets are not parsed calendar dates or day-count fractions. The gap from 1 to 3 remains explicit. It produces one observed endpoint return over that interval, not two fabricated one-period returns. Completeness, corporate-action consistency, identity, currency, and quote conventions remain caller responsibilities.</p>
+<h2 id="694-define-gross-and-simple-returns">6.9.4 Define Gross and Simple Returns</h2>
+<p>For adjacent positive prices P_(k-1) and P_k, this experiment defines:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>=</mo><mfrac><msub><mi>P</mi><mi>k</mi></msub><msub><mi>P</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><msub><mi>g</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g_k=\frac{P_k}{P_{k-1}},\qquad r_k=g_k-1.</annotation></semantics></math></span></p>
+<p>The gross factor g is dimensionless; the simple return r is a fractional change. A stored 0.10 displays as 10%, while a gross factor of 1.10 describes the same interval ratio.</p>
+<p>Compute gross factors with <code>prices[1:] / prices[:-1]</code>. Compute simple returns separately with <code>(prices[1:] - prices[:-1]) / prices[:-1]</code>, the algebraically equivalent price-difference formula. This avoids first rounding a gross ratio close to one when the price change is tiny. Each slice contains N-1 entries. Output interval labels are <code>periods[:-1]</code> and <code>periods[1:]</code>, respectively.</p>
+<p>These are price-only returns. Dividends, coupons, fees, external investor cash flows, FX effects, and financing are not added. A distribution or split can require a deliberate adjusted-data or cash-flow convention. Do not mix raw and adjusted prices and call the result comparable performance.</p>
+<h2 id="695-link-across-consecutive-observed-intervals">6.9.5 Link Across Consecutive Observed Intervals</h2>
+<p>Define growth from the first supplied price through interval k as:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>g</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>R</mi><mrow><mn>0</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>G</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">G_k=\prod_{j=1}^{k}g_j,\qquad R_{0,k}=G_k-1.</annotation></semantics></math></span></p>
+<p>For the example, gross factors are 1.10, 0.90, and 1.10. Linked growth is 1.10, 0.99, and 1.089, giving a final price-only return of 8.9%. The sum of simple returns is 10%, which is a different calculation.</p>
+<p>Adjacent ratios telescope algebraically, so linked growth should agree with P_k/P_0 under the stated single-asset price-only contract. The tests compare both routes with a tolerance; finite-precision operation order can produce small differences.</p>
+<p>The implementation applies np.cumprod to gross factors directly. It does not reconstruct them with 1+simple after subtracting one, which could discard information for very small positive ratios. No initial growth entry of one is returned; every growth entry aligns with an actual interval end.</p>
+<h2 id="696-irregular-intervals-and-interpretation">6.9.6 Irregular Intervals and Interpretation</h2>
+<p>Changing offsets from [0, 1, 3, 4] to [0, 10, 30, 40] while retaining prices changes interval timing but not these endpoint ratios. The output labels record that change. No per-unit-time normalization occurs.</p>
+<p>Comparing interval means or dispersion across unequal durations requires another statistical and timing contract. An array of three returns is not automatically a daily or annual series. Do not annualize by assuming a frequency that was never established.</p>
+<p>This path is also different from a cross-sectional return vector of several instruments over one common interval. The same one-dimensional shape can represent either structure, so meaning must remain in the API and labels. This section handles time intervals for one asset only.</p>
+<h2 id="697-zero-missing-and-negative-prices">6.9.7 Zero, Missing, and Negative Prices</h2>
+<p>The API rejects zero prices everywhere, including the final observation, to preserve a strictly positive path contract. A separate design could permit a terminal zero and a final -100% return, while still rejecting a zero denominator. That extension needs explicit terminal-event handling and tests.</p>
+<p>Negative quotes occur in some specialized markets, but ordinary positive-price relative-return assumptions do not apply automatically. This function deliberately excludes them rather than pretending one formula serves every instrument.</p>
+<p>NaN and infinity fail. Dropping a missing middle price changes the interval from adjacent observations to a longer bridge. If bridging is intended, preserve the longer labels and document the policy. Filling a missing price with zero or forward-filling without explanation changes the financial data.</p>
+<h2 id="698-numerical-and-storage-policy">6.9.8 Numerical and Storage Policy</h2>
+<p>The kernel requires exact int64 timing and float64 price arrays without implicit casting. It checks nonempty aligned vectors, bounds, and strictly increasing periods before division.</p>
+<p>Local floating-point handling raises on signaled overflow, underflow, divide, or invalid operations. Final finite checks supplement that policy. Finite positive prices alone do not guarantee representable ratios or linked products.</p>
+<p>Float64 is approximate. A very small positive gross factor can yield a simple return rounded to -1.0 in the price-difference calculation, even though the original ratio was positive. The separately retained gross vector avoids treating the displayed simple return as sufficient evidence of an exact terminal loss. Signal checks do not detect every cancellation or precision limitation.</p>
+<p>The output timing labels are copies, and calculated vectors do not share input storage. Mutating one returned vector does not recompute the others. Recalculate from the intended source path after edits.</p>
+<h2 id="699-setup">6.9.9 Setup</h2>
+<p>Create return_vectors.py and test_return_vectors.py as sibling files. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, and NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe return_vectors.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python return_vectors.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the tested release, not the latest available version. Chapter 5 covers artifact retention and offline recreation.</p>
+<h2 id="6910-file--return_vectorspy">6.9.10 File — return_vectors.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Build interval-aligned price-only returns for one synthetic asset."""
+import numpy as np
+
+
+def return_path(periods: np.ndarray, prices: np.ndarray) -&gt; dict[str, np.ndarray]:
+    """Return interval endpoints, gross/simple returns, and linked growth.
+
+    2–10000 strictly increasing int64 offsets in [0,1000000]; finite strictly
+    positive float64 prices. Caller supplies one consistently adjusted asset,
+    currency/unit convention, and complete observations. No distributions,
+    fees, external cash flows, FX, annualization, or calendar inference.
+    """
+    if type(periods) is not np.ndarray or periods.dtype != np.dtype('int64'):
+        raise TypeError('periods must be an exact int64 ndarray')
+    if type(prices) is not np.ndarray or prices.dtype != np.dtype('float64'):
+        raise TypeError('prices must be an exact float64 ndarray')
+    if periods.ndim != 1 or prices.ndim != 1 or periods.shape != prices.shape:
+        raise ValueError('periods and prices must be equal-shape vectors')
+    if not 2 &lt;= prices.size &lt;= 10000:
+        raise ValueError('expected 2 to 10000 price observations')
+    if (periods &lt; 0).any() or (periods &gt; 1000000).any() or (periods[1:] &lt;= periods[:-1]).any():
+        raise ValueError('periods must be increasing within lab bounds')
+    if not np.isfinite(prices).all() or (prices &lt;= 0).any():
+        raise ValueError('prices must be finite and strictly positive')
+    with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
+        gross = prices[1:] / prices[:-1]
+        simple = (prices[1:] - prices[:-1]) / prices[:-1]
+        growth = np.cumprod(gross,dtype=np.float64)
+    if not all(np.isfinite(x).all() for x in (gross,simple,growth)):
+        raise ValueError('nonfinite return output')
+    return {'start_periods':periods[:-1].copy(),'end_periods':periods[1:].copy(),
+            'gross':gross,'simple':simple,'growth':growth}
+
+
+def main() -&gt; None:
+    periods = np.array([0,1,3,4],dtype=np.int64)
+    prices = np.array([100.,110.,99.,108.9],dtype=np.float64)
+    result = return_path(periods,prices)
+    print('Intervals:',list(zip(result['start_periods'].tolist(),result['end_periods'].tolist())))
+    print('Simple returns:',[f'{x:.2%}' for x in result['simple']])
+    print('Growth from first price:',[f'{x:.6f}' for x in result['growth']])
+    print(f'Linked price-only return: {result["growth"][-1]-1:.2%}')
+    print(f'Sum of simple returns: {result["simple"].sum():.2%}')
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>The application prints interval tuples before percentages to make the labeling visible. The sum of returns is printed only as a deliberate comparison, not as a supported substitute for linked performance.</p>
+<h2 id="6911-file--test_return_vectorspy">6.9.11 File — test_return_vectors.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>import unittest
+import numpy as np
+from return_vectors import return_path
+
+
+def inputs() -&gt; tuple[np.ndarray, np.ndarray]:
+    return np.array([0,1,3,4],dtype=np.int64),np.array([100.,110.,99.,108.9])
+
+class ReturnTests(unittest.TestCase):
+    def test_known_path_and_alignment(self) -&gt; None:
+        result = return_path(*inputs())
+        np.testing.assert_array_equal(result['start_periods'],[0,1,3])
+        np.testing.assert_array_equal(result['end_periods'],[1,3,4])
+        np.testing.assert_allclose(result['simple'],[.1,-.1,.1],rtol=1e-12,atol=1e-12,equal_nan=False)
+        np.testing.assert_allclose(result['growth'],[1.1,.99,1.089],rtol=1e-12,atol=1e-12,equal_nan=False)
+        self.assertAlmostEqual(float(result['simple'].sum()),.1)
+        self.assertAlmostEqual(float(result['growth'][-1]-1),.089)
+
+    def test_scalar_and_endpoint_references(self) -&gt; None:
+        periods,prices = inputs()
+        values = prices.tolist()
+        gross = [b/a for a,b in zip(values[:-1],values[1:])]
+        product,expected = 1.,[]
+        for value in gross:
+            product *= value
+            expected.append(product)
+        result = return_path(periods,prices)
+        np.testing.assert_allclose(result['growth'],expected,rtol=1e-12,atol=1e-12,equal_nan=False)
+        np.testing.assert_allclose(result['growth'],prices[1:]/prices[0],rtol=1e-12,atol=1e-12,equal_nan=False)
+
+    def test_constant_and_single_interval(self) -&gt; None:
+        result = return_path(np.array([0,5],dtype=np.int64),np.array([7.,7.]))
+        self.assertEqual(result['simple'].shape,(1,))
+        np.testing.assert_array_equal(result['simple'],[0.])
+        np.testing.assert_array_equal(result['growth'],[1.])
+        periods = np.array([0,1], dtype=np.int64)
+        for direction, sign in ((0., -1), (np.inf, 1)):
+            close = np.nextafter(100., direction)
+            result = return_path(periods, np.array([100.,close]))
+            np.testing.assert_allclose(result['simple'], [sign*2.**-46/100],
+                                       rtol=2e-15, atol=0.)
+
+    def test_timing_not_annualized(self) -&gt; None:
+        result = return_path(np.array([0,10,30,40],dtype=np.int64),inputs()[1])
+        np.testing.assert_array_equal(result['simple'],return_path(*inputs())['simple'])
+        np.testing.assert_array_equal(result['end_periods'],[10,30,40])
+
+    def test_period_contract(self) -&gt; None:
+        for value in ([0,1,1,4],[0,3,1,4],[-1,1,3,4],[0,1,3,1000001]):
+            with self.assertRaises(ValueError):
+                return_path(np.array(value,dtype=np.int64),inputs()[1])
+        for periods,prices in ((np.array([0],dtype=np.int64),np.array([1.])),
+                               (inputs()[0],np.array([[1.,2.,3.,4.]]))):
+            with self.assertRaises(ValueError):
+                return_path(periods,prices)
+
+    def test_dtype_and_price_domain(self) -&gt; None:
+        with self.assertRaises(TypeError):
+            return_path(inputs()[0].astype(np.float64),inputs()[1])
+        with self.assertRaises(TypeError):
+            return_path(inputs()[0],inputs()[1].astype(np.float32))
+        for value in (0.,-1.,np.nan,np.inf):
+            prices = inputs()[1]
+            prices[-1] = value
+            with self.assertRaises(ValueError):
+                return_path(inputs()[0],prices)
+
+    def test_source_preservation_and_storage(self) -&gt; None:
+        periods,prices = inputs()
+        before = (periods.copy(),prices.copy())
+        result = return_path(periods,prices)
+        np.testing.assert_array_equal(periods,before[0])
+        np.testing.assert_array_equal(prices,before[1])
+        for output in result.values():
+            self.assertFalse(np.shares_memory(output,periods))
+            self.assertFalse(np.shares_memory(output,prices))
+
+    def test_numerical_failure_restores_policy(self) -&gt; None:
+        before = np.geterr().copy()
+        for values in ([1e-300,1e300],[1e300,1e-300]):
+            with self.assertRaises(FloatingPointError):
+                return_path(np.array([0,1],dtype=np.int64),np.array(values))
+        self.assertEqual(np.geterr(),before)
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="6912-execute-and-inspect">6.9.12 Execute and Inspect</h2>
+<p>Expected application output:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Intervals: [(0, 1), (1, 3), (3, 4)]
+Simple returns: ['10.00%', '-10.00%', '10.00%']
+Growth from first price: ['1.100000', '0.990000', '1.089000']
+Linked price-only return: 8.90%
+Sum of simple returns: 10.00%</code></pre>
+<p>Eight discovered tests should pass. They cover known returns and labels, scalar linking, endpoint-ratio agreement, a constant one-interval path, changed timing without annualization, period/type/domain failures, independent storage, and numerical error restoration.</p>
+<p>The small-fixture comparisons use rtol=1e-12 and atol=1e-12 with NaNs disallowed. These are teaching tolerances, not general financial materiality rules. Printed percentages are presentation; they do not make stored values exact decimals.</p>
+<h2 id="6913-review-before-using-a-return-vector">6.9.13 Review Before Using a Return Vector</h2>
+<p>Identify whether the vector runs across time, instruments, or scenarios. For a time path, retain interval boundaries, price conventions, missing-data treatment, and the distinction between price-only and total return.</p>
+<p>Arithmetic means, linked growth, and sums answer different questions. The mean of historical observations is not automatically an expected future return. For portfolios, beginning weights, rebalancing, cash flows, and exposure definitions introduce further requirements; Section 6.10 introduces weight vectors without erasing those distinctions.</p>
+<p>Log returns, annualization, distributions, and broader performance measurement are developed in later chapters. No such convention is implied by the convenience of a NumPy expression here.</p>
+<h2 id="6914-troubleshooting">6.9.14 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N prices assigned N returns</td>
+<td>Invented leading observation</td>
+<td>Return N-1 intervals with endpoint labels</td>
+</tr>
+<tr class="even">
+<td>Linked result differs from summed returns</td>
+<td>Additive versus multiplicative operation</td>
+<td>Link gross factors under the stated contract</td>
+</tr>
+<tr class="odd">
+<td>Large jump near a corporate action</td>
+<td>Raw/adjusted price consistency</td>
+<td>Apply a documented data convention</td>
+</tr>
+<tr class="even">
+<td>Irregular series called daily returns</td>
+<td>Actual interval labels</td>
+<td>Preserve durations and avoid implicit annualization</td>
+</tr>
+<tr class="odd">
+<td>Missing observation silently bridged</td>
+<td>Filtering policy</td>
+<td>Document the longer interval or reject incomplete data</td>
+</tr>
+<tr class="even">
+<td>Zero final price rejected</td>
+<td>Strictly positive path policy</td>
+<td>Design a tested terminal-zero extension separately</td>
+</tr>
+<tr class="odd">
+<td>Ratio overflows or underflows</td>
+<td>Input magnitude and representation</td>
+<td>Review numerical bounds before reuse</td>
+</tr>
+<tr class="even">
+<td>Rounded simple return is -100%</td>
+<td>Gross factor and precision</td>
+<td>Distinguish approximate representation from a literal zero price</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="6915-exercises">6.9.15 Exercises</h2>
+<ol type="1">
+<li>Add a final price of 100 at offset 5 and derive the final linked return from the original starting price.</li>
+<li>Demonstrate a +20% followed by -20% path; explain why it does not finish unchanged.</li>
+<li>Add a test proving no artificial initial return is inserted.</li>
+<li>Design terminal-zero support while rejecting any subsequent division by zero.</li>
+<li>Propose a missing-middle-observation policy with explicit interval labels.</li>
+<li>Explain the inputs needed to include a cash distribution in one interval without double counting adjusted prices.</li>
+<li>Compare linked growth with the endpoint ratio on a longer deterministic path and document the comparison tolerance.</li>
+<li>Explain why three irregular interval returns do not establish an annual performance measure.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="6916-key-takeaways">6.9.16 Key Takeaways</h2>
+<p>Return vectors describe intervals, not isolated price observations. Preserve endpoint labels and numerical conventions with the values.</p>
+<p>Link gross factors when measuring consecutive price-only growth under this contract. Keep timing, distributions, precision, and performance claims explicit rather than assuming that array arithmetic settles them.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.cumprod.html">numpy.cumprod, version 2.3</a>. Ordered cumulative multiplication.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.divide.html">numpy.divide, version 2.3</a>. Elementwise ratios.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/generated/numpy.errstate.html">numpy.errstate, version 2.3</a>. Local numerical signal handling.</li>
+</ol>
+<p>The price-only return equations define the experiment's contract. The synthetic observations, scalar derivations, code, tests, explanations, and exercises are independently developed. No external market data or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed interval alignment, gross/simple returns, linked growth, timing limits, executable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed known answers, telescoping comparison, missing/zero-price policy, precision limitations, and storage behavior.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original material, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, performance measurement, total-return processing, and annualized performance were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.08-cash-flow-vectors.html">6.8 — Cash-Flow Vectors</a><br>
+<strong>Next:</strong> 6.10 — Portfolio Weight Vectors</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.08-cash-flow-vectors.html">Previous · 6.8 — Cash-Flow Vectors</a><a href="6.10-portfolio-weight-vectors.html">Next · 6.10 — Portfolio Weight Vectors</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

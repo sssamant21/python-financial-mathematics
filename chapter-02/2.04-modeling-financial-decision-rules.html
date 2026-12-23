@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>2.4 — Modeling Financial Decision Rules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="24--modeling-financial-decision-rules">2.4 — Modeling Financial Decision Rules</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch02_review.md">Book 1 review in progress</a>. Earlier approval labels record manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
+<h2 id="241-from-conditional-syntax-to-financial-rules">2.4.1 From Conditional Syntax to Financial Rules</h2>
+<p>Section 2.3 introduced conditional execution:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>if condition:
+    ...
+elif another_condition:
+    ...
+else:
+    ...</code></pre>
+<p>Knowing this syntax is necessary, but financial modeling requires another layer of reasoning.</p>
+<p>Before writing the branch, determine:</p>
+<ul>
+<li>What financial question is being answered?</li>
+<li>Which inputs does the decision depend on?</li>
+<li>Which calculated value drives the decision?</li>
+<li>What states are meaningful?</li>
+<li>Where are the mathematical boundaries?</li>
+<li>Are the boundaries inclusive or exclusive?</li>
+<li>Can several conditions be true simultaneously?</li>
+<li>If several classification rules match, which has priority?</li>
+<li>What should happen for each state?</li>
+<li>Which assumptions make the comparison meaningful?</li>
+<li>How will the decision be verified?</li>
+</ul>
+<p>The progression is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>financial requirement
+        ↓
+inputs + assumptions
+        ↓
+decision variable
+        ↓
+mathematical rule
+        ↓
+decision states
+        ↓
+boundaries + precedence
+        ↓
+Boolean conditions
+        ↓
+control flow
+        ↓
+financial outcome
+        ↓
+verification</code></pre>
+<p>The central principle of this section is:</p>
+<blockquote>
+<p><strong>Specification first; code second.</strong></p>
+</blockquote>
+<h2 id="242-what-is-a-financial-decision-rule">2.4.2 What Is a Financial Decision Rule?</h2>
+<p>In this book, a <strong>financial decision rule</strong> is an instructional modeling abstraction that maps defined financial inputs or calculated values to a specified classification, state, or action.</p>
+<p>For example:</p>
+<blockquote>
+<p>Under this model, classify two balances as reconciled when their absolute difference is no more than one cent.</p>
+</blockquote>
+<p>This rule contains:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>input values
+    ↓
+difference calculation
+    ↓
+tolerance
+    ↓
+comparison
+    ↓
+classification</code></pre>
+<p>Python might implement it as:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>difference = abs(system_a - system_b)
+
+if difference &lt;= tolerance:
+    status = "Reconciled"
+else:
+    status = "Review Required"</code></pre>
+<p>The Python is straightforward. The important modeling decision is <code>difference &lt;= tolerance</code> rather than <code>difference &lt; tolerance</code> or <code>difference == 0</code>. The governing requirement determines the correct condition.</p>
+<p>The term <strong>financial decision rule</strong> here is a modeling concept used by this book; it should not be interpreted as a claim that every financial organization uses this exact terminology or structure.</p>
+<h2 id="243-specification-first-code-second">2.4.3 Specification First, Code Second</h2>
+<p>Write the requirement before the implementation.</p>
+<h3 id="requirement">Requirement</h3>
+<blockquote>
+<p>A balance satisfies the model requirement when it is at least $10,000.</p>
+</blockquote>
+<h3 id="mathematical-rule">Mathematical rule</h3>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≥</mo><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">B \geq 10{,}000</annotation></semantics></math></span></p>
+<h3 id="python-condition">Python condition</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>balance &gt;= Decimal("10000.00")</code></pre>
+<h3 id="control-flow">Control flow</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>if balance &gt;= Decimal("10000.00"):
+    status = "Requirement Satisfied"
+else:
+    status = "Requirement Not Satisfied"</code></pre>
+<p>The translation is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>requirement
+    ↓
+mathematics
+    ↓
+condition
+    ↓
+Python</code></pre>
+<p>If the requirement says <strong>at least</strong>, then <code>&gt;=</code> is part of the model. Starting with code instead of the requirement can hide modeling mistakes behind syntactically correct Python.</p>
+<h2 id="244-inputs-calculations-decisions-and-outputs">2.4.4 Inputs, Calculations, Decisions, and Outputs</h2>
+<p>Financial decision logic becomes easier to inspect when four concerns are separated.</p>
+<h3 id="inputs">Inputs</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>purchase_value = Decimal("8000.00")
+sale_value = Decimal("9250.00")</code></pre>
+<h3 id="calculation">Calculation</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>profit_loss = sale_value - purchase_value</code></pre>
+<h3 id="decision">Decision</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>if profit_loss &gt; 0:
+    classification = "Profit"
+elif profit_loss &lt; 0:
+    classification = "Loss"
+else:
+    classification = "Break-even"</code></pre>
+<h3 id="output">Output</h3>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>print(classification)</code></pre>
+<p>Conceptually:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="text"><code>inputs
+   ↓
+calculation
+   ↓
+decision
+   ↓
+output</code></pre>
+<p>This separation makes it easier to determine whether an error came from the data, the mathematics, the decision rule, or the presentation of the result.</p>
+<h2 id="245-identify-the-decision-variable">2.4.5 Identify the Decision Variable</h2>
+<p>A rule should make clear which value actually drives the decision.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>purchase_value = Decimal("8000.00")
+sale_value = Decimal("9250.00")
+profit_loss = sale_value - purchase_value</code></pre>
+<p>The profit classification does not depend directly on either input in isolation. It depends on <code>profit_loss</code>. For this rule, <code>profit_loss</code> is the <strong>decision variable</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="text"><code>profit_loss &gt; 0 → Profit
+profit_loss = 0 → Break-even
+profit_loss &lt; 0 → Loss</code></pre>
+<p>Identifying the decision variable separates financial calculation from financial classification.</p>
+<h2 id="246-identify-meaningful-states">2.4.6 Identify Meaningful States</h2>
+<p>Before coding branches, identify the states defined by the model.</p>
+<p>For profit/loss: positive, zero, and negative. For reconciliation: within tolerance and outside tolerance. For an instructional return model: below target, target, high, and exceptional.</p>
+<p>The goal is not to create unnecessary categories. The goal is to ensure that every state that matters to the current financial specification is deliberately considered.</p>
+<p>For profit/loss:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="text"><code>positive → Profit
+zero     → Break-even
+negative → Loss</code></pre>
+<p>These states are mutually exclusive for an ordinary finite numerical profit/loss value and cover the intended valid domain of that simple model.</p>
+<h2 id="247-mathematical-boundaries-and-inclusivity">2.4.7 Mathematical Boundaries and Inclusivity</h2>
+<p>Suppose the requirement says: <strong>Return must be at least 5%.</strong> Mathematically, <code>r &gt;= 0.05</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>return_rate &gt;= Decimal("0.05")</code></pre>
+<p>At exactly 5%:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="text"><code>r &gt; 0.05   → False
+r &gt;= 0.05  → True</code></pre>
+<p>Now consider <code>0.05 &lt;= r &lt; 0.10</code>. This includes 5% and excludes 10%.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>is_target_range = (
+    Decimal("0.05") &lt;= return_rate &lt; Decimal("0.10")
+)</code></pre>
+<p>Inclusive and exclusive boundaries are part of the financial rule. They should come from the specification, not from whichever comparison operator is most convenient to type.</p>
+<h2 id="248-decision-tables-as-model-specifications">2.4.8 Decision Tables as Model Specifications</h2>
+<p>A decision table can represent an authoritative requirement in a structured form.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Return Rate</th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>r &lt; 5%</code></td>
+<td>Below Target</td>
+</tr>
+<tr class="even">
+<td><code>5% &lt;= r &lt; 10%</code></td>
+<td>Target</td>
+</tr>
+<tr class="odd">
+<td><code>10% &lt;= r &lt; 15%</code></td>
+<td>High</td>
+</tr>
+<tr class="even">
+<td><code>r &gt;= 15%</code></td>
+<td>Exceptional</td>
+</tr>
+</tbody>
+</table>
+</div><p>Implementation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>if return_rate &gt;= Decimal("0.15"):
+    classification = "Exceptional"
+elif return_rate &gt;= Decimal("0.10"):
+    classification = "High"
+elif return_rate &gt;= Decimal("0.05"):
+    classification = "Target"
+else:
+    classification = "Below Target"</code></pre>
+<p>The decision table is a representation of the governing requirement. In real systems, the underlying authority might instead be an approved model specification, approved business rule, contract, accounting policy, regulatory requirement, or another controlled source. The implementation should remain traceable to whichever source actually governs the rule.</p>
+<h2 id="249-exclusive-states-and-domain-completeness">2.4.9 Exclusive States and Domain Completeness</h2>
+<p>The return model defines mutually exclusive states for ordinary finite return-rate values: below 5%, 5% through below 10%, 10% through below 15%, and 15% or above. Exactly one applies, and together they cover the intended domain of ordinary finite return-rate values for this instructional classification.</p>
+<p>However:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>exhaustive classification
+          ≠
+complete input validation</code></pre>
+<p>The table does not automatically define behavior for missing values, malformed input, NaN, Infinity, -Infinity, incompatible units, or unsupported financial states. Those concerns require separate treatment.</p>
+<h2 id="2410-overlapping-threshold-tests-and-first-match-execution">2.4.10 Overlapping Threshold Tests and First-Match Execution</h2>
+<p>There is an important distinction between model states and one possible Python implementation. The model intervals are mutually exclusive, but Python lower-bound tests such as <code>r &gt;= 15%</code>, <code>r &gt;= 10%</code>, and <code>r &gt;= 5%</code> overlap mathematically.</p>
+<p>At <code>r = 16%</code>, all three lower-bound tests are true. Python's first-match execution resolves the overlap:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>if return_rate &gt;= Decimal("0.15"):
+    classification = "Exceptional"
+elif return_rate &gt;= Decimal("0.10"):
+    classification = "High"
+elif return_rate &gt;= Decimal("0.05"):
+    classification = "Target"
+else:
+    classification = "Below Target"</code></pre>
+<p>The first truthy condition selects its suite, and later conditions in the same <code>if</code> statement are not evaluated.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>mutually exclusive model states
+              ↓
+overlapping lower-bound tests
+              ↓
+deliberate branch ordering
+              ↓
+one classification</code></pre>
+<h2 id="2411-independent-facts-versus-exclusive-classifications">2.4.11 Independent Facts Versus Exclusive Classifications</h2>
+<p>Not every financial condition should compete for one winning classification.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>is_profitable = profit_loss &gt; 0
+meets_target_return = return_rate &gt;= target_return
+exceeds_exposure_limit = exposure &gt; exposure_limit</code></pre>
+<p>A scenario can simultaneously be profitable, meet target, and exceed an exposure limit. These are independent facts. By contrast, Below Target, Target, High, and Exceptional are alternative classifications in the instructional return model.</p>
+<p>Before choosing the control-flow structure, ask: <strong>Do I need to preserve several independent facts, or select one outcome?</strong></p>
+<h2 id="2412-rule-priority">2.4.12 Rule Priority</h2>
+<p>When several classification conditions can match, precedence must be deliberate. At 16%, conditions for at least 5%, 10%, and 15% are all true. If only one classification is allowed, the rule needs priority: Exceptional, then High, then Target.</p>
+<p>Source-code order should express the required precedence rather than accidentally invent it.</p>
+<h2 id="2413-classification-rules-versus-action-rules">2.4.13 Classification Rules Versus Action Rules</h2>
+<p>A <strong>classification rule</strong> answers: <em>What state is this?</em></p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>if difference &lt;= tolerance:
+    reconciliation_status = "Reconciled"
+else:
+    reconciliation_status = "Review Required"</code></pre>
+<p>An <strong>action rule</strong> answers: <em>What should happen?</em></p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>if requires_review:
+    print("Send item for review.")</code></pre>
+<p>Separating these concepts can improve clarity, testing, and explainability.</p>
+<h2 id="2414-separate-calculation-from-model-or-policy-rules">2.4.14 Separate Calculation from Model or Policy Rules</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>difference = abs(system_a - system_b)</code></pre>
+<p>This calculates a numerical fact. Then:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="python"><code>is_reconciled = difference &lt;= tolerance</code></pre>
+<p>applies a model or policy rule. A difference of <code>0.008</code> may be reconciled under a tolerance of <code>0.010</code> but not under <code>0.005</code>. The numerical calculation did not change; the rule parameter changed.</p>
+<p>Not every instructional threshold represents a formal organizational policy. In this book, some are simply model parameters chosen to demonstrate financial reasoning.</p>
+<h2 id="2415-named-thresholds-and-rule-parameters">2.4.15 Named Thresholds and Rule Parameters</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>target_return = Decimal("0.05")
+
+if return_rate &gt;= target_return:
+    ...</code></pre>
+<p>Similarly:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>materiality_threshold = Decimal("10000.00")
+is_material = amount &gt;= materiality_threshold</code></pre>
+<p>Important rule parameters should usually have meaningful names when doing so improves clarity, reuse, testing, or auditability. Not every numeric literal requires a variable; the purpose is to avoid hiding important model assumptions inside unexplained values.</p>
+<h2 id="2416-units-rate-representations-and-time-basis">2.4.16 Units, Rate Representations, and Time Basis</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>return_rate = Decimal("0.08")
+target_return = Decimal("0.05")</code></pre>
+<p>Both use decimal-rate representation: <code>0.08</code> means 8% and <code>0.05</code> means 5%. Another system might represent 5% as the percentage-number value <code>5</code> or as <code>500</code> basis points.</p>
+<p>Comparable financial values require more than matching Python types. They need:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>compatible numeric representation
+              +
+compatible financial meaning
+              +
+compatible time basis</code></pre>
+<p>An annual return of <code>0.05</code> should not automatically be compared with a monthly target of <code>0.04</code> merely because both use decimal-rate representation.</p>
+<h2 id="2417-basis-points">2.4.17 Basis Points</h2>
+<p>A basis point is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="text"><code>1 bp = 0.01 percentage point = 0.0001 decimal rate
+100 bp = 1 percentage point = 0.01 decimal rate</code></pre>
+<p>For example:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 33" class="python"><code>spread = Decimal("0.0125")
+spread_limit = Decimal("0.0100")</code></pre>
+<p>This represents a 1.25% (125 bp) spread and a 1.00% (100 bp) limit. The comparison <code>spread &gt; spread_limit</code> is meaningful because the values use compatible representations and financial meaning.</p>
+<h2 id="2418-tolerances-and-reconciliation-rules">2.4.18 Tolerances and Reconciliation Rules</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 34" class="python"><code>system_a = Decimal("1000.000")
+system_b = Decimal("1000.006")
+difference = abs(system_a - system_b)
+tolerance = Decimal("0.010")
+is_reconciled = difference &lt;= tolerance</code></pre>
+<p>The difference is <code>0.006</code>, so the result is <code>True</code>. For these compatible finite amounts, nonnegative tolerance and sufficient working precision, the difference is exact; other Decimal calculations can round at the arithmetic stage under the active context. Verify precision and accepted ranges independently of display formatting.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 35" class="text"><code>calculation
+    ↓
+difference = 0.006
+
+model/policy parameter
+    ↓
+tolerance = 0.010
+
+decision
+    ↓
+0.006 &lt;= 0.010</code></pre>
+<p>The tolerance is not a property of subtraction. It is a parameter of the decision rule. Whether the specification uses <code>&lt; tolerance</code> or <code>&lt;= tolerance</code> must also be defined explicitly. Neither boundary is universally correct.</p>
+<h2 id="2419-raw-rounded-posted-and-decision-values">2.4.19 Raw, Rounded, Posted, and Decision Values</h2>
+<p>Suppose:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 36" class="python"><code>difference = Decimal("0.011")
+tolerance = Decimal("0.010")</code></pre>
+<p>The raw comparison <code>difference &lt;= tolerance</code> is <code>False</code>. But if the difference is changed to <code>0.01</code> before comparison, <code>0.01 &lt;= 0.010</code> becomes <code>True</code>.</p>
+<p>The outcome changed because rounding changed the numerical value used in the decision. Merely formatting an unchanged value for display does not change its comparison result.</p>
+<p>The principle is not <em>never round before a decision</em>. The principle is:</p>
+<blockquote>
+<p><strong>Apply the decision rule to the representation defined by the specification.</strong></p>
+</blockquote>
+<p>Depending on the model, the correct decision value may be raw, calculated, rounded, posted, settled, or another explicitly defined value. If a downstream specification explicitly uses a posted fee, for example, then the rounded posted value is the correct input to that decision.</p>
+<h2 id="2420-investment-return-classification-example">2.4.20 Investment Return Classification Example</h2>
+<p>Consider a simple instructional investment scenario:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 37" class="python"><code>initial_investment = Decimal("20000.00")
+ending_value = Decimal("22400.00")</code></pre>
+<p>This simple one-period, long-investment example assumes a strictly positive finite initial investment, a finite ending value in compatible units and no intervening flows. The nonzero denominator is necessary for division, but it is not the entire financial model domain.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 38" class="python"><code>profit_loss = ending_value - initial_investment
+return_rate = profit_loss / initial_investment</code></pre>
+<p>The results are a profit/loss of <code>2400</code> and return rate of <code>0.12</code>.</p>
+<p>The formula <code>(EndingValue - InitialInvestment) / InitialInvestment</code> is a simple instructional return calculation, not a universal definition of investment return. Real calculations may need to account for intermediate cash flows, distributions, fees, taxes, timing, compounding, measurement period, and other model-specific assumptions.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 39" class="python"><code>if return_rate &gt;= Decimal("0.15"):
+    classification = "Exceptional"
+elif return_rate &gt;= Decimal("0.10"):
+    classification = "High"
+elif return_rate &gt;= Decimal("0.05"):
+    classification = "Target"
+else:
+    classification = "Below Target"</code></pre>
+<p>At <code>0.12</code>, the result is <code>High</code>. These thresholds and classifications are instructional examples rather than universal investment standards.</p>
+<h2 id="2421-compound-review-rules">2.4.21 Compound Review Rules</h2>
+<p>Suppose a model states: <strong>Review an item when exposure exceeds the limit, or when the item is both unreconciled and material.</strong></p>
+<pre tabindex="0" role="group" aria-label="Code or output 40" class="python"><code>exceeds_exposure_limit = exposure &gt; exposure_limit
+is_unreconciled = difference &gt; tolerance
+is_material = amount &gt;= materiality_threshold
+
+requires_review = (
+    exceeds_exposure_limit
+    or (
+        is_unreconciled
+        and is_material
+    )
+)</code></pre>
+<p>Here materiality is based on the item amount, unlike the illustrative difference-based rule in Section 2.2. The specification must identify which quantity is measured.</p>
+<p>The named conditions expose the financial meaning more clearly than a dense expression containing several unnamed comparisons.</p>
+<h2 id="2422-scenario-matrices">2.4.22 Scenario Matrices</h2>
+<p>The compound review rule can be verified independently of particular monetary values.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Exposure Exceeded</th>
+<th>Unreconciled</th>
+<th>Material</th>
+<th>Review?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td>False</td>
+<td>False</td>
+<td>True</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td>False</td>
+<td>True</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td>False</td>
+<td>True</td>
+<td>True</td>
+<td>True</td>
+</tr>
+<tr class="odd">
+<td>True</td>
+<td>False</td>
+<td>False</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>True</td>
+<td>False</td>
+<td>True</td>
+<td>True</td>
+</tr>
+<tr class="odd">
+<td>True</td>
+<td>True</td>
+<td>False</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>True</td>
+<td>True</td>
+<td>True</td>
+<td>True</td>
+</tr>
+</tbody>
+</table>
+</div><p>This gives a clean sequence: rule → Boolean scenario matrix → financial-value tests. The first layer verifies logical structure; the second verifies that actual financial values generate the expected Boolean conditions.</p>
+<h2 id="2423-boundary-and-intersection-testing">2.4.23 Boundary and Intersection Testing</h2>
+<p>For a single threshold, test below, at, and above it.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 41" class="python"><code>materiality_threshold = Decimal("10000.00")
+is_material = amount &gt;= materiality_threshold</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Amount</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">9,999.99</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10,000.00</td>
+<td>True</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10,000.01</td>
+<td>True</td>
+</tr>
+</tbody>
+</table>
+</div><p>When rules interact, test their intersections. For a rule requiring <code>difference &gt; 0.010</code> and <code>amount &gt;= 10000.00</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Difference</th>
+<th style="text-align: right;">Amount</th>
+<th>Expected Review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">10,000.00</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">9,999.99</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">10,000.00</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">10,000.01</td>
+<td>True</td>
+</tr>
+</tbody>
+</table>
+</div><p>Testing intersections catches errors that isolated threshold tests may miss.</p>
+<h2 id="2424-missing-and-non-finite-inputs">2.4.24 Missing and Non-Finite Inputs</h2>
+<p>A decision table designed for ordinary finite financial values does not automatically define behavior for missing, malformed, NaN, Infinity, or -Infinity values.</p>
+<p><code>Decimal</code> can represent finite values, infinities, and NaNs. Finite-value checking can use:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 42" class="python"><code>value.is_finite()</code></pre>
+<p>A NaN should not simply flow into an ordinary threshold classification. Ordering comparisons involving a <code>Decimal</code> NaN can signal <code>InvalidOperation</code>; under normal trapped behavior this raises rather than producing an ordinary financial ordering result. Therefore, special values may need to be handled before ordinary threshold logic.</p>
+<p>This section does not build the complete validation layer. The important distinction is that classification over valid values is not the same as validation of every possible input. Section 2.11 develops defensive input validation systematically.</p>
+<h2 id="2425-financially-meaningful-rule-names">2.4.25 Financially Meaningful Rule Names</h2>
+<p>Compare generic names such as <code>condition1</code> with names that communicate model meaning:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 43" class="python"><code>is_material = amount &gt;= materiality_threshold
+is_unreconciled = difference &gt; tolerance
+meets_target_return = return_rate &gt;= target_return</code></pre>
+<p>Useful prefixes include <code>is_</code>, <code>has_</code>, <code>meets_</code>, <code>exceeds_</code>, and <code>requires_</code>. Names should describe the financial concept rather than merely the mechanics of the comparison.</p>
+<h2 id="2426-explainable-decisions">2.4.26 Explainable Decisions</h2>
+<p>A model should be structured so important outcomes can be explained when necessary.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 44" class="text"><code>exceeds_exposure_limit = False
+is_unreconciled        = True
+is_material            = True
+requires_review        = True</code></pre>
+<p>The reasoning becomes: not exposure-driven, but unreconciled and material, therefore review required.</p>
+<p>This structure can help with debugging, testing, operational support, audit trails, model review, and reconciliation investigation. This does not imply that every Boolean must be permanently stored or that every application has the same audit or explainability requirements. The principle is that consequential logic should be inspectable when the model requires it.</p>
+<h2 id="2427-rule-reuse-and-changing-inputs">2.4.27 Rule Reuse and Changing Inputs</h2>
+<p>For a stable set of values at the same logical point:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 45" class="python"><code>is_material = amount &gt;= materiality_threshold</code></pre>
+<p>can make reuse clearer than repeatedly reconstructing the same condition. However, a Boolean result represents the values used when it was calculated. If <code>amount</code> or <code>materiality_threshold</code> changes later, the old Boolean may no longer describe the current state.</p>
+<blockquote>
+<p>Reuse a named Boolean when the underlying inputs and logical point remain the same; recompute the condition when the relevant values may have changed.</p>
+</blockquote>
+<p>Later chapters introduce functions and other abstractions that provide stronger ways to organize reusable rules.</p>
+<h2 id="2428-requirements-and-model-assumptions">2.4.28 Requirements and Model Assumptions</h2>
+<p>A requirement such as <strong>Flag high returns</strong> is incomplete. Questions remain: What counts as high? Is the threshold inclusive? Which return definition is used? What time period does the return cover? Which numeric representation is used? How are fees or cash flows handled? What happens if the value is missing?</p>
+<p>A more precise instructional requirement is:</p>
+<blockquote>
+<p>Under this model, classify an annual decimal return rate as High when it is at least 0.10 but below 0.15.</p>
+</blockquote>
+<p>Now the rule identifies the metric, representation, time basis, lower boundary, upper boundary, and boundary inclusivity.</p>
+<p>A simple model may also explicitly assume compatible currencies, decimal rate representation, compatible time bases, finite ordinary classification inputs, exclusion of taxes or fees unless stated, thresholds supplied correctly, and basic validation already performed.</p>
+<p>Code cannot repair an undefined financial specification.</p>
+<h2 id="2429-common-decision-rule-mistakes">2.4.29 Common Decision-Rule Mistakes</h2>
+<p>Common mistakes include coding before defining the rule, missing meaningful states, using the wrong boundary operator, allowing accidental precedence, confusing independent facts with exclusive classifications, comparing incompatible units or time bases, prematurely changing the decision representation, treating <code>else</code> as validation, hiding important rule parameters, reusing stale Boolean results, testing only typical values, and relying on ambiguous requirements.</p>
+<h2 id="2430-financial-decision-rule-design-pattern">2.4.30 Financial Decision-Rule Design Pattern</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 46" class="text"><code>1. State the financial question
+              ↓
+2. Identify required inputs
+              ↓
+3. Define units, representations,
+   time bases, and assumptions
+              ↓
+4. Calculate the decision variable
+              ↓
+5. Identify meaningful states
+              ↓
+6. Define mathematical boundaries
+              ↓
+7. Decide inclusive/exclusive behavior
+              ↓
+8. Determine whether conditions are
+   independent or mutually exclusive
+              ↓
+9. Define precedence where rules overlap
+              ↓
+10. Represent the requirement with a
+    decision table or scenario matrix
+              ↓
+11. Translate rules into financially
+    meaningful Boolean expressions
+              ↓
+12. Implement control flow
+              ↓
+13. Test boundaries and intersections
+              ↓
+14. Verify the financial interpretation
+              ↓
+15. Document assumptions and rule sources</code></pre>
+<p>The central principle remains: <strong>specification first; code second.</strong></p>
+<h2 id="2431-correctness-and-production-perspective">2.4.31 Correctness and Production Perspective</h2>
+<p>Financial decision logic can be evaluated through several levels:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 47" class="text"><code>Python-valid
+     ↓
+numerically valid
+     ↓
+mathematically valid
+     ↓
+boundary-correct
+     ↓
+branch-complete
+     ↓
+rule-priority correct
+     ↓
+model-valid
+     ↓
+financially meaningful</code></pre>
+<p>Consider:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 48" class="python"><code>if return_rate &gt; Decimal("0.05"):
+    status = "Target Achieved"</code></pre>
+<p>The code may be syntactically, numerically, and mathematically valid. But if the requirement says <strong>at least 5%</strong>, the implementation is wrong at exactly 5%. Successful execution therefore does not prove financial correctness.</p>
+<p>In production systems, decision rules may influence reconciliation exceptions, exposure monitoring, account classifications, transaction routing, operational alerts, eligibility checks, scenario classifications, settlement workflows, and risk-review queues.</p>
+<p>Consequential rules should be explicit, traceable, testable, reviewable, and explainable as appropriate to the system. Useful questions include where a threshold came from, which rule version is active, what units and time basis apply, what happens at boundaries or when several conditions are true, which assumptions are required, which representation drives the decision, and whether the result and its reasoning can be reproduced.</p>
+<p>This section does not build a production rules engine. It establishes the modeling discipline required before more complex financial decision systems can be designed safely.</p>
+<h2 id="2432-section-summary-and-transition-to-loops">2.4.32 Section Summary and Transition to Loops</h2>
+<p>A financial decision rule translates a defined financial requirement into a computational classification, state, or action.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 49" class="text"><code>financial requirement
+        ↓
+inputs + assumptions
+        ↓
+calculation
+        ↓
+decision variable
+        ↓
+mathematical boundaries
+        ↓
+decision states
+        ↓
+Boolean conditions
+        ↓
+precedence
+        ↓
+control flow
+        ↓
+financial outcome
+        ↓
+verification</code></pre>
+<p>Important principles include specification first and code second; separating inputs, calculations, decisions, and outputs; identifying decision variables and meaningful states; defining mathematical boundaries; using decision tables; distinguishing exclusive states from overlapping tests; defining precedence; distinguishing independent facts, classifications, and actions; naming important parameters; comparing financially compatible representations and time bases; treating tolerances as explicit rule parameters; applying decisions to the representation required by the specification; testing boundaries and intersections; handling missing and non-finite values separately; using meaningful rule names; preserving explainability; avoiding stale Boolean results; documenting assumptions and authoritative rule sources; and remembering that successful Python execution does not prove financial correctness.</p>
+<p>Financial mathematics also requires repeated execution across periods, cash flows, payments, securities, transactions, and scenarios.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 50" class="text"><code>one scenario
+     ↓
+one decision
+
+many periods or scenarios
+     ↓
+repeated execution
+     ↓
+loops</code></pre>
+<p>The next section introduces Python's primary construct for controlled iteration over a sequence: <strong>Section 2.5 — <code>for</code> Loops.</strong></p>
+<h2 id="worked-check">Worked check</h2>
+<p>A rise from 20,000 to 22,400 gives 12% over the holding period. If an additional 400 was distributed in cash at the end and excluded from the ending value, total return becomes (22,400 + 400 − 20,000) / 20,000 = 14%. Adding the distribution again to an ending value that already includes it would double count it.</p>
+<h2 id="authoritative-references">Authoritative References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a>, <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, and <a href="https://docs.python.org/3.12/reference/compound_stmts.html#the-if-statement">Python compound statements</a>.</p>
+<p>Technical behavior in this section should be validated primarily against:</p>
+<ul>
+<li><strong>Python Language Reference — Compound Statements:</strong> <code>if</code>/<code>elif</code>/<code>else</code> execution semantics;</li>
+<li><strong>Python Language Reference — Expressions:</strong> comparisons and Boolean operations;</li>
+<li><strong>Python Standard Library — Built-in Types:</strong> truth-value testing;</li>
+<li><strong>Python Standard Library — <code>decimal</code>:</strong> finite values, NaNs, infinities, and comparison behavior;</li>
+<li><a href="https://www.federalreserve.gov/newsevents/reform_glossary.htm">Federal Reserve Board — Glossary, Basis point</a>: basis-point terminology and percentage-point relationship; <a href="https://openstax.org/books/principles-finance/pages/15-1-risk-and-return-to-an-individual-asset">OpenStax Principles of Finance — 15.1 Risk and Return to an Individual Asset</a>: realized return including distributions, with the present example restricted to no intervening flows.</li>
+</ul>
+<p>Financial classifications, thresholds, tolerances, decision tables, scenario matrices, diagrams, and code examples in this section are independently developed instructional models unless otherwise attributed.</p>
+<p>They should not be interpreted as universal accounting, banking, investment, trading, contractual, compliance, credit, fraud, regulatory, settlement, or risk-management policies.</p>
+<h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
+<p>These labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
+<p><strong>Section:</strong> 2.4 — Modeling Financial Decision Rules<br>
+<strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Draft:</strong> COMPLETE<br>
+<strong>Technical + Source Review:</strong> PASS WITH TECHNICAL REVISIONS<br>
+<strong>Production + Copyright Review:</strong> PASS WITH EDITORIAL REVISIONS<br>
+<strong>Technical revisions incorporated:</strong> YES<br>
+<strong>Editorial revisions incorporated:</strong> YES<br>
+<strong>Source strategy:</strong> APPROVED<br>
+<strong>Copyright/originality:</strong> PASS<br>
+<strong>Copyright risk:</strong> LOW<br>
+<strong>Publication blockers:</strong> None recorded at the manuscript stage; rights-holder and final release decisions remain open.<br>
+<strong>Canonical status:</strong> COMPLETE</p>
+<p><strong>Final Disposition:</strong> 2.4 — Modeling Financial Decision Rules — REVISED FINAL / CANONICAL EDITION — APPROVED</p>
+<nav class="reading" aria-label="Section navigation"><a href="2.03-if-elif-and-else.html">Previous · 2.3 — if, elif, and else</a><a href="2.05-for-loops.html">Next · 2.5 — for Loops</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

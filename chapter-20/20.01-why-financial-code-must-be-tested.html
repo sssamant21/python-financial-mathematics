@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.1 — Why Financial Code Must Be Tested</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="201--why-financial-code-must-be-tested">20.1 — Why Financial Code Must Be Tested</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain why financial software needs tests; distinguish software verification from model validation; design known-value, boundary and invariant checks; use appropriate numerical tolerances; identify testing limitations; and document reproducible evidence.</p>
+<h2 id="1-the-cost-of-a-small-error">1. The cost of a small error</h2>
+<p>Financial software can process many positions, transactions or scenarios. A one-cent error per unit becomes 10,000 currency units across one million units. An incorrect rate unit, timing convention or sign can produce a result that looks plausible but materially changes a decision.</p>
+<p>Testing helps detect defects before use and supports safer changes. A passing test suite is evidence about the tested cases, not proof that every calculation or financial model is correct.</p>
+<h2 id="2-verification-and-validation">2. Verification and validation</h2>
+<p><strong>Software verification</strong> asks whether the implementation follows its specification. <strong>Model validation</strong> asks whether the mathematical model and assumptions are appropriate for the intended use.</p>
+<p>For a present-value calculation, a test may verify that code implements an annual effective discount formula. Separate review must establish whether that formula, payment timing, currency and convention are appropriate for the actual instrument.</p>
+<p>Correct software can accurately calculate an inappropriate model; a sound model can also be implemented incorrectly.</p>
+<h2 id="3-known-value-tests">3. Known-value tests</h2>
+<p>Use independently derived examples with explicit assumptions:</p>
+<ul>
+<li>A cash flow of 110 received after one year at 10% annual effective rate has PV=100.</li>
+<li>Cash flows [−100,110] at 10% have NPV=0.</li>
+<li>A price rising from 100 to 101.50 has simple return .015, or 1.5%.</li>
+<li>At zero rate, an un-discounted payment of 100 in one year has PV=100.</li>
+</ul>
+<p>Avoid deriving the expected value by calling the same implementation under test. Record units and rounding so another reviewer can reproduce the benchmark.</p>
+<h2 id="4-boundary-and-invalid-inputs">4. Boundary and invalid inputs</h2>
+<p>Test zero rates, valid negative rates, empty inputs, zero denominators, nonfinite values, invalid dates and values at domain boundaries. Define whether each case should return a value or raise a specific exception.</p>
+<p>For the annual effective model (1+r)⁻ᵗ used here, r&gt;−1. A rate of −.05 is in the domain; r=−1 is invalid. Different compounding conventions have different domains.</p>
+<h2 id="5-financial-invariants">5. Financial invariants</h2>
+<p>An invariant or metamorphic test checks a relationship under stated assumptions:</p>
+<ul>
+<li>Doubling all cash flows doubles NPV at the same rate and schedule.</li>
+<li>Adding a zero cash flow at the end does not change NPV.</li>
+<li>Increasing the rate lowers PV of a positive future cash flow.</li>
+<li>Converting all cash flows consistently from one currency unit to another scales monetary results.</li>
+</ul>
+<p>Inserting a zero cash flow in the middle shifts later payments in a positional schedule and can change NPV. A negative future cash flow reverses the monotonicity direction.</p>
+<h2 id="6-numerical-comparisons">6. Numerical comparisons</h2>
+<p>Binary floating-point values may differ by small rounding amounts. A common comparison against reference b is <strong>|a−b|≤atol+rtol|b|</strong>. Absolute tolerance has output units; relative tolerance is dimensionless. Near zero, a justified absolute tolerance is important.</p>
+<p>Choose tolerances from the calculation, scale and intended use, not simply to make a failure pass. A price tolerance in dollars is not a yield tolerance in decimal rates. Reject or handle nonfinite values explicitly.</p>
+<p>For accounting-style decimal requirements, <code>Decimal</code> and a documented precision and rounding policy may be appropriate. Decimal arithmetic still requires tests of inputs, context, domain and financial semantics.</p>
+<h2 id="7-test-layers">7. Test layers</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit</td>
+<td>NPV calculation for a known cash-flow sequence</td>
+</tr>
+<tr class="even">
+<td>Integration</td>
+<td>Data parser feeding the calculation</td>
+</tr>
+<tr class="odd">
+<td>Regression</td>
+<td>A known corrected defect remains fixed</td>
+</tr>
+<tr class="even">
+<td>Property / invariant</td>
+<td>Scaling cash flows scales NPV</td>
+</tr>
+<tr class="odd">
+<td>System</td>
+<td>A complete workflow with controlled inputs</td>
+</tr>
+<tr class="even">
+<td>Independent model review</td>
+<td>Appropriateness of assumptions and conventions</td>
+</tr>
+</tbody>
+</table>
+</div><p>The exact layers and controls depend on the application. Tests should have clear expected results and should fail when behavior is incorrect, rather than duplicating implementation logic.</p>
+<h2 id="8-testing-errors-and-exceptions">8. Testing errors and exceptions</h2>
+<p>Invalid inputs should produce a documented result or exception. Avoid swallowing exceptions and returning a plausible number such as zero. Tests should verify the intended exception type and, where relevant, a stable error category.</p>
+<p>Python's <code>assert</code> is useful in tests and debugging, but assertions can be removed when Python runs with optimization. Do not rely on <code>assert</code> as the only production input validation.</p>
+<h2 id="9-reproducibility-and-data">9. Reproducibility and data</h2>
+<p>Record the code revision, Python and library versions, inputs, units, configuration, seed when randomness is involved, test command and actual results. Synthetic fixtures can reduce dependency on live data; they should still represent important boundary and failure cases.</p>
+<p>Preserve source and availability information for historical datasets. A reproducible backtest can still contain look-ahead bias or survivorship bias.</p>
+<h2 id="10-integration-and-independent-checks">10. Integration and independent checks</h2>
+<p>A unit test for a pricing function does not verify that a data pipeline supplies the correct currency, payment date or adjusted price. Test interfaces and reconcile representative outputs against independent benchmarks under identical conventions.</p>
+<p>Use controlled fixtures for deterministic regression tests. For simulations, record the generator and seed for replay and use analytical or statistical checks appropriate to the estimator; a single fixed seed does not establish distributional validity.</p>
+<h2 id="11-reference-implementation">11. Reference implementation</h2>
+<p>Save as <code>financial_testing_basics.py</code>. It implements a small annual effective NPV function and reference tests. Cash flows are positional: element zero is at time zero. This example is not a production valuation library.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from collections.abc import Iterable
+import math
+from fractions import Fraction
+import unittest
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    flows = list(cashflows)
+    if not flows or not finite_number(rate) or rate &lt;= -1:
+        raise ValueError("nonempty cash flows and finite rate &gt; -1 required")
+    if not all(finite_number(value) for value in flows):
+        raise ValueError("finite numeric cash flows required")
+    try:
+        value = math.fsum(
+            _discounted(flow, rate, period) for period, flow in enumerate(flows)
+        )
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(value):
+        raise ValueError("nonfinite NPV")
+    return value
+
+
+def simple_return(start: float, end: float) -&gt; float:
+    if not all(finite_number(x) for x in (start, end)) or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive start and nonnegative end required")
+    exact = (Fraction(end) - Fraction(start)) / Fraction(start)
+    try:
+        result = float(exact)
+    except OverflowError as exc:
+        raise ValueError("return outside finite float range") from exc
+    if not math.isfinite(result):
+        raise ValueError("return outside finite float range")
+    return result
+
+
+class FinancialTests(unittest.TestCase):
+    def test_known_npv(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertAlmostEqual(npv([-100, 110], 0.1), 0, places=10)
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(npv([0, 100], 0), 100)
+
+    def test_negative_valid_rate(self) -&gt; None:
+        self.assertAlmostEqual(npv([0, 95], -0.05), 100)
+
+    def test_scaling(self) -&gt; None:
+        self.assertAlmostEqual(npv([-200, 220], 0.05), 2 * npv([-100, 110], 0.05))
+
+    def test_append_zero(self) -&gt; None:
+        self.assertAlmostEqual(npv([-100, 110], 0.05), npv([-100, 110, 0], 0.05))
+
+    def test_positive_flow_monotonicity(self) -&gt; None:
+        self.assertGreater(npv([0, 100], 0.05), npv([0, 100], 0.06))
+
+    def test_known_return(self) -&gt; None:
+        self.assertAlmostEqual(simple_return(100, 101.5), 0.015)
+
+    def test_zero_end(self) -&gt; None:
+        self.assertEqual(simple_return(100, 0), -1)
+
+    def test_bad_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([1], -1)
+
+    def test_empty(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([], 0.05)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([1, float("nan")], 0.05)
+
+    def test_zero_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(0, 1)
+
+
+if __name__ == "__main__":
+    print("NPV example:", npv([-100, 110], 0.1))
+    unittest.main(verbosity=2)</code></pre>
+<p>The example uses binary floating-point and does not implement dated cash flows, tax, fees, day-count rules, corporate actions or a production precision policy. The simple-return helper reports the complete represented-input quotient once and rejects unreportable final results. Oversized integer inputs follow the invalid-input ValueError policy rather than leaking conversion overflow. The NPV routine retains its float log/exp and summation design; extreme discount factors, intermediate sums and underflow remain limitations, not a general complete-range guarantee.</p>
+<p>During the later QA phase:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_testing_basics.py
+python -m compileall -q financial_testing_basics.py</code></pre>
+<p>See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/testing.log">execution log</a> for the reference tests. They do not certify the book, the financial model or production suitability.</p>
+<h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Write the annual effective discount and cash-flow timing assumptions.</li>
+<li>Independently calculate PV of 110 at 10% for one year.</li>
+<li>Calculate NPV for [−100,110] at 10%.</li>
+<li>Save the reference implementation and record Python version.</li>
+<li>Run the known-value and zero-rate examples.</li>
+<li>Test a valid negative rate and invalid rate of −1.</li>
+<li>Test empty and nonfinite inputs.</li>
+<li>Double all cash flows and check the scaling invariant.</li>
+<li>Append a zero cash flow and compare with inserting one in the middle.</li>
+<li>Choose a justified absolute tolerance for the zero NPV benchmark.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Document untested conventions and model assumptions for later Book 1 QA.</li>
+</ol>
+<h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>PV:</strong> 110 in one year at 10%. <strong>Answer:</strong> 100.</li>
+<li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0.</li>
+<li><strong>Zero rate:</strong> PV of 100 in one year. <strong>Answer:</strong> 100.</li>
+<li><strong>Negative rate:</strong> PV of 95 at −5% for one year. <strong>Answer:</strong> 100.</li>
+<li><strong>Rate −1:</strong> Valid for this model? <strong>Answer:</strong> No.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Zero start:</strong> Valid return denominator? <strong>Answer:</strong> No.</li>
+<li><strong>Zero end:</strong> Return from 100 to 0? <strong>Answer:</strong> −1.</li>
+<li><strong>Scaling:</strong> Double all flows. <strong>Answer:</strong> NPV doubles.</li>
+<li><strong>Append zero:</strong> Effect on NPV? <strong>Answer:</strong> None under the positional model.</li>
+<li><strong>Insert zero:</strong> Effect? <strong>Answer:</strong> Later flows shift, so NPV can change.</li>
+<li><strong>Positive payment:</strong> Increase rate. <strong>Answer:</strong> Its PV falls in this model.</li>
+<li><strong>Negative payment:</strong> Increase rate. <strong>Answer:</strong> Its PV becomes less negative in this model.</li>
+<li><strong>Verification:</strong> What is checked? <strong>Answer:</strong> Implementation against specification.</li>
+<li><strong>Model validation:</strong> What is checked? <strong>Answer:</strong> Appropriateness of model and assumptions.</li>
+<li><strong>Passing tests:</strong> Do they prove every case? <strong>Answer:</strong> No.</li>
+<li><strong>Known value:</strong> Why independent? <strong>Answer:</strong> To avoid reproducing the same implementation error.</li>
+<li><strong>Absolute tolerance:</strong> Units? <strong>Answer:</strong> The units of the output.</li>
+<li><strong>Relative tolerance:</strong> Units? <strong>Answer:</strong> Dimensionless.</li>
+<li><strong>Near zero:</strong> Which tolerance is important? <strong>Answer:</strong> A justified absolute tolerance.</li>
+<li><strong>NaN:</strong> Valid input here? <strong>Answer:</strong> No.</li>
+<li><strong>Empty flows:</strong> Valid input here? <strong>Answer:</strong> No.</li>
+<li><strong>Assertion:</strong> Safe as the only production validation? <strong>Answer:</strong> No; optimization can remove assertions.</li>
+<li><strong>Exception:</strong> Why test it? <strong>Answer:</strong> To confirm invalid inputs are handled as specified.</li>
+<li><strong>Regression:</strong> Purpose? <strong>Answer:</strong> Detect reintroduction of a known defect.</li>
+<li><strong>Integration:</strong> Example? <strong>Answer:</strong> Test parsed cash flows feeding the calculation.</li>
+<li><strong>Unit test:</strong> Example? <strong>Answer:</strong> Check NPV of a known sequence.</li>
+<li><strong>Model review:</strong> Is it replaced by a unit test? <strong>Answer:</strong> No.</li>
+<li><strong>Decimal:</strong> Does it eliminate need for tests? <strong>Answer:</strong> No.</li>
+<li><strong>Rounding:</strong> Why document it? <strong>Answer:</strong> It can change reported financial results.</li>
+<li><strong>Currency:</strong> Does a numeric test verify it automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Date:</strong> Does this reference code support dated cash flows? <strong>Answer:</strong> No.</li>
+<li><strong>Seed:</strong> Does fixing one prove a simulation distribution is correct? <strong>Answer:</strong> No.</li>
+<li><strong>Data leakage:</strong> Can reproducible code still contain it? <strong>Answer:</strong> Yes.</li>
+<li><strong>One-cent error:</strong> Across one million units? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Fees:</strong> Included in reference code automatically? <strong>Answer:</strong> No.</li>
+<li><strong>Underflow:</strong> Can it occur despite tests passing? <strong>Answer:</strong> Yes.</li>
+<li><strong>Evidence:</strong> What should be recorded? <strong>Answer:</strong> Inputs, command, versions and actual outcome.</li>
+<li><strong>Reference test:</strong> Does inclusion establish execution? <strong>Answer:</strong> No.</li>
+<li><strong>Certification:</strong> Do these examples establish production readiness? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct-looking price differs from benchmark</td>
+<td>Units, timing or convention mismatch</td>
+<td>Compare assumptions and inputs</td>
+</tr>
+<tr class="even">
+<td>Test fails only in last digits</td>
+<td>Floating-point differences</td>
+<td>Review a justified tolerance</td>
+</tr>
+<tr class="odd">
+<td>Invalid input returns zero</td>
+<td>Exception swallowed or validation missing</td>
+<td>Check error policy and tests</td>
+</tr>
+<tr class="even">
+<td>Unit tests pass but workflow fails</td>
+<td>Integration or data contract issue</td>
+<td>Test interfaces and representative data</td>
+</tr>
+<tr class="odd">
+<td>Historical results look too good</td>
+<td>Look-ahead or leakage</td>
+<td>Audit availability, splits and revisions</td>
+</tr>
+<tr class="even">
+<td>Same simulation seed differs</td>
+<td>Generator, version or draw order changed</td>
+<td>Compare run metadata</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="15-publication-status">15. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.2 — Assertions and Known-Value Tests.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point arithmetic</a></li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python decimal</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="../chapter-19/19.15-exercises-and-applied-problems.html">Previous · 19.15 — Exercises and Applied Problems</a><a href="20.02-assertions-and-known-value-tests.html">Next · 20.2 — Assertions and Known-Value Tests</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

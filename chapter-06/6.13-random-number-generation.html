@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.13 — Random Number Generation</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="613--random-number-generation">6.13 — Random Number Generation</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 6 — NumPy for Financial Mathematics</p></details>
+<hr>
+<h2 id="6131-purpose">6.13.1 Purpose</h2>
+<p>Random draws are inputs to an experiment. Their distribution, generator, state, shape, and allocation to logical tasks should be explicit rather than hidden in global application state.</p>
+<p>This section draws synthetic standard-normal innovation matrices and tests local reproducibility. It does not calibrate asset returns, simulate prices, estimate risk, or validate a Monte Carlo model. Those tasks require additional assumptions developed later in the book.</p>
+<h2 id="6132-learning-objectives">6.13.2 Learning Objectives</h2>
+<ol type="1">
+<li>Create and pass an explicit NumPy Generator.</li>
+<li>Distinguish a seed from the current generator state.</li>
+<li>Preserve draw method, shape, and call-order evidence.</li>
+<li>Restore a local checkpoint for continuation.</li>
+<li>Spawn reproducible logical streams without claiming a proof of independence.</li>
+<li>Separate deterministic execution checks from statistical model validation.</li>
+</ol>
+<h2 id="6133-generator-bit-generator-and-seed">6.13.3 Generator, Bit Generator, and Seed</h2>
+<p>NumPy separates the Generator interface for distribution draws from the BitGenerator supplying pseudorandom bits. The lab explicitly constructs Generator(PCG64(seed)) so the algorithm choice is visible.</p>
+<p>The seed initializes a fresh stream. The current state identifies where that stream has progressed. Calling a draw method consumes state, so reusing one generator is different from constructing a new one with the original seed before every call.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Role in this lab</th>
+<th>Record or policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Generator</td>
+<td>Distribution-draw interface</td>
+<td>Pass explicitly to the function</td>
+</tr>
+<tr class="even">
+<td>PCG64</td>
+<td>Chosen bit generator</td>
+<td>Name the algorithm</td>
+</tr>
+<tr class="odd">
+<td>Seed</td>
+<td>Fresh-stream initialization</td>
+<td>Exact nonnegative integer below 2**128</td>
+</tr>
+<tr class="even">
+<td>Current state</td>
+<td>Continuation point</td>
+<td>Copy deliberately when checkpointing</td>
+</tr>
+<tr class="odd">
+<td>Draw request</td>
+<td>standard_normal</td>
+<td>Preserve method, dtype, shape, and order</td>
+</tr>
+</tbody>
+</table>
+</div><p>The seed bound is this API's teaching contract, not a statement that every NumPy seeding interface accepts only that range. Booleans and floating values fail instead of being coerced into integer seeds.</p>
+<h2 id="6134-innovations-are-not-a-financial-model">6.13.4 Innovations Are Not a Financial Model</h2>
+<p>The output has shape (scenario, factor), with standard-normal numerical innovations. Their parameters are those of the requested distribution; no financial units, calibrated means, volatilities, correlations, horizon, or market observations are supplied.</p>
+<p>A standard-normal draw is not automatically an asset return. In particular, an additive normal-return model can produce values below -100%. A positive-price model, dependence structure, and treatment of tails require deliberate design. Scaling the innovations by a number alone does not establish a valid market model.</p>
+<p>The small fixture is for generator mechanics. Its empirical mean need not be zero and its empirical standard deviation need not be one. Do not make a unit test demand exact population moments from a handful of random values.</p>
+<h2 id="6135-state-ownership-at-the-function-boundary">6.13.5 State Ownership at the Function Boundary</h2>
+<p>innovations accepts a caller-owned Generator and positive exact integer dimensions. It checks the one-million-cell budget before drawing. Validation failures therefore leave the stream untouched, as the test verifies.</p>
+<p>Successful calls advance the supplied generator intentionally. The function does not reseed it internally. The caller can maintain continuity across batches or deliberately create fresh streams for independent experiment runs.</p>
+<p>Avoid a module-level generator that unrelated functions consume implicitly. Avoid constructing the same freshly seeded stream inside each worker or each loop iteration unless identical repeated draws are specifically intended. Explicit state ownership makes those decisions reviewable.</p>
+<p>A runtime allocation or library failure after drawing begins is not promised to roll back state. The no-consumption guarantee applies to the validation failures checked before the draw request.</p>
+<h2 id="6136-what-the-repeat-test-establishes">6.13.6 What the Repeat Test Establishes</h2>
+<p>Two fresh PCG64 generators with the same seed and identical draw requests produce matching arrays in the tested environment. The test verifies that local behavior directly.</p>
+<p>For a broader reproducibility record, retain NumPy version/build, generator type, seed or checkpoint, draw method, dtype, requested shape, call order, and task assignment. NumPy's stream-compatibility conditions are strict; do not promise identical draws across upgrades, builds, machines, or altered call patterns.</p>
+<p>Even changing a vectorized draw into many scalar calls is a change to the request sequence. Do not assume it preserves a stream unless that behavior is established for the intended supported workflow.</p>
+<p>The extra-draw test inserts rng.random() before standard_normal and observes different later values. It demonstrates why an exploratory diagnostic draw can alter an experiment when both consume the same generator.</p>
+<h2 id="6137-checkpoint-and-continue">6.13.7 Checkpoint and Continue</h2>
+<p>The reference test deep-copies rng.bit_generator.state after an initial batch. It then draws another batch, restores the saved state into another PCG64 generator, and verifies the continuation matches.</p>
+<p>The checkpoint is copied to avoid relying on alias behavior of a mutable state record. Restore only into a compatible bit-generator setup and record the environment. This in-memory test does not define a durable cross-version checkpoint format or trusted storage workflow.</p>
+<p>For persistent research evidence, preserve the surrounding code, configuration, input data, state schema/version context, and logical progress marker. A generator state alone does not identify which scenarios have already been processed or saved.</p>
+<h2 id="6138-spawn-logical-streams-deliberately">6.13.8 Spawn Logical Streams Deliberately</h2>
+<p>The test creates a SeedSequence from a root seed, spawns two children, and constructs one PCG64 Generator per child. Repeating that setup reproduces each child's batch locally. The two tested batches differ.</p>
+<p>SeedSequence spawning is designed to produce streams that are independent with very high probability. A test that two small arrays differ does not prove statistical independence. It checks the implemented stream mapping and repeat behavior, not the generator's statistical quality.</p>
+<p>Map children to stable logical tasks such as batch IDs, rather than whichever operating-system worker happens to run first. Record child allocation order and the call sequence within each task. Changing task partitioning or child assignment can change results even if the root seed remains the same.</p>
+<p>The tests run serially. They demonstrate stream construction, not live multiprocessing, distributed scheduling, or thread-safety acceptance. Never copy one initialized mutable generator into every worker and assume that creates distinct streams.</p>
+<h2 id="6139-reuse-draws-for-a-controlled-comparison">6.13.9 Reuse Draws for a Controlled Comparison</h2>
+<p>The final test generates one innovation matrix z, then compares 0.01<em>z and 0.02</em>z. The same underlying draws make the change in scale explicit, and neither transformation mutates z.</p>
+<p>This is a controlled coupling of two illustrative assumptions, not independent experiments. Such a shared-draw design can be useful for comparing implementations or scenarios, but its statistical implications depend on the estimator. No variance-reduction guarantee or financial calibration is established here.</p>
+<p>Keep the untransformed innovation snapshot when a comparison must be rerun exactly. If an assumption changes the number or order of random draws, sharing only a seed may no longer preserve the intended coupling.</p>
+<h2 id="61310-setup">6.13.10 Setup</h2>
+<p>Create random_lab.py and test_random_lab.py as siblings. Use the environment from Section 6.1. Validation used Linux, Python 3.12.14, and NumPy 2.3.5.</p>
+<p>Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="powershell"><code>&amp; .\.venv\Scripts\python.exe random_lab.py
+&amp; .\.venv\Scripts\python.exe -m unittest discover -v</code></pre>
+<p>Linux or macOS:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>.venv/bin/python random_lab.py
+.venv/bin/python -m unittest discover -v</code></pre>
+<p>For fresh setup follow Section 6.1 with Python 3.12 and numpy==2.3.5. The pin identifies the exercised version, not the latest available release. Chapter 5 covers environment and artifact retention.</p>
+<h2 id="61311-file--random_labpy">6.13.11 File — random_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Explicit pseudorandom generators and synthetic innovation matrices."""
+import numpy as np
+
+
+def make_rng(seed: object) -&gt; np.random.Generator:
+    """Create a fresh PCG64 stream from an exact nonnegative integer seed."""
+    if type(seed) is not int or not 0 &lt;= seed &lt; 2**128:
+        raise ValueError('seed must be an exact int in [0, 2**128)')
+    return np.random.Generator(np.random.PCG64(seed))
+
+
+def innovations(rng: object, scenarios: object, factors: object) -&gt; np.ndarray:
+    """Draw standard-normal innovations, shape (scenario, factor).
+
+    Caller owns RNG state: successful draws advance it. Max 1000000 cells.
+    Draws have no calibrated financial units, correlations, or return model.
+    """
+    if type(rng) is not np.random.Generator:
+        raise TypeError('rng must be an exact numpy Generator')
+    if type(scenarios) is not int or type(factors) is not int or min(scenarios, factors) &lt; 1:
+        raise ValueError('dimensions must be positive exact ints')
+    if scenarios*factors &gt; 1000000:
+        raise ValueError('innovation matrix exceeds cell budget')
+    return rng.standard_normal(size=(scenarios,factors),dtype=np.float64)
+
+
+def main() -&gt; None:
+    seed = 20261022
+    first = innovations(make_rng(seed),4,2)
+    repeat = innovations(make_rng(seed),4,2)
+    print('NumPy:',np.__version__)
+    print('Bit generator: PCG64')
+    print('Seed:',seed)
+    print('Axes: scenario, factor')
+    print('Shape:',first.shape)
+    print('First row:',[f'{x:.6f}' for x in first[0]])
+    print('Fresh-stream repeat equal:',bool(np.array_equal(first,repeat)))
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p>make_rng supplies the explicit PCG64 baseline. innovations also accepts an explicitly constructed Generator with another bit generator; a caller choosing that route must record the different algorithm and cannot expect the demo's stream.</p>
+<p>The one-million-cell bound limits output shape, not total process memory or the statistical quality of a sample. No automatic resampling or filtering discards values that look inconvenient.</p>
+<h2 id="61312-file--test_random_labpy">6.13.12 File — test_random_lab.py</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from copy import deepcopy
+import unittest
+import numpy as np
+from random_lab import make_rng,innovations
+
+class RandomTests(unittest.TestCase):
+    def test_same_seed_same_call(self) -&gt; None:
+        first,second = innovations(make_rng(42),4,3),innovations(make_rng(42),4,3)
+        np.testing.assert_array_equal(first,second)
+        self.assertEqual(first.dtype,np.dtype('float64'))
+        self.assertEqual(first.shape,(4,3))
+        self.assertTrue(np.isfinite(first).all())
+
+    def test_state_advances(self) -&gt; None:
+        rng = make_rng(42)
+        first = innovations(rng,4,3)
+        second = innovations(rng,4,3)
+        self.assertFalse(np.array_equal(first,second))
+        np.testing.assert_array_equal(first,innovations(make_rng(42),4,3))
+
+    def test_state_checkpoint(self) -&gt; None:
+        rng = make_rng(77)
+        innovations(rng,2,2)
+        saved = deepcopy(rng.bit_generator.state)
+        expected = innovations(rng,3,2)
+        restored = make_rng(0)
+        restored.bit_generator.state = deepcopy(saved)
+        np.testing.assert_array_equal(expected,innovations(restored,3,2))
+
+    def test_validation_does_not_consume_stream(self) -&gt; None:
+        rng,reference = make_rng(10),make_rng(10)
+        for shape in ((0,2),(True,2),(2.,2),(1001,1000)):
+            with self.assertRaises(ValueError):
+                innovations(rng,*shape)
+        np.testing.assert_array_equal(innovations(rng,2,2),innovations(reference,2,2))
+
+    def test_seed_and_generator_types(self) -&gt; None:
+        for seed in (-1,True,1.,2**128):
+            with self.assertRaises(ValueError):
+                make_rng(seed)
+        with self.assertRaises(TypeError):
+            innovations(42,2,2)
+
+    def test_spawned_logical_streams(self) -&gt; None:
+        def batches() -&gt; list[np.ndarray]:
+            children = np.random.SeedSequence(100).spawn(2)
+            return [innovations(np.random.Generator(np.random.PCG64(child)),3,2)
+                    for child in children]
+        first,second = batches(),batches()
+        for a,b in zip(first,second):
+            np.testing.assert_array_equal(a,b)
+        self.assertFalse(np.array_equal(first[0],first[1]))
+
+    def test_extra_draw_changes_later_values(self) -&gt; None:
+        rng = make_rng(123)
+        rng.random()
+        after = innovations(rng,3,2)
+        baseline = innovations(make_rng(123),3,2)
+        self.assertFalse(np.array_equal(after,baseline))
+
+    def test_shared_draws_for_two_assumptions(self) -&gt; None:
+        z = innovations(make_rng(44),5,2)
+        baseline = z.copy()
+        low,high = .01*z,.02*z
+        np.testing.assert_array_equal(z,baseline)
+        np.testing.assert_allclose(high,2*low,rtol=1e-15,atol=0,equal_nan=False)
+        self.assertFalse(np.shares_memory(low,z))
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="61313-execute-and-inspect">6.13.13 Execute and Inspect</h2>
+<p>Expected output on the tested runtime:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>NumPy: 2.3.5
+Bit generator: PCG64
+Seed: 20261022
+Axes: scenario, factor
+Shape: (4, 2)
+First row: ['-0.223280', '-0.032109']
+Fresh-stream repeat equal: True</code></pre>
+<p>Eight discovered tests should pass. They cover fresh-stream equality, state advancement, checkpoint continuation, validation without consumption, API types, child-stream repeatability, call-order effects, and shared-draw transformations.</p>
+<p>The displayed first row records the tested setup; it is not a universal expected fixture across arbitrary NumPy versions/builds. The tests compare repeated calls in the active environment instead of treating one printed sequence as permanent cross-version truth.</p>
+<p>The inequality assertions demonstrate differences for these fixed fixtures. They are not general proofs that arbitrary distinct seeds or successive batches can never contain repeated values.</p>
+<h2 id="61314-test-mechanics-and-statistical-assumptions-separately">6.13.14 Test Mechanics and Statistical Assumptions Separately</h2>
+<p>Deterministic tests are appropriate for shape, dtype, state ownership, replay, and stream assignment. Distributional validation is a separate task requiring a justified sample design and acceptance criteria. A random test can fail by chance, so do not introduce an unexplained tight empirical-moment threshold.</p>
+<p>For financial simulation, validate calibration, dependence, horizon, path dynamics, and numerical transformations separately. Reproducibly generating random values can reproduce a misspecified model just as reliably as a good one.</p>
+<p>This generator is used for numerical experimentation. It is not a credential or security-token generator. Choosing a seed is not a privacy or unpredictability control.</p>
+<h2 id="61315-troubleshooting">6.13.15 Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Every batch repeats</td>
+<td>Generator recreated with same seed</td>
+<td>Keep one explicit stream or spawn deliberate children</td>
+</tr>
+<tr class="even">
+<td>Same seed but different result</td>
+<td>Method, shape, call order, environment</td>
+<td>Compare the full random-draw protocol</td>
+</tr>
+<tr class="odd">
+<td>Debug print changes results</td>
+<td>Diagnostic consumed shared RNG</td>
+<td>Separate diagnostic stream or reuse saved draws</td>
+</tr>
+<tr class="even">
+<td>Workers receive identical batches</td>
+<td>Generator copied/reseeded identically</td>
+<td>Assign explicit child streams to logical tasks</td>
+</tr>
+<tr class="odd">
+<td>Checkpoint replays wrong work</td>
+<td>RNG state without task progress</td>
+<td>Preserve both state and logical completion metadata</td>
+</tr>
+<tr class="even">
+<td>Tiny sample lacks exact zero mean</td>
+<td>Population versus sample</td>
+<td>Test deterministic mechanics separately</td>
+</tr>
+<tr class="odd">
+<td>Bigger run changes old outputs</td>
+<td>Request size or partition changed</td>
+<td>Preserve and review the intended protocol</td>
+</tr>
+<tr class="even">
+<td>Synthetic values called market forecasts</td>
+<td>Missing calibrated model</td>
+<td>State what distribution inputs actually represent</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="61316-exercises">6.13.16 Exercises</h2>
+<ol type="1">
+<li>Add a test that an invalid Generator argument fails without constructing a hidden replacement stream.</li>
+<li>Save a checkpoint before a draw and verify two restorations reproduce the same continuation locally.</li>
+<li>Create three child streams with stable logical names and record the name-to-child mapping.</li>
+<li>Explain why running the same seed in every worker does not create the intended distinct experiment streams.</li>
+<li>Compare a saved innovation matrix under two scale assumptions without redrawing it.</li>
+<li>Write a replay manifest containing method, algorithm, seed/state, shape, versions, and task assignment.</li>
+<li>Propose statistical checks for a larger sample while stating chance-failure behavior and the claim being tested.</li>
+<li>List the additional assumptions needed to turn these innovations into a financial price-path simulation.</li>
+</ol>
+<p>Chapter-wide exercises and companion solutions follow in Section 6.17.</p>
+<h2 id="61317-key-takeaways">6.13.17 Key Takeaways</h2>
+<p>Random number generation has an explicit stateful protocol. Pass generators deliberately, record draw requests, and distinguish initialization from continuation.</p>
+<p>Local replay, spawned-stream mapping, and statistical model validation answer different questions. A seed supports reproducibility only as part of the complete experiment record.</p>
+<h2 id="references">References</h2>
+<p>Official sources checked on 2026-10-22:</p>
+<ol type="1">
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/random/generator.html">Random Generator, version 2.3</a>. Generator and bit-generator interfaces.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/random/compatibility.html">Compatibility policy, version 2.3</a>. Scope of stream reproducibility.</li>
+<li>NumPy Developers. <a href="https://numpy.org/doc/2.3/reference/random/parallel.html">Parallel random number generation, version 2.3</a>. SeedSequence spawning and stream design.</li>
+</ol>
+<p>The innovation experiment, state-ownership contract, synthetic transformations, code, tests, explanations, and exercises are independently developed. No market observations or quoted passages are incorporated.</p>
+<h2 id="editorial-and-validation-record">Editorial and Validation Record</h2>
+<ul>
+<li><strong>Draft:</strong> Developed explicit generators, state/replay behavior, child-stream mapping, shared draws, runnable lab, and exercises.</li>
+<li><strong>Technical + Source Review:</strong> Checked official versioned references; reviewed strict replay conditions, checkpoint copying, validation ordering, and distinction from model validation.</li>
+<li><strong>Production + Copyright Review:</strong> Checked locked title, original material, filenames, commands, references, and continuity.</li>
+<li><strong>Execution evidence:</strong> Linux, Python 3.12.14 and NumPy 2.3.5: documented example matched; eight discovered test methods passed; compilation passed. Manuscript code blocks match tested files.</li>
+<li><strong>Validation scope:</strong> Preinstalled runtime. Fresh installation, Windows/macOS execution, static type checking, live parallel execution, generator-quality certification, and financial simulation calibration were not executed.</li>
+</ul>
+<hr>
+<p><strong>Previous:</strong> <a href="6.12-linear-algebra-with-numpy.html">6.12 — Linear Algebra with NumPy</a><br>
+<strong>Next:</strong> 6.14 — Numerical Precision and NumPy</p>
+<nav class="reading" aria-label="Section navigation"><a href="6.12-linear-algebra-with-numpy.html">Previous · 6.12 — Linear Algebra with NumPy</a><a href="6.14-numerical-precision-and-numpy.html">Next · 6.14 — Numerical Precision and NumPy</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.2 — Bond Cash Flows</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="122--bond-cash-flows">12.2 — Bond Cash Flows</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Construct a bond cash-flow timeline; distinguish coupon, principal, and total payment; translate payment frequency into dates and periods; calculate cash-flow totals; discount promised payments; and validate a bond cash-flow engine with Python tests.</p>
+<h2 id="1-why-cash-flow-construction-comes-first">1. Why cash-flow construction comes first</h2>
+<p>A bond's market value is built from its future cash flows. Before calculating price, yield, duration, or convexity, identify <strong>who pays what, when, and under which contractual assumptions</strong>.</p>
+<p>A plain fixed-coupon bond typically pays periodic interest and returns face value at maturity. Other instruments may have no coupons, amortize principal gradually, or have payments contingent on floating rates, inflation, credit events, or embedded options.</p>
+<p>This section focuses on <strong>promised cash flows</strong>, not guaranteed realized payments.</p>
+<h2 id="2-bond-terms-and-notation">2. Bond terms and notation</h2>
+<p>Let:</p>
+<ul>
+<li><strong>F:</strong> Face value, or promised maturity principal.</li>
+<li><strong>c:</strong> Annual coupon rate expressed as a decimal.</li>
+<li><strong>m:</strong> Coupon payments per year.</li>
+<li><strong>T:</strong> Years to maturity.</li>
+<li><strong>n=mT:</strong> Number of coupon periods, assumed to be an integer.</li>
+<li><strong>C=Fc/m:</strong> Coupon amount per period.</li>
+<li><strong>CF(k):</strong> Total cash flow at the end of period k.</li>
+</ul>
+<p>For a conventional bullet bond:</p>
+<p><strong>CF(k)=C</strong> for k=1,...,n-1.</p>
+<p><strong>CF(n)=C+F.</strong></p>
+<p>The principal is paid once at maturity. Do not count it again as an extra coupon.</p>
+<h2 id="3-worked-example--six-semiannual-cash-flows">3. Worked example — Six semiannual cash flows</h2>
+<p>Consider a $1,000 face-value bond with a 6% annual coupon rate, paid semiannually, and three years to maturity.</p>
+<p><strong>C=1000×0.06/2=$30</strong> per half-year.</p>
+<p><strong>n=3×2=6</strong> periods.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Period</th>
+<th style="text-align: right;">Time (years)</th>
+<th style="text-align: right;">Coupon</th>
+<th style="text-align: right;">Principal</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">$30</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,030</td>
+</tr>
+</tbody>
+</table>
+</div><p>The promised undiscounted totals are:</p>
+<p><strong>Total coupons = 6×30 = $180.</strong></p>
+<p><strong>Total principal = $1,000.</strong></p>
+<p><strong>Total promised cash flow = $1,180.</strong></p>
+<p>These totals describe nominal promised payments. They are not the bond's present price.</p>
+<h2 id="4-cash-flow-timeline">4. Cash-flow timeline</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Purchase    0.5y     1.0y     1.5y     2.0y     2.5y     3.0y
+   |---------|--------|--------|--------|--------|--------|
+  -P        +30      +30      +30      +30      +30     +1030
+                                                          maturity</code></pre>
+<p>From the investor's perspective, the purchase price is an initial outflow, while future contractual payments are inflows. The issuer has the opposite cash-flow direction.</p>
+<h2 id="5-discounting-the-cash-flows">5. Discounting the cash flows</h2>
+<p>Under a constant nominal annual yield y with the same compounding frequency m, the periodic yield is <strong>i=y/m</strong>.</p>
+<p><strong>Price = sum from k=1 to n of CF(k)/(1+i)^k.</strong></p>
+<p>For the example at a 6% nominal annual yield compounded semiannually, <strong>i=0.03</strong> and:</p>
+<p><strong>P=30/(1.03)^1+30/(1.03)^2+...+1030/(1.03)^6=$1,000.</strong></p>
+<p>The price is at par because the coupon rate and yield match under the same convention. This calculation assumes a valuation exactly on a coupon date and excludes accrued-interest adjustments.</p>
+<h2 id="6-zero-coupon-bond-cash-flows">6. Zero-coupon bond cash flows</h2>
+<p>A zero-coupon bond has <strong>C=0</strong>. Its contractual cash-flow schedule consists of no periodic coupons and one maturity payment of face value.</p>
+<p>For a $1,000 face amount with six semiannual periods remaining and a nominal annual yield of 6%:</p>
+<p><strong>P=1000/(1.03)^6.</strong></p>
+<p>The investment's economic return arises from the difference between the purchase price and the promised maturity amount, subject to credit and other risks.</p>
+<h2 id="7-frequency-and-timing-conventions">7. Frequency and timing conventions</h2>
+<p>Common coupon frequencies are annual (m=1), semiannual (m=2), and quarterly (m=4). Coupon frequency affects both the size and timing of payments.</p>
+<p>The annual coupon rate does <strong>not</strong> mean that the full annual coupon is paid at every payment date. The periodic coupon is always <strong>F×c/m</strong> for this simple fixed-rate structure.</p>
+<p>A real bond may use actual calendar coupon dates, holiday rules, day-count conventions, irregular first or final coupons, and settlement-date accrued interest. The equal-period model used here deliberately excludes these complexities.</p>
+<h2 id="8-cash-flow-reconciliation">8. Cash-flow reconciliation</h2>
+<p>A correct schedule should satisfy:</p>
+<ol type="1">
+<li><strong>Number of rows = n</strong>.</li>
+<li><strong>Coupon per row = Fc/m</strong>.</li>
+<li><strong>Principal is zero except at maturity</strong>.</li>
+<li><strong>Maturity principal = F</strong>.</li>
+<li><strong>Row total = coupon + principal</strong>.</li>
+<li><strong>Total coupons = nC</strong>.</li>
+<li><strong>Total principal = F</strong>.</li>
+<li><strong>Total promised cash flow = nC+F</strong>.</li>
+</ol>
+<p>These are contractual arithmetic checks, independent of market yield.</p>
+<h2 id="9-other-cash-flow-structures">9. Other cash-flow structures</h2>
+<p><strong>Amortizing bond:</strong> Principal is returned in installments rather than entirely at maturity.</p>
+<p><strong>Floating-rate note:</strong> Coupon amounts depend on future reference-rate resets and contractual spreads.</p>
+<p><strong>Inflation-linked bond:</strong> Payments may depend on inflation-index adjustments.</p>
+<p><strong>Callable bond:</strong> The issuer may redeem early, altering the expected schedule.</p>
+<p><strong>Defaultable bond:</strong> Promised cash flows can differ from realized cash flows.</p>
+<p>The Python lab below intentionally models only the simple <strong>fixed-rate bullet</strong> and <strong>zero-coupon</strong> cases.</p>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save the reference program as <code>bond_cash_flows.py</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python bond_cash_flows.py
+python -m compileall -q bond_cash_flows.py</code></pre>
+<p>Use Python 3.9 or later and its standard library. The lab produces structured rows and includes <strong>12 unit tests</strong>. It interprets input decimal text exactly, checks whole-period timing, and reports floats. Pricing and totals consume the reported row amounts. Pass the same frequency used to build the schedule; a mismatched timeline or missing maturity redemption is rejected. The lab is intended for teaching-sized schedules.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Bond cash-flow schedule: fixed coupon and zero coupon with equal periods."""
+import math
+import unittest
+from typing import Callable, Iterator, Optional
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or value&lt;0 or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;value&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _frequency(frequency: int) -&gt; None:
+    if type(frequency) is not int or frequency&lt;1:
+        raise ValueError("positive integer frequency required")
+
+def schedule(face: float, annual_coupon: float, years: float, frequency: int = 2) -&gt; list[dict[str, float]]:
+    _frequency(frequency)
+    F=_number(face,"face",positive=True)
+    C=F*_number(annual_coupon,"coupon rate")/frequency
+    count=_number(years,"years",positive=True)*frequency
+    if count.denominator!=1:
+        raise ValueError("whole coupon periods required")
+    n=count.numerator
+    rows=[]
+    for k in range(1,n+1):
+        principal=F if k==n else Fraction(0)
+        rows.append(dict(period=k,time_years=_report(Fraction(k,frequency),"time"),
+                         coupon=_report(C,"coupon"),principal=_report(principal,"principal"),
+                         cash_flow=_report(C+principal,"cash flow")))
+    return rows
+
+def _validated_rows(rows: list[dict[str, float]], frequency: Optional[int] = None) -&gt; Iterator[tuple[int, Fraction, Fraction, Fraction]]:
+    if not rows:
+        raise ValueError("cash flows required")
+    previous=Fraction(0)
+    regular=None
+    for k,row in enumerate(rows,1):
+        try:
+            period=row["period"]
+            time=_number(row["time_years"],"time",positive=True)
+            coupon,principal,cash=(_number(row[key],key) for key in ("coupon","principal","cash_flow"))
+        except (KeyError,TypeError) as exc:
+            raise ValueError(f"invalid row {k}") from exc
+        if type(period) is not int or period!=k or time&lt;=previous:
+            raise ValueError(f"invalid row timing at period {k}")
+        if frequency is not None and float(time)!=float(Fraction(k,frequency)):
+            raise ValueError("schedule timing does not match discount frequency")
+        if regular is None:
+            regular=coupon
+        if coupon!=regular or (principal&gt;0)!=(k==len(rows)):
+            raise ValueError("expected fixed coupons and a single maturity redemption")
+        if not math.isclose(float(cash),_report(coupon+principal,"cash flow"),rel_tol=1e-15,abs_tol=0):
+            raise ValueError(f"row {k} cash flow does not reconcile")
+        previous=time
+        yield k,coupon,principal,cash
+
+def price(rows: list[dict[str, float]], annual_yield: float, frequency: int = 2) -&gt; float:
+    _frequency(frequency)
+    i=_number(annual_yield,"yield")/frequency
+    value=sum((cash/(1+i)**k for k,_,_,cash in _validated_rows(rows,frequency)),Fraction(0))
+    return _report(value,"price")
+
+def totals(rows: list[dict[str, float]]) -&gt; dict[str, float]:
+    coupon=principal=cash=Fraction(0)
+    for _,c,p,v in _validated_rows(rows):
+        coupon+=c
+        principal+=p
+        cash+=v
+    return dict(coupon=_report(coupon,"coupon total"),
+                principal=_report(principal,"principal total"),cash_flow=_report(cash,"cash-flow total"))
+
+class Tests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.rows=schedule(1000,.06,3,2)
+    def test_01_period_count(self) -&gt; None: self.assertEqual(len(self.rows),6)
+    def test_02_coupon(self) -&gt; None: self.assertEqual(self.rows[0]["coupon"],30)
+    def test_03_final_payment(self) -&gt; None: self.assertEqual(self.rows[-1]["cash_flow"],1030)
+    def test_04_first_time(self) -&gt; None: self.assertEqual(self.rows[0]["time_years"],.5)
+    def test_05_last_time(self) -&gt; None: self.assertEqual(self.rows[-1]["time_years"],3)
+    def test_06_coupon_total(self) -&gt; None: self.assertEqual(totals(self.rows)["coupon"],180)
+    def test_07_principal_total(self) -&gt; None: self.assertEqual(totals(self.rows)["principal"],1000)
+    def test_08_cash_flow_total(self) -&gt; None: self.assertEqual(totals(self.rows)["cash_flow"],1180)
+    def test_09_par_price(self) -&gt; None: self.assertAlmostEqual(price(self.rows,.06,2),1000,places=8)
+    def test_10_zero_coupon(self) -&gt; None:
+        z=schedule(1000,0,3,2)
+        self.assertEqual(totals(z)["coupon"],0)
+        self.assertAlmostEqual(price(z,.06,2),1000/1.03**6)
+    def test_11_zero_yield(self) -&gt; None: self.assertAlmostEqual(price(self.rows,0,2),1180)
+    def test_12_invalid(self) -&gt; None:
+        with self.assertRaises(ValueError): schedule(1000,.06,3.1,2)
+        with self.assertRaises(ValueError): schedule(0,.06,3,2)
+        with self.assertRaises(ValueError): price(self.rows,-.01,2)
+        with self.assertRaises(ValueError): price(self.rows,.06,4)
+        with self.assertRaises(ValueError): price(self.rows[:-1],.06,2)
+
+if __name__=="__main__":
+    rows=schedule(1000,.06,3,2)
+    for row in rows: print(row)
+    print("Totals:",totals(rows))
+    print("Price at 6% nominal yield:",round(price(rows,.06,2),2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-and-worked-answers">11. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Coupon formula:</strong> State the fixed periodic coupon formula. <strong>Answer:</strong> C=Fc/m.</li>
+<li><strong>Coupon size:</strong> Find the semiannual coupon on $1,000 at 6%. <strong>Answer:</strong> $30.</li>
+<li><strong>Period count:</strong> Three years of semiannual payments means how many periods? <strong>Answer:</strong> Six.</li>
+<li><strong>First payment:</strong> What is CF(1) in the worked example? <strong>Answer:</strong> $30.</li>
+<li><strong>Final payment:</strong> What is CF(6)? <strong>Answer:</strong> $1,030.</li>
+<li><strong>Total coupons:</strong> Sum the six coupons. <strong>Answer:</strong> $180.</li>
+<li><strong>Principal total:</strong> Sum all principal payments. <strong>Answer:</strong> $1,000.</li>
+<li><strong>Total nominal cash:</strong> Sum all promised payments. <strong>Answer:</strong> $1,180.</li>
+<li><strong>Quarterly coupons:</strong> Find each coupon on $2,000 at 8% annually, quarterly. <strong>Answer:</strong> $40.</li>
+<li><strong>Quarterly periods:</strong> How many quarterly periods are in five years? <strong>Answer:</strong> Twenty.</li>
+<li><strong>Zero coupon:</strong> What are the coupon payments for a zero-coupon bond? <strong>Answer:</strong> Zero.</li>
+<li><strong>Zero-coupon price:</strong> Price $1,000 in three years at 6% nominal with semiannual compounding. <strong>Answer:</strong> 1000/(1.03)^6.</li>
+<li><strong>Periodic yield:</strong> Convert 6% nominal annual yield to a semiannual rate. <strong>Answer:</strong> 3%.</li>
+<li><strong>Par check:</strong> Why is the example price $1,000 at 6% yield? <strong>Answer:</strong> Coupon rate equals yield under the same frequency convention.</li>
+<li><strong>Issuer perspective:</strong> How does the issuer's cash-flow direction differ? <strong>Answer:</strong> Coupons and principal are issuer outflows.</li>
+<li><strong>Amortizing bond:</strong> How does principal timing differ from a bullet bond? <strong>Answer:</strong> Principal is returned in multiple installments.</li>
+<li><strong>Settlement convention:</strong> Why might actual quoted prices differ from this model? <strong>Answer:</strong> Accrued interest, day counts, settlement timing, and market conventions are omitted.</li>
+<li><strong>Credit risk:</strong> Are these promised payments certain to be received? <strong>Answer:</strong> No; the issuer may fail to perform.</li>
+</ol>
+<h2 id="12-applied-project--bond-cash-flow-audit">12. Applied project — Bond cash-flow audit</h2>
+<p>Build cash-flow schedules for three bonds: (A) $1,000 face, 6% coupon, three years, semiannual; (B) $1,000 face, zero coupon, three years, semiannual; and (C) $2,000 face, 8% coupon, five years, quarterly.</p>
+<p>For each, calculate period count, coupon per period, maturity payment, total coupons, total principal, and total promised cash flow. Discount all cash flows at a stated nominal yield with matching payment frequency and compare their prices.</p>
+<p><strong>Acceptance criteria:</strong> All cash-flow reconciliation identities hold; principal is repaid exactly once at maturity; zero-coupon bonds have no interim cash payments; price decreases when yield increases for these positive cash-flow structures; and all 12 reference tests pass.</p>
+<h2 id="13-limitations-and-next-section">13. Limitations and next section</h2>
+<p>The lab assumes a whole number of equal coupon periods, fixed contractual coupon rate, nonnegative nominal yield, and no settlement accrued interest. It is an educational cash-flow model, not a complete market pricing or trading system.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.3 — Coupon Bonds.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/10-2-bond-valuation">OpenStax Principles of Finance 2e — §10.2, coupon cash flows, valuation and yield</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/">U.S. Treasury — Marketable Securities</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.01-introduction-to-fixed-income.html">Previous · 12.1 — Introduction to Fixed Income</a><a href="12.03-coupon-bonds.html">Next · 12.3 — Coupon Bonds</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

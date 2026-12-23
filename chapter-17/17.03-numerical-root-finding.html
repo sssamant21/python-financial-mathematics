@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.3 — Numerical Root Finding</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="173--numerical-root-finding">17.3 — Numerical Root Finding</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Formulate financial equations as scalar root problems, establish valid domains and brackets, derive bisection, Newton, and secant updates, compare convergence behavior, detect nonconvergence and multiple roots, use SciPy's root-finding interfaces, and independently validate financial results.</p>
+<h2 id="1-the-root-finding-problem">1. The root-finding problem</h2>
+<p>A numerical root solver seeks a value x satisfying <strong>f(x)=0</strong>. Many finance problems are naturally inverse problems: given a price, solve for a yield; given cash flows, solve for an internal rate of return; given a model price, solve for implied volatility; or given a calibration target, solve for a parameter.</p>
+<p>A root is not necessarily unique, and some equations have no root in the economically admissible domain. The correct domain and conventions must be defined before choosing an algorithm.</p>
+<h2 id="2-from-financial-equations-to-residual-functions">2. From financial equations to residual functions</h2>
+<p>For periodic cash flows CF₀,...,CFₙ:</p>
+<p><strong>NPV(r)=Σₜ₌₀ⁿ CFₜ/(1+r)ᵗ</strong>.</p>
+<p>To find IRR, define <strong>f(r)=NPV(r)</strong> and solve f(r)=0.</p>
+<p>For a bond pricing function P(y) and observed market price Pm, define <strong>f(y)=P(y)−Pm</strong>.</p>
+<p>For implied volatility, define <strong>f(σ)=model_price(σ)−market_price</strong>, with σ constrained to an appropriate positive domain.</p>
+<p><strong>Good modeling practice:</strong> Scale residuals, specify units, and test that the function is finite over the intended search region.</p>
+<h2 id="3-existence-continuity-and-brackets">3. Existence, continuity, and brackets</h2>
+<p>The intermediate value theorem says that if f is continuous on [a,b] and f(a) and f(b) have opposite signs, at least one root exists in (a,b).</p>
+<p>This gives the foundation for bracketed solvers.</p>
+<p>However:</p>
+<ul>
+<li>A sign-changing interval does not guarantee uniqueness.</li>
+<li>A function may have a root without a sign change, such as f(x)=(x−1)².</li>
+<li>A discontinuity can produce opposite endpoint signs without any root, such as f(x)=1/x over [−1,1].</li>
+<li>The financial domain can exclude otherwise valid mathematical roots.</li>
+</ul>
+<h2 id="4-bisection-algorithm">4. Bisection algorithm</h2>
+<p>Given a valid sign-changing bracket [a,b]:</p>
+<ol type="1">
+<li>Calculate midpoint <strong>m=a+(b−a)/2</strong>.</li>
+<li>Evaluate f(m).</li>
+<li>If f(m)=0, return m.</li>
+<li>Otherwise retain the half interval whose endpoints have opposite signs.</li>
+<li>Repeat until a documented stopping criterion is met.</li>
+</ol>
+<p>For <strong>f(x)=x²−2</strong> on [1,2], the first midpoint is 1.5 with f(1.5)=.25, so the next bracket is [1,1.5]. The second midpoint is 1.25 with f(1.25)=−.4375, so the next bracket is [1.25,1.5].</p>
+<h2 id="5-bisection-convergence-and-error-bounds">5. Bisection convergence and error bounds</h2>
+<p>Starting with interval width L=b−a, after n interval halvings the retained bracket has width <strong>L/2ⁿ</strong>.</p>
+<p>The midpoint of that bracket is within at most <strong>L/2ⁿ⁺¹</strong> of any root contained in it.</p>
+<p>Bisection has predictable linear convergence. It is often a good baseline for independently checking a faster method.</p>
+<p>A small interval is an x-error guarantee under valid bracketing; a small residual alone is not the same guarantee.</p>
+<h2 id="6-newtons-method">6. Newton's method</h2>
+<p>For differentiable f, Newton's method uses the tangent-line update:</p>
+<p><strong>xₖ₊₁=xₖ−f(xₖ)/f′(xₖ)</strong>.</p>
+<p>For f(x)=x²−2 starting at x₀=1:</p>
+<p><strong>x₁=1−(−1)/2=1.5</strong>.</p>
+<p>Then:</p>
+<p><strong>x₂=1.5−(.25)/3≈1.416667</strong>.</p>
+<p>Newton's method can converge quadratically near a simple root when its assumptions hold. But a poor initial guess, zero derivative, discontinuity, or invalid iterate can cause failure.</p>
+<h2 id="7-secant-method">7. Secant method</h2>
+<p>The secant method approximates the derivative from two prior points:</p>
+<p><strong>xₖ₊₁=xₖ−f(xₖ)(xₖ−xₖ₋₁)/[f(xₖ)−f(xₖ₋₁)]</strong>.</p>
+<p>It avoids explicit derivatives and often converges faster than bisection near a simple root, but does not preserve a sign-changing bracket.</p>
+<p>If consecutive function values are equal, the secant denominator vanishes and the update cannot be computed.</p>
+<h2 id="8-convergence-comparison">8. Convergence comparison</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Inputs</th>
+<th>Typical local convergence</th>
+<th>Main advantage</th>
+<th>Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bisection</td>
+<td>Continuous sign-changing bracket</td>
+<td>Linear</td>
+<td>Reliable bracket reduction</td>
+<td>Slower; no root without sign change</td>
+</tr>
+<tr class="even">
+<td>Newton</td>
+<td>Initial guess and derivative</td>
+<td>Quadratic near a simple root</td>
+<td>Fast local convergence</td>
+<td>Can diverge or leave domain</td>
+</tr>
+<tr class="odd">
+<td>Secant</td>
+<td>Two initial guesses</td>
+<td>Superlinear, ≈1.618 order</td>
+<td>No derivative required</td>
+<td>Not guaranteed to stay in domain</td>
+</tr>
+<tr class="even">
+<td>Brent-type</td>
+<td>Continuous sign-changing bracket</td>
+<td>Often faster than bisection</td>
+<td>Safeguarded and efficient</td>
+<td>Still needs a valid bracket</td>
+</tr>
+</tbody>
+</table>
+</div><p>Convergence rates describe mathematical behavior under assumptions, not a universal guarantee for every financial equation.</p>
+<h2 id="9-stopping-criteria-and-solver-diagnostics">9. Stopping criteria and solver diagnostics</h2>
+<p>A solver should record at least:</p>
+<ul>
+<li>The method and its inputs.</li>
+<li>The root estimate.</li>
+<li>The residual f(root).</li>
+<li>Iteration count.</li>
+<li>Convergence status.</li>
+<li>Bracket or initial guesses.</li>
+<li>Absolute and relative tolerances.</li>
+<li>Any warnings, invalid domains, or failures.</li>
+</ul>
+<p><strong>Residual tolerance:</strong> |f(x)|≤εf.</p>
+<p><strong>Step or bracket tolerance:</strong> a sufficiently small change in x or a sufficiently narrow bracket.</p>
+<p>A tiny residual does not always mean the root is accurate, particularly for a flat function. A tiny step does not establish convergence if the residual remains large.</p>
+<h2 id="10-financial-example--simple-irr">10. Financial example — simple IRR</h2>
+<p>An investment costs $100 and returns $110 in one year.</p>
+<p><strong>f(r)=−100+110/(1+r)</strong>.</p>
+<p>For r=.10, f(.10)=0.</p>
+<p>A bisection solver with a bracket spanning .10 should recover the root, and a Newton or secant solver can be compared against the analytic answer.</p>
+<p>The reference implementation restricts discount rates to r&gt;−1.</p>
+<h2 id="11-multiple-irrs">11. Multiple IRRs</h2>
+<p>Consider cash flows <strong>[-100,230,-132]</strong>.</p>
+<p>Their NPV equation is:</p>
+<p><strong>−100+230/(1+r)−132/(1+r)²=0</strong>.</p>
+<p>The two solutions are <strong>r=.10</strong> and <strong>r=.20</strong>.</p>
+<p>A solver operating on a single bracket can return one of these roots but does not establish uniqueness. A financial report should inspect cash-flow sign changes, scan economically relevant intervals where appropriate, and explain any ambiguity.</p>
+<h2 id="12-bond-yield-and-price-monotonicity">12. Bond yield and price monotonicity</h2>
+<p>For conventional positive bond cash flows discounted at a single yield, modeled price typically declines as yield rises over the valid domain. This monotonicity can help establish a unique yield in a bracket.</p>
+<p>For unusual cash-flow patterns, embedded options, or nonstandard conventions, that property may not hold in the same simple form.</p>
+<p>Always align clean versus dirty price, coupon schedule, day-count convention, compounding frequency, and settlement date.</p>
+<h2 id="13-implied-volatility-as-a-root-problem">13. Implied volatility as a root problem</h2>
+<p>A vanilla option's implied volatility is often defined by:</p>
+<p><strong>model_price(σ)−market_price=0</strong>.</p>
+<p>The numerical solver must enforce volatility domain constraints and verify that the market price is compatible with the model's no-arbitrage bounds.</p>
+<p>At very low vega, implied volatility can be ill-conditioned: a small price change can imply a large volatility change.</p>
+<h2 id="14-sensitivity-and-conditioning">14. Sensitivity and conditioning</h2>
+<p>For a simple root x* with f′(x*)≠0, a small residual perturbation δf produces approximately:</p>
+<p><em><em>δx≈−δf/f′(x</em>)</em>*.</p>
+<p>Thus a small derivative can magnify root uncertainty.</p>
+<p>In bond pricing, yield sensitivity depends on price-yield slope. In option implied volatility, sensitivity depends on vega. Solver precision and market-data uncertainty should be distinguished.</p>
+<h2 id="15-domain-and-scaling-controls">15. Domain and scaling controls</h2>
+<p>Rates may have constraints such as r&gt;−1 under integer-period discounting. Volatility must be nonnegative. Some model parameters have upper bounds.</p>
+<p>Scaling can improve numerical behavior. For example, dividing a bond pricing residual by a suitable price scale yields a dimensionless relative residual, but the scaling convention must be recorded.</p>
+<p>Do not silently clamp invalid iterates and report convergence without checking the original equation.</p>
+<h2 id="16-scipy-interfaces">16. SciPy interfaces</h2>
+<p>SciPy provides well-tested numerical methods. Representative usage:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from scipy.optimize import root_scalar
+
+
+def f(x: float) -&gt; float:
+    return x * x - 2.0
+
+
+bracketed = root_scalar(f, bracket=(1.0, 2.0), method="brentq")
+assert bracketed.converged
+assert abs(f(bracketed.root)) &lt; 1e-10
+
+newton_result = root_scalar(f, x0=1.0, fprime=lambda x: 2.0 * x, method="newton")
+assert newton_result.converged
+assert abs(f(newton_result.root)) &lt; 1e-10</code></pre>
+<p>This snippet requires SciPy to be installed. The full reference implementation below uses only the standard library to make the algorithms transparent. Later sections apply SciPy to specific financial problems.</p>
+<h2 id="17-complete-standard-library-reference-implementation">17. Complete standard-library reference implementation</h2>
+<p>Save as <code>numerical_root_finding.py</code>. It implements bisection, Newton, secant, periodic-cash-flow NPV, and bracketed IRR, with <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Chapter 17.3: scalar root-finding reference with explicit stopping reasons."""
+
+import math
+import unittest
+from fractions import Fraction
+
+from typing import Callable, Optional, Sequence, TypedDict, Union
+from decimal import Decimal
+
+
+class BracketResult(TypedDict):
+    root: float
+    iterations: int
+    residual: float
+    bracket: tuple[float, float]
+    x_error_bound: float
+    interval_halvings: int
+    termination: str
+    converged: bool
+    method: str
+    xtol: float
+    ftol: float
+    residual_within_ftol: bool
+
+
+class IterationResult(TypedDict):
+    method: str
+    root: float
+    residual: float
+    iterations: int
+    converged: bool
+    termination: str
+    xtol: float
+    ftol: float
+    last_step: Union[float, str, None]
+    step_representation: Optional[str]
+    step_within_xtol: Optional[bool]
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def _cashflows(cashflows: Sequence[float]) -&gt; list[Fraction]:
+    if not isinstance(cashflows, (list, tuple)) or len(cashflows) &lt; 2:
+        raise ValueError("initial and future cashflows required")
+    return [_number(x) for x in cashflows]
+
+
+def npv(rate: float, cashflows: Sequence[float]) -&gt; float:
+    exact_rate = _number(rate)
+    exact_cashflows = _cashflows(cashflows)
+    if exact_rate &lt;= -1:
+        raise ValueError("rate &gt; -1 required")
+    return _float(
+        sum((c / (1 + exact_rate) ** t for t, c in enumerate(exact_cashflows)), Fraction(0))
+    )
+
+
+def bisection(
+    f: Callable[[float], float],
+    a: float,
+    b: float,
+    xtol: float = 1e-12,
+    ftol: float = 1e-12,
+    max_iter: int = 200,
+) -&gt; BracketResult:
+    lo = a
+    hi = b
+    tolerance = xtol
+    exact_ftol = _number(ftol)
+    if exact_ftol &lt; 0:
+        raise ValueError("nonnegative residual diagnostic tolerance required")
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    tol = _number(tolerance)
+    if lo &gt;= hi or tol &lt;= 0 or type(max_iter) is not int or max_iter &lt;= 0:
+        raise ValueError("ordered float coordinates and positive stopping rule required")
+    flo = _call(f, lo)
+    fhi = _call(f, hi)
+
+    def result(
+        x: float, value: float, i: int, a: float, b: float, radius: Fraction, reason: str
+    ) -&gt; BracketResult:
+        return {
+            "root": x,
+            "iterations": i,
+            "residual": value,
+            "bracket": (a, b),
+            "x_error_bound": _float(radius),
+            "interval_halvings": max(0, i - 1),
+            "termination": reason,
+            "converged": True,
+            "method": "bisection",
+            "xtol": float(tol),
+            "ftol": float(exact_ftol),
+            "residual_within_ftol": abs(_number(value)) &lt;= exact_ftol,
+        }
+
+    if flo == 0:
+        return result(lo, flo, 0, lo, lo, Fraction(0), "endpoint_callback_zero")
+    if fhi == 0:
+        return result(hi, fhi, 0, hi, hi, Fraction(0), "endpoint_callback_zero")
+    if (flo &gt; 0) == (fhi &gt; 0):
+        raise ValueError("endpoints must have opposite signs")
+    for i in range(1, max_iter + 1):
+        left = Fraction.from_float(lo)
+        right = Fraction.from_float(hi)
+        mid = float((left + right) / 2)
+        fm = _call(f, mid)
+        radius = max(Fraction.from_float(mid) - left, right - Fraction.from_float(mid))
+        if fm == 0:
+            return result(mid, fm, i, mid, mid, Fraction(0), "midpoint_callback_zero")
+        if radius &lt;= tol:
+            return result(mid, fm, i, lo, hi, radius, "interval_tolerance")
+        if mid == lo or mid == hi:
+            raise RuntimeError("float coordinates exhausted before requested tolerance")
+        if (flo &gt; 0) == (fm &gt; 0):
+            lo = mid
+            flo = fm
+        else:
+            hi = mid
+    raise RuntimeError("iteration limit reached")
+
+
+def _controls(xtol: float, ftol: float, max_iter: int) -&gt; tuple[Fraction, Fraction]:
+    exact_xtol = _number(xtol)
+    exact_ftol = _number(ftol)
+    if exact_xtol &lt;= 0 or exact_ftol &lt; 0 or type(max_iter) is not int or max_iter &lt; 1:
+        raise ValueError("positive xtol/iterations and nonnegative ftol required")
+    return exact_xtol, exact_ftol
+
+
+def _domain(domain: Optional[Callable[[float], bool]], x: float) -&gt; None:
+    if domain is not None:
+        if not callable(domain):
+            raise ValueError("callable domain required")
+        allowed = domain(x)
+        if type(allowed) is not bool:
+            raise ValueError("domain must return bool")
+        if not allowed:
+            raise ValueError("iterate outside domain")
+
+
+def _result(
+    method: str,
+    x: float,
+    fx: float,
+    i: int,
+    xtol: Fraction,
+    ftol: Fraction,
+    step: Optional[Fraction],
+) -&gt; IterationResult:
+    reported_step: Union[float, str, None] = None
+    representation = None
+    if step is not None:
+        try:
+            reported_step = _float(step)
+            representation = "float"
+        except ValueError:
+            reported_step = str(step)
+            representation = "exact_fraction"
+    return {
+        "method": method,
+        "root": x,
+        "residual": fx,
+        "iterations": i,
+        "converged": True,
+        "termination": "callback_residual_tolerance",
+        "xtol": float(xtol),
+        "ftol": float(ftol),
+        "last_step": reported_step,
+        "step_representation": representation,
+        "step_within_xtol": None if step is None else abs(step) &lt;= xtol,
+    }
+
+
+def newton(
+    f: Callable[[float], float],
+    df: Callable[[float], float],
+    x0: float,
+    domain: Optional[Callable[[float], bool]] = None,
+    xtol: float = 1e-12,
+    ftol: float = 1e-10,
+    max_iter: int = 100,
+) -&gt; IterationResult:
+    exact_xtol, exact_ftol = _controls(xtol, ftol, max_iter)
+    x = _coordinate(x0)
+    step = None
+    if not callable(f) or not callable(df):
+        raise ValueError("callables required")
+    for i in range(max_iter + 1):
+        _domain(domain, x)
+        fx = _call(f, x)
+        if abs(_number(fx)) &lt;= exact_ftol:
+            return _result("newton", x, fx, i, exact_xtol, exact_ftol, step)
+        if i == max_iter:
+            break
+        dfx = _number(_call(df, x))
+        if dfx == 0:
+            raise ValueError("zero derivative")
+        # Form the whole update before conversion: the quotient may overflow alone.
+        next_x = _float(_number(x) - _number(fx) / dfx)
+        if next_x == x:
+            raise RuntimeError("Newton float coordinates exhausted with unmet residual")
+        step = Fraction.from_float(next_x) - Fraction.from_float(x)
+        x = next_x
+    raise RuntimeError("Newton iteration limit")
+
+
+def secant(
+    f: Callable[[float], float],
+    x0: float,
+    x1: float,
+    xtol: float = 1e-12,
+    ftol: float = 1e-10,
+    max_iter: int = 100,
+) -&gt; IterationResult:
+    exact_xtol, exact_ftol = _controls(xtol, ftol, max_iter)
+    x0 = _coordinate(x0)
+    x1 = _coordinate(x1)
+    if x0 == x1:
+        raise ValueError("distinct initial coordinates required")
+    y0 = _call(f, x0)
+    y1 = _call(f, x1)
+    if abs(_number(y0)) &lt;= exact_ftol:
+        return _result("secant", x0, y0, 0, exact_xtol, exact_ftol, None)
+    for i in range(1, max_iter + 1):
+        if abs(_number(y1)) &lt;= exact_ftol:
+            return _result("secant", x1, y1, i - 1, exact_xtol, exact_ftol, None)
+        denominator = _number(y1) - _number(y0)
+        if denominator == 0:
+            raise ValueError("zero secant slope")
+        delta = _number(x1) - _number(x0)
+        x2 = _float(_number(x1) - _number(y1) * delta / denominator)
+        if x2 == x1:
+            raise RuntimeError("secant float coordinates exhausted with unmet residual")
+        y2 = _call(f, x2)
+        step = Fraction.from_float(x2) - Fraction.from_float(x1)
+        if abs(_number(y2)) &lt;= exact_ftol:
+            return _result("secant", x2, y2, i, exact_xtol, exact_ftol, step)
+        x0, y0, x1, y1 = x1, y1, x2, y2
+    raise RuntimeError("secant iteration limit")
+
+
+def irr_bracketed(flows: Sequence[float], lo: float = -0.9, hi: float = 1) -&gt; BracketResult:
+    cashflows = _cashflows(flows)
+    lo = _coordinate(lo)
+    hi = _coordinate(hi)
+    if lo &lt;= -1:
+        raise ValueError("invalid discount-rate domain")
+    if all(x == 0 for x in cashflows):
+        raise ValueError("all-zero cashflows: IRR is non-identifiable")
+    return bisection(lambda r: npv(r, flows), lo, hi)
+
+
+class RootFindingTests(unittest.TestCase):
+    def test_01_bisection(self) -&gt; None:
+        self.assertAlmostEqual(
+            bisection(lambda x: x * x - 2, 0, 2)["root"], math.sqrt(2), places=9
+        )
+
+    def test_02_newton(self) -&gt; None:
+        self.assertAlmostEqual(
+            newton(lambda x: x * x - 2, lambda x: 2 * x, 1)["root"], math.sqrt(2), places=9
+        )
+
+    def test_03_secant(self) -&gt; None:
+        self.assertAlmostEqual(
+            secant(lambda x: x * x - 2, 1, 2)["root"], math.sqrt(2), places=9
+        )
+
+    def test_04_irr(self) -&gt; None:
+        self.assertAlmostEqual(irr_bracketed([-100, 110])["root"], 0.1, places=9)
+
+    def test_05_endpoint(self) -&gt; None:
+        self.assertEqual(bisection(lambda x: x - 1, 1, 2)["iterations"], 0)
+
+    def test_06_bad_bracket(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            bisection(lambda x: x * x + 1, -1, 1)
+
+    def test_07_zero_derivative(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            newton(lambda x: x * x + 1, lambda x: 2 * x, 0)
+
+    def test_08_domain(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            newton(lambda x: x + 2, lambda x: 1, 0, domain=lambda x: x &gt; -1)
+
+    def test_09_secant_slope(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            secant(lambda x: 1, 0, 1)
+
+    def test_10_npv(self) -&gt; None:
+        self.assertAlmostEqual(npv(0.1, [-100, 110]), 0)
+
+    def test_11_multi_irr(self) -&gt; None:
+        self.assertAlmostEqual(npv(0.1, [-100, 230, -132]), 0, places=9)
+        self.assertAlmostEqual(npv(0.2, [-100, 230, -132]), 0, places=9)
+
+    def test_12_iteration_limit(self) -&gt; None:
+        with self.assertRaises(RuntimeError):
+            bisection(lambda x: x * x - 2, 0, 2, xtol=1e-16, max_iter=1)
+
+
+if __name__ == "__main__":
+    print("Bisection:", bisection(lambda x: x * x - 2, 0, 2))
+    print("Newton:", newton(lambda x: x * x - 2, lambda x: 2 * x, 1))
+    print("Secant:", secant(lambda x: x * x - 2, 1, 2))
+    print("IRR:", irr_bracketed([-100, 110]))
+    unittest.main(verbosity=2)</code></pre>
+<p>Suggested commands:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python numerical_root_finding.py
+python -m compileall -q numerical_root_finding.py</code></pre>
+<p><strong>Numeric and stopping contract:</strong> Inputs and callback values are finite Python int/float values (booleans excluded). Float callbacks receive representable float coordinates; integer coordinates that cannot survive that protocol are rejected. NPV and update arithmetic preserve integer/displayed-decimal callback quantities using rational arithmetic before float reporting; required nonzero outputs must remain finite and nonzero or raise ValueError. No absolute derivative cutoff is applied: a tiny nonzero derivative can be valid after residual scaling.</p>
+<p>Bisection stops on a callback zero or a bracket-radius bound <code>xtol</code>; <code>ftol</code> is a recorded residual diagnostic, not an additional root criterion. Its <code>iterations</code> counts midpoint evaluations, <code>interval_halvings</code> counts earlier retained-half reductions, and <code>x_error_bound</code> includes midpoint rounding. Callback-zero bounds concern the numerical callback, not a proof about the underlying mathematical model. Interval bounds require continuity and trustworthy signs. Newton/secant stop only on <code>ftol</code>; <code>xtol</code> records whether the last accepted step is small, and is not a convergence guarantee. An unchanged float iterate with unmet residual raises RuntimeError; iteration limits also raise. Their residual acceptance can still be far from a mathematical root for flat/scaled functions. A step outside finite/nonzero float range is retained as an exact rational string with <code>step_representation="exact_fraction"</code>; this diagnostic does not invalidate a finite root. No relative tolerance is implemented. Retain initial guesses, callbacks/domain and revision alongside the returned diagnostics. Arbitrary callback exceptions propagate; function/domain evaluation remains the caller's responsibility.</p>
+<p><strong>Scope:</strong> This is educational code, not a production root-finding library. It does not enumerate all roots, globally certify uniqueness, or implement safeguarded Newton/Brent algorithms. Scoped execution and independent numerical expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-root-finding-review/README.md">Section 17.3 QA evidence</a>; comprehensive and external independent acceptance remain open.</p>
+<h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Create a new working directory and save the reference Python file.</li>
+<li>Solve x²−2=0 with bisection on [1,2].</li>
+<li>Record root estimate, residual, iterations, and bracket.</li>
+<li>Solve the same problem with Newton from x₀=1.</li>
+<li>Solve it with secant from x₀=1 and x₁=2.</li>
+<li>Compare methods against √2 and document convergence differences.</li>
+<li>Attempt a function with no sign-changing bracket.</li>
+<li>Trigger Newton's zero-derivative guard.</li>
+<li>Calculate NPV for [-100,110] and recover its 10% IRR.</li>
+<li>Verify that [-100,230,-132] has two IRRs using separate brackets [.05,.15] and [.15,.25], then substitute .10 and .20 in NPV. This does not establish global uniqueness.</li>
+<li>Compare the SciPy <code>root_scalar</code> example if SciPy is available.</li>
+<li>Run reference tests locally and retain outputs as scoped QA evidence.</li>
+</ol>
+<h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
+<h3 id="exercise-01--root-definition">Exercise 01 — Root definition</h3>
+<p><strong>Problem:</strong> f(x)=x²−4.</p>
+<p><strong>Worked solution:</strong> Roots are −2 and +2.</p>
+<h3 id="exercise-02--continuous-bracket">Exercise 02 — Continuous bracket</h3>
+<p><strong>Problem:</strong> f(x)=x²−2 on [1,2].</p>
+<p><strong>Worked solution:</strong> f(1)=−1 and f(2)=2; at least one root exists.</p>
+<h3 id="exercise-03--bisection-first-midpoint">Exercise 03 — Bisection first midpoint</h3>
+<p><strong>Problem:</strong> [1,2].</p>
+<p><strong>Worked solution:</strong> m=1.5; f(m)=.25, so retain [1,1.5].</p>
+<h3 id="exercise-04--bisection-second-midpoint">Exercise 04 — Bisection second midpoint</h3>
+<p><strong>Problem:</strong> [1,1.5].</p>
+<p><strong>Worked solution:</strong> m=1.25; f(m)=−.4375, so retain [1.25,1.5].</p>
+<h3 id="exercise-05--bisection-width">Exercise 05 — Bisection width</h3>
+<p><strong>Problem:</strong> Initial width 1, 10 interval halvings.</p>
+<p><strong>Worked solution:</strong> Width=1/1024.</p>
+<h3 id="exercise-06--midpoint-error">Exercise 06 — Midpoint error</h3>
+<p><strong>Problem:</strong> Initial width 1, 10 interval halvings.</p>
+<p><strong>Worked solution:</strong> Error ≤1/2048 for a root in the bracket.</p>
+<h3 id="exercise-07--exact-endpoint">Exercise 07 — Exact endpoint</h3>
+<p><strong>Problem:</strong> f(x)=x−1, [1,2].</p>
+<p><strong>Worked solution:</strong> Root 1 with zero iterations.</p>
+<h3 id="exercise-08--no-bracket">Exercise 08 — No bracket</h3>
+<p><strong>Problem:</strong> f(x)=x²+1, [−1,1].</p>
+<p><strong>Worked solution:</strong> No real root; endpoints do not bracket a sign change.</p>
+<h3 id="exercise-09--even-multiplicity">Exercise 09 — Even multiplicity</h3>
+<p><strong>Problem:</strong> f(x)=(x−1)², [0,2].</p>
+<p><strong>Worked solution:</strong> A root exists but no endpoint sign change.</p>
+<h3 id="exercise-10--discontinuity">Exercise 10 — Discontinuity</h3>
+<p><strong>Problem:</strong> f(x)=1/x on [−1,1].</p>
+<p><strong>Worked solution:</strong> Endpoint signs differ, but function is discontinuous and has no root.</p>
+<h3 id="exercise-11--newton-formula">Exercise 11 — Newton formula</h3>
+<p><strong>Problem:</strong> f(x)=x²−2.</p>
+<p><strong>Worked solution:</strong> x_new=x−(x²−2)/(2x).</p>
+<h3 id="exercise-12--newton-first-step">Exercise 12 — Newton first step</h3>
+<p><strong>Problem:</strong> x0=1, f=x²−2.</p>
+<p><strong>Worked solution:</strong> x1=1.5.</p>
+<h3 id="exercise-13--newton-second-step">Exercise 13 — Newton second step</h3>
+<p><strong>Problem:</strong> x1=1.5, f=x²−2.</p>
+<p><strong>Worked solution:</strong> x2=1.5−.25/3≈1.416667.</p>
+<h3 id="exercise-14--newton-zero-derivative">Exercise 14 — Newton zero derivative</h3>
+<p><strong>Problem:</strong> f=x²+1 at x=0.</p>
+<p><strong>Worked solution:</strong> Derivative 0; cannot compute Newton step.</p>
+<h3 id="exercise-15--newton-domain">Exercise 15 — Newton domain</h3>
+<p><strong>Problem:</strong> Discount rate r&gt;−1.</p>
+<p><strong>Worked solution:</strong> Reject iterates at or below −1.</p>
+<h3 id="exercise-16--secant-formula">Exercise 16 — Secant formula</h3>
+<p><strong>Problem:</strong> Two points (x0,f0),(x1,f1).</p>
+<p><strong>Worked solution:</strong> x2=x1−f1(x1−x0)/(f1−f0).</p>
+<h3 id="exercise-17--secant-denominator">Exercise 17 — Secant denominator</h3>
+<p><strong>Problem:</strong> f1=f0.</p>
+<p><strong>Worked solution:</strong> Zero secant slope; step undefined.</p>
+<h3 id="exercise-18--irr-function">Exercise 18 — IRR function</h3>
+<p><strong>Problem:</strong> Cash flows [−100,110].</p>
+<p><strong>Worked solution:</strong> f(r)=−100+110/(1+r).</p>
+<h3 id="exercise-19--irr-root">Exercise 19 — IRR root</h3>
+<p><strong>Problem:</strong> Same cash flows.</p>
+<p><strong>Worked solution:</strong> r=.10.</p>
+<h3 id="exercise-20--bond-yield-equation">Exercise 20 — Bond yield equation</h3>
+<p><strong>Problem:</strong> Bond model P(y), observed Pm.</p>
+<p><strong>Worked solution:</strong> Solve P(y)−Pm=0.</p>
+<h3 id="exercise-21--multiple-irr">Exercise 21 — Multiple IRR</h3>
+<p><strong>Problem:</strong> Cash flows [−100,230,−132].</p>
+<p><strong>Worked solution:</strong> Both 10% and 20% solve NPV=0.</p>
+<h3 id="exercise-22--npv-domain">Exercise 22 — NPV domain</h3>
+<p><strong>Problem:</strong> Integer-period discounting, r=−1.</p>
+<p><strong>Worked solution:</strong> Undefined due to zero discount base.</p>
+<h3 id="exercise-23--residual">Exercise 23 — Residual</h3>
+<p><strong>Problem:</strong> f(x)=x²−2, x=1.4.</p>
+<p><strong>Worked solution:</strong> Residual=−.04.</p>
+<h3 id="exercise-24--root-error">Exercise 24 — Root error</h3>
+<p><strong>Problem:</strong> x=1.4, true root √2.</p>
+<p><strong>Worked solution:</strong> Absolute error≈.0142136.</p>
+<h3 id="exercise-25--residual-vs-error">Exercise 25 — Residual vs error</h3>
+<p><strong>Problem:</strong> Very flat f near root.</p>
+<p><strong>Worked solution:</strong> Small residual need not mean small root error.</p>
+<h3 id="exercise-26--tolerance-scaling">Exercise 26 — Tolerance scaling</h3>
+<p><strong>Problem:</strong> Price residual $0.01 on $1 vs $1bn.</p>
+<p><strong>Worked solution:</strong> Relative importance differs; specify units.</p>
+<h3 id="exercise-27--convergence">Exercise 27 — Convergence</h3>
+<p><strong>Problem:</strong> Bisection with valid bracket.</p>
+<p><strong>Worked solution:</strong> Converges linearly.</p>
+<h3 id="exercise-28--newton-speed">Exercise 28 — Newton speed</h3>
+<p><strong>Problem:</strong> Near simple root with smooth f and good start.</p>
+<p><strong>Worked solution:</strong> Often quadratic local convergence.</p>
+<h3 id="exercise-29--secant-speed">Exercise 29 — Secant speed</h3>
+<p><strong>Problem:</strong> Near simple root under suitable conditions.</p>
+<p><strong>Worked solution:</strong> Superlinear local convergence, order ≈1.618.</p>
+<h3 id="exercise-30--multiple-roots">Exercise 30 — Multiple roots</h3>
+<p><strong>Problem:</strong> f=(x−1)².</p>
+<p><strong>Worked solution:</strong> Newton convergence may slow; no sign change.</p>
+<h3 id="exercise-31--stagnation">Exercise 31 — Stagnation</h3>
+<p><strong>Problem:</strong> Iterate no longer changes due to precision.</p>
+<p><strong>Worked solution:</strong> Inspect residual and return failure if unmet.</p>
+<h3 id="exercise-32--maximum-iterations">Exercise 32 — Maximum iterations</h3>
+<p><strong>Problem:</strong> Solver reaches limit without acceptable root.</p>
+<p><strong>Worked solution:</strong> Report nonconvergence; do not silently certify.</p>
+<h3 id="exercise-33--root-uniqueness">Exercise 33 — Root uniqueness</h3>
+<p><strong>Problem:</strong> Sign-changing bracket.</p>
+<p><strong>Worked solution:</strong> Guarantees existence under continuity, not uniqueness.</p>
+<h3 id="exercise-34--initial-guess">Exercise 34 — Initial guess</h3>
+<p><strong>Problem:</strong> Newton on nonconvex function.</p>
+<p><strong>Worked solution:</strong> Different guesses can converge to different roots.</p>
+<h3 id="exercise-35--numerical-overflow">Exercise 35 — Numerical overflow</h3>
+<p><strong>Problem:</strong> NPV with a negative rate close to −1.</p>
+<p><strong>Worked solution:</strong> Use domain bounds and guard nonfinite values.</p>
+<h3 id="exercise-36--finite-differences">Exercise 36 — Finite differences</h3>
+<p><strong>Problem:</strong> Approximate f′(x) with [f(x+h)−f(x−h)]/(2h).</p>
+<p><strong>Worked solution:</strong> Trade truncation error against roundoff.</p>
+<h3 id="exercise-37--scipy-brentq">Exercise 37 — SciPy brentq</h3>
+<p><strong>Problem:</strong> Continuous function and opposite endpoint signs.</p>
+<p><strong>Worked solution:</strong> Suitable safeguarded bracketed root method.</p>
+<h3 id="exercise-38--scipy-newton">Exercise 38 — SciPy newton</h3>
+<p><strong>Problem:</strong> Derivative supplied and suitable initial guess.</p>
+<p><strong>Worked solution:</strong> May be fast, but requires domain and convergence checks.</p>
+<h3 id="exercise-39--validation">Exercise 39 — Validation</h3>
+<p><strong>Problem:</strong> Root r returned for IRR.</p>
+<p><strong>Worked solution:</strong> Recompute NPV(r), check domain and all plausible roots.</p>
+<h3 id="exercise-40--auditability">Exercise 40 — Auditability</h3>
+<p><strong>Problem:</strong> Numerical solver result.</p>
+<p><strong>Worked solution:</strong> Record bracket, tolerance, iterations, residual, method, inputs, and code revision.</p>
+<h2 id="20-troubleshooting">20. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Corrective action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No bracket sign change</td>
+<td>Root absent, even multiplicity, or poor bracket</td>
+<td>Inspect function and domain</td>
+</tr>
+<tr class="even">
+<td>Sign change but no root</td>
+<td>Discontinuity or singularity</td>
+<td>Check continuity before bracketing</td>
+</tr>
+<tr class="odd">
+<td>Newton derivative zero</td>
+<td>Flat point or invalid starting guess</td>
+<td>Choose another start or bracketed method</td>
+</tr>
+<tr class="even">
+<td>Newton leaves rate domain</td>
+<td>Unconstrained step</td>
+<td>Use bounds or safeguarded solver</td>
+</tr>
+<tr class="odd">
+<td>Secant denominator zero</td>
+<td>Equal function values</td>
+<td>Restart or use bracketed method</td>
+</tr>
+<tr class="even">
+<td>Different IRR results</td>
+<td>Multiple roots</td>
+<td>Inspect NPV across plausible rates</td>
+</tr>
+<tr class="odd">
+<td>Residual small but root uncertain</td>
+<td>Ill-conditioned equation</td>
+<td>Sensitivity analysis and stronger checks</td>
+</tr>
+<tr class="even">
+<td>Solver stops at iteration limit</td>
+<td>Nonconvergence</td>
+<td>Report failure; revise method and tolerances</td>
+</tr>
+<tr class="odd">
+<td>Nonfinite function value</td>
+<td>Overflow or invalid discounting</td>
+<td>Validate inputs and scale</td>
+</tr>
+<tr class="even">
+<td>Code exists but runtime evidence absent</td>
+<td>QA deferred</td>
+<td>Execute and record tests during QA</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="21-publication-status">21. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.4 — Solving Yield and IRR Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html">SciPy root_scalar</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html">SciPy brentq</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://fncbook.com/rootproblem/">Driscoll and Braun, Fundamentals of Numerical Computation, scalar root problem</a></li>
+<li><a href="https://fncbook.com/newton/">Driscoll and Braun, Fundamentals of Numerical Computation, Newton iteration</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="17.02-closed-form-vs-numerical-solutions.html">Previous · 17.2 — Closed-Form vs. Numerical Solutions</a><a href="17.04-solving-yield-and-irr-problems.html">Next · 17.4 — Solving Yield and IRR Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

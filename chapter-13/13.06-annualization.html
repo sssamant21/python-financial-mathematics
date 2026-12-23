@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.6 — Annualization</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="136--annualization">13.6 — Annualization</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Convert cumulative returns into equivalent annual-effective rates; reverse annualization; annualize periodic and irregularly timed returns; distinguish annual-effective and nominal quoted rates; handle losses, total-loss boundaries, and day-count conventions; and validate calculations with Python.</p>
+<h2 id="1-what-annualization-means">1. What annualization means</h2>
+<p>A return of 8% earned over one month is not directly comparable to a return of 8% earned over one year. <strong>Annualization</strong> expresses a measured holding-period return as a <em>constant equivalent compound rate per year</em>.</p>
+<p>It does <strong>not</strong> assert that the investment actually earned that rate every year, and it is not a forecast of future performance.</p>
+<p>Let R_T be the cumulative effective return over T years, with T&gt;0. If the gross return factor is positive:</p>
+<p><strong>1+R_T=(1+r_a)^T</strong>.</p>
+<p>Solving for the annual-effective rate:</p>
+<p><strong>r_a=(1+R_T)^(1/T)−1</strong>.</p>
+<p>For computational accuracy near zero, use:</p>
+<p><strong>r_a=expm1[log1p(R_T)/T]</strong>.</p>
+<p>This requires R_T&gt;−1. At the −100% total-loss boundary, the compound-equivalent annual rate can be assigned −100% for any positive horizon, but the logarithmic implementation needs an explicit special case.</p>
+<h2 id="2-worked-example--two-year-growth">2. Worked example — Two-year growth</h2>
+<p>An investment grows from $10,000 to $12,100 over exactly two years.</p>
+<p><strong>Cumulative return = 12,100/10,000−1=21%.</strong></p>
+<p><strong>Annualized return = (1.21)^(1/2)−1=10%.</strong></p>
+<p>Check: $10,000×1.10²=$12,100.</p>
+<p>The annualized 10% is a <em>geometric equivalent</em>. Actual year-by-year returns might have been +25% and −3.2%, which also compound to +21%.</p>
+<h2 id="3-worked-example--six-month-gain">3. Worked example — Six-month gain</h2>
+<p>An investment gains 5% over half a year.</p>
+<p><strong>Annualized effective return = (1.05)²−1=10.25%.</strong></p>
+<p>Multiplying 5% by two gives 10%, which is a <em>simple linear extrapolation</em>, not the equivalent compounded annual rate.</p>
+<p>Annualizing a short period magnifies observed gains or losses and can produce misleading impressions of stability or repeatability. This is a hypothetical equivalent rate for teaching. For performance subject to the GIPS Standards for Firms, Provision 2.A.12 requires reporting the actual return without annualizing periods shorter than one year. In that context the six-month return is 5%, not 10.25%. The short-horizon project calculations below are analytical comparisons, not GIPS-compliant reported performance.</p>
+<h2 id="4-worked-example--multi-year-loss">4. Worked example — Multi-year loss</h2>
+<p>An investment loses 19% over two years.</p>
+<p><strong>Gross factor = 0.81</strong>.</p>
+<p><strong>Annualized return = sqrt(0.81)−1=−10%.</strong></p>
+<p>The arithmetic average of the cumulative loss, −19%/2=−9.5%, does not reproduce the ending wealth under compounding.</p>
+<h2 id="5-reversing-annualization">5. Reversing annualization</h2>
+<p>Given an annual-effective return r_a over T years:</p>
+<p><strong>R_T=(1+r_a)^T−1</strong>.</p>
+<p>For 10% annual-effective growth over three years:</p>
+<p><strong>R_3=(1.10)^3−1=33.1%.</strong></p>
+<p>For −10% per year over two years:</p>
+<p><strong>R_2=(0.90)^2−1=−19%.</strong></p>
+<p>Annualization and deannualization should be inverse operations, within numerical tolerance and consistent domain assumptions.</p>
+<h2 id="6-regularly-spaced-observations">6. Regularly spaced observations</h2>
+<p>Suppose there are n returns R_1,…,R_n, each covering one of k equal-length periods per year. The cumulative factor is:</p>
+<p><strong>G=∏[i=1..n](1+R_i)</strong>.</p>
+<p>The equivalent annual-effective rate is:</p>
+<p><strong>r_a=G^(k/n)−1</strong>.</p>
+<p>For strictly positive gross factors, the numerically stable form is:</p>
+<p><strong>r_a=expm1[(k/n)Σlog1p(R_i)]</strong>.</p>
+<p>Common <em>conventions</em>, not universal facts, include 12 monthly observations or 252 trading days per year. The correct frequency depends on the return observations, calendar, asset, and reporting policy.</p>
+<h3 id="worked-example--two-quarterly-returns">Worked example — Two quarterly returns</h3>
+<p>An investment gains 3% in Q1 and loses 1% in Q2.</p>
+<p><strong>G=1.03×0.99=1.0197</strong>.</p>
+<p>Two quarters represent half a year under an equal-quarter convention.</p>
+<p><strong>Annualized return = (1.0197)²−1 ≈ 3.9788%.</strong></p>
+<p>This is an equivalent annual rate for the observed six-month window, not an estimate guaranteed to persist.</p>
+<h2 id="7-irregular-time-intervals-and-day-counts">7. Irregular time intervals and day counts</h2>
+<p>When observations span unequal intervals, do not blindly assume each observation represents one month or one quarter. Determine the elapsed time between the beginning and ending valuation dates.</p>
+<p>One simple, explicit convention is:</p>
+<p><strong>T = actual elapsed calendar days / 365</strong>.</p>
+<p>Then:</p>
+<p><strong>r_a=(1+R_T)^(365/days)−1</strong>.</p>
+<p>This is an <strong>Actual/365 Fixed</strong> convention for this educational model. Other financial products or performance standards may use Actual/Actual, 30/360, business-day counts, or precisely defined time-weighted conventions. A choice of convention can change the result.</p>
+<h3 id="worked-example--90-day-gain">Worked example — 90-day gain</h3>
+<p>A cumulative 2% gain over 90 actual calendar days gives:</p>
+<p><strong>r_a=(1.02)^(365/90)−1≈8.362%.</strong></p>
+<p>This is a mechanically annualized rate; the uncertainty of projecting 90 days of realized performance over a full year can be substantial.</p>
+<h2 id="8-annualized-log-returns">8. Annualized log returns</h2>
+<p>The cumulative log return is:</p>
+<p><strong>L=ln(1+R_T)</strong>.</p>
+<p>For T years, annualized log growth is:</p>
+<p><strong>g_a=L/T</strong>.</p>
+<p>The equivalent annual-effective simple return is:</p>
+<p><strong>r_a=exp(g_a)−1</strong>.</p>
+<p>For 21% cumulative over two years:</p>
+<p><strong>g_a=ln(1.21)/2=ln(1.10)≈0.09531018</strong>.</p>
+<p>The annual-effective rate is <strong>10%</strong>, not 9.5310%. Log and simple annual rates use different numerical conventions.</p>
+<h2 id="9-annual-effective-versus-nominal-annual-rates">9. Annual-effective versus nominal annual rates</h2>
+<p>Annualization of investment performance normally produces an <strong>effective annual compound rate</strong>, unless another convention is explicitly specified.</p>
+<p>A nominal annual rate j compounded m times per year produces:</p>
+<p><strong>EAR=(1+j/m)^m−1</strong>.</p>
+<p>At 6% nominal with semiannual compounding:</p>
+<p><strong>EAR=(1.03)²−1=6.09%.</strong></p>
+<p>Conversely:</p>
+<p><strong>j=m[(1+EAR)^(1/m)−1]</strong>.</p>
+<p>For EAR=6.09% and m=2, the corresponding nominal semiannual-compounded rate is <strong>6%</strong>.</p>
+<p>The nominal annual rate is a quotation convention. It should not be silently substituted for an effective annual investment return.</p>
+<h2 id="10-annualized-return-versus-volatility">10. Annualized return versus volatility</h2>
+<p>A common mistake is to apply the same annualization rule to <strong>returns</strong> and <strong>volatility</strong>.</p>
+<p>For a constant compounded-growth interpretation, annualized return uses geometric compounding. Under suitable assumptions about independent, identically distributed period returns, standard deviation of returns is often scaled by <strong>sqrt(k)</strong>, not compounded as a return.</p>
+<p>That volatility scaling is assumption-dependent; autocorrelation, changing volatility, overlapping observations, and fat tails can invalidate a simple square-root-of-time approximation. Chapter 13.11 covers volatility in detail.</p>
+<h2 id="11-total-loss-and-invalid-data-boundaries">11. Total-loss and invalid-data boundaries</h2>
+<ul>
+<li><strong>R_T=−100%:</strong> ending gross factor is zero; assign −100% annual-equivalent rate only with an explicit long-only total-loss policy.</li>
+<li><strong>R_T below −100%:</strong> invalid in the introductory unlevered wealth-ratio model.</li>
+<li><strong>T≤0:</strong> annualization is undefined.</li>
+<li><strong>Missing or non-finite values:</strong> reject or investigate; do not silently impute.</li>
+<li><strong>Short time windows:</strong> annualized figures can be mathematically correct but economically unstable.</li>
+<li><strong>Mixed periods:</strong> normalize the timing convention before comparing observations.</li>
+</ul>
+<h2 id="12-python-hands-on-lab">12. Python hands-on lab</h2>
+<p>Save the following as <strong>annualization.py</strong> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python annualization.py
+python -m compileall -q annualization.py</code></pre>
+<p>Use Python 3.9 or later and its standard library; no prior listing or external data is needed. Date-based annualization accepts calendar dates rather than timestamps. Inputs use their decimal text, and periodic inputs are all validated before applying the total-loss policy. Rational factors and high-precision Decimal powers precede checked float reporting. The lab covers cumulative annualization, inverse transformations, periodic-return annualization, date-based elapsed years, and nominal/effective rate conversions. It contains <strong>12 reference unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from __future__ import annotations
+import math
+import unittest
+from typing import Callable, Sequence, Union
+from datetime import date, datetime
+from decimal import (Context, Decimal, DecimalException, localcontext,
+                     ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow)
+from fractions import Fraction
+
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Union[Fraction, Decimal, float], label: str) -&gt; float:
+    try:
+        if 0&lt;abs(Fraction(value))&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def finite_number(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def _return(value: float) -&gt; Fraction:
+    r=_number(value,"return",signed=True)
+    if r&lt;-1:
+        raise ValueError("gross return cannot be negative in this model")
+    return r
+
+def _reported_return(value: Union[Fraction, Decimal, float]) -&gt; float:
+    result=_report(value,"return")
+    if value&gt;-1 and result==-1:
+        raise ValueError("positive gross return rounds to total loss")
+    return result
+
+def _linked(returns: Sequence[float]) -&gt; tuple[Fraction, int]:
+    factors=[1+_return(r) for r in returns]
+    if not factors:
+        raise ValueError("returns required")
+    return math.prod(factors, start=Fraction(1)),len(factors)
+
+def _equivalent(factor: Fraction, years: Fraction, scale: int = 1) -&gt; float:
+    try:
+        with localcontext(Context(prec=750, rounding=ROUND_HALF_EVEN,
+                                  Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                                  flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])):
+            g=Decimal(factor.numerator)/Decimal(factor.denominator)
+            t=Decimal(years.numerator)/Decimal(years.denominator)
+            result=(g.ln()/t).exp()-1
+            if result==-1 or (result==0 and factor!=1):
+                raise ValueError("return outside supported precision")
+            result*=scale
+    except DecimalException as exc:
+        raise ValueError("equivalent return outside supported range") from exc
+    report=_report(result,"equivalent return")
+    if report&lt;=-scale:
+        raise ValueError("reported rate is outside the supported domain")
+    return report
+
+def finite(x: float, name: str) -&gt; None:
+    _number(x,name,signed=True)
+
+def annualize_cumulative(total_return: float, years: float) -&gt; float:
+    r=_return(total_return)
+    t=_number(years,"years",positive=True)
+    return -1.0 if r==-1 else _equivalent(1+r,t)
+
+def deannualize(annual_return: float, years: float) -&gt; float:
+    r=_return(annual_return)
+    t=_number(years,"years",positive=True)
+    return -1.0 if r==-1 else _equivalent(1+r,1/t)
+
+def annualize_periods(returns: Sequence[float], periods_per_year: float) -&gt; float:
+    frequency=_number(periods_per_year,"periods per year",positive=True)
+    factor,count=_linked(returns)
+    return -1.0 if factor==0 else _equivalent(factor,count/frequency)
+
+def _elapsed(start: date, end: date) -&gt; Fraction:
+    if type(start) is not date or type(end) is not date or end&lt;=start:
+        raise ValueError("ordered calendar dates required")
+    return Fraction((end-start).days,365)
+
+def years_actual_365(start: date, end: date) -&gt; float:
+    return _report(_elapsed(start,end),"elapsed years")
+
+def annualize_dates(total_return: float, start: date, end: date) -&gt; float:
+    r=_return(total_return)
+    t=_elapsed(start,end)
+    return -1.0 if r==-1 else _equivalent(1+r,t)
+
+def _frequency(frequency: int) -&gt; None:
+    if type(frequency) is not int or frequency&lt;=0:
+        raise ValueError("positive integer frequency required")
+
+def nominal_apr_from_effective(effective_annual: float, frequency: int) -&gt; float:
+    _frequency(frequency)
+    r=_return(effective_annual)
+    if r==-1:
+        raise ValueError("positive effective gross factor required")
+    return _equivalent(1+r,Fraction(frequency),frequency)
+
+def effective_from_nominal(nominal_apr: float, frequency: int) -&gt; float:
+    _frequency(frequency)
+    base=1+_number(nominal_apr,"nominal rate",signed=True)/frequency
+    if base&lt;=0:
+        raise ValueError("invalid compounding base")
+    return _equivalent(base,Fraction(1,frequency))
+
+class AnnualizationTests(unittest.TestCase):
+    def test_01_two_year(self) -&gt; None:self.assertAlmostEqual(annualize_cumulative(.21,2),.1)
+    def test_02_one_year(self) -&gt; None:self.assertAlmostEqual(annualize_cumulative(.08,1),.08)
+    def test_03_half_year(self) -&gt; None:self.assertAlmostEqual(annualize_cumulative(.05,.5),.1025)
+    def test_04_loss(self) -&gt; None:self.assertAlmostEqual(annualize_cumulative(-.19,2),-.1)
+    def test_05_total_loss(self) -&gt; None:self.assertEqual(annualize_cumulative(-1,2),-1)
+    def test_06_inverse(self) -&gt; None:self.assertAlmostEqual(deannualize(.1,2),.21)
+    def test_07_periods(self) -&gt; None:self.assertAlmostEqual(annualize_periods([.1,.1],1),.1)
+    def test_08_daily(self) -&gt; None:self.assertAlmostEqual(annualize_periods([.001]*252,252),(1.001)**252-1)
+    def test_09_dates(self) -&gt; None:self.assertAlmostEqual(years_actual_365(date(2025,1,1),date(2026,1,1)),1)
+    def test_10_nominal(self) -&gt; None:self.assertAlmostEqual(effective_from_nominal(.06,2),.0609)
+    def test_11_roundtrip(self) -&gt; None:self.assertAlmostEqual(nominal_apr_from_effective(.0609,2),.06)
+    def test_12_invalid(self) -&gt; None:
+        cases: list[Callable[[], object]] = [lambda:annualize_cumulative(.1,0),lambda:annualize_cumulative(-1.1,2),
+               lambda:annualize_periods([],252),lambda:annualize_periods([.1],0),
+               lambda:years_actual_365(date(2026,1,1),date(2025,1,1)),
+               lambda:effective_from_nominal(-3,2)]
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(ValueError): annualize_periods([-1,float("nan")],252)
+        with self.assertRaises(ValueError): years_actual_365(datetime(2025,1,1),datetime(2025,4,1,12))
+
+if __name__=='__main__':
+    print('21% over 2 years:',f'{annualize_cumulative(.21,2):.4%}')
+    print('5% over 6 months:',f'{annualize_cumulative(.05,.5):.4%}')
+    print('6% nominal semiannual:',f'{effective_from_nominal(.06,2):.4%}')
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="13-exercises-with-worked-solutions">13. Exercises with worked solutions</h2>
+<ol type="1">
+<li><strong>One-year return:</strong> 8% over one year. <strong>Solution:</strong> Annualized 8%.</li>
+<li><strong>Two-year gain:</strong> 21% over two years. <strong>Solution:</strong> sqrt(1.21)−1=10%.</li>
+<li><strong>Two-year gain:</strong> 44% over two years. <strong>Solution:</strong> sqrt(1.44)−1=20%.</li>
+<li><strong>Six-month gain:</strong> 5% over half a year. <strong>Solution:</strong> 1.05²−1=10.25%.</li>
+<li><strong>Two-year loss:</strong> −19% over two years. <strong>Solution:</strong> sqrt(0.81)−1=−10%.</li>
+<li><strong>One-year loss:</strong> −8% over one year. <strong>Solution:</strong> −8%.</li>
+<li><strong>Three-year growth:</strong> 10% annual-effective over three years. <strong>Solution:</strong> 1.1³−1=33.1% cumulative.</li>
+<li><strong>Two-year loss:</strong> −10% annual-effective over two years. <strong>Solution:</strong> 0.9²−1=−19% cumulative.</li>
+<li><strong>Quarterly growth:</strong> +3%, then −1%. <strong>Solution:</strong> Cumulative 1.97%.</li>
+<li><strong>Quarterly annualization:</strong> Same two quarters. <strong>Solution:</strong> 1.0197²−1≈3.9788%.</li>
+<li><strong>Daily annualization:</strong> 0.1% every trading day for 252 days. <strong>Solution:</strong> 1.001^252−1≈28.64%.</li>
+<li><strong>Actual/365:</strong> 2% cumulative over 90 days. <strong>Solution:</strong> 1.02^(365/90)−1≈8.362%.</li>
+<li><strong>Log annualization:</strong> 21% over two years. <strong>Solution:</strong> ln(1.21)/2≈0.09531018 annual log growth.</li>
+<li><strong>Log to effective:</strong> Annual log growth ln(1.10). <strong>Solution:</strong> 10% annual-effective.</li>
+<li><strong>Nominal to effective:</strong> 6% nominal compounded semiannually. <strong>Solution:</strong> 6.09% EAR.</li>
+<li><strong>Effective to nominal:</strong> 6.09% EAR, semiannual compounding. <strong>Solution:</strong> 6% nominal.</li>
+<li><strong>Total loss:</strong> −100% cumulative over three years. <strong>Solution:</strong> −100% equivalent annual return under the stated long-only policy; log form undefined.</li>
+<li><strong>Invalid horizon:</strong> Why reject T=0? <strong>Solution:</strong> The exponent 1/T is undefined, so no finite annualization exists.</li>
+</ol>
+<h2 id="14-applied-mini-project--annualized-performance-comparison">14. Applied mini-project — Annualized performance comparison</h2>
+<p>You are reviewing four investment strategies:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th style="text-align: right;">Cumulative return</th>
+<th style="text-align: right;">Elapsed time</th>
+<th>Convention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">+21%</td>
+<td style="text-align: right;">2 years</td>
+<td>Actual two-year span</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">+5%</td>
+<td style="text-align: right;">6 months</td>
+<td>0.5 years</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">−19%</td>
+<td style="text-align: right;">2 years</td>
+<td>Actual two-year span</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">+2%</td>
+<td style="text-align: right;">90 days</td>
+<td>Actual/365 Fixed</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Calculate each strategy's annual-effective return.</li>
+<li>Rank strategies by cumulative return and by annualized return; explain why the rankings can differ.</li>
+<li>Reverse each annualized result to reconstruct the original cumulative return.</li>
+<li>Display the log-equivalent annual growth for strategies with positive gross factors.</li>
+<li>Label all horizons and day-count conventions.</li>
+<li>Explain why Strategy D's short observation window makes extrapolation risky.</li>
+<li>Produce a CSV-compatible audit table with input return, elapsed years, annual-effective return, and round-trip residual.</li>
+</ol>
+<p><strong>Worked checks:</strong> A=10%; B=10.25%; C=−10%; D≈8.362% annual-effective.</p>
+<p><strong>Acceptance criteria:</strong> Round-trip residuals are within 1e−10 in decimal-return units for finite valid inputs; all 12 reference tests pass; and output clearly distinguishes effective rates from nominal quoted rates.</p>
+<h2 id="15-production-and-sre-considerations">15. Production and SRE considerations</h2>
+<ul>
+<li>Record observation timestamps and the applicable time zone.</li>
+<li>Store the day-count convention alongside annualized metrics.</li>
+<li>Do not mix 252-trading-day and 365-calendar-day conventions without disclosure.</li>
+<li>Validate beginning and ending valuations and external cash-flow treatment.</li>
+<li>Handle total-loss events explicitly instead of feeding them to logarithms.</li>
+<li>Record whether results are gross or net of fees.</li>
+<li>Preserve unrounded values for calculations and reconciliation.</li>
+<li>Flag very short sample windows as potentially misleading when annualized.</li>
+<li>Include round-trip tests between annualized and cumulative return functions.</li>
+</ul>
+<h2 id="16-completion-and-next-section">16. Completion and next section</h2>
+<p>Annualization makes performance across unequal time horizons more comparable when its compounding and time conventions are explicit. It cannot remove differences in risk, liquidity, cash-flow timing, or sample reliability.</p>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 13.7 — Dividends and Total Return.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html">Eric Zivot — Return Calculations, §1.2 (annualization and compounding)</a></li>
+<li><a href="https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/">GIPS Standards Handbook for Firms — Provision 2.A.12 (sub-year reporting)</a></li>
+<li><a href="https://www.gipsstandards.org/">CFA Institute — GIPS standards publisher portal (background)</a></li>
+<li><a href="https://www.investor.gov/introduction-investing">SEC Investor.gov — Investing Basics</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime documentation</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and Python reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="13.05-multi-period-returns.html">Previous · 13.5 — Multi-Period Returns</a><a href="13.07-dividends-and-total-return.html">Next · 13.7 — Dividends and Total Return</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

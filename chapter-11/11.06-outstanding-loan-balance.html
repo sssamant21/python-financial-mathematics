@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>11.6 — Outstanding Loan Balance</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="116--outstanding-loan-balance">11.6 — Outstanding Loan Balance</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 11 — Loans, Mortgages, and Amortization<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define outstanding loan balance at a precise valuation date, derive prospective and retrospective balance formulas, reconcile the methods with amortization recurrences, estimate a principal-only payoff, and implement tested Python calculations.</p>
+<h2 id="1-what-does-outstanding-balance-mean">1. What does outstanding balance mean?</h2>
+<p>The <strong>outstanding principal balance</strong> is the principal still owed at a particular point in the repayment schedule. It is not the original amount borrowed, the sum of remaining payments, or necessarily the amount required for a legal payoff quote.</p>
+<p>For this chapter, B(k) denotes the outstanding balance <strong>immediately after the kth scheduled payment</strong>, with B(0) = L and B(n) = 0 for a fully amortizing loan.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Origination         Payment 1           Payment k             Payment n
+    |-------------------|-------------------|--------- ... ---------|
+   B(0)=L             B(1)                B(k)                 B(n)=0
+                                              ^
+                                     valuation immediately
+                                     after payment k</code></pre>
+<p>Interest accrued between payment dates, fees, escrow, and prepayment charges can cause a lender's payoff amount to differ from this modeled principal balance.</p>
+<h2 id="2-model-assumptions">2. Model assumptions</h2>
+<p>Assume L &gt; 0, a fixed nonnegative effective periodic interest rate r, n positive integer end-of-period level payments A, and no fees, rate changes, missed payments, or unscheduled principal reductions. These assumptions are important because the closed-form balance formulas depend on the original payment stream remaining unchanged.</p>
+<h2 id="3-the-level-payment-equation">3. The level-payment equation</h2>
+<p>The scheduled payment is:</p>
+<p><strong>A = Lr/[1-(1+r)^(-n)]</strong>, for r &gt; 0.</p>
+<p>At r = 0, <strong>A = L/n</strong>.</p>
+<p>The balance after payment k can be calculated using either future promised payments or past accumulated cash flows.</p>
+<h2 id="4-prospective-balance-method">4. Prospective balance method</h2>
+<p>Immediately after payment k, there are n-k payments remaining. Their present value at time k is:</p>
+<p><strong>B(k) = A × [1-(1+r)^(-(n-k))]/r</strong>, for r &gt; 0.</p>
+<p>For zero rate, <strong>B(k) = A(n-k)</strong>.</p>
+<p>The prospective method is especially intuitive: the balance is the present value of what remains to be paid. It also avoids subtracting two large accumulated quantities when the loan is close to maturity.</p>
+<h2 id="5-retrospective-balance-method">5. Retrospective balance method</h2>
+<p>Start with the original principal accumulated for k periods and subtract the accumulated value of the k payments already made:</p>
+<p><strong>B(k) = L(1+r)^k - A[(1+r)^k-1]/r</strong>, for r &gt; 0.</p>
+<p>At zero rate, <strong>B(k) = L-kA</strong>.</p>
+<p>This method answers the same question from the opposite direction: how much of the original obligation remains after accounting for all payments to date?</p>
+<p>The prospective and retrospective expressions are algebraically equivalent under the stated assumptions.</p>
+<h2 id="6-worked-example">6. Worked example</h2>
+<p>Consider a $10,000 loan at 0.5% effective monthly interest, repaid over 24 months.</p>
+<p><strong>A = 10000 × 0.005/[1-(1.005)^(-24)] ≈ $443.21.</strong></p>
+<p>Immediately after payment 12, there are 12 payments remaining:</p>
+<p><strong>B(12) = A × [1-(1.005)^(-12)]/0.005.</strong></p>
+<p>An independent calculation using the retrospective expression should give the same balance within floating-point tolerance. The Python lab prints approximately <strong>$5,149.58</strong> using the unrounded payment model.</p>
+<h2 id="7-connection-to-the-balance-recurrence">7. Connection to the balance recurrence</h2>
+<p>For each scheduled payment:</p>
+<p><strong>B(k) = B(k-1)(1+r)-A.</strong></p>
+<p>This recurrence provides a third way to validate a balance formula. Starting at B(0) = L, applying it k times should reproduce the closed-form balance.</p>
+<p>The interest component for period k is rB(k-1), while the principal component is A-rB(k-1). Both components must sum to A.</p>
+<h2 id="8-extra-principal-payments-and-payoff-estimates">8. Extra principal payments and payoff estimates</h2>
+<p>If a borrower makes an extra principal payment E <strong>immediately after</strong> scheduled payment k, the simplified principal balance becomes:</p>
+<p><strong>B_extra(k) = max(0, B(k)-E)</strong>, provided 0 ≤ E ≤ B(k).</p>
+<p>The lab compares the supplied amount with the computed unrounded balance without adding an absolute tolerance. This is an instantaneous principal adjustment, not a complete revised amortization schedule. After an extra payment, the lender may preserve the original payment and shorten the term, or recast payments under an agreed process. These choices change future interest and are covered later in the chapter.</p>
+<p>A real payoff quote can include accrued interest and contractual charges. Never label this simple principal-balance estimate as an official payoff amount.</p>
+<h2 id="9-numerical-considerations">9. Numerical considerations</h2>
+<p>For very small rates, direct evaluation of 1-(1+r)^(-m) may lose precision. The Python reference uses <code>math.log1p</code> and <code>math.expm1</code> to improve stability. The prospective code uses a ratio of remaining and original unit factors. The retrospective code retains the accumulated-value subtraction in a local higher-precision Decimal context and rejects severe cancellation rather than reporting an unreliable balance. Both return known opening and maturity endpoints directly. Nonzero results that underflow and nonfinite results are rejected; these are bounded numerical methods.</p>
+<p>Use full precision internally and round only for display. Actual amortization systems require a documented currency rounding policy.</p>
+<h2 id="10-hands-on-python-lab">10. Hands-on Python lab</h2>
+<p>Save as <code>outstanding_loan_balance.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python outstanding_loan_balance.py
+python -m compileall -q outstanding_loan_balance.py</code></pre>
+<p>The standard-library reference implementation includes payment calculation, prospective and retrospective balance functions, an extra-principal adjustment, and <strong>12 unit tests</strong> covering boundary values, formula reconciliation, zero rates, decreasing balances, remaining-payment PV, payoff, and input validation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Outstanding loan balances: prospective and retrospective valuation."""
+from __future__ import annotations
+from decimal import Decimal, DecimalException, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+import math
+from collections.abc import Callable
+import json
+import unittest
+
+def inputs(L: float, r: float, n: int, k: int) -&gt; None:
+    if isinstance(L,bool) or not isinstance(L,(int,float)) or not math.isfinite(L) or L&lt;=0:
+        raise ValueError("principal must be finite positive")
+    if isinstance(r,bool) or not isinstance(r,(int,float)) or not math.isfinite(r) or r&lt;0:
+        raise ValueError("rate must be finite nonnegative")
+    if isinstance(n,bool) or not isinstance(n,int) or n&lt;1:
+        raise ValueError("term must be positive integer")
+    if isinstance(k,bool) or not isinstance(k,int) or not 0&lt;=k&lt;=n:
+        raise ValueError("completed payments must be between 0 and term")
+
+def _positive(value: float, label: str) -&gt; float:
+    if not math.isfinite(value) or value &lt;= 0:
+        raise ValueError(f"{label} outside supported range")
+    return value
+
+def _loss(rate: float, periods: int) -&gt; float:
+    try:
+        return _positive(-math.expm1(-periods*math.log1p(rate)), "discount loss")
+    except OverflowError as exc:
+        raise ValueError("discount loss outside supported range") from exc
+
+def payment(L: float, r: float, n: int) -&gt; float:
+    inputs(L,r,n,0)
+    if r == 0:
+        value = L/n
+    elif n == 1:
+        value = L*(1+r)
+    else:
+        value = L*(r/_loss(r,n))
+    return _positive(value,"payment")
+
+def prospective_balance(L: float, r: float, n: int, k: int) -&gt; float:
+    inputs(L,r,n,k)
+    if k == 0:
+        return L
+    if k == n:
+        return 0.0
+    fraction = (n-k)/n if r == 0 else _loss(r,n-k)/_loss(r,n)
+    return _positive(L*fraction,"balance")
+
+def retrospective_balance(L: float, r: float, n: int, k: int) -&gt; float:
+    inputs(L,r,n,k)
+    if k == 0:
+        return L
+    if k == n:
+        return 0.0
+    if r == 0:
+        return _positive(L*((n-k)/n),"balance")
+    try:
+        with localcontext(Context(prec=750,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])) as ctx:
+            principal, rate = Decimal(L), Decimal(r)
+            base = 1 + rate
+            amount = principal*rate/(1-base**(-n))
+            growth = base**k
+            gross = principal*growth
+            remaining = gross-amount*(growth-1)/rate
+            if remaining &lt;= 0 or gross.adjusted()-remaining.adjusted() &gt; ctx.prec-30:
+                raise ValueError("retrospective cancellation outside supported range")
+            result = float(remaining)
+    except (DecimalException, OverflowError) as exc:
+        raise ValueError("retrospective balance outside supported range") from exc
+    return _positive(result,"balance")
+
+def balance_after_extra(L: float, r: float, n: int, k: int, extra: float) -&gt; float:
+    inputs(L,r,n,k)
+    if isinstance(extra,bool) or not isinstance(extra,(int,float)) or not math.isfinite(extra) or extra&lt;0:
+        raise ValueError("extra payment must be finite nonnegative")
+    b=prospective_balance(L,r,n,k)
+    if extra&gt;b:
+        raise ValueError("extra payment exceeds balance")
+    return b-extra
+
+class Tests(unittest.TestCase):
+    def test_01_start(self) -&gt; None: self.assertAlmostEqual(prospective_balance(1000,.01,12,0),1000)
+    def test_02_end(self) -&gt; None: self.assertEqual(prospective_balance(1000,.01,12,12),0)
+    def test_03_first_period(self) -&gt; None:
+        L,r,n=1000,.01,12
+        self.assertAlmostEqual(prospective_balance(L,r,n,1),L*(1+r)-payment(L,r,n))
+    def test_04_methods(self) -&gt; None:
+        for k in (0,1,3,6,11,12):
+            self.assertAlmostEqual(prospective_balance(1000,.01,12,k),retrospective_balance(1000,.01,12,k),places=7)
+    def test_05_zero_rate(self) -&gt; None: self.assertAlmostEqual(prospective_balance(1200,0,12,3),900)
+    def test_06_zero_rate_retrospective(self) -&gt; None: self.assertAlmostEqual(retrospective_balance(1200,0,12,3),900)
+    def test_07_decreasing(self) -&gt; None:
+        self.assertLess(prospective_balance(1000,.01,12,5),prospective_balance(1000,.01,12,4))
+    def test_08_remaining_pv(self) -&gt; None:
+        A=payment(1000,.01,12)
+        self.assertAlmostEqual(prospective_balance(1000,.01,12,5),sum(A/1.01**j for j in range(1,8)))
+    def test_09_extra(self) -&gt; None:
+        self.assertAlmostEqual(balance_after_extra(1000,.01,12,5,100),prospective_balance(1000,.01,12,5)-100)
+    def test_10_full_payoff(self) -&gt; None:
+        b=prospective_balance(1000,.01,12,5)
+        self.assertEqual(balance_after_extra(1000,.01,12,5,b),0)
+    def test_11_bad_k(self) -&gt; None:
+        with self.assertRaises(ValueError): prospective_balance(1000,.01,12,13)
+        with self.assertRaises(ValueError): prospective_balance(1000,.01,12,json.loads("1.5"))
+    def test_12_bad_extra(self) -&gt; None:
+        with self.assertRaises(ValueError): balance_after_extra(1000,.01,12,5,-1)
+        with self.assertRaises(ValueError): balance_after_extra(1000,.01,12,5,2000)
+        self.assertAlmostEqual(payment(.1,5e-324,1),.1)
+        self.assertAlmostEqual(prospective_balance(.1,5e-324,3,1),1/15)
+        self.assertEqual(prospective_balance(1e308,1,1,0),1e308)
+        self.assertEqual(retrospective_balance(1e308,1,1,0),1e308)
+        self.assertEqual(retrospective_balance(100,1,2000,2000),0)
+        self.assertTrue(math.isclose(retrospective_balance(1e308,0,10**18,10**18-1),1e290))
+        self.assertAlmostEqual(retrospective_balance(100,1,2001,2000),50)
+        cases: tuple[Callable[[], object], ...] = (lambda: payment(5e-324,0,2),
+                     lambda: payment(1e308,1,1),
+                     lambda: prospective_balance(5e-324,0,2,1),
+                     lambda: balance_after_extra(1e-12,0,1,0,2e-12),
+                     lambda: balance_after_extra(100,0,1,1,1e-10))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__=="__main__":
+    L,r,n=10000,.005,24
+    print("Payment:",round(payment(L,r,n),2))
+    print("Balance after 12 payments:",round(prospective_balance(L,r,n,12),2))
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-with-worked-answers">11. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is B(k)? <strong>Answer:</strong> Outstanding principal immediately after scheduled payment k.</li>
+<li><strong>Origination:</strong> What is B(0)? <strong>Answer:</strong> L.</li>
+<li><strong>Maturity:</strong> What is B(n) for a fully amortizing loan? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Prospective method:</strong> Write the formula for B(k). <strong>Answer:</strong> A[1-(1+r)^(-(n-k))]/r for r &gt; 0, or A(n-k) for r = 0.</li>
+<li><strong>Retrospective method:</strong> Write the alternative formula. <strong>Answer:</strong> L(1+r)^k-A[(1+r)^k-1]/r for r &gt; 0, or L-kA for r = 0.</li>
+<li><strong>Zero rate:</strong> Find B(3) on a $1,200, 12-period, zero-rate loan. <strong>Answer:</strong> $900.</li>
+<li><strong>Recurrence:</strong> State the balance update. <strong>Answer:</strong> B(k)=B(k-1)(1+r)-A.</li>
+<li><strong>Remaining payments:</strong> How many payments remain immediately after payment 5 of 24? <strong>Answer:</strong> 19.</li>
+<li><strong>Timing:</strong> Is B(5) measured before or after the fifth scheduled payment? <strong>Answer:</strong> After it.</li>
+<li><strong>Extra payment:</strong> If B(k)=$5,000 and extra principal E=$400 is paid immediately, what is the simplified new principal balance? <strong>Answer:</strong> $4,600.</li>
+<li><strong>Payoff quote:</strong> Why can a lender payoff quote exceed B(k)? <strong>Answer:</strong> Accrued interest and contractual fees or charges.</li>
+<li><strong>Validation:</strong> How can you verify the balance formula? <strong>Answer:</strong> Reconcile prospective and retrospective values and the period-by-period recurrence.</li>
+</ol>
+<h2 id="12-publication-status-and-next-section">12. Publication status and next section</h2>
+<p>The manuscript includes two balance derivations, a worked example, extra-payment interpretation, twelve exercises, and a twelve-test Python reference lab. Editorial review remains open.</p>
+<p><strong>Next:</strong> 11.7 — Amortization Schedules.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-payoff-amount-and-is-it-the-same-as-my-current-balance-en-205/">CFPB — Payoff amount versus outstanding balance</a></li>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-3-loan-amortization">OpenStax — Principles of Finance 2e, §8.3 Loan Amortization</a></li>
+<li><a href="https://www.consumerfinance.gov/owning-a-home/">CFPB — Owning a Home</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<p>The high-precision Decimal report uses an explicit local 750-digit context, fixing rounding, exponent range and traps independently of caller settings. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/v10-loan-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<nav class="reading" aria-label="Section navigation"><a href="11.05-interest-and-principal-components.html">Previous · 11.5 — Interest and Principal Components</a><a href="11.07-amortization-schedules.html">Next · 11.7 — Amortization Schedules</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

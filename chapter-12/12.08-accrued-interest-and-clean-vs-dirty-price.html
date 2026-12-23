@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>12.8 — Accrued Interest and Clean vs. Dirty Price</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="128--accrued-interest-and-clean-vs-dirty-price">12.8 — Accrued Interest and Clean vs. Dirty Price</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 12 — Fixed-Income Mathematics and Bond Analytics<br>
+<strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Calculate accrued coupon interest at settlement, distinguish quoted clean price from settlement dirty price, understand day-count conventions and quotation units, and verify an implementation using Python.</p>
+<h2 id="1-coupon-accrual-and-settlement">1. Coupon accrual and settlement</h2>
+<p>A fixed-coupon bond pays interest at contractual dates. If it changes hands between coupon dates, the buyer generally compensates the seller for coupon interest accrued since the previous coupon date. This accrued interest is a settlement adjustment rather than a separate issuer payment.</p>
+<p><strong>Dirty price = Clean price + Accrued interest.</strong></p>
+<p><strong>Clean price = Dirty price − Accrued interest.</strong></p>
+<p>Clean price is the quoted value excluding accrued coupon interest. Dirty (full) price includes accrued interest. Actual settlement cash may also include fees and other adjustments.</p>
+<h2 id="2-coupon-amount">2. Coupon amount</h2>
+<p>For face amount F, annual coupon rate c, and payment frequency m:</p>
+<p><strong>C = F × c / m.</strong></p>
+<p>A $1,000 bond with a 6% annual coupon and two payments per year pays <strong>$30</strong> per regular coupon period.</p>
+<h2 id="3-a-simplified-actualactual-coupon-period-calculation">3. A simplified Actual/Actual coupon-period calculation</h2>
+<p>Let d0 be the previous coupon date, d1 the next coupon date, and ds the settlement date. Assume d0 ≤ ds &lt; d1. Let A be actual calendar days from d0 to ds, and B actual days from d0 to d1.</p>
+<p><strong>Accrual fraction α = A/B.</strong></p>
+<p><strong>Accrued interest AI = C × A/B.</strong></p>
+<p>This is an educational regular-coupon-period Actual/Actual-style convention, <strong>not a universal implementation</strong> of Actual/Actual ICMA, Actual/Actual ISDA, or every bond's contractual basis.</p>
+<h2 id="4-worked-settlement-example">4. Worked settlement example</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Face value</td>
+<td>$1,000</td>
+</tr>
+<tr class="even">
+<td>Annual coupon rate</td>
+<td>6%</td>
+</tr>
+<tr class="odd">
+<td>Frequency</td>
+<td>Semiannual</td>
+</tr>
+<tr class="even">
+<td>Previous coupon</td>
+<td>January 1, 2026</td>
+</tr>
+<tr class="odd">
+<td>Settlement</td>
+<td>April 1, 2026</td>
+</tr>
+<tr class="even">
+<td>Next coupon</td>
+<td>July 1, 2026</td>
+</tr>
+<tr class="odd">
+<td>Clean price</td>
+<td>$1,020</td>
+</tr>
+</tbody>
+</table>
+</div><p>The coupon is <strong>$30</strong>. January 1 to July 1 is <strong>181 days</strong>; January 1 to April 1 is <strong>90 days</strong>.</p>
+<p><strong>α = 90/181 ≈ 0.49723757.</strong></p>
+<p><strong>AI = 30 × 90/181 ≈ $14.917127.</strong></p>
+<p><strong>Dirty price = 1020 + 14.917127 ≈ $1,034.917127</strong>, or <strong>$1,034.92</strong> when displayed to cents.</p>
+<p>Retain precision through the computation, rounding only as required by settlement rules.</p>
+<h2 id="5-price-quotation-units">5. Price quotation units</h2>
+<p>Bonds may be quoted per <strong>$100 of face amount</strong>, not as the full currency amount of a holding.</p>
+<p>For a clean quote of <strong>101.25 per $100 face</strong> on <strong>$250,000 face</strong>:</p>
+<p><strong>Clean cash value = 101.25/100 × 250000 = $253,125.</strong></p>
+<p>If accrued interest on the position is $3,750:</p>
+<p><strong>Dirty cash value = 253125 + 3750 = $256,875.</strong></p>
+<p>Do not add accrued interest denominated in dollars to a quote per $100 without converting units.</p>
+<h2 id="6-day-count-convention-comparison">6. Day-count convention comparison</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Convention</th>
+<th>General description</th>
+<th>Key caution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Actual/Actual</td>
+<td>Actual days with a convention-specific denominator</td>
+<td>ICMA and ISDA differ</td>
+</tr>
+<tr class="even">
+<td>Actual/360</td>
+<td>Actual days divided by 360</td>
+<td>Not interchangeable with Actual/Actual</td>
+</tr>
+<tr class="odd">
+<td>Actual/365 Fixed</td>
+<td>Actual days divided by 365</td>
+<td>Fixed denominator even in leap years</td>
+</tr>
+<tr class="even">
+<td>30/360</td>
+<td>Prescribed 30-day month rules</td>
+<td>US and European variants differ</td>
+</tr>
+</tbody>
+</table>
+</div><p>The bond's contractual and market convention governs the correct result. For example, FINRA Rule 11620 specifies a 360-day year with 30-day months for interest computations within its scope. If the regular January 1–July 1 example instead uses that 30/360 basis, April 1 is 90 of 180 modeled days and accrued interest is $15.00, rather than $14.917127. The simplified lab implements only the actual calendar-day fraction, not FINRA settlement rules.</p>
+<h2 id="7-clean-versus-dirty-in-bond-valuation">7. Clean versus dirty in bond valuation</h2>
+<p>A settlement-date present-value calculation using remaining payments typically produces a <strong>dirty/full theoretical price</strong>. Compare that result to the observed full settlement price. To compare with a clean market quote, subtract accrued interest using the appropriate convention.</p>
+<p>This distinction matters for yield-to-maturity calculations: solving a yield from a clean quote without accounting for accrued interest can produce an incorrect yield.</p>
+<h2 id="8-coupon-date-boundaries-and-special-cases">8. Coupon-date boundaries and special cases</h2>
+<p>Accrued interest is zero at the beginning of the modeled regular coupon period and increases toward the next coupon date. On the coupon date, the new period begins and the accrual balance normally resets.</p>
+<p>Real-world cases can differ for ex-coupon dates, irregular first or final coupons, floating-rate bonds, defaulted obligations, and holiday or settlement-calendar adjustments. The lab explicitly excludes the next coupon date from the current interval.</p>
+<h2 id="9-common-operational-mistakes">9. Common operational mistakes</h2>
+<ul>
+<li>Confusing clean quote with dirty settlement value.</li>
+<li>Applying the wrong day-count basis or coupon schedule.</li>
+<li>Mixing price per $100 par with the cash value of the full holding.</li>
+<li>Using trade date instead of the applicable settlement date.</li>
+<li>Double-counting the upcoming coupon.</li>
+<li>Rounding intermediate accrued-interest values.</li>
+<li>Applying regular-period formulas to irregular coupon periods.</li>
+</ul>
+<h2 id="10-python-hands-on-lab">10. Python hands-on lab</h2>
+<p>Save the code as <strong>accrued_interest.py</strong> and run <strong>python accrued_interest.py</strong> followed by <strong>python -m compileall -q accrued_interest.py</strong>.</p>
+<p>Use Python 3.9 or later and its standard library. Supply calendar date objects, not timestamps, and use the same currency units for clean price and accrued interest. The lab calculates using rational values from input decimal text and reports finite floats; extreme scales can lose information at float reporting. The program computes coupon payments, a simplified day fraction, accrued interest, clean and dirty prices, and includes <strong>12 unit tests</strong>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from datetime import date, datetime
+from fractions import Fraction
+import math
+import unittest
+from typing import Callable
+def _number(value: float, label: str, positive: bool = False, signed: bool = False) -&gt; Fraction:
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        raise ValueError(f"invalid {label}")
+    try:
+        finite=math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or (not signed and value&lt;0) or (positive and value==0):
+        raise ValueError(f"invalid {label}")
+    return Fraction(str(value))
+
+_MIN_FLOAT=Fraction(math.ulp(0.0))
+
+def _report(value: Fraction, label: str) -&gt; float:
+    try:
+        if 0&lt;abs(value)&lt;_MIN_FLOAT:
+            raise OverflowError
+        result=float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} outside supported range") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} outside supported range")
+    return result
+
+def _positive_int(value: float, label: str) -&gt; None:
+    if type(value) is not int or value&lt;=0:
+        raise ValueError(f"{label} must be a positive integer")
+
+def _coupon(face: float, rate: float, frequency: int) -&gt; Fraction:
+    _positive_int(frequency,"frequency")
+    return _number(face,"face",positive=True)*_number(rate,"rate")/frequency
+
+def coupon(face: float, rate: float, frequency: int = 2) -&gt; float:
+    return _report(_coupon(face,rate,frequency),"coupon")
+
+def _fraction(previous: date, next_date: date, settlement: date) -&gt; Fraction:
+    if not all(type(value) is date for value in (previous,next_date,settlement)):
+        raise TypeError("calendar dates required; timestamps are not supported")
+    if not previous&lt;=settlement&lt;next_date:
+        raise ValueError("settlement outside coupon period")
+    return Fraction((settlement-previous).days,(next_date-previous).days)
+
+def fraction(previous: date, next_date: date, settlement: date) -&gt; float:
+    return _report(_fraction(previous,next_date,settlement),"day fraction")
+
+def accrued(face: float, rate: float, frequency: int, previous: date, next_date: date, settlement: date) -&gt; float:
+    result=_coupon(face,rate,frequency)*_fraction(previous,next_date,settlement)
+    return _report(result,"accrued interest")
+
+def dirty(clean: float, interest: float) -&gt; float:
+    result=_number(clean,"clean price")+_number(interest,"interest")
+    return _report(result,"dirty price")
+
+def clean(full: float, interest: float) -&gt; float:
+    result=_number(full,"dirty price")-_number(interest,"interest")
+    if result&lt;0:
+        raise ValueError("interest exceeds dirty price")
+    return _report(result,"clean price")
+
+class Tests(unittest.TestCase):
+    def setUp(self) -&gt; None: self.p=date(2026,1,1);self.n=date(2026,7,1);self.s=date(2026,4,1)
+    def test_01_coupon(self) -&gt; None:self.assertEqual(coupon(1000,.06),30)
+    def test_02_start(self) -&gt; None:self.assertEqual(fraction(self.p,self.n,self.p),0)
+    def test_03_days(self) -&gt; None:self.assertEqual((self.n-self.p).days,181)
+    def test_04_elapsed(self) -&gt; None:self.assertEqual((self.s-self.p).days,90)
+    def test_05_fraction(self) -&gt; None:self.assertAlmostEqual(fraction(self.p,self.n,self.s),90/181)
+    def test_06_interest(self) -&gt; None:self.assertAlmostEqual(accrued(1000,.06,2,self.p,self.n,self.s),30*90/181)
+    def test_07_dirty(self) -&gt; None:self.assertEqual(dirty(1020,15),1035)
+    def test_08_clean(self) -&gt; None:self.assertEqual(clean(1035,15),1020)
+    def test_09_roundtrip(self) -&gt; None:
+        a=accrued(1000,.06,2,self.p,self.n,self.s)
+        self.assertAlmostEqual(clean(dirty(1020,a),a),1020)
+    def test_10_quarterly(self) -&gt; None:self.assertEqual(coupon(2000,.08,4),40)
+    def test_11_leap(self) -&gt; None:self.assertAlmostEqual(fraction(date(2024,1,1),date(2024,7,1),date(2024,4,1)),91/182)
+    def test_12_invalid(self) -&gt; None:
+        cases: tuple[Callable[[], object], ...] = (lambda:coupon(0,.06),lambda:coupon(1000,-.01),lambda:fraction(self.p,self.n,self.n),lambda:clean(10,20))
+        for fn in cases:
+            with self.assertRaises(ValueError):fn()
+        with self.assertRaises(TypeError):
+            fraction(datetime(2026,1,1),datetime(2026,7,1),datetime(2026,4,1,12))
+        with self.assertRaises(ValueError): dirty(1e308,1e308)
+        self.assertEqual(coupon(1e308,2,4),5e307)
+if __name__=='__main__':
+    p=date(2026,1,1);n=date(2026,7,1);s=date(2026,4,1)
+    ai=accrued(1000,.06,2,p,n,s)
+    print(f'Accrued interest: {ai:.6f}; dirty price: {dirty(1020,ai):.6f}')
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="11-exercises-with-worked-answers">11. Exercises with worked answers</h2>
+<ol type="1">
+<li><strong>Clean price:</strong> What does it exclude? <strong>Answer:</strong> Accrued coupon interest.</li>
+<li><strong>Dirty price:</strong> What does it include? <strong>Answer:</strong> Clean price plus accrued interest.</li>
+<li><strong>Identity:</strong> State the dirty-price formula. <strong>Answer:</strong> Dirty = Clean + AI.</li>
+<li><strong>Inverse:</strong> State the clean-price formula. <strong>Answer:</strong> Clean = Dirty − AI.</li>
+<li><strong>Coupon:</strong> Semiannual coupon on $1,000 at 6%? <strong>Answer:</strong> $30.</li>
+<li><strong>Period days:</strong> January 1 to July 1, 2026? <strong>Answer:</strong> 181 actual days.</li>
+<li><strong>Elapsed days:</strong> January 1 to April 1, 2026? <strong>Answer:</strong> 90 actual days.</li>
+<li><strong>Fraction:</strong> What is α? <strong>Answer:</strong> 90/181.</li>
+<li><strong>Accrual:</strong> What is AI? <strong>Answer:</strong> 30×90/181 ≈ $14.917127.</li>
+<li><strong>Dirty price:</strong> Clean $1,020 plus AI? <strong>Answer:</strong> Approximately $1,034.92.</li>
+<li><strong>Beginning of period:</strong> What is AI? <strong>Answer:</strong> Zero in the simplified model.</li>
+<li><strong>Quarterly coupon:</strong> Coupon on $2,000 at 8%? <strong>Answer:</strong> $40.</li>
+<li><strong>Quote conversion:</strong> 101.25 per $100 on $250,000 face? <strong>Answer:</strong> $253,125.</li>
+<li><strong>Settlement cash:</strong> Add $3,750 accrued to Exercise 13. <strong>Answer:</strong> $256,875.</li>
+<li><strong>Conventions:</strong> Are Actual/360 and Actual/Actual equivalent? <strong>Answer:</strong> No.</li>
+<li><strong>YTM input:</strong> Which price should settlement-date discounted cash flows generally match? <strong>Answer:</strong> Dirty/full price.</li>
+<li><strong>Rounding:</strong> When should rounding occur? <strong>Answer:</strong> At the final settlement step under applicable rules.</li>
+<li><strong>Coupon boundary:</strong> Why exclude the next coupon date from the current accrual interval? <strong>Answer:</strong> The new period starts on that date.</li>
+</ol>
+<h2 id="12-applied-mini-project--settlement-reconciliation">12. Applied mini-project — Settlement reconciliation</h2>
+<p>For the worked example, report the coupon schedule, actual elapsed days, coupon-period days, fraction, accrued interest, clean price, dirty price, and a reverse reconciliation. Repeat for multiple settlement dates within the same coupon period.</p>
+<p><strong>Acceptance criteria:</strong> $30 coupon, 90/181 fraction, approximately $14.917127 accrued, approximately $1,034.917127 dirty price, reverse reconciliation within floating-point tolerance, and 12 passing tests.</p>
+<h2 id="13-next-section">13. Next section</h2>
+<p>Editorial and claim-level review remain open.</p>
+<p><strong>Next:</strong> 12.9 — Duration.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.finra.org/rules-guidance/rulebooks/finra-rules/11620">FINRA Rule 11620 — Computation of Interest, paragraphs (a) and (b)</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/buying-a-marketable-security/">TreasuryDirect — Buying a Treasury Marketable Security, accrued-interest discussion</a></li>
+<li><a href="https://www.treasurydirect.gov/marketable-securities/">U.S. Treasury — Marketable Securities</a></li>
+<li><a href="https://www.finra.org/investors/investing/investment-products/bonds">FINRA — Bonds</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products">Investor.gov — Corporate Bonds</a></li>
+<li><a href="https://docs.python.org/3/library/datetime.html">Python datetime documentation</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest documentation</a></li>
+</ul>
+<p><em>Original educational manuscript and reference code.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="12.07-yield-and-price-relationships.html">Previous · 12.7 — Yield and Price Relationships</a><a href="12.09-duration.html">Next · 12.9 — Duration</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

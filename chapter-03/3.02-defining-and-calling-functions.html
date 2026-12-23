@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>3.2 — Defining and Calling Functions</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="32--defining-and-calling-functions">3.2 — Defining and Calling Functions</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
+<strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch03_review.md">Scoped review recorded</a>. Earlier approvals refer to manuscript history.<br>
+<strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
+<h2 id="321-purpose">3.2.1 Purpose</h2>
+<p>Section 3.1 explained why functions matter in financial computing. Functions turn meaningful financial operations into reusable computational components. This section explains the <code>def</code> statement, function names and bodies, indentation, calls and call expressions, execution order, repeated calls, function references versus invocations, and common definition/call errors. Parameters and arguments are developed in 3.3; return values in 3.4.</p>
+<p>The arithmetic snippets in this section are small teaching components for already validated inputs: finite compatible Decimal amounts and effective periodic rates greater than -1, nonnegative integer period counts (excluding Boolean values), matching currency and time units, and magnitudes for which the active Decimal context can represent the arithmetic. The examples do not enforce a complete public input or numerical contract; Section 3.14 develops a guarded library with a fixed context. Use the snippets in section order except for the explicitly isolated failing call in 3.2.14. The examples refer to ordinary synchronous functions, not generators or coroutines.</p>
+<blockquote>
+<p><strong>Understand what happens when Python defines a function and what happens when the program calls it.</strong></p>
+</blockquote>
+<h2 id="322-a-first-financial-function">3.2.2 A First Financial Function</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
+
+
+def show_future_value() -&gt; None:
+    present_value = Decimal("10000")
+    rate = Decimal("0.05")
+    periods = 10
+    value = present_value * (Decimal("1") + rate) ** periods
+    print(value)</code></pre>
+<p>Executing <code>def</code> creates a function object and binds <code>show_future_value</code> to it. The calculation inside the body is not executed merely because the function is defined. To execute it:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>show_future_value()</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>execute definition
+        ↓
+function object created
+        ↓
+name bound to function object
+
+later
+
+function call
+        ↓
+function body executes</code></pre>
+<h2 id="323-the-def-statement">3.2.3 The <code>def</code> Statement</h2>
+<p>A basic definition is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>def function_name() -&gt; None:
+    pass</code></pre>
+<p>Here <code>pass</code> is a valid no-operation placeholder; a bare undefined name such as statement would fail when called. The definition contains <code>def</code>, a function name, parameter list, colon, and indented function body. In formal Python terminology, the header ends with a colon and its associated indented <strong>suite</strong> forms the function body. Executing <code>def</code> creates a function object and binds its name; it does not normally execute the body.</p>
+<h2 id="324-function-names">3.2.4 Function Names</h2>
+<p>Function names are Python identifiers and should communicate financial intent. Prefer names such as <code>future_value</code>, <code>present_value</code>, <code>discount_factor</code>, <code>calculate_payment</code>, and <code>project_balance</code> over vague names such as <code>calc</code> or <code>process</code>.</p>
+<blockquote>
+<p><strong>Function names are part of financial-model communication.</strong></p>
+</blockquote>
+<h2 id="325-naming-conventions">3.2.5 Naming Conventions</h2>
+<p>Python commonly uses lowercase <code>snake_case</code> function names. Financial names should describe the operation or result. A name such as <code>calculate_return()</code> may be ambiguous because return could mean simple, logarithmic, annualized, total, or portfolio return. More specific names such as <code>calculate_simple_return()</code> can reduce ambiguity. A good name improves readability but does not fully specify the financial model.</p>
+<h2 id="326-the-function-body">3.2.6 The Function Body</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from decimal import Decimal
+
+
+def show_balance() -&gt; None:
+    balance = Decimal("12500")
+    print(balance)</code></pre>
+<p>The indented statements belong to the function. Indentation has structural meaning in Python; it is not merely visual formatting.</p>
+<h2 id="327-indentation-is-part-of-python-syntax">3.2.7 Indentation Is Part of Python Syntax</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
+
+
+def show_rate() -&gt; None:
+    rate = Decimal("0.05")
+    print(rate)</code></pre>
+<p>Python uses indentation to delimit suites such as function bodies. A malformed indentation structure can prevent the program from being parsed or executed as intended.</p>
+<h2 id="328-defining-a-function-does-not-call-it">3.2.8 Defining a Function Does Not Call It</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>def show_model_started() -&gt; None:
+    print("Model started.")</code></pre>
+<p>The body runs only when invoked:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>show_model_started()</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>function definition ≠ function invocation</code></pre>
+<h2 id="329-a-function-call">3.2.9 A Function Call</h2>
+<p>A basic call consists of an expression identifying a callable followed by call parentheses:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>show_model_started()</code></pre>
+<p>Arguments may appear inside the parentheses. Define the separate numeric, parameterized future_value function before the following calls:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -&gt; Decimal:
+    return present_value * (Decimal("1") + rate) ** periods
+
+
+future_value(Decimal("10000"), Decimal("0.05"), 10)</code></pre>
+<p>Section 3.3 develops parameter/argument binding.</p>
+<h2 id="3210-function-reference-versus-function-call">3.2.10 Function Reference Versus Function Call</h2>
+<p><code>future_value</code> refers to the function object; <code>future_value(...)</code> invokes it.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="text"><code>function reference ≠ function call</code></pre>
+<h2 id="3211-missing-parentheses">3.2.11 Missing Parentheses</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>result = future_value</code></pre>
+<p>assigns the function object itself. It does not perform the financial calculation. To calculate, invoke the function with the appropriate call syntax.</p>
+<h2 id="3212-function-calls-are-expressions">3.2.12 Function Calls Are Expressions</h2>
+<p>A call can participate in a larger computation:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>portfolio_value = (
+    future_value(Decimal("10000"), Decimal("0.05"), 10)
+    + future_value(Decimal("5000"), Decimal("0.04"), 10)
+)</code></pre>
+<p>Return-value mechanics are developed in 3.4.</p>
+<h2 id="3213-execution-order">3.2.13 Execution Order</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
+
+
+def show_initial_balance() -&gt; None:
+    print(Decimal("10000"))
+
+
+print("Before call")
+show_initial_balance()
+print("After call")</code></pre>
+<p>Simplified sequence: import, execute definition and bind name, print before-call message, invoke function, execute body, invocation finishes, continue after the call. When an invocation finishes normally, execution continues with the surrounding computation or following statement. This should not be confused with an explicit <code>return</code> statement.</p>
+<h2 id="3214-definition-must-execute-before-its-name-is-needed">3.2.14 Definition Must Execute Before Its Name Is Needed</h2>
+<p>In a fresh interpreter or module that has no prior show_balance binding (this example intentionally fails; run separately):</p>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>show_balance()
+
+
+def show_balance() -&gt; None:
+    print("10000")</code></pre>
+<p>execution reaches the call before <code>def</code> binds <code>show_balance</code>, so the name cannot be resolved and Python raises <code>NameError</code>.</p>
+<blockquote>
+<p><strong>The relevant definition must have executed before execution reaches an operation that requires that name.</strong></p>
+</blockquote>
+<h2 id="3215-repeated-function-calls">3.2.15 Repeated Function Calls</h2>
+<p>Once defined and available, a function can normally be called repeatedly. Each invocation executes the body again. This is one foundation of code reuse.</p>
+<h2 id="3216-repeated-calls-with-different-financial-inputs">3.2.16 Repeated Calls with Different Financial Inputs</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -&gt; Decimal:
+    return present_value * (Decimal("1") + rate) ** periods
+
+
+value_1 = future_value(Decimal("10000"), Decimal("0.05"), 10)
+value_2 = future_value(Decimal("25000"), Decimal("0.04"), 20)
+value_3 = future_value(Decimal("5000"), Decimal("0.07"), 5)</code></pre>
+<p>The implementation remains centralized while inputs vary.</p>
+<h2 id="3217-parameters-and-arguments--preview">3.2.17 Parameters and Arguments — Preview</h2>
+<p>In <code>def future_value(present_value, rate, periods):</code>, the names are parameters. In <code>future_value(Decimal("10000"), Decimal("0.05"), 10)</code>, the supplied values are arguments. Precise binding rules are developed in 3.3.</p>
+<h2 id="3218-calling-with-incompatible-arguments">3.2.18 Calling with Incompatible Arguments</h2>
+<p>Calls with missing or extra arguments may not bind to the parameters. When binding cannot be performed appropriately, Python typically raises <code>TypeError</code>. Full rules belong in 3.3.</p>
+<h2 id="3219-return-values--preview">3.2.19 Return Values — Preview</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -&gt; Decimal:
+    value = present_value * (Decimal("1") + rate) ** periods
+    return value</code></pre>
+<p>The caller can use the value produced by the call. Detailed <code>return</code> semantics are covered in 3.4.</p>
+<h2 id="3220-printing-is-not-returning">3.2.20 Printing Is Not Returning</h2>
+<p>A function that calls <code>print(value)</code> produces visible output. A function that executes <code>return value</code> provides a value to its call expression. Therefore:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="text"><code>print ≠ return</code></pre>
+<p>This distinction is important for reusable financial calculations.</p>
+<h2 id="3221-functions-without-an-explicit-return">3.2.21 Functions Without an Explicit <code>return</code></h2>
+<p>If execution reaches the end of an ordinary function without executing a <code>return</code> statement, the function call returns <code>None</code>. A function may visibly print a financial result while its call still produces <code>None</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>visible output ≠ returned value</code></pre>
+<h2 id="3222-function-calls-inside-loops">3.2.22 Function Calls Inside Loops</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>return_scenarios = [Decimal("0.03"), Decimal("0.05"), Decimal("0.07")]
+
+for rate in return_scenarios:
+    value = future_value(Decimal("50000"), rate, 10)
+    print(f"{rate:.1%}", f"${value:,.2f}")</code></pre>
+<p>The loop determines which scenario is evaluated; the function determines how future value is calculated. Scenario rates are assumptions, not automatically forecasts or probabilities.</p>
+<h2 id="3223-function-calls-inside-conditions">3.2.23 Function Calls Inside Conditions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>from decimal import Decimal
+
+
+def target_reached(balance: Decimal, target: Decimal) -&gt; bool:
+    return balance &gt;= target
+
+
+if target_reached(current_balance, target_balance):
+    print("Target reached.")</code></pre>
+<p>A call expression can supply the Boolean value used by a condition.</p>
+<h2 id="3224-function-calls-inside-other-functions">3.2.24 Function Calls Inside Other Functions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>from decimal import Decimal
+
+
+def discount_factor(rate: Decimal, period: int) -&gt; Decimal:
+    return Decimal("1") / (Decimal("1") + rate) ** period
+
+
+def present_value(cash_flow: Decimal, rate: Decimal, period: int) -&gt; Decimal:
+    return cash_flow * discount_factor(rate, period)</code></pre>
+<p>One function can call another. This previews function composition, developed in 3.11.</p>
+<h2 id="3225-interdependent-function-definitions">3.2.25 Interdependent Function Definitions</h2>
+<p>A function body may refer to a function defined later in the source, provided the required name is resolvable when execution reaches that call. Thus textual position alone is not the complete execution-order rule.</p>
+<h2 id="3226-nested-calls">3.2.26 Nested Calls</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>print(future_value(Decimal("10000"), Decimal("0.05"), 10))</code></pre>
+<p>The inner call produces a financial result used by the outer call.</p>
+<h2 id="3227-calls-inside-larger-expressions">3.2.27 Calls Inside Larger Expressions</h2>
+<p>Return-producing calls can participate in arithmetic and allow small reusable functions to become components of larger financial models.</p>
+<h2 id="3228-functions-can-contain-conditions">3.2.28 Functions Can Contain Conditions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>from decimal import Decimal
+
+
+def classify_cash_flow(cash_flow: Decimal) -&gt; str:
+    if type(cash_flow) is not Decimal:
+        raise TypeError("cash_flow must be Decimal")
+    if not cash_flow.is_finite():
+        raise ValueError("cash_flow must be finite")
+    if cash_flow &gt; Decimal("0"):
+        return "positive"
+    if cash_flow &lt; Decimal("0"):
+        return "negative"
+    return "zero"</code></pre>
+<p>Chapter 2 control flow can live inside Chapter 3 reusable functions. Validate representation and finiteness before comparing: otherwise non-finite values may be classified as ordinary flows, and NaN can even fall through to zero when its comparison signal is untrapped.</p>
+<h2 id="3229-functions-can-contain-loops">3.2.29 Functions Can Contain Loops</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>from decimal import Decimal
+
+
+def total_cash_flows(cash_flows: list[Decimal]) -&gt; Decimal:
+    total = Decimal("0")
+    for cash_flow in cash_flows:
+        total += cash_flow
+    return total</code></pre>
+<p>For already validated, same-currency finite cash flows, this is an undiscounted signed total (the empty iterable totals zero). The loop performs repeated processing; the function packages it as a reusable operation.</p>
+<h2 id="3230-functions-and-program-structure">3.2.30 Functions and Program Structure</h2>
+<p>A useful introductory organization is imports → function definitions → model inputs → function calls → results → presentation. This is not the only valid Python architecture, but it helps separate reusable calculations from execution and presentation.</p>
+<h2 id="3231-definition-versus-execution">3.2.31 Definition Versus Execution</h2>
+<p>Function definitions answer “what operations does this program provide?” Calls answer “which operations should execute now?” This distinction becomes increasingly important in modules and libraries.</p>
+<h2 id="3232-financial-calculation-functions-and-presentation">3.2.32 Financial Calculation Functions and Presentation</h2>
+<p>A calculation function that formats and prints internally couples calculation to presentation. A more reusable computational function returns the numeric value and lets presentation occur separately.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>financial calculation ≠ presentation</code></pre>
+<h2 id="3233-function-calls-and-side-effects">3.2.33 Function Calls and Side Effects</h2>
+<p>Not every function primarily returns a computational value. Printing, writing a file, logging, updating external state, or communicating with another system are observable effects. Financial computational functions are often easier to test and reuse when calculation is separated from unrelated side effects. Pure functions are developed in 3.12.</p>
+<h2 id="3234-common-function-definition-errors">3.2.34 Common Function-Definition Errors</h2>
+<p>Common errors include a missing colon, missing indented body, invalid identifier such as <code>3year_value</code>, and using a Python keyword such as <code>return</code> as the function name.</p>
+<h2 id="3235-common-function-call-errors">3.2.35 Common Function-Call Errors</h2>
+<p>Common errors include referencing instead of calling, incompatible arguments, calling before the name is bound, misspelling the function name, and calling the wrong financial operation. Programming correctness and financial correctness are different concerns.</p>
+<h2 id="3236-valid-python-does-not-guarantee-a-correct-financial-model">3.2.36 Valid Python Does Not Guarantee a Correct Financial Model</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>from decimal import Decimal
+
+
+def simple_interest_value(
+    present_value: Decimal, rate: Decimal, periods: int
+) -&gt; Decimal:
+    return present_value * (Decimal("1") + rate * periods)</code></pre>
+<p>This separately named function implements simple accumulation. Python can execute it, but if substituted for the intended periodic compound accumulation,</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n,</annotation></semantics></math></span></p>
+<p>the implementation is financially wrong.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 29" class="text"><code>valid Python ≠ correct financial model</code></pre>
+<h2 id="3237-successful-definition-does-not-validate-the-model">3.2.37 Successful Definition Does Not Validate the Model</h2>
+<p>Successfully defining a function does not establish that its formula, rate units, period units, timing assumptions, input domain, numerical policy, or results are correct. Function definition is a programming operation; financial-model validation is separate.</p>
+<h2 id="3238-successful-invocation-does-not-verify-the-result">3.2.38 Successful Invocation Does Not Verify the Result</h2>
+<p>A call completing without exception does not prove the financial result is correct.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="text"><code>define → call → obtain result → verify/reconcile → interpret</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>successful execution ≠ verified financial result</code></pre>
+<h2 id="3239-worked-example--compound-future-value">3.2.39 Worked Example — Compound Future Value</h2>
+<p>For present value $10,000, effective annual rate 5%, and 10 annual periods:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n</annotation></semantics></math></span></p>
+<pre tabindex="0" role="group" aria-label="Code or output 32" class="python"><code>from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -&gt; Decimal:
+    return present_value * (Decimal("1") + rate) ** periods
+
+
+result = future_value(Decimal("10000"), Decimal("0.05"), 10)
+print(f"${result:,.2f}")</code></pre>
+<p>Under the ordinary 28-digit half-even Decimal context, the internal result is <code>16288.94626777441406250000</code>; presentation to two decimal places gives <code>$16,288.95</code>. Internal computational value and formatted display are distinct. Two-decimal presentation should not itself be confused with explicit business quantization.</p>
+<h2 id="3240-reusing-the-function-across-scenarios">3.2.40 Reusing the Function Across Scenarios</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 33" class="python"><code>return_scenarios = [Decimal("0.03"), Decimal("0.05"), Decimal("0.07")]
+
+for rate in return_scenarios:
+    result = future_value(Decimal("10000"), rate, 10)
+    print(f"Rate: {rate:.1%} | Future Value: ${result:,.2f}")</code></pre>
+<p>The loop selects assumptions; the function implements the calculation. The rates are scenarios, not forecasts, probabilities, or investment recommendations.</p>
+<h2 id="3241-function-definition-checklist">3.2.41 Function Definition Checklist</h2>
+<p>Before considering a simple financial function definition complete, ask whether its name is meaningful, syntax and indentation are valid, it represents a coherent operation, assumptions are understood, numerical representations are consistent, calculation is separated from presentation where appropriate, intended behavior is clear, its definition executes before its name is required, and it can be invoked consistently with the intended financial model.</p>
+<h2 id="3242-function-call-checklist">3.2.42 Function Call Checklist</h2>
+<p>When calling a financial function, ask whether you are invoking the intended function, supplying required and appropriately represented inputs, respecting rate/period units and assumptions, storing returned values when needed, distinguishing visible output from returned output, formatting only at the presentation boundary, and verifying or reconciling results when correctness matters.</p>
+<h2 id="3243-key-takeaways">3.2.43 Key Takeaways</h2>
+<ol type="1">
+<li>Python functions are commonly defined with <code>def</code>.</li>
+<li>Executing <code>def</code> creates a function object and binds its name.</li>
+<li>Defining a function does not normally execute its body.</li>
+<li>Calling a function invokes its body.</li>
+<li>Function bodies are structurally defined by indentation.</li>
+<li>Function names should communicate financial intent.</li>
+<li>Definition and invocation are different operations.</li>
+<li>A function reference and call are different expressions.</li>
+<li>Calls can participate in larger computations.</li>
+<li>Functions can be invoked repeatedly with different inputs.</li>
+<li>Parameters name expected inputs; arguments supply values.</li>
+<li>Incompatible binding typically produces <code>TypeError</code>.</li>
+<li>Printing differs from returning.</li>
+<li>An ordinary function reaching its end without <code>return</code> returns <code>None</code>.</li>
+<li>Calls can appear inside loops, conditions, other functions, and expressions.</li>
+<li>Functions can contain Chapter 2 control flow.</li>
+<li>A required definition must execute before its name is needed.</li>
+<li>A simple module-level call before definition can raise <code>NameError</code>.</li>
+<li>Textual ordering alone is not the complete rule for interdependent definitions.</li>
+<li>Computational functions often benefit from returning numeric values rather than formatting internally.</li>
+<li>Calls may produce side effects.</li>
+<li>Controlled decimal financial inputs should use consistent <code>Decimal</code> representation.</li>
+<li>Correct Python syntax does not guarantee correct financial mathematics.</li>
+<li>Successful execution does not prove financial correctness.</li>
+<li>Financial assumptions remain part of a function's meaning.</li>
+<li>Definition and invocation provide the foundation for the rest of Chapter 3.</li>
+</ol>
+<h2 id="worked-check">Worked check</h2>
+<p>Compare two calls with principal 1,000, a 5% rate per period and two periods. Simple interest adds 50 twice and ends at 1,100. Compounding adds 50 and then 52.50. The difference of 2.50 is interest earned on the first period’s interest.</p>
+<h2 id="references">References</h2>
+<p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions">Python tutorial — Defining Functions</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
+<p>Python semantics are based primarily on official Python documentation: Python Language Reference — Function definitions; Calls; Simple statements / <code>return</code>; Execution model / naming and binding; Python Data Model — User-defined functions; lexical analysis — identifiers and keywords; and Python Standard Library — <code>decimal</code>.</p>
+<p>These sources support execution of <code>def</code>, function-object creation and binding, invocation, indented suites, name resolution and <code>NameError</code>, call expressions, introductory parameter/argument compatibility, <code>return</code>, implicit <code>None</code>, identifiers/keywords, and Decimal representation/arithmetic context.</p>
+<p>Financial examples use established time-value-of-money relationships, particularly periodic compound accumulation <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n</annotation></semantics></math></span>, with <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> interpreted as the effective rate per modeled period and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> as the corresponding number of periods. See <a href="https://openstax.org/books/principles-finance/pages/7-summary">OpenStax Principles of Finance, Chapter 7 summary</a>. Author provenance and distribution rights remain subject to separate review.</p>
+<h2 id="closing-principle">Closing Principle</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 34" class="text"><code>define financial operation
+        ↓
+execute function definition
+        ↓
+function object created
+        ↓
+name bound
+        ↓
+call function
+        ↓
+execute function body
+        ↓
+produce behavior or result
+        ↓
+invocation finishes
+        ↓
+surrounding computation continues</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 35" class="text"><code>definition ≠ invocation
+function reference ≠ function call
+print ≠ return
+valid Python ≠ correct financial model
+successful execution ≠ verified financial result</code></pre>
+<blockquote>
+<p><strong>Defining a function creates a reusable financial operation; calling it puts that operation to work.</strong></p>
+</blockquote>
+<p><strong>3.2 — Defining and Calling Functions → REVISED FINAL / CANONICAL EDITION — COMPLETE.</strong></p>
+<p>This historical internal manuscript workflow label does not establish independent review, supported-platform validation, copyright clearance or public-release approval.</p>
+<nav class="reading" aria-label="Section navigation"><a href="3.01-why-functions-matter-in-financial-computing.html">Previous · 3.1 — Why Functions Matter in Financial Computing</a><a href="3.03-parameters-and-arguments.html">Next · 3.3 — Parameters and Arguments</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>10.3 — Level Annuities</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="103--level-annuities">10.3 — Level Annuities</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> Chapter 10 — Cash Flows, Annuities, and Perpetuities<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define a level annuity, distinguish equal payment amounts from payment timing, derive the present and future value factors for a finite ordinary level annuity, interpret zero and negative rates, and validate closed-form results against cash-flow timelines using Python.</p>
+<h2 id="1-what-makes-an-annuity-level">1. What makes an annuity level?</h2>
+<p>A <strong>level annuity</strong> is a sequence of equal cash-flow amounts at regularly spaced dates. For a payment amount <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> periods, a typical ordinary-annuity timeline is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Period       0       1       2       3       ...       n
+             |-------|-------|-------|----------------|
+Payment              C       C       C                C</code></pre>
+<p>The defining feature is the <strong>constant payment amount</strong>. The schedule must also specify the payment interval and whether payments occur at the beginning or end of each interval. A level annuity is not necessarily an ordinary annuity; later sections distinguish ordinary annuities, annuities due, and deferred annuities.</p>
+<p>A periodic interest rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span> must match the payment interval. A monthly payment schedule requires a monthly rate; an effective annual rate must be converted before use with monthly periods.</p>
+<h2 id="2-present-value-of-a-finite-level-ordinary-annuity">2. Present value of a finite level ordinary annuity</h2>
+<p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> equal end-of-period payments <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>, with constant periodic rate <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i&gt;-1</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>k</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">PV=\sum_{k=1}^{n}\frac{C}{(1+i)^k}.</annotation></semantics></math></span></p>
+<p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i\ne0</annotation></semantics></math></span>, use the geometric-series identity:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>C</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><mi>i</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{PV=C\frac{1-(1+i)^{-n}}{i}}.</annotation></semantics></math></span></p>
+<p>At <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i=0</annotation></semantics></math></span>, the limit is <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">PV=nC</annotation></semantics></math></span>. If <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span>, the value is zero.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Three annual end-of-year receipts of 100 USD discounted at 10% effective annually:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 13"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mfrac><mn>100</mn><mn>1.10</mn></mfrac><mo>+</mo><mfrac><mn>100</mn><msup><mn>1.10</mn><mn>2</mn></msup></mfrac><mo>+</mo><mfrac><mn>100</mn><msup><mn>1.10</mn><mn>3</mn></msup></mfrac><mo>≈</mo><mn>248.6852</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">PV=\frac{100}{1.10}+\frac{100}{1.10^2}+\frac{100}{1.10^3}\approx248.6852\text{ USD}.</annotation></semantics></math></span></p>
+<p>The timeline calculation and the geometric formula must agree.</p>
+<h2 id="3-future-value-of-a-level-ordinary-annuity">3. Future value of a level ordinary annuity</h2>
+<p>Accumulate every payment to the end of period <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 14"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 15"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=\sum_{k=1}^{n}C(1+i)^{n-k}.</annotation></semantics></math></span></p>
+<p>For nonzero <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>:</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 17"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>C</mi><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><mi>i</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{FV=C\frac{(1+i)^n-1}{i}}.</annotation></semantics></math></span></p>
+<p>At zero interest, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 18"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">FV=nC</annotation></semantics></math></span>. The consistency relationship is</p>
+<p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 19"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">FV=PV(1+i)^n.</annotation></semantics></math></span></p>
+<p>For three end-of-year payments of 100 USD at 10% per year, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 20"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>1.1</mn><mo>+</mo><msup><mn>1.1</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>331</mn></mrow><annotation encoding="application/x-tex">FV=100(1+1.1+1.1^2)=331</annotation></semantics></math></span> USD.</p>
+<h2 id="4-financial-interpretation-and-edge-cases">4. Financial interpretation and edge cases</h2>
+<ul>
+<li><strong>Payment sign:</strong> A depositor's contribution is an outflow from the depositor's perspective, but an inflow into the savings account. Choose and document the viewpoint.</li>
+<li><strong>Zero rate:</strong> The present and future values equal the undiscounted sum of the payments.</li>
+<li><strong>Negative periodic rate:</strong> The formula still works for <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 21"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>&lt;</mo><mi>i</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-1&lt;i&lt;0</annotation></semantics></math></span>, though the economics and use case should be explained.</li>
+<li><strong>Fractional periods:</strong> This section models an integer number of equal payments. A partial final payment requires an explicit additional cash flow rather than silently treating <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 22"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> as fractional.</li>
+<li><strong>Rounding:</strong> Avoid rounding individual discounted payments before summation. Financial accounting may require a separate fixed-point rounding policy.</li>
+<li><strong>Not a perpetuity:</strong> A level annuity has finitely many payments. Perpetuities are treated later.</li>
+</ul>
+<h2 id="5-stable-numerical-implementation">5. Stable numerical implementation</h2>
+<p>Directly calculating <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 23"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1+i)^n-1</annotation></semantics></math></span> can lose precision when <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 24"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span> is very small. The reference implementation uses <code>math.log1p(i)</code> and <code>math.expm1(x)</code> for more stable results. It forms the annuity factor before multiplying by the payment, so a tiny nonzero rate does not erase a representable payment through premature multiplication. It validates payment amounts, rates, and integer payment counts, checks finite factors/results including zero-rate branches, and rejects unsupported timeline factors or nonzero payment values lost to zero. This bounded float policy does not promise support for every mathematically finite value.</p>
+<h2 id="6-hands-on-python-lab">6. Hands-on Python lab</h2>
+<p>Save as <code>level_annuities.py</code> and run:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python level_annuities.py
+python -m compileall -q level_annuities.py</code></pre>
+<p>The code contains ten unit tests covering payment schedules, present and future values, zero and negative rates, empty streams, deferred timelines, PV/FV reconciliation, and invalid input.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>"""Chapter 10.3: level annuity foundations and reference tests."""
+import math
+from collections.abc import Callable
+import json
+import unittest
+
+def validate(payment: float, rate: float, periods: int) -&gt; None:
+    if isinstance(periods, bool) or not isinstance(periods, int):
+        raise TypeError("periods must be an integer")
+    if periods &lt; 0:
+        raise ValueError("periods must be nonnegative")
+    for label, value in (("payment",payment),("periodic rate",rate)):
+        if isinstance(value,bool) or not isinstance(value,(int,float)):
+            raise TypeError(f"{label} must be numeric")
+        if not math.isfinite(value):
+            raise ValueError(f"{label} must be finite")
+    if rate &lt;= -1:
+        raise ValueError("periodic growth factor must be positive")
+
+def level_cash_flows(payment: float, periods: int, first_period: int = 1) -&gt; list[tuple[int, float]]:
+    if isinstance(periods,bool) or not isinstance(periods,int) or periods &lt; 0:
+        raise ValueError("periods must be a nonnegative integer")
+    if isinstance(first_period,bool) or not isinstance(first_period,int) or first_period &lt; 0:
+        raise ValueError("first_period must be a nonnegative integer")
+    if isinstance(payment,bool) or not isinstance(payment,(int,float)) or not math.isfinite(payment):
+        raise ValueError("payment must be finite")
+    return [(first_period+k,payment) for k in range(periods)]
+
+def pv_from_timeline(payment: float, rate: float, periods: int, first_period: int = 1) -&gt; float:
+    validate(payment,rate,periods)
+    flows=level_cash_flows(payment,periods,first_period)
+    values=[]
+    for t,amount in flows:
+        try:
+            factor=math.exp(-t*math.log1p(rate))
+        except OverflowError as exc:
+            raise ValueError("discount factor overflow") from exc
+        if not math.isfinite(factor) or factor == 0:
+            raise ValueError("discount factor outside supported range")
+        value=amount*factor
+        if not math.isfinite(value) or (amount != 0 and value == 0):
+            raise ValueError("discounted payment outside supported range")
+        values.append(value)
+    total=math.fsum(values)
+    if not math.isfinite(total):
+        raise ValueError("PV outside supported range")
+    return total
+
+def pv_level_ordinary(payment: float, rate: float, periods: int) -&gt; float:
+    validate(payment,rate,periods)
+    if periods == 0:
+        return 0.0
+    # Form the factor before multiplying, retaining small-rate payments.
+    factor=periods if rate == 0 else -math.expm1(-periods*math.log1p(rate))/rate
+    if not math.isfinite(factor):
+        raise ValueError("PV factor outside supported range")
+    result=payment*factor
+    if not math.isfinite(result) or (payment != 0 and result == 0):
+        raise ValueError("PV outside supported range")
+    return result
+
+def fv_level_ordinary(payment: float, rate: float, periods: int) -&gt; float:
+    validate(payment,rate,periods)
+    if periods == 0:
+        return 0.0
+    factor=periods if rate == 0 else math.expm1(periods*math.log1p(rate))/rate
+    if not math.isfinite(factor):
+        raise ValueError("FV factor outside supported range")
+    result=payment*factor
+    if not math.isfinite(result) or (payment != 0 and result == 0):
+        raise ValueError("FV outside supported range")
+    return result
+
+class AnnuityTests(unittest.TestCase):
+    def test_01_equal_payments(self) -&gt; None:
+        self.assertEqual(level_cash_flows(100,3),[(1,100),(2,100),(3,100)])
+    def test_02_ordinary_pv(self) -&gt; None:
+        self.assertAlmostEqual(pv_level_ordinary(100,.1,3),
+                               100/1.1+100/1.1**2+100/1.1**3)
+    def test_03_ordinary_fv(self) -&gt; None:
+        self.assertAlmostEqual(fv_level_ordinary(100,.1,3),331)
+    def test_04_zero_rate(self) -&gt; None:
+        self.assertEqual(pv_level_ordinary(100,0,3),300)
+        self.assertEqual(fv_level_ordinary(100,0,3),300)
+    def test_05_empty(self) -&gt; None:
+        self.assertEqual(pv_level_ordinary(100,.1,0),0)
+    def test_06_negative_rate(self) -&gt; None:
+        self.assertAlmostEqual(pv_level_ordinary(100,-.1,2),
+                               100/.9+100/.9**2)
+    def test_07_timeline_crosscheck(self) -&gt; None:
+        self.assertAlmostEqual(pv_from_timeline(100,.08,12),
+                               pv_level_ordinary(100,.08,12))
+    def test_08_shifted_timeline(self) -&gt; None:
+        self.assertAlmostEqual(pv_from_timeline(100,.1,3,2),
+                               pv_level_ordinary(100,.1,3)/1.1)
+    def test_09_pv_fv_identity(self) -&gt; None:
+        self.assertAlmostEqual(fv_level_ordinary(200,.05,6),
+                               pv_level_ordinary(200,.05,6)*1.05**6)
+    def test_10_invalid_inputs(self) -&gt; None:
+        with self.assertRaises(ValueError): pv_level_ordinary(100,-1,2)
+        with self.assertRaises(TypeError): pv_level_ordinary(100,.05,json.loads("2.5"))
+        with self.assertRaises(ValueError): level_cash_flows(100,2,-1)
+        with self.assertRaises(TypeError): fv_level_ordinary(True,.05,2)
+        self.assertAlmostEqual(pv_level_ordinary(.1,5e-324,1),.1)
+        self.assertAlmostEqual(fv_level_ordinary(.1,5e-324,1),.1)
+        cases: tuple[Callable[[], object], ...] = (lambda: pv_level_ordinary(1e308,0,2),
+                     lambda: fv_level_ordinary(1e308,0,2),
+                     lambda: pv_from_timeline(100,1e308,1,2),
+                     lambda: pv_from_timeline(5e-324,1,1))
+        for call in cases:
+            with self.assertRaises(ValueError):
+                call()
+
+if __name__=="__main__":
+    print(f"PV: {pv_level_ordinary(100,.08,5):.2f}")
+    print(f"FV: {fv_level_ordinary(100,.08,5):.2f}")
+    unittest.main(verbosity=2)</code></pre>
+<h2 id="7-exercises-with-answers">7. Exercises with answers</h2>
+<ol type="1">
+<li><strong>Definition:</strong> What is a level annuity? <strong>Answer:</strong> Equal payment amounts made at regularly spaced intervals over a defined finite term.</li>
+<li><strong>Schedule:</strong> List three end-of-period payments of 100 USD. <strong>Answer:</strong> <code>[(1,100),(2,100),(3,100)]</code>.</li>
+<li><strong>PV:</strong> Find the present value of three 100 USD annual end-of-year payments at 10%. <strong>Answer:</strong> Approximately 248.6852 USD.</li>
+<li><strong>FV:</strong> Find the future value of those payments at year three. <strong>Answer:</strong> 331 USD.</li>
+<li><strong>Zero rate:</strong> Find the PV of five payments of 200 USD at 0%. <strong>Answer:</strong> 1,000 USD.</li>
+<li><strong>Rate convention:</strong> A 6% nominal annual rate convertible monthly implies what monthly periodic rate? <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 25"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.06</mn><mi>/</mi><mn>12</mn><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.06/12=0.005</annotation></semantics></math></span>, or 0.5% per month.</li>
+<li><strong>Negative rate:</strong> Two annual payments of 100 USD at -10% periodic rate. <strong>Answer:</strong> <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 26"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><mn>0.9</mn><mo>+</mo><mn>100</mn><mi>/</mi><msup><mn>0.9</mn><mn>2</mn></msup><mo>≈</mo><mn>234.5679</mn></mrow><annotation encoding="application/x-tex">100/0.9+100/0.9^2\approx234.5679</annotation></semantics></math></span> USD.</li>
+<li><strong>Shifted payments:</strong> Move three 100 USD payments from years 1–3 to years 2–4 at 10%. <strong>Answer:</strong> Discount the original ordinary-annuity PV by one more period: <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 27"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>248.6852</mn><mi>/</mi><mn>1.1</mn><mo>≈</mo><mn>226.0775</mn></mrow><annotation encoding="application/x-tex">248.6852/1.1\approx226.0775</annotation></semantics></math></span> USD.</li>
+<li><strong>PV/FV check:</strong> How do you reconcile PV and FV? <strong>Answer:</strong> Multiply the ordinary-annuity PV by <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 28"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><annotation encoding="application/x-tex">(1+i)^n</annotation></semantics></math></span>.</li>
+<li><strong>Error handling:</strong> Why reject a payment count of 2.5? <strong>Answer:</strong> The model assumes a discrete integer count of payments; any stub payment needs its own schedule.</li>
+</ol>
+<h2 id="8-completion-and-next-section">8. Completion and next section</h2>
+<p><strong>Manuscript scope:</strong> Level-annuity foundations, ordinary-annuity geometric factors as a baseline, ten exercises, and a ten-test Python lab. Section 10.4 will examine ordinary annuities in greater depth, including cash-flow timing and applied valuation.</p>
+<p><strong>Validation:</strong> Tests are included; independent runtime and editorial review remain pending.</p>
+<p><strong>Next:</strong> 10.4 — Ordinary Annuities.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance-2e/pages/8-2-annuities">OpenStax — Principles of Finance 2e, §8.2 Annuities</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math library</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+</ul>
+<p><em>Original educational manuscript and implementation.</em></p>
+<nav class="reading" aria-label="Section navigation"><a href="10.02-cash-flow-timelines.html">Previous · 10.2 — Cash-Flow Timelines</a><a href="10.04-ordinary-annuities.html">Next · 10.4 — Ordinary Annuities</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

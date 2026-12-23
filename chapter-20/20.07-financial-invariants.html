@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>20.7 — Financial Invariants</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="207--financial-invariants">20.7 — Financial Invariants</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 20 — Testing and Engineering Financial Python<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/ch20_review.md">Chapter 20 evidence</a>.</p></details>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Identify financial invariants and metamorphic relationships; state their assumptions; test cash-flow, return and portfolio properties; choose numerical tolerances; and distinguish property tests from independent model validation.</p>
+<h2 id="1-what-is-an-invariant">1. What is an invariant?</h2>
+<p>An invariant is a property expected to hold under specified assumptions. A metamorphic test changes inputs in a controlled way and checks the expected relationship between outputs. These checks are useful when an exact answer for every input is unavailable.</p>
+<p>An invariant is only as valid as its assumptions. A test that ignores fees, timing, currency or domain boundaries may incorrectly reject a valid implementation or accept a wrong model.</p>
+<h2 id="2-cash-flow-linearity">2. Cash-flow linearity</h2>
+<p>For periodic cash flows Cₜ and a fixed annual effective rate r&gt;−1:</p>
+<p><strong>NPV(C,r)=Σₜ Cₜ/(1+r)ᵗ.</strong></p>
+<p>For finite scale factor k, <strong>NPV(kC,r)=k NPV(C,r)</strong> in exact arithmetic, provided the rate and timing are unchanged and the model has no nonlinear fees or thresholds.</p>
+<p>Example: [−100,110] at 10% has NPV 0; [−200,220] also has NPV 0. Use other nonzero cases too: a zero-only benchmark may not detect every defect.</p>
+<h2 id="3-timing-and-zero-cash-flows">3. Timing and zero cash flows</h2>
+<p>Appending a zero after all existing flows leaves NPV unchanged. Inserting a zero in the middle of a positional schedule delays subsequent flows and can change NPV.</p>
+<p>At 10%, NPV([−100,110])=0, but NPV([−100,0,110])=−100+110/1.1²≈−9.0909. The inserted zero changes the payment from period 1 to period 2.</p>
+<h2 id="4-discount-monotonicity">4. Discount monotonicity</h2>
+<p>For C&gt;0 at a strictly positive future period, PV=C/(1+r)ⁿ decreases as the valid rate r increases. For a negative cash flow, the inequality reverses. At period zero, PV equals C and does not depend on r.</p>
+<p>For C=100 after one period, PV at 5% is approximately 95.2381; at 6% it is approximately 94.3396.</p>
+<h2 id="5-simple-return-relationships">5. Simple return relationships</h2>
+<p>For positive starting price P₀ and nonnegative ending price P₁:</p>
+<p><strong>R=P₁/P₀−1.</strong></p>
+<p>Scaling both prices by the same positive factor leaves the simple return unchanged. A price of 100→101.50 gives .015; 200→203 gives the same return. This assumes the same currency conversion and no fees or cash distributions.</p>
+<p>A sequence of simple returns compounds: +10% then −10% yields 1.1×.9−1=−1%, not zero.</p>
+<h2 id="6-portfolio-relationships">6. Portfolio relationships</h2>
+<p>For one-period weights wᵢ and simple returns Rᵢ, portfolio return is ΣwᵢRᵢ under the stated no-fee setup. Weights summing to one can be an invariant for a fully invested, unlevered portfolio; other strategies may have leverage, cash or short positions and require different rules.</p>
+<p>For a positive-semidefinite covariance matrix Σ, portfolio variance wᵀΣw is nonnegative in exact arithmetic. A tiny negative computed result can arise from rounding, but a negative result should be investigated against a justified scale-aware threshold; do not silently clip an invalid matrix.</p>
+<h2 id="7-currency-and-units">7. Currency and units</h2>
+<p>Consistently scaling currency units should scale monetary results but leave dimensionless returns unchanged. FX conversions require a stated quote direction and appropriate timestamps. A conversion round trip using a rounded reciprocal need not be exactly identical because of finite precision and fees.</p>
+<p>A rate of 5% is .05 decimal; one basis point is .0001. An invariant test cannot rescue a model that consistently uses the wrong unit.</p>
+<h2 id="8-numerical-comparisons">8. Numerical comparisons</h2>
+<p>Float invariants are approximate in computation. Select absolute and relative tolerances based on the output units and expected numerical error. Near zero, an absolute threshold is important. Reject or handle NaN and infinity explicitly.</p>
+<p>Known-value tests and property checks complement each other. A defective function that always returns zero could pass a scaling invariant, so include independent nonzero benchmarks and negative tests.</p>
+<h2 id="9-reference-implementation">9. Reference implementation</h2>
+<p>Save as <code>financial_invariants.py</code>. It tests a simplified periodic NPV, simple return and two-asset portfolio return. It is not a production valuation library.</p>
+<p>The helper uses a float exponential for exponents between −700 and 700. Outside that interval it multiplies in an 80-digit decimal context before converting to float. This keeps a tiny factor from disappearing before it scales a large payment. A nonzero term that rounds to zero is rejected. This policy cannot prevent all rounding or cancellation errors.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from collections.abc import Iterable
+import math
+from fractions import Fraction
+import unittest
+
+import decimal as dec
+
+
+def _discounted(amount: float, rate: float, period: int) -&gt; float:
+    if not amount or not rate or not period:
+        return float(amount)
+    exponent = -period * math.log1p(rate)
+    if -700 &lt;= exponent &lt;= 700:
+        value = amount * math.exp(exponent)
+    else:
+        # Apply the factor before converting the product to a float.
+        context = dec.Context(
+            prec=80,
+            rounding=dec.ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            clamp=0,
+            flags=[],
+            traps=[dec.InvalidOperation, dec.DivisionByZero, dec.Overflow],
+        )
+        try:
+            with dec.localcontext(context):
+                value = float(dec.Decimal(amount) * (1 + dec.Decimal(rate)) ** (-period))
+        except dec.DecimalException as exc:
+            raise OverflowError("discount outside working range") from exc
+    if not math.isfinite(value):
+        raise OverflowError("discounted amount overflow")
+    if not value:
+        raise FloatingPointError("discounted amount rounded to zero")
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def float_report(exact: Fraction) -&gt; float:
+    try:
+        result = float(exact)
+    except OverflowError as exc:
+        raise ValueError("result outside finite float range") from exc
+    if not math.isfinite(result):
+        raise ValueError("result outside finite float range")
+    return result
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    flows = list(cashflows)
+    if not flows or not finite_number(rate) or rate &lt;= -1:
+        raise ValueError("nonempty flows and finite rate &gt; -1 required")
+    if not all(finite_number(x) for x in flows):
+        raise ValueError("finite numeric cash flows required")
+    try:
+        result = math.fsum(_discounted(c, rate, t) for t, c in enumerate(flows))
+    except (OverflowError, FloatingPointError) as exc:
+        raise ValueError("discount outside reporting range") from exc
+    if not math.isfinite(result):
+        raise ValueError("nonfinite NPV")
+    return result
+
+
+def simple_return(start: float, end: float) -&gt; float:
+    if not all(finite_number(x) for x in (start, end)) or start &lt;= 0 or end &lt; 0:
+        raise ValueError("positive start and nonnegative end required")
+    return float_report((Fraction(end) - Fraction(start)) / Fraction(start))
+
+
+def portfolio_return(weights: Iterable[float], returns: Iterable[float]) -&gt; float:
+    weights, returns = list(weights), list(returns)
+    if len(weights) != 2 or len(returns) != 2:
+        raise ValueError("two weights and returns required")
+    if not all(finite_number(x) for x in weights + returns):
+        raise ValueError("finite numeric values required")
+    exact_weights = list(map(Fraction, weights))
+    if any(w &lt; 0 for w in exact_weights) or abs(
+        sum(exact_weights, Fraction(0)) - 1
+    ) &gt; Fraction(1e-12):
+        raise ValueError("nonnegative weights summing to one required")
+    if any(r &lt; -1 for r in returns):
+        raise ValueError("simple returns &gt;= -1 required")
+    return float_report(
+        sum((w * Fraction(r) for w, r in zip(exact_weights, returns)), Fraction(0))
+    )
+
+
+class InvariantTests(unittest.TestCase):
+    def test_known_nonzero_npv(self) -&gt; None:
+        self.assertEqual(npv([0.0] * 550 + [2.0**1000], 3.0), 2.0**-100)
+        self.assertEqual(npv([0.0] * 550 + [2.0**-1000], -0.75), 2.0**100)
+        self.assertTrue(math.isclose(npv([-100, 110], 0), 10, rel_tol=0, abs_tol=1e-10))
+
+    def test_npv_scaling(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                npv([-200, 220], 0.05),
+                2 * npv([-100, 110], 0.05),
+                rel_tol=1e-12,
+                abs_tol=1e-10,
+            )
+        )
+
+    def test_append_zero(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                npv([-100, 110], 0.1), npv([-100, 110, 0], 0.1), rel_tol=0, abs_tol=1e-10
+            )
+        )
+
+    def test_insert_zero_changes_timing(self) -&gt; None:
+        self.assertLess(npv([-100, 0, 110], 0.1), npv([-100, 110], 0.1))
+
+    def test_positive_flow_monotonicity(self) -&gt; None:
+        self.assertGreater(npv([0, 100], 0.05), npv([0, 100], 0.06))
+
+    def test_negative_flow_direction(self) -&gt; None:
+        self.assertLess(npv([0, -100], 0.05), npv([0, -100], 0.06))
+
+    def test_time_zero_independent_of_rate(self) -&gt; None:
+        self.assertEqual(npv([100], 0.05), npv([100], 0.1))
+
+    def test_known_return(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(simple_return(100, 101.5), 0.015, rel_tol=0, abs_tol=1e-12)
+        )
+
+    def test_return_scale(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                simple_return(100, 101.5), simple_return(200, 203), rel_tol=0, abs_tol=1e-12
+            )
+        )
+
+    def test_portfolio_known(self) -&gt; None:
+        self.assertTrue(
+            math.isclose(
+                portfolio_return([0.6, 0.4], [0.1, -0.05]), 0.04, rel_tol=0, abs_tol=1e-12
+            )
+        )
+
+    def test_invalid_weights(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            portfolio_return([0.6, 0.5], [0.1, -0.05])
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([100], -1)
+
+    def test_zero_start(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            simple_return(0, 1)
+
+    def test_nonfinite(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([float("nan")], 0.05)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Finite oversized integers consistently reject with ValueError. Return and portfolio dot-product expressions use the complete represented-input rational value before one float report; unrepresentable final results reject with ValueError. The illustrative weight gate tests the represented sum against its unchanged1e−12 budget exactly and does not renormalize accepted weights. Consequently, a sum accepted near one need not obey every exact fully-invested bound. Collections remain fully materialized without an input-resource cap; broader NPV discount/summation/underflow behavior remains outside this fix.</p>
+<p>The code uses binary floats, equal-period cash flows, long-only weights and no fees. It does not implement covariance validation, dates, taxes, FX, rebalancing or every extreme magnitude. Tolerances are illustrative and must be adapted to the real specification.</p>
+<p>During deferred QA:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_invariants.py
+python -m compileall -q financial_invariants.py</code></pre>
+<p>See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/testing.log">execution log</a> for the reference tests. They do not certify the financial model or production readiness.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>State the rate, timing, currency and fee assumptions.</li>
+<li>Independently calculate NPV of [−100,110] at 0% and 10%.</li>
+<li>Save the implementation and record Python version.</li>
+<li>Scale the flows by two and compare with twice the original NPV.</li>
+<li>Append a zero and verify NPV is unchanged.</li>
+<li>Insert a zero between flows and explain the timing change.</li>
+<li>Compare PV of positive and negative payments at 5% and 6%.</li>
+<li>Compare returns for 100→101.50 and 200→203.</li>
+<li>Calculate portfolio return for weights .6/.4 and returns .10/−.05.</li>
+<li>Test invalid rate, weights, zero start and nonfinite input.</li>
+<li>Run reference tests and retain actual output.</li>
+<li>Document invariant assumptions and limitations for later Book 1 QA.</li>
+</ol>
+<h2 id="11-forty-worked-exercises">11. Forty worked exercises</h2>
+<ol type="1">
+<li><strong>Invariant:</strong> What is it? <strong>Answer:</strong> A property expected under stated assumptions.</li>
+<li><strong>Metamorphic test:</strong> What does it compare? <strong>Answer:</strong> Outputs after a controlled input change.</li>
+<li><strong>NPV at 0:</strong> [−100,110]. <strong>Answer:</strong> 10.</li>
+<li><strong>NPV at 10%:</strong> Same flows. <strong>Answer:</strong> 0 in exact arithmetic.</li>
+<li><strong>Scaling:</strong> Double flows at fixed rate. <strong>Answer:</strong> NPV doubles.</li>
+<li><strong>Zero-only defect:</strong> Can an always-zero function pass scaling? <strong>Answer:</strong> Yes.</li>
+<li><strong>Append zero:</strong> Effect? <strong>Answer:</strong> None under the positional model.</li>
+<li><strong>Insert zero:</strong> Effect? <strong>Answer:</strong> It delays later flows and may change NPV.</li>
+<li><strong>Delayed NPV:</strong> [−100,0,110] at 10%. <strong>Answer:</strong> Approximately −9.0909.</li>
+<li><strong>Positive payment:</strong> Increase rate. <strong>Answer:</strong> PV decreases for a future payment.</li>
+<li><strong>Negative future payment:</strong> Increase rate. <strong>Answer:</strong> PV becomes less negative for t&gt;0;time-zero value is constant.</li>
+<li><strong>Time zero:</strong> Effect of rate on PV? <strong>Answer:</strong> None in this model.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015.</li>
+<li><strong>Scaled return:</strong> 200→203. <strong>Answer:</strong> .015.</li>
+<li><strong>Zero start:</strong> Accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Zero end:</strong> Return from 100 to 0. <strong>Answer:</strong> −1.</li>
+<li><strong>Compounding:</strong> +10% then −10%. <strong>Answer:</strong> −1%.</li>
+<li><strong>Portfolio:</strong> .6(.10)+.4(−.05). <strong>Answer:</strong> .04.</li>
+<li><strong>Weights:</strong> Must every strategy sum to one? <strong>Answer:</strong> No; contract and leverage matter.</li>
+<li><strong>Reference weights:</strong> Must they sum to one? <strong>Answer:</strong> Within the stated1e−12 represented-sum tolerance;accepted weights are not renormalized.</li>
+<li><strong>Short weights:</strong> Supported by reference code? <strong>Answer:</strong> No.</li>
+<li><strong>Return below −1:</strong> Supported by reference code? <strong>Answer:</strong> No.</li>
+<li><strong>PSD covariance:</strong> Exact portfolio variance sign? <strong>Answer:</strong> Nonnegative.</li>
+<li><strong>Tiny negative variance:</strong> Always clip silently? <strong>Answer:</strong> No; investigate.</li>
+<li><strong>Currency scaling:</strong> What happens to monetary NPV? <strong>Answer:</strong> It scales consistently.</li>
+<li><strong>Currency scaling:</strong> What happens to a dimensionless return? <strong>Answer:</strong> It remains unchanged under consistent scaling.</li>
+<li><strong>FX round trip:</strong> Always exact? <strong>Answer:</strong> No; rounding and fees matter.</li>
+<li><strong>5%:</strong> Decimal representation? <strong>Answer:</strong> .05.</li>
+<li><strong>One bp:</strong> Decimal representation? <strong>Answer:</strong> .0001.</li>
+<li><strong>Tolerance:</strong> Why use one for floats? <strong>Answer:</strong> Rounding can cause small differences.</li>
+<li><strong>Near zero:</strong> What matters? <strong>Answer:</strong> A justified absolute tolerance.</li>
+<li><strong>NaN:</strong> Accepted in reference NPV? <strong>Answer:</strong> No.</li>
+<li><strong>Model error:</strong> Can an invariant pass with wrong units? <strong>Answer:</strong> Yes.</li>
+<li><strong>Fees:</strong> Can nonlinear fees break linearity? <strong>Answer:</strong> Yes.</li>
+<li><strong>Dates:</strong> Supported by reference code? <strong>Answer:</strong> No.</li>
+<li><strong>Independent benchmark:</strong> Why include one? <strong>Answer:</strong> It catches defects an invariant alone may miss.</li>
+<li><strong>Model validation:</strong> Replaced by property tests? <strong>Answer:</strong> No.</li>
+<li><strong>Underflow:</strong> Can it occur outside tested inputs? <strong>Answer:</strong> Yes.</li>
+<li><strong>Reference tests:</strong> Does inclusion mean execution? <strong>Answer:</strong> No.</li>
+<li><strong>Production readiness:</strong> Established here? <strong>Answer:</strong> No.</li>
+</ol>
+<h2 id="12-troubleshooting">12. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scaling test fails</td>
+<td>Fee, rounding or implementation defect</td>
+<td>Check stated assumptions and units</td>
+</tr>
+<tr class="even">
+<td>Zero insertion changes NPV</td>
+<td>Later cash flows shifted</td>
+<td>Review schedule timing</td>
+</tr>
+<tr class="odd">
+<td>Monotonicity fails</td>
+<td>Negative cash flow or zero period</td>
+<td>Check domain and inequality direction</td>
+</tr>
+<tr class="even">
+<td>Property passes despite wrong result</td>
+<td>Test is too weak</td>
+<td>Add an independent nonzero benchmark</td>
+</tr>
+<tr class="odd">
+<td>Portfolio weights fail</td>
+<td>Strategy differs from contract</td>
+<td>Check leverage, cash and short rules</td>
+</tr>
+<tr class="even">
+<td>Small variance is negative</td>
+<td>Rounding or invalid covariance</td>
+<td>Inspect matrix and scale-aware tolerance</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="13-publication-status">13. Publication status</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a> records scoped results. Platform checks and independent acceptance remain open.</p>
+<p><strong>Next section:</strong> 20.8 — Input Validation.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isclose">Python math.isclose</a></li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point arithmetic</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="20.06-testing-decimal-calculations.html">Previous · 20.6 — Testing Decimal Calculations</a><a href="20.08-input-validation.html">Next · 20.8 — Input Validation</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>

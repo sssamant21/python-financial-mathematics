@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>17.14 — Chapter Project — Financial Numerical Solver</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1714--chapter-project--financial-numerical-solver">17.14 — Chapter Project — Financial Numerical Solver</h1>
+<details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
+<strong>Chapter:</strong> 17 — Numerical Methods with SciPy<br>
+<strong>Status:</strong> Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>. Deferred platform and independent review limits remain.</p></details>
+<h2 id="project-goals">Project goals</h2>
+<p>Build an educational numerical engine to price periodic cash flows, solve for a rate, inspect convergence and repricing, and evaluate rate sensitivity. The project combines root finding, numerical stability, error analysis, validation and financial interpretation from Sections 17.1–17.13.</p>
+<p>By completing it, you should be able to:</p>
+<ul>
+<li>Define cash-flow timing and rate conventions before calculating.</li>
+<li>Compute NPV with annual effective discounting and validate input domains.</li>
+<li>Solve a bracketed root using SciPy and inspect the status and residual.</li>
+<li>Distinguish rate tolerance from price tolerance.</li>
+<li>Compare results against independently derived benchmarks and perturb inputs.</li>
+<li>Document assumptions, evidence, limitations and unresolved risks.</li>
+</ul>
+<h2 id="1-scenario">1. Scenario</h2>
+<p>An investment costs 100 at time zero and pays 110 after one year. At a 10% annual effective rate:</p>
+<p><strong>NPV = −100 + 110/(1 + 0.10) = 0.</strong></p>
+<p>The project calculates NPV at a chosen rate, searches for a rate that makes NPV zero, and reports the result and diagnostics. It also calculates an approximate change in NPV for a one-basis-point increase in rate.</p>
+<p>A decimal rate of 0.10 is 10%; one basis point is 0.0001 in decimal rate units. Rates and cash flows must use consistent periods.</p>
+<h2 id="2-scope-and-assumptions">2. Scope and assumptions</h2>
+<p>Cash flows are a sequence [C₀, C₁, …, Cₙ], with Cₜ occurring at the end of period t and C₀ at time zero. For a periodic effective rate r &gt; −1:</p>
+<p><strong>NPV(r) = Σₜ Cₜ/(1+r)ᵗ.</strong></p>
+<p>The code uses the same rate for all periods, no fees or taxes unless included in the flows, and no dates, accrual or day-count rules. It is an educational periodic cash-flow solver, not a production bond-pricing system.</p>
+<p>A sign-changing bracket for a continuous NPV function establishes at least one root in that interval, not uniqueness. Multiple IRRs can exist for nonconventional cash flows. The chosen bracket identifies only the root found there and is not a recommendation.</p>
+<h2 id="3-architecture-and-acceptance-criteria">3. Architecture and acceptance criteria</h2>
+<p>The engine has four responsibilities: validate inputs, calculate NPV, solve inside a specified bracket, and report diagnostics. For the baseline example:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NPV at 10%</td>
+<td>Approximately zero</td>
+</tr>
+<tr class="even">
+<td>Root in [0, 0.2]</td>
+<td>Approximately 0.10</td>
+</tr>
+<tr class="odd">
+<td>Repricing residual</td>
+<td>Within the explicitly selected currency tolerance</td>
+</tr>
+<tr class="even">
+<td>NPV at 11%</td>
+<td>Approximately −0.9009009</td>
+</tr>
+<tr class="odd">
+<td>Invalid rate ≤ −1</td>
+<td>Clear exception</td>
+</tr>
+<tr class="even">
+<td>No sign change in bracket</td>
+<td>Clear exception</td>
+</tr>
+</tbody>
+</table>
+</div><p>The numerical tolerance on the rate and the acceptance tolerance on NPV have different units. A solver may converge by its rate criterion while the price residual still exceeds the independent financial threshold.</p>
+<h2 id="4-setup">4. Setup</h2>
+<p>Use Python with SciPy installed in an isolated environment. Record Python and SciPy versions when the lab is run.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python -m venv .venv</code></pre>
+<p>On Windows PowerShell:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>.\.venv\Scripts\Activate.ps1
+python -m pip install scipy</code></pre>
+<p>On macOS or Linux:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>source .venv/bin/activate
+python -m pip install scipy</code></pre>
+<p>Use an approved environment and dependency versions for a production workflow. These commands do not establish that the lab has already been executed.</p>
+<h2 id="5-reference-implementation">5. Reference implementation</h2>
+<p>Save as <code>financial_solver.py</code>. The implementation preserves integer/displayed-decimal periodic arithmetic, checks input domains, reports SciPy solver diagnostics and checks the final currency residual separately.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>"""Educational periodic solver with exact model arithmetic and finite reports."""
+
+import math
+from dataclasses import dataclass
+from fractions import Fraction
+from scipy.optimize import root_scalar
+
+from typing import Callable, Sequence, Iterable, Union
+from decimal import Decimal
+
+
+def _number(x: object) -&gt; Fraction:
+    if type(x) is not int and type(x) is not float:
+        raise ValueError("finite int/float required; booleans excluded")
+    try:
+        if not math.isfinite(x):
+            raise ValueError("finite number required")
+    except OverflowError as exc:
+        raise ValueError("number outside finite float range") from exc
+    return Fraction(x) if type(x) is int else Fraction(str(x))
+
+
+def _float(x: Union[Fraction, Decimal, float]) -&gt; float:
+    try:
+        value = float(x)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("unreportable numeric result") from exc
+    if not math.isfinite(value) or (x != 0 and value == 0):
+        raise ValueError("unreportable numeric result")
+    return value
+
+
+def _coordinate(x: float) -&gt; float:
+    exact = _number(x)
+    value = _float(exact)
+    if type(x) is int and _number(value) != exact:
+        raise ValueError("integer coordinate not representable under float callback protocol")
+    return value
+
+
+def _call(f: Callable[[float], float], x: float) -&gt; float:
+    if not callable(f):
+        raise ValueError("callable required")
+    value = f(x)
+    _number(value)
+    return value
+
+
+def finite_number(value: object) -&gt; bool:
+    try:
+        _number(value)
+    except ValueError:
+        return False
+    return True
+
+
+def validate_flows(cashflows: Iterable[float]) -&gt; tuple[float, ...]:
+    try:
+        values = tuple(cashflows)
+    except TypeError as exc:
+        raise ValueError("iterable cashflows required") from exc
+    if len(values) &lt; 2:
+        raise ValueError("at least two cashflows required")
+    for value in values:
+        _number(value)
+    return values
+
+
+def _npv_exact(flows: Sequence[Fraction], rate: Fraction) -&gt; Fraction:
+    if rate &lt;= -1:
+        raise ValueError("periodic effective rate &gt; -1 required")
+    return sum((c / (1 + rate) ** t for t, c in enumerate(flows)), Fraction(0))
+
+
+def npv(cashflows: Iterable[float], rate: float) -&gt; float:
+    flows = tuple(map(_number, validate_flows(cashflows)))
+    exact_rate = _number(rate)
+    return _float(_npv_exact(flows, exact_rate))
+
+
+@dataclass(frozen=True)
+class SolveReport:
+    rate: float
+    residual: float
+    converged: bool
+    iterations: int
+    function_calls: int
+    method: str
+    bracket: tuple[float, float]
+    rate_xtol: float
+    residual_tolerance: float
+    residual_accepted: bool
+    residual_scale: float = 1.0
+    callback_units: str = "currency"
+
+
+def solve_rate(
+    cashflows: Iterable[float],
+    lower: float,
+    upper: float,
+    rate_xtol: float = 1e-12,
+    residual_tolerance: float = 1e-08,
+    maxiter: int = 100,
+) -&gt; SolveReport:
+    flows = tuple(map(_number, validate_flows(cashflows)))
+    lower = _coordinate(lower)
+    upper = _coordinate(upper)
+    xtol = _number(rate_xtol)
+    tolerance = _number(residual_tolerance)
+    if (
+        lower &lt;= -1
+        or lower &gt;= upper
+        or xtol &lt;= 0
+        or tolerance &lt; 0
+        or type(maxiter) is not int
+        or maxiter &lt; 1
+    ):
+        raise ValueError("invalid bracket, tolerance or iteration budget")
+    scale = max(abs(c) for c in flows)
+    if scale == 0:
+        raise ValueError("all-zero cashflows: rate is non-identifiable")
+    left = _npv_exact(flows, _number(lower))
+    right = _npv_exact(flows, _number(upper))
+    if left == 0 or right == 0:
+        root = lower if left == 0 else upper
+        return SolveReport(
+            root,
+            0.0,
+            True,
+            0,
+            2,
+            "endpoint",
+            (lower, upper),
+            _float(xtol),
+            _float(tolerance),
+            True,
+        )
+    if (left &gt; 0) == (right &gt; 0):
+        raise ValueError("bracket endpoints must have opposite NPV signs")
+
+    def objective(rate: float) -&gt; float:
+        # Internal SciPy coordinates are converted to Python floats explicitly.
+        return _float(_npv_exact(flows, _number(float(rate))) / scale)
+
+    result = root_scalar(
+        objective, bracket=(lower, upper), method="brentq", xtol=_float(xtol), maxiter=maxiter
+    )
+    if not result.converged:
+        raise RuntimeError("solver did not converge: " + str(result.flag))
+    rate = float(result.root)
+    exact_residual = _npv_exact(flows, _number(rate))
+    return SolveReport(
+        rate,
+        _float(exact_residual),
+        bool(result.converged),
+        int(result.iterations),
+        int(result.function_calls),
+        "brentq",
+        (lower, upper),
+        _float(xtol),
+        _float(tolerance),
+        abs(exact_residual) &lt;= tolerance,
+        _float(scale),
+        "NPV / max_abs_cashflow",
+    )
+
+
+def one_bp_change(cashflows: Iterable[float], rate: float) -&gt; float:
+    """Exact model NPV(rate +1/10000) minus NPV(rate), then float report."""
+    flows = tuple(map(_number, validate_flows(cashflows)))
+    exact_rate = _number(rate)
+    return _float(
+        _npv_exact(flows, exact_rate + Fraction(1, 10000)) - _npv_exact(flows, exact_rate)
+    )
+
+
+def main() -&gt; None:
+    flows = [-100.0, 110.0]
+    report = solve_rate(flows, 0.0, 0.2)
+    print("cash flows:", flows)
+    print("NPV at 10%:", npv(flows, 0.10))
+    print("root report:", report)
+    print("NPV at 11%:", npv(flows, 0.11))
+    print("NPV change for +1 bp:", one_bp_change(flows, 0.10))
+    if not report.residual_accepted:
+        raise RuntimeError("converged, but price residual exceeds tolerance")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<p><code>function_calls</code> in a Brent report is SciPy's count for normalized callbacks (<code>NPV / max_abs_cashflow</code>). Independent exact bracket checks and the final currency residual calculation are not included. <code>residual_scale</code> records that model scale and <code>callback_units</code> distinguishes normalized callbacks from currency residuals. Endpoint reports use two exact endpoint evaluations and no iterative solver; their default scale of 1 and currency units describe that path.</p>
+<p><strong>Numeric/input/reporting contract:</strong> Finite Python int/float inputs only, excluding booleans. Input flow iterables are materialized once before repeated use. Integer/displayed-decimal arithmetic is rational through NPV, bracket signs, exact 1/10000 rate increment and the whole finite sensitivity difference. SciPy receives representable Python-float rate coordinates; integer bounds that cannot retain their identity reject. All-zero flows reject as non-identifiable rather than arbitrarily selecting an endpoint. No all-root enumeration is implied.</p>
+<p>Required nonzero computed reports/callbacks must stay finite and nonzero or raise ValueError; unreportable currency residuals may reject even after a good rate solve. Final float output cannot preserve every small increment in a large nonzero result, and supplied floats may already be rounded. Normalization does not alter rate units or the independently chosen currency acceptance threshold. <code>residual_accepted</code> compares the unrounded model residual with that threshold; convergence alone never forces acceptance. These are scoped implementation safeguards, not arbitrary conditioning/model/production certification.</p>
+<h2 id="6-reference-tests">6. Reference tests</h2>
+<p>Save as <code>test_financial_solver.py</code> next to the implementation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>import unittest
+from financial_solver import npv, solve_rate, one_bp_change
+
+
+class SolverTests(unittest.TestCase):
+    def test_known_npv(self) -&gt; None:
+        self.assertAlmostEqual(npv([-100, 110], 0.1), 0, places=10)
+
+    def test_known_root_and_residual(self) -&gt; None:
+        result = solve_rate([-100, 110], 0, 0.2)
+        self.assertTrue(result.converged)
+        self.assertAlmostEqual(result.rate, 0.1, places=9)
+        self.assertTrue(result.residual_accepted)
+
+    def test_zero_rate(self) -&gt; None:
+        self.assertEqual(npv([-100, 110], 0), 10)
+
+    def test_higher_rate(self) -&gt; None:
+        self.assertAlmostEqual(npv([-100, 110], 0.11), -100 + 110 / 1.11)
+
+    def test_one_bp_direction(self) -&gt; None:
+        self.assertLess(one_bp_change([-100, 110], 0.1), 0)
+
+    def test_invalid_rate(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([-100, 110], -1)
+
+    def test_invalid_bracket(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            solve_rate([-100, 110], 0.2, 0.3)
+
+    def test_endpoint_root(self) -&gt; None:
+        result = solve_rate([-100, 100], 0, 0.2)
+        self.assertEqual(result.rate, 0)
+        self.assertEqual(result.iterations, 0)
+
+    def test_nonfinite_input(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            npv([-100, float("nan")], 0.1)
+
+    def test_scaling(self) -&gt; None:
+        self.assertAlmostEqual(npv([-200, 220], 0.05), 2 * npv([-100, 110], 0.05))
+
+    def test_multiple_roots_by_bracket(self) -&gt; None:
+        flows = [-100, 230, -132]
+        self.assertAlmostEqual(solve_rate(flows, 0.05, 0.15).rate, 0.1, places=8)
+        self.assertAlmostEqual(solve_rate(flows, 0.15, 0.25).rate, 0.2, places=8)
+
+    def test_residual_acceptance_is_separate(self) -&gt; None:
+        result = solve_rate([-100, 110], 0, 0.2, residual_tolerance=1e-8)
+        self.assertEqual(result.residual_accepted, abs(result.residual) &lt;= 1e-8)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)</code></pre>
+<p>Run during the planned QA phase:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python financial_solver.py
+python -m unittest -v test_financial_solver
+python -m compileall -q financial_solver.py test_financial_solver.py</code></pre>
+<p>The twelve existing tests, exact project demonstration and separate setup/runtime evidence have scoped execution in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-solver-project-review/README.md">Section 17.14 QA evidence</a>. Their scope does not establish production readiness, model suitability or comprehensive mathematical correctness.</p>
+<h2 id="7-worked-financial-examples">7. Worked financial examples</h2>
+<h3 id="a-baseline">A. Baseline</h3>
+<p>At r = 0.10, the value of the future 110 is 100 and NPV is zero. A root found in [0, 0.2] should be near 0.10. Record both the returned rate and the repricing residual; do not infer accuracy solely from the success flag.</p>
+<h3 id="b-rate-stress">B. Rate stress</h3>
+<p>At r = 0.11, NPV = −100 + 110/1.11 ≈ −0.9009009. A higher rate lowers the PV of a positive future cash flow. This property is not universal for cash flows of arbitrary sign.</p>
+<h3 id="c-one-basis-point">C. One basis point</h3>
+<p>At 10%, the change for +1 bp is:</p>
+<p><strong>−100 + 110/1.1001 − 0 ≈ −0.00909.</strong></p>
+<p>This is the finite price change for a specific +1 bp move, in cash-flow units. It is not a claim that the change is constant for larger rate shifts.</p>
+<h3 id="d-multiple-roots">D. Multiple roots</h3>
+<p>For [−100, 230, −132], multiplying NPV by (1+r)² gives −100(1+r)² + 230(1+r) − 132 = 0. The roots are 10% and 20%. Brackets [0.05, 0.15] and [0.15, 0.25] isolate them separately. A bracket enclosing both may have same-sign endpoints and fail even though roots exist within it.</p>
+<h2 id="8-twelve-step-project-lab">8. Twelve-step project lab</h2>
+<ol type="1">
+<li>Create an isolated Python environment and record its version; retain actual setup output separately from scientific test results.</li>
+<li>Install SciPy and record its version.</li>
+<li>Save the implementation and tests as separate files.</li>
+<li>Calculate NPV of [−100,110] at rates 0%, 10% and 11%.</li>
+<li>Solve within [0, 0.2]; record method, iterations and root.</li>
+<li>Compare the result with the analytical 10% yield.</li>
+<li>Inspect the currency residual against the stated threshold; distinguish normalized solver callbacks from currency units and retain any converged-but-unaccepted report.</li>
+<li>Calculate and interpret the exact periodic-model+1/10000 rate increment; for the baseline, finite change=−100/11001≈−.00909. Do not substitute a derivative or subtract separately rounded large NPVs.</li>
+<li>Trigger an invalid bracket and rate-domain error.</li>
+<li>Solve the two-root example with separate brackets.</li>
+<li>Run the reference tests and retain actual output.</li>
+<li>Write an evidence record containing inputs, conventions, versions, tolerances, outcomes, limitations and reviewer decision for the later QA phase.</li>
+</ol>
+<h2 id="9-exercises-and-worked-answers">9. Exercises and worked answers</h2>
+<ol type="1">
+<li><strong>Period convention:</strong> What is C₀? <strong>Answer:</strong> The time-zero cash flow.</li>
+<li><strong>Rate domain:</strong> Why reject −1? <strong>Answer:</strong> The annual discount denominator is zero.</li>
+<li><strong>PV:</strong> What is 110 discounted one period at 10%? <strong>Answer:</strong> 100.</li>
+<li><strong>NPV:</strong> What is [−100,110] at 10%? <strong>Answer:</strong> Zero in exact arithmetic.</li>
+<li><strong>Root:</strong> What is the baseline IRR? <strong>Answer:</strong> 10% per period.</li>
+<li><strong>Rate unit:</strong> Express 10% as a decimal. <strong>Answer:</strong> 0.10.</li>
+<li><strong>Basis point:</strong> Convert one bp to a decimal rate. <strong>Answer:</strong> 0.0001.</li>
+<li><strong>Stress:</strong> NPV at 11%? <strong>Answer:</strong> Approximately −0.9009009.</li>
+<li><strong>Price sensitivity:</strong> Why does NPV fall in the baseline when the rate rises? <strong>Answer:</strong> Its future cash flow is positive.</li>
+<li><strong>Bracket:</strong> What does a sign change establish for a continuous NPV function? <strong>Answer:</strong> At least one root inside.</li>
+<li><strong>Uniqueness:</strong> Does the sign change prove a unique root? <strong>Answer:</strong> No.</li>
+<li><strong>No sign change:</strong> Does that prove no root exists inside? <strong>Answer:</strong> No; an even number of crossings can occur.</li>
+<li><strong>Multiple roots:</strong> What are the roots for [−100,230,−132]? <strong>Answer:</strong> 10% and 20%.</li>
+<li><strong>Result:</strong> What does a rate tolerance measure? <strong>Answer:</strong> A solver termination criterion in rate units.</li>
+<li><strong>Residual:</strong> What units does NPV residual use? <strong>Answer:</strong> Cash-flow currency units.</li>
+<li><strong>Acceptance:</strong> Can convergence occur while residual acceptance fails? <strong>Answer:</strong> Yes.</li>
+<li><strong>Endpoint:</strong> What happens if NPV is exactly zero at a bracket endpoint? <strong>Answer:</strong> The reference code reports that endpoint.</li>
+<li><strong>Maximum iterations:</strong> Should a nonconverged result be silently accepted? <strong>Answer:</strong> No.</li>
+<li><strong>Scaling:</strong> Double every flow at the same rate. <strong>Answer:</strong> NPV doubles.</li>
+<li><strong>Zero flow:</strong> Insert an extra period containing zero. <strong>Answer:</strong> Later flows are delayed, so NPV may change; merely appending zero does not change it.</li>
+<li><strong>Rate precision:</strong> Is a tighter rate tolerance a correction for an incorrect cash-flow date? <strong>Answer:</strong> No.</li>
+<li><strong>Conventions:</strong> Does this project calculate clean and dirty bond prices? <strong>Answer:</strong> No.</li>
+<li><strong>Benchmark:</strong> Why use an analytical case? <strong>Answer:</strong> It provides an independent comparison.</li>
+<li><strong>Random data:</strong> Does this deterministic solver require a random seed? <strong>Answer:</strong> No.</li>
+<li><strong>Negative rate:</strong> Is −0.05 allowed? <strong>Answer:</strong> Yes, within this model's domain.</li>
+<li><strong>Empty input:</strong> What should the code do? <strong>Answer:</strong> Raise an exception.</li>
+<li><strong>NaN:</strong> Should it be accepted as a cash flow? <strong>Answer:</strong> No.</li>
+<li><strong>Overflow:</strong> What does the reference code do for an exponential overflow? <strong>Answer:</strong> Raises a ValueError.</li>
+<li><strong>Underflow:</strong> Does finite reporting support every mathematical nonzero result? <strong>Answer:</strong> No; unreportable nonzero callbacks/reports reject, even if the mathematical value exists.</li>
+<li><strong>Residual sign:</strong> If NPV is −0.01, what is absolute residual? <strong>Answer:</strong> 0.01.</li>
+<li><strong>Sensitivity:</strong> Is the +1 bp change the same as a derivative per unit rate? <strong>Answer:</strong> No; it is a finite change for a specified increment.</li>
+<li><strong>Timing:</strong> Why can inserting a zero in the middle change NPV? <strong>Answer:</strong> It shifts later cash flows by a period.</li>
+<li><strong>Economic choice:</strong> Does a root alone choose the best investment? <strong>Answer:</strong> No.</li>
+<li><strong>Price error:</strong> What additional information helps translate residual into yield error? <strong>Answer:</strong> Local price sensitivity.</li>
+<li><strong>Tolerances:</strong> Should a threshold be chosen after seeing a result simply to make it pass? <strong>Answer:</strong> No.</li>
+<li><strong>Double counting:</strong> Should a price be subtracted twice? <strong>Answer:</strong> No; use a consistent sign convention.</li>
+<li><strong>Reproducibility:</strong> Name two items to record. <strong>Answer:</strong> Software versions and inputs.</li>
+<li><strong>Refinement:</strong> Does a stable root prove the input schedule is correct? <strong>Answer:</strong> No.</li>
+<li><strong>Tests:</strong> Do reference tests certify production readiness? <strong>Answer:</strong> No.</li>
+<li><strong>Scope:</strong> What remains after publication? <strong>Answer:</strong> Comprehensive runtime, mathematical and editorial validation.</li>
+</ol>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Possible cause</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No sign change</td>
+<td>Bracket misses root or contains multiple roots</td>
+<td>Inspect NPV over valid intervals and assumptions</td>
+</tr>
+<tr class="even">
+<td>Convergence but residual too large</td>
+<td>Rate tolerance or conditioning</td>
+<td>Review residual units, sensitivity and tolerance</td>
+</tr>
+<tr class="odd">
+<td>Unexpected root</td>
+<td>Multiple IRRs or invalid economic domain</td>
+<td>Examine other brackets and cash-flow signs</td>
+</tr>
+<tr class="even">
+<td>Overflow</td>
+<td>Extreme rate or horizon</td>
+<td>Review units, domain and numerical representation</td>
+</tr>
+<tr class="odd">
+<td>Import error</td>
+<td>SciPy unavailable in active environment</td>
+<td>Verify interpreter, environment and installation</td>
+</tr>
+<tr class="even">
+<td>Values differ from bond system</td>
+<td>Different timing or pricing conventions</td>
+<td>Compare settlement, accrual, compounding and price definitions</td>
+</tr>
+<tr class="odd">
+<td>Test evidence missing</td>
+<td>Unexecuted check</td>
+<td>Run and retain outputs for scoped validation</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="11-extensions">11. Extensions</h2>
+<p>Add dated cash flows and explicit day-count conventions; compare multiple root-finding methods; build a bracket scan that reports candidate intervals without claiming all roots have been found; add independent benchmarks and property-based tests; and investigate underflow and near-singular sensitivity. Each extension requires its own specification and validation.</p>
+<h2 id="12-publication-status">12. Publication status</h2>
+<p><strong>Published draft.</strong> Scoped validation evidence is recorded in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md">Book 1 validation tracker</a>; this is not independent acceptance.</p>
+<p><strong>Next locked section:</strong> 17.15 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html">SciPy root_scalar</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html">SciPy brentq</a></li>
+<li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
+<li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
+<li><a href="https://fncbook.com/rootproblem/">Driscoll and Braun, Fundamentals of Numerical Computation, scalar root problem</a></li>
+<li><a href="https://fncbook.com/integration/">Driscoll and Braun, Fundamentals of Numerical Computation, numerical integration</a></li>
+</ul>
+<nav class="reading" aria-label="Section navigation"><a href="17.13-validation-of-numerical-results.html">Previous · 17.13 — Validation of Numerical Results</a><a href="17.15-exercises-and-applied-problems.html">Next · 17.15 — Exercises and Applied Problems</a></nav></main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer></body></html>
