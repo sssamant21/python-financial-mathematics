@@ -14,6 +14,25 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 9 · Chapter 10 cash flows and annuities
+
+Based on [b859407](https://github.com/sssamant21/python-financial-mathematics/commit/b859407d03f0963e113d4d63c873e5d6efff6408). After phase 8 run these commands from Book 1 root.
+
+```sh
+python qa/book1-audit/streams_review.py
+python qa/book1-audit/streams_checks.py
+```
+
+[Run log](streams.log) records 15 strict passes and 174 tests. All 15 documents converted to HTML. The examples now specify parameter, result and test types. Several invalid inputs enter tests through JSON decoding, whose result is dynamically typed. Runtime assertions check that rejection still occurs.
+
+An initial payment of −100 and two year-one receipts of opposite signs, 10¹⁶ and −10¹⁶ + 110, imply a single IRR of 10%. The old 10.15 solver on [0, 1] returned 9.375% because it discounted the large values separately. Sections 10.1, 10.2, 10.10, 10.11, 10.14 and 10.15 now sum same-time amounts before discounting. This assumes one currency and representable totals. Extreme intermediate sums and cancellation across distinct dates still require care.
+
+[630 comparisons](streams_checks.csv) replace 16 earlier checks. Direct sums at 80-digit decimal precision cover ordinary, due, deferred and growing cash flows, with zero, positive and negative discount rates. Perpetuity tests use convergent cases. Dated tests distinguish 360 and fixed 365 denominators. A factored quadratic supplies separate 10% and 20% IRR targets. Relative and absolute tolerances are 2e-10. The near-equal perpetuity test references exact binary inputs to distinguish spread sensitivity from implementation error.
+
+[12 sources](streams_sources.tsv) were retrieved. OpenStax 16.3 illustrates multiple IRRs. Section 10.5 qualifies the timing comparison in OpenStax 8.2 by rate sign, since the due multiplier is 1+i. The 365-day example checks a mathematical convention only. Spreadsheet interoperability, comprehensive source mapping and full editorial acceptance remain open.
+
+Current totals across 330 documents are 112 strict passes, 169 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 2,234 selected checks. Continue with Chapter 11 loan mathematics. Publication remains on hold.
+
 ## Phase 8 · Chapter 9 time value of money
 
 Based on [c6d8100](https://github.com/sssamant21/python-financial-mathematics/commit/c6d8100a47a8cec04c9ac1be4fb071bd96005082). After phase 7 run these commands from the Book 1 root in the same environment.
@@ -31,7 +50,7 @@ python qa/book1-audit/tvm_checks.py
 
 [659 comparisons](tvm_checks.csv) replace the 32 earlier Chapter 9 checks in the current count. They include 80-digit Decimal calculations, rate and time inversions, sign and timing cases, rejection checks and printed answer checks across all 20 exercises. Floating comparisons use relative tolerance 2e-12 and absolute tolerance 1e-11. Answer matching checks selected values and transcriptions only. [14 sources](tvm_sources.tsv) were retrieved, including OpenStax on effective rates and NPV, California BOE on single-payment factors and Python documentation on math and CSV. Claim-level attribution and comprehensive explanation review remain open.
 
-Book totals across 330 tracked documents are 97 strict passes, 184 requiring investigation, 45 pending and four without code. The tracker records 3,018 test executions and 1,620 selected checks. The next phase covers Chapter 10. All release gates remain in force.
+Phase 8 totals across 330 tracked documents are 97 strict passes, 184 requiring investigation, 45 pending and four without code. The tracker records 3,018 test executions and 1,620 selected checks. The next phase covers Chapter 10. All release gates remain in force.
 
 ## Phase 7 · Chapter 8 visualization review
 
@@ -121,7 +140,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 7 | 18 | 1 | 18 | 156 | 18 | 0 | 1 | 60 |
 | 8 | 14 | 1 | 14 | 132 | 14 | 0 | 1 | 158 |
 | 9 | 17 | 0 | 17 | 152 | 17 | 0 | 0 | 659 |
-| 10 | 15 | 0 | 15 | 174 | 0 | 15 | 0 | 16 |
+| 10 | 15 | 0 | 15 | 174 | 15 | 0 | 0 | 630 |
 | 11 | 14 | 0 | 14 | 168 | 0 | 14 | 0 | 12 |
 | 12 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
 | 13 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 4 |
