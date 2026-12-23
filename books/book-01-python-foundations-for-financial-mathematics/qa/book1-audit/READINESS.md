@@ -14,6 +14,25 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 8 · Chapter 9 time value of money
+
+Based on [c6d8100](https://github.com/sssamant21/python-financial-mathematics/commit/c6d8100a47a8cec04c9ac1be4fb071bd96005082). After phase 7 run these commands from the Book 1 root in the same environment.
+
+```sh
+python qa/book1-audit/tvm_review.py
+python qa/book1-audit/tvm_checks.py
+```
+
+[Execution log](tvm.log) covers 17 isolated strict mypy passes and 152 passing tests. All 17 documents converted with Pandoc. Typed function boundaries, flow amounts, convention inputs and audit structures now reflect the examples. Tests retain invalid inputs. Conversion alone does not establish visual quality.
+
+- In 9.1 and 9.4–9.9, computing 1 plus the periodic rate first lost a rate of 1e-17. Over 10^16 periods the old 9.4 balance remained 1,000. Using log1p and exp gives 1,105.1709180756477. This is a stress case for arithmetic.
+- Sections 9.13 and 9.14 reject nonzero rational inputs that would convert to zero.
+- In 9.16 the original log and exponential round trip changed 1,000 to 999.9999999999998 with zero growth. The signed amounts 1e16, 1 and -1e16+2 at time zero produced 71 instead of 3. The identity now preserves inputs exactly. Ordinary nonzero growth uses direct scaling where safe. Strict CSV parsing also rejects an unterminated quoted 100 that previously passed.
+
+[659 comparisons](tvm_checks.csv) replace the 32 earlier Chapter 9 checks in the current count. They include 80-digit Decimal calculations, rate and time inversions, sign and timing cases, rejection checks and printed answer checks across all 20 exercises. Floating comparisons use relative tolerance 2e-12 and absolute tolerance 1e-11. Answer matching checks selected values and transcriptions only. [14 sources](tvm_sources.tsv) were retrieved, including OpenStax on effective rates and NPV, California BOE on single-payment factors and Python documentation on math and CSV. Claim-level attribution and comprehensive explanation review remain open.
+
+Book totals across 330 tracked documents are 97 strict passes, 184 requiring investigation, 45 pending and four without code. The tracker records 3,018 test executions and 1,620 selected checks. The next phase covers Chapter 10. All release gates remain in force.
+
 ## Phase 7 · Chapter 8 visualization review
 
 Based on [a600060](https://github.com/sssamant21/python-financial-mathematics/commit/a600060b2f4309601ce051895ecc45a26406530a). From Book 1 root after phase 6 run python qa/book1-audit/charts_review.py with an optional fresh output folder, then python qa/book1-audit/chart_checks.py. Same Linux environment as phase 6 with Matplotlib 3.10.8 and the Agg backend.
@@ -26,7 +45,7 @@ The dashboard CSV supplies 11 of 12 prices. Three of five intervals have both re
 
 [48 reference pages](chart_sources.tsv) retrieved. Selected checks included NumPy histogram edge inclusion, Options Industry Council long call and put break-even rules and stated versus effective rates. Other claims, source rights and short fragments outside the extracted examples require separate review. No release or merge approval.
 
-Current totals are 80 strict passes, 201 targets requiring investigation, 45 pending and four text exercise sheets. There are 3,018 test executions and 993 selected numerical and data checks. These are scoped results, not comprehensive section acceptance.
+Phase 7 recorded 80 strict passes, 201 targets requiring investigation, 45 pending and four text exercise sheets. That phase recorded 3,018 test executions and 993 selected numerical and data checks. These are scoped results, not comprehensive section acceptance.
 
 ## Phase 6 · Chapter 7 pandas review
 
@@ -101,7 +120,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 6 | 17 | 1 | 17 | 149 | 17 | 0 | 1 | 105 |
 | 7 | 18 | 1 | 18 | 156 | 18 | 0 | 1 | 60 |
 | 8 | 14 | 1 | 14 | 132 | 14 | 0 | 1 | 158 |
-| 9 | 17 | 0 | 17 | 152 | 0 | 17 | 0 | 32 |
+| 9 | 17 | 0 | 17 | 152 | 17 | 0 | 0 | 659 |
 | 10 | 15 | 0 | 15 | 174 | 0 | 15 | 0 | 16 |
 | 11 | 14 | 0 | 14 | 168 | 0 | 14 | 0 | 12 |
 | 12 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
