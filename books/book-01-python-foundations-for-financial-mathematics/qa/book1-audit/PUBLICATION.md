@@ -4,7 +4,13 @@
 
 The author confirmed publishing rights and that third-party sources were reference-only or applicable permissions had been obtained. The author authorized GitHub Pages distribution for free educational use. This edition adds no separate redistribution or commercial license. Previous holds are superseded for the 330 entries in the [release manifest](public_edition.csv). Historical findings and deferrals remain visible.
 
-## Deployment evidence
+## Copyright and reader reports · 23 December 2026
+
+The [updated edition](https://github.com/sssamant21/python-financial-mathematics/commit/fb21fe28372158aee08045302285fca37a84a030) adds the [copyright and disclaimer](https://sssamant21.github.io/python-financial-mathematics/#copyright) after Acknowledgments and a [dedicated reporting page](https://sssamant21.github.io/python-financial-mathematics/copyright-and-corrections.html). Every page links to both destinations. GitHub Issues is public and requires sign-in to submit. No issue was filed during testing. The reporting page warns against sharing confidential or personal information.
+
+The [updated build](https://github.com/sssamant21/python-financial-mathematics/actions/runs/51452840277) contains 360 HTML pages, a stylesheet and .nojekyll. [Static checks](notices_checks.json) verified 3,589 internal link occurrences. [Browser checks](notices_browser.log) covered narrow-screen reflow on every page and 26 sampled axe scans. No violations were reported. Eight incomplete contrast results remain documented. The original publication manifest identifies the first edition. Its section text, code, tables and formulas remain unchanged. The new footers change HTML file hashes.
+
+## Initial deployment evidence
 
 - [Reviewed revision](https://github.com/sssamant21/python-financial-mathematics/commit/13fea65051e9c9ed226059410d7c07c7506aa113) and [approved candidate](RIGHTS-AND-CANDIDATE.md). Only the Book 1 static reading edition was placed on the gh-pages branch. The main branch and Book 2 were unchanged.
 - [Site commit](https://github.com/sssamant21/python-financial-mathematics/commit/12dde9ec1b08c1174a7e571f28fd1361a5ca11d7) and [successful deployment](https://github.com/sssamant21/python-financial-mathematics/actions/runs/51449119726). All 361 file hashes matched the local build. No tracking scripts or external runtime dependencies were added.

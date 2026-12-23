@@ -3,6 +3,7 @@ from pathlib import Path
 from lxml import html
 from urllib.parse import urlsplit,unquote
 from html import escape
+import reader_notices as notices
 import hashlib,sys,re,os,json
 from collections import Counter
 if not __debug__: raise RuntimeError("Assertions required")
@@ -28,7 +29,8 @@ summary{cursor:pointer;font-weight:600}
 li{margin-block:.28em}
 @media print{details.history{display:none}}
 """
-(dst/'book.css').write_text(css)
+(dst/'book.css').write_text(css+notices.CSS)
+(dst/notices.PAGE).write_text(notices.page())
 contents=html.parse(str(src/'index.html'))
 order={a.get('href'):a.text_content() for a in contents.xpath('//main/ol/li/a')}
 keys=list(order)
@@ -55,7 +57,7 @@ for p in sorted(src.rglob('*.html')):
         )
         anchor='</section><p><a href="README.html">'
         assert raw.count(anchor)==1
-        raw=raw.replace(anchor,'</section>'+acknowledgment+'<p><a href="README.html">')
+        raw=raw.replace(anchor,'</section>'+acknowledgment+notices.NOTICE+'<p><a href="README.html">')
         raw=raw.replace('Manuscript index</a>','Book overview</a>').replace('Locked table of contents</a>','Full outline</a>')
     else:
         def collapse(m):
@@ -71,7 +73,8 @@ for p in sorted(src.rglob('*.html')):
                 target=os.path.relpath(keys[j],p.relative_to(src).parent)
                 nav+=f'<a href="{escape(target)}">{label} · {escape(order[keys[j]])}</a>'
         nav+='</nav>'
-    raw,n=re.subn(r'</main><footer>.*?</footer>',nav+'</main><footer>Surendra Samant · 2026 edition · Free for educational use. This book is for learning purposes only. Review labels in the manuscript describe its editorial history. Use Tab and the arrow keys to navigate wide examples.</footer>',raw,count=1)
+    prefix='../' * (len(Path(rel).parts)-1)
+    raw,n=re.subn(r'</main><footer>.*?</footer>',lambda _:nav+'</main>'+notices.footer(prefix),raw,count=1)
     assert n==1
     assert not re.search(r'private candidate|distribution on hold|rights clearance remains open|private review copy|review proof •',raw,re.I),rel
     result=html.fromstring(raw)
@@ -85,7 +88,7 @@ for p in sorted(src.rglob('*.html')):
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(raw)
 pages={p.resolve():html.parse(str(p)) for p in dst.rglob('*.html')}
-assert len(pages)==359
+assert len(pages)==360
 ids={p:set(t.xpath('//@id')) for p,t in pages.items()}
 for p,t in pages.items():
     for href in t.xpath('//a/@href|//link/@href|//img/@src'):

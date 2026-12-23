@@ -19,7 +19,7 @@ with sync_playwright() as w:
     print('Chromium',b.version,flush=True)
     if '--reflow' in sys.argv:
         pages=sorted(root.rglob('*.html'))
-        assert len(pages)==359
+        assert len(pages)==(360 if (root/"copyright-and-corrections.html").exists() else 359)
         for f in pages[int(sys.argv[5])::int(sys.argv[6])] if len(sys.argv)==7 else pages:
             p.goto(f.as_uri())
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"),f
@@ -28,14 +28,20 @@ with sync_playwright() as w:
         if len(sys.argv)==7:
             print('PASS shard',sys.argv[5],len(pages[int(sys.argv[5])::int(sys.argv[6])]),'pages at 320 CSS pixels and labeled tab stops')
             sys.exit(0)
-        print('PASS 359 pages at 320 CSS pixels and focusable code, math and table containers')
+        print('PASS',len(pages),'pages at 320 CSS pixels and focusable code, math and table containers')
     def tab(reverse=False):
         p.keyboard.press('Shift+Tab' if reverse else 'Tab')
         return p.evaluate("""()=>{let e=document.activeElement;return [e.tagName,e.innerText.slice(0,32),getComputedStyle(e).outlineStyle]}""")
     p.goto(path('index'))
     assert tab()==['A','Book contents','solid']
+    has_notices=p.locator('#copyright').count()==1
+    if has_notices:
+        assert tab()[1].startswith('Report a copyright concern')
     assert tab()[1] in ('Manuscript index','Book overview')
+    if has_notices:
+        assert tab(True)[1].startswith('Report a copyright concern')
     assert tab(True)[1]=='Book contents'
+    if has_notices:tab()
     for _ in range(4): link=tab()
     assert link[1].startswith('1.1 '),link
     p.keyboard.press('Enter')
@@ -76,7 +82,7 @@ with sync_playwright() as w:
     violations=[]
     for width in (320,1280):
         p.set_viewport_size(dict(width=width,height=800))
-        for pat in ('index','1.09-','2.12-','4.14-solutions','7.13-','9.01-','11.14-','12.03-','15.05-','18.12-','20.08-','21.06-'):
+        for pat in (('copyright-and-corrections',) if has_notices else ()) + ('index','1.09-','2.12-','4.14-solutions','7.13-','9.01-','11.14-','12.03-','15.05-','18.12-','20.08-','21.06-'):
             p.goto(path(pat))
             p.add_script_tag(path=sys.argv[3])
             result=p.evaluate("""async()=>{let r=await axe.run(document,{runOnly:{type:'tag',
