@@ -2,6 +2,10 @@
 
 **HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
 
+## Phase 48 · Private candidate 01
+
+[Provenance, reuse evidence and decision record](RIGHTS-AND-CANDIDATE.md). The candidate passed the recorded HTML checks. Keep distribution on hold until author credit, rights and intended use are established and release is explicitly approved.
+
 ## Phase 47 · Final reference and editorial assessment
 
 **HOLD for public distribution.** The [publication assessment](PUBLICATION-ASSESSMENT.md) records the [citation register](citation_register.csv), [page review](editorial_register.csv), [prose comparison](prose_screen.csv) and revised [browser evidence](editorial_browser.log). The author-review proof preserves the manuscript and improves link text and review labels. Confirm authorship and reuse terms, including reconstructed material, before any release decision. Preserve the platform and independent review deferrals and all 330 holds.

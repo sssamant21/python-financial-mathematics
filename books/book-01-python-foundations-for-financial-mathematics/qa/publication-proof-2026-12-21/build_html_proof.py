@@ -1,5 +1,5 @@
 """Deterministic, offline HTML review proof (not a print or EPUB release).
-Usage: python build_html_proof.py REPO REV NEW_OUTPUT_DIR
+Usage: python build_html_proof.py REPO REV NEW_OUTPUT_DIR [--private-candidate]
 Requires Python 3.12+, lxml and Pandoc 3.1.11.1. No network or code-fence execution.
 """
 import collections
@@ -22,6 +22,11 @@ currency=json.loads(Path(__file__).with_name("currency_prose.json").read_text())
 repo=Path(sys.argv[1]).resolve()
 rev=sys.argv[2]
 out=Path(sys.argv[3]).resolve()
+private=sys.argv[4:]==['--private-candidate']
+if sys.argv[4:] and not private:
+    raise SystemExit('Unknown proof option')
+if private:
+    import candidate
 book='books/book-01-python-foundations-for-financial-mathematics'
 assert subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()==rev
 tree={line.split('\t',1)[1]:line.split()[2] for line in subprocess.check_output(['git','-C',str(repo),'ls-tree','-r',rev],text=True).splitlines()}
@@ -52,12 +57,16 @@ img{max-width:100%;height:auto} math{max-width:100%} blockquote{border-left:4px 
 footer{overflow-wrap:anywhere;border-top:1px solid #cad2df;margin-top:2rem;padding-top:1rem;font-size:.85rem;color:#37485e}
 @media print{body{max-width:none;padding:0;background:white}nav{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit}}
 """
-(site/'proof.css').write_text(css+CSS,encoding='utf-8')
+(site/'proof.css').write_text(css+CSS+(candidate.CSS if private else ''),encoding='utf-8')
 def esc(s): return stdhtml.escape(s,quote=True)
 def shell(title,body,src,chapter=None):
     style=rel_href('proof.css',src);home=rel_href('index.html',src)
     chapter_link=f' <a href="{rel_href(chapter,src)}">Chapter index</a>' if chapter else ''
-    return enhance(f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{esc(title)}</title><link rel="stylesheet" href="{style}"></head><body><nav aria-label="Book navigation"><a href="{home}">Book contents</a>{chapter_link}</nav><p class="proof-note">Review proof • source revision {esc(rev[:12])} • educational manuscript; release approval pending. Draft, completion and copyright ratings describe earlier editorial work. Rights clearance remains open. Use Tab to focus wide code, formulas or tables and arrow keys to scroll. Evidence links may open the pinned GitHub repository.</p><main id="book-content">{body}</main><footer>Book 1 — publication review proof, source {esc(rev)}.</footer></body></html>\n')
+    label='Private candidate 01 • distribution on hold' if private else 'Review proof'
+    if private and src=='index.html':
+        title='Python Foundations for Financial Mathematics — Book 1'
+        body=candidate.front(body)
+    return enhance(f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{esc(title)}</title><link rel="stylesheet" href="{style}"></head><body><nav aria-label="Book navigation"><a href="{home}">Book contents</a>{chapter_link}</nav><p class="proof-note">{label} • source revision {esc(rev[:12])} • educational manuscript; release approval pending. Draft, completion and copyright ratings describe earlier editorial work. Rights clearance remains open. Use Tab to focus wide code, formulas or tables and arrow keys to scroll. Evidence links may open the pinned GitHub repository.</p><main id="book-content">{body}</main><footer>Book 1 — publication review proof, source {esc(rev)}.</footer></body></html>\n')
 def render(p,mode):
     # Reviewed currency-only pages must be reclassified after a manuscript change.
     key=p.removeprefix(book+'/')
