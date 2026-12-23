@@ -1,8 +1,14 @@
 # Book 1 publication readiness — 23 December 2026
 
-**HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. An unassembled suite means coverage is unknown here, including sections with no tests intended.
+**HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
 
-## Phase 44 · Chapter 21 and Book 1 review checkpoint
+## Phase 45 · Coverage and full regression
+
+All 45 [unit assessments](unit_coverage_queue.csv) are resolved. The 44 external code checks and the 3.15 exercise mapping passed. All 73 automated jobs passed on the unchanged 3d5ff98 manuscript, matching 3,048 suite executions and 7,038 benchmark checks. The rebuilt proof passed static checks. See the [regression report](REGRESSION.md) for scope, reproduction and limitations.
+
+**HOLD.** F32, F185 and F209 still require integration review. F256, platform deferrals, independent reviews, reference and rights checks and explicit approval remain open. Rerun regression after any candidate changes.
+
+## Phase 44 · Historical Chapter 21 checkpoint
 
 The [capstone review](ch21_review.md) covers all 18 sections. The toolkit now rejects impossible or falsely rounded total losses. The integrated example tests its simulation mean against its own scenario values. All 231 section tests, 18 strict checks, 168 benchmarks and 576 portfolio comparisons passed. The installed wheel passed the same 171-test subset in normal and optimized execution.
 
@@ -14,7 +20,7 @@ All 21 chapters now have scoped review records. Across 322 numbered sections and
 
 | Gate | Evidence or outstanding action |
 |---|---|
-| Unit coverage | 281 entries have passing suites, four point to companions and 45 await assessment. The [coverage queue](unit_coverage_queue.csv) lists 14 in Chapter 1, 14 in Chapter 2, 13 in Chapter 3, one in Chapter 4 and three in Chapter 5. Review suitability and existing external tests before adding coverage. |
+| Unit coverage | 281 entries have passing suites, four point to companions and 45 await assessment. The [coverage ledger](unit_coverage_queue.csv) now records the disposition of 14 in Chapter 1, 14 in Chapter 2, 13 in Chapter 3, one in Chapter 4 and three in Chapter 5. Phase 45 supersedes this count. |
 | Type checking | 318 strict passes, seven expected teaching diagnostics and five entries without code. Reconfirm the expected diagnostics against the final candidate. |
 | Integration and regression | Reconcile F32, F185 and F209 across consumers and run the full assembled regression on the final revision. Local module fixes alone cannot close these issues. |
 | Rendering and accessibility | Complete F256 interactive navigation, keyboard, assistive technology and final layout checks. |
