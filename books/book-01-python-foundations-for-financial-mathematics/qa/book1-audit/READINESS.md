@@ -20,6 +20,10 @@ python qa/book1-audit/refresh.py
 
 Of 330 tracker entries, 57 still have pending mathematical or financial review, 56 pending source review, 299 pending explanation review and 48 pending unit coverage assessment. Categories overlap. The next detailed pass starts with Chapter 2. F32, F209, F256, platform checks, independent review, rights clearance, final regression and explicit approval remain open. Phase 23 describes an older proof.
 
+The [revised static proof](ch01_proof.json) uses manuscript [e295313](https://github.com/sssamant21/python-financial-mathematics/commit/e2953130d3c815194d767437526465471ea79376). The phase 23 build procedure passed again on all 359 pages, 330 tracker matches and 2,223 offline links. External links were counted only in this render. Interactive access remains untested.
+
+Run `python qa/book1-audit/editorial_queue.py` for the [editorial queue](editorial_queue.csv). The opening status scan found 100 historical “CANONICAL — COMPLETE” labels within the first 1,000 characters. These describe manuscript history. Clarify their scope during chapter edits while retaining the existing gates. Blank queue fields indicate no exact match to the screening rules. They do not establish acceptance.
+
 ## Phase 23 · Offline proof and release decision
 
 **HOLD.** The private proof is pinned to [84b43fb](https://github.com/sssamant21/python-financial-mathematics/commit/84b43fbaf8f7ef1938e1914bc4324df7ab9298da). No publication, deployment, merge or Book 2 work took place. [Proof summary and archive digest](proof_summary.json) · [Additional static checks](proof_checks.py).
