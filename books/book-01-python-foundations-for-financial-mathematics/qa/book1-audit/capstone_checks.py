@@ -126,9 +126,12 @@ with tempfile.TemporaryDirectory() as tmp:
             10, str(w), t.portfolio_return([w, 1 - w], [0.25, -0.125]), (3 * w - 1) / 8
         )
     reject(10, "unbalanced", lambda: t.portfolio_return([0.5, 0.4], [0.0, 0.0]))
-    loss = t.portfolio_return([0.5, 0.5000000000005], [-1.0, -1.0])
-    check(10, "weight tolerance below loss floor", loss < -1, True)
-    reject(10, "linked return boundary", lambda: t.linked_return([loss]))
+    reject(10, "weight excess below loss floor",
+           lambda: t.portfolio_return([0.5, 0.5000000000005], [-1.0, -1.0]))
+    reject(10, "rounded false loss",
+           lambda: t.portfolio_return([0.75, 0.25], [-1.0, math.nextafter(-1.0, 0.0)]))
+    check(10, "linked true loss", t.linked_return([t.portfolio_return([0.5, 0.5], [-1.0, -1.0])]), -1.0)
+    reject(10, "linked return boundary", lambda: t.linked_return([-1.0000000000005]))
     for shift in [0.0, 1e12]:
         summary = t.summarize_sample([shift + x for x in (1, 2, 3, 4)])
         check(11, str(shift), summary.sample_variance, F(5, 3))

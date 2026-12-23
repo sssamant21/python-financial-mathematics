@@ -1,6 +1,24 @@
-# Book 1 publication readiness — 22 December 2026
+# Book 1 publication readiness — 23 December 2026
 
 **HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. An unassembled suite means coverage is unknown here, including sections with no tests intended.
+
+## Phase 44 · Chapter 21 and Book 1 review checkpoint
+
+The [capstone review](ch21_review.md) covers all 18 sections. The toolkit now rejects impossible or falsely rounded total losses. The integrated example tests its simulation mean against its own scenario values. All 231 section tests, 18 strict checks, 168 benchmarks and 576 portfolio comparisons passed. The installed wheel passed the same 171-test subset in normal and optimized execution.
+
+### Book-wide evidence and remaining work
+
+All 21 chapters now have scoped review records. Across 322 numbered sections and eight solution documents, no explanation field remains pending. This records selected review, without certifying every exercise or source. The tracker records 3,048 test executions and 7,038 benchmark checks accumulated across phases. These are historical totals, not a fresh full-book run. Supplemental comparisons are separate.
+
+| Gate | Evidence or outstanding action |
+|---|---|
+| Unit coverage | 281 entries have passing suites, four point to companions and 45 await assessment. The [coverage queue](unit_coverage_queue.csv) lists 14 in Chapter 1, 14 in Chapter 2, 13 in Chapter 3, one in Chapter 4 and three in Chapter 5. Review suitability and existing external tests before adding coverage. |
+| Type checking | 318 strict passes, seven expected teaching diagnostics and five entries without code. Reconfirm the expected diagnostics against the final candidate. |
+| Integration and regression | Reconcile F32, F185 and F209 across consumers and run the full assembled regression on the final revision. Local module fixes alone cannot close these issues. |
+| Rendering and accessibility | Complete F256 interactive navigation, keyboard, assistive technology and final layout checks. |
+| Independent acceptance | Retain deferred platform checks, financial and technical review, reference and rights clearance, and explicit release approval. |
+
+The release decision remains **HOLD** for all 330 entries. Book 2 is outside scope.
 
 ## Provenance and repeatability
 
