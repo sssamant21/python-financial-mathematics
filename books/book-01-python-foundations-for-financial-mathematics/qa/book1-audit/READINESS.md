@@ -2,7 +2,11 @@
 
 **HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
 
-## Phase 45 · Coverage and full regression
+## Phase 46 · Integration and interactive proof
+
+[Current evidence](INTEGRATION.md) resolves F32, F185 and F209 for the bounded teaching examples. F256 browser execution passed for the recorded keyboard and layout checks. Automated scans covered 12 pages at two widths. Screen-reader speech, other browsers and final-format acceptance remain unverified. Keep the release on hold with the existing deferrals, reference and rights checks and explicit approval requirement.
+
+## Phase 45 · Historical coverage and full regression
 
 All 45 [unit assessments](unit_coverage_queue.csv) are resolved. The 44 external code checks and the 3.15 exercise mapping passed. All 73 automated jobs passed on the unchanged 3d5ff98 manuscript, matching 3,048 suite executions and 7,038 benchmark checks. The rebuilt proof passed static checks. See the [regression report](REGRESSION.md) for scope, reproduction and limitations.
 

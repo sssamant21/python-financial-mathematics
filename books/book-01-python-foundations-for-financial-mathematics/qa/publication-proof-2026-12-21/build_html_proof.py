@@ -15,6 +15,8 @@ import zipfile
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from lxml import html
+from accessible_proof import enhance, CSS
+currency=json.loads(Path(__file__).with_name("currency_prose.json").read_text())
 
 repo=Path(sys.argv[1]).resolve()
 rev=sys.argv[2]
@@ -46,17 +48,24 @@ code{font-family:ui-monospace,Consolas,monospace} .table-wrap,.math-wrap{overflo
 table{border-collapse:collapse;font-size:.94rem;width:100%;margin:.6rem 0} th,td{border:1px solid #b8c4d3;padding:.5rem;text-align:left;vertical-align:top} th{background:#e7edf5;font-weight:650}
 img{max-width:100%;height:auto} math{max-width:100%} blockquote{border-left:4px solid #b8c4d3;margin-left:0;padding-left:1rem}
 .proof-note{font-size:.92rem;color:#37485e;padding:.6rem;border-left:4px solid #b77700;background:#fff6df}
-footer{border-top:1px solid #cad2df;margin-top:2rem;padding-top:1rem;font-size:.85rem;color:#37485e}
+footer{overflow-wrap:anywhere;border-top:1px solid #cad2df;margin-top:2rem;padding-top:1rem;font-size:.85rem;color:#37485e}
 @media print{body{max-width:none;padding:0;background:white}nav{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit}}
 """
-(site/'proof.css').write_text(css,encoding='utf-8')
+(site/'proof.css').write_text(css+CSS,encoding='utf-8')
 def esc(s): return stdhtml.escape(s,quote=True)
 def shell(title,body,src,chapter=None):
     style=rel_href('proof.css',src);home=rel_href('index.html',src)
     chapter_link=f' <a href="{rel_href(chapter,src)}">Chapter index</a>' if chapter else ''
-    return f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{esc(title)}</title><link rel="stylesheet" href="{style}"></head><body><nav aria-label="Book navigation"><a href="{home}">Book contents</a>{chapter_link}</nav><p class="proof-note">Review proof • source revision {esc(rev[:12])} • educational manuscript; release approval pending. Evidence links may open the pinned GitHub repository.</p><main id="book-content">{body}</main><footer>Book 1 — publication review proof, source {esc(rev)}.</footer></body></html>\n'
+    return enhance(f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{esc(title)}</title><link rel="stylesheet" href="{style}"></head><body><nav aria-label="Book navigation"><a href="{home}">Book contents</a>{chapter_link}</nav><p class="proof-note">Review proof • source revision {esc(rev[:12])} • educational manuscript; release approval pending. Use Tab to focus wide code, formulas or tables and arrow keys to scroll. Evidence links may open the pinned GitHub repository.</p><main id="book-content">{body}</main><footer>Book 1 — publication review proof, source {esc(rev)}.</footer></body></html>\n')
 def render(p,mode):
-    return subprocess.run(['pandoc','-f','gfm','-t','html5','--no-highlight',mode,'--wrap=none'],input=read(p),capture_output=True,check=True,timeout=45)
+    # Reviewed currency-only pages must be reclassified after a manuscript change.
+    key=p.removeprefix(book+'/')
+    reader='gfm'
+    if key in currency:
+        if tree[p]!=currency[key]:
+            raise ValueError('Review currency and math delimiters in '+p)
+        reader='gfm-tex_math_dollars-tex_math_gfm'
+    return subprocess.run(['pandoc','-f',reader,'-t','html5','--no-highlight',mode,'--wrap=none'],input=read(p),capture_output=True,check=True,timeout=45)
 def one(p):
     output=dest(p)
     mathjax=render(p,'--mathjax')

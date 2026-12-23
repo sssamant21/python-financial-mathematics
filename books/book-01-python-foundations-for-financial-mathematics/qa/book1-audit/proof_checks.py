@@ -66,7 +66,7 @@ print(
             **{k: v for k, v in report.items() if k not in ("rows", "artifacts")},
             "static_screen": dict(counts),
             "tracker_matches": len(rows),
-            "interactive_browser": "not run, F256 open",
+            "interactive_browser": "separate evidence required, see browser_review.log",
         },
         indent=2,
     )
