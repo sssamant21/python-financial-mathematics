@@ -14,6 +14,19 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 6 · Chapter 7 pandas review
+
+Based on [d49f216](https://github.com/sssamant21/python-financial-mathematics/commit/d49f2165c8aba881a927f610003f8285b27707e5). After phase 5 run python qa/book1-audit/pandas_review.py and then python qa/book1-audit/pandas_checks.py from Book 1. Optionally pass the baseline chapter-07 directory to the second script. Tested on Linux with Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, mypy 2.5.0, pandas-stubs 2.2.3.250527 and types-pytz 2026.6.0.20261217. The earlier 250308 stubs rejected explicit fill_method=None. The later stubs support it. No type-check exclusions were added.
+
+[Execution log](pandas.log) covers the extracted primary listings, CSV fixtures and tests. All 18 isolated strict runs, 156 tests including 20 solution tests and 17 demos passed. These reruns supersede earlier results without adding to the test count. All 19 documents converted to HTML. The exercise and companion headings match in number, order and title. Narrative completeness and short fragments outside these suites remain open.
+
+- Section 7.2 originally treated True as 1, exposed a masked 500 and relabeled a reversed Series by position. The positional constructor rejects all three. Use a plain list, tuple or array after explicit alignment. It cannot recover lost type or mask information after upstream conversion.
+- In 7.5 a quantity of 0.0000000000000000001 at price 100 yielded zero on the baseline. The corrected total is 1e-17. Sections 7.5, 7.6 and 7.17 convert validated decimal text with float. Section 7.5 also rejects positive quantities, prices or products that underflow to zero. This remains approximate arithmetic. Section 7.10 rejects unrepresentable thresholds consistently.
+- [60 selected numerical and data checks](pandas_checks.csv) cover 7.1–7.17. They include all six asset orders, incomplete totals, duplicate UTC timestamps, screening ties, group attribution, one-to-one joins, half-hour bins, rolling sample deviation and endpoint returns. For the fixture, ALPHA links to −1%. BETA has a 10% endpoint change and no linked result because its middle observation is absent. The standalone panel and project agree. Numeric comparisons use relative tolerance 1e-12 and zero absolute tolerance. These checks include exact contract outcomes.
+- [35 distinct pages retrieved](pandas_sources.tsv). Selected pandas 2.2.3 checks include read_csv missing-token handling, Series.sum min_count, one-to-one merge validation, resample interval closure, rolling minimum observations, explicit no-fill pct_change and duplicate pivot keys. The decimal conversion finding is experimental. Other claim-level checks remain open.
+
+Current totals are 66 strict passes, 215 requiring investigation, 46 pending and three exercise sheets without Python listings. Across the book there are 3,018 test executions and 835 selected comparisons and data checks. Publication remains on hold.
+
 ## Phase 5 · Chapter 6 numerical review
 
 Based on [c47225c](https://github.com/sssamant21/python-financial-mathematics/commit/c47225c00127d7d1c12a569a169dcd6c9ec104c0). After phase 4 run python qa/book1-audit/numpy_review.py then python qa/book1-audit/numpy_oracles.py from Book 1. Pass the original chapter-06 directory as the optional argument to the second script to reproduce the baseline. [Execution evidence](numpy.log) records 149 passing tests in 17 suites, 17 isolated strict passes and 16 demonstration runs. The 20 solution tests are included. Prompt 6.17 is a text-only exercise sheet. The chapter's 18 tracked files converted to HTML. Test annotations, validation boundaries, typed result dictionaries and benchmark callbacks were revised. No strict exclusions added.
@@ -72,7 +85,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 4 | 14 | 1 | 14 | 101 | 14 | 0 | 1 | 0 |
 | 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |
 | 6 | 17 | 1 | 17 | 149 | 17 | 0 | 1 | 105 |
-| 7 | 18 | 1 | 18 | 156 | 0 | 18 | 1 | 0 |
+| 7 | 18 | 1 | 18 | 156 | 18 | 0 | 1 | 60 |
 | 8 | 14 | 1 | 14 | 132 | 0 | 14 | 1 | 0 |
 | 9 | 17 | 0 | 17 | 152 | 0 | 17 | 0 | 32 |
 | 10 | 15 | 0 | 15 | 174 | 0 | 15 | 0 | 16 |
