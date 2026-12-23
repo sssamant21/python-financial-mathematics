@@ -14,6 +14,25 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 20 · Chapter 21 capstone
+
+Starting revision [26b8928](https://github.com/sssamant21/python-financial-mathematics/commit/26b892837af7772bbd0b5200422510d4fb8a127b). The release decision remains **HOLD**. The tracker covers 322 numbered sections and eight companions. Across these 330 documents, 284 pass strict checking, 42 still need it and four have no Python code. The tracker records 3,018 test executions and 6,261 selected checks. Historical comparisons replaced by current checks are counted once.
+
+Run the following from the Book 1 root in a disposable checkout with the recorded dependencies. The first and last commands update Chapter 21 rows.
+
+```sh
+python qa/book1-audit/capstone_review.py
+python qa/book1-audit/capstone_wheel.py
+python qa/book1-audit/capstone_checks.py
+```
+
+- [Section evidence](capstone.log) covers all 18 sections, 57 Python blocks, 226 tests and strict mypy on each assembled section. The 21.9 exercise used the tracked 19.14 producer. Pandoc conversion and inline math counts passed. These checks do not assess final layout. Negative test fixtures use explicit casts to exercise invalid runtime inputs. Section 21.14 adapts an untyped plotting API and checks the plotted coordinates at runtime.
+- [Offline wheel evidence](capstone_wheel.log) records versions and commands. The 21.3 scaffold configuration was used with the cumulative source through 21.14. The 166 package tests passed normally and with optimization from an isolated target directory. These are reruns of a subset of the 226. A separate run with site packages disabled verified the core import and valuation. No wheel was distributed. Scaffold metadata remains illustrative.
+- [166 selected comparisons](capstone_checks.csv) include direct discounted cash flows for loans and bonds, return and weight boundaries, sample statistics, cutoff ordering, plot labels, serialization and integrated results. Sections 21.1 and 21.3 now agree with 21.5 on one-period rounding and reject a nonzero payment discounted to zero. The exact value for the smallest positive float divided by two lies halfway between zero and that float. Section 21.10 documents a tolerated weight excess that can produce a return below −1 and prevent chaining. Section 21.17 explains the float NPV residual and seeded sample mean.
+- [19 cited URLs](capstone_sources.tsv) were retrieved. This includes multiple fragments of the same pages. The online Python documentation differs in version from Python 3.12.16 used here. Full claim verification, exercise-by-exercise editorial sign-off, other platforms, independent review and final visual proof remain open or deferred. Book 2 is outside this audit.
+
+Next address the outstanding strict checks in Chapters 1–3 and 4.14, then reconcile remaining review gates before any publication decision.
+
 ## Phase 19 · Chapter 20 testing financial code
 
 Based on [e9c31f4](https://github.com/sssamant21/python-financial-mathematics/commit/e9c31f43d07b26515f3843d55c05bd447f537c3a). From the Book 1 root run `python qa/book1-audit/testing_review.py` followed by `python qa/book1-audit/testing_checks.py`. Each script updates only Chapter 20 rows. The latter executes the trusted examples in memory and injects faults in disposable copies.
@@ -23,7 +42,7 @@ Based on [e9c31f4](https://github.com/sssamant21/python-financial-mathematics/co
 - The [178 checks](testing_checks.csv) include independent rational valuations, zero and negative rates, invalid inputs, decimal ties, agreement with 19.1 and 17 detected mutations. The original 20.5 suite missed use of the observed value in the relative tolerance. With observed 7, reference 6 and relative tolerance 0.15, a gap of 1 exceeds the correct allowance of 0.90. The added assertion catches that fault.
 - [20 retrieved sources](testing_sources.tsv) include Python documentation and the Federal Reserve letters identified in 20.14. SR 11-7 is historical. Source retrieval does not verify every claim. Current online documentation may differ from the Python 3.12 runtime. Float cancellation, partial underflow, policy suitability, exhaustive exercise review, independent review and final visual proof remain open or limited. These tests do not establish production suitability.
 
-The 330 documents now record 266 strict passes, 18 requiring investigation, 42 pending and four without code. They record 3,018 test executions and 6,190 selected checks. All release decisions remain on hold. Next is 21.1 on capstone architecture.
+At phase 19 the 330 documents recorded 266 strict passes, 18 requiring investigation, 42 pending and four without code. They record 3,018 test executions and 6,190 selected checks. All release decisions remain on hold. Next is 21.1 on capstone architecture.
 
 ## Phase 18 · Chapter 19 financial data engineering
 
@@ -362,4 +381,4 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 18 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 456 |
 | 19 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 254 |
 | 20 | 16 | 0 | 16 | 205 | 16 | 0 | 0 | 178 |
-| 21 | 18 | 0 | 18 | 226 | 0 | 18 | 0 | 95 |
+| 21 | 18 | 0 | 18 | 226 | 18 | 0 | 0 | 166 |
