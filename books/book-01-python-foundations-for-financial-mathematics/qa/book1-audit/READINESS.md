@@ -20,6 +20,8 @@ python qa/book1-audit/refresh.py
 
 Of 330 entries, 2 have pending mathematical or financial review, 215 pending explanations and 48 pending embedded unit coverage. No source field remains marked pending. Source checks remain scoped. The categories overlap and the editorial queue flags 32 historical opening labels. Continue with Chapter 8. Keep F32, F209, F256, platform testing, independent review, rights clearance, whole-book regression and explicit approval open.
 
+The [incremental proof](ch07_proof.json) for [43e44ae](https://github.com/sssamant21/python-financial-mathematics/commit/43e44ae3a236f99f5ebfddcfc2144086f0f01a6d) re-rendered Chapter 7 and rebuilt the index. Unchanged pages came from the verified f45d734 proof with revision links updated. All 330 tracker hashes matched. Static checks passed across 359 pages and 2,223 offline links. The build counted 2,083 external links without validating every destination. Interactive and accessibility checks remain open.
+
 ## Phase 29 · Chapter 6
 
 **HOLD.** The [Chapter 6 report](ch06_review.md) covers 17 sections and the companion. The portfolio calculator now preserves a one-unit gain between offsetting changes of magnitude 10¹⁶ in all six asset orders. All 149 methods and 17 strict type checks passed. Another 250 synthetic portfolios matched independent valuations and returns.
