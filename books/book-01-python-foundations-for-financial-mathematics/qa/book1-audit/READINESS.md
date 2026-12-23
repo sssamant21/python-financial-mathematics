@@ -2,6 +2,10 @@
 
 **HOLD · interim decision.** No merge, publication or final approval. The scope is Book 1 only. The 322 numbered sections and eight solution documents have individually recorded evidence in [sections.csv](sections.csv). No section has received comprehensive sign-off in this pass. The earlier 51 scoped reviews remain historical. See the current assessment below for coverage of entries without embedded suites.
 
+## Phase 50 · Private candidate 03
+
+The [author record](RIGHTS-AND-CANDIDATE.md) now includes an educational biography supplied by Surendra Samant. The release decision remains unchanged.
+
 ## Phase 49 · Private candidate 02
 
 Surendra Samant confirmed the author credit and educational purpose. The [decision record](RIGHTS-AND-CANDIDATE.md) lists the remaining rights and release questions. No public release was authorized.

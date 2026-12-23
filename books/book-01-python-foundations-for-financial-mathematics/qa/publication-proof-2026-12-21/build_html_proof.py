@@ -62,7 +62,7 @@ def esc(s): return stdhtml.escape(s,quote=True)
 def shell(title,body,src,chapter=None):
     style=rel_href('proof.css',src);home=rel_href('index.html',src)
     chapter_link=f' <a href="{rel_href(chapter,src)}">Chapter index</a>' if chapter else ''
-    label='Private candidate 02 • for educational purposes only • distribution on hold' if private else 'Review proof'
+    label='Private candidate 03 • for educational purposes only • distribution on hold' if private else 'Review proof'
     if private and src=='index.html':
         title='Python Foundations for Financial Mathematics — Book 1'
         body=candidate.front(body)
