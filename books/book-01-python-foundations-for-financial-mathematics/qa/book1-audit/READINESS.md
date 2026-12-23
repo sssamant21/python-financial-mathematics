@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 38 · Chapter 15
+
+**HOLD.** The [statistics review](ch15_review.md) covers 15.1–15.15. Corrections address cumulative returns from original prices and malformed CSV price tokens. All 180 tests, 15 strict checks, 195 benchmarks and 2,748 independent checks passed. All 16 unmodified Python blocks ran successfully. Across 330 entries, 92 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 16.
+
 ## Phase 37 · Chapter 14
 
 **HOLD.** The [probability review](ch14_review.md) covers 14.1–14.17. Corrections address normal quantiles near the median and decimal interpolation of sample percentiles. All 204 tests, 17 strict checks, three demo replays, 438 benchmarks and 2,057 independent checks passed. All 20 unmodified Python blocks ran successfully. Across 330 entries, 107 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 15.
