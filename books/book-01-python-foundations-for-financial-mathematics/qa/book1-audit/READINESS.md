@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [probability review](ch14_review.md) covers 14.1–14.17. Corrections address normal quantiles near the median and decimal interpolation of sample percentiles. All 204 tests, 17 strict checks, three demo replays, 438 benchmarks and 2,057 independent checks passed. All 20 unmodified Python blocks ran successfully. Across 330 entries, 107 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 15.
 
+The [incremental proof](ch14_proof.json) for [06c00ef](https://github.com/sssamant21/python-financial-mathematics/commit/06c00ef00f1a52715a7b87969332cea2e4920571) re-rendered Chapter 14 and rebuilt the index. Unchanged pages came from the verified 2c821b6 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 36 · Chapter 13
 
 **HOLD.** The [investment performance review](ch13_review.md) covers 13.1–13.15. Same-day decimal netting now prevents a spurious XIRR on fully offsetting dates. All 180 tests, 15 strict checks, five demos, 330 benchmarks and 1,288 independent checks passed. Across 330 entries, 124 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 14.
