@@ -1,6 +1,8 @@
 # Chapter 3 — Functions and Reusable Financial Models
 
-**Current validation:** All 15 numbered sections and all 20 chapter-wide answers have detailed scoped review. See [latest evidence](../qa/authenticity-ch03-13-15/README.md) and [earlier checkpoints](../qa/AUTHENTICITY-TRACKER.md). Strict mypy, platform and independent release acceptance remain open.
+See the [current Chapter 3 review](../qa/book1-audit/ch03_review.md) for numerical limits, regression results and unresolved checks. Publication remains on hold.
+
+**Current validation:** All 15 numbered sections and all 20 chapter-wide answers have detailed scoped review. See [prior evidence](../qa/authenticity-ch03-13-15/README.md) and [earlier checkpoints](../qa/AUTHENTICITY-TRACKER.md). The chapter harness checks valid examples and expected typing errors separately. Platform checks and independent release acceptance remain open.
 
 ## Manuscript Status
 
