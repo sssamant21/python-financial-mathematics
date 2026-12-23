@@ -1,24 +1,24 @@
 # Chapter 10 — Cash Flows, Annuities, and Perpetuities
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-10-runtime/README.md) and [selected claim, numerical and static-render review](../qa/ch10-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 10 review](../qa/book1-audit/ch10_review.md) · [Scoped runtime evidence](../qa/chapter-10-runtime/README.md) and [selected claim, numerical and static-render review](../qa/ch10-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 | Section | Title | Status |
 |---|---|---|
-| 10.1 | [Cash-Flow Mathematics](10.01-cash-flow-mathematics.md) | Manuscript published |
-| 10.2 | [Cash-Flow Timelines](10.02-cash-flow-timelines.md) | Manuscript published |
-| 10.3 | [Level Annuities](10.03-level-annuities.md) | Manuscript published |
-| 10.4 | [Ordinary Annuities](10.04-ordinary-annuities.md) | Manuscript published |
-| 10.5 | [Annuities Due](10.05-annuities-due.md) | Manuscript published |
-| 10.6 | [Deferred Annuities](10.06-deferred-annuities.md) | Manuscript published |
-| 10.7 | [Growing Annuities](10.07-growing-annuities.md) | Manuscript published |
-| 10.8 | [Perpetuities](10.08-perpetuities.md) | Manuscript published |
-| 10.9 | [Growing Perpetuities](10.09-growing-perpetuities.md) | Manuscript published |
-| 10.10 | [Present and Future Values of Payment Streams](10.10-present-and-future-values-of-payment-streams.md) | Manuscript published |
-| 10.11 | [Irregular Cash Flows](10.11-irregular-cash-flows.md) | Manuscript published |
-| 10.12 | [NPV](10.12-net-present-value.md) | Manuscript published |
-| 10.13 | [IRR and Numerical Root Finding](10.13-irr-and-numerical-root-finding.md) | Manuscript published |
-| 10.14 | [Chapter Project — Cash-Flow Valuation Engine](10.14-chapter-project-cash-flow-valuation-engine.md) | Manuscript published |
-| 10.15 | [Exercises and Applied Problems](10.15-exercises-and-applied-problems.md) | Manuscript published |
+| 10.1 | [Cash-Flow Mathematics](10.01-cash-flow-mathematics.md) | Scoped review · Hold |
+| 10.2 | [Cash-Flow Timelines](10.02-cash-flow-timelines.md) | Scoped review · Hold |
+| 10.3 | [Level Annuities](10.03-level-annuities.md) | Scoped review · Hold |
+| 10.4 | [Ordinary Annuities](10.04-ordinary-annuities.md) | Scoped review · Hold |
+| 10.5 | [Annuities Due](10.05-annuities-due.md) | Scoped review · Hold |
+| 10.6 | [Deferred Annuities](10.06-deferred-annuities.md) | Scoped review · Hold |
+| 10.7 | [Growing Annuities](10.07-growing-annuities.md) | Scoped review · Hold |
+| 10.8 | [Perpetuities](10.08-perpetuities.md) | Scoped review · Hold |
+| 10.9 | [Growing Perpetuities](10.09-growing-perpetuities.md) | Scoped review · Hold |
+| 10.10 | [Present and Future Values of Payment Streams](10.10-present-and-future-values-of-payment-streams.md) | Scoped review · Hold |
+| 10.11 | [Irregular Cash Flows](10.11-irregular-cash-flows.md) | Scoped review · Hold |
+| 10.12 | [NPV](10.12-net-present-value.md) | Scoped review · Hold |
+| 10.13 | [IRR and Numerical Root Finding](10.13-irr-and-numerical-root-finding.md) | Scoped review · Hold |
+| 10.14 | [Chapter Project — Cash-Flow Valuation Engine](10.14-chapter-project-cash-flow-valuation-engine.md) | Scoped review · Hold |
+| 10.15 | [Exercises and Applied Problems](10.15-exercises-and-applied-problems.md) | Scoped review · Hold |
 
 **Manuscript progress:** 10.1–10.15 complete (15/15 sections).  
 **Chapter status:** Manuscript complete; scoped reference runtime passed; independent mathematical and editorial review pending.  
@@ -54,6 +54,6 @@ Section 10.12 covers NPV, project selection, sensitivity, profitability index, t
 
 Section 10.13 covers IRR, bisection, multiple roots, twelve exercises and twelve Python reference tests (scoped reference runtime passed; independent review pending).
 
-Section 10.14 publishes the finite cash-flow valuation engine capstone with twelve exercises and twelve Python reference tests (scoped reference runtime passed; independent review pending).
+Section 10.14 includes the finite cash-flow valuation engine capstone with twelve exercises and twelve Python reference tests (scoped reference runtime passed; independent review pending).
 
 Section 10.15 concludes Chapter 10 with twenty worked exercises, applied cases, an assessment rubric, and twelve Python reference tests (scoped reference runtime passed; independent review pending).

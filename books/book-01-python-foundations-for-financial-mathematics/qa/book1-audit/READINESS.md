@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 33 · Chapter 10
+
+**HOLD.** The [cash-flow review](ch10_review.md) covers 10.1–10.15. Three IRR implementations now guard against a false endpoint root on tiny streams. All 174 tests, 15 strict checks, 630 benchmarks and 546 additional checks passed. Across 330 entries, 170 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 11.
+
 ## Phase 32 · Chapter 9
 
 **HOLD.** [Time value of money](ch09_review.md) covers 9.1–9.17. Rate, summation and discount overflow handling was revised. All 152 tests, 17 strict checks, 659 benchmark checks and 1,600 additional comparisons passed. Across 330 entries, 185 explanations and 48 unit coverage fields remain pending with possible overlap. No historical opening labels remain flagged. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 10.
