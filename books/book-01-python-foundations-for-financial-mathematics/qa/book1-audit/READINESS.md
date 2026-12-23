@@ -6,6 +6,8 @@
 
 The [capstone review](ch21_review.md) covers all 18 sections. The toolkit now rejects impossible or falsely rounded total losses. The integrated example tests its simulation mean against its own scenario values. All 231 section tests, 18 strict checks, 168 benchmarks and 576 portfolio comparisons passed. The installed wheel passed the same 171-test subset in normal and optimized execution.
 
+The [incremental proof](ch21_proof.json) for [a31586c](https://github.com/sssamant21/python-financial-mathematics/commit/a31586c892dbab9d2eaf7ee170531377ff38d44b) re-rendered Chapter 21 and rebuilt the index. Unchanged pages came from the verified 0d1f0a3 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. The two onward references from 21.18 use the existing repository index link. Interactive and accessibility checks remain open.
+
 ### Book-wide evidence and remaining work
 
 All 21 chapters now have scoped review records. Across 322 numbered sections and eight solution documents, no explanation field remains pending. This records selected review, without certifying every exercise or source. The tracker records 3,048 test executions and 7,038 benchmark checks accumulated across phases. These are historical totals, not a fresh full-book run. Supplemental comparisons are separate.
