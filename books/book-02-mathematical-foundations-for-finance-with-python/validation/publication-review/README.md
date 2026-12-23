@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 3 of 215 sections.** No chapter has final approval. Next is [1.4, Sets, Intervals, and Financial Domains](../../chapter-01/1.04-sets-intervals-and-financial-domains.md).
+**Detailed review covers 4 of 215 sections.** No chapter has final approval. Next is [1.5, Mathematical Notation and Indexed Quantities](../../chapter-01/1.05-mathematical-notation-and-indexed-quantities.md).
 
 ## Section 1.1
 
@@ -53,9 +53,23 @@ Reviewed 1.3.1–1.3.14, six lab tasks and six worked answers. The rate study fi
 
 The checker passed 36 reference checks including the five table mutations, 64 recurrence and scaling cases, 36 finite changes and 12 invalid inputs. The lesson cites OpenStax for functions, Investor.gov for basis points, PEP 8 for names and Python documentation for keyword arguments, tolerances, dictionary types and strict pairing.
 
+## Section 1.4
+
+[Lesson](../../chapter-01/1.04-sets-intervals-and-financial-domains.md) · [Tests](../../chapter-01/code/check_section_1_04.py) · [Commands and hashes](../../chapter-01/validation/section-1.04.json)
+
+Reviewed 1.4.1–1.4.14, six lab tasks and six worked answers. The half-open interval includes −0.02 and excludes 0.10. Intersecting the policy with the growth restriction gives (−1, 0.15]. The reciprocal excludes 0.03 and cancellation retains the original exclusion at 1. Only (0, 1) and (0.5, 0.5) meet both portfolio constraints among the four examples. A fall from 100 to zero gives a simple price return of −1. The last two systems give the empty set and the singleton {2}.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-013 · Integer endpoints | Float conversion previously admitted 2^53 + 1 into the singleton at 2^53 and concealed reversed bounds. Preserved the finite-range check and compared the original numbers. Added mixed-type, negative and reversed cases. |
+| B2-014 · Budget tolerance | At zero tolerance, 0.5 and the next float above 0.5 passed after the sum rounded to one. Compute the residual as an exact fraction of the stored inputs. Tested both adjacent values at zero, at the exact discrepancy and immediately below it. Bounds remain independent of the tolerance. |
+| B2-015 · Rate conventions | Distinguished price returns without distributions, logarithmic returns and the effective interest rate in Section 1.1. Kept the old function name as an alias for existing callers. |
+
+All 55 reference checks, 40 interval cases, 60 growth triples, 225 weight pairs and 12 invalid configurations passed. The listing and ten output lines match. All 20 exercise outputs in Section 1.15 remained byte-for-byte identical. Sources cover intervals and domains (OpenStax), set operations, adjacent floats and exact ratios (Python documentation), and simple and log returns (Return Calculations).
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2 and 212 in 12 after 1.3. The first three modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3 and 187 in 11 after 1.4. The first four modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -64,7 +78,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py
+python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py chapter-01/code/section_1_04.py chapter-01/code/check_section_1_04.py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
