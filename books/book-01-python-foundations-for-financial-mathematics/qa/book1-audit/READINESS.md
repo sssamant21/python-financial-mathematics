@@ -20,6 +20,8 @@ python qa/book1-audit/refresh.py
 
 Of 330 tracked entries, 4 have pending mathematical or financial review, 1 pending source review, 230 pending explanations and 48 pending embedded unit coverage. These categories overlap. The editorial queue has 51 historical opening labels. Continue with Chapter 7. Keep F32, F209, F256, platform testing, independent review, rights clearance, whole-book regression and final approval open.
 
+The [incremental proof](ch06_proof.json) for [f45d734](https://github.com/sssamant21/python-financial-mathematics/commit/f45d734a82db85c8e5e1844d4d105834470c9a64) re-rendered Chapter 6 and rebuilt the index. Unchanged pages came from the verified 73efdba archive with revision links updated. All 330 tracker hashes matched the repository inventory. Static checks passed across 359 pages and 2,223 offline links. The build counted 2,076 external links without validating every destination. Interactive and accessibility checks remain open.
+
 ## Phase 28 · Chapter 5
 
 **HOLD.** The [Chapter 5 review](ch05_review.md) covers all 13 sections and the solutions. The review fixed hidden-row validation and repeated configuration options, then strengthened half-even rounding tests. All 80 distinct test methods passed, including the installed project and companion. Three offline workflows and all 13 strict mypy runs passed.
