@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 42 · Chapter 19
+
+**HOLD.** The [financial data review](ch19_review.md) covers 19.1–19.15. Fixed Excel error handling, clarified cutoff equality and added seven tests. All 165 tests, 15 strict checks, 18 executable listings, 254 benchmarks and 217 additional checks passed. Only Chapter 19 tracker rows changed. Of 330 entries, 31 have pending explanation and 45 pending test status. Independent acceptance and release gates remain open.
+
 ## Phase 41 · Chapter 18
 
 **HOLD.** The [simulation review](ch18_review.md) covers 18.1–18.15. Corrected the maximum-loss explanation and added six tests. All 164 tests, 15 strict checks, 24 standalone listings, 456 benchmarks and 1,584 paired tail comparisons passed. Only the 15 Chapter 18 rows changed. Of 330 tracker entries, 46 still have pending explanation and 46 pending test status. F185 and release gates remain open.
