@@ -14,6 +14,26 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 15 · Chapter 16 portfolio mathematics
+
+All 17 chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/932a184f56d0f8ab6d4f4666019ae44e979d44bb). From the Book 1 root after phase 14, use Python 3.12.16, mypy 2.5.0, Pandoc, NumPy 2.3.5 and SciPy 1.17.0. The manuscript examples use the standard library.
+
+```sh
+python qa/book1-audit/portfolio_review.py
+python qa/book1-audit/portfolio_checks.py
+```
+
+[Execution log](portfolio.log) records 192 passing tests, strict typing in 16 sections including the additional data listing in 16.5, and 16 HTML conversions. The examples now specify numeric input types and result fields. Rational sums have explicit starting values. The conversion retained 124 currency symbols in six sections after escaping dollar signs. Previously Pandoc treated parts of some examples as inline equations, including the purchase and turnover text in case C.
+
+- **16.5 and 16.6** previously disagreed on equal weights, unit variances and covariance −1.0000000000005. The exact quadratic form is −2.5 × 10⁻¹³. The first listing returned zero after its tolerance check. Both now reject negative exact portfolio variance even if the matrix passed the initial tolerance screen. The exact hedge with covariance −1 still produces zero. The regression checks extend through 16.8. The screen alone cannot certify exact positive semidefiniteness.
+- **16.16** case A now gives both variance and volatility contributions. The latter sum to 14.1124 percentage points before rounding to the displayed precision. The equity weight exceeds the cap by five percentage points. Case B gives a minimum-variance weight of 9/13 versus the 75% minimum for a 7% expected return. Case C trades are −2.50 and +2.50 dollars.
+
+[267 checks](portfolio_checks.csv) replace four prior comparisons. They include vector lengths, error handling, NumPy matrix products, observation-major and asset-major covariance estimates, scenario probabilities, risk contributions and constraints. SciPy bounded minimization with explicit endpoints checks the long-only minimum variance for six correlations. A separate root solver checks self-financing trades at four cost rates. Exact assertions cover discrete results and the perfect hedge. Numerical comparisons use 2e-12 absolute and relative tolerances.
+
+[15 sources retrieved](portfolio_sources.tsv). Selected checks included Zivot on weighted portfolio returns, NumPy on covariance orientation and denominators, and CFA Institute on allocation objectives. Retrieval alone does not establish claim coverage. Full source mapping, editorial review of every exercise, visual proof inspection, platform-specific execution and independent review remain open.
+
+Across 330 documents the tracker records 206 strict passes, 75 requiring investigation, 45 pending and four without code. It records 3,018 test executions and 5,041 selected comparisons. Publication remains on hold. Next is 17.1 on the need for numerical methods.
+
 ## Phase 14 · Chapter 15 descriptive statistics
 
 All 16 chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/6e1cc576b34ffe2e7898b378c2d7a8668853c29d) before changes. From the Book 1 root after phase 13, use Python 3.12.16, mypy 2.5.0 and Pandoc. The comparison script also uses NumPy 2.3.5 and SciPy 1.17.0.
@@ -31,7 +51,7 @@ The [execution log](stats.log) records 180 passing tests, strict mypy success in
 
 [32 sources retrieved](stats_sources.tsv). Selected checks covered NumPy type 7 linear quantiles and variance denominators, SciPy bias adjustment for kurtosis, Pearson linear dependence versus Spearman monotonicity and pandas backward timestamp matching. Full source mapping, explanation and exercise review, rendered-page inspection, other runtimes and external review remain open.
 
-Across 330 documents the tracker records 190 strict passes, 91 requiring investigation, 45 pending and four without code. It records 3,018 test executions and 4,778 selected comparisons. All release gates remain on hold. Next is 16.1 Portfolio fundamentals.
+Phase 14 recorded 190 strict passes, 91 requiring investigation, 45 pending and four without code. It records 3,018 test executions and 4,778 selected comparisons. All release gates remain on hold.
 
 ## Phase 13 · Chapter 14 probability
 
@@ -255,7 +275,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 13 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 330 |
 | 14 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 438 |
 | 15 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 195 |
-| 16 | 16 | 0 | 16 | 192 | 0 | 16 | 0 | 4 |
+| 16 | 16 | 0 | 16 | 192 | 16 | 0 | 0 | 267 |
 | 17 | 15 | 0 | 14 | 160 | 0 | 14 | 1 | 16 |
 | 18 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 20 |
 | 19 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 3 |
