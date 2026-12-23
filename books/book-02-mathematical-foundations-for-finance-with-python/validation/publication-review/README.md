@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). Results below include the changes committed alongside this report. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the 1.2 revisions. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 1 of 215 sections.** No chapter has final approval. Next is [1.2, Mathematical Objects and Number Systems](../../chapter-01/1.02-mathematical-objects-and-number-systems.md).
+**Detailed review covers 2 of 215 sections.** No chapter has final approval. Next is [1.3, Variables, Constants, and Parameters](../../chapter-01/1.03-variables-constants-and-parameters.md).
 
 ## Section 1.1
 
@@ -23,9 +23,24 @@ Worked answers checked in order. The two-year balance is 2,121.80. The fee sched
 
 Source checks used the six links in the lesson. OpenStax covers compound accumulation, solving for principal and the input domain. Finan §8 distinguishes the two rate bases. Python documentation covers finite checks, comparison tolerance, representation and local decimal contexts. The script matches the manuscript listing and its five output lines.
 
+## Section 1.2
+
+[Lesson](../../chapter-01/1.02-mathematical-objects-and-number-systems.md) · [Tests](../../chapter-01/code/check_section_1_02.py) · [Commands and hashes](../../chapter-01/validation/section-1.02.json)
+
+Reviewed 1.2.1–1.2.15, all six lab variations and all six worked answers. The number classifications follow the stated convention excluding zero from the natural numbers. The parity argument excludes a reduced fraction for the square root of two. The lesson now derives the terminating expansion criterion and proves allocation conservation by quotient and remainder.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-005 · Cash flow timing | Distinguished annual payouts from Section 1.1 reinvestment. The investor’s nominal net receipts total 100. Discounting the three flows at 5% gives a net present value of zero by exact rational arithmetic. |
+| B2-006 · Decimal context | With FloatOperation and Inexact traps enabled, the earlier checker raised FloatOperation on Decimal(.1). Isolated its arithmetic and reran under both traps. Verified the listing, seven output lines and restoration of caller settings. |
+| B2-007 · Rounding and comparisons | Quantizing 1.03 to the exponent of 0.05 leaves 1.03. Rounding to the nearest multiple gives 1.05. Added a negative tie and distinguished float NaN comparison from Decimal traps. |
+| B2-008 · Portfolio and allocation types | Strict pairing rejects a missing price. Added exact count validation tests and typed the allocation result. Section 1.15 now declares its mixed answer dictionary explicitly. All 20 printed answers match the previous output byte for byte. Its full review remains pending. |
+
+The checker passed 37 named checks, 408 allocation scenarios and 17 invalid inputs. Worked benchmarks include a rate of 1/80 on 800 giving 810, a repeating third at any finite decimal precision, allocations of 26, 25, 25 and 25, the distinction between binary and decimal tenths, and an aligned portfolio worth 80. Reference 1 supports the number conventions. Python references 2–7 cover rational and decimal construction, numeric types, floating point, comparisons and strict pairing.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14. Both 1.1 files pass separately. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1 and 220 in 13 after 1.2. The first two modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -34,7 +49,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py
+python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 

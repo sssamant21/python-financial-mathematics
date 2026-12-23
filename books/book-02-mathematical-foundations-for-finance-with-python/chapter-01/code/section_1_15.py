@@ -40,7 +40,7 @@ def repaired_batch(document):
 
 
 def reference_results():
-    results = {}
+    results: dict[str, object] = {}
     results["01"] = split_minor_units(101, 4)
     results["02"] = [compound_balance(principal=500, period_rate=r, periods=2)
                      for r in ("0.02", "0.04")]
