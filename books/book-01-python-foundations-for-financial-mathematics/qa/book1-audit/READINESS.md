@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [numerical methods review](ch17_review.md) covers 17.1–17.15. Added eight exercise tests and explicit residual acceptance in 17.15. All 168 tests, 15 strict checks, 304 benchmarks and 568 independent checks passed. All 31 unmodified Python blocks ran successfully. Across 330 entries, 61 explanations and 47 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 18.
 
+The [incremental proof](ch17_proof.json) for [6d11391](https://github.com/sssamant21/python-financial-mathematics/commit/6d11391c4ff7b8261bed7a1549b5daf833e0b712) re-rendered Chapter 17 and rebuilt the index. Unchanged pages came from the verified 40d5736 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 39 · Chapter 16
 
 **HOLD.** The [portfolio review](ch16_review.md) covers 16.1–16.16. Corrected per-position tolerance and long-only eligibility in 16.13. All 192 tests, 16 strict checks, 267 benchmarks and 1,979 independent checks passed. All 17 unmodified Python blocks ran successfully. Across 330 entries, 76 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 17.
