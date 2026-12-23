@@ -14,6 +14,17 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 19 · Chapter 20 testing financial code
+
+Based on [e9c31f4](https://github.com/sssamant21/python-financial-mathematics/commit/e9c31f43d07b26515f3843d55c05bd447f537c3a). From the Book 1 root run `python qa/book1-audit/testing_review.py` followed by `python qa/book1-audit/testing_checks.py`. Each script updates only Chapter 20 rows. The latter executes the trusted examples in memory and injects faults in disposable copies.
+
+- All 16 section documents converted to HTML with inline math counts checked. All 22 Python blocks passed strict mypy in their section or package context. The [log](testing.log) records 205 passing unit tests including the assembled finlib project, its demo and compilation. Negative fixtures use casts only to send deliberately invalid inputs through the public typed APIs. Test reruns during mutation checks do not increase the count.
+- Sections 20.1–5 and 20.7–13 previously formed a discount factor before scaling the payment. At period 1100, a payment of 2^1000 at 100% returned zero instead of 2^-100. A payment of 2^-1000 at −50% raised an exception instead of returning 2^100. Each example now includes equivalent period-550 regressions with bases 4 and 1/4. A decimal fallback preserves the scaled product. The examples reject terms that disappear entirely, even if the final sum would fit. Section 20.15 separately guards against losing a nonzero rate when forming the Horner denominator.
+- The [178 checks](testing_checks.csv) include independent rational valuations, zero and negative rates, invalid inputs, decimal ties, agreement with 19.1 and 17 detected mutations. The original 20.5 suite missed use of the observed value in the relative tolerance. With observed 7, reference 6 and relative tolerance 0.15, a gap of 1 exceeds the correct allowance of 0.90. The added assertion catches that fault.
+- [20 retrieved sources](testing_sources.tsv) include Python documentation and the Federal Reserve letters identified in 20.14. SR 11-7 is historical. Source retrieval does not verify every claim. Current online documentation may differ from the Python 3.12 runtime. Float cancellation, partial underflow, policy suitability, exhaustive exercise review, independent review and final visual proof remain open or limited. These tests do not establish production suitability.
+
+The 330 documents now record 266 strict passes, 18 requiring investigation, 42 pending and four without code. They record 3,018 test executions and 6,190 selected checks. All release decisions remain on hold. Next is 21.1 on capstone architecture.
+
 ## Phase 18 · Chapter 19 financial data engineering
 
 All 16 original chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/5f91dfdf25302135aba72bde190d0a06f46d4a35). From the Book 1 root after phase 17, use Python 3.12.16, openpyxl 3.1.5, types-openpyxl 3.1.5.20261220, mypy 2.5.0 and Pandoc.
@@ -36,7 +47,7 @@ The [execution log](financial_data.log) records all 18 Python blocks running suc
 
 [16 reference URLs retrieved](financial_data_sources.tsv) and [four relative QA targets verified](financial_data_links.tsv). Selected checks covered decimal precision, read-only worksheet dimensions, formula handling and data leakage. The openpyxl reference identified 3.1.3 while the run used 3.1.5. Synthetic inputs do not establish market data authenticity, the truth of availability timestamps, exchange calendar accuracy or safe handling of arbitrary files. Full source mapping, exercise review, visual proof inspection, platform-specific execution and independent review remain open.
 
-Across 330 documents the tracker records 251 strict passes, 33 requiring investigation, 42 pending and four without code. It records 3,018 test executions and 6,016 selected comparisons. Publication remains on hold. Next is 20.1 on testing financial code.
+At phase 18 the tracker recorded 251 strict passes, 33 requiring investigation, 42 pending and four without code. It records 3,018 test executions and 6,016 selected comparisons. Publication remains on hold. Next is 20.1 on testing financial code.
 
 ## Phase 17 · Chapter 18 Monte Carlo simulation
 
@@ -350,5 +361,5 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 17 | 15 | 0 | 14 | 160 | 15 | 0 | 1 | 304 |
 | 18 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 456 |
 | 19 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 254 |
-| 20 | 16 | 0 | 16 | 205 | 1 | 15 | 0 | 4 |
+| 20 | 16 | 0 | 16 | 205 | 16 | 0 | 0 | 178 |
 | 21 | 18 | 0 | 18 | 226 | 0 | 18 | 0 | 95 |
