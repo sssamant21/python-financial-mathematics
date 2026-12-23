@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 37 · Chapter 14
+
+**HOLD.** The [probability review](ch14_review.md) covers 14.1–14.17. Corrections address normal quantiles near the median and decimal interpolation of sample percentiles. All 204 tests, 17 strict checks, three demo replays, 438 benchmarks and 2,057 independent checks passed. All 20 unmodified Python blocks ran successfully. Across 330 entries, 107 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 15.
+
 ## Phase 36 · Chapter 13
 
 **HOLD.** The [investment performance review](ch13_review.md) covers 13.1–13.15. Same-day decimal netting now prevents a spurious XIRR on fully offsetting dates. All 180 tests, 15 strict checks, five demos, 330 benchmarks and 1,288 independent checks passed. Across 330 entries, 124 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 14.
