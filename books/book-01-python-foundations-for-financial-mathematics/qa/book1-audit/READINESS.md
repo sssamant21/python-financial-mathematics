@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [fixed-income review](ch12_review.md) covers 12.1–12.17. Three spot pricing examples now skip zero-payment placeholders. All 204 tests, 17 strict checks, 1,299 benchmarks and 936 independent checks passed. Across 330 entries, 139 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 13.
 
+The [incremental proof](ch12_proof.json) for [202e8fd](https://github.com/sssamant21/python-financial-mathematics/commit/202e8fdea389e03f40ed5a2a796bceec4fc26e1d) re-rendered Chapter 12 and rebuilt the index. Unchanged pages came from the verified b515dc1 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 34 · Chapter 11
 
 **HOLD.** The [loan review](ch11_review.md) covers 11.1–11.14. The analyzer now rejects impossible extra-principal allocations. All 168 tests, 14 strict checks, two demos and 346 benchmarks passed. Independent checks covered 128 schedules and nine invalid allocations. Across 330 entries, 156 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 12.
