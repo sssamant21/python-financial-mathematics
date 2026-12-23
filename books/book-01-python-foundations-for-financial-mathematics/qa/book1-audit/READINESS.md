@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [financial data review](ch19_review.md) covers 19.1–19.15. Fixed Excel error handling, clarified cutoff equality and added seven tests. All 165 tests, 15 strict checks, 18 executable listings, 254 benchmarks and 217 additional checks passed. Only Chapter 19 tracker rows changed. Of 330 entries, 31 have pending explanation and 45 pending test status. Independent acceptance and release gates remain open.
 
+The [incremental proof](ch19_proof.json) for [4729330](https://github.com/sssamant21/python-financial-mathematics/commit/4729330f6d477f94e21844acddbfcc37e2e01035) re-rendered Chapter 19 and rebuilt the index. Unchanged pages came from the verified 6a931c1 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 41 · Chapter 18
 
 **HOLD.** The [simulation review](ch18_review.md) covers 18.1–18.15. Corrected the maximum-loss explanation and added six tests. All 164 tests, 15 strict checks, 24 standalone listings, 456 benchmarks and 1,584 paired tail comparisons passed. Only the 15 Chapter 18 rows changed. Of 330 tracker entries, 46 still have pending explanation and 46 pending test status. F185 and release gates remain open.
