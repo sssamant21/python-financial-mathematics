@@ -9,11 +9,13 @@ Build the algebra, calculus, linear algebra, optimization, and numerical reasoni
 The complete curriculum is maintained in [Master Table of Contents v1.0](MASTER-TOC.md), following Book 01's chapter/numbered-section structure, chapter projects, exercises, companion solutions, and editorial workflow.
 
 **Curriculum:** 21 chapters · 215 planned numbered sections.  
-**Manuscript sections published:** 215/215 (Sections 1.1–1.15, 2.1–2.10, 3.1–3.10, 4.1–4.10, 5.1–5.10, 6.1–6.10, 7.1–7.10, 8.1–8.10, 9.1–9.10, 10.1–10.10, and 11.1–11.10, and 12.1–12.10, and 13.1–13.10, and 14.1–14.10, and 15.1–15.10, and 16.1–16.10, and 17.1–17.10, and 18.1–18.10, and 19.1–19.10, and 20.1–20.10, and 21.1–21.10 — Draft; see validation tracker for runtime evidence and pending review).  
+**Draft manuscripts:** 215/215 numbered sections across Chapters 1–21.
 **Canonical chapters:** 0/21.  
-**Current status:** Chapters 01–20 manuscripts complete as Draft;  [candidate Linux checks passed at 930684b](validation/full-runtime-930684b/README.md); final-revision validation and independent editorial review pending. Chapter 21 manuscript is complete as Draft. Latest: [21.10 — Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md).
+**Current status:** Chapters 01–21 are complete in draft. Earlier evidence includes [candidate Linux checks passed at 930684b](validation/full-runtime-930684b/README.md); final-revision validation and independent editorial review pending. Latest: [21.10 — Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md).
 
 ## Validation Progress
+
+Follow the [publication review](validation/publication-review/README.md) for section-level findings, tests and open checks.
 
 Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. The initial runtime pass succeeded on a defined snapshot; independent review and final-revision validation remain pending.
 

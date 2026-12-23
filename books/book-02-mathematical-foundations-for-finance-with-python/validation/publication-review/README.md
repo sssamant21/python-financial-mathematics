@@ -1,0 +1,43 @@
+# Book 2 publication review
+
+[Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
+
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). Results below include the changes committed alongside this report. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+
+**Detailed review covers 1 of 215 sections.** No chapter has final approval. Next is [1.2, Mathematical Objects and Number Systems](../../chapter-01/1.02-mathematical-objects-and-number-systems.md).
+
+## Section 1.1
+
+[Lesson](../../chapter-01/1.01-why-mathematical-foundations-matter-in-finance.md) · [Tests](../../chapter-01/code/check_section_1_01.py) · [Commands and file hashes](../../chapter-01/validation/section-1.01.json)
+
+Reviewed 1.1.1–1.1.14. The recurrence starts at P and multiplies by the same positive factor each period, giving the stated power by induction. Dividing by the same factor reverses one period. Reinvestment explains the extra 2.50 over simple interest after two years. The two fee schedules differ by the fee times the rate when both schedules charge the same fee. Chapters 4 and 5 match the forward references in the TOC.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-001 · Rate convention | The text called 10% an effective discount rate while dividing by 1.10. Specified the effective interest rate in the explanation and problem 3. A payment of 110 discounts to 100 at 10% interest or 99 at 10% effective discount. |
+| B2-002 · Loss of small increments | With principal 1, rate 1e-16 and 10^16 periods the original calculation returned 1. Local decimal arithmetic gives about 2.718281828459045. Added a second case at the smallest positive binary64 rate. |
+| B2-003 · Intermediate range | With 1,100 periods, (1e-300, 1.0) and (1e300, -0.5) both raised errors. Scaling before float conversion gives approximately 1.3583e31 and 7.3622e-32. Both match exact rational calculations converted to float. Integer rate 1 over 2,000 periods now uses the same range handling as 1.0. |
+| B2-004 · Interface and teaching | A float subclass passed the built-in-only check. Enforced the stated types, added type annotations, separated lab experiments from fixed assertions and held the fee constant across schedules. |
+
+Worked answers checked in order. The two-year balance is 2,121.80. The fee schedules give 514.80 and 515.00. The year-zero and year-four equivalents are 100 and 146.41. The gain and loss leave 99 per 100. For the qualitative answer, rate convention, cash flows and rounding can each change the statement balance. The revised lab gives a 1.00 difference on a fee of 20 at 5%.
+
+Source checks used the six links in the lesson. OpenStax covers compound accumulation, solving for principal and the input domain. Finan §8 distinguishes the two rate bases. Python documentation covers finite checks, comparison tolerance, representation and local decimal contexts. The script matches the manuscript listing and its five output lines.
+
+## Chapter 1 regression
+
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14. Both 1.1 files pass separately. Other test scripts await typing review.
+
+[Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
+
+Run from the Book 2 directory without optimization. The final command is expected to fail until the remaining diagnostics are resolved.
+
+```sh
+python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
+python -B chapter-01/code/check_foundation_boundaries.py
+python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py
+python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
+```
+
+## Remaining gates
+
+Continue section by section, including projects, solution companions and tests. Reconcile definitions and rate conventions across chapters, assess unit coverage and run full regression at a pinned revision. Check navigation, rendered formulas, keyboard accessibility, references, attribution, rights and editorial consistency before the readiness assessment. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
