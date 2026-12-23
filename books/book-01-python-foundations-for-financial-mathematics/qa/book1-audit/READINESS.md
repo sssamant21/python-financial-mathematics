@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [investment performance review](ch13_review.md) covers 13.1–13.15. Same-day decimal netting now prevents a spurious XIRR on fully offsetting dates. All 180 tests, 15 strict checks, five demos, 330 benchmarks and 1,288 independent checks passed. Across 330 entries, 124 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 14.
 
+The [incremental proof](ch13_proof.json) for [2c821b6](https://github.com/sssamant21/python-financial-mathematics/commit/2c821b66194010b446790336ae93db71993b836f) re-rendered Chapter 13 and rebuilt the index. Unchanged pages came from the verified 202e8fd archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 35 · Chapter 12
 
 **HOLD.** The [fixed-income review](ch12_review.md) covers 12.1–12.17. Three spot pricing examples now skip zero-payment placeholders. All 204 tests, 17 strict checks, 1,299 benchmarks and 936 independent checks passed. Across 330 entries, 139 explanations and 48 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 13.
