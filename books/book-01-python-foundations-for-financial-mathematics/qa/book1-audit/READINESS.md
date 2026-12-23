@@ -14,6 +14,27 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 11 · Chapter 12 fixed income
+
+The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/5191be641ee1ada8b1c1d496c94bfa991ae32cce) matched the review branch. All 18 Chapter 12 files matched their Git hashes before editing. Run from the Book 1 root after phase 10 with Python 3.12.16, mypy 2.5.0 and Pandoc.
+
+```sh
+python qa/book1-audit/bonds_review.py
+python qa/book1-audit/bonds_checks.py
+```
+
+[Execution log](bonds.log) covers 17 strict passes and 204 passing unit tests. All 17 documents converted to HTML. Added types for cash flows, curve nodes, bond analytics, scenario results and callable tests. Rational sums start at Fraction(0). Removed duplicate identical definitions of the Decimal evaluation helper in 12.14 and 12.15. Updated status text and added examples connecting 12.5–6 to the annuity, IRR and balloon loan models.
+
+[1,299 comparisons](bonds_checks.csv) replace the previous 16. With 80-digit Decimal arithmetic, price each dated payment separately and estimate derivatives by central differences at a yield step of 1e-15. Compare against closed-form duration, convexity and DV01 with relative and absolute tolerances of 2e-12. The grid includes annual, semiannual and quarterly payment frequencies, coupon and zero-coupon bonds and yields from −1% to 9%. The introductory nonnegative-yield listings use only the applicable subset.
+
+- 12.5–6 agree with 10.4, 10.13 and 11.4 in 21 cross-chapter comparisons. The borrowing and investing views reverse signs. The Chapter 10 IRR is per period and requires annualization before comparison with nominal YTM.
+- 12.8 uses calendar-day fractions for two sample coupon periods, including a leap year. This does not validate a market settlement engine.
+- 12.13–15 cover interpolation, annual, periodic and continuous compounding and forward reconstruction. For the 12.17 portfolio, a +100 bp shock gives −157.77 by repricing, −161.46 with duration alone and −157.71 with convexity. Position B contributes −83.08. The 12.12, 12.16 and 12.17 portfolio calculations agree with independent estimates at four shocks.
+
+[24 reference pages retrieved](bonds_sources.tsv). Selected checks included FINRA 11620 day-count rules (12.8), CFA Institute public duration and convexity overviews (12.9–12), Treasury par curve methodology (12.13), and Bank of England spot and forward terminology (12.13–15). Complete source mapping, every exercise explanation, browser rendering, other Python versions and external review remain open.
+
+Across 330 documents the tracker records 143 strict passes, 138 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 3,851 selected comparisons. Chapter 13 investment returns is next. Publication remains on hold.
+
 ## Phase 10 · Chapter 11 loan mathematics
 
 The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/856f800bf80aa88267c3ad33f6bcd1823c48e2ba) was verified against the review branch. All 15 Chapter 11 files matched their Git hashes before edits. From Book 1 root after phase 9, use the same Python 3.12.16 environment with mypy 2.5.0 and Pandoc.
@@ -37,7 +58,7 @@ For the 240,000 mortgage at 6% nominal compounded monthly, 200 extra per month r
 
 [13 references retrieved](loans_sources.tsv). OpenStax 8.3 covers amortization. CFPB material supports the distinctions between principal and interest versus housing costs (11.8), scheduled balances versus payoff quotes (11.6–7), contractual prepayment penalties (11.9) and interest rate versus APR (11.11). The borrowing-cost example does not certify regulatory disclosures. Claim-level source mapping, visual inspection, and complete editorial review remain open.
 
-Across 330 documents the tracker now records 126 strict passes, 155 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 2,568 selected checks. Chapter 12 fixed income is next. Release remains on hold.
+Phase 10 recorded 126 strict passes, 155 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 2,568 selected checks. Chapter 12 fixed income is next. Release remains on hold.
 
 ## Phase 9 · Chapter 10 cash flows and annuities
 
@@ -167,7 +188,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 9 | 17 | 0 | 17 | 152 | 17 | 0 | 0 | 659 |
 | 10 | 15 | 0 | 15 | 174 | 15 | 0 | 0 | 630 |
 | 11 | 14 | 0 | 14 | 168 | 14 | 0 | 0 | 346 |
-| 12 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
+| 12 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 1299 |
 | 13 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 4 |
 | 14 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
 | 15 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 16 |
