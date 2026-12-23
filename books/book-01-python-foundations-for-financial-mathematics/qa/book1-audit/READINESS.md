@@ -14,6 +14,28 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 13 · Chapter 14 probability
+
+The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/32d1c4c6411e22b5b04d1fb41ebbc49c27dc3c49) matched the review branch. All 20 files in the chapter directory matched their Git hashes before edits. From Book 1 root after phase 12, use Python 3.12.16, mypy 2.5.0, Pandoc and mpmath 1.3.0. Only the independent reference calculations require mpmath.
+
+```sh
+python qa/book1-audit/probability_review.py
+python qa/book1-audit/probability_checks.py
+```
+
+[Execution log](probability.log) records 17 strict passes, 204 passing unit tests and three demonstrations replayed twice with identical output. The 14.14 harness prints the assigned samples. The 14.16 driver imports the simulator as a separate module. All 17 documents converted to HTML. Type annotations cover mappings, event labels, simulation results and numerical helpers. Rational sums use explicit fractional starting values.
+
+- **14.13** previously returned zero for the standard normal probability from 0 to 10⁻¹⁸. The fix integrates a local quadratic approximation to the density over narrow standardized intervals. The corrected result is 3.9894228040143273 × 10⁻¹⁹. Regression tests compare probability divided by interval width to density, so a zero answer cannot pass by absolute tolerance alone.
+- **14.11** retains the exact feasibility check. For the perfectly anticorrelated series [1,2,3] and [9,6,3], the population variances are 2/3 and 6 and covariance is −2. Replacing 2/3 with the decimal 0.6666666666666666 makes the determinant negative. The added example and test distinguish the rounded input from the exact matrix. A separate comparison uses the observed weighted series.
+
+[438 comparisons](probability_checks.csv) replace 16 prior checks. References include all 16 events on a four-state space against a fixed conditioning event, direct enumeration of Bernoulli paths, second moments, covariance identities and 80-digit distribution calculations. General comparisons use relative and absolute tolerances of 2e-12. Tail and narrow-interval tests use relative tolerance alone. Exact checks include fixed-seed paths and printed rounding.
+
+Seed 42 reproduces means of 5.475 and 5.07625 for 1,000 and 20,000 scenario draws. Reconstructing bootstrap samples from integer indices gives the displayed dispersion of 0.55370 for 2,000 resamples of 1,000 observations and 0.12228 for 500 resamples of 20,000. Seed 42 gives 6,960 zero-default years and 7,766 one-default years in the 20,000-year exercise. The project driver uses seed 44 for that simulation. These replay checks share the Python random generator and do not establish model validity or portability across runtimes.
+
+[17 sources retrieved](probability_sources.tsv). Selected comparisons included OpenStax on independence, Pishro-Nik on Bayes and covariance, CFA Institute on conditional expectations, and Python documentation on weighted sampling. Full claim mapping, exercise-by-exercise editorial review, visual checks, older Python versions and independent model-owner acceptance remain open.
+
+Across 330 documents the tracker records 175 strict passes, 106 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 4,599 selected comparisons. Chapter 15 descriptive statistics is next. Publication remains on hold.
+
 ## Phase 12 · Chapter 13 investment returns
 
 The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/fb9a09f0a1dc6c2c4bfa2fc9139f4122cd8fb6bd) matched the review branch. All 16 Chapter 13 files matched their Git hashes before edits. Run from Book 1 root after phase 11 with Python 3.12.16, mypy 2.5.0 and Pandoc.
@@ -34,7 +56,7 @@ Two 13.10 defects were reproduced and added to existing tests.
 
 [14 references retrieved](returns_sources.tsv). Selected checks include the GIPS Handbook on flow weighting and Modified Dietz (13.9), Sharpe on differential returns (13.13) and the CFA Institute discussion of downside risk (13.13–15). Square-root scaling is an assumption of these exercises. Full claim mapping, external review, visual inspection and exhaustive editorial review remain open.
 
-Across 330 documents the tracker records 158 strict passes, 123 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 4,177 selected comparisons. Continue with Chapter 14 probability. Release remains on hold.
+Phase 12 recorded 158 strict passes, 123 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 4,177 selected comparisons. Continue with Chapter 14 probability. Release remains on hold.
 
 ## Phase 11 · Chapter 12 fixed income
 
@@ -212,7 +234,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 11 | 14 | 0 | 14 | 168 | 14 | 0 | 0 | 346 |
 | 12 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 1299 |
 | 13 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 330 |
-| 14 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
+| 14 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 438 |
 | 15 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 16 |
 | 16 | 16 | 0 | 16 | 192 | 0 | 16 | 0 | 4 |
 | 17 | 15 | 0 | 14 | 160 | 0 | 14 | 1 | 16 |
