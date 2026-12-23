@@ -92,7 +92,7 @@ for i, observed in [
     (3, m[3].irr_bracketed(flows)["root"]),
     (4, m[4].periodic_irr(flows)["root"]),
     (14, m[14].solve_rate(flows, 0, 0.3).rate),
-    (15, m[15].result.root),
+    (15, m[15].solve(flows, 0, 0.3)),
 ]:
     check(i, "quadratic IRR", observed, root)
 for lo, hi, target in [(0, 0.15, 0.1), (0.15, 0.3, 0.2)]:
