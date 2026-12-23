@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 30 · Chapter 7
+
+**HOLD.** The [Chapter 7 report](ch07_review.md) covers all 18 sections and the companion. Tiny price changes and decline/recovery paths now have regression coverage. All 156 methods, 17 demos and 18 strict type checks passed. Additional checks covered 400 intervals and all 31 nonempty five-date observation masks.
+
+Of 330 entries, 2 have pending mathematical or financial review, 215 pending explanations and 48 pending embedded unit coverage. No source field remains marked pending. Source checks remain scoped. The categories overlap and the editorial queue flags 32 historical opening labels. Continue with Chapter 8. Keep F32, F209, F256, platform testing, independent review, rights clearance, whole-book regression and explicit approval open.
+
 ## Phase 29 · Chapter 6
 
 **HOLD.** The [Chapter 6 report](ch06_review.md) covers 17 sections and the companion. The portfolio calculator now preserves a one-unit gain between offsetting changes of magnitude 10¹⁶ in all six asset orders. All 149 methods and 17 strict type checks passed. Another 250 synthetic portfolios matched independent valuations and returns.
