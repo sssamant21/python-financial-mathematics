@@ -14,6 +14,31 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 10 · Chapter 11 loan mathematics
+
+The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/856f800bf80aa88267c3ad33f6bcd1823c48e2ba) was verified against the review branch. All 15 Chapter 11 files matched their Git hashes before edits. From Book 1 root after phase 9, use the same Python 3.12.16 environment with mypy 2.5.0 and Pandoc.
+
+```sh
+python qa/book1-audit/loans_review.py
+python qa/book1-audit/loans_checks.py
+```
+
+[Run log](loans.log) records 14 isolated strict checks covering 16 Python blocks, 168 passing tests, and two rounding demonstrations with verified output. All 14 numbered documents converted to HTML. Typed cent rows and refinance results describe the data available to callers. Some invalid arguments come from JSON decoding, so runtime checks cover these dynamically typed inputs. The older Python versions mentioned in the text were not executed.
+
+Three false positives were reproduced on the original logic and added to the existing tests.
+
+- 11.12 accepted True as row 1. Require an integer period and preserve the policy of zero rows after early payoff. A charge in a later row now fails reconciliation.
+- 11.13 accepted a skipped payment followed by a double payment in a two-period zero-rate loan. A fully amortizing unrounded schedule must show positive scheduled payments and principal reductions.
+- 11.14 accepted a one-row loan starting in period 9 with negative interest. Check the period sequence, nonnegative finite amounts, positive principal repayment, continuity and full repayment. These checks cannot establish the contract rate on their own.
+
+[346 comparisons](loans_checks.csv) replace the previous 12. The independent calculation sums discounted unit payments with 80-digit Decimal arithmetic, then rolls the balance forward. The comparison tolerances are 2e-12 relative and absolute. Cent schedules use exact equality for interest, payment and closing balance at every period in six scenarios per implementation. Further checks cover a balloon, zero and tiny rates, a half-year term, one-time and recurring extra payments, the borrowing-cost equation, annualization and five common refinancing horizons including the residual debt. Selected printed amounts were checked in 11.14. No exhaustive exercise or narrative sign-off is implied.
+
+For the 240,000 mortgage at 6% nominal compounded monthly, 200 extra per month reduces the term from 360 to 265 installments. Interest falls from 278,011.65 to 192,926.32. The difference computed before rounding is 85,085.34. This assumes no fees or penalties and no change to the regular installment.
+
+[13 references retrieved](loans_sources.tsv). OpenStax 8.3 covers amortization. CFPB material supports the distinctions between principal and interest versus housing costs (11.8), scheduled balances versus payoff quotes (11.6–7), contractual prepayment penalties (11.9) and interest rate versus APR (11.11). The borrowing-cost example does not certify regulatory disclosures. Claim-level source mapping, visual inspection, and complete editorial review remain open.
+
+Across 330 documents the tracker now records 126 strict passes, 155 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 2,568 selected checks. Chapter 12 fixed income is next. Release remains on hold.
+
 ## Phase 9 · Chapter 10 cash flows and annuities
 
 Based on [b859407](https://github.com/sssamant21/python-financial-mathematics/commit/b859407d03f0963e113d4d63c873e5d6efff6408). After phase 8 run these commands from Book 1 root.
@@ -31,7 +56,7 @@ An initial payment of −100 and two year-one receipts of opposite signs, 10¹�
 
 [12 sources](streams_sources.tsv) were retrieved. OpenStax 16.3 illustrates multiple IRRs. Section 10.5 qualifies the timing comparison in OpenStax 8.2 by rate sign, since the due multiplier is 1+i. The 365-day example checks a mathematical convention only. Spreadsheet interoperability, comprehensive source mapping and full editorial acceptance remain open.
 
-Current totals across 330 documents are 112 strict passes, 169 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 2,234 selected checks. Continue with Chapter 11 loan mathematics. Publication remains on hold.
+Phase 9 totals across 330 documents were 112 strict passes, 169 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 2,234 selected checks. Continue with Chapter 11 loan mathematics. Publication remains on hold.
 
 ## Phase 8 · Chapter 9 time value of money
 
@@ -141,7 +166,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 8 | 14 | 1 | 14 | 132 | 14 | 0 | 1 | 158 |
 | 9 | 17 | 0 | 17 | 152 | 17 | 0 | 0 | 659 |
 | 10 | 15 | 0 | 15 | 174 | 15 | 0 | 0 | 630 |
-| 11 | 14 | 0 | 14 | 168 | 0 | 14 | 0 | 12 |
+| 11 | 14 | 0 | 14 | 168 | 14 | 0 | 0 | 346 |
 | 12 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
 | 13 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 4 |
 | 14 | 17 | 0 | 17 | 204 | 0 | 17 | 0 | 16 |
