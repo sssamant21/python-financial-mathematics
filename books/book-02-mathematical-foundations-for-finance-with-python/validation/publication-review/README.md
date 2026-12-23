@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 5 of 215 sections.** No chapter has final approval. Next is [1.6, Expressions, Equations, and Identities](../../chapter-01/1.06-expressions-equations-and-identities.md).
+**Detailed review covers 6 of 215 sections.** No chapter has final approval. Next is [1.7, Inequalities and Financial Constraints](../../chapter-01/1.07-inequalities-and-financial-constraints.md).
 
 ## Section 1.1
 
@@ -81,9 +81,23 @@ Reviewed 1.5.1–1.5.14, six lab tasks and six worked problems. Relabeling prese
 
 Passed 39 reference checks, 54 schedule scenarios, 24 record permutations, two asset orders, 24 invalid-input and range cases, and a strict iterator failure check. The code listing and six printed lines match. Sources cover sequence notation and payment timing (OpenStax), iteration, summation, ratios and local decimal precision (Python documentation). The Chapter 6 cross-reference matches the curriculum.
 
+## Section 1.6
+
+[Lesson](../../chapter-01/1.06-expressions-equations-and-identities.md) · [Tests](../../chapter-01/code/check_section_1_06.py) · [Commands and hashes](../../chapter-01/validation/section-1.06.json)
+
+Reviewed 1.6.1–1.6.14, all six lab tasks and six worked answers. The target of 210 from 200 gives 5%. The three linear exercises give 4, all reals and the empty set respectively. Dividing by the unknown loses the root zero in the product exercise. The radical admits only 3. The cleared denominator excludes the sole candidate 1. Dividing the target equation by 100 changes the residual from −0.01 currency units to −0.0001 in decimal rate units.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-019 · Equation domains | Distinguished the domain of the radical from the sign condition on a solution. Squaring is reversible when both sides are nonnegative. A false equality at zero differs from an undefined quotient at one. |
+| B2-020 · Financial interpretation | Added a separate one-period rate solver. A zero residual at −1 does not make that rate admissible. Zero principal with zero target admits every rate above −1. Negative principal is outside the model. |
+| B2-021 · Residual scale | Derived the absolute solution error as the absolute residual divided by the absolute slope difference for a unique linear root. Verified the residual of −10⁻¹² at an absolute error of 10¹⁸ for slope 10⁻³⁰. |
+
+The 625 integer coefficient cases yielded 500 unique solutions, 25 identities and 100 inconsistent equations. Also passed 36 constructed rational cases, 28 financial cases, 35 reference checks, 55 identity samples, five restricted quotient evaluations and 19 invalid inputs. Verified source parity, six output lines and unchanged output for all 20 Section 1.15 exercises. OpenStax covers linear and radical equations. Python references cover Fraction, comparisons and assignment. The chapter on algebra follows in Chapter 2.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4 and 173 in 10 after 1.5. The first five modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5 and 155 in 9 after 1.6. The first six modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -92,7 +106,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py chapter-01/code/section_1_04.py chapter-01/code/check_section_1_04.py chapter-01/code/section_1_05.py chapter-01/code/check_section_1_05.py
+python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py chapter-01/code/section_1_04.py chapter-01/code/check_section_1_04.py chapter-01/code/section_1_05.py chapter-01/code/check_section_1_05.py chapter-01/code/section_1_06.py chapter-01/code/check_section_1_06.py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
