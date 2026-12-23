@@ -14,6 +14,26 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 16 · Chapter 17 numerical methods
+
+The 16 original chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/f19dec8c51264dbee848cf06b16a90c5e4566f72). From the Book 1 root after phase 15, run the commands below in a disposable checkout. The environment used Python 3.12.16, Pandoc, NumPy 2.3.5, SciPy 1.17.0, mpmath 1.3.0, mypy 2.5.0, scipy-stubs 1.17.0.0, optype 0.15.0 and numpy-typing-compat 20261209.2.6.
+
+```sh
+python qa/book1-audit/numerics_review.py
+python qa/book1-audit/numerics_checks.py
+```
+
+[Execution log](numerics.log) covers 31 Python blocks in 15 numbered sections. All ran and passed strict mypy. All 160 tests passed in 14 embedded suites. Section 17.15 is a demonstration with no embedded suite. Its root of 13.0662386292% agrees with the positive gross-return solution of 100u² − 60u − 60 = 0. The NPV residual was about 8.53 × 10⁻¹⁴ currency units. All 15 sections converted to HTML with the source currency counts preserved.
+
+- **17.7** now distinguishes a minimum return from an exact return and removes dominated solutions from the plotted frontier. With means 8% and 4%, a 40% cap on A limits the mean to 5.6%. Removing the cap makes the 7% floor feasible at 75% in A. The 1,001-point Sharpe search selected 0.871 versus the continuous optimum 27/31. Sections 17.5–17.7 now express the budget through a SciPy linear constraint.
+- **17.11** now supplies both prices in the standalone log-return example. Previously, log-sum-exp discarded the correction for [0, −745.1] and rejected the result. It also returned zero for two copies of −0.6931471805599453. Shifting and accumulating at 400 decimal digits before conversion gives 5e−324 and 9.417232121458176e−18 respectively. Ten copies of −746 alongside zero produce 1e−323. All six reference cases match the float results of a 450-digit direct calculation. The educational implementation trades speed for precision and rejects unresolved multi-term cancellation.
+
+[304 checks](numerics_checks.csv) replace 16 earlier checks. They cover bracketed and multiple roots, ACT/365 fixed dates, coupon pricing, basis-point changes, optimization, quadrature, tail probabilities, interpolation, bootstrapping and convergence. Cross-chapter cases use the tracked versions of 12.3, 13.4 and 16.9. General comparisons use 2e−12 absolute and relative tolerance. Normal tails use 1e−12 relative tolerance alone. Exact checks include small log-sum-exp values and rejection behavior.
+
+[32 sources retrieved](numerics_sources.tsv). Selected comparisons covered SciPy bracketing requirements, SLSQP stopping criteria, log-sum-exp and the numerical stability discussion in Fundamentals of Numerical Computation. The online SciPy pages identify version 1.18.0 while the execution used 1.17.0. Full claim mapping, exercise-by-exercise review, rendered-page inspection, platform-specific labs and independent review remain open.
+
+Across 330 documents the tracker records 221 strict passes, 61 requiring investigation, 44 pending and four without code. It records 3,018 test executions and 5,329 selected comparisons. Publication remains on hold. Next is 18.1 Simulation fundamentals.
+
 ## Phase 15 · Chapter 16 portfolio mathematics
 
 All 17 chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/932a184f56d0f8ab6d4f4666019ae44e979d44bb). From the Book 1 root after phase 14, use Python 3.12.16, mypy 2.5.0, Pandoc, NumPy 2.3.5 and SciPy 1.17.0. The manuscript examples use the standard library.
@@ -32,7 +52,7 @@ python qa/book1-audit/portfolio_checks.py
 
 [15 sources retrieved](portfolio_sources.tsv). Selected checks included Zivot on weighted portfolio returns, NumPy on covariance orientation and denominators, and CFA Institute on allocation objectives. Retrieval alone does not establish claim coverage. Full source mapping, editorial review of every exercise, visual proof inspection, platform-specific execution and independent review remain open.
 
-Across 330 documents the tracker records 206 strict passes, 75 requiring investigation, 45 pending and four without code. It records 3,018 test executions and 5,041 selected comparisons. Publication remains on hold. Next is 17.1 on the need for numerical methods.
+Phase 15 recorded 206 strict passes, 75 requiring investigation, 45 pending and four without code. It records 3,018 test executions and 5,041 selected comparisons. Publication remains on hold.
 
 ## Phase 14 · Chapter 15 descriptive statistics
 
@@ -276,7 +296,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 14 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 438 |
 | 15 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 195 |
 | 16 | 16 | 0 | 16 | 192 | 16 | 0 | 0 | 267 |
-| 17 | 15 | 0 | 14 | 160 | 0 | 14 | 1 | 16 |
+| 17 | 15 | 0 | 14 | 160 | 15 | 0 | 1 | 304 |
 | 18 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 20 |
 | 19 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 3 |
 | 20 | 16 | 0 | 16 | 205 | 1 | 15 | 0 | 4 |
