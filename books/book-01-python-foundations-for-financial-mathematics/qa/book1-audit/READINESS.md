@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 25 · Chapter 2
+
+**HOLD.** [Section evidence](ch02_review.md) · [197 new comparisons](ch02_checks.csv) · [Six report tests](ch02_tests.log) · [Sources](ch02_sources.tsv). A failed rerun of 2.12 could expose a stale scenario report. Corrected report initialization and guarded the companion ranking step. Retained the 28-digit policy and documented a rounding-sensitive crossing. The 252 Chapter 2 comparisons bring the cumulative count to 6,782. These include structural checks. The 3,018 previously recorded embedded test runs were not repeated as a full suite. The six new tests are separate.
+
+Of 330 tracked entries, 44 have pending math or finance review, 42 pending source review, 285 pending explanations and 48 pending embedded unit coverage. The [screening queue](editorial_queue.csv) still has 86 historical opening labels. Continue with Chapter 3. Retain F32, F209, F256, independent review, rights, platform testing, final candidate regression and explicit release approval. Earlier proofs describe previous revisions.
+
 ## Phase 24 · Chapter 1
 
 **HOLD.** [Detailed findings and commands](ch01_review.md) · [Source register](ch01_sources.tsv) · [New comparisons](ch01_checks.csv). All 13 numbered sections and the companion received scoped review. There are 119 additional checks including structural checks, bringing the cumulative comparison count to 6,585. Across the foundation rerun 324 blocks ran as printed, 315 with fixtures and two with lab imports. Across the book 318 documents passed strict checking, seven have expected diagnostics and five have no code. Prior unit results are unchanged and were not rerun as a full suite.
@@ -408,7 +414,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | Chapter | Numbered | Companions | Suites | Tests | Strict pass | Expected diagnostics | Unassembled | Benchmarks |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 13 | 1 | 0 | 0 | 13 | 1 | 14 | 159 |
-| 2 | 13 | 1 | 0 | 0 | 14 | 0 | 14 | 55 |
+| 2 | 13 | 1 | 0 | 0 | 14 | 0 | 14 | 252 |
 | 3 | 15 | 1 | 3 | 31 | 9 | 6 | 13 | 84 |
 | 4 | 14 | 1 | 14 | 101 | 15 | 0 | 1 | 0 |
 | 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |

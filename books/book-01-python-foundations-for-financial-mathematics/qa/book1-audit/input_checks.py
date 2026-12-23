@@ -101,7 +101,10 @@ for field in fields[:3]:
         check(
             k,
             f"{field} invalid fixture {j}",
-            bool(run["errors"]) and "results" not in run,
+            bool(run["errors"])
+            and run["results"] == []
+            and run["rejections"] == []
+            and run["evaluated_scenarios"] == run["rejected_scenarios"] == 0,
             True,
         )
 for label, old, new in [

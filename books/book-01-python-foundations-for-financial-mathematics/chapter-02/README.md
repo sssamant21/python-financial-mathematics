@@ -4,6 +4,8 @@
 
 ## Manuscript Status
 
+The table records the earlier manuscript. See the [current review and regression tests](../qa/book1-audit/ch02_review.md). Publication remains on hold.
+
 | Section | Title | Status |
 |---|---|---|
 | 2.1 | [Boolean Expressions and Financial Conditions](2.01-boolean-expressions-and-financial-conditions.md) | Canonical / Complete |
