@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 28 · Chapter 5
+
+**HOLD.** The [Chapter 5 review](ch05_review.md) covers all 13 sections and the solutions. The review fixed hidden-row validation and repeated configuration options, then strengthened half-even rounding tests. All 80 distinct test methods passed, including the installed project and companion. Three offline workflows and all 13 strict mypy runs passed.
+
+Across 330 entries, 9 have pending mathematical or financial review, 2 pending source review, 245 pending explanations and 48 pending embedded unit coverage. The categories overlap. The editorial queue flags 69 historical opening labels. Continue with Chapter 6. Keep F32, F209, F256, platform testing, independent review, rights clearance, full candidate regression and explicit approval open.
+
 ## Phase 27 · Chapter 4
 
 **HOLD.** The [Chapter 4 review](ch04_review.md) covers all 14 sections and the solution companion. The 101 methods passed across 14 extracted suites, including strict mypy checks on those suites. Exercise 18 now detects an unsorted report. Exercise 17 checks a malformed row after a valid match. The existing test method total is unchanged.
