@@ -20,6 +20,8 @@ python qa/book1-audit/refresh.py
 
 Across 330 tracked entries, 34 have pending mathematical or financial review, 26 pending source review, 269 pending explanations and 48 pending embedded unit coverage. These categories overlap. The [editorial queue](editorial_queue.csv) flags 83 historical opening labels. Continue with Chapter 4. Keep F32, F209, F256, platform testing, independent review, rights clearance, full candidate regression and explicit approval open.
 
+The [static proof checks](ch03_proof.json) passed for [8d10f9c](https://github.com/sssamant21/python-financial-mathematics/commit/8d10f9c2a5155d303b287b97c20cdd27469bca37) using the phase 23 procedure. All 330 tracker hashes matched and all 2,223 offline link occurrences resolved in 359 pages. The 2,069 external occurrences were counted only in this build. Interactive browser and accessibility checks remain open.
+
 ## Phase 25 · Chapter 2
 
 **HOLD.** [Section evidence](ch02_review.md) · [197 new comparisons](ch02_checks.csv) · [Six report tests](ch02_tests.log) · [Sources](ch02_sources.tsv). A failed rerun of 2.12 could expose a stale scenario report. Corrected report initialization and guarded the companion ranking step. Retained the 28-digit policy and documented a rounding-sensitive crossing. The 252 Chapter 2 comparisons bring the cumulative count to 6,782. These include structural checks. The 3,018 previously recorded embedded test runs were not repeated as a full suite. The six new tests are separate.
