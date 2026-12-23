@@ -14,6 +14,19 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 23 · Offline proof and release decision
+
+**HOLD.** The private proof is pinned to [84b43fb](https://github.com/sssamant21/python-financial-mathematics/commit/84b43fbaf8f7ef1938e1914bc4324df7ab9298da). No publication, deployment, merge or Book 2 work took place. [Proof summary and archive digest](proof_summary.json) · [Additional static checks](proof_checks.py).
+
+- The first render at [0815dd0](https://github.com/sssamant21/python-financial-mathematics/commit/0815dd0ef12e6ed2ca8ae6b929f2e665b2356ed2) passed the standard static checks but showed a damaged PowerShell activation path in 5.7 and two raw TeX matrices in 15.5. Code formatting now preserves the backslashes. Math fences produce two 2×2 matrices. Python listings were byte-identical before and after. Both strict runs, the virtual-environment lab and the 12 covariance tests passed again.
+- The revised proof has 359 HTML pages from 358 Markdown documents. It contains all 21 chapters, 322 sections, eight companions, 791 MathML expressions, 1,936 code blocks and 689 tables. All 330 tracker blobs matched. The archive passed integrity checks. All 2,223 offline link occurrences resolved. The 2,022 external links include repository links. Their inclusion does not verify external availability or claim support.
+- The static screen checks title, language, viewport, navigation, main content, heading presence, nonempty link text, table headers and selected math and path regressions. It cannot establish visual quality, screen-reader behavior or keyboard access. F256 stays open. The Chromium launcher pointed to a missing binary and Playwright had no installed browser. A local display server could not open a socket. No interactive page was loaded.
+- To reproduce from a checkout of the pinned revision, run [the proof builder](../publication-proof-2026-12-21/build_html_proof.py) with repository root, full revision and a new output directory. Then from the Book 1 directory run `python qa/book1-audit/proof_checks.py /path/to/output`. Here, the GitHub tree and blob-verified Book 1 files supplied the revision, paths and IDs in place of local Git queries. The renderer and archive checks were unchanged.
+
+### Open work by evidence category
+
+Across 330 tracker rows, 69 have pending mathematical or financial review, 70 have pending source review, 313 have pending explanation review and 48 have no recorded unit suite. These sets overlap. Some entries are setup lessons or exercise sheets. Assess applicability individually. A scoped result elsewhere does not establish full sign-off. Start with Chapter 1 source, numerical and explanation evidence. Retain F32, F209, F256, platform and independent review limits. Final candidate regression, rights review and explicit release approval are outstanding.
+
 ## Phase 22 · Shared inputs and cash-flow order
 
 Starting revision [bc3e579](https://github.com/sssamant21/python-financial-mathematics/commit/bc3e57927a49f777a27dd7e1095d593b5a0dd449). The decision remains **HOLD**. The 72 additional checks bring the total to 6,466 selected comparisons. Counts for strict checking and unit suites are unchanged.
