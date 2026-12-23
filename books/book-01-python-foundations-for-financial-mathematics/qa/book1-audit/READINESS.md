@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** [Time value of money](ch09_review.md) covers 9.1–9.17. Rate, summation and discount overflow handling was revised. All 152 tests, 17 strict checks, 659 benchmark checks and 1,600 additional comparisons passed. Across 330 entries, 185 explanations and 48 unit coverage fields remain pending with possible overlap. No historical opening labels remain flagged. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 10.
 
+The [incremental proof](ch09_proof.json) for [7b8e145](https://github.com/sssamant21/python-financial-mathematics/commit/7b8e1457e07dfd95e7434a1abaf44a2b045b9945) re-rendered Chapter 9 and rebuilt the index. Unchanged pages came from the verified 16ff09b proof with revision links updated. All 330 tracker hashes matched. Static checks passed across 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 31 · Chapter 8
 
 **HOLD.** The [visualization review](ch08_review.md) covers 14 sections and the companion. The fixes address masked inputs, small price changes, original decimal bounds and crowded axes. All 132 tests, 14 strict type checks, 13 demos and 158 numerical comparisons passed.
