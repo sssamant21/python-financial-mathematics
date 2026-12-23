@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 4 of 215 sections.** No chapter has final approval. Next is [1.5, Mathematical Notation and Indexed Quantities](../../chapter-01/1.05-mathematical-notation-and-indexed-quantities.md).
+**Detailed review covers 5 of 215 sections.** No chapter has final approval. Next is [1.6, Expressions, Equations, and Identities](../../chapter-01/1.06-expressions-equations-and-identities.md).
 
 ## Section 1.1
 
@@ -67,9 +67,23 @@ Reviewed 1.4.1–1.4.14, six lab tasks and six worked answers. The half-open int
 
 All 55 reference checks, 40 interval cases, 60 growth triples, 225 weight pairs and 12 invalid configurations passed. The listing and ten output lines match. All 20 exercise outputs in Section 1.15 remained byte-for-byte identical. Sources cover intervals and domains (OpenStax), set operations, adjacent floats and exact ratios (Python documentation), and simple and log returns (Return Calculations).
 
+## Section 1.5
+
+[Lesson](../../chapter-01/1.05-mathematical-notation-and-indexed-quantities.md) · [Tests](../../chapter-01/code/check_section_1_05.py) · [Commands and hashes](../../chapter-01/validation/section-1.05.json)
+
+Reviewed 1.5.1–1.5.14, six lab tasks and six worked problems. Relabeling preserves the dates of the 20, 30 and 40 payments. Labels zero through four give five terms. The second record paid at period five uses exponent five. The period-one inflow and fee net to 15 under linear discounting. The two-instrument flows are 40 and 440, worth 480 at zero rate. Strict pairing detects unequal lengths during consumption without inferring a missing amount.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-016 · Discounting | The initial implementation valued 1 at period 10^16 at 1 for a rate of 1e-16. It now agrees with exp(−1) to relative tolerance 1e-15. The negative-rate counterpart and two representable values at period 1,100 also pass. The lesson derives the one-period shift and distinguishes record labels from payment dates. |
+| B2-017 · Cancellation and order | Converting integer amounts before subtraction lost a unit at 2^53. Summing two 1e308 inflows before a matching outflow raised an intermediate overflow. Preserving integer amounts and adding rational terms fixes both. Discounting uses an 800-digit decimal approximation when estimated power size exceeds 65,536 bits. Severe cancellation in that fallback remains a precision limitation. |
+| B2-018 · Alignment | The previous test compared key sets without exercising the error path. The extracted portfolio function returns 80 in both dictionary orders and rejects missing and substituted labels. Paired records preserve value in all 24 orderings. Reversing dates alone changes the example from 23000/121 to 23200/121 at 10%. |
+
+Passed 39 reference checks, 54 schedule scenarios, 24 record permutations, two asset orders, 24 invalid-input and range cases, and a strict iterator failure check. The code listing and six printed lines match. Sources cover sequence notation and payment timing (OpenStax), iteration, summation, ratios and local decimal precision (Python documentation). The Chapter 6 cross-reference matches the curriculum.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3 and 187 in 11 after 1.4. The first four modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4 and 173 in 10 after 1.5. The first five modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -78,7 +92,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py chapter-01/code/section_1_04.py chapter-01/code/check_section_1_04.py
+python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py chapter-01/code/section_1_04.py chapter-01/code/check_section_1_04.py chapter-01/code/section_1_05.py chapter-01/code/check_section_1_05.py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
