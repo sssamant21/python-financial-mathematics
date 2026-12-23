@@ -18,6 +18,8 @@ python qa/book1-audit/refresh.py
 
 **HOLD.** The [simulation review](ch18_review.md) covers 18.1–18.15. Corrected the maximum-loss explanation and added six tests. All 164 tests, 15 strict checks, 24 standalone listings, 456 benchmarks and 1,584 paired tail comparisons passed. Only the 15 Chapter 18 rows changed. Of 330 tracker entries, 46 still have pending explanation and 46 pending test status. F185 and release gates remain open.
 
+The [incremental proof](ch18_proof.json) for [6a931c1](https://github.com/sssamant21/python-financial-mathematics/commit/6a931c18355c793b24e3aa852714af1830a91223) re-rendered Chapter 18 and rebuilt the index. Unchanged pages came from the verified 6d11391 archive with updated revision links. All 330 tracker hashes matched. Static checks passed for 359 pages and 2,223 offline links. Interactive and accessibility checks remain open.
+
 ## Phase 40 · Chapter 17
 
 **HOLD.** The [numerical methods review](ch17_review.md) covers 17.1–17.15. Added eight exercise tests and explicit residual acceptance in 17.15. All 168 tests, 15 strict checks, 304 benchmarks and 568 independent checks passed. All 31 unmodified Python blocks ran successfully. Across 330 entries, 61 explanations and 47 unit coverage fields remain pending with possible overlap. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 18.
