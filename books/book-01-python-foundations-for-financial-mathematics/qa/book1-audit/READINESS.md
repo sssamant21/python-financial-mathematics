@@ -14,6 +14,10 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 32 · Chapter 9
+
+**HOLD.** [Time value of money](ch09_review.md) covers 9.1–9.17. Rate, summation and discount overflow handling was revised. All 152 tests, 17 strict checks, 659 benchmark checks and 1,600 additional comparisons passed. Across 330 entries, 185 explanations and 48 unit coverage fields remain pending with possible overlap. No historical opening labels remain flagged. Keep F32, F209, F256, cross-platform testing, independent review, rights clearance, full candidate regression and approval open. Continue with Chapter 10.
+
 ## Phase 31 · Chapter 8
 
 **HOLD.** The [visualization review](ch08_review.md) covers 14 sections and the companion. The fixes address masked inputs, small price changes, original decimal bounds and crowded axes. All 132 tests, 14 strict type checks, 13 demos and 158 numerical comparisons passed.
