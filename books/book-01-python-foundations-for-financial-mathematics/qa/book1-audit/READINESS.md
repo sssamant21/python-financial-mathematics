@@ -14,6 +14,25 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 14 · Chapter 15 descriptive statistics
+
+All 16 chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/6e1cc576b34ffe2e7898b378c2d7a8668853c29d) before changes. From the Book 1 root after phase 13, use Python 3.12.16, mypy 2.5.0 and Pandoc. The comparison script also uses NumPy 2.3.5 and SciPy 1.17.0.
+
+```sh
+python qa/book1-audit/stats_review.py
+python qa/book1-audit/stats_checks.py
+```
+
+The [execution log](stats.log) records 180 passing tests, strict mypy success in 15 sections and identical output from two project runs. Pandoc converted all 15 documents without warnings. Added type annotations for results and test helpers and explicit rational starting values in arithmetic.
+
+**15.14 CSV precision.** Both 100.000000000000001 and 100.000000000000002 previously became 100.0, hiding a price move. The parser preserves supported integer prices and rejects fractional values that change when converted to float and back through the shortest decimal representation. Trailing zeros are harmless. This convention does not guarantee exact binary arithmetic. The fixture returned 5% cumulative growth over four periods. Tests also cover duplicate dates, extra columns and nonfinite prices.
+
+[195 comparisons](stats_checks.csv) replace 16 earlier checks. Exact checks include lengths and rejected inputs. Other comparisons use absolute and relative tolerances of 2e-12. NumPy and SciPy provide independent estimates for moments, quantiles, rank ties, confidence intervals, regression and rolling statistics. For 15.11 the empirical tail includes the worst ceiling of n times alpha observations with equal weights. The 15.15 examples give 10% VaR at a 25% tail and 7.5% ES at a 50% tail. These use different tail sizes. Comparisons with 13.11 and 14.11 check consistency of downside deviation, volatility, covariance and correlation.
+
+[32 sources retrieved](stats_sources.tsv). Selected checks covered NumPy type 7 linear quantiles and variance denominators, SciPy bias adjustment for kurtosis, Pearson linear dependence versus Spearman monotonicity and pandas backward timestamp matching. Full source mapping, explanation and exercise review, rendered-page inspection, other runtimes and external review remain open.
+
+Across 330 documents the tracker records 190 strict passes, 91 requiring investigation, 45 pending and four without code. It records 3,018 test executions and 4,778 selected comparisons. All release gates remain on hold. Next is 16.1 Portfolio fundamentals.
+
 ## Phase 13 · Chapter 14 probability
 
 The [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/32d1c4c6411e22b5b04d1fb41ebbc49c27dc3c49) matched the review branch. All 20 files in the chapter directory matched their Git hashes before edits. From Book 1 root after phase 12, use Python 3.12.16, mypy 2.5.0, Pandoc and mpmath 1.3.0. Only the independent reference calculations require mpmath.
@@ -34,7 +53,7 @@ Seed 42 reproduces means of 5.475 and 5.07625 for 1,000 and 20,000 scenario draw
 
 [17 sources retrieved](probability_sources.tsv). Selected comparisons included OpenStax on independence, Pishro-Nik on Bayes and covariance, CFA Institute on conditional expectations, and Python documentation on weighted sampling. Full claim mapping, exercise-by-exercise editorial review, visual checks, older Python versions and independent model-owner acceptance remain open.
 
-Across 330 documents the tracker records 175 strict passes, 106 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 4,599 selected comparisons. Chapter 15 descriptive statistics is next. Publication remains on hold.
+Phase 13 recorded 175 strict passes, 106 requiring investigation, 45 pending and four without code. There are 3,018 test executions and 4,599 selected comparisons. Publication remains on hold.
 
 ## Phase 12 · Chapter 13 investment returns
 
@@ -235,7 +254,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 12 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 1299 |
 | 13 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 330 |
 | 14 | 17 | 0 | 17 | 204 | 17 | 0 | 0 | 438 |
-| 15 | 15 | 0 | 15 | 180 | 0 | 15 | 0 | 16 |
+| 15 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 195 |
 | 16 | 16 | 0 | 16 | 192 | 0 | 16 | 0 | 4 |
 | 17 | 15 | 0 | 14 | 160 | 0 | 14 | 1 | 16 |
 | 18 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 20 |
