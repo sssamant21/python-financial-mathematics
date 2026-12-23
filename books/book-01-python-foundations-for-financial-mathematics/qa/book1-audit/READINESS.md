@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 29 · Chapter 6
+
+**HOLD.** The [Chapter 6 report](ch06_review.md) covers 17 sections and the companion. The portfolio calculator now preserves a one-unit gain between offsetting changes of magnitude 10¹⁶ in all six asset orders. All 149 methods and 17 strict type checks passed. Another 250 synthetic portfolios matched independent valuations and returns.
+
+Of 330 tracked entries, 4 have pending mathematical or financial review, 1 pending source review, 230 pending explanations and 48 pending embedded unit coverage. These categories overlap. The editorial queue has 51 historical opening labels. Continue with Chapter 7. Keep F32, F209, F256, platform testing, independent review, rights clearance, whole-book regression and final approval open.
+
 ## Phase 28 · Chapter 5
 
 **HOLD.** The [Chapter 5 review](ch05_review.md) covers all 13 sections and the solutions. The review fixed hidden-row validation and repeated configuration options, then strengthened half-even rounding tests. All 80 distinct test methods passed, including the installed project and companion. Three offline workflows and all 13 strict mypy runs passed.
