@@ -1,29 +1,29 @@
 # Chapter 13 — Returns and Investment Performance
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-13-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 13 review](../qa/book1-audit/ch13_review.md) · [Scoped runtime evidence](../qa/chapter-13-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 **Book:** Book 1 — Python Foundations for Financial Mathematics  
-**Status:** In progress; published manuscripts are drafts pending independent runtime and editorial QA
+**Status:** Scoped review recorded. Independent acceptance pending.
 
 | Section | Locked title | Status |
 |---|---|---|
-| 13.1 | [Measuring Investment Returns](13.01-measuring-investment-returns.md) | Manuscript published; independent QA pending |
-| 13.2 | [Simple Returns](13.02-simple-returns.md) | Manuscript published; independent QA pending |
-| 13.3 | [Gross Returns](13.03-gross-returns.md) | Manuscript published; independent QA pending |
-| 13.4 | [Logarithmic Returns](13.04-logarithmic-returns.md) | Manuscript published; independent QA pending |
-| 13.5 | [Multi-Period Returns](13.05-multi-period-returns.md) | Manuscript published; independent QA pending |
-| 13.6 | [Annualization](13.06-annualization.md) | Manuscript published; independent QA pending |
-| 13.7 | [Dividends and Total Return](13.07-dividends-and-total-return.md) | Manuscript published; independent QA pending |
-| 13.8 | [Arithmetic vs. Geometric Mean Return](13.08-arithmetic-vs-geometric-mean-return.md) | Manuscript published; independent QA pending |
-| 13.9 | [Time-Weighted Return](13.09-time-weighted-return.md) | Manuscript published; independent QA pending |
-| 13.10 | [Money-Weighted Return](13.10-money-weighted-return.md) | Manuscript published; independent QA pending |
-| 13.11 | [Volatility](13.11-volatility.md) | Manuscript published; independent QA pending |
-| 13.12 | [Drawdowns](13.12-drawdowns.md) | Manuscript published; independent QA pending |
-| 13.13 | [Risk-Adjusted Performance Concepts](13.13-risk-adjusted-performance-concepts.md) | Manuscript published; independent QA pending |
-| 13.14 | [Chapter Project — Investment Performance Analyzer](13.14-chapter-project-investment-performance-analyzer.md) | Manuscript published; independent QA pending |
-| 13.15 | [Exercises and Applied Problems](13.15-exercises-and-applied-problems.md) | Manuscript published; independent QA pending |
+| 13.1 | [Measuring Investment Returns](13.01-measuring-investment-returns.md) | Scoped review · Hold |
+| 13.2 | [Simple Returns](13.02-simple-returns.md) | Scoped review · Hold |
+| 13.3 | [Gross Returns](13.03-gross-returns.md) | Scoped review · Hold |
+| 13.4 | [Logarithmic Returns](13.04-logarithmic-returns.md) | Scoped review · Hold |
+| 13.5 | [Multi-Period Returns](13.05-multi-period-returns.md) | Scoped review · Hold |
+| 13.6 | [Annualization](13.06-annualization.md) | Scoped review · Hold |
+| 13.7 | [Dividends and Total Return](13.07-dividends-and-total-return.md) | Scoped review · Hold |
+| 13.8 | [Arithmetic vs. Geometric Mean Return](13.08-arithmetic-vs-geometric-mean-return.md) | Scoped review · Hold |
+| 13.9 | [Time-Weighted Return](13.09-time-weighted-return.md) | Scoped review · Hold |
+| 13.10 | [Money-Weighted Return](13.10-money-weighted-return.md) | Scoped review · Hold |
+| 13.11 | [Volatility](13.11-volatility.md) | Scoped review · Hold |
+| 13.12 | [Drawdowns](13.12-drawdowns.md) | Scoped review · Hold |
+| 13.13 | [Risk-Adjusted Performance Concepts](13.13-risk-adjusted-performance-concepts.md) | Scoped review · Hold |
+| 13.14 | [Chapter Project — Investment Performance Analyzer](13.14-chapter-project-investment-performance-analyzer.md) | Scoped review · Hold |
+| 13.15 | [Exercises and Applied Problems](13.15-exercises-and-applied-problems.md) | Scoped review · Hold |
 
-**Manuscript progress:** 15/15 sections published (100.0%).  
+**Manuscript progress:** 15/15 sections drafted.  
 **Next:** 14.1 — Why Probability Matters in Finance.
 
 ## Quality gates
