@@ -14,6 +14,12 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 27 · Chapter 4
+
+**HOLD.** The [Chapter 4 review](ch04_review.md) covers all 14 sections and the solution companion. The 101 methods passed across 14 extracted suites, including strict mypy checks on those suites. Exercise 18 now detects an unsorted report. Exercise 17 checks a malformed row after a valid match. The existing test method total is unchanged.
+
+Of 330 entries, 19 still have pending mathematical or financial review, 11 pending source review, 254 pending explanations and 48 pending embedded unit coverage. Categories overlap. Continue with Chapter 5. Keep F32, F209, F256, platform testing, independent review, rights clearance, full candidate regression and explicit approval open.
+
 ## Phase 26 · Chapter 3
 
 **HOLD.** [Findings and updated contract](ch03_review.md) · [Calculations](ch03_checks.csv) · [Suite results](ch03_suites.log) · [Source register](ch03_sources.tsv). Four nonzero numerical cases previously returned zero in the project. The revised code preserves the tiny one-period annual rate and rejects selected losses of precision. It retains the 40-digit context. All 31 Chapter 3 test methods passed together and separately. Both deliberate formula errors were detected. The 254 new checks bring Chapter 3 to 338 comparisons and Book 1 to 7,036, including structural checks. The 3,018 recorded embedded test methods include earlier work. Only the Chapter 3 suites were rerun in this phase.
