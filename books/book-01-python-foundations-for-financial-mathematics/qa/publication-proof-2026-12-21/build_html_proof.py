@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from lxml import html
 from accessible_proof import enhance, CSS
+labels=json.loads(Path(__file__).with_name("citation_labels.json").read_text())
 currency=json.loads(Path(__file__).with_name("currency_prose.json").read_text())
 
 repo=Path(sys.argv[1]).resolve()
@@ -56,7 +57,7 @@ def esc(s): return stdhtml.escape(s,quote=True)
 def shell(title,body,src,chapter=None):
     style=rel_href('proof.css',src);home=rel_href('index.html',src)
     chapter_link=f' <a href="{rel_href(chapter,src)}">Chapter index</a>' if chapter else ''
-    return enhance(f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{esc(title)}</title><link rel="stylesheet" href="{style}"></head><body><nav aria-label="Book navigation"><a href="{home}">Book contents</a>{chapter_link}</nav><p class="proof-note">Review proof • source revision {esc(rev[:12])} • educational manuscript; release approval pending. Use Tab to focus wide code, formulas or tables and arrow keys to scroll. Evidence links may open the pinned GitHub repository.</p><main id="book-content">{body}</main><footer>Book 1 — publication review proof, source {esc(rev)}.</footer></body></html>\n')
+    return enhance(f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{esc(title)}</title><link rel="stylesheet" href="{style}"></head><body><nav aria-label="Book navigation"><a href="{home}">Book contents</a>{chapter_link}</nav><p class="proof-note">Review proof • source revision {esc(rev[:12])} • educational manuscript; release approval pending. Draft, completion and copyright ratings describe earlier editorial work. Rights clearance remains open. Use Tab to focus wide code, formulas or tables and arrow keys to scroll. Evidence links may open the pinned GitHub repository.</p><main id="book-content">{body}</main><footer>Book 1 — publication review proof, source {esc(rev)}.</footer></body></html>\n')
 def render(p,mode):
     # Reviewed currency-only pages must be reclassified after a manuscript change.
     key=p.removeprefix(book+'/')
@@ -112,6 +113,11 @@ def one(p):
             counts['repository_pinned']+=1
         else:
             diag.append(['unresolved source',href,target])
+    # Only edit plain-text link names. Preserve destinations and code examples.
+    for a in dom.xpath('.//a[@href]'):
+        u=a.get('href')
+        if u in labels and len(a)==0 and a.text in (u,'8.2','zip'):
+            a.text=labels[u]
     for table in tables:
         parent=table.getparent();idx=parent.index(table);wrap=html.Element('div',{'class':'table-wrap','tabindex':'0','role':'region','aria-label':'Scrollable table'});parent.remove(table);wrap.append(table);parent.insert(idx,wrap)
     # Escape and serialize only the parsed markup; leave math namespace/attributes intact.
