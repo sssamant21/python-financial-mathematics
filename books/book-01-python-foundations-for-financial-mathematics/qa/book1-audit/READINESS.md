@@ -14,6 +14,33 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 17 · Chapter 18 Monte Carlo simulation
+
+All 16 original files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/ac7051c4a1bb9c2b64c40e0e798da1cee541c9ce). From the Book 1 root after phase 16, use Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, Pandoc and mypy 2.5.0.
+
+```sh
+python qa/book1-audit/simulation_review.py
+python qa/book1-audit/simulation_checks.py
+```
+
+The [execution log](simulation.log) covers all 24 Python listings and 15 HTML conversions. All 15 sections passed strict typing. All 158 tests in 14 suites passed. Section 18.15 has a runnable example and separate comparisons. Its embedded suite status remains pending.
+
+**Findings and corrections**
+
+- In 18.1, 18.2 and 18.5, starting at 100 with a return of −10⁻¹⁸ previously produced 100.0. The terminal helpers now reject a reported amount that changes the direction of a move. Exact zero remains valid. For simple returns, 18.12 computes the strict loss of 10⁻¹⁶ directly. The sign check does not guarantee exact magnitudes.
+- Section 18.13 rejects integers changed by float conversion and the first distinct observation when dispersion would remain zero. For [0, 10⁻¹⁸⁰] the old accumulator returned zero standard error. It now rejects the second update without mutating the first. The project in 18.14 reports 5 × 10⁻¹⁸¹. Welford accumulation still loses precision for large offsets. For [10¹⁶, 10¹⁶ + 2] it returned variance 4 versus 2. The teaching runner is limited to 100,000 paths. Timing output is illustrative.
+- The example in 18.12 compares losses [−10, 0, 20, 40] with the corresponding returns in 15.11. At 75% confidence the loss quantile gives VaR 20 and the negated return quantile gives 40. At 62.5%, fractional-tail ES is 33⅓ versus 30 for the whole-observation convention. Section 18.15 now identifies the two population means in Exercise 3.
+
+**Numerical evidence**
+
+[456 checks](simulation_checks.csv) replace 20 earlier checks. They include seeded replay, model moments, geometric Brownian increments, covariance, Wilson intervals, sample sizes, ordered tail integrals, rejected inputs and comparisons with 15.11 and 16.9. Comparisons use exact equality where indicated and 2e−12 absolute and relative tolerances otherwise. The tests reuse Python’s generator for draw order. They do not certify independence, random generator quality, coverage across replications or cross-version reproducibility.
+
+Seeds 0, 42 and 2026 each supplied 10,000 draws. The project with seed 42 produced mean 99.96, standard error 0.14060518, loss frequency 24.81%, 75% VaR 0 and ES 19.848. The population mean is 100 and ES is 20. The empirical upper quarter contains 2,481 losses of 20 plus 19 zeros. Section 18.11 can generate signed values. Section 18.12 requires explicit opt-in for losses on negative terminals. The 18.14 project rejects them. The existing signed-model boundary remains open.
+
+[25 sources retrieved](simulation_sources.tsv) and [19 relative QA targets verified](simulation_links.tsv). Selected sources covered the empirical quantile convention, reproducible generators, confidence intervals and expected shortfall with discrete outcomes. Full source mapping, all worked solutions, visual proof inspection, platform-specific execution and independent review remain open.
+
+Across 330 documents the tracker records 236 strict passes, 47 requiring investigation, 43 pending and four without code. It records 3,018 test executions and 5,765 selected comparisons. Publication remains on hold. Next is 19.1 Financial data sources and formats.
+
 ## Phase 16 · Chapter 17 numerical methods
 
 The 16 original chapter files matched the [starting commit](https://github.com/sssamant21/python-financial-mathematics/commit/f19dec8c51264dbee848cf06b16a90c5e4566f72). From the Book 1 root after phase 15, run the commands below in a disposable checkout. The environment used Python 3.12.16, Pandoc, NumPy 2.3.5, SciPy 1.17.0, mpmath 1.3.0, mypy 2.5.0, scipy-stubs 1.17.0.0, optype 0.15.0 and numpy-typing-compat 20261209.2.6.
@@ -32,7 +59,7 @@ python qa/book1-audit/numerics_checks.py
 
 [32 sources retrieved](numerics_sources.tsv). Selected comparisons covered SciPy bracketing requirements, SLSQP stopping criteria, log-sum-exp and the numerical stability discussion in Fundamentals of Numerical Computation. The online SciPy pages identify version 1.18.0 while the execution used 1.17.0. Full claim mapping, exercise-by-exercise review, rendered-page inspection, platform-specific labs and independent review remain open.
 
-Across 330 documents the tracker records 221 strict passes, 61 requiring investigation, 44 pending and four without code. It records 3,018 test executions and 5,329 selected comparisons. Publication remains on hold. Next is 18.1 Simulation fundamentals.
+Phase 16 recorded 221 strict passes, 61 requiring investigation, 44 pending and four without code. It records 3,018 test executions and 5,329 selected comparisons. Publication remains on hold.
 
 ## Phase 15 · Chapter 16 portfolio mathematics
 
@@ -297,7 +324,7 @@ Counts include solutions except in the numbered column. Benchmarks count compari
 | 15 | 15 | 0 | 15 | 180 | 15 | 0 | 0 | 195 |
 | 16 | 16 | 0 | 16 | 192 | 16 | 0 | 0 | 267 |
 | 17 | 15 | 0 | 14 | 160 | 15 | 0 | 1 | 304 |
-| 18 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 20 |
+| 18 | 15 | 0 | 14 | 158 | 15 | 0 | 1 | 456 |
 | 19 | 15 | 0 | 14 | 158 | 0 | 14 | 1 | 3 |
 | 20 | 16 | 0 | 16 | 205 | 1 | 15 | 0 | 4 |
 | 21 | 18 | 0 | 18 | 226 | 0 | 18 | 0 | 95 |
