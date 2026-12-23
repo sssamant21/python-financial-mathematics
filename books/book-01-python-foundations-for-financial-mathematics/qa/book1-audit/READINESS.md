@@ -14,6 +14,19 @@ python qa/book1-audit/benchmarks.py
 python qa/book1-audit/refresh.py
 ```
 
+## Phase 21 · Foundations and outstanding strict checks
+
+Starting point [2fc030d](https://github.com/sssamant21/python-financial-mathematics/commit/2fc030d44fc1d4ef5397e9079a54e379ac8b5aa9). **HOLD** remains in force. Of 330 documents, 318 have clean scoped strict results, seven contain expected diagnostics and five have no Python listings. No strict rows are pending. The previous denominator included the text-only 3.15 sheet. The book now has 6,394 selected comparisons and 3,018 recorded unit-test executions. This phase did not rerun those unit suites.
+
+From the Book 1 root run `python qa/book1-audit/foundation_review.py`, then `python qa/book1-audit/foundation_checks.py`. Run these on trusted source in a disposable checkout. The earlier baseline scripts rebuild the tracker and can discard later evidence. Use a separate checkout for baseline regeneration.
+
+- [Listing inventory](foundation_blocks.csv) and [execution log](foundation.log) cover the remaining 42 rows. Of 641 Python blocks, 323 were run as printed, two imported companion labs and 316 used [explicit setup](foundation_context.json). Setup includes values, prior definitions, imports and loop surroundings for excerpts. It is a test fixture, not part of the manuscript. Standard input supplies lines containing 1 for smoke tests. Section 3.15 has no Python code. All 42 documents converted to HTML without Pandoc diagnostics.
+- Strict mypy 2.5.0 returned success for 631 blocks. The remaining ten produced exactly 16 expected diagnostics in 1.6 and 3.2–3.7. Examples include XOR with a float, calling before definition, invalid binding, using a None result, incomplete returns, local scope and wrong argument types. The harness checks diagnostic codes per listing and does not count these as clean passes. Runtime produced 636 zero exits and five expected exceptions including division by zero in 1.8. The negative type-check file stops at its first uncaught exception. The individual static errors remain recorded.
+- [133 comparisons](foundation_checks.csv) cover the calculator and companion menus, transaction fees, four investment scenarios against an ordinary annuity and Chapter 3 valuation, rate conversion and context isolation. An amount of 0.004999999999999999999999999999999 at a 100% fee previously displayed 0.01 fee and 0.02 total. Both now display 0.00. Bounded arithmetic uses a local 1,000-digit precision in the complete calculator, final companion menu and trading-fee example. This protects the illustrated products and sums. It does not establish correct rounding for every compound power or division. The application inherits other Decimal settings.
+- Selected technical references are [Decimal contexts and rounding](https://docs.python.org/3.12/library/decimal.html), [runtime meaning of annotations](https://docs.python.org/3.12/library/typing.html) and [strict checker options](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict). This targeted review does not certify all references, explanations or rights. Earlier execution notes refer to earlier source versions. Smoke runs do not prove the numerical correctness of every listing.
+
+Next reconcile F32 shared-input integration, F209 input order and resource limits, and F256 browser evidence against this candidate. The deferred platform, independent review and final approval gates are unchanged.
+
 ## Phase 20 · Chapter 21 capstone
 
 Starting revision [26b8928](https://github.com/sssamant21/python-financial-mathematics/commit/26b892837af7772bbd0b5200422510d4fb8a127b). The release decision remains **HOLD**. The tracker covers 322 numbered sections and eight companions. Across these 330 documents, 284 pass strict checking, 42 still need it and four have no Python code. The tracker records 3,018 test executions and 6,261 selected checks. Historical comparisons replaced by current checks are counted once.
@@ -351,20 +364,20 @@ All 330 documents produced HTML with a first-level heading and no diagnostics un
 
 ## Remaining gates
 
-1. Reconcile all unassembled examples, fixtures, projects, labs and solutions. Inspect strict diagnostics by section. Resolve F32 shared inputs and outstanding findings in the [historical tracker](../VALIDATION-TRACKER.md).
+1. Reconcile all unassembled examples, fixtures, projects, labs and solutions. Preserve the expected negative diagnostics in the final rerun. Resolve F32 shared inputs and outstanding findings in the [historical tracker](../VALIDATION-TRACKER.md).
 2. Finish section-level derivations, assumptions, numerical boundaries, conventions, exercise answers, explanation quality, prerequisites and cross-chapter comparisons. Check attribution, source authority, rights and navigation. [URL inventory](sources.tsv) is discovery evidence only.
 3. Refresh the full proof and run final regression on the exact candidate. Retain the [release scope](../RELEASE-SCOPE.md). F28 platform-specific notebook, browser, Windows and macOS execution and external independent review remain deferred and open. Obtain explicit final approval before publication.
 
 ## Coverage by chapter
 
-Counts include solutions except in the numbered column. Benchmarks count comparisons, not sections.
+Counts include solutions except in the numbered column. Benchmarks count comparisons. Expected diagnostics count documents with intentional negative examples. Unassembled counts documents without a recorded unit suite, including those covered by separate smoke checks.
 
-| Chapter | Numbered | Companions | Suites | Tests | Strict pass | Strict inspect | Unassembled | Benchmarks |
+| Chapter | Numbered | Companions | Suites | Tests | Strict pass | Expected diagnostics | Unassembled | Benchmarks |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 13 | 1 | 0 | 0 | 0 | 0 | 14 | 0 |
-| 2 | 13 | 1 | 0 | 0 | 0 | 0 | 14 | 0 |
-| 3 | 15 | 1 | 3 | 31 | 3 | 0 | 13 | 0 |
-| 4 | 14 | 1 | 14 | 101 | 14 | 0 | 1 | 0 |
+| 1 | 13 | 1 | 0 | 0 | 13 | 1 | 14 | 40 |
+| 2 | 13 | 1 | 0 | 0 | 14 | 0 | 14 | 9 |
+| 3 | 15 | 1 | 3 | 31 | 9 | 6 | 13 | 84 |
+| 4 | 14 | 1 | 14 | 101 | 15 | 0 | 1 | 0 |
 | 5 | 13 | 1 | 10 | 88 | 13 | 0 | 4 | 416 |
 | 6 | 17 | 1 | 17 | 149 | 17 | 0 | 1 | 105 |
 | 7 | 18 | 1 | 18 | 156 | 18 | 0 | 1 | 60 |
