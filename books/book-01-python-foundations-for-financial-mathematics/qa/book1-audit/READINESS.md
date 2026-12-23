@@ -20,6 +20,8 @@ python qa/book1-audit/refresh.py
 
 Of 330 tracked entries, 44 have pending math or finance review, 42 pending source review, 285 pending explanations and 48 pending embedded unit coverage. The [screening queue](editorial_queue.csv) still has 86 historical opening labels. Continue with Chapter 3. Retain F32, F209, F256, independent review, rights, platform testing, final candidate regression and explicit release approval. Earlier proofs describe previous revisions.
 
+The [static proof checks](ch02_proof.json) passed for [325b3b6](https://github.com/sssamant21/python-financial-mathematics/commit/325b3b6e022a7e200ece49e5050ff0059fd57bf9) using the phase 23 procedure. All 330 tracked blobs matched, and 2,223 offline link occurrences resolved across the 359-page build. The 2,054 external links were counted only. The archive digest is recorded with the checks. Interactive browser and accessibility review remain pending.
+
 ## Phase 24 · Chapter 1
 
 **HOLD.** [Detailed findings and commands](ch01_review.md) · [Source register](ch01_sources.tsv) · [New comparisons](ch01_checks.csv). All 13 numbered sections and the companion received scoped review. There are 119 additional checks including structural checks, bringing the cumulative comparison count to 6,585. Across the foundation rerun 324 blocks ran as printed, 315 with fixtures and two with lab imports. Across the book 318 documents passed strict checking, seven have expected diagnostics and five have no code. Prior unit results are unchanged and were not rerun as a full suite.
