@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 16 of 215 sections.** No chapter has final approval. Next is [2.2, Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md).
+**Detailed review covers 17 of 215 sections.** No chapter has final approval. Next is [2.3, Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md).
 
 ## Section 1.1
 
@@ -247,15 +247,30 @@ Reviewed 2.1.1–2.1.14 and all six worked answers. Checked distributivity, deno
 
 Passed 15 growth expansions, 12 principal comparisons, 12 coefficient checks, five difference-of-squares checks, seven nonzero cancellation cases, two rates of magnitude 10⁻³⁰ and 18 rejected calls. Compared the expansion with Section 1.12 at two periods for principals 0, 1, 100, 800 and 1000 and rates −0.99, −0.1, 0, 0.06, 0.1 and 1. All 30 matched exactly.
 
+## Section 2.2
+
+[Lesson](../../chapter-02/2.02-linear-equations-and-rearrangement.md) · [Tests](../../chapter-02/code/check_section_2_02.py) · [Commands and hashes](../../chapter-02/validation/section-2.02.json)
+
+Reviewed 2.2.1–2.2.14 and all six answers against the original equations. Checked the cited OpenStax sections on collecting terms and rearranging formulas and the Python fractions reference. The listing and all five output lines match. The 828 target recovers principal 800 at 5% with fixed fee 4 and fee fraction 1%. Simple annual interest of 30 on 2,000 over a quarter year requires 6%. At zero time a zero interest target accepts all permitted rates and a nonzero target accepts none.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-052 · Domain restrictions | Clarified that reversible additions must be defined throughout the original domain. Explained the restriction to nonnegative targets and derived the rate boundary from P(1+r) = A+F+kP. A zero residual alone admits excluded candidates such as principal −100. |
+| B2-053 · Small coefficients | Added a numerical sensitivity example and checked both signs and zero for coefficient magnitudes 10⁻⁶ and 10⁻³⁰. At unit target and zero fixed fee, halving the coefficient from 0.000002 to 0.000001 doubles the required principal. |
+| B2-054 · Test integrity | The original checker printed PASS under optimization. Verified the revision raises RuntimeError with assertions disabled. Added typed reports, 36 rate-domain cases and three additional invalid calls. |
+
+Passed 125 linear classifications, 54 principal-domain cases, 36 rate-domain cases, 43 forward and inverse checks, six coefficient boundaries and 17 rejected calls. Compared all 625 equations ax+b=cx+d with a,b,c,d in −2 through 2 against Section 1.6. All matched. For Section 2.1 compared principals 1, 100, 800 and 1000, rates −0.5, 0, 0.05 and 0.06, fixed fees 0, 4 and 5 and proportional fees 0, 0.01, 1 and 2. Of 192 outcomes, 100 recovered a unique principal, four admitted every positive principal and 88 negative targets were rejected by both inverse functions. All 104 supported targets recovered the original rate.
+
 ## Chapter 2 baseline
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.2–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. The Section 2.1 module and checker now pass strict checking. The remaining 165 diagnostics concern the eight later teaching modules. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.3–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. Both reviewed modules and their checkers now pass strict checking. The remaining 153 diagnostics concern the seven later teaching modules. Section 2.10 has an exercise checker only.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
-python -m mypy --strict chapter-02/code/section_2_01.py chapter-02/code/check_section_2_01.py
+python -B chapter-02/code/check_section_2_02.py
+python -m mypy --strict chapter-02/code/section_2_0[12].py chapter-02/code/check_section_2_0[12].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 

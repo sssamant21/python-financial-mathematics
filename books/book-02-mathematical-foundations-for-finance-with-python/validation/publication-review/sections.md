@@ -22,7 +22,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 1.14 | [Chapter Project — Financial Formula Validation Toolkit](../../chapter-01/1.14-chapter-project-financial-formula-validation-toolkit.md) | [Pass](../../chapter-01/code/check_section_1_14.py) | Pass | [Revised and checked](README.md#section-114) |
 | 1.15 | [Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md) | [Pass](../../chapter-01/code/check_section_1_15.py) | Pass | [Revised and checked](README.md#section-115) |
 | 2.1 | [Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md) | [Pass](../../chapter-02/code/check_section_2_01.py) | Pass | [Revised and checked](README.md#section-21) |
-| 2.2 | [Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md) | [Pass](../../chapter-02/code/check_section_2_02.py) | 12 | Pending |
+| 2.2 | [Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md) | [Pass](../../chapter-02/code/check_section_2_02.py) | Pass | [Revised and checked](README.md#section-22) |
 | 2.3 | [Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md) | [Pass](../../chapter-02/code/check_section_2_03.py) | 12 | Pending |
 | 2.4 | [Powers, Roots, and Fractional Exponents](../../chapter-02/2.04-powers-roots-and-fractional-exponents.md) | [Pass](../../chapter-02/code/check_section_2_04.py) | 17 | Pending |
 | 2.5 | [Quadratic Equations](../../chapter-02/2.05-quadratic-equations.md) | [Pass](../../chapter-02/code/check_section_2_05.py) | 20 | Pending |
