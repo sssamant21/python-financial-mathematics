@@ -1,14 +1,36 @@
 """Exact linear bounds, absolute affine bands, and interval intersections."""
+
 from fractions import Fraction
+from typing import TypedDict
 
 
-def rational(value):
-    if type(value) not in (int, str, Fraction):
+class Interval(TypedDict):
+    lower: Fraction | None
+    upper: Fraction | None
+    left_closed: bool
+    right_closed: bool
+
+
+Region = Interval | None
+
+
+def rational(value: object) -> Fraction:
+    if (
+        type(value) is not int
+        and type(value) is not str
+        and type(value) is not Fraction
+    ):
         raise TypeError("use an integer, rational string, or Fraction")
     return Fraction(value)
 
 
-def interval(lower=None, upper=None, *, left_closed=True, right_closed=True):
+def interval(
+    lower: object = None,
+    upper: object = None,
+    *,
+    left_closed: object = True,
+    right_closed: object = True
+) -> Region:
     if type(left_closed) is not bool or type(right_closed) is not bool:
         raise TypeError("endpoint flags must be Boolean")
     lo = None if lower is None else rational(lower)
@@ -20,7 +42,7 @@ def interval(lower=None, upper=None, *, left_closed=True, right_closed=True):
     return {"lower": lo, "upper": hi, "left_closed": lc, "right_closed": rc}
 
 
-def contains(region, value):
+def contains(region: Region, value: object) -> bool:
     x = rational(value)
     if region is None:
         return False
@@ -30,7 +52,7 @@ def contains(region, value):
     return left and right
 
 
-def intersect(left, right):
+def intersect(left: Region, right: Region) -> Region:
     if left is None or right is None:
         return None
     regions = (left, right)
@@ -42,7 +64,9 @@ def intersect(left, right):
     return interval(lo, hi, left_closed=lc, right_closed=rc)
 
 
-def linear_upper(*, coefficient, constant, limit, strict=False):
+def linear_upper(
+    *, coefficient: object, constant: object, limit: object, strict: object = False
+) -> Region:
     if type(strict) is not bool:
         raise TypeError("strict must be Boolean")
     a, b, bound = map(rational, (coefficient, constant, limit))
@@ -55,7 +79,9 @@ def linear_upper(*, coefficient, constant, limit, strict=False):
     return interval(lower=endpoint, left_closed=not strict)
 
 
-def absolute_band(*, coefficient, constant, threshold, strict=False):
+def absolute_band(
+    *, coefficient: object, constant: object, threshold: object, strict: object = False
+) -> Region:
     if type(strict) is not bool:
         raise TypeError("strict must be Boolean")
     a, b, width = map(rational, (coefficient, constant, threshold))
@@ -68,15 +94,21 @@ def absolute_band(*, coefficient, constant, threshold, strict=False):
     return interval(lo, hi, left_closed=not strict, right_closed=not strict)
 
 
-def display(region):
+def display(region: Region) -> str:
     if region is None:
         return "empty"
     lo = "-inf" if region["lower"] is None else str(region["lower"])
     hi = "+inf" if region["upper"] is None else str(region["upper"])
-    return ("[" if region["left_closed"] else "(") + lo + ", " + hi + ("]" if region["right_closed"] else ")")
+    return (
+        ("[" if region["left_closed"] else "(")
+        + lo
+        + ", "
+        + hi
+        + ("]" if region["right_closed"] else ")")
+    )
 
 
-def main():
+def main() -> None:
     bound = linear_upper(coefficient=-2, constant=10, limit=4)
     band = absolute_band(coefficient=-2, constant=4, threshold=2)
     weights = absolute_band(coefficient=1, constant="-0.5", threshold="0.1")
@@ -86,11 +118,16 @@ def main():
     print("Absolute affine band:", display(band))
     print("Weight band and strict cap:", display(feasible))
     print("Upper weight boundary accepted:", contains(feasible, "0.55"))
-    print("Strict zero-width band:", display(absolute_band(
-        coefficient=1, constant=0, threshold=0, strict=True)))
+    print(
+        "Strict zero-width band:",
+        display(absolute_band(coefficient=1, constant=0, threshold=0, strict=True)),
+    )
     # Profit roots and sign analysis were derived in the manuscript.
     profit_region = interval(20, 80)
-    print("Nonnegative profit with capacity 60:", display(intersect(profit_region, interval(0, 60))))
+    print(
+        "Nonnegative profit with capacity 60:",
+        display(intersect(profit_region, interval(0, 60))),
+    )
 
 
 if __name__ == "__main__":

@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 20 of 215 sections.** No chapter has final approval. Next is [2.6, Inequalities and Absolute Values](../../chapter-02/2.06-inequalities-and-absolute-values.md).
+**Detailed review covers 21 of 215 sections.** No chapter has final approval. Next is [2.7, Simultaneous Equations](../../chapter-02/2.07-simultaneous-equations.md).
 
 ## Section 1.1
 
@@ -303,11 +303,25 @@ Reviewed 2.5.1–2.5.14 and all six worked answers. Checked the quadratic deriva
 
 Passed 60 planted rational cases, 27 irrational descriptions, 12 cases with no real roots, two original break-even substitutions, four close-root cases and 14 rejection checks. The separate three-test suite covers widely separated roots, caller context and symmetric or exact cases. These examples do not establish a universal precision bound.
 
+## Section 2.6
+
+[Lesson](../../chapter-02/2.06-inequalities-and-absolute-values.md) · [Tests](../../chapter-02/code/check_section_2_06.py) · [Commands and hashes](../../chapter-02/validation/section-2.06.json)
+
+Reviewed 2.6.1–2.6.14 and all six worked answers. Checked absolute-value, rational and quadratic inequalities against the linked OpenStax sections and exact conversions against Python documentation. The executable listing and six output lines match. Verified that a strict cap removes the right endpoint in Problem 2. In Problem 4 positive profit with capacity 60 gives (20,60]. In Problem 5 the pole at 5 stays excluded in both cases.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-064 · Weight bands | Aligned half-width terminology with 1.7. Problem 6 uses 0.15 on each side of 0.60. The full width before applying the cap is 0.30. Explained why 0.55 is a supremum for the continuous strict-cap example. |
+| B2-065 · Boundary coverage | Added 648 complement checks, four shared-endpoint combinations, 13 strict rational sign cases and 288 fee-limit comparisons. Preserved the positive-principal domain even when the fixed fee is zero. |
+| B2-066 · Test integrity | The former checker printed PASS under optimization. Verified that Python -O now stops explicitly. Added precise types for bounded, unbounded and empty results. |
+
+Passed 486 linear and 648 absolute-band membership checks, 900 intersection probes, 127 profit signs, 26 non-strict rational cases, six weight boundaries and 13 rejections. Cross-checked Section 1.7 at weights −0.01 through 1.01 by 0.01 with targets 0, 0.5, 0.6 and 1 and half-widths 0, 0.1, 0.15 and 1. All 1,648 matched. Used Section 2.5 roots to check positive and nonnegative profit against revenue less cost from 0 through 120 by half units with caps 19, 20, 60, 80 and 120. All 2,410 matched.
+
 ## Chapter 2 baseline
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.6–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. All five reviewed modules, their checkers and the cancellation suite pass strict checking. The remaining 104 diagnostics concern the four later teaching modules. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.7–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. After 2.5 there were 104. All six reviewed modules, their checkers and the cancellation suite pass strict checking. The remaining 70 diagnostics concern the three later teaching modules. Section 2.10 has an exercise checker only.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
@@ -316,7 +330,8 @@ python -B chapter-02/code/check_section_2_03.py
 python -B chapter-02/code/check_section_2_04.py
 python -B chapter-02/code/check_section_2_05.py
 python -B chapter-02/code/check_quadratic_cancellation.py
-python -m mypy --strict chapter-02/code/section_2_0[12345].py chapter-02/code/check_section_2_0[12345].py chapter-02/code/check_quadratic_cancellation.py
+python -B chapter-02/code/check_section_2_06.py
+python -m mypy --strict chapter-02/code/section_2_0[123456].py chapter-02/code/check_section_2_0[123456].py chapter-02/code/check_quadratic_cancellation.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 
