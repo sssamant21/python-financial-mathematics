@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 6 of 215 sections.** No chapter has final approval. Next is [1.7, Inequalities and Financial Constraints](../../chapter-01/1.07-inequalities-and-financial-constraints.md).
+**Detailed review covers 7 of 215 sections.** No chapter has final approval. Next is [1.8, Logic, Assumptions, and Implications](../../chapter-01/1.08-logic-assumptions-and-implications.md).
 
 ## Section 1.1
 
@@ -95,9 +95,23 @@ Reviewed 1.6.1–1.6.14, all six lab tasks and six worked answers. The target of
 
 The 625 integer coefficient cases yielded 500 unique solutions, 25 identities and 100 inconsistent equations. Also passed 36 constructed rational cases, 28 financial cases, 35 reference checks, 55 identity samples, five restricted quotient evaluations and 19 invalid inputs. Verified source parity, six output lines and unchanged output for all 20 Section 1.15 exercises. OpenStax covers linear and radical equations. Python references cover Fraction, comparisons and assignment. The chapter on algebra follows in Chapter 2.
 
+## Section 1.7
+
+[Lesson](../../chapter-01/1.07-inequalities-and-financial-constraints.md) · [Tests](../../chapter-01/code/check_section_1_07.py) · [Commands and hashes](../../chapter-01/validation/section-1.07.json)
+
+Reviewed 1.7.1–1.7.14, all six lab tasks and six worked answers. Negative division gives x ≥ 2. The exercise cap of 400 binds with fee slack 2. At a zero proportional rate, fixed fees 4 and 5 allow the full interval while 6 exceeds the budget of 5. The weight band intersects the portfolio bounds at [0.85, 1]. A separate cap of 0.3 conflicts with a lower limit of 0.4. The strict continuous example has supremum 1,000 and no maximum.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-022 · Zero transaction | Stated that the fixed fee applies at zero. A waived fee would change feasibility when the fixed charge exceeds the budget. Tests distinguish an empty set from a maximum of zero. |
+| B2-023 · Maximum and slack | Replaced a one-cent probe with a check that each feasible maximum reaches the cap or a binding fee limit with positive slope. Tested simultaneous limits, a fractional maximum and violations smaller than one cent. Zero slack fails a strict upper limit. |
+| B2-024 · Allocation | Distinguished a half-width of 0.1 from the full width of 0.2. Tested two individually permitted weights whose sum is 1.2 and a feasible pair summing to one. |
+
+Passed 42 reference checks, 180 policies, 1,080 proposals, 150 band cases, 225 strict and 225 non-strict sign cases and 20 invalid inputs. The printed example and code listing match. All 20 Section 1.15 exercise outputs remained byte-for-byte unchanged. Sources cover inequality rules (OpenStax), rational arithmetic, Boolean aggregation and dictionary typing (Python documentation). The Chapter 17 feasible-set material matches the forward reference.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5 and 155 in 9 after 1.6. The first six modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6 and 137 in 8 after 1.7. The first seven modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -106,7 +120,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_01.py chapter-01/code/check_section_1_01.py chapter-01/code/section_1_02.py chapter-01/code/check_section_1_02.py chapter-01/code/section_1_03.py chapter-01/code/check_section_1_03.py chapter-01/code/section_1_04.py chapter-01/code/check_section_1_04.py chapter-01/code/section_1_05.py chapter-01/code/check_section_1_05.py chapter-01/code/section_1_06.py chapter-01/code/check_section_1_06.py
+python -m mypy --strict chapter-01/code/section_1_0[1-7].py chapter-01/code/check_section_1_0[1-7].py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 

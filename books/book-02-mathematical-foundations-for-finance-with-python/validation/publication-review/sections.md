@@ -12,7 +12,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 1.4 | [Sets, Intervals, and Financial Domains](../../chapter-01/1.04-sets-intervals-and-financial-domains.md) | [Pass](../../chapter-01/code/check_section_1_04.py) | Pass | [Revised and checked](README.md#section-14) |
 | 1.5 | [Mathematical Notation and Indexed Quantities](../../chapter-01/1.05-mathematical-notation-and-indexed-quantities.md) | [Pass](../../chapter-01/code/check_section_1_05.py) | Pass | [Revised and checked](README.md#section-15) |
 | 1.6 | [Expressions, Equations, and Identities](../../chapter-01/1.06-expressions-equations-and-identities.md) | [Pass](../../chapter-01/code/check_section_1_06.py) | Pass | [Revised and checked](README.md#section-16) |
-| 1.7 | [Inequalities and Financial Constraints](../../chapter-01/1.07-inequalities-and-financial-constraints.md) | [Pass](../../chapter-01/code/check_section_1_07.py) | 16 | Pending |
+| 1.7 | [Inequalities and Financial Constraints](../../chapter-01/1.07-inequalities-and-financial-constraints.md) | [Pass](../../chapter-01/code/check_section_1_07.py) | Pass | [Revised and checked](README.md#section-17) |
 | 1.8 | [Logic, Assumptions, and Implications](../../chapter-01/1.08-logic-assumptions-and-implications.md) | [Pass](../../chapter-01/code/check_section_1_08.py) | 12 | Pending |
 | 1.9 | [Definitions, Propositions, and Counterexamples](../../chapter-01/1.09-definitions-propositions-and-counterexamples.md) | [Pass](../../chapter-01/code/check_section_1_09.py) | 10 | Pending |
 | 1.10 | [Units, Dimensions, and Financial Conventions](../../chapter-01/1.10-units-dimensions-and-financial-conventions.md) | [Pass](../../chapter-01/code/check_section_1_10.py) | 15 | Pending |
@@ -20,7 +20,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 1.12 | [Translating Mathematical Expressions into Python](../../chapter-01/1.12-translating-mathematical-expressions-into-python.md) | [Pass](../../chapter-01/code/check_section_1_12.py) | 14 | Pending |
 | 1.13 | [Checking Mathematical and Computational Results](../../chapter-01/1.13-checking-mathematical-and-computational-results.md) | [Pass](../../chapter-01/code/check_section_1_13.py) | 16 | Pending |
 | 1.14 | [Chapter Project — Financial Formula Validation Toolkit](../../chapter-01/1.14-chapter-project-financial-formula-validation-toolkit.md) | [Pass](../../chapter-01/code/check_section_1_14.py) | 29 | Pending |
-| 1.15 | [Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md) | [Pass](../../chapter-01/code/check_section_1_15.py) | 29 | Pending |
+| 1.15 | [Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md) | [Pass](../../chapter-01/code/check_section_1_15.py) | 27 | Pending |
 | 2.1 | [Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md) | [Pending](../../chapter-02/code/check_section_2_01.py) | Pending | Pending |
 | 2.2 | [Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md) | [Pending](../../chapter-02/code/check_section_2_02.py) | Pending | Pending |
 | 2.3 | [Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md) | [Pending](../../chapter-02/code/check_section_2_03.py) | Pending | Pending |
