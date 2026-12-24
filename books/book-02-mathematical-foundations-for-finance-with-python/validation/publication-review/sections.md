@@ -33,7 +33,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pass](../../chapter-02/code/check_section_2_10.py) | Pass (checker) | [Revised and checked](README.md#section-210) |
 | 3.1 | [Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) | [Pass](../../chapter-03/code/check_section_3_01.py) | Pass | [Revised and checked](README.md#section-31) |
 | 3.2 | [Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md) | [Pass](../../chapter-03/code/check_section_3_02.py) | Pass | [Revised and checked](README.md#section-32) |
-| 3.3 | [Composition of Functions](../../chapter-03/3.03-composition-of-functions.md) | [Pass](../../chapter-03/code/check_section_3_03.py) | 22 | Pending |
+| 3.3 | [Composition of Functions](../../chapter-03/3.03-composition-of-functions.md) | [Pass](../../chapter-03/code/check_section_3_03.py) | Pass | [Revised and checked](README.md#section-33) |
 | 3.4 | [Inverse Functions](../../chapter-03/3.04-inverse-functions.md) | [Pass](../../chapter-03/code/check_section_3_04.py) | 18 | Pending |
 | 3.5 | [Piecewise Functions and Thresholds](../../chapter-03/3.05-piecewise-functions-and-thresholds.md) | [Pass](../../chapter-03/code/check_section_3_05.py) | 24 | Pending |
 | 3.6 | [Monotonicity and Bounds](../../chapter-03/3.06-monotonicity-and-bounds.md) | [Pass](../../chapter-03/code/check_section_3_06.py) | 14 | Pending |

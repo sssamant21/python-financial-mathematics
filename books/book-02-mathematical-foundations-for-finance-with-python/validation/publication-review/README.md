@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 27 of 215 sections.** No chapter has final approval. Next is [3.3, Composition of Functions](../../chapter-03/3.03-composition-of-functions.md).
+**Detailed review covers 28 of 215 sections.** No chapter has final approval. Next is [3.4, Inverse Functions](../../chapter-03/3.04-inverse-functions.md).
 
 ## Section 1.1
 
@@ -418,15 +418,27 @@ Reviewed 3.2.1–3.2.11 and all six exercises. Checked rates of change against O
 | B2-083 · Feasibility | Distinguished real roots from whole-item intersections within capacity. Verified 216 parameter combinations across seven capacities using 6,048 coordinate rows. The exercise has a real root of 7.5 and no whole-item zero. Profit changes from −6 to 6 between seven and eight sales. |
 | B2-084 · Input and test integrity | Two strings previously yielded a slope of 1. Reject malformed pairs and equal horizontal coordinates. Reproduced the false pass under optimization and verified both optimized modes now stop before reporting success. |
 
+## Section 3.3
+
+[Lesson and sources](../../chapter-03/3.03-composition-of-functions.md) · [Tests](../../chapter-03/code/check_section_3_03.py) · [Execution evidence](../../chapter-03/validation/section-3.03.json)
+
+Reviewed 3.3.1–3.3.10 and seven solutions. Verified the domain rule against OpenStax Precalculus 2e §1.4, present-value terminology against Principles of Finance Chapter 7 and input representations against Python fractions documentation. Subtraction gives the fee timing difference Fr/(1+r). At a rate of −1/2, the future-fee and immediate-fee examples give 200 and 210 respectively.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-085 · Fee timing | An immediate fee of 11 on a future receipt of 10 was rejected even at zero interest. Model the upfront outflow independently, allowing a present value of −1. Preserve the cap on fees deducted from future receipts. Reconciled 605 upfront cases by accumulation, including 330 paired comparisons and 275 cases excluded from the future-fee domain. |
+| B2-086 · Composition | Specified identity domains and distinguished affine arithmetic from the financial restrictions. Checked 21 inputs, both orders, associativity, identities and excluded inputs. Verified all seven worked answers. |
+| B2-087 · Test integrity and typing | Reproduced a false pass under -O. Both optimized modes now exit without claiming success. The typed composition helper relates the output of the inner callable to the input of the outer callable. |
+
 ## Chapter 3 baseline
 
 [Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
 
-Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there are 119 in Sections 3.3–3.9. Section 3.10 has only a checker. Detailed review of 3.3–3.10 remains open.
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there are 97 in Sections 3.4–3.9. Section 3.10 has only a checker. Detailed review of 3.4–3.10 remains open.
 
 ```sh
 for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-03/code/*3_0[12].py
+python -m mypy --strict chapter-03/code/*3_0[123].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
 ```
 
