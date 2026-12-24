@@ -42,7 +42,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 3.9 | [Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md) | [Pass](../../chapter-03/code/check_section_3_09.py) | Pass | [Revised and checked](README.md#section-39) |
 | 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pass](../../chapter-03/code/check_section_3_10.py) | Pass (checker) | [Revised and checked](README.md#section-310) |
 | 4.1 | [Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md) | [Pass](../../chapter-04/code/check_section_4_01.py) | Pass | [Revised and checked](README.md#section-41) |
-| 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pass](../../chapter-04/code/check_section_4_02.py) | 22 | Pending |
+| 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pass](../../chapter-04/code/check_section_4_02.py) | Pass | [Revised and checked](README.md#section-42) |
 | 4.3 | [Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) | [Pass](../../chapter-04/code/check_section_4_03.py) | 16 | Pending |
 | 4.4 | [Discrete and Continuous Compounding](../../chapter-04/4.04-discrete-and-continuous-compounding.md) | [Pass](../../chapter-04/code/check_section_4_04.py) | 37 | Pending |
 | 4.5 | [Solving for Time and Growth Rate](../../chapter-04/4.05-solving-for-time-and-growth-rate.md) | [Pass](../../chapter-04/code/check_section_4_05.py) | 28 | Pending |

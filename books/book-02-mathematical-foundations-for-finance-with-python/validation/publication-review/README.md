@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 36 of 215 sections.** No chapter has final approval. Next is [4.2, Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md).
+**Detailed review covers 37 of 215 sections.** No chapter has final approval. Next is [4.3, Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md).
 
 ## Section 1.1
 
@@ -539,15 +539,27 @@ Reviewed 4.1.1–4.1.10 and all seven solutions. Checked exponential models agai
 | B2-110 · Exercise coverage | Directly tested E2–E4 results of 292.82, 810 with a 19% decline, and 115 versus 115.7625. E7 compares 36 monthly periods with three equivalent annual periods. Repeated addition of interest matched 364 forward cases, with 252 positive-balance inverse recoveries. |
 | B2-111 · Root search and test integrity | Bounded root candidates using integer bit length and rejected impossible large degrees before exponentiation. Compared 2,570 integer-root cases with enumerated powers. Forward substitution now survives optimization. Reproduced a false pass under -O and verified that both optimized modes stop the checker. |
 
+## Section 4.2
+
+[Lesson and references](../../chapter-04/4.02-natural-exponential-and-logarithm.md) · [Tests](../../chapter-04/code/check_section_4_02.py) · [Execution evidence](../../chapter-04/validation/section-4.02.json)
+
+Reviewed 4.2.1–4.2.11 and seven solutions against the [earlier coverage map](../coverage-sections-04-01-06.md). Checked continuous compounding and inverse definitions against OpenStax Precalculus 2e §§4.1 and 4.3, and numerical functions against the Python math documentation. E1–E2 cover positivity, uniqueness and nonnegative time. E3–E5 now directly check the ten-year doubling rate, four-year discounting and effective-rate identity. E6–E7 cover both invalid logarithms and both zero-rate target cases.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-112 · Inverse ratios | Dividing endpoints of 1e−300 and 1e300 gave infinity or a logarithm-domain failure. Use log differences for distant endpoints and log1p of relative change for nearby ones. Checked 36 ordered pairs for both continuous rate and target time. |
+| B2-113 · Scaling | Standalone exponential factors lost representable results at exponents ±800. Split large exponents into four smaller factors, preserve zero balances and signal unusable outputs, including rates rounded to −1. Compared 84 growth and discount cases against 80-digit Decimal arithmetic, including expected range failures. |
+| B2-114 · Test integrity | Reproduced false success under -O and verified rejection under both optimized modes. Removed the absolute tolerance that could accept zero for tiny nonzero results. Confirmed strict typing for both reviewed modules and checkers. |
+
 ## Chapter 4 baseline
 
 [Runtime results](runtime-ch04.json) · [Strict diagnostics](strict-ch04.txt)
 
-Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. Section 4.1 and its checker now pass. The other nine modules have 237 diagnostics and Sections 4.2–4.10 await detailed review.
+Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there are 215 in Sections 4.3–4.10, which await detailed review.
 
 ```sh
 for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-04/code/*4_01.py
+python -m mypy --strict chapter-04/code/*4_0[12].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/section_*.py
 ```
 
