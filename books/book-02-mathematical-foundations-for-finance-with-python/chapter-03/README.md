@@ -13,7 +13,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 | 3.3 | [Composition of Functions](3.03-composition-of-functions.md) | Draft — examples validated |
 | 3.4 | [Inverse Functions](3.04-inverse-functions.md) | Draft — examples validated |
 | 3.5 | [Piecewise Functions and Thresholds](3.05-piecewise-functions-and-thresholds.md) | Draft — examples validated |
-| 3.6 | [Monotonicity and Bounds](3.06-monotonicity-and-bounds.md) | Draft — Linux checks passed, detailed review pending |
+| 3.6 | [Monotonicity and Bounds](3.06-monotonicity-and-bounds.md) | Draft — examples validated |
 | 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — Linux checks passed, detailed review pending |
 | 3.8 | [Function Specifications and Validation](3.08-function-specifications-and-validation.md) | Draft — Linux checks passed, detailed review pending |
 | 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — Linux checks passed, detailed review pending |
@@ -44,6 +44,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 
 - [Exact monotonicity and bounds lab](code/section_3_06.py)
 - [Reference checks](code/check_section_3_06.py)
+- [Runtime evidence](validation/section-3.06.json)
 
 ## Section 3.5 companion material
 
