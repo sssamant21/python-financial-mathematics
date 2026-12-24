@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.13. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.14. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 13 of 215 sections.** No chapter has final approval. Next is [1.14, Chapter Project — Financial Formula Validation Toolkit](../../chapter-01/1.14-chapter-project-financial-formula-validation-toolkit.md).
+**Detailed review covers 14 of 215 sections.** No chapter has final approval. Next is [1.15, Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -191,11 +191,25 @@ Reviewed 1.13.1–1.13.14 and all six worked answers. For 110 against 121 the si
 | B2-041 · Precision loss | Reproduced a zero-tolerance match for 2^53 and 2^53 + 1. The helper now rejects lossy integer conversions, including tolerances, while accepting 2^53 + 2. |
 | B2-042 · Test integrity | Reproduced PASS under Python -O. The revised checker stops with RuntimeError when assertions are disabled. |
 
-Passed 60 exact audit cases with perturbations, 72 property cases, five deliberate errors, two diagnostic cases, 15 symmetric tolerance cases and 19 rejection checks. The lesson listing and eight output lines match the executed lab. Outputs of 1.13–1.15 remained unchanged. The historical dependency records for 1.14 and 1.15 await their own reviews.
+Passed 60 exact audit cases with perturbations, 72 property cases, five deliberate errors, two diagnostic cases, 15 symmetric tolerance cases and 19 rejection checks. The lesson listing and eight output lines match the executed lab. Outputs of 1.13–1.15 remained unchanged. The project review refreshed the 1.14 dependencies. Section 1.15 still awaits review.
+
+## Section 1.14
+
+[Project](../../chapter-01/1.14-chapter-project-financial-formula-validation-toolkit.md) · [Answers](../../chapter-01/solutions/1.14-project-walkthrough.md) · [Tests](../../chapter-01/code/check_section_1_14.py) · [Commands and hashes](../../chapter-01/validation/section-1.14.json)
+
+Reviewed 1.14.1–1.14.14, all six challenges and the eight supplied cases. The unchanged report contains four PASS, two FAIL and two INVALID. Exit 1 is expected. The checker exits 0. The missing-period repair gives counts 5/1/2. Changing ACT/360 to ACT/365F changes exact interest from 50 to 3600/73. The transfer cap of 69500/101 permits 500 and excludes 700. At 700 the reserve shortfall is 12 even though the accounting is correct.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-043 · Input preservation | Reproduced input overwrite via a hard link on temporary copies. Added file identity checking and verified exit 2 with the input bytes intact. |
+| B2-044 · Report consistency | A JSON literal of 1e999 previously changed the exit code depending on output selection. Both paths now reject it at load time. An ordinary float observation remains INVALID. Escaped line breaks keep one console line per case. |
+| B2-045 · Test integrity | Reproduced a false PASS with Python -O. The revised checker raises RuntimeError before executing the suite under optimization. |
+
+Passed 27 growth comparisons plus the 120-period limit, three rate equivalents, 24 day-count cases, nine transfer boundaries, three observation perturbations, zero transfer, 20 schema and 17 domain rejections, seven malformed batches and 18 CLI tests. The sample JSON report matched the baseline byte for byte and the 20 exercise lines in 1.15 were unchanged. Tests used local files on Linux. The toolkit assumes trusted teaching inputs and no concurrent file changes.
 
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9, 95 in 5 after 1.10, 79 in 4 after 1.11, 50 in 3 after 1.12 and 38 in 2 after 1.13. The first thirteen modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9, 95 in 5 after 1.10, 79 in 4 after 1.11, 50 in 3 after 1.12, 38 in 2 after 1.13 and 8 in 1 after 1.14. The first fourteen modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -204,7 +218,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py chapter-01/code/section_1_1[0123].py chapter-01/code/check_section_1_1[0123].py
+python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py chapter-01/code/section_1_1[01234].py chapter-01/code/check_section_1_1[01234].py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
