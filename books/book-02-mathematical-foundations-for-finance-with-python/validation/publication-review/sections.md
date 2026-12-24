@@ -31,16 +31,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 2.8 | [Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md) | [Pass](../../chapter-02/code/check_section_2_08.py) | Pass | [Revised and checked](README.md#section-28) |
 | 2.9 | [Chapter Project — Break-Even and Formula Rearrangement Analyzer](../../chapter-02/2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.md) | [Pass](../../chapter-02/code/check_section_2_09.py) | Pass | [Revised and checked](README.md#section-29) |
 | 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pass](../../chapter-02/code/check_section_2_10.py) | Pass (checker) | [Revised and checked](README.md#section-210) |
-| 3.1 | [Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) | [Pending](../../chapter-03/code/check_section_3_01.py) | Pending | Pending |
-| 3.2 | [Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md) | [Pending](../../chapter-03/code/check_section_3_02.py) | Pending | Pending |
-| 3.3 | [Composition of Functions](../../chapter-03/3.03-composition-of-functions.md) | [Pending](../../chapter-03/code/check_section_3_03.py) | Pending | Pending |
-| 3.4 | [Inverse Functions](../../chapter-03/3.04-inverse-functions.md) | [Pending](../../chapter-03/code/check_section_3_04.py) | Pending | Pending |
-| 3.5 | [Piecewise Functions and Thresholds](../../chapter-03/3.05-piecewise-functions-and-thresholds.md) | [Pending](../../chapter-03/code/check_section_3_05.py) | Pending | Pending |
-| 3.6 | [Monotonicity and Bounds](../../chapter-03/3.06-monotonicity-and-bounds.md) | [Pending](../../chapter-03/code/check_section_3_06.py) | Pending | Pending |
-| 3.7 | [Convexity and Concavity Intuition](../../chapter-03/3.07-convexity-and-concavity-intuition.md) | [Pending](../../chapter-03/code/check_section_3_07.py) | Pending | Pending |
-| 3.8 | [Function Specifications and Validation](../../chapter-03/3.08-function-specifications-and-validation.md) | [Pending](../../chapter-03/code/check_section_3_08.py) | Pending | Pending |
-| 3.9 | [Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md) | [Pending](../../chapter-03/code/check_section_3_09.py) | Pending | Pending |
-| 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pending](../../chapter-03/code/check_section_3_10.py) | Pending | Pending |
+| 3.1 | [Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) | [Pass](../../chapter-03/code/check_section_3_01.py) | Pass | [Revised and checked](README.md#section-31) |
+| 3.2 | [Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md) | [Pass](../../chapter-03/code/check_section_3_02.py) | 15 | Pending |
+| 3.3 | [Composition of Functions](../../chapter-03/3.03-composition-of-functions.md) | [Pass](../../chapter-03/code/check_section_3_03.py) | 22 | Pending |
+| 3.4 | [Inverse Functions](../../chapter-03/3.04-inverse-functions.md) | [Pass](../../chapter-03/code/check_section_3_04.py) | 18 | Pending |
+| 3.5 | [Piecewise Functions and Thresholds](../../chapter-03/3.05-piecewise-functions-and-thresholds.md) | [Pass](../../chapter-03/code/check_section_3_05.py) | 24 | Pending |
+| 3.6 | [Monotonicity and Bounds](../../chapter-03/3.06-monotonicity-and-bounds.md) | [Pass](../../chapter-03/code/check_section_3_06.py) | 14 | Pending |
+| 3.7 | [Convexity and Concavity Intuition](../../chapter-03/3.07-convexity-and-concavity-intuition.md) | [Pass](../../chapter-03/code/check_section_3_07.py) | 22 | Pending |
+| 3.8 | [Function Specifications and Validation](../../chapter-03/3.08-function-specifications-and-validation.md) | [Pass](../../chapter-03/code/check_section_3_08.py) | 6 | Pending |
+| 3.9 | [Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md) | [Pass](../../chapter-03/code/check_section_3_09.py) | 13 | Pending |
+| 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pass](../../chapter-03/code/check_section_3_10.py) | Exercise checker only | Pending |
 | 4.1 | [Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md) | [Pending](../../chapter-04/code/check_section_4_01.py) | Pending | Pending |
 | 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pending](../../chapter-04/code/check_section_4_02.py) | Pending | Pending |
 | 4.3 | [Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) | [Pending](../../chapter-04/code/check_section_4_03.py) | Pending | Pending |

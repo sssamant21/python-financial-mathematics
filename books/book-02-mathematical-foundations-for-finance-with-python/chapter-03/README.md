@@ -2,24 +2,24 @@
 
 ## Purpose
 
-Develop mathematical functions, their domains, ranges, graphs, compositions, inverses, and financial interpretations. Sections are published one at a time with companion Python code and reference checks.
+Develop mathematical functions, their domains, ranges, graphs, compositions, inverses, and financial interpretations. Sections are reviewed one at a time with companion Python code and reference checks.
 
 ## Manuscript progress
 
 | Section | Title | Status |
 |---|---|---|
-| 3.1 | [Inputs, Outputs, Domain, and Range](3.01-inputs-outputs-domain-and-range.md) | Draft — runtime validation pending |
-| 3.2 | [Graphs and Financial Interpretation](3.02-graphs-and-financial-interpretation.md) | Draft — runtime validation pending |
-| 3.3 | [Composition of Functions](3.03-composition-of-functions.md) | Draft — runtime validation pending |
-| 3.4 | [Inverse Functions](3.04-inverse-functions.md) | Draft — runtime validation pending |
-| 3.5 | [Piecewise Functions and Thresholds](3.05-piecewise-functions-and-thresholds.md) | Draft — runtime validation pending |
-| 3.6 | [Monotonicity and Bounds](3.06-monotonicity-and-bounds.md) | Draft — runtime validation pending |
-| 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — runtime validation pending |
-| 3.8 | [Function Specifications and Validation](3.08-function-specifications-and-validation.md) | Draft — runtime validation pending |
-| 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — runtime validation pending |
-| 3.10 | [Exercises and Applied Problems](3.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 3.1 | [Inputs, Outputs, Domain, and Range](3.01-inputs-outputs-domain-and-range.md) | Draft — examples validated |
+| 3.2 | [Graphs and Financial Interpretation](3.02-graphs-and-financial-interpretation.md) | Draft — Linux checks passed, detailed review pending |
+| 3.3 | [Composition of Functions](3.03-composition-of-functions.md) | Draft — Linux checks passed, detailed review pending |
+| 3.4 | [Inverse Functions](3.04-inverse-functions.md) | Draft — Linux checks passed, detailed review pending |
+| 3.5 | [Piecewise Functions and Thresholds](3.05-piecewise-functions-and-thresholds.md) | Draft — Linux checks passed, detailed review pending |
+| 3.6 | [Monotonicity and Bounds](3.06-monotonicity-and-bounds.md) | Draft — Linux checks passed, detailed review pending |
+| 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — Linux checks passed, detailed review pending |
+| 3.8 | [Function Specifications and Validation](3.08-function-specifications-and-validation.md) | Draft — Linux checks passed, detailed review pending |
+| 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — Linux checks passed, detailed review pending |
+| 3.10 | [Exercises and Applied Problems](3.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
-**Published manuscript sections:** 10/10. **Canonical sections:** 0/10.
+**Draft manuscript sections:** 10/10. **Canonical sections:** 0/10.
 
 ## Section 3.10 companion material
 
@@ -70,8 +70,8 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 - [Executable functions lab](code/section_3_01.py)
 - [Reference checks](code/check_section_3_01.py)
 
-Runtime execution and editorial review are pending for Sections 3.1–3.10.
+[Section 3.1 evidence](validation/section-3.01.json) · [Chapter runtime results](../validation/publication-review/runtime-ch03.json)
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
 
 [Book index](../README.md) · [Master TOC](../MASTER-TOC.md)

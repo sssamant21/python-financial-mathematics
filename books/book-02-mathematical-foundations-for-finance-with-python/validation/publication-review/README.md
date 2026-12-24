@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 25 of 215 sections.** No chapter has final approval. Next is [3.1, Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md).
+**Detailed review covers 26 of 215 sections.** No chapter has final approval. Next is [3.2, Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md).
 
 ## Section 1.1
 
@@ -392,6 +392,30 @@ python -B chapter-02/code/check_section_2_10.py
 for script in chapter-02/code/section_*.py; do python -B "$script" || exit 1; done
 python -m mypy --strict chapter-02/code/*.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/*.py
+```
+
+## Section 3.1
+
+[Lesson and references](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) · [Tests](../../chapter-03/code/check_section_3_01.py) · [Execution evidence](../../chapter-03/validation/section-3.01.json)
+
+Reviewed 3.1.1–3.1.10 and six answers. Checked the definitions against OpenStax Precalculus 2e §1.2, the profit model against Managerial Accounting §3.2 and exact input representation against the Python fractions documentation. The discount formula follows by solving the one-period accumulation equation for present value.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-079 · Attainable outputs | With zero margin and capacity four, the lab repeated one value five times. Return each distinct profit once in quantity order. Verified 972 finite ranges against revenue less costs and checked signed steps. |
+| B2-080 · Domain and explanation | Reject five nonboolean policies including None, which allowed fractional items. Distinguished gross return from its reciprocal and explained the zero-margin exception and inverse witnesses. Checked 55 signed cash flow and positive gross factor combinations. |
+| B2-081 · Test integrity | Reproduced a false pass with assertions disabled. Both optimized modes now fail explicitly. The manuscript example, module and checker pass, including strict typing for both Python files. |
+
+## Chapter 3 baseline
+
+[Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
+
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1, 134 remain in Sections 3.2–3.9. Section 3.10 has only a checker. Detailed review of 3.2–3.10 remains open.
+
+```sh
+for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
+python -m mypy --strict chapter-03/code/*3_01.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
 ```
 
 ## Remaining gates
