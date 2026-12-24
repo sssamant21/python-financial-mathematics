@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.15. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 15 of 215 sections.** No chapter has final approval. Next is [2.1, Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md).
+**Detailed review covers 16 of 215 sections.** No chapter has final approval. Next is [2.2, Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md).
 
 ## Section 1.1
 
@@ -231,6 +231,32 @@ Run from the Book 2 directory without optimization.
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-01/code/*.py
+```
+
+## Section 2.1
+
+[Lesson](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md) · [Tests](../../chapter-02/code/check_section_2_01.py) · [Commands and hashes](../../chapter-02/validation/section-2.01.json)
+
+Reviewed 2.1.1–2.1.14 and all six worked answers. Checked distributivity, denominator exclusions and rational input handling against the two OpenStax sections and Python fractions reference linked in the lesson. All five output lines and the Python listing match the executed example.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-049 · Algebra and units | Explained why the incorrect sum of principal and rate can agree numerically at unit principal or zero rate. Clarified the role of parameters when collecting powers of principal. The growth increment vanishes at rates 0 and −2 algebraically. Only 0 satisfies the model. The canceled quotient excludes 0 throughout. |
+| B2-050 · Fee basis | The signed return difference is −rk. For principal 800, a fixed fee of 4 and a 1% fee, charging on gross ending value reduces net return by five basis points at +5% and raises it by five at −5%. Checked 81 pairs of fee bases and all three original return forms. |
+| B2-051 · Test integrity | Replaced the float quotient in the difference-of-squares check with exact fractions. The original checker printed PASS with assertions disabled. Verified the revision stops under Python -O. |
+
+Passed 15 growth expansions, 12 principal comparisons, 12 coefficient checks, five difference-of-squares checks, seven nonzero cancellation cases, two rates of magnitude 10⁻³⁰ and 18 rejected calls. Compared the expansion with Section 1.12 at two periods for principals 0, 1, 100, 800 and 1000 and rates −0.99, −0.1, 0, 0.06, 0.1 and 1. All 30 matched exactly.
+
+## Chapter 2 baseline
+
+[Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
+
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.2–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. The Section 2.1 module and checker now pass strict checking. The remaining 165 diagnostics concern the eight later teaching modules. Section 2.10 has an exercise checker only.
+
+```sh
+python -B chapter-02/code/check_section_2_01.py
+python -m mypy --strict chapter-02/code/section_2_01.py chapter-02/code/check_section_2_01.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 
 ## Remaining gates

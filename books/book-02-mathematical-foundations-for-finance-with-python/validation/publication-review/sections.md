@@ -21,16 +21,16 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 1.13 | [Checking Mathematical and Computational Results](../../chapter-01/1.13-checking-mathematical-and-computational-results.md) | [Pass](../../chapter-01/code/check_section_1_13.py) | Pass | [Revised and checked](README.md#section-113) |
 | 1.14 | [Chapter Project — Financial Formula Validation Toolkit](../../chapter-01/1.14-chapter-project-financial-formula-validation-toolkit.md) | [Pass](../../chapter-01/code/check_section_1_14.py) | Pass | [Revised and checked](README.md#section-114) |
 | 1.15 | [Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md) | [Pass](../../chapter-01/code/check_section_1_15.py) | Pass | [Revised and checked](README.md#section-115) |
-| 2.1 | [Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md) | [Pending](../../chapter-02/code/check_section_2_01.py) | Pending | Pending |
-| 2.2 | [Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md) | [Pending](../../chapter-02/code/check_section_2_02.py) | Pending | Pending |
-| 2.3 | [Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md) | [Pending](../../chapter-02/code/check_section_2_03.py) | Pending | Pending |
-| 2.4 | [Powers, Roots, and Fractional Exponents](../../chapter-02/2.04-powers-roots-and-fractional-exponents.md) | [Pending](../../chapter-02/code/check_section_2_04.py) | Pending | Pending |
-| 2.5 | [Quadratic Equations](../../chapter-02/2.05-quadratic-equations.md) | [Pending](../../chapter-02/code/check_section_2_05.py) | Pending | Pending |
-| 2.6 | [Inequalities and Absolute Values](../../chapter-02/2.06-inequalities-and-absolute-values.md) | [Pending](../../chapter-02/code/check_section_2_06.py) | Pending | Pending |
-| 2.7 | [Simultaneous Equations](../../chapter-02/2.07-simultaneous-equations.md) | [Pending](../../chapter-02/code/check_section_2_07.py) | Pending | Pending |
-| 2.8 | [Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md) | [Pending](../../chapter-02/code/check_section_2_08.py) | Pending | Pending |
-| 2.9 | [Chapter Project — Break-Even and Formula Rearrangement Analyzer](../../chapter-02/2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.md) | [Pending](../../chapter-02/code/check_section_2_09.py) | Pending | Pending |
-| 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pending](../../chapter-02/code/check_section_2_10.py) | Pending | Pending |
+| 2.1 | [Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md) | [Pass](../../chapter-02/code/check_section_2_01.py) | Pass | [Revised and checked](README.md#section-21) |
+| 2.2 | [Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md) | [Pass](../../chapter-02/code/check_section_2_02.py) | 12 | Pending |
+| 2.3 | [Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md) | [Pass](../../chapter-02/code/check_section_2_03.py) | 12 | Pending |
+| 2.4 | [Powers, Roots, and Fractional Exponents](../../chapter-02/2.04-powers-roots-and-fractional-exponents.md) | [Pass](../../chapter-02/code/check_section_2_04.py) | 17 | Pending |
+| 2.5 | [Quadratic Equations](../../chapter-02/2.05-quadratic-equations.md) | [Pass](../../chapter-02/code/check_section_2_05.py) | 20 | Pending |
+| 2.6 | [Inequalities and Absolute Values](../../chapter-02/2.06-inequalities-and-absolute-values.md) | [Pass](../../chapter-02/code/check_section_2_06.py) | 34 | Pending |
+| 2.7 | [Simultaneous Equations](../../chapter-02/2.07-simultaneous-equations.md) | [Pass](../../chapter-02/code/check_section_2_07.py) | 28 | Pending |
+| 2.8 | [Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md) | [Pass](../../chapter-02/code/check_section_2_08.py) | 23 | Pending |
+| 2.9 | [Chapter Project — Break-Even and Formula Rearrangement Analyzer](../../chapter-02/2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.md) | [Pass](../../chapter-02/code/check_section_2_09.py) | 19 | Pending |
+| 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pass](../../chapter-02/code/check_section_2_10.py) | Exercise checker only | Pending |
 | 3.1 | [Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) | [Pending](../../chapter-03/code/check_section_3_01.py) | Pending | Pending |
 | 3.2 | [Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md) | [Pending](../../chapter-03/code/check_section_3_02.py) | Pending | Pending |
 | 3.3 | [Composition of Functions](../../chapter-03/3.03-composition-of-functions.md) | [Pending](../../chapter-03/code/check_section_3_03.py) | Pending | Pending |
