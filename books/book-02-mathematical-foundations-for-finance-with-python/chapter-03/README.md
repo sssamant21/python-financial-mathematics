@@ -9,7 +9,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 | Section | Title | Status |
 |---|---|---|
 | 3.1 | [Inputs, Outputs, Domain, and Range](3.01-inputs-outputs-domain-and-range.md) | Draft — examples validated |
-| 3.2 | [Graphs and Financial Interpretation](3.02-graphs-and-financial-interpretation.md) | Draft — Linux checks passed, detailed review pending |
+| 3.2 | [Graphs and Financial Interpretation](3.02-graphs-and-financial-interpretation.md) | Draft — examples validated |
 | 3.3 | [Composition of Functions](3.03-composition-of-functions.md) | Draft — Linux checks passed, detailed review pending |
 | 3.4 | [Inverse Functions](3.04-inverse-functions.md) | Draft — Linux checks passed, detailed review pending |
 | 3.5 | [Piecewise Functions and Thresholds](3.05-piecewise-functions-and-thresholds.md) | Draft — Linux checks passed, detailed review pending |
@@ -64,6 +64,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 
 - [Exact graph-coordinate generator](code/section_3_02.py)
 - [Reference checks](code/check_section_3_02.py)
+- [Graph](graph-3-02.svg) · [Runtime evidence](validation/section-3.02.json)
 
 ## Section 3.1 companion material
 

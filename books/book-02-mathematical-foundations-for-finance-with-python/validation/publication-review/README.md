@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 26 of 215 sections.** No chapter has final approval. Next is [3.2, Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md).
+**Detailed review covers 27 of 215 sections.** No chapter has final approval. Next is [3.3, Composition of Functions](../../chapter-03/3.03-composition-of-functions.md).
 
 ## Section 1.1
 
@@ -406,15 +406,27 @@ Reviewed 3.1.1–3.1.10 and six answers. Checked the definitions against OpenSta
 | B2-080 · Domain and explanation | Reject five nonboolean policies including None, which allowed fractional items. Distinguished gross return from its reciprocal and explained the zero-margin exception and inverse witnesses. Checked 55 signed cash flow and positive gross factor combinations. |
 | B2-081 · Test integrity | Reproduced a false pass with assertions disabled. Both optimized modes now fail explicitly. The manuscript example, module and checker pass, including strict typing for both Python files. |
 
+## Section 3.2
+
+[Lesson and references](../../chapter-03/3.02-graphs-and-financial-interpretation.md) · [Graph](../../chapter-03/graph-3-02.svg) · [Tests](../../chapter-03/code/check_section_3_02.py) · [Execution evidence](../../chapter-03/validation/section-3.02.json)
+
+Reviewed 3.2.1–3.2.11 and all six exercises. Checked rates of change against OpenStax Precalculus 2e §1.3, contribution margin against Managerial Accounting §3.2 and exact rational inputs against Python fractions documentation. Inspected the rendered plot and verified all 21 marker positions against the seven table rows.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-082 · Axis scaling | Corrected Exercise 5. A slope of 12 currency units per item becomes 0.012 thousand per item. Relabeling ticks in place preserves the angle. The aspect ratio and physical scales determine steepness. |
+| B2-083 · Feasibility | Distinguished real roots from whole-item intersections within capacity. Verified 216 parameter combinations across seven capacities using 6,048 coordinate rows. The exercise has a real root of 7.5 and no whole-item zero. Profit changes from −6 to 6 between seven and eight sales. |
+| B2-084 · Input and test integrity | Two strings previously yielded a slope of 1. Reject malformed pairs and equal horizontal coordinates. Reproduced the false pass under optimization and verified both optimized modes now stop before reporting success. |
+
 ## Chapter 3 baseline
 
 [Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
 
-Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1, 134 remain in Sections 3.2–3.9. Section 3.10 has only a checker. Detailed review of 3.2–3.10 remains open.
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there are 119 in Sections 3.3–3.9. Section 3.10 has only a checker. Detailed review of 3.3–3.10 remains open.
 
 ```sh
 for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-03/code/*3_01.py
+python -m mypy --strict chapter-03/code/*3_0[12].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
 ```
 
