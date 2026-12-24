@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 7 of 215 sections.** No chapter has final approval. Next is [1.8, Logic, Assumptions, and Implications](../../chapter-01/1.08-logic-assumptions-and-implications.md).
+**Detailed review covers 8 of 215 sections.** No chapter has final approval. Next is [1.9, Definitions, Propositions, and Counterexamples](../../chapter-01/1.09-definitions-propositions-and-counterexamples.md).
 
 ## Section 1.1
 
@@ -109,9 +109,23 @@ Reviewed 1.7.1–1.7.14, all six lab tasks and six worked answers. Negative divi
 
 Passed 42 reference checks, 180 policies, 1,080 proposals, 150 band cases, 225 strict and 225 non-strict sign cases and 20 invalid inputs. The printed example and code listing match. All 20 Section 1.15 exercise outputs remained byte-for-byte unchanged. Sources cover inequality rules (OpenStax), rational arithmetic, Boolean aggregation and dictionary typing (Python documentation). The Chapter 17 feasible-set material matches the forward reference.
 
+## Section 1.8
+
+[Lesson](../../chapter-01/1.08-logic-assumptions-and-implications.md) · [Tests](../../chapter-01/code/check_section_1_08.py) · [Commands and hashes](../../chapter-01/validation/section-1.08.json)
+
+Reviewed 1.8.1–1.8.14 and six worked answers. Negating the cash conditions gives a negative amount or an amount above available cash. Two negative factors disprove the converse of the positive-interest claim over the reals. Acceptance only if checks pass makes passing necessary. One nonpositive payment disproves universal positivity. An empty collection provides no evidence that three required checks arrived. In the final exercise, rate −1 and Boolean periods both fail.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-025 · Duplicate checks | Converting a failed check followed by a passing check with the same name into a dictionary discarded the failure. The new pair validator rejects repeated names before conversion. An existing dictionary cannot reveal discarded entries. Both paths now enforce built-in string names. |
+| B2-026 · Direction of implication | Distinguished sufficient and necessary approval rules. Tested implication, contrapositive, converse, inverse, equivalence, exclusive disjunction and De Morgan’s laws across all four truth assignments. |
+| B2-027 · Domain and checklist | Clarified the separate integer period rule. Verified each failure label and its order, including when inputs contain several violations. Aligned math delimiters with preceding sections. |
+
+Passed eight checklist rows in both input formats, 432 growth-input cases, 25 exact sign cases, 121 schedules of length zero through four and 21 rejected calls. Verified the listing, all eight printed lines and unchanged output for 20 Section 1.15 exercises. Sources cover logic (MIT OpenCourseWare) and Python Boolean operations, all, any, finiteness, dictionary construction and type annotations.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6 and 137 in 8 after 1.7. The first seven modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7 and 124 in 7 after 1.8. The first eight modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -120,7 +134,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_0[1-7].py chapter-01/code/check_section_1_0[1-7].py
+python -m mypy --strict chapter-01/code/section_1_0[1-8].py chapter-01/code/check_section_1_0[1-8].py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
