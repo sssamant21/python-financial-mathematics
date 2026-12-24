@@ -16,7 +16,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 | 3.6 | [Monotonicity and Bounds](3.06-monotonicity-and-bounds.md) | Draft — examples validated |
 | 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — examples validated |
 | 3.8 | [Function Specifications and Validation](3.08-function-specifications-and-validation.md) | Draft — examples validated |
-| 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — Linux checks passed, detailed review pending |
+| 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — examples validated |
 | 3.10 | [Exercises and Applied Problems](3.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 **Draft manuscript sections:** 10/10. **Canonical sections:** 0/10.
@@ -29,6 +29,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 
 - [Financial Function Explorer](code/section_3_09.py)
 - [Reference checks](code/check_section_3_09.py)
+- [Runtime evidence](validation/section-3.09.json)
 
 ## Section 3.8 companion material
 
