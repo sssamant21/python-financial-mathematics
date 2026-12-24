@@ -2,68 +2,74 @@
 from fractions import Fraction
 
 
-def rational(value):
-    if type(value) not in (int, str, Fraction):
+def rational(value: object) -> Fraction:
+    if type(value) is not int and type(value) is not str and type(value) is not Fraction:
         raise TypeError("use int, rational string, or Fraction")
     return Fraction(value)
 
 
-def nonnegative(value):
-    value = rational(value)
-    if value < 0:
+def nonnegative(value: object) -> Fraction:
+    amount = rational(value)
+    if amount < 0:
         raise ValueError("input must be nonnegative")
-    return value
+    return amount
 
 
-def flat_tier_fee(amount):
-    """Whole-transaction fee: 2 for amount <=100, else 5."""
-    amount = nonnegative(amount)
-    return Fraction(2) if amount <= 100 else Fraction(5)
-
-
-def marginal_tier_fee(amount):
-    """1% on first 100 currency units; 2% on excess above 100."""
-    amount = nonnegative(amount)
-    return amount*Fraction(1,100) if amount <= 100 else (
-        Fraction(1)+ (amount-100)*Fraction(2,100))
-
-
-def unit_price(quantity):
-    """All-units volume price: 12 for 0..9 items, 10 for 10+ items."""
-    quantity = nonnegative(quantity)
-    if quantity.denominator != 1:
+def whole_quantity(value: object) -> int:
+    n = nonnegative(value)
+    if n.denominator != 1:
         raise ValueError("quantity must be a whole number")
-    return Fraction(12) if quantity < 10 else Fraction(10)
+    return int(n)
 
 
-def volume_revenue(quantity):
-    quantity = nonnegative(quantity)
-    return unit_price(quantity)*quantity
+def flat_tier_fee(amount: object) -> Fraction:
+    """Charge the lower fee even at zero, as specified in Example A."""
+    return Fraction(2) if nonnegative(amount) <= 100 else Fraction(5)
 
 
-def step_fixed_cost(quantity):
-    """Fixed cost 40 through 10 units, 70 for 11+ units."""
-    quantity = nonnegative(quantity)
-    if quantity.denominator != 1:
-        raise ValueError("quantity must be a whole number")
-    return Fraction(40) if quantity <= 10 else Fraction(70)
+def marginal_tier_fee(amount: object) -> Fraction:
+    """Charge 1% on the first 100 and 2% on the excess."""
+    a = nonnegative(amount)
+    if a <= 100:
+        return a / 100
+    return 1 + (a - 100) / 50
 
 
-def step_profit(quantity, *, price=12, variable_cost=5):
-    quantity = nonnegative(quantity)
-    price, variable_cost = rational(price), rational(variable_cost)
-    if price < 0 or variable_cost < 0:
-        raise ValueError("price and variable cost must be nonnegative")
-    return (price-variable_cost)*quantity-step_fixed_cost(quantity)
+def unit_price(quantity: object) -> Fraction:
+    """The lower price applies to every item starting at ten items."""
+    return Fraction(12) if whole_quantity(quantity) < 10 else Fraction(10)
 
 
-def main():
+def volume_revenue(quantity: object) -> Fraction:
+    n = whole_quantity(quantity)
+    return unit_price(n) * n
+
+
+def step_fixed_cost(quantity: object) -> Fraction:
+    """Expansion raises total fixed cost to 70 starting at eleven items."""
+    return Fraction(40) if whole_quantity(quantity) <= 10 else Fraction(70)
+
+
+def step_profit(quantity: object, *, price: object = 12,
+                variable_cost: object = 5) -> Fraction:
+    """Use a constant selling price, independent of the volume discount."""
+    n = whole_quantity(quantity)
+    p, v = nonnegative(price), nonnegative(variable_cost)
+    return (p - v) * n - step_fixed_cost(n)
+
+
+def main() -> None:
+    print("Examples A and B | Alternative fee schedules")
     for amount in ("99.99", "100", "100.01"):
         print("Amount", amount, "flat fee", flat_tier_fee(amount),
               "marginal fee", marginal_tier_fee(amount))
+    print("Example C | Volume discount")
     for units in (9, 10, 11):
-        print("Units", units, "revenue", volume_revenue(units),
-              "step profit", step_profit(units))
+        print("Units", units, "revenue", volume_revenue(units))
+    print("Example D | Constant price 12, variable cost 5")
+    for units in (9, 10, 11, 12):
+        print("Units", units, "fixed cost", step_fixed_cost(units),
+              "profit", step_profit(units))
 
 
 if __name__ == "__main__":

@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 29 of 215 sections.** No chapter has final approval. Next is [3.5, Piecewise Functions and Thresholds](../../chapter-03/3.05-piecewise-functions-and-thresholds.md).
+**Detailed review covers 30 of 215 sections.** No chapter has final approval. Next is [3.6, Monotonicity and Bounds](../../chapter-03/3.06-monotonicity-and-bounds.md).
 
 ## Section 1.1
 
@@ -442,15 +442,27 @@ Reviewed 3.4.1–3.4.11 and all seven answers. Checked injectivity and restricte
 | B2-089 · Inverse verification | Expanded both compositions in Exercise 1 and proved the reduced-fraction square test. Verified 21 affine inputs, 20 rate and present-value pairs in both directions, 210 rational square cases and 200 cases with irrational roots. |
 | B2-090 · Test integrity | Reproduced a false pass under -O. The checker now refuses both optimized modes. The module retains forward substitution checks for unique financial results under optimization. Strict checking passed for the first four teaching modules and their checkers. |
 
+## Section 3.5
+
+[Lesson and sources](../../chapter-03/3.05-piecewise-functions-and-thresholds.md) · [Tests](../../chapter-03/code/check_section_3_05.py) · [Execution evidence](../../chapter-03/validation/section-3.05.json)
+
+Reviewed 3.5.1–3.5.11 and six answers. Checked piecewise definitions against OpenStax Precalculus 2e §1.2, step costs against Managerial Accounting §2.2 and exact input formats against Python fractions documentation. The schedules are synthetic. Both 100 and 103 yield net proceeds of 98 under the flat fee, illustrating the inverse restriction in 3.4.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-091 · Model interpretation | The demo placed volume-discount revenue beside profit from an independent constant-price model. Separated the outputs and explained the difference between revenue of 100 and 120 at ten items. Verified 303 step profits against Section 3.9 for quantities 0–100, price and cost pairs (12, 5), (2, 2) and (1/2, 3/2), base cost 40 and expansion cost 30 after ten. |
+| B2-092 · Boundary coverage | Distinguished real limits from neighboring grid points. Verified each schedule at 20,001 cent values and both sides of 100 at six offsets down to 10⁻¹⁰⁰. Compared 306 step profits against independent revenue less costs, including zero and negative margins. |
+| B2-093 · Test integrity | Reproduced a false pass under -O. The checker rejects both optimized modes and tests invalid quantity, price and cost inputs. All ten Python files for 3.1–3.5 pass strict checking. |
+
 ## Chapter 3 baseline
 
 [Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
 
-Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there are 79 in Sections 3.5–3.9. Section 3.10 has only a checker. Detailed review of 3.5–3.10 remains open.
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there were 79. After 3.5 there are 55 in Sections 3.6–3.9. Section 3.10 has only a checker. Detailed review of 3.6–3.10 remains open.
 
 ```sh
 for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-03/code/*3_0[1234].py
+python -m mypy --strict chapter-03/code/*3_0[12345].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
 ```
 
