@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 19 of 215 sections.** No chapter has final approval. Next is [2.5, Quadratic Equations](../../chapter-02/2.05-quadratic-equations.md).
+**Detailed review covers 20 of 215 sections.** No chapter has final approval. Next is [2.6, Inequalities and Absolute Values](../../chapter-02/2.06-inequalities-and-absolute-values.md).
 
 ## Section 1.1
 
@@ -289,18 +289,34 @@ Reviewed 2.4.1–2.4.14 and all six answers. Checked principal roots and fractio
 
 Passed 60 exact powers, 32 nonnegative roots, 12 negative odd roots, seven square-root comparisons, 40 ordinary endpoint reconstructions and 30 rejected inputs. Cross-checked principals 1, 500 and 1,000 at rates −50%, −10%, 0%, 5%, 10% and 100% over 1, 2, 3, 12 and 120 periods. All 90 Section 1.12 balances discounted back exactly. The inferred rates and Section 1.1 reconstructed balances matched at relative tolerance 10⁻¹² with zero absolute tolerance.
 
+## Section 2.5
+
+[Lesson](../../chapter-02/2.05-quadratic-equations.md) · [Tests](../../chapter-02/code/check_section_2_05.py) · [Decimal regression](../../chapter-02/code/check_quadratic_cancellation.py) · [Commands and hashes](../../chapter-02/validation/section-2.05.json)
+
+Reviewed 2.5.1–2.5.14 and all six worked answers. Checked the quadratic derivation against OpenStax and integer square roots and Decimal contexts against Python references. The listing and seven output lines match. Verified the break-even values 20 and 80 from revenue and cost. Only 20 satisfies a cap of 60. Checked profit, its sign and its completed-square representation at all 121 integer quantities from 0 through 120. Compared both exact rate roots with the original two-period equation and the admissible rate with Section 2.4 at principals 1, 100, 200, 500 and 1,000 and rates −99%, −50%, −10%, 0%, 5%, 10% and 100%. All 35 matched within relative tolerance 10⁻¹².
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-061 · Indistinguishable approximations | Two distinct roots rounded to 1 at 16 digits. Added ten working digits and an explicit ArithmeticError when final rounding merges roots. Verified four positive and negative centered examples with rational and irrational roots, all distinguishable at 40 digits. |
+| B2-062 · Input types | The square-root helper accepted True as 1. Applied the same exact-input checks as the coefficient parser and verified rejection of Boolean and float arguments. |
+| B2-063 · Test integrity | Reproduced a false PASS under Python -O. The checker now stops explicitly. Required two returned roots in the cancellation regression and verified isolation under limited caller precision, restricted exponents and an Inexact trap. |
+
+Passed 60 planted rational cases, 27 irrational descriptions, 12 cases with no real roots, two original break-even substitutions, four close-root cases and 14 rejection checks. The separate three-test suite covers widely separated roots, caller context and symmetric or exact cases. These examples do not establish a universal precision bound.
+
 ## Chapter 2 baseline
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.5–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. All four reviewed modules and their checkers pass strict checking. The remaining 124 diagnostics concern the five later teaching modules. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.6–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. All five reviewed modules, their checkers and the cancellation suite pass strict checking. The remaining 104 diagnostics concern the four later teaching modules. Section 2.10 has an exercise checker only.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
 python -B chapter-02/code/check_section_2_02.py
 python -B chapter-02/code/check_section_2_03.py
 python -B chapter-02/code/check_section_2_04.py
-python -m mypy --strict chapter-02/code/section_2_0[1234].py chapter-02/code/check_section_2_0[1234].py
+python -B chapter-02/code/check_section_2_05.py
+python -B chapter-02/code/check_quadratic_cancellation.py
+python -m mypy --strict chapter-02/code/section_2_0[12345].py chapter-02/code/check_section_2_0[12345].py chapter-02/code/check_quadratic_cancellation.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 
