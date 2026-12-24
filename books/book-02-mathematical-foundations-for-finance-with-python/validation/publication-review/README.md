@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 28 of 215 sections.** No chapter has final approval. Next is [3.4, Inverse Functions](../../chapter-03/3.04-inverse-functions.md).
+**Detailed review covers 29 of 215 sections.** No chapter has final approval. Next is [3.5, Piecewise Functions and Thresholds](../../chapter-03/3.05-piecewise-functions-and-thresholds.md).
 
 ## Section 1.1
 
@@ -430,15 +430,27 @@ Reviewed 3.3.1–3.3.10 and seven solutions. Verified the domain rule against Op
 | B2-086 · Composition | Specified identity domains and distinguished affine arithmetic from the financial restrictions. Checked 21 inputs, both orders, associativity, identities and excluded inputs. Verified all seven worked answers. |
 | B2-087 · Test integrity and typing | Reproduced a false pass under -O. Both optimized modes now exit without claiming success. The typed composition helper relates the output of the inner callable to the input of the outer callable. |
 
+## Section 3.4
+
+[Lesson and sources](../../chapter-03/3.04-inverse-functions.md) · [Tests](../../chapter-03/code/check_section_3_04.py) · [Execution evidence](../../chapter-03/validation/section-3.04.json)
+
+Reviewed 3.4.1–3.4.11 and all seven answers. Checked injectivity and restricted domains against OpenStax Precalculus 2e §1.7, present-value terminology against Principles of Finance Chapter 7 and rational representation against Python documentation. Verified both compositions for the implied rate and explained why zero cash flow prevents rate recovery.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-088 · Quantity domain | Passing None for whole_units silently admitted 18.5 items for a target of 85. Require an actual Boolean. Tested five invalid flags and compared 2,125 scenarios under both quantity policies, including negative margins and constant profits. With integer margins and fixed cost at most 4, every unique whole solution for the tested targets from −8 to 8 falls within the enumerated 0–12 interval. |
+| B2-089 · Inverse verification | Expanded both compositions in Exercise 1 and proved the reduced-fraction square test. Verified 21 affine inputs, 20 rate and present-value pairs in both directions, 210 rational square cases and 200 cases with irrational roots. |
+| B2-090 · Test integrity | Reproduced a false pass under -O. The checker now refuses both optimized modes. The module retains forward substitution checks for unique financial results under optimization. Strict checking passed for the first four teaching modules and their checkers. |
+
 ## Chapter 3 baseline
 
 [Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
 
-Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there are 97 in Sections 3.4–3.9. Section 3.10 has only a checker. Detailed review of 3.4–3.10 remains open.
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there are 79 in Sections 3.5–3.9. Section 3.10 has only a checker. Detailed review of 3.5–3.10 remains open.
 
 ```sh
 for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-03/code/*3_0[123].py
+python -m mypy --strict chapter-03/code/*3_0[1234].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
 ```
 
