@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapter 2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 2.7 | [Simultaneous Equations](../../chapter-02/2.07-simultaneous-equations.md) | [Pass](../../chapter-02/code/check_section_2_07.py) | Pass | [Revised and checked](README.md#section-27) |
 | 2.8 | [Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md) | [Pass](../../chapter-02/code/check_section_2_08.py) | Pass | [Revised and checked](README.md#section-28) |
 | 2.9 | [Chapter Project — Break-Even and Formula Rearrangement Analyzer](../../chapter-02/2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.md) | [Pass](../../chapter-02/code/check_section_2_09.py) | Pass | [Revised and checked](README.md#section-29) |
-| 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pass](../../chapter-02/code/check_section_2_10.py) | Exercise checker only | Pending |
+| 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pass](../../chapter-02/code/check_section_2_10.py) | Pass (checker) | [Revised and checked](README.md#section-210) |
 | 3.1 | [Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) | [Pending](../../chapter-03/code/check_section_3_01.py) | Pending | Pending |
 | 3.2 | [Graphs and Financial Interpretation](../../chapter-03/3.02-graphs-and-financial-interpretation.md) | [Pending](../../chapter-03/code/check_section_3_02.py) | Pending | Pending |
 | 3.3 | [Composition of Functions](../../chapter-03/3.03-composition-of-functions.md) | [Pending](../../chapter-03/code/check_section_3_03.py) | Pending | Pending |

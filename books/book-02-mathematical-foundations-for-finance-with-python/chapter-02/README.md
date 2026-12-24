@@ -17,7 +17,7 @@ Develop algebraic transformations, equation solving, and domain checks for finan
 | 2.7 | [Simultaneous Equations](2.07-simultaneous-equations.md) | Draft — examples validated |
 | 2.8 | [Scaling and Algebraic Validation](2.08-scaling-and-algebraic-validation.md) | Draft — examples validated |
 | 2.9 | [Chapter Project — Break-Even and Formula Rearrangement Analyzer](2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.md) | Draft — examples validated |
-| 2.10 | [Exercises and Applied Problems](2.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
+| 2.10 | [Exercises and Applied Problems](2.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 **Draft manuscript sections:** 10/10.  
 **Canonical sections:** 0/10; canonical editorial review pending.  
@@ -86,7 +86,7 @@ The [Section 2.9 evidence](validation/section-2.09.json) records the tested exam
 - [Exercises and worked solutions](2.10-exercises-and-applied-problems.md)
 - [Reference checks](code/check_section_2_10.py)
 
-The [Linux run](../validation/publication-review/runtime-ch02.json) passed for Sections 2.8–2.10. Section 2.10 awaits detailed review.
+The [exercise checks](validation/section-2.10.json) and [Linux regression](../validation/publication-review/runtime-ch02.json) passed. All ten sections have received detailed review. Windows execution and canonical approval remain open.
 
 ## Writing and Editorial Workflow
 

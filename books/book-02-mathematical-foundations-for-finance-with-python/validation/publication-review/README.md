@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 24 of 215 sections.** No chapter has final approval. Next is [2.10, Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md).
+**Detailed review covers 25 of 215 sections.** No chapter has final approval. Next is [3.1, Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md).
 
 ## Section 1.1
 
@@ -359,11 +359,23 @@ Reviewed 2.9.1–2.9.9 and all six solutions. At a margin of 10 and fixed costs 
 
 Additional Linux comparisons used integer prices and variable costs 0–5, fixed costs 0–4 and targets −8 to 8. All 3,060 equality cases agreed with Section 2.8 and all 6,120 continuous and whole-unit threshold cases agreed with Section 2.6. These finite checks cover the linear teaching model only.
 
-## Chapter 2 baseline
+## Section 2.10
+
+[Exercises and solutions](../../chapter-02/2.10-exercises-and-applied-problems.md) · [Checker](../../chapter-02/code/check_section_2_10.py) · [Evidence](../../chapter-02/validation/section-2.10.json)
+
+Reviewed 2.10.1–2.10.7 including 12 core exercises, eight applications and seven case questions. The numerical answers held. The case breaks even at 150 units. Profit rises from 120 at 170 units to 126 at 171, so 171 is the first whole quantity meeting the target of 125.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-076 · Domain and reasoning | Specified nonnegative prices in A08. For positive quantity, a target below the negative fixed fee would require a negative price. Checked zero quantity separately. Expanded the reasoning for equivalence, inequalities, singular systems and capacity. |
+| B2-077 · Coverage | Replaced three sampled values in E07 with the discriminant. Added singular, allocation, flat-margin, extraneous-root and inverse-price checks. Compared two inequalities at 231 points each and tested two products over quantities 0–200. |
+| B2-078 · Execution | Reproduced a false pass under -O. Verified that -O and -OO now exit with an error. Typed the checker and resolved both original strict diagnostics. |
+
+## Chapter 2 regression
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Section 2.10 awaits detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. After 2.5 there were 104. After 2.6 there were 70. After 2.7 there were 42. After 2.8 there were 19. All nine teaching modules, their checkers and the cancellation suite pass strict checking after 2.9. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. All nine demonstration scripts ran successfully. Checked 130 relative file links against repository paths including the new evidence. This check excludes external URLs and rendered anchors. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. After 2.5 there were 104. After 2.6 there were 70. After 2.7 there were 42. After 2.8 there were 19. All nine teaching modules, their checkers and the cancellation suite pass strict checking after 2.9. After 2.10, mypy 2.5.0 passed all 20 files using both the host default and the Python 3.12 target.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
@@ -376,8 +388,10 @@ python -B chapter-02/code/check_section_2_06.py
 python -B chapter-02/code/check_section_2_07.py
 python -B chapter-02/code/check_section_2_08.py
 python -B chapter-02/code/check_section_2_09.py
-python -m mypy --strict chapter-02/code/section_2_0[123456789].py chapter-02/code/check_section_2_0[123456789].py chapter-02/code/check_quadratic_cancellation.py
-python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
+python -B chapter-02/code/check_section_2_10.py
+for script in chapter-02/code/section_*.py; do python -B "$script" || exit 1; done
+python -m mypy --strict chapter-02/code/*.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/*.py
 ```
 
 ## Remaining gates
