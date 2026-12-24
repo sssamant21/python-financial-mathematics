@@ -28,7 +28,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 2.5 | [Quadratic Equations](../../chapter-02/2.05-quadratic-equations.md) | [Pass](../../chapter-02/code/check_section_2_05.py) | Pass | [Revised and checked](README.md#section-25) |
 | 2.6 | [Inequalities and Absolute Values](../../chapter-02/2.06-inequalities-and-absolute-values.md) | [Pass](../../chapter-02/code/check_section_2_06.py) | Pass | [Revised and checked](README.md#section-26) |
 | 2.7 | [Simultaneous Equations](../../chapter-02/2.07-simultaneous-equations.md) | [Pass](../../chapter-02/code/check_section_2_07.py) | Pass | [Revised and checked](README.md#section-27) |
-| 2.8 | [Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md) | [Pass](../../chapter-02/code/check_section_2_08.py) | 23 | Pending |
+| 2.8 | [Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md) | [Pass](../../chapter-02/code/check_section_2_08.py) | Pass | [Revised and checked](README.md#section-28) |
 | 2.9 | [Chapter Project — Break-Even and Formula Rearrangement Analyzer](../../chapter-02/2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.md) | [Pass](../../chapter-02/code/check_section_2_09.py) | 19 | Pending |
 | 2.10 | [Exercises and Applied Problems](../../chapter-02/2.10-exercises-and-applied-problems.md) | [Pass](../../chapter-02/code/check_section_2_10.py) | Exercise checker only | Pending |
 | 3.1 | [Inputs, Outputs, Domain, and Range](../../chapter-03/3.01-inputs-outputs-domain-and-range.md) | [Pending](../../chapter-03/code/check_section_3_01.py) | Pending | Pending |
