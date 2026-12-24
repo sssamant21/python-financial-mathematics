@@ -37,7 +37,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 3.4 | [Inverse Functions](../../chapter-03/3.04-inverse-functions.md) | [Pass](../../chapter-03/code/check_section_3_04.py) | Pass | [Revised and checked](README.md#section-34) |
 | 3.5 | [Piecewise Functions and Thresholds](../../chapter-03/3.05-piecewise-functions-and-thresholds.md) | [Pass](../../chapter-03/code/check_section_3_05.py) | Pass | [Revised and checked](README.md#section-35) |
 | 3.6 | [Monotonicity and Bounds](../../chapter-03/3.06-monotonicity-and-bounds.md) | [Pass](../../chapter-03/code/check_section_3_06.py) | Pass | [Revised and checked](README.md#section-36) |
-| 3.7 | [Convexity and Concavity Intuition](../../chapter-03/3.07-convexity-and-concavity-intuition.md) | [Pass](../../chapter-03/code/check_section_3_07.py) | 22 | Pending |
+| 3.7 | [Convexity and Concavity Intuition](../../chapter-03/3.07-convexity-and-concavity-intuition.md) | [Pass](../../chapter-03/code/check_section_3_07.py) | Pass | [Revised and checked](README.md#section-37) |
 | 3.8 | [Function Specifications and Validation](../../chapter-03/3.08-function-specifications-and-validation.md) | [Pass](../../chapter-03/code/check_section_3_08.py) | 6 | Pending |
 | 3.9 | [Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md) | [Pass](../../chapter-03/code/check_section_3_09.py) | 13 | Pending |
 | 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pass](../../chapter-03/code/check_section_3_10.py) | Exercise checker only | Pending |

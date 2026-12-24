@@ -14,7 +14,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 | 3.4 | [Inverse Functions](3.04-inverse-functions.md) | Draft — examples validated |
 | 3.5 | [Piecewise Functions and Thresholds](3.05-piecewise-functions-and-thresholds.md) | Draft — examples validated |
 | 3.6 | [Monotonicity and Bounds](3.06-monotonicity-and-bounds.md) | Draft — examples validated |
-| 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — Linux checks passed, detailed review pending |
+| 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — examples validated |
 | 3.8 | [Function Specifications and Validation](3.08-function-specifications-and-validation.md) | Draft — Linux checks passed, detailed review pending |
 | 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — Linux checks passed, detailed review pending |
 | 3.10 | [Exercises and Applied Problems](3.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
@@ -39,6 +39,7 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 
 - [Convexity and concavity lab](code/section_3_07.py)
 - [Reference checks](code/check_section_3_07.py)
+- [Runtime evidence](validation/section-3.07.json)
 
 ## Section 3.6 companion material
 
