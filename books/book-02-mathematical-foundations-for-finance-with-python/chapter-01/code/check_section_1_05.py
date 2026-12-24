@@ -18,6 +18,9 @@ from section_1_05 import (
     present_value,
 )
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 names: list[str] = []
 
 

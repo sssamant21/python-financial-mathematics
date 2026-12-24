@@ -17,6 +17,9 @@ from fractions import Fraction
 from math import isclose, isfinite, sqrt
 from section_1_02 import main, payment_count, split_minor_units
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 names: list[str] = []
 
 

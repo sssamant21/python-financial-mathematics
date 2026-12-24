@@ -18,6 +18,9 @@ from section_1_04 import (
     long_only_pair_member,
 )
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 names: list[str] = []
 
 

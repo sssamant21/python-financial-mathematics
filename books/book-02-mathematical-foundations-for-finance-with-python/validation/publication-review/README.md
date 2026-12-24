@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.14. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.15. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 14 of 215 sections.** No chapter has final approval. Next is [1.15, Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md).
+**Detailed review covers 15 of 215 sections.** No chapter has final approval. Next is [2.1, Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md).
 
 ## Section 1.1
 
@@ -191,7 +191,7 @@ Reviewed 1.13.1–1.13.14 and all six worked answers. For 110 against 121 the si
 | B2-041 · Precision loss | Reproduced a zero-tolerance match for 2^53 and 2^53 + 1. The helper now rejects lossy integer conversions, including tolerances, while accepting 2^53 + 2. |
 | B2-042 · Test integrity | Reproduced PASS under Python -O. The revised checker stops with RuntimeError when assertions are disabled. |
 
-Passed 60 exact audit cases with perturbations, 72 property cases, five deliberate errors, two diagnostic cases, 15 symmetric tolerance cases and 19 rejection checks. The lesson listing and eight output lines match the executed lab. Outputs of 1.13–1.15 remained unchanged. The project review refreshed the 1.14 dependencies. Section 1.15 still awaits review.
+Passed 60 exact audit cases with perturbations, 72 property cases, five deliberate errors, two diagnostic cases, 15 symmetric tolerance cases and 19 rejection checks. The lesson listing and eight output lines match the executed lab. Outputs of 1.13–1.15 remained unchanged. The project review refreshed the 1.14 dependencies. Section 1.15 now records the full chapter regression.
 
 ## Section 1.14
 
@@ -207,19 +207,30 @@ Reviewed 1.14.1–1.14.14, all six challenges and the eight supplied cases. The 
 
 Passed 27 growth comparisons plus the 120-period limit, three rate equivalents, 24 day-count cases, nine transfer boundaries, three observation perturbations, zero transfer, 20 schema and 17 domain rejections, seven malformed batches and 18 CLI tests. The sample JSON report matched the baseline byte for byte and the 20 exercise lines in 1.15 were unchanged. Tests used local files on Linux. The toolkit assumes trusted teaching inputs and no concurrent file changes.
 
+## Section 1.15
+
+[Exercises](../../chapter-01/1.15-exercises-and-applied-problems.md) · [Worked solutions](../../chapter-01/solutions/1.15-solutions-and-reference-implementations.md) · [Tests](../../chapter-01/code/check_section_1_15.py) · [Commands and hashes](../../chapter-01/validation/section-1.15.json)
+
+Reviewed 1.15.1–1.15.14 and matched all 20 prompts to their worked solutions. Checked the distinction between an identity and an admissible financial solution, endpoint inclusion, quantifier witnesses and the proof of fee monotonicity. The fee difference is nonnegative for positive amounts and fixed fee at least zero. Strict decrease requires a positive fixed fee. Checked the two actual days in Problem 12 against the linked day-count conventions. The exact interest amounts are 2 and 144/73 USD. For Problem 13 the cap is 39700/51 and the higher target would breach the reserve by 22. For Problem 17 the signed error is −33 and the relative error is 1/11. The five-period balance in Problem 20 is exactly 115.92740743.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-046 · Batch repair | The former positional edits could change the wrong case after reordering. Match the three exercise IDs, preserve the original and verify all six permutations. Ran the solution export instructions in a temporary directory and verified the mixed and repaired reports. Tested exit codes 1, 0 and 2 for mixed, repaired and duplicate-ID batches. |
+| B2-047 · Test integrity | Eight checkers printed PASS under optimization and one failed with an unrelated assertion error. All 15 checkers and the chapter runner now stop explicitly with assertions disabled. Added four growth boundaries and four rejection cases. The 20 reference lines remain byte-identical. |
+| B2-048 · Evidence | Refreshed the obsolete snapshot and dependency hashes. The runner refuses to overwrite tested files. Verified preservation on a temporary copy. Corrected the transition to the existing Chapter 2 manuscript. |
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9, 95 in 5 after 1.10, 79 in 4 after 1.11, 50 in 3 after 1.12, 38 in 2 after 1.13 and 8 in 1 after 1.14. The first fourteen modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9, 95 in 5 after 1.10, 79 in 4 after 1.11, 50 in 3 after 1.12, 38 in 2 after 1.13, 8 in 1 after 1.14 and zero after 1.15. All 32 Python files pass strict checking, including the runner and foundation suite. Verified each section record against its file hashes and checked 191 relative Markdown link destinations against the repository tree. This checks file paths only. Rendering, anchors and interactive accessibility remain open.
 
-[Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
+[Runtime output](runtime-ch01.json) · [Strict type results](strict-ch01.txt)
 
-Run from the Book 2 directory without optimization. The final command is expected to fail until the remaining diagnostics are resolved.
+Run from the Book 2 directory without optimization.
 
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py chapter-01/code/section_1_1[01234].py chapter-01/code/check_section_1_1[01234].py
-python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-01/code/*.py
 ```
 
 ## Remaining gates

@@ -20,7 +20,7 @@ Runtime covers each linked reference script. Types cover teaching modules. Revie
 | 1.12 | [Translating Mathematical Expressions into Python](../../chapter-01/1.12-translating-mathematical-expressions-into-python.md) | [Pass](../../chapter-01/code/check_section_1_12.py) | Pass | [Revised and checked](README.md#section-112) |
 | 1.13 | [Checking Mathematical and Computational Results](../../chapter-01/1.13-checking-mathematical-and-computational-results.md) | [Pass](../../chapter-01/code/check_section_1_13.py) | Pass | [Revised and checked](README.md#section-113) |
 | 1.14 | [Chapter Project — Financial Formula Validation Toolkit](../../chapter-01/1.14-chapter-project-financial-formula-validation-toolkit.md) | [Pass](../../chapter-01/code/check_section_1_14.py) | Pass | [Revised and checked](README.md#section-114) |
-| 1.15 | [Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md) | [Pass](../../chapter-01/code/check_section_1_15.py) | 8 | Pending |
+| 1.15 | [Exercises and Applied Problems](../../chapter-01/1.15-exercises-and-applied-problems.md) | [Pass](../../chapter-01/code/check_section_1_15.py) | Pass | [Revised and checked](README.md#section-115) |
 | 2.1 | [Algebraic Expressions and Equivalent Forms](../../chapter-02/2.01-algebraic-expressions-and-equivalent-forms.md) | [Pending](../../chapter-02/code/check_section_2_01.py) | Pending | Pending |
 | 2.2 | [Linear Equations and Rearrangement](../../chapter-02/2.02-linear-equations-and-rearrangement.md) | [Pending](../../chapter-02/code/check_section_2_02.py) | Pending | Pending |
 | 2.3 | [Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md) | [Pending](../../chapter-02/code/check_section_2_03.py) | Pending | Pending |

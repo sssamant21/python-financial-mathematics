@@ -7,6 +7,9 @@ import sys
 from typing import Any
 from section_1_01 import compound_value
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 def close(actual: float, expected: float) -> None:
     assert isclose(actual,expected,rel_tol=1e-12,abs_tol=1e-10),(actual,expected)
 

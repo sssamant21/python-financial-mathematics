@@ -16,6 +16,9 @@ from section_1_06 import (
     original_quotient,
 )
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 names: list[str] = []
 
 

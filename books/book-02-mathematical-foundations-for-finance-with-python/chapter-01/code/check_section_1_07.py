@@ -14,6 +14,9 @@ from section_1_07 import (
     weight_band_member,
 )
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 names: list[str] = []
 
 

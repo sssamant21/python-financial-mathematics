@@ -17,6 +17,9 @@ from section_1_08 import (
     growth_inputs_report,
 )
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 counts: dict[str, int] = {}
 
 

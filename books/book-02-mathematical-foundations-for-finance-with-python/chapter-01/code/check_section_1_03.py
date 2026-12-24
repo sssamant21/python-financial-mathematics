@@ -17,6 +17,9 @@ from section_1_03 import (
     BASIS_POINTS_PER_UNIT,
 )
 
+if not __debug__:
+    raise RuntimeError("run without -O: assertions are required")
+
 names: list[str] = []
 
 
