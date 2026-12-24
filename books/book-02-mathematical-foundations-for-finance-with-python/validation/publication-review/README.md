@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 8 of 215 sections.** No chapter has final approval. Next is [1.9, Definitions, Propositions, and Counterexamples](../../chapter-01/1.09-definitions-propositions-and-counterexamples.md).
+**Detailed review covers 9 of 215 sections.** No chapter has final approval. Next is [1.10, Units, Dimensions, and Financial Conventions](../../chapter-01/1.10-units-dimensions-and-financial-conventions.md).
 
 ## Section 1.1
 
@@ -123,9 +123,23 @@ Reviewed 1.8.1–1.8.14 and six worked answers. Negating the cash conditions giv
 
 Passed eight checklist rows in both input formats, 432 growth-input cases, 25 exact sign cases, 121 schedules of length zero through four and 21 rejected calls. Verified the listing, all eight printed lines and unchanged output for 20 Section 1.15 exercises. Sources cover logic (MIT OpenCourseWare) and Python Boolean operations, all, any, finiteness, dictionary construction and type annotations.
 
+## Section 1.9
+
+[Lesson](../../chapter-01/1.09-definitions-propositions-and-counterexamples.md) · [Tests](../../chapter-01/code/check_section_1_09.py) · [Commands and hashes](../../chapter-01/validation/section-1.09.json)
+
+Reviewed 1.9.1–1.9.14 and all six worked answers. A positive amount is required for the fee ratio. With fixed fee 3 and proportional rate 2%, total fees rise from 5 to 9 while effective rates fall from 5% to 3%. A zero fixed fee refutes universal strict decrease. Total fees rise strictly exactly when the proportional rate is positive. Three distinct amounts give three increasing pairs. Negative fixed fees fall outside the claim. The proof supports weak decrease for nonnegative fixed fees and strict decrease for positive fixed fees.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-028 · Candidate inputs | The string “12” produced a spurious search over amounts 1 and 2. Rejected text as the outer collection, binary buffers, mappings and sets. Quoted numbers are still valid individual amounts. |
+| B2-029 · Reproducibility | The report now includes both fee parameters and the exact candidate tuple. Checked the first failing pair and full pair count. The test script raises an explicit error under optimization, verified with Python -O. |
+| B2-030 · Quantifiers | Restricted the quantified amounts to the positive domain of the ratio. A worked example shows why choosing a different fee for each amount does not establish a single fee schedule for every amount. |
+
+Passed 54 exact comparisons, 18 fixed-grid searches, 22 iterator searches and 24 rejected calls. Verified listing parity, all six displayed lines and unchanged output for 20 Section 1.15 exercises. MIT OpenCourseWare covers proof techniques. Python references cover fractions, assertion behavior and combination ordering.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7 and 124 in 7 after 1.8. The first eight modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8 and 113 in 6 after 1.9. The first nine modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -134,7 +148,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_0[1-8].py chapter-01/code/check_section_1_0[1-8].py
+python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
