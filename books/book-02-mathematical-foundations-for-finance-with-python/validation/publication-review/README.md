@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 9 of 215 sections.** No chapter has final approval. Next is [1.10, Units, Dimensions, and Financial Conventions](../../chapter-01/1.10-units-dimensions-and-financial-conventions.md).
+**Detailed review covers 10 of 215 sections.** No chapter has final approval. Next is [1.11, Translating Financial Questions into Mathematics](../../chapter-01/1.11-translating-financial-questions-into-mathematics.md).
 
 ## Section 1.1
 
@@ -137,9 +137,23 @@ Reviewed 1.9.1–1.9.14 and all six worked answers. A positive amount is require
 
 Passed 54 exact comparisons, 18 fixed-grid searches, 22 iterator searches and 24 rejected calls. Verified listing parity, all six displayed lines and unchanged output for 20 Section 1.15 exercises. MIT OpenCourseWare covers proof techniques. Python references cover fractions, assertion behavior and combination ordering.
 
+## Section 1.10
+
+[Lesson](../../chapter-01/1.10-units-dimensions-and-financial-conventions.md) · [Tests](../../chapter-01/code/check_section_1_10.py) · [Commands and hashes](../../chapter-01/validation/section-1.10.json)
+
+Reviewed 1.10.1–1.10.14 and all six answers. The position is worth 1,350 USD. Moving from 3% to 3.5% adds 50 basis points and increases the rate by one sixth relative to its original level. The combined balance is 1.55 million USD. For the 90-day exercise, ACT/360 gives 150 USD and ACT/365F gives 10,800/73 USD. February 28 to March 1, 2024 spans two days. A decimal rate of 5 represents 500%.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-031 · Rate conventions | Added the positive-growth monthly equivalent of 12% effective annually. Checked the 0.948879% monthly result and the distinct nominal monthly-compounding example with high-precision decimal arithmetic. Clarified relative changes at a zero base and FX unit direction. |
+| B2-032 · Accrual record | Preserved principal, dates and convention alongside exact results. The intermediate version with date objects failed Section 1.14 JSON export. ISO date strings in the report restored that test while inputs remain dates. Invalid representation and convention labels now fail before dictionary lookup. |
+| B2-033 · Test integrity | The earlier checker printed PASS with assertions disabled. Verified the revised checker stops under Python -O. Added 90-day examples under all three quotation scales and split-interval checks for negative rates across a leap year. |
+
+Passed 162 accrual cases, 18 calendar checks, 15 rate conversions, two year-fraction additivity checks, six practice accruals, 12 split accruals and 23 invalid inputs. Verified listing parity, all four printed lines and unchanged output for 20 Section 1.15 exercises. Sources cover basis points (Investor.gov), actual day counts (OpenGamma Strata), date and fraction arithmetic (Python) and rate conventions (OpenStax). Actual/Actual, 30/360, business-day adjustments and contractual rounding remain outside this lab.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8 and 113 in 6 after 1.9. The first nine modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9 and 95 in 5 after 1.10. The first ten modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -148,7 +162,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py
+python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py chapter-01/code/section_1_10.py chapter-01/code/check_section_1_10.py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
