@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 21 of 215 sections.** No chapter has final approval. Next is [2.7, Simultaneous Equations](../../chapter-02/2.07-simultaneous-equations.md).
+**Detailed review covers 22 of 215 sections.** No chapter has final approval. Next is [2.8, Scaling and Algebraic Validation](../../chapter-02/2.08-scaling-and-algebraic-validation.md).
 
 ## Section 1.1
 
@@ -317,11 +317,25 @@ Reviewed 2.6.1–2.6.14 and all six worked answers. Checked absolute-value, rati
 
 Passed 486 linear and 648 absolute-band membership checks, 900 intersection probes, 127 profit signs, 26 non-strict rational cases, six weight boundaries and 13 rejections. Cross-checked Section 1.7 at weights −0.01 through 1.01 by 0.01 with targets 0, 0.5, 0.6 and 1 and half-widths 0, 0.1, 0.15 and 1. All 1,648 matched. Used Section 2.5 roots to check positive and nonnegative profit against revenue less cost from 0 through 120 by half units with caps 19, 20, 60, 80 and 120. All 2,410 matched.
 
+## Section 2.7
+
+[Lesson](../../chapter-02/2.07-simultaneous-equations.md) · [Tests](../../chapter-02/code/check_section_2_07.py) · [Commands and hashes](../../chapter-02/validation/section-2.07.json)
+
+Reviewed 2.7.1–2.7.14 and all six worked answers. Checked elimination, substitution and interpretation against OpenStax and rational input behavior against Python documentation. The code listing and eight output lines match the tested script. Exercise 2 now uses elimination to obtain 12.5 and 9. In Exercise 4 a target of 150 exceeds the feasible range of 60 to 140. In Exercise 5 the cap limits the first account to [0,200].
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-067 · Input structure | A bare string such as "123" became three coefficients. Reject strings, byte sequences, mappings and sets as rows or points while retaining numeric strings as entries. Read at most one excess entry to detect an oversized iterable. |
+| B2-068 · Feasible allocations | The equal-rate segment now prints closed brackets. Every unique feasible result supplies a point and both residuals. An inadmissible algebraic solution remains available separately. Added a case where opposite residuals sum to zero. |
+| B2-069 · Test integrity | Reproduced a false PASS with Python -O and verified the checker now stops explicitly. Added four rate-gap cases with differences as small as 10⁻³⁰. |
+
+Independent row reduction matched 729 systems. Also passed 729 equation-order and scaling checks, 480 line samples, 1,488 planted pairs, 240 allocation boundaries and 17 rejected calls. Compared with Section 2.2 after substituting y = B − x and applied Section 2.6 membership in [0,B]. All 4,100 cases agreed across budgets 0, 500, 1,000 and 2,000, both rates drawn from −10%, 0%, 3%, 4% and 7%, and interest targets from −200 through 200 by tens.
+
 ## Chapter 2 baseline
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.7–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. After 2.5 there were 104. All six reviewed modules, their checkers and the cancellation suite pass strict checking. The remaining 70 diagnostics concern the three later teaching modules. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.8–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. After 2.4 there were 124. After 2.5 there were 104. After 2.6 there were 70. All seven reviewed modules, their checkers and the cancellation suite pass strict checking. The remaining 42 diagnostics concern the two later teaching modules. Section 2.10 has an exercise checker only.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
@@ -331,7 +345,8 @@ python -B chapter-02/code/check_section_2_04.py
 python -B chapter-02/code/check_section_2_05.py
 python -B chapter-02/code/check_quadratic_cancellation.py
 python -B chapter-02/code/check_section_2_06.py
-python -m mypy --strict chapter-02/code/section_2_0[123456].py chapter-02/code/check_section_2_0[123456].py chapter-02/code/check_quadratic_cancellation.py
+python -B chapter-02/code/check_section_2_07.py
+python -m mypy --strict chapter-02/code/section_2_0[1234567].py chapter-02/code/check_section_2_0[1234567].py chapter-02/code/check_quadratic_cancellation.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 
