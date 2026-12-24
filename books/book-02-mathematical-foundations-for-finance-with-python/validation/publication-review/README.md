@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 17 of 215 sections.** No chapter has final approval. Next is [2.3, Fractions and Rational Equations](../../chapter-02/2.03-fractions-and-rational-equations.md).
+**Detailed review covers 18 of 215 sections.** No chapter has final approval. Next is [2.4, Powers, Roots, and Fractional Exponents](../../chapter-02/2.04-powers-roots-and-fractional-exponents.md).
 
 ## Section 1.1
 
@@ -261,16 +261,31 @@ Reviewed 2.2.1–2.2.14 and all six answers against the original equations. Chec
 
 Passed 125 linear classifications, 54 principal-domain cases, 36 rate-domain cases, 43 forward and inverse checks, six coefficient boundaries and 17 rejected calls. Compared all 625 equations ax+b=cx+d with a,b,c,d in −2 through 2 against Section 1.6. All matched. For Section 2.1 compared principals 1, 100, 800 and 1000, rates −0.5, 0, 0.05 and 0.06, fixed fees 0, 4 and 5 and proportional fees 0, 0.01, 1 and 2. Of 192 outcomes, 100 recovered a unique principal, four admitted every positive principal and 88 negative targets were rejected by both inverse functions. All 104 supported targets recovered the original rate.
 
+## Section 2.3
+
+[Lesson](../../chapter-02/2.03-fractions-and-rational-equations.md) · [Tests](../../chapter-02/code/check_section_2_03.py) · [Commands and hashes](../../chapter-02/validation/section-2.03.json)
+
+Reviewed 2.3.1–2.3.14 and all six worked answers. Checked fraction operations, candidate verification and removable discontinuities against the linked OpenStax references and exact input conversion against Python documentation. The listing and six display lines match the executed module. The sum at 3 is 2/3. Problems 2 and 4 exclude candidates 4 and 1 respectively. Problem 3 gives 10. Problem 5 gives principal 400 and fee 10, with no solution at 1% and an inadmissible −1200 at 0.5%. With zero fixed fee, Problem 6 accepts all positive principals at 2% and none at 3%.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-055 · Exclusion terminology | A cleared candidate where the denominator vanishes must also make the numerator zero. Changed the diagnostic from `candidate_at_excluded_pole` to `candidate_at_removable_hole`. Tested 18 pairs of holes and poles, including fractional locations. |
+| B2-056 · Target precision | With fixed fee 5 and proportional rate 1%, the target 1.01% requires 50,000. Exactly 1% is unattainable. Tested both signs of a gap of 10⁻³⁰ without rounding. |
+| B2-057 · Test integrity | Reproduced a false PASS under Python -O. Verified an explicit stop when assertions are disabled. Replaced the constant comparison for Problem 3 with substitution of the returned root. |
+
+Passed 243 classifications, 1,215 original membership checks, 36 fee targets, nine common-denominator cases, ten factorization checks and 12 rejected calls. Compared all 3,125 coefficient and target tuples from −2 through 2 with Section 2.2 after enforcing the domain. Found 2,152 unique solutions, 88 identities, 412 inconsistencies, 348 rejected candidates and 125 empty domains. All matched. Used Section 1.9 to compute 72 fee fractions for principals 1/3, 1, 100, 400, 500 and 1,000, fixed fees 0, 1, 5 and 6 and proportional rates 0%, 1% and 2%. All positive fixed fees recovered the input principal and all zero fixed fees gave identities.
+
 ## Chapter 2 baseline
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.3–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. Both reviewed modules and their checkers now pass strict checking. The remaining 153 diagnostics concern the seven later teaching modules. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.4–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. All three reviewed modules and their checkers pass strict checking. The remaining 141 diagnostics concern the six later teaching modules. Section 2.10 has an exercise checker only.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
 python -B chapter-02/code/check_section_2_02.py
-python -m mypy --strict chapter-02/code/section_2_0[12].py chapter-02/code/check_section_2_0[12].py
+python -B chapter-02/code/check_section_2_03.py
+python -m mypy --strict chapter-02/code/section_2_0[123].py chapter-02/code/check_section_2_0[123].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 
