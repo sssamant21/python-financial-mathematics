@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 2.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 18 of 215 sections.** No chapter has final approval. Next is [2.4, Powers, Roots, and Fractional Exponents](../../chapter-02/2.04-powers-roots-and-fractional-exponents.md).
+**Detailed review covers 19 of 215 sections.** No chapter has final approval. Next is [2.5, Quadratic Equations](../../chapter-02/2.05-quadratic-equations.md).
 
 ## Section 1.1
 
@@ -275,17 +275,32 @@ Reviewed 2.3.1–2.3.14 and all six worked answers. Checked fraction operations,
 
 Passed 243 classifications, 1,215 original membership checks, 36 fee targets, nine common-denominator cases, ten factorization checks and 12 rejected calls. Compared all 3,125 coefficient and target tuples from −2 through 2 with Section 2.2 after enforcing the domain. Found 2,152 unique solutions, 88 identities, 412 inconsistencies, 348 rejected candidates and 125 empty domains. All matched. Used Section 1.9 to compute 72 fee fractions for principals 1/3, 1, 100, 400, 500 and 1,000, fixed fees 0, 1, 5 and 6 and proportional rates 0%, 1% and 2%. All positive fixed fees recovered the input principal and all zero fixed fees gave identities.
 
+## Section 2.4
+
+[Lesson](../../chapter-02/2.04-powers-roots-and-fractional-exponents.md) · [Tests](../../chapter-02/code/check_section_2_04.py) · [Commands and hashes](../../chapter-02/validation/section-2.04.json)
+
+Reviewed 2.4.1–2.4.14 and all six answers. Checked principal roots and fractional powers against OpenStax and power semantics and numerical functions against Python documentation. Verified all seven output lines and the full listing. The discount factor is 400/441. The positive square root of 49 is 7, while solving the square equation also gives −7. At 10% per period, 500 grows to 605 over two periods. Using half the total return gives 610.5125. A fall from 1,000 to 729 in three periods implies −10% per period.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-058 · Lost small changes | From 1 to the next larger binary64 value over 120 periods the original code returned zero. With log1p and expm1 the recovered rate is about 1.85 × 10⁻¹⁸. Verified 40 adjacent endpoint pairs against 80-digit decimal arithmetic with relative tolerance 10⁻¹⁴ and absolute tolerance zero. |
+| B2-059 · Float limits | Distinct integer balances 2^53 and 2^53 + 1 previously collapsed to equal floats. Rate inference rejects lossy integer conversion and subnormal ratios. Explained the scope of the approximate root helper separately. |
+| B2-060 · Test integrity | Reproduced a false PASS under optimization and verified that the checker now stops under Python -O. Added direct tests of both zero-period exercise cases. |
+
+Passed 60 exact powers, 32 nonnegative roots, 12 negative odd roots, seven square-root comparisons, 40 ordinary endpoint reconstructions and 30 rejected inputs. Cross-checked principals 1, 500 and 1,000 at rates −50%, −10%, 0%, 5%, 10% and 100% over 1, 2, 3, 12 and 120 periods. All 90 Section 1.12 balances discounted back exactly. The inferred rates and Section 1.1 reconstructed balances matched at relative tolerance 10⁻¹² with zero absolute tolerance.
+
 ## Chapter 2 baseline
 
 [Runtime results](runtime-ch02.json) · [Strict type diagnostics](strict-ch02.txt)
 
-All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.4–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. All three reviewed modules and their checkers pass strict checking. The remaining 141 diagnostics concern the six later teaching modules. Section 2.10 has an exercise checker only.
+All ten section checks and the quadratic cancellation suite passed on Linux with assertions enabled. Sections 2.5–2.10 await detailed review. The nine teaching modules started with 176 strict diagnostics. After 2.1 there were 165 diagnostics. After 2.2 there were 153. After 2.3 there were 141. All four reviewed modules and their checkers pass strict checking. The remaining 124 diagnostics concern the five later teaching modules. Section 2.10 has an exercise checker only.
 
 ```sh
 python -B chapter-02/code/check_section_2_01.py
 python -B chapter-02/code/check_section_2_02.py
 python -B chapter-02/code/check_section_2_03.py
-python -m mypy --strict chapter-02/code/section_2_0[123].py chapter-02/code/check_section_2_0[123].py
+python -B chapter-02/code/check_section_2_04.py
+python -m mypy --strict chapter-02/code/section_2_0[1234].py chapter-02/code/check_section_2_0[1234].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-02/code/section_*.py
 ```
 
