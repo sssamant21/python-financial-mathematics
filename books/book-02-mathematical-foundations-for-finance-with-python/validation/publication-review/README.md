@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 35 of 215 sections.** No chapter has final approval. Next is [4.1, Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md).
+**Detailed review covers 36 of 215 sections.** No chapter has final approval. Next is [4.2, Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md).
 
 ## Section 1.1
 
@@ -525,6 +525,30 @@ for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
 for script in chapter-03/code/section_*.py; do python -B "$script" || exit 1; done
 python -m mypy --strict chapter-03/code/*.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/*.py
+```
+
+## Section 4.1
+
+[Lesson and references](../../chapter-04/4.01-exponential-growth-and-decay.md) · [Tests](../../chapter-04/code/check_section_4_01.py) · [Execution evidence](../../chapter-04/validation/section-4.01.json)
+
+Reviewed 4.1.1–4.1.10 and all seven solutions. Checked exponential models against OpenStax Precalculus 2e §4.1 and ratio reduction and bit length against Python 3.12 documentation. The following updates address the [earlier coverage map](../coverage-sections-04-01-06.md) for this section only.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-109 · Mathematical scope | E1 now includes the induction step in the lesson. E5–E6 explain positive-factor uniqueness and the reduced-fraction test for rational roots. Distinguished a zero starting balance from a defined percentage return and explained the zero-period inverse restriction. |
+| B2-110 · Exercise coverage | Directly tested E2–E4 results of 292.82, 810 with a 19% decline, and 115 versus 115.7625. E7 compares 36 monthly periods with three equivalent annual periods. Repeated addition of interest matched 364 forward cases, with 252 positive-balance inverse recoveries. |
+| B2-111 · Root search and test integrity | Bounded root candidates using integer bit length and rejected impossible large degrees before exponentiation. Compared 2,570 integer-root cases with enumerated powers. Forward substitution now survives optimization. Reproduced a false pass under -O and verified that both optimized modes stop the checker. |
+
+## Chapter 4 baseline
+
+[Runtime results](runtime-ch04.json) · [Strict diagnostics](strict-ch04.txt)
+
+Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. Section 4.1 and its checker now pass. The other nine modules have 237 diagnostics and Sections 4.2–4.10 await detailed review.
+
+```sh
+for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
+python -m mypy --strict chapter-04/code/*4_01.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/section_*.py
 ```
 
 ## Remaining gates

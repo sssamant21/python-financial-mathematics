@@ -10,18 +10,18 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 
 | Section | Title | Status |
 |---|---|---|
-| 4.1 | [Exponential Growth and Decay](4.01-exponential-growth-and-decay.md) | Draft — runtime validation pending |
-| 4.2 | [Natural Exponential and Logarithm](4.02-natural-exponential-and-logarithm.md) | Draft — runtime validation pending |
-| 4.3 | [Logarithm Rules and Their Domains](4.03-logarithm-rules-and-their-domains.md) | Draft — runtime validation pending |
-| 4.4 | [Discrete and Continuous Compounding](4.04-discrete-and-continuous-compounding.md) | Draft — runtime validation pending |
-| 4.5 | [Solving for Time and Growth Rate](4.05-solving-for-time-and-growth-rate.md) | Draft — runtime validation pending |
-| 4.6 | [Products and Additive Log Changes](4.06-products-and-additive-log-changes.md) | Draft — runtime validation pending |
-| 4.7 | [Stable Evaluation Near Zero](4.07-stable-numerical-evaluation.md) | Draft — runtime validation pending |
-| 4.8 | [Growth Assumptions and Model Limits](4.08-numerical-conditioning-and-model-limits.md) | Draft — runtime validation pending |
-| 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](4.09-growth-and-rate-conversion-explorer.md) | Draft — runtime validation pending |
-| 4.10 | [Exercises and Applied Problems](4.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 4.1 | [Exponential Growth and Decay](4.01-exponential-growth-and-decay.md) | Draft — examples validated |
+| 4.2 | [Natural Exponential and Logarithm](4.02-natural-exponential-and-logarithm.md) | Draft — Linux checks passed, detailed review pending |
+| 4.3 | [Logarithm Rules and Their Domains](4.03-logarithm-rules-and-their-domains.md) | Draft — Linux checks passed, detailed review pending |
+| 4.4 | [Discrete and Continuous Compounding](4.04-discrete-and-continuous-compounding.md) | Draft — Linux checks passed, detailed review pending |
+| 4.5 | [Solving for Time and Growth Rate](4.05-solving-for-time-and-growth-rate.md) | Draft — Linux checks passed, detailed review pending |
+| 4.6 | [Products and Additive Log Changes](4.06-products-and-additive-log-changes.md) | Draft — Linux checks passed, detailed review pending |
+| 4.7 | [Stable Evaluation Near Zero](4.07-stable-numerical-evaluation.md) | Draft — Linux checks passed, detailed review pending |
+| 4.8 | [Growth Assumptions and Model Limits](4.08-numerical-conditioning-and-model-limits.md) | Draft — Linux checks passed, detailed review pending |
+| 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](4.09-growth-and-rate-conversion-explorer.md) | Draft — Linux checks passed, detailed review pending |
+| 4.10 | [Exercises and Applied Problems](4.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
-**Published manuscript sections:** 10/10.
+**Draft manuscript sections:** 10/10.
 
 ## Section 4.10 companion material
 
@@ -73,6 +73,6 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 - [Exact growth and decay lab](code/section_4_01.py)
 - [Reference checks](code/check_section_4_01.py)
 
-Runtime validation and editorial review are pending for Sections 4.1–4.10.
+[Section 4.1 evidence](validation/section-4.01.json) · [Chapter runtime results](../validation/publication-review/runtime-ch04.json)
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

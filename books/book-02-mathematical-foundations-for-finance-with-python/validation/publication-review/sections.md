@@ -41,16 +41,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 3.8 | [Function Specifications and Validation](../../chapter-03/3.08-function-specifications-and-validation.md) | [Pass](../../chapter-03/code/check_section_3_08.py) | Pass | [Revised and checked](README.md#section-38) |
 | 3.9 | [Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md) | [Pass](../../chapter-03/code/check_section_3_09.py) | Pass | [Revised and checked](README.md#section-39) |
 | 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pass](../../chapter-03/code/check_section_3_10.py) | Pass (checker) | [Revised and checked](README.md#section-310) |
-| 4.1 | [Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md) | [Pending](../../chapter-04/code/check_section_4_01.py) | Pending | Pending |
-| 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pending](../../chapter-04/code/check_section_4_02.py) | Pending | Pending |
-| 4.3 | [Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) | [Pending](../../chapter-04/code/check_section_4_03.py) | Pending | Pending |
-| 4.4 | [Discrete and Continuous Compounding](../../chapter-04/4.04-discrete-and-continuous-compounding.md) | [Pending](../../chapter-04/code/check_section_4_04.py) | Pending | Pending |
-| 4.5 | [Solving for Time and Growth Rate](../../chapter-04/4.05-solving-for-time-and-growth-rate.md) | [Pending](../../chapter-04/code/check_section_4_05.py) | Pending | Pending |
-| 4.6 | [Products and Additive Log Changes](../../chapter-04/4.06-products-and-additive-log-changes.md) | [Pending](../../chapter-04/code/check_section_4_06.py) | Pending | Pending |
-| 4.7 | [Stable Evaluation Near Zero](../../chapter-04/4.07-stable-numerical-evaluation.md) | [Pending](../../chapter-04/code/check_section_4_07.py) | Pending | Pending |
-| 4.8 | [Growth Assumptions and Model Limits](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md) | [Pending](../../chapter-04/code/check_section_4_08.py) | Pending | Pending |
-| 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](../../chapter-04/4.09-growth-and-rate-conversion-explorer.md) | [Pending](../../chapter-04/code/check_section_4_09.py) | Pending | Pending |
-| 4.10 | [Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md) | [Pending](../../chapter-04/code/check_section_4_10.py) | Pending | Pending |
+| 4.1 | [Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md) | [Pass](../../chapter-04/code/check_section_4_01.py) | Pass | [Revised and checked](README.md#section-41) |
+| 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pass](../../chapter-04/code/check_section_4_02.py) | 22 | Pending |
+| 4.3 | [Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) | [Pass](../../chapter-04/code/check_section_4_03.py) | 16 | Pending |
+| 4.4 | [Discrete and Continuous Compounding](../../chapter-04/4.04-discrete-and-continuous-compounding.md) | [Pass](../../chapter-04/code/check_section_4_04.py) | 37 | Pending |
+| 4.5 | [Solving for Time and Growth Rate](../../chapter-04/4.05-solving-for-time-and-growth-rate.md) | [Pass](../../chapter-04/code/check_section_4_05.py) | 28 | Pending |
+| 4.6 | [Products and Additive Log Changes](../../chapter-04/4.06-products-and-additive-log-changes.md) | [Pass](../../chapter-04/code/check_section_4_06.py) | 18 | Pending |
+| 4.7 | [Stable Evaluation Near Zero](../../chapter-04/4.07-stable-numerical-evaluation.md) | [Pass](../../chapter-04/code/check_section_4_07.py) | 22 | Pending |
+| 4.8 | [Growth Assumptions and Model Limits](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md) | [Pass](../../chapter-04/code/check_section_4_08.py) | 30 | Pending |
+| 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](../../chapter-04/4.09-growth-and-rate-conversion-explorer.md) | [Pass](../../chapter-04/code/check_section_4_09.py) | 28 | Pending |
+| 4.10 | [Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md) | [Pass](../../chapter-04/code/check_section_4_10.py) | 36 | Pending |
 | 5.1 | [Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md) | [Pending](../../chapter-05/code/check_section_5_01.py) | Pending | Pending |
 | 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pending](../../chapter-05/code/check_section_5_02.py) | Pending | Pending |
 | 5.3 | [First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md) | [Pending](../../chapter-05/code/check_section_5_03.py) | Pending | Pending |
