@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 32 of 215 sections.** No chapter has final approval. Next is [3.8, Function Specifications and Validation](../../chapter-03/3.08-function-specifications-and-validation.md).
+**Detailed review covers 33 of 215 sections.** No chapter has final approval. Next is [3.9, Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md).
 
 ## Section 1.1
 
@@ -478,15 +478,27 @@ Reviewed 3.7.1–3.7.10, all seven answers and the five cost and profit rows. Ch
 | B2-098 · Capacity | Replaced full enumeration with the nearest feasible quantity to this model’s vertex at five. Matched exhaustive results for capacities 0–100 and tested capacity 10¹⁰⁰. Used Section 3.6 to confirm the separate half-integer vertex example has two maximizing quantities. |
 | B2-099 · Test integrity | Reproduced a false pass under -O. Both optimized modes now refuse to run the checker. Compared 1,372 exact chord gaps with the algebraic identity and all local shape flags against every sampled chord on 1,080 sequences of lengths 3–6 over {−1, 0, 1}. Strict typing passed for all 14 files in Sections 3.1–3.7. |
 
+## Section 3.8
+
+[Lesson and references](../../chapter-03/3.08-function-specifications-and-validation.md) · [Tests](../../chapter-03/code/check_section_3_08.py) · [Execution evidence](../../chapter-03/validation/section-3.08.json)
+
+Reviewed 3.8.1–3.8.10 and all seven answers. Checked domains and present-value terminology against OpenStax Precalculus 2e §1.2 and Principles of Finance Chapter 7. Checked rational conversion and assertions against Python 3.12 documentation. Sections 3.1 and 3.3 agreed on 66 present values. Section 3.4 recovered the rates in all 60 positive-receipt cases. Sections 3.1, 3.4 and 3.6 agreed on 1,500 profit calculations.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-100 · Rate convention | The units paragraph described both 10 and 0.10 as 10%. With a receipt of 110, the numeric rate 10 means 1,000% and yields 10 today. The exact string "0.10" means 10% and yields 100. Verified both. |
+| B2-101 · Invalid inputs | A zero denominator in a rational string exposed ZeroDivisionError. The lab now raises ValueError for invalid numeric content and TypeError for unsupported representations. Documented the distinct cash-flow domains for forward and inverse calculations. |
+| B2-102 · Property checks | The checker reported success under -O and omitted the stated monotonicity check. Both optimized modes now refuse to run the checker. Verified 56 accumulation identities, 196 rate comparisons, 392 additivity cases and 1,500 profit cases. Strict checks passed for 16 files through 3.8. |
+
 ## Chapter 3 baseline
 
 [Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
 
-Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there were 79. After 3.5 there were 55. After 3.6 there were 41. After 3.7 there are 19 in Sections 3.8–3.9. Section 3.10 has only a checker. Detailed review of 3.8–3.10 remains open.
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there were 79. After 3.5 there were 55. After 3.6 there were 41. After 3.7 there were 19. After 3.8 there are 13 in Section 3.9. Section 3.10 has only a checker. Detailed review of 3.9–3.10 remains open.
 
 ```sh
 for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-03/code/*3_0[1234567].py
+python -m mypy --strict chapter-03/code/*3_0[12345678].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
 ```
 
