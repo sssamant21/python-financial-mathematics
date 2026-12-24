@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 3.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 34 of 215 sections.** No chapter has final approval. Next is [3.10, Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md).
+**Detailed review covers 35 of 215 sections.** No chapter has final approval. Next is [4.1, Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md).
 
 ## Section 1.1
 
@@ -502,16 +502,29 @@ Reviewed 3.9.1–3.9.10 and seven solutions. Checked piecewise graphs against Op
 | B2-104 · Small domains | With fewer than three observations both curvature flags were true because no second differences existed. Report None under the Section 3.7 convention. Checked 432 short grids and compared 1,080 larger grids against Section 3.7. |
 | B2-105 · Test and reporting gaps | Guarded the checker against false success under both optimized modes. Printed both scenarios with all ties and feasible sets. Compared 1,512 scenarios and 6,048 rows against Sections 3.6 and 3.8, including zero and negative margins, expansion at zero and thresholds beyond capacity. |
 
-## Chapter 3 baseline
+## Section 3.10
+
+[Assessment](../../chapter-03/3.10-exercises-and-applied-problems.md) · [Tests](../../chapter-03/code/check_section_3_10.py) · [Evidence](../../chapter-03/validation/section-3.10.json)
+
+Reviewed all 16 problems, including the qualitative answers, and verified the 25/30/20/25 scoring split. The original numerical results held. Checked references for domain restrictions, step costs and exact arithmetic. Linked the next section using the master TOC.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-106 · Domains | Made the inverse domain and fee domain explicit. Distinguished the exercise’s 3% excess rate from the 2% example in 3.5. Checked both slopes at offsets of 0.01 and 10⁻¹⁰⁰. |
+| B2-107 · Combined thresholds | Checked all 14 displayed rows against their defining equations. Expansion starts at six and the all-units discount at seven. Revised profits at 6–8 are −10, −14 and −6. Only four breaks even and only five maximizes profit. |
+| B2-108 · Assessment integrity | Reproduced a false pass with assertions disabled. Verified rejection under both optimized modes. Exercised all nine modules and fixed 12 strict diagnostics in the cumulative and boundary checkers. |
+
+## Chapter 3 regression
 
 [Runtime results](runtime-ch03.json) · [Strict diagnostics](strict-ch03.txt)
 
-Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there were 79. After 3.5 there were 55. After 3.6 there were 41. After 3.7 there were 19. After 3.8 there were 13. After 3.9 all nine teaching modules and their nine section checkers pass strict checking. Section 3.10 has only a checker. Detailed review of 3.10 and strict checking of the cumulative and boundary checkers remain open.
+Ten section scripts and six domain tests passed on Linux. The nine teaching modules started with 148 strict errors. After 3.1 there were 134. After 3.2 there were 119. After 3.3 there were 97. After 3.4 there were 79. After 3.5 there were 55. After 3.6 there were 41. After 3.7 there were 19. After 3.8 there were 13. After 3.9 all nine teaching modules and their nine section checkers pass strict checking. After 3.10, mypy 2.5.0 passed all 20 files with the host default and Python 3.12 target. All nine demonstrations and 11 manuscript snippets ran successfully. Verified 124 local file links against repository paths, excluding anchors and external URLs. Windows execution, independent review and release approval remain open.
 
 ```sh
 for script in chapter-03/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-03/code/*3_0[123456789].py
-python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/section_*.py
+for script in chapter-03/code/section_*.py; do python -B "$script" || exit 1; done
+python -m mypy --strict chapter-03/code/*.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-03/code/*.py
 ```
 
 ## Remaining gates

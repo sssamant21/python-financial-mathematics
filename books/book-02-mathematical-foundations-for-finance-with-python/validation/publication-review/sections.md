@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapter 2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2 and 3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 3.7 | [Convexity and Concavity Intuition](../../chapter-03/3.07-convexity-and-concavity-intuition.md) | [Pass](../../chapter-03/code/check_section_3_07.py) | Pass | [Revised and checked](README.md#section-37) |
 | 3.8 | [Function Specifications and Validation](../../chapter-03/3.08-function-specifications-and-validation.md) | [Pass](../../chapter-03/code/check_section_3_08.py) | Pass | [Revised and checked](README.md#section-38) |
 | 3.9 | [Chapter Project — Financial Function Explorer](../../chapter-03/3.09-chapter-project-financial-function-explorer.md) | [Pass](../../chapter-03/code/check_section_3_09.py) | Pass | [Revised and checked](README.md#section-39) |
-| 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pass](../../chapter-03/code/check_section_3_10.py) | Exercise checker only | Pending |
+| 3.10 | [Exercises and Applied Problems](../../chapter-03/3.10-exercises-and-applied-problems.md) | [Pass](../../chapter-03/code/check_section_3_10.py) | Pass (checker) | [Revised and checked](README.md#section-310) |
 | 4.1 | [Exponential Growth and Decay](../../chapter-04/4.01-exponential-growth-and-decay.md) | [Pending](../../chapter-04/code/check_section_4_01.py) | Pending | Pending |
 | 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pending](../../chapter-04/code/check_section_4_02.py) | Pending | Pending |
 | 4.3 | [Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) | [Pending](../../chapter-04/code/check_section_4_03.py) | Pending | Pending |

@@ -17,13 +17,14 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 | 3.7 | [Convexity and Concavity Intuition](3.07-convexity-and-concavity-intuition.md) | Draft — examples validated |
 | 3.8 | [Function Specifications and Validation](3.08-function-specifications-and-validation.md) | Draft — examples validated |
 | 3.9 | [Chapter Project — Financial Function Explorer](3.09-chapter-project-financial-function-explorer.md) | Draft — examples validated |
-| 3.10 | [Exercises and Applied Problems](3.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
+| 3.10 | [Exercises and Applied Problems](3.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 **Draft manuscript sections:** 10/10. **Canonical sections:** 0/10.
 
 ## Section 3.10 companion material
 
 - [Cumulative assessment checks](code/check_section_3_10.py)
+- [Assessment evidence](validation/section-3.10.json) · [Boundary tests](code/check_exact_domain_boundaries.py)
 
 ## Section 3.9 companion material
 
@@ -80,6 +81,6 @@ Develop mathematical functions, their domains, ranges, graphs, compositions, inv
 
 [Section 3.1 evidence](validation/section-3.01.json) · [Chapter runtime results](../validation/publication-review/runtime-ch03.json)
 
-**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
+All ten sections have received detailed review and Linux regression checks. Windows execution and independent review remain open. Continue to [4.1 — Exponential Growth and Decay](../chapter-04/4.01-exponential-growth-and-decay.md). See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
 
 [Book index](../README.md) · [Master TOC](../MASTER-TOC.md)
