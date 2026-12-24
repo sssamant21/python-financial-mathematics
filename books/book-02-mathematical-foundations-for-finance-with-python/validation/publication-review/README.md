@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.11. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 1.12. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 11 of 215 sections.** No chapter has final approval. Next is [1.12, Translating Mathematical Expressions into Python](../../chapter-01/1.12-translating-mathematical-expressions-into-python.md).
+**Detailed review covers 12 of 215 sections.** No chapter has final approval. Next is [1.13, Checking Mathematical and Computational Results](../../chapter-01/1.13-checking-mathematical-and-computational-results.md).
 
 ## Section 1.1
 
@@ -165,9 +165,23 @@ Reviewed 1.11.1–1.11.14 and all six answers. The objective minimizes destinati
 
 Passed 324 scenarios, 1,296 proposals, six boundary cases, six threshold cases, three cap examples and 17 invalid calls. The listing and all eight displayed lines match. The Section 1.14 report integration passed and all 20 Section 1.15 exercise outputs remained unchanged. Sources cover modeling (SIAM GAIMME), exact fractions, typed dictionaries and assertion behavior (Python). The lab retains a single currency, immediate settlement and no contractual fee rounding.
 
+## Section 1.12
+
+[Lesson](../../chapter-01/1.12-translating-mathematical-expressions-into-python.md) · [Tests](../../chapter-01/code/check_section_1_12.py) · [Commands and hashes](../../chapter-01/validation/section-1.12.json)
+
+Reviewed 1.12.1–1.12.14 and all six worked answers. Checked grouping with a nonzero denominator, exponent precedence, time-zero indexing and rate conventions against the Python references linked in the lesson. At −10% per period, 200 grows to 162 over two periods. At 10%, a payment of 55 one period after an outlay of 50 gives zero net present value.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-037 · Timing | Deleting a zero between time zero and a receipt of 121 shifts the receipt from period two to one. At 10% its present value rises from 100 to 110. Checked 1,278 individual terms across 360 schedules, including a shift that leaves a zero total unchanged. |
+| B2-038 · Exact arithmetic | Clarified the exact input types and validated inputs before shortcuts. Checked 60 growth cases and 22 rejected calls including empty schedules, float rates and Boolean periods. |
+| B2-039 · Test integrity | Reproduced a false pass under Python -O and verified the revised checker stops with a RuntimeError. Checked the lesson listing and output against the script. |
+
+Compared 48 growth results with 1.1 and 16 present values with 1.5 using relative tolerance 1e-14 and absolute tolerance 1e-12 for present values. All matched. The 20 lines of output from 1.15 were unchanged. Refresh the 1.13 dependency record during its review.
+
 ## Chapter 1 regression
 
-Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9, 95 in 5 after 1.10 and 79 in 4 after 1.11. The first eleven modules and their test scripts pass together. Other test scripts await typing review.
+Linux, Python 3.12.16, mypy 2.5.0. All 15 reference scripts and five foundation tests passed before and after revision. Section 1.1 adds 102 rational comparisons and two tiny-rate cases. Strict checking of the 15 teaching modules went from 235 diagnostics in 15 files to 228 in 14 after 1.1, 220 in 13 after 1.2, 212 in 12 after 1.3, 187 in 11 after 1.4, 173 in 10 after 1.5, 155 in 9 after 1.6, 137 in 8 after 1.7, 124 in 7 after 1.8, 113 in 6 after 1.9, 95 in 5 after 1.10, 79 in 4 after 1.11 and 50 in 3 after 1.12. The first twelve modules and their test scripts pass together. Other test scripts await typing review.
 
 [Runtime output](runtime-ch01.json) · [Remaining diagnostics](strict-ch01.txt)
 
@@ -176,7 +190,7 @@ Run from the Book 2 directory without optimization. The final command is expecte
 ```sh
 python -B chapter-01/code/check_chapter_01.py --output /tmp/book2-ch01.json
 python -B chapter-01/code/check_foundation_boundaries.py
-python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py chapter-01/code/section_1_1[01].py chapter-01/code/check_section_1_1[01].py
+python -m mypy --strict chapter-01/code/section_1_0[1-9].py chapter-01/code/check_section_1_0[1-9].py chapter-01/code/section_1_1[012].py chapter-01/code/check_section_1_1[012].py
 python -m mypy --strict --python-version 3.12 chapter-01/code/section_*.py
 ```
 
