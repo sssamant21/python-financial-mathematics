@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 42 of 215 sections.** No chapter has final approval. Next is [4.8, Growth Assumptions and Model Limits](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md).
+**Detailed review covers 43 of 215 sections.** No chapter has final approval. Next is [4.9, Chapter Project — Growth and Rate Conversion Explorer](../../chapter-04/4.09-growth-and-rate-conversion-explorer.md).
 
 ## Section 1.1
 
@@ -611,15 +611,27 @@ Reviewed 4.7.1–4.7.10 and all eight worked answers against the [earlier covera
 | B2-128 · Range and cancellation | The old module returned −1 for a log change of −40, zero for 1100 halvings and zero for opposite returns of magnitude 10⁻¹⁶. Reused Sections 4.2–4.4 and 4.6, including the periodic boundary calculation. Verified intermediate overflow followed by full recovery in log space. |
 | B2-129 · Independent checks | Verified 71 comparisons at 100 decimal digits including 18 tiny-return cases, 50 compounding checks and three additional benchmarks. Replaced the self-referential 1000-return expectation. Reproduced false success with -O and verified refusal under both optimized modes. Resolved 22 strict diagnostics. |
 
+## Section 4.8
+
+[Lesson and sources](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md) · [Tests](../../chapter-04/code/check_section_4_08.py) · [Execution evidence](../../chapter-04/validation/section-4.08.json)
+
+Reviewed 4.8.1–4.8.11 and all eight worked answers against the [earlier coverage map](../coverage-sections-04-07-08.md). Checked conditioning and finite differences against Driscoll and Braun, compounding against OpenStax and rational conversion against Python 3.12. Reviewed rate conventions, flow timing, rounding, uncertainty and the two distinct paths with identical endpoints.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-130 · Interpretation | Distinguished absolute and relative sensitivity, including zero periods, equal endpoints and zero rates. Compared both 10 bp shocks to the linear approximation and showed that measurement error can reverse the inferred rate sign. |
+| B2-131 · Numerical range | The old ending-value derivative returned zero for a representable 10⁻³¹⁰. A step of 10³⁰⁸ returned zero for a linear function with slope 0.5. Used exact ratios of rounded samples and reused Section 4.2 scaling and log ratios. Verified seven results with 100-digit Decimal calculations. |
+| B2-132 · Coverage | Verified all three implied-rate partials, the inverse time derivative, nine periodic derivative cases and a ten-step sweep. Reproduced false success with -O and verified refusal under both optimized modes. Resolved 30 strict diagnostics. |
+
 ## Chapter 4 baseline
 
 [Runtime results](runtime-ch04.json) · [Strict diagnostics](strict-ch04.txt)
 
-Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there were 199. After 4.4 there were 162. After 4.5 there were 134. After 4.6 there were 116. After 4.7 there are 94 in Sections 4.8–4.10, which await detailed review.
+Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there were 199. After 4.4 there were 162. After 4.5 there were 134. After 4.6 there were 116. After 4.7 there were 94. After 4.8 there are 64 in Sections 4.9–4.10, which await detailed review.
 
 ```sh
 for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-04/code/*4_0[1234567].py
+python -m mypy --strict chapter-04/code/*4_0[12345678].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/section_*.py
 ```
 
