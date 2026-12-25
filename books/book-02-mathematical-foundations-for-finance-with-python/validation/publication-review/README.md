@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 79 of 215 sections.** No chapter has final approval. Next is [8.5, Exponential and Logarithmic Derivatives](../../chapter-08/8.05-exponential-and-logarithmic-derivatives.md).
+**Detailed review covers 80 of 215 sections.** No chapter has final approval. Next is [8.6, Higher Derivatives and Curvature](../../chapter-08/8.06-higher-derivatives-and-curvature.md).
 
 ## Section 1.1
 
@@ -1102,14 +1102,26 @@ Reviewed ten numbered parts, six numerical notes and ten answers. Checked the ch
 | B2-239 · Financial interpretation | Compared a 20-basis-point move with local PV sensitivity, computed monthly FV and sensitivity for a 10-basis-point factor loading and clarified fractional accrual. |
 | B2-240 · Coverage | Passed 513 expanded polynomial comparisons, 130 composite derivatives, 128 financial checks with 120-digit references and 377 supplementary checks. Cleared 47 diagnostics. |
 
+## Section 8.5
+
+[Lesson and references](../../chapter-08/8.05-exponential-and-logarithmic-derivatives.md) · [Tests](../../chapter-08/code/check_section_8_05.py) · [Execution evidence](../../chapter-08/validation/section-8.05.json)
+
+Reviewed ten numbered parts, eight numerical notes and ten solutions. Checked derivative rules against OpenStax §3.9, small-change functions against Python math documentation and conventions against Sections 7.6 and 8.4.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-241 · Numerical examples | Corrected accumulation and PV rate sensitivities to 6107.013791 and −17738.408734. Compared the one-basis-point estimate with the actual change. Added four rounding checks. |
+| B2-242 · Domain | Justified inverse differentiation, specified time units and clarified that a signed centered step requires both logarithm arguments to be positive. Tested both signs. |
+| B2-243 · Test coverage | Passed 225 accumulation, PV and shock comparisons and 24 log returns against 100-digit decimal references, plus 562 supplementary checks. Rejected both optimized modes and cleared all 41 local diagnostics. |
+
 ## Chapter 8 baseline
 
 [Linux runtime evidence](runtime-ch08.json) · [Strict diagnostics](strict-ch08.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there are 315 in Sections 8.5–8.10, which await detailed review. Sections 8.1–8.4 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there were 315. After 8.5 there are 274 in Sections 8.6–8.10, which await detailed review. Sections 8.1–8.5 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-08/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-08/code/*8_0[1234].py
+    python -m mypy --strict chapter-08/code/*8_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_*.py
 
 ## Remaining gates
