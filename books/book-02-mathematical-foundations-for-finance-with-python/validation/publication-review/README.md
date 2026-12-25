@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 67 of 215 sections.** No chapter has final approval. Next is [7.3, Continuity and Types of Discontinuity](../../chapter-07/7.03-continuity-and-types-of-discontinuity.md).
+**Detailed review covers 68 of 215 sections.** No chapter has final approval. Next is [7.4, Limits at Infinity and Asymptotes](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md).
 
 ## Section 1.1
 
@@ -948,14 +948,26 @@ Reviewed eleven parts and eight worked answers. Checked the directional definiti
 | B2-203 · Thresholds | Distinguished the real-input fee function from whole-cent transactions. Checked the exact cutoffs and adjacent floats at 5 and 1,000. |
 | B2-204 · Lab | Two-sided sampling failed for the square root at zero and accepted nonfinite coordinates and results. Added directional sampling and range checks. Passed 320 exact samples and 40 endpoint checks, cleared 13 diagnostics and protected tests from disabled assertions. |
 
+## Section 7.3
+
+[Lesson and references](../../chapter-07/7.03-continuity-and-types-of-discontinuity.md) · [Tests](../../chapter-07/code/check_section_7_03.py) · [Execution evidence](../../chapter-07/validation/section-7.03.json)
+
+Reviewed twelve parts and ten worked answers. Checked endpoint rules and discontinuity classifications against OpenStax. Verified the annuity extension by finite summation and the fee slopes by difference quotients.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-205 · Domain | Restricted the two-sided test to interior points, distinguished missing points from endpoints and explained why the sign change at a fee jump need not give a root. |
+| B2-206 · Oscillation | Proved failure of both one-sided limits using sequences with opposite values. Added the missing lab demonstration and 400 sample checks. |
+| B2-207 · Numerical limits | Reproduced an infinite sample coordinate, overflow for a representable two-period factor and a misleading domain error for a nonzero subnormal input. Reused the previous labs and checked reciprocal range. Passed 40 boundary scales and 528 rational comparisons. Cleared 20 diagnostics. |
+
 ## Chapter 7 baseline
 
 [Linux runtime evidence](runtime-ch07.json) · [Strict diagnostics](strict-ch07.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there are 200 in Sections 7.3–7.10, which await detailed review. Sections 7.1–7.2 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there are 180 in Sections 7.4–7.10, which await detailed review. Sections 7.1–7.3 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-07/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-07/code/*7_0[12].py
+    python -m mypy --strict chapter-07/code/*7_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-07/code/section_*.py
 
 ## Remaining gates
