@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 70 of 215 sections.** No chapter has final approval. Next is [7.6, Important Small-Change Limits](../../chapter-07/7.06-important-small-change-limits.md).
+**Detailed review covers 71 of 215 sections.** No chapter has final approval. Next is [7.7, Intermediate Values and Root Existence](../../chapter-07/7.07-intermediate-values-and-root-existence.md).
 
 ## Section 1.1
 
@@ -984,14 +984,26 @@ Reviewed ten parts and ten answers. Checked periodic and continuous accumulation
 | B2-212 · Relative error | A frequency of 10¹⁶ at 6% over two years gave zero error. The log gap recovers approximately 3.6 × 10⁻¹⁹. Checked 420 factors and 420 errors against 140-digit direct powers. |
 | B2-213 · Range | Corrected zero results for representable PV and rejected effective rates rounding to −1. Added underflow, overflow and zero-payment cases. Cleared 25 diagnostics. |
 
+## Section 7.6
+
+[Lesson and references](../../chapter-07/7.06-important-small-change-limits.md) · [Tests](../../chapter-07/code/check_section_7_06.py) · [Execution evidence](../../chapter-07/validation/section-7.06.json)
+
+Reviewed twelve parts and ten answers. Checked trigonometric and integral foundations against OpenStax and stable elementary functions against Python documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-214 · Derivations | Supplied the negative-side log squeeze, error bound, inverse substitution, power factorization and radian proofs. Quantified the discount approximation error. |
+| B2-215 · Range | Reproduced overflow for the exponential quotient at 710 and power quotient at h = 10²⁰⁰ with exponent 2. Delayed rounding, reused the annuity implementation and guarded the linear estimate. |
+| B2-216 · Test coverage | Added a cosine quotient and independent 140-digit calculations using series and direct powers. Passed 800 quotient comparisons and 240 discount checks for both signs from magnitude 10⁻¹ through 10⁻⁴⁰. Cleared 27 diagnostics. |
+
 ## Chapter 7 baseline
 
 [Linux runtime evidence](runtime-ch07.json) · [Strict diagnostics](strict-ch07.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there were 151. After 7.5 there are 126 in Sections 7.6–7.10, which await detailed review. Sections 7.1–7.5 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there were 151. After 7.5 there were 126. After 7.6 there are 99 in Sections 7.7–7.10, which await detailed review. Sections 7.1–7.6 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-07/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-07/code/*7_0[12345].py
+    python -m mypy --strict chapter-07/code/*7_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-07/code/section_*.py
 
 ## Remaining gates
