@@ -1,6 +1,6 @@
 # Chapter 06 — Summation, Series, and Cash-Flow Derivations
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 6.1–6.7.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 6.1–6.8.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -15,7 +15,7 @@
 | 6.5 | [Growing Payment Streams](6.05-growing-payment-streams.md) | Draft — examples validated |
 | 6.6 | [Perpetuities and Tail Conditions](6.06-perpetuities-and-tail-conditions.md) | Draft — examples validated |
 | 6.7 | [Truncation and Approximation Error](6.07-truncation-and-approximation-error.md) | Draft — examples validated |
-| 6.8 | [Zero Rates and Independent Verification](6.08-zero-rates-and-independent-verification.md) | Draft — Linux checks passed, detailed review pending |
+| 6.8 | [Zero Rates and Independent Verification](6.08-zero-rates-and-independent-verification.md) | Draft — examples validated |
 | 6.9 | [Chapter Project — Cash-Flow Series Derivation and Verification Engine](6.09-cash-flow-series-derivation-and-verification-engine.md) | Draft — Linux checks passed, detailed review pending |
 | 6.10 | [Exercises and Applied Problems](6.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
@@ -33,6 +33,7 @@
 
 - [Zero rates and verification lab](code/section_6_08.py)
 - [Reference checks](code/check_section_6_08.py)
+- [Runtime evidence](validation/section-6.08.json)
 
 ## Section 6.7 companion material
 
