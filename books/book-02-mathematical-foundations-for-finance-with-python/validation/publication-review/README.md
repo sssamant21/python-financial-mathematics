@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 37 of 215 sections.** No chapter has final approval. Next is [4.3, Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md).
+**Detailed review covers 38 of 215 sections.** No chapter has final approval. Next is [4.4, Discrete and Continuous Compounding](../../chapter-04/4.04-discrete-and-continuous-compounding.md).
 
 ## Section 1.1
 
@@ -551,15 +551,27 @@ Reviewed 4.2.1–4.2.11 and seven solutions against the [earlier coverage map](.
 | B2-113 · Scaling | Standalone exponential factors lost representable results at exponents ±800. Split large exponents into four smaller factors, preserve zero balances and signal unusable outputs, including rates rounded to −1. Compared 84 growth and discount cases against 80-digit Decimal arithmetic, including expected range failures. |
 | B2-114 · Test integrity | Reproduced false success under -O and verified rejection under both optimized modes. Removed the absolute tolerance that could accept zero for tiny nonzero results. Confirmed strict typing for both reviewed modules and checkers. |
 
+## Section 4.3
+
+[Lesson and sources](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) · [Tests](../../chapter-04/code/check_section_4_03.py) · [Execution evidence](../../chapter-04/validation/section-4.03.json)
+
+Reviewed 4.3.1–4.3.11 and all eight answers against the [earlier coverage map](../coverage-sections-04-01-06.md). Checked logarithm rules against OpenStax Precalculus 2e §4.5 and numerical functions against Python 3.12 math documentation. Reviewed the proofs, both sign intervals and excluded endpoints in Exercise 4, the absolute-value rewrite and the telescoping price example.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-115 · Domain and interpretation | Derived the quotient and power rules, clarified per-period factors and explained why the two negative terms in the quotient can yield a valid log argument. Tested both boundaries and the counterexamples to sum and difference rules. |
+| B2-116 · Numerical accuracy | For prices 1 and 10⁻¹⁶ the old return was −36.7368 instead of −36.8414. The quotient of adjacent floats near 10²⁰⁰ lost a nonzero log change. Use a relative change for nearby prices and log differences for distant ones. Validate the full ordered path before telescoping. Check for unrepresentable powers and simple returns. |
+| B2-117 · Test sensitivity | Replaced the absolute tolerance that could hide a zero result. Verified 400 comparisons over 100 ordered pairs against 100-digit Decimal references and checked four tiny signed changes separately. Reproduced false success under -O and verified refusal under both optimized modes. |
+
 ## Chapter 4 baseline
 
 [Runtime results](runtime-ch04.json) · [Strict diagnostics](strict-ch04.txt)
 
-Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there are 215 in Sections 4.3–4.10, which await detailed review.
+Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there are 199 in Sections 4.4–4.10, which await detailed review.
 
 ```sh
 for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-04/code/*4_0[12].py
+python -m mypy --strict chapter-04/code/*4_0[123].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/section_*.py
 ```
 

@@ -12,7 +12,7 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 |---|---|---|
 | 4.1 | [Exponential Growth and Decay](4.01-exponential-growth-and-decay.md) | Draft — examples validated |
 | 4.2 | [Natural Exponential and Logarithm](4.02-natural-exponential-and-logarithm.md) | Draft — examples validated |
-| 4.3 | [Logarithm Rules and Their Domains](4.03-logarithm-rules-and-their-domains.md) | Draft — Linux checks passed, detailed review pending |
+| 4.3 | [Logarithm Rules and Their Domains](4.03-logarithm-rules-and-their-domains.md) | Draft — examples validated |
 | 4.4 | [Discrete and Continuous Compounding](4.04-discrete-and-continuous-compounding.md) | Draft — Linux checks passed, detailed review pending |
 | 4.5 | [Solving for Time and Growth Rate](4.05-solving-for-time-and-growth-rate.md) | Draft — Linux checks passed, detailed review pending |
 | 4.6 | [Products and Additive Log Changes](4.06-products-and-additive-log-changes.md) | Draft — Linux checks passed, detailed review pending |
@@ -62,6 +62,7 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 
 - [Logarithm rules and log-return lab](code/section_4_03.py)
 - [Reference checks](code/check_section_4_03.py)
+- [Runtime evidence](validation/section-4.03.json)
 
 ## Section 4.2 companion material
 
