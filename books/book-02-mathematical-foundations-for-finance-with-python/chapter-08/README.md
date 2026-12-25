@@ -1,6 +1,6 @@
 # Chapter 08 — Derivatives and Differentiation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 8.1–8.2.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 8.1–8.3.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | 8.1 | [The Derivative as a Limit](8.01-the-derivative-as-a-limit.md) | Draft — examples validated |
 | 8.2 | [Power, Sum, and Constant Rules](8.02-power-sum-and-constant-rules.md) | Draft — examples validated |
-| 8.3 | [Product and Quotient Rules](8.03-product-and-quotient-rules.md) | Draft — Linux checks passed, detailed review pending |
+| 8.3 | [Product and Quotient Rules](8.03-product-and-quotient-rules.md) | Draft — examples validated |
 | 8.4 | [The Chain Rule](8.04-the-chain-rule.md) | Draft — Linux checks passed, detailed review pending |
 | 8.5 | [Exponential and Logarithmic Derivatives](8.05-exponential-and-logarithmic-derivatives.md) | Draft — Linux checks passed, detailed review pending |
 | 8.6 | [Higher Derivatives and Curvature](8.06-higher-derivatives-and-curvature.md) | Draft — Linux checks passed, detailed review pending |
@@ -58,6 +58,7 @@
 
 - [Product and quotient rules lab](code/section_8_03.py)
 - [Reference checks](code/check_section_8_03.py)
+- [Runtime evidence](validation/section-8.03.json)
 
 ## Section 8.2 companion material
 
