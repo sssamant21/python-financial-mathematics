@@ -1,6 +1,6 @@
 # Chapter 08 — Derivatives and Differentiation
 
-**Manuscript status:** 10/10 sections published as Draft. Runtime execution and independent editorial review pending.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Section 8.1.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -8,16 +8,16 @@
 
 | Section | Title | Status |
 |---|---|---|
-| 8.1 | [The Derivative as a Limit](8.01-the-derivative-as-a-limit.md) | Draft — runtime validation pending |
-| 8.2 | [Power, Sum, and Constant Rules](8.02-power-sum-and-constant-rules.md) | Draft — runtime validation pending |
-| 8.3 | [Product and Quotient Rules](8.03-product-and-quotient-rules.md) | Draft — runtime validation pending |
-| 8.4 | [The Chain Rule](8.04-the-chain-rule.md) | Draft — runtime validation pending |
-| 8.5 | [Exponential and Logarithmic Derivatives](8.05-exponential-and-logarithmic-derivatives.md) | Draft — runtime validation pending |
-| 8.6 | [Higher Derivatives and Curvature](8.06-higher-derivatives-and-curvature.md) | Draft — runtime validation pending |
-| 8.7 | [Implicit Differentiation](8.07-implicit-differentiation.md) | Draft — runtime validation pending |
-| 8.8 | [Numerical Derivatives and Step Selection](8.08-numerical-derivatives-and-step-selection.md) | Draft — runtime validation pending |
-| 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](8.09-analytic-and-numerical-derivative-comparator.md) | Draft — runtime validation pending |
-| 8.10 | [Exercises and Applied Problems](8.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 8.1 | [The Derivative as a Limit](8.01-the-derivative-as-a-limit.md) | Draft — examples validated |
+| 8.2 | [Power, Sum, and Constant Rules](8.02-power-sum-and-constant-rules.md) | Draft — Linux checks passed, detailed review pending |
+| 8.3 | [Product and Quotient Rules](8.03-product-and-quotient-rules.md) | Draft — Linux checks passed, detailed review pending |
+| 8.4 | [The Chain Rule](8.04-the-chain-rule.md) | Draft — Linux checks passed, detailed review pending |
+| 8.5 | [Exponential and Logarithmic Derivatives](8.05-exponential-and-logarithmic-derivatives.md) | Draft — Linux checks passed, detailed review pending |
+| 8.6 | [Higher Derivatives and Curvature](8.06-higher-derivatives-and-curvature.md) | Draft — Linux checks passed, detailed review pending |
+| 8.7 | [Implicit Differentiation](8.07-implicit-differentiation.md) | Draft — Linux checks passed, detailed review pending |
+| 8.8 | [Numerical Derivatives and Step Selection](8.08-numerical-derivatives-and-step-selection.md) | Draft — Linux checks passed, detailed review pending |
+| 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](8.09-analytic-and-numerical-derivative-comparator.md) | Draft — Linux checks passed, detailed review pending |
+| 8.10 | [Exercises and Applied Problems](8.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 ## Section 8.10 companion material
 
@@ -68,9 +68,10 @@
 
 - [Derivative as a limit lab](code/section_8_01.py)
 - [Reference checks](code/check_section_8_01.py)
+- [Runtime evidence](validation/section-8.01.json)
 
 ## Validation status
 
-Draft source and reference checks are published. Runtime execution, independent code review, mathematical review, and canonical approval are pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch08.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

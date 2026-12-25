@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–7, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–7 and Section 8.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -81,16 +81,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 7.8 | [Numerical Investigation versus Proof](../../chapter-07/7.08-numerical-investigation-versus-proof.md) | [Pass](../../chapter-07/code/check_section_7_08.py) | Pass | [Revised and checked](README.md#section-78) |
 | 7.9 | [Chapter Project — Boundary and Continuity Investigation Lab](../../chapter-07/7.09-chapter-project-boundary-and-continuity-investigation-lab.md) | [Pass](../../chapter-07/code/check_section_7_09.py) | Pass | [Revised and checked](README.md#section-79) |
 | 7.10 | [Exercises and Applied Problems](../../chapter-07/7.10-exercises-and-applied-problems.md) | [Pass](../../chapter-07/code/check_section_7_10.py) | Pass | [Revised and checked](README.md#section-710) |
-| 8.1 | [The Derivative as a Limit](../../chapter-08/8.01-the-derivative-as-a-limit.md) | [Pending](../../chapter-08/code/check_section_8_01.py) | Pending | Pending |
-| 8.2 | [Power, Sum, and Constant Rules](../../chapter-08/8.02-power-sum-and-constant-rules.md) | [Pending](../../chapter-08/code/check_section_8_02.py) | Pending | Pending |
-| 8.3 | [Product and Quotient Rules](../../chapter-08/8.03-product-and-quotient-rules.md) | [Pending](../../chapter-08/code/check_section_8_03.py) | Pending | Pending |
-| 8.4 | [The Chain Rule](../../chapter-08/8.04-the-chain-rule.md) | [Pending](../../chapter-08/code/check_section_8_04.py) | Pending | Pending |
-| 8.5 | [Exponential and Logarithmic Derivatives](../../chapter-08/8.05-exponential-and-logarithmic-derivatives.md) | [Pending](../../chapter-08/code/check_section_8_05.py) | Pending | Pending |
-| 8.6 | [Higher Derivatives and Curvature](../../chapter-08/8.06-higher-derivatives-and-curvature.md) | [Pending](../../chapter-08/code/check_section_8_06.py) | Pending | Pending |
-| 8.7 | [Implicit Differentiation](../../chapter-08/8.07-implicit-differentiation.md) | [Pending](../../chapter-08/code/check_section_8_07.py) | Pending | Pending |
-| 8.8 | [Numerical Derivatives and Step Selection](../../chapter-08/8.08-numerical-derivatives-and-step-selection.md) | [Pending](../../chapter-08/code/check_section_8_08.py) | Pending | Pending |
-| 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](../../chapter-08/8.09-analytic-and-numerical-derivative-comparator.md) | [Pending](../../chapter-08/code/check_section_8_09.py) | Pending | Pending |
-| 8.10 | [Exercises and Applied Problems](../../chapter-08/8.10-exercises-and-applied-problems.md) | [Pending](../../chapter-08/code/check_section_8_10.py) | Pending | Pending |
+| 8.1 | [The Derivative as a Limit](../../chapter-08/8.01-the-derivative-as-a-limit.md) | [Pass](../../chapter-08/code/check_section_8_01.py) | Pass | [Revised and checked](README.md#section-81) |
+| 8.2 | [Power, Sum, and Constant Rules](../../chapter-08/8.02-power-sum-and-constant-rules.md) | [Pass](../../chapter-08/code/check_section_8_02.py) | 39 | Pending |
+| 8.3 | [Product and Quotient Rules](../../chapter-08/8.03-product-and-quotient-rules.md) | [Pass](../../chapter-08/code/check_section_8_03.py) | 56 | Pending |
+| 8.4 | [The Chain Rule](../../chapter-08/8.04-the-chain-rule.md) | [Pass](../../chapter-08/code/check_section_8_04.py) | 47 | Pending |
+| 8.5 | [Exponential and Logarithmic Derivatives](../../chapter-08/8.05-exponential-and-logarithmic-derivatives.md) | [Pass](../../chapter-08/code/check_section_8_05.py) | 41 | Pending |
+| 8.6 | [Higher Derivatives and Curvature](../../chapter-08/8.06-higher-derivatives-and-curvature.md) | [Pass](../../chapter-08/code/check_section_8_06.py) | 52 | Pending |
+| 8.7 | [Implicit Differentiation](../../chapter-08/8.07-implicit-differentiation.md) | [Pass](../../chapter-08/code/check_section_8_07.py) | 51 | Pending |
+| 8.8 | [Numerical Derivatives and Step Selection](../../chapter-08/8.08-numerical-derivatives-and-step-selection.md) | [Pass](../../chapter-08/code/check_section_8_08.py) | 56 | Pending |
+| 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](../../chapter-08/8.09-analytic-and-numerical-derivative-comparator.md) | [Pass](../../chapter-08/code/check_section_8_09.py) | 65 | Pending |
+| 8.10 | [Exercises and Applied Problems](../../chapter-08/8.10-exercises-and-applied-problems.md) | [Pass](../../chapter-08/code/check_section_8_10.py) | 50 | Pending |
 | 9.1 | [Absolute and Relative Sensitivity](../../chapter-09/9.01-absolute-and-relative-sensitivity.md) | [Pending](../../chapter-09/code/check_section_9_01.py) | Pending | Pending |
 | 9.2 | [Elasticity](../../chapter-09/9.02-elasticity.md) | [Pending](../../chapter-09/code/check_section_9_02.py) | Pending | Pending |
 | 9.3 | [First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md) | [Pending](../../chapter-09/code/check_section_9_03.py) | Pending | Pending |
