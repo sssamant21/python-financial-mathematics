@@ -5,97 +5,95 @@ completed compounding periods, not a fractional posting convention.
 """
 import math
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be int or float, excluding bool")
-    try:
-        result = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} is outside finite float range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
+import section_4_02 as growth
+from section_4_02 import finite as finite
 
-def positive_frequency(value):
+
+def positive_frequency(value: object) -> int:
     if type(value) is not int:
-        raise TypeError("frequency must be a positive integer")
+        raise TypeError("frequency must be an integer")
     if value < 1:
         raise ValueError("frequency must be positive")
+    if value > 2**53:
+        raise ValueError("frequency exceeds exact integer range")
     return value
 
-def periods_count(value):
+
+def periods_count(value: object) -> int:
     if type(value) is not int:
-        raise TypeError("periods must be a nonnegative integer")
+        raise TypeError("periods must be an integer")
     if value < 0:
         raise ValueError("periods must be nonnegative")
+    if value > 2**53:
+        raise ValueError("period count exceeds exact integer range")
     return value
 
-def periodic_factor(nominal_rate, frequency, periods):
+
+def _log_period(nominal_rate: object, frequency: object) -> float:
     rate = finite(nominal_rate, "nominal_rate")
     m = positive_frequency(frequency)
-    n = periods_count(periods)
-    periodic_rate = rate / m
-    if periodic_rate <= -1:
+    if rate <= -m:
         raise ValueError("periodic accumulation factor must be positive")
-    return math.exp(n * math.log1p(periodic_rate))
+    if rate < -m / 2:
+        # Add before dividing near the lower boundary to preserve the gap.
+        return math.log((m + rate) / m)
+    periodic = rate / m
+    if periodic == 0 and rate != 0:
+        raise OverflowError("periodic rate underflow")
+    return math.log1p(periodic)
 
-def periodic_future_value(principal, nominal_rate, frequency, periods):
-    principal = finite(principal, "principal")
-    if principal < 0:
-        raise ValueError("principal must be nonnegative")
-    return principal * periodic_factor(nominal_rate, frequency, periods)
 
-def periodic_present_value(future, nominal_rate, frequency, periods):
-    future = finite(future, "future")
-    if future < 0:
-        raise ValueError("future must be nonnegative")
-    return future / periodic_factor(nominal_rate, frequency, periods)
+def periodic_factor(nominal_rate: object, frequency: object, periods: object) -> float:
+    return periodic_future_value(1, nominal_rate, frequency, periods)
 
-def effective_annual_rate(nominal_rate, frequency):
-    rate = finite(nominal_rate, "nominal_rate")
+
+def periodic_future_value(principal: object, nominal_rate: object,
+                          frequency: object, periods: object) -> float:
+    return growth.continuous_value(principal, _log_period(nominal_rate, frequency),
+                                   periods_count(periods))
+
+
+def periodic_present_value(future: object, nominal_rate: object,
+                           frequency: object, periods: object) -> float:
+    return growth.continuous_present_value(future, _log_period(nominal_rate, frequency),
+                                           periods_count(periods))
+
+
+def effective_annual_rate(nominal_rate: object, frequency: object) -> float:
+    return growth.effective_rate(continuous_from_nominal(nominal_rate, frequency))
+
+
+def nominal_from_effective(effective_rate: object, frequency: object) -> float:
     m = positive_frequency(frequency)
-    if rate / m <= -1:
-        raise ValueError("periodic accumulation factor must be positive")
-    return math.expm1(m * math.log1p(rate / m))
+    rate = continuous_from_effective(effective_rate)
+    if m == 1:
+        return finite(effective_rate, "effective_rate")
+    result = m * math.expm1(rate / m)
+    if result == 0 and rate != 0:
+        raise OverflowError("nominal rate underflow")
+    return result
 
-def nominal_from_effective(effective_rate, frequency):
-    rate = finite(effective_rate, "effective_rate")
+
+def continuous_future_value(principal: object, continuous_rate: object, years: object) -> float:
+    return growth.continuous_value(principal, continuous_rate, years)
+
+
+def continuous_present_value(future: object, continuous_rate: object, years: object) -> float:
+    return growth.continuous_present_value(future, continuous_rate, years)
+
+
+def continuous_from_effective(effective_rate: object) -> float:
+    return growth.continuous_rate_from_effective(effective_rate)
+
+
+def effective_from_continuous(continuous_rate: object) -> float:
+    return growth.effective_rate(continuous_rate)
+
+
+def continuous_from_nominal(nominal_rate: object, frequency: object) -> float:
     m = positive_frequency(frequency)
-    if rate <= -1:
-        raise ValueError("effective rate must exceed -1")
-    return m * math.expm1(math.log1p(rate) / m)
+    return m * _log_period(nominal_rate, m)
 
-def continuous_future_value(principal, continuous_rate, years):
-    principal, rate, time = (finite(principal, "principal"),
-                             finite(continuous_rate, "continuous_rate"),
-                             finite(years, "years"))
-    if principal < 0 or time < 0:
-        raise ValueError("principal and years must be nonnegative")
-    return principal * math.exp(rate * time)
-
-def continuous_present_value(future, continuous_rate, years):
-    future, rate, time = (finite(future, "future"),
-                         finite(continuous_rate, "continuous_rate"),
-                         finite(years, "years"))
-    if future < 0 or time < 0:
-        raise ValueError("future and years must be nonnegative")
-    return future * math.exp(-rate * time)
-
-def continuous_from_effective(effective_rate):
-    rate = finite(effective_rate, "effective_rate")
-    if rate <= -1:
-        raise ValueError("effective rate must exceed -1")
-    return math.log1p(rate)
-
-def effective_from_continuous(continuous_rate):
-    return math.expm1(finite(continuous_rate, "continuous_rate"))
-
-def continuous_from_nominal(nominal_rate, frequency):
-    rate = finite(nominal_rate, "nominal_rate")
-    m = positive_frequency(frequency)
-    if rate / m <= -1:
-        raise ValueError("periodic accumulation factor must be positive")
-    return m * math.log1p(rate / m)
 
 if __name__ == "__main__":
     for m in (1, 2, 4, 12):
