@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 44 of 215 sections.** No chapter has final approval. Next is [4.10, Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md).
+**Detailed review covers 45 of 215 sections.** No chapter has final approval. Next is [5.1, Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md).
 
 ## Section 1.1
 
@@ -635,16 +635,30 @@ Reviewed 4.9.1–4.9.11, eight requirements, six optional extension prompts and 
 | B2-134 · Recovery and rate domains | A principal of 10⁻³⁰⁰ at a continuous rate of −1 over 100 years silently recovered zero. Require recovery within relative tolerance 10⁻¹² and reject EAR rounding to −1. Retained the five boundary tests and reused Section 4.4 rate validation. |
 | B2-135 · Test coverage | Verified 67 comparisons against 100-digit Decimal calculations, four successful and seven rejected subprocess invocations, and all four distinct manuscript commands with schema and type checks. Replaced the optimized-mode JSON decoding failure with explicit assertion guards. Resolved 28 strict diagnostics. |
 
-## Chapter 4 baseline
+## Section 4.10
+
+[Assessment and sources](../../chapter-04/4.10-exercises-and-applied-problems.md) · [Tests](../../chapter-04/code/check_section_4_10.py) · [Execution evidence](../../chapter-04/validation/section-4.10.json)
+
+Reviewed all 24 problems and solutions against the [earlier coverage map](../coverage-sections-04-09-10.md). Reviewed the proofs and domains for 1–8, compared 16 outputs for 9–18 against 100-digit Decimal calculations and checked the models and verification plan for 19–24. Checked compounding against OpenStax §4.1, return aggregation against Zivot and numerical primitives against Python 3.12 documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-136 · Mathematical completeness | Separated the zero-rate limit before division by the rate. Completed time-zero and rate-zero cases and established the first doubling posting using both neighboring balances. Computed portfolio and weighted asset log returns separately. |
+| B2-137 · Numerical consistency | Reused the earlier labs for periodic and continuous growth, implied rates and cumulative returns. The old code lost the change between adjacent floats near 10²⁰⁰ and the residual from opposite returns of magnitude 10⁻¹⁶. Reject changes rounded to −1 or underflowed to zero. |
+| B2-138 · Assessment coverage | Added the portfolio, log return, tiny-change, threshold and linear sensitivity fields. Tested signed convergence, zero growth, deposit adjustment, reachability, ambiguous time, fractional postings and exact rational agreement. Reproduced false success under -O and verified both optimized modes are rejected. |
+
+## Chapter 4 regression
 
 [Runtime results](runtime-ch04.json) · [Strict diagnostics](strict-ch04.txt)
 
-Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there were 199. After 4.4 there were 162. After 4.5 there were 134. After 4.6 there were 116. After 4.7 there were 94. After 4.8 there were 64. After 4.9 there are 36 in Section 4.10, which awaits detailed review.
+Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there were 199. After 4.4 there were 162. After 4.5 there were 134. After 4.6 there were 116. After 4.7 there were 94. After 4.8 there were 64. After 4.9 there were 36. After 4.10 all ten modules, ten section checkers and the five-test recovery script passed strict mypy 2.5.0 with the host and Python 3.12 target. The recovery script needed five additional return annotations.
+
+Ran 13 distinct demonstration commands and eight embedded Python examples. All 20 optimized-mode checks refused to run with disabled assertions. Verified 130 local file links against repository paths, adjacent lesson navigation and hashes in all ten evidence records. External URLs, rendered anchors and Windows execution are outside this regression. Checked annual versus periodic units, first postings, zero-rate identifiability, cash-flow adjustments and the distinction between standalone scaled values and the explorer’s stricter recovery requirement. Independent review and release approval remain open.
 
 ```sh
 for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-04/code/*4_0[123456789].py
-python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/section_*.py
+python -m mypy --strict chapter-04/code/*.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/*.py
 ```
 
 ## Remaining gates

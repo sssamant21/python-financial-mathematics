@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2 and 3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 4.7 | [Stable Evaluation Near Zero](../../chapter-04/4.07-stable-numerical-evaluation.md) | [Pass](../../chapter-04/code/check_section_4_07.py) | Pass | [Revised and checked](README.md#section-47) |
 | 4.8 | [Growth Assumptions and Model Limits](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md) | [Pass](../../chapter-04/code/check_section_4_08.py) | Pass | [Revised and checked](README.md#section-48) |
 | 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](../../chapter-04/4.09-growth-and-rate-conversion-explorer.md) | [Pass](../../chapter-04/code/check_section_4_09.py) | Pass | [Revised and checked](README.md#section-49) |
-| 4.10 | [Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md) | [Pass](../../chapter-04/code/check_section_4_10.py) | 36 | Pending |
+| 4.10 | [Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md) | [Pass](../../chapter-04/code/check_section_4_10.py) | Pass | [Revised and checked](README.md#section-410) |
 | 5.1 | [Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md) | [Pending](../../chapter-05/code/check_section_5_01.py) | Pending | Pending |
 | 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pending](../../chapter-05/code/check_section_5_02.py) | Pending | Pending |
 | 5.3 | [First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md) | [Pending](../../chapter-05/code/check_section_5_03.py) | Pending | Pending |

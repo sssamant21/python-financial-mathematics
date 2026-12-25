@@ -19,14 +19,15 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 | 4.7 | [Stable Evaluation Near Zero](4.07-stable-numerical-evaluation.md) | Draft — examples validated |
 | 4.8 | [Growth Assumptions and Model Limits](4.08-numerical-conditioning-and-model-limits.md) | Draft — examples validated |
 | 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](4.09-growth-and-rate-conversion-explorer.md) | Draft — examples validated |
-| 4.10 | [Exercises and Applied Problems](4.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
+| 4.10 | [Exercises and Applied Problems](4.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
-**Draft manuscript sections:** 10/10.
+**Detailed review completed for 10/10 draft sections.** Linux regression and strict type checking passed. Windows execution, independent review and approval remain open.
 
 ## Section 4.10 companion material
 
 - [Integrated chapter assessment](code/section_4_10.py)
 - [Reference checks](code/check_section_4_10.py)
+- [Runtime evidence](validation/section-4.10.json)
 
 ## Section 4.9 companion material
 
