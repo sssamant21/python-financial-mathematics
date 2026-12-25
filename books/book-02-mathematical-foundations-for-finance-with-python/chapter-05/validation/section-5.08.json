@@ -1,0 +1,42 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "5.8",
+  "title": "Withdrawal and Depletion Boundaries",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_5_08.py",
+      "stdout": "First infeasible period: 3\nLedger: [{'period': 1, 'opening': 500.0, 'rate': 0.01, 'requested': 200.0, 'available': 505.0, 'paid': 200.0, 'feasible': True, 'closing': 305.0}, {'period': 2, 'opening': 305.0, 'rate': 0.01, 'requested': 200.0, 'available': 308.05, 'paid': 200.0, 'feasible': True, 'closing': 108.05}, {'period': 3, 'opening': 108.05, 'rate': 0.01, 'requested': 200.0, 'available': 109.1305, 'paid': 0.0, 'feasible': False, 'closing': 109.1305}]",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_5_08.py",
+      "stdout": "PASS: Section 5.8 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "schedule_policy_cases": 2916,
+    "zero_rate_grid": 410,
+    "exact_exhaustion_nonzero_rates": 16,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "5.08-withdrawal-and-depletion-boundaries.md": "b3cf4e040bc4755a961882d2bc11a6ffa9b902ce223715ce1051aee8d40f6b8b",
+    "code/section_5_08.py": "7268b81290b88fe4f49f90e7d635ac859cc67ed50b66a85e04ca295812e040dc",
+    "code/check_section_5_08.py": "23bcb236ce7ad1dcb56e4ede7e81f470ca3dc623125e6513ebb2bc046b984955",
+    "code/section_5_04.py": "f55713a3dbc9d3e8b5da9ccaa5dbbb2e532bd72803c5db71002431074fbdb943",
+    "code/section_5_07.py": "8b928ef8ae95af93e20d23016e91f82846043fc009e023e7427d97e2f094f994"
+  },
+  "scope_limits": [
+    "Dyadic schedule grid. Ledger amounts rounded to floats. No currency rounding policy."
+  ]
+}
