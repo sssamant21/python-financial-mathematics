@@ -1,6 +1,6 @@
 # Chapter 07 — Limits and Continuity
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.3.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.4.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -11,7 +11,7 @@
 | 7.1 | [Limits and Approaching a Point](7.01-limits-and-approaching-a-point.md) | Draft — examples validated |
 | 7.2 | [One-Sided Limits](7.02-one-sided-limits.md) | Draft — examples validated |
 | 7.3 | [Continuity and Types of Discontinuity](7.03-continuity-and-types-of-discontinuity.md) | Draft — examples validated |
-| 7.4 | [Limits at Infinity and Asymptotes](7.04-limits-at-infinity-and-asymptotes.md) | Draft — Linux checks passed, detailed review pending |
+| 7.4 | [Limits at Infinity and Asymptotes](7.04-limits-at-infinity-and-asymptotes.md) | Draft — examples validated |
 | 7.5 | [Exponential Limits and Continuous Compounding](7.05-exponential-limits-and-continuous-compounding.md) | Draft — Linux checks passed, detailed review pending |
 | 7.6 | [Important Small-Change Limits](7.06-important-small-change-limits.md) | Draft — Linux checks passed, detailed review pending |
 | 7.7 | [Intermediate Values and Root Existence](7.07-intermediate-values-and-root-existence.md) | Draft — Linux checks passed, detailed review pending |
@@ -53,6 +53,7 @@
 
 - [Limits at infinity lab](code/section_7_04.py)
 - [Reference checks](code/check_section_7_04.py)
+- [Runtime evidence](validation/section-7.04.json)
 
 ## Section 7.3 companion material
 

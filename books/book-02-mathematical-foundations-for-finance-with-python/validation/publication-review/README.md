@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 68 of 215 sections.** No chapter has final approval. Next is [7.4, Limits at Infinity and Asymptotes](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md).
+**Detailed review covers 69 of 215 sections.** No chapter has final approval. Next is [7.5, Exponential Limits and Continuous Compounding](../../chapter-07/7.05-exponential-limits-and-continuous-compounding.md).
 
 ## Section 1.1
 
@@ -960,14 +960,26 @@ Reviewed twelve parts and ten worked answers. Checked endpoint rules and discont
 | B2-206 · Oscillation | Proved failure of both one-sided limits using sequences with opposite values. Added the missing lab demonstration and 400 sample checks. |
 | B2-207 · Numerical limits | Reproduced an infinite sample coordinate, overflow for a representable two-period factor and a misleading domain error for a nonzero subnormal input. Reused the previous labs and checked reciprocal range. Passed 40 boundary scales and 528 rational comparisons. Cleared 20 diagnostics. |
 
+## Section 7.4
+
+[Lesson and references](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md) · [Tests](../../chapter-07/code/check_section_7_04.py) · [Execution evidence](../../chapter-07/validation/section-7.04.json)
+
+Reviewed seven instructional topics and ten solutions. Checked asymptotes against OpenStax, the growth bounds algebraically and end-payment timing against Section 6.6.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-208 · End behavior | Added explicit thresholds, a slant asymptote, growth proofs and the nonnegative multiplier assumption. Checked 618 signed inputs through magnitude 10³⁰⁸. |
+| B2-209 · Recurrence | Near one the old formula returned zero for an initial balance of one at period zero. A fixed balance also overflowed at 2,000 periods. Preserved decimal inputs and checked 672 balances against exact iteration. |
+| B2-210 · Range and tails | Zero payments could trigger overflow and an out-of-range steady state returned infinity. Added range checks and 369 tail reconciliations. Cleared 29 diagnostics. |
+
 ## Chapter 7 baseline
 
 [Linux runtime evidence](runtime-ch07.json) · [Strict diagnostics](strict-ch07.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there are 180 in Sections 7.4–7.10, which await detailed review. Sections 7.1–7.3 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there are 151 in Sections 7.5–7.10, which await detailed review. Sections 7.1–7.4 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-07/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-07/code/*7_0[123].py
+    python -m mypy --strict chapter-07/code/*7_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-07/code/section_*.py
 
 ## Remaining gates

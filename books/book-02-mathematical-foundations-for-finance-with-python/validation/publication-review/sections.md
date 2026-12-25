@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–6 and Sections 7.1–7.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–6 and Sections 7.1–7.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 7.1 | [Limits and Approaching a Point](../../chapter-07/7.01-limits-and-approaching-a-point.md) | [Pass](../../chapter-07/code/check_section_7_01.py) | Pass | [Revised and checked](README.md#section-71) |
 | 7.2 | [One-Sided Limits](../../chapter-07/7.02-one-sided-limits.md) | [Pass](../../chapter-07/code/check_section_7_02.py) | Pass | [Revised and checked](README.md#section-72) |
 | 7.3 | [Continuity and Types of Discontinuity](../../chapter-07/7.03-continuity-and-types-of-discontinuity.md) | [Pass](../../chapter-07/code/check_section_7_03.py) | Pass | [Revised and checked](README.md#section-73) |
-| 7.4 | [Limits at Infinity and Asymptotes](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md) | [Pass](../../chapter-07/code/check_section_7_04.py) | 29 | Pending |
+| 7.4 | [Limits at Infinity and Asymptotes](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md) | [Pass](../../chapter-07/code/check_section_7_04.py) | Pass | [Revised and checked](README.md#section-74) |
 | 7.5 | [Exponential Limits and Continuous Compounding](../../chapter-07/7.05-exponential-limits-and-continuous-compounding.md) | [Pass](../../chapter-07/code/check_section_7_05.py) | 25 | Pending |
 | 7.6 | [Important Small-Change Limits](../../chapter-07/7.06-important-small-change-limits.md) | [Pass](../../chapter-07/code/check_section_7_06.py) | 27 | Pending |
 | 7.7 | [Intermediate Values and Root Existence](../../chapter-07/7.07-intermediate-values-and-root-existence.md) | [Pass](../../chapter-07/code/check_section_7_07.py) | 21 | Pending |
