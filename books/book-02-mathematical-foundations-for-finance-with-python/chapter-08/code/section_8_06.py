@@ -1,10 +1,11 @@
 """Section 8.6: higher derivatives, curvature, and PV convexity."""
 import math
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from section_8_01 import _scaled_pv
 
-def finite(value, name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -15,7 +16,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return x
 
-def _polynomial_report(exact):
+def _polynomial_report(exact: Fraction) -> float:
     try:
         result = float(exact)
     except OverflowError as exc:
@@ -24,17 +25,17 @@ def _polynomial_report(exact):
         raise ValueError("polynomial result outside finite float range")
     return result
 
-def polynomial(values, x):
+def polynomial(values: Iterable[float], x: float) -> float:
     values = tuple(finite(c, "coefficient") for c in values)
     if not values:
         raise ValueError("coefficients must not be empty")
-    x = Fraction(finite(x, "x"))
+    point = Fraction(finite(x, "x"))
     result = Fraction(0)
     for coefficient in reversed(values):
-        result = result*x+Fraction(coefficient)
+        result = result*point+Fraction(coefficient)
     return _polynomial_report(result)
 
-def derivative_coefficients(values, order=1):
+def derivative_coefficients(values: Iterable[float], order: int = 1) -> tuple[float, ...]:
     values = tuple(finite(c, "coefficient") for c in values)
     if not values:
         raise ValueError("coefficients must not be empty")
@@ -54,25 +55,25 @@ def derivative_coefficients(values, order=1):
         result.append(_polynomial_report(Fraction(values[i])*factor))
     return tuple(result)
 
-def profit(q):
+def profit(q: float) -> float:
     q = finite(q, "quantity")
     if not 0 <= q <= 500:
         raise ValueError("quantity must lie in [0,500]")
     return -1000+80*q-0.25*q*q
 
-def marginal_profit(q):
+def marginal_profit(q: float) -> float:
     q = finite(q, "quantity")
     if not 0 <= q <= 500:
         raise ValueError("quantity must lie in [0,500]")
     return 80-0.5*q
 
-def profit_curvature(q):
+def profit_curvature(q: float) -> float:
     q = finite(q, "quantity")
     if not 0 <= q <= 500:
         raise ValueError("quantity must lie in [0,500]")
     return -0.5
 
-def present_value(payment, rate, years):
+def present_value(payment: float, rate: float, years: float) -> float:
     c, r, t = finite(payment, "payment"), finite(rate, "rate"), finite(years, "years")
     if c < 0 or t < 0:
         raise ValueError("payment and years must be nonnegative")
@@ -80,7 +81,7 @@ def present_value(payment, rate, years):
         return c
     return _scaled_pv(Fraction(c), -Fraction(r)*Fraction(t))
 
-def pv_rate_first(payment, rate, years):
+def pv_rate_first(payment: float, rate: float, years: float) -> float:
     t = finite(years, "years")
     c, r, t = finite(payment, "payment"), finite(rate, "rate"), finite(years, "years")
     if c < 0 or t < 0:
@@ -89,7 +90,7 @@ def pv_rate_first(payment, rate, years):
         return -t*c
     return _scaled_pv(-Fraction(t)*Fraction(c), -Fraction(r)*Fraction(t))
 
-def pv_rate_second(payment, rate, years):
+def pv_rate_second(payment: float, rate: float, years: float) -> float:
     t = finite(years, "years")
     c, r, t = finite(payment, "payment"), finite(rate, "rate"), finite(years, "years")
     if c < 0 or t < 0:
@@ -99,13 +100,13 @@ def pv_rate_second(payment, rate, years):
         return math.copysign(0.0, c)
     return _scaled_pv(Fraction(c)*Fraction(t)**2, -Fraction(r)*Fraction(t))
 
-def _shock_inputs(payment, rate, years):
+def _shock_inputs(payment: float, rate: float, years: float) -> tuple[float, float, float]:
     c, r, t = finite(payment, "payment"), finite(rate, "rate"), finite(years, "years")
     if c < 0 or t < 0:
         raise ValueError("payment and years must be nonnegative")
     return c, r, t
 
-def pv_shock(payment, rate, years, shock, order=2):
+def pv_shock(payment: float, rate: float, years: float, shock: float, order: int = 2) -> float:
     h, t = finite(shock, "shock"), finite(years, "years")
     if order not in (1, 2) or type(order) is not int:
         raise ValueError("order must be 1 or 2")
@@ -113,33 +114,33 @@ def pv_shock(payment, rate, years, shock, order=2):
     if c == 0 or t == 0 or h == 0:
         first = -0. * c * t * h
         return first if order == 1 else first + math.copysign(0.0, c)
-    c, r, t, h = map(Fraction, (c, r, t, h))
-    gap = t*h
-    coefficient = -c*gap if order == 1 else c*gap*(gap/2-1)
+    amount, base, term, shift = map(Fraction, (c, r, t, h))
+    gap = term*shift
+    coefficient = -amount*gap if order == 1 else amount*gap*(gap/2-1)
     if coefficient == 0:
         return 0.0
-    return _scaled_pv(coefficient, -r*t)
+    return _scaled_pv(coefficient, -base*term)
 
-def pv_shock_exact(payment, rate, years, shock):
+def pv_shock_exact(payment: float, rate: float, years: float, shock: float) -> float:
     h, t = finite(shock, "shock"), finite(years, "years")
     c, r, t = _shock_inputs(payment, rate, years)
     if c == 0 or t == 0 or h == 0:
         return -0. * c * t * h
-    c, r, t, h = map(Fraction, (c, r, t, h))
-    gap = abs(t*h)
-    if h > 0:
-        return _scaled_pv(-c, -r*t, gap)
-    return _scaled_pv(c, -(r+h)*t, gap)
+    amount, base, term, shift = map(Fraction, (c, r, t, h))
+    gap = abs(term*shift)
+    if shift > 0:
+        return _scaled_pv(-amount, -base*term, gap)
+    return _scaled_pv(amount, -(base+shift)*term, gap)
 
-def _cash_flow_component(groups):
+def _cash_flow_component(groups: dict[Fraction, Fraction]) -> float:
     groups={exponent:coefficient for exponent,coefficient in groups.items() if coefficient}
     if not groups:return 0.0
-    if len(groups)==1 and 0 in groups:
-        try:return finite(float(groups[0]), "cash-flow aggregate")
+    if len(groups)==1 and Fraction(0) in groups:
+        try:return finite(float(groups[Fraction(0)]), "cash-flow aggregate")
         except OverflowError as exc:raise ValueError("cash-flow aggregate outside finite float range") from exc
     pivot=max(groups)
     with localcontext(Context(prec=1600,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
         # Group equal exponents exactly first; sum complete signed contributions
         # relative to a common exponent before converting any term to float.
         total=sum((dec(c)*dec(e-pivot).exp() for e,c in sorted(groups.items())),Decimal(0))
@@ -151,17 +152,19 @@ def _cash_flow_component(groups):
         try:return finite(float(result), "cash-flow aggregate")
         except OverflowError as exc:raise ValueError("cash-flow aggregate outside finite float range") from exc
 
-def cash_flow_rate_derivatives(cash_flows, rate):
-    r=Fraction(finite(rate, "rate"));groups=[{}, {}, {}]
+def cash_flow_rate_derivatives(cash_flows: Iterable[tuple[float, float]], rate: float) -> tuple[float, float, float]:
+    r=Fraction(finite(rate, "rate"))
+    groups: list[dict[Fraction, Fraction]] = [{}, {}, {}]
     for payment,years in cash_flows:
-        c,t=finite(payment,"payment"),finite(years,"years")
-        if t<0:raise ValueError("cash-flow horizons must be nonnegative")
-        c,t=Fraction(c),Fraction(t);exponent=-r*t
+        amount,term=finite(payment,"payment"),finite(years,"years")
+        if term<0:raise ValueError("cash-flow horizons must be nonnegative")
+        c,t=Fraction(amount),Fraction(term);exponent=-r*t
         for grouped,coefficient in zip(groups,(c,-t*c,t*t*c)):
             grouped[exponent]=grouped.get(exponent,Fraction(0))+coefficient
-    return tuple(_cash_flow_component(grouped) for grouped in groups)
+    value, first, second = (_cash_flow_component(grouped) for grouped in groups)
+    return value, first, second
 
-def centered_second_difference(function, x, step=1e-3):
+def centered_second_difference(function: Callable[[float], float], x: float, step: float = 1e-3) -> float:
     if not callable(function):
         raise TypeError("function must be callable")
     x, h = finite(x, "x"), finite(step, "step")
