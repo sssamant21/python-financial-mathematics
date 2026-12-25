@@ -1,6 +1,6 @@
 # Chapter 05 — Sequences and Recurrences
 
-**Manuscript status:** 10/10 sections published as Draft. Runtime execution and editorial review pending.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Section 5.1.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -8,16 +8,16 @@
 
 | Section | Title | Status |
 |---|---|---|
-| 5.1 | [Sequences and Time Indexing](5.01-sequences-and-time-indexing.md) | Draft — runtime validation pending |
-| 5.2 | [Arithmetic and Geometric Sequences](5.02-arithmetic-and-geometric-sequences.md) | Draft — runtime validation pending |
-| 5.3 | [First-Order Balance Recurrences](5.03-first-order-balance-recurrences.md) | Draft — runtime validation pending |
-| 5.4 | [Closed Forms from Repeated Substitution](5.04-closed-forms-from-repeated-substitution.md) | Draft — runtime validation pending |
-| 5.5 | [Fixed Points and Equilibria](5.05-fixed-points-and-equilibria.md) | Draft — runtime validation pending |
-| 5.6 | [Convergence and Stability](5.06-convergence-and-stability.md) | Draft — runtime validation pending |
-| 5.7 | [Variable Rates and Payment Schedules](5.07-variable-rates-and-payment-schedules.md) | Draft — runtime validation pending |
-| 5.8 | [Withdrawal and Depletion Boundaries](5.08-withdrawal-and-depletion-boundaries.md) | Draft — runtime validation pending |
-| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](5.09-contribution-and-withdrawal-recurrence-engine.md) | Draft — runtime validation pending |
-| 5.10 | [Exercises and Applied Problems](5.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 5.1 | [Sequences and Time Indexing](5.01-sequences-and-time-indexing.md) | Draft — examples validated |
+| 5.2 | [Arithmetic and Geometric Sequences](5.02-arithmetic-and-geometric-sequences.md) | Draft — Linux checks passed, detailed review pending |
+| 5.3 | [First-Order Balance Recurrences](5.03-first-order-balance-recurrences.md) | Draft — Linux checks passed, detailed review pending |
+| 5.4 | [Closed Forms from Repeated Substitution](5.04-closed-forms-from-repeated-substitution.md) | Draft — Linux checks passed, detailed review pending |
+| 5.5 | [Fixed Points and Equilibria](5.05-fixed-points-and-equilibria.md) | Draft — Linux checks passed, detailed review pending |
+| 5.6 | [Convergence and Stability](5.06-convergence-and-stability.md) | Draft — Linux checks passed, detailed review pending |
+| 5.7 | [Variable Rates and Payment Schedules](5.07-variable-rates-and-payment-schedules.md) | Draft — Linux checks passed, detailed review pending |
+| 5.8 | [Withdrawal and Depletion Boundaries](5.08-withdrawal-and-depletion-boundaries.md) | Draft — Linux checks passed, detailed review pending |
+| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](5.09-contribution-and-withdrawal-recurrence-engine.md) | Draft — Linux checks passed, detailed review pending |
+| 5.10 | [Exercises and Applied Problems](5.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 ## Section 5.10 companion material
 
@@ -68,9 +68,10 @@
 
 - [Sequence and time-indexing lab](code/section_5_01.py)
 - [Reference checks](code/check_section_5_01.py)
+- [Runtime evidence](validation/section-5.01.json)
 
 ## Validation status
 
-Draft source and reference checks are published. Runtime execution, independent code review, mathematical review, and canonical approval are pending.
+All ten reference scripts and three recurrence tests passed on Linux. [Chapter runtime results](../validation/publication-review/runtime-ch05.json) cover execution only. Independent review and canonical approval remain open.
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

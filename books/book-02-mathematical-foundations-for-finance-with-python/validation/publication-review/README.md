@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 45 of 215 sections.** No chapter has final approval. Next is [5.1, Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md).
+**Detailed review covers 46 of 215 sections.** No chapter has final approval. Next is [5.2, Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md).
 
 ## Section 1.1
 
@@ -659,6 +659,30 @@ Ran 13 distinct demonstration commands and eight embedded Python examples. All 2
 for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
 python -m mypy --strict chapter-04/code/*.py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/*.py
+```
+
+## Section 5.1
+
+[Lesson and sources](../../chapter-05/5.01-sequences-and-time-indexing.md) · [Tests](../../chapter-05/code/check_section_5_01.py) · [Execution evidence](../../chapter-05/validation/section-5.01.json)
+
+Reviewed 5.1.1–5.1.10 and all eight worked solutions against the [earlier coverage map](../coverage-chapter-05.md). Checked sequence notation and payment timing against OpenStax Precalculus §11.1 and Principles of Finance §8.2. Reviewed enumerate and decimal conversion against Python 3.12 documentation. Verified the opening state, payment dates, growth before or after contributions, the two-period difference of 2.01 and the one-payment discount.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-139 · Indexing | Distinguished a period label from a payment date and made the list example runnable. A mapping could be read as its keys. Reject unordered or ambiguous inputs, validate the complete schedule and check all five payment positions. |
+| B2-140 · Range and timing | A two-period grid with step 10³⁰⁸ returned infinity. Validate finite increasing grids. Direct powers caused overflow and division by zero for 1100-period discounts with representable answers. Discount backward and use controlled decimal intermediates. Verified both extremes and a cancellation case. |
+| B2-141 · Independent checks | Compared 48 balances, four discounted sums and 765 grid points with exact rational values. Verified rejection of optimized modes after reproducing false success under -O. Resolved all 17 teaching module diagnostics. |
+
+## Chapter 5 baseline
+
+[Runtime results](runtime-ch05.json) · [Strict diagnostics](strict-ch05.txt)
+
+All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there are 142 in Sections 5.2–5.10. Those nine sections await detailed review. Section 5.1 and its checker pass strict mypy 2.5.0. Windows execution and independent review remain open.
+
+```sh
+for script in chapter-05/code/check_*.py; do python -B "$script" || exit 1; done
+python -m mypy --strict chapter-05/code/*5_01.py
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-05/code/section_*.py
 ```
 
 ## Remaining gates

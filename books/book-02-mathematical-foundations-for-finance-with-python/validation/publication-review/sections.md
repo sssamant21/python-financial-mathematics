@@ -51,16 +51,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 4.8 | [Growth Assumptions and Model Limits](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md) | [Pass](../../chapter-04/code/check_section_4_08.py) | Pass | [Revised and checked](README.md#section-48) |
 | 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](../../chapter-04/4.09-growth-and-rate-conversion-explorer.md) | [Pass](../../chapter-04/code/check_section_4_09.py) | Pass | [Revised and checked](README.md#section-49) |
 | 4.10 | [Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md) | [Pass](../../chapter-04/code/check_section_4_10.py) | Pass | [Revised and checked](README.md#section-410) |
-| 5.1 | [Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md) | [Pending](../../chapter-05/code/check_section_5_01.py) | Pending | Pending |
-| 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pending](../../chapter-05/code/check_section_5_02.py) | Pending | Pending |
-| 5.3 | [First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md) | [Pending](../../chapter-05/code/check_section_5_03.py) | Pending | Pending |
-| 5.4 | [Closed Forms from Repeated Substitution](../../chapter-05/5.04-closed-forms-from-repeated-substitution.md) | [Pending](../../chapter-05/code/check_section_5_04.py) | Pending | Pending |
-| 5.5 | [Fixed Points and Equilibria](../../chapter-05/5.05-fixed-points-and-equilibria.md) | [Pending](../../chapter-05/code/check_section_5_05.py) | Pending | Pending |
-| 5.6 | [Convergence and Stability](../../chapter-05/5.06-convergence-and-stability.md) | [Pending](../../chapter-05/code/check_section_5_06.py) | Pending | Pending |
-| 5.7 | [Variable Rates and Payment Schedules](../../chapter-05/5.07-variable-rates-and-payment-schedules.md) | [Pending](../../chapter-05/code/check_section_5_07.py) | Pending | Pending |
-| 5.8 | [Withdrawal and Depletion Boundaries](../../chapter-05/5.08-withdrawal-and-depletion-boundaries.md) | [Pending](../../chapter-05/code/check_section_5_08.py) | Pending | Pending |
-| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](../../chapter-05/5.09-contribution-and-withdrawal-recurrence-engine.md) | [Pending](../../chapter-05/code/check_section_5_09.py) | Pending | Pending |
-| 5.10 | [Exercises and Applied Problems](../../chapter-05/5.10-exercises-and-applied-problems.md) | [Pending](../../chapter-05/code/check_section_5_10.py) | Pending | Pending |
+| 5.1 | [Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md) | [Pass](../../chapter-05/code/check_section_5_01.py) | Pass | [Revised and checked](README.md#section-51) |
+| 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pass](../../chapter-05/code/check_section_5_02.py) | 24 | Pending |
+| 5.3 | [First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md) | [Pass](../../chapter-05/code/check_section_5_03.py) | 12 | Pending |
+| 5.4 | [Closed Forms from Repeated Substitution](../../chapter-05/5.04-closed-forms-from-repeated-substitution.md) | [Pass](../../chapter-05/code/check_section_5_04.py) | 22 | Pending |
+| 5.5 | [Fixed Points and Equilibria](../../chapter-05/5.05-fixed-points-and-equilibria.md) | [Pass](../../chapter-05/code/check_section_5_05.py) | 18 | Pending |
+| 5.6 | [Convergence and Stability](../../chapter-05/5.06-convergence-and-stability.md) | [Pass](../../chapter-05/code/check_section_5_06.py) | 27 | Pending |
+| 5.7 | [Variable Rates and Payment Schedules](../../chapter-05/5.07-variable-rates-and-payment-schedules.md) | [Pass](../../chapter-05/code/check_section_5_07.py) | 13 | Pending |
+| 5.8 | [Withdrawal and Depletion Boundaries](../../chapter-05/5.08-withdrawal-and-depletion-boundaries.md) | [Pass](../../chapter-05/code/check_section_5_08.py) | 9 | Pending |
+| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](../../chapter-05/5.09-contribution-and-withdrawal-recurrence-engine.md) | [Pass](../../chapter-05/code/check_section_5_09.py) | 15 | Pending |
+| 5.10 | [Exercises and Applied Problems](../../chapter-05/5.10-exercises-and-applied-problems.md) | [Pass](../../chapter-05/code/check_section_5_10.py) | 2 | Pending |
 | 6.1 | [Summation and Product Notation](../../chapter-06/6.01-summation-and-product-notation.md) | [Pending](../../chapter-06/code/check_section_6_01.py) | Pending | Pending |
 | 6.2 | [Finite Geometric Sums](../../chapter-06/6.02-finite-geometric-sums.md) | [Pending](../../chapter-06/code/check_section_6_02.py) | Pending | Pending |
 | 6.3 | [Infinite Geometric Series](../../chapter-06/6.03-infinite-geometric-series.md) | [Pending](../../chapter-06/code/check_section_6_03.py) | Pending | Pending |
