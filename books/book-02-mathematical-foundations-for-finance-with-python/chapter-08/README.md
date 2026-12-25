@@ -1,6 +1,6 @@
 # Chapter 08 — Derivatives and Differentiation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 8.1–8.7.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 8.1–8.8.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -15,7 +15,7 @@
 | 8.5 | [Exponential and Logarithmic Derivatives](8.05-exponential-and-logarithmic-derivatives.md) | Draft — examples validated |
 | 8.6 | [Higher Derivatives and Curvature](8.06-higher-derivatives-and-curvature.md) | Draft — examples validated |
 | 8.7 | [Implicit Differentiation](8.07-implicit-differentiation.md) | Draft — examples validated |
-| 8.8 | [Numerical Derivatives and Step Selection](8.08-numerical-derivatives-and-step-selection.md) | Draft — Linux checks passed, detailed review pending |
+| 8.8 | [Numerical Derivatives and Step Selection](8.08-numerical-derivatives-and-step-selection.md) | Draft — examples validated |
 | 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](8.09-analytic-and-numerical-derivative-comparator.md) | Draft — Linux checks passed, detailed review pending |
 | 8.10 | [Exercises and Applied Problems](8.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
@@ -33,6 +33,7 @@
 
 - [Numerical derivatives and step selection lab](code/section_8_08.py)
 - [Reference checks](code/check_section_8_08.py)
+- [Runtime evidence](validation/section-8.08.json)
 
 ## Section 8.7 companion material
 

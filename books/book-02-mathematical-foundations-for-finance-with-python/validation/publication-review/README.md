@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 82 of 215 sections.** No chapter has final approval. Next is [8.8, Numerical Derivatives and Step Selection](../../chapter-08/8.08-numerical-derivatives-and-step-selection.md).
+**Detailed review covers 83 of 215 sections.** No chapter has final approval. Next is [8.9, Chapter Project — Analytic and Numerical Derivative Comparator](../../chapter-08/8.09-analytic-and-numerical-derivative-comparator.md).
 
 ## Section 1.1
 
@@ -1138,14 +1138,26 @@ Reviewed nine numbered parts, three numerical notes and ten solutions. Checked i
 | B2-248 · Financial interpretation | Separated continuous and whole-unit break-even quantities, proved yield uniqueness for positive prices and compared a finite move with the local slope. Passed 200 rational comparisons, 20 price checks and 20 sensitivity checks using 40 independent 80-digit decimal bisection solves. |
 | B2-249 · Test coverage | Verified invalid perturbations and 470 supplementary checks. Both optimized modes rejected. Cleared 51 local diagnostics. |
 
+## Section 8.8
+
+[Lesson and references](../../chapter-08/8.08-numerical-derivatives-and-step-selection.md) · [Tests](../../chapter-08/code/check_section_8_08.py) · [Execution evidence](../../chapter-08/validation/section-8.08.json)
+
+Reviewed eleven numbered parts and ten solutions. Checked finite differences and roundoff against Driscoll and Braun §§5.4–5.5 and reconciled curvature with Section 8.6.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-250 · Smoothness | Corrected the second-difference remainder for four continuous derivatives. Demonstrated the cubic error for the absolute fifth power at zero over ten steps. Verified 270 exact polynomial identities. |
+| B2-251 · Conflicting numerical guidance | Removed obsolete denominator, Richardson and price-overflow descriptions. Added the 10-basis-point duration and convexity estimates. Passed 36 comparisons against Section 8.6. |
+| B2-252 · Test coverage | Passed 442 supplementary checks and rejected both optimized modes. Separately, 10 of 23 synthetic noise diagnostics exceeded the nominal absolute tolerance of 1e-8 as expected. Cleared 56 local diagnostics and two in Section 8.10. |
+
 ## Chapter 8 baseline
 
 [Linux runtime evidence](runtime-ch08.json) · [Strict diagnostics](strict-ch08.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there were 315. After 8.5 there were 274. After 8.6 there were 215. After 8.7 there are 164 in Sections 8.8–8.10, which await detailed review. Sections 8.1–8.7 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there were 315. After 8.5 there were 274. After 8.6 there were 215. After 8.7 there were 164. After 8.8 there are 106 in Sections 8.9–8.10, which await detailed review. Sections 8.1–8.8 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-08/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-08/code/*8_0[1234567].py
+    python -m mypy --strict chapter-08/code/*8_0[12345678].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_*.py
 
 ## Remaining gates

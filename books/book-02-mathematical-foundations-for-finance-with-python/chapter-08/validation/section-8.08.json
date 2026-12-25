@@ -1,0 +1,78 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "8.8",
+  "title": "Numerical Derivatives and Step Selection",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_8_08.py",
+      "stdout": "Forward x^3: 12.61000000000001\nBackward x^3: 11.410000000000009\nCentered x^3: 12.010000000000009\nRichardson x^3: 11.999999999999991\nSuggested first step: 6.055454452393343e-06\nSuggested second step: 0.0001220703125\nRate sensitivities: {'price': 818.7307530779818, 'duration': 5.000020833359379, 'convexity': 25.00005208337678, 'analytic_duration': 5.0, 'analytic_convexity': 25.0}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_8_08.py",
+      "stdout": "PASS: Section 8.8 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "polynomial_identities": 270,
+    "c4_remainder_examples": 10,
+    "section_86_comparisons": 36,
+    "noise_diagnostics": 23,
+    "noise_outside_absolute_tolerance_1e_8": 10,
+    "range_checks": [
+      {
+        "command": "python -B code/check_section_08_complete_quotients.py",
+        "return_code": 0,
+        "passed": 179,
+        "summary": "179 complete quotient/Richardson predicates passed"
+      },
+      {
+        "command": "python -B code/check_section_08_financial_range.py",
+        "return_code": 0,
+        "passed": 84,
+        "summary": "84 financial price/normalized predicates passed"
+      },
+      {
+        "command": "python -B code/check_section_08_suggested_step.py",
+        "return_code": 0,
+        "passed": 77,
+        "summary": "77 suggested-step predicates passed"
+      },
+      {
+        "command": "python -B code/check_section_08_noise_contract.py",
+        "return_code": 0,
+        "passed": 27,
+        "summary": "27 arithmetic/contract predicates passed; 10 accuracy diagnostics exceed nominal tolerance"
+      },
+      {
+        "command": "python -B code/check_section_08_noisy_sweep.py",
+        "return_code": 0,
+        "passed": 75,
+        "summary": "75 sweep predicates passed;34 steps/86 callback calls"
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "8.08-numerical-derivatives-and-step-selection.md": "125f02091355f75bbdebbf8ab9138e95fb46b2e5d5ff85bde0c603b659012213",
+    "code/section_8_08.py": "e23d2518514966517ce51661edad152004630a4ab8ac706516c486677ec7ca3e",
+    "code/check_section_8_08.py": "11f343ac8aa3962700c54784cd2a59b4bb069d37025e6a4f2f6dfba9c851550a",
+    "code/check_section_08_complete_quotients.py": "7966a4669c5a41e4e64b686052ffee68d6bc9ce12daeb5412e89e3dc351139ab",
+    "code/check_section_08_financial_range.py": "fc072b82d62b09a74cb01f2b51133f365e96f477eee11cd6927b0aa56178bd76",
+    "code/check_section_08_suggested_step.py": "ec74962d301be9e1091af22ace6de1a85ab052a8aa7804f6e9ecee9a16a80207",
+    "code/check_section_08_noise_contract.py": "56f61f5292f1d773d8a65c31fcd346b1e20afff4a52cfd648c34a8acebdc6177",
+    "code/check_section_08_noisy_sweep.py": "34d875d1561dc813b8f1252114a389766049909e73a708a830538eaca5447402",
+    "code/section_8_01.py": "d5ee81b48175a06a99e8afcb990ced6ce5958924e69e26de7df7242ca3ad825e",
+    "code/section_8_06.py": "13b2c213ec17e940f0542e262743cbc04c3a49f620314fa4cc0074973378a337"
+  }
+}
