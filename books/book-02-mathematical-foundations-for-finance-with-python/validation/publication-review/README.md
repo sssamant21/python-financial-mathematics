@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 64 of 215 sections.** No chapter has final approval. Next is [6.10, Exercises and Applied Problems](../../chapter-06/6.10-exercises-and-applied-problems.md).
+**Detailed review covers 65 of 215 sections.** No chapter has final approval. Next is [7.1, Limits and Approaching a Point](../../chapter-07/7.01-limits-and-approaching-a-point.md).
 
 ## Section 1.1
 
@@ -900,16 +900,28 @@ Reviewed eight numbered parts and eight extension prompts with solution guidance
 | B2-194 · Range failures | Reproduced overflow for zero streams and for FV of 1,100 end payments of 100 at −50% interest. Used separate decimal valuations and rational checks. FV rounds to 200 even though PV exceeds float range. |
 | B2-195 · Report and tests | Printed both paths as specified. Checked 168 original scenarios, 400 forward and backward balance cases, 800 scaling comparisons and 60 tail identities. Cleared 23 diagnostics and guarded against disabled assertions. |
 
+## Section 6.10
+
+[Assessment](../../chapter-06/6.10-exercises-and-applied-problems.md) · [Tests](../../chapter-06/code/check_section_6_10.py) · [Execution evidence](../../chapter-06/validation/section-6.10.json)
+
+Reviewed all 20 exercises and the six capstone tasks. Checked geometric convergence and payment timing against OpenStax. Recomputed the balances from exact decimal rates using rational arithmetic. All ten labs and ten checkers ran on Linux.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-196 · Worked answers | Completed Problems 9, 11, 15 and 16 numerically. Clarified valuation dates and relative error assumptions. Included the ten contributions, both balance recurrences and the omitted tail. |
+| B2-197 · Minimum horizon | The original logarithm ceiling gave 30 for ratio 1/2 and tolerance 2⁻²⁹. Section 6.7 gives 29. Verified 300 exact and neighboring thresholds. |
+| B2-198 · Timing and range | Rejected nonboolean timing flags and corrected overflow on a zero tail and a representable future value. Checked 192 scenarios and 42 exact-balance comparisons. Cleared 22 diagnostics and guarded against disabled test assertions. |
+
 ## Chapter 6 baseline
 
 [Linux runtime evidence](runtime-ch06.json) · [Strict diagnostics](strict-ch06.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there were 145. After 6.5 there were 125. After 6.6 there were 92. After 6.7 there were 61. After 6.8 there were 45. After 6.9 there are 22 in Section 6.10, which awaits detailed review. Sections 6.1–6.9 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there were 145. After 6.5 there were 125. After 6.6 there were 92. After 6.7 there were 61. After 6.8 there were 45. After 6.9 there were 22. After 6.10 all ten teaching modules and their ten checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
 
 ```sh
 for script in chapter-06/code/check_section_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-06/code/*6_0[123456789].py
-python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/section_*.py
+for script in chapter-06/code/section_*.py; do python -B "$script" || exit 1; done
+python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/*.py
 ```
 
 ## Remaining gates
