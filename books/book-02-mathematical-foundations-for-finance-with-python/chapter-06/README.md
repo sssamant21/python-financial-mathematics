@@ -1,6 +1,6 @@
 # Chapter 06 — Summation, Series, and Cash-Flow Derivations
 
-**Manuscript status:** 10/10 sections published as Draft. Runtime execution and editorial review pending.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Section 6.1.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -8,16 +8,16 @@
 
 | Section | Title | Status |
 |---|---|---|
-| 6.1 | [Summation and Product Notation](6.01-summation-and-product-notation.md) | Draft — runtime validation pending |
-| 6.2 | [Finite Geometric Sums](6.02-finite-geometric-sums.md) | Draft — runtime validation pending |
-| 6.3 | [Infinite Geometric Series](6.03-infinite-geometric-series.md) | Draft — runtime validation pending |
-| 6.4 | [Ordinary Annuities and Annuities Due](6.04-ordinary-annuities-and-annuities-due.md) | Draft — runtime validation pending |
-| 6.5 | [Growing Payment Streams](6.05-growing-payment-streams.md) | Draft — runtime validation pending |
-| 6.6 | [Perpetuities and Tail Conditions](6.06-perpetuities-and-tail-conditions.md) | Draft — runtime validation pending |
-| 6.7 | [Truncation and Approximation Error](6.07-truncation-and-approximation-error.md) | Draft — runtime validation pending |
-| 6.8 | [Zero Rates and Independent Verification](6.08-zero-rates-and-independent-verification.md) | Draft — runtime validation pending |
-| 6.9 | [Chapter Project — Cash-Flow Series Derivation and Verification Engine](6.09-cash-flow-series-derivation-and-verification-engine.md) | Draft — runtime validation pending |
-| 6.10 | [Exercises and Applied Problems](6.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 6.1 | [Summation and Product Notation](6.01-summation-and-product-notation.md) | Draft — examples validated |
+| 6.2 | [Finite Geometric Sums](6.02-finite-geometric-sums.md) | Draft — Linux checks passed, detailed review pending |
+| 6.3 | [Infinite Geometric Series](6.03-infinite-geometric-series.md) | Draft — Linux checks passed, detailed review pending |
+| 6.4 | [Ordinary Annuities and Annuities Due](6.04-ordinary-annuities-and-annuities-due.md) | Draft — Linux checks passed, detailed review pending |
+| 6.5 | [Growing Payment Streams](6.05-growing-payment-streams.md) | Draft — Linux checks passed, detailed review pending |
+| 6.6 | [Perpetuities and Tail Conditions](6.06-perpetuities-and-tail-conditions.md) | Draft — Linux checks passed, detailed review pending |
+| 6.7 | [Truncation and Approximation Error](6.07-truncation-and-approximation-error.md) | Draft — Linux checks passed, detailed review pending |
+| 6.8 | [Zero Rates and Independent Verification](6.08-zero-rates-and-independent-verification.md) | Draft — Linux checks passed, detailed review pending |
+| 6.9 | [Chapter Project — Cash-Flow Series Derivation and Verification Engine](6.09-cash-flow-series-derivation-and-verification-engine.md) | Draft — Linux checks passed, detailed review pending |
+| 6.10 | [Exercises and Applied Problems](6.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 ## Section 6.10 companion material
 
@@ -68,9 +68,10 @@
 
 - [Summation and product notation lab](code/section_6_01.py)
 - [Reference checks](code/check_section_6_01.py)
+- [Runtime evidence](validation/section-6.01.json)
 
 ## Validation status
 
-Draft source and reference checks are published. Runtime execution, independent code review, mathematical review, and canonical approval are pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch06.json) passed on Linux. Windows execution, independent review and canonical approval remain open.
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
