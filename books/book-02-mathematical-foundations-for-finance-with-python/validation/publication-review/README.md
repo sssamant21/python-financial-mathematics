@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 49 of 215 sections.** No chapter has final approval. Next is [5.5, Fixed Points and Equilibria](../../chapter-05/5.05-fixed-points-and-equilibria.md).
+**Detailed review covers 50 of 215 sections.** No chapter has final approval. Next is [5.6, Convergence and Stability](../../chapter-05/5.06-convergence-and-stability.md).
 
 ## Section 1.1
 
@@ -709,15 +709,27 @@ Reviewed all nine subsections and eight solutions. Verified induction, the zero-
 | B2-149 · Intermediate range | Doubling 1e−300 and halving 1e300 for 1100 periods respectively raised an error and returned zero. Both final values fit. Compared both implementations with binary exponent scaling. Tested representability errors, tiny residuals and million-period factors at ±1e−16. |
 | B2-150 · Verification | Compared 312 constant schedules and horizons with rational iteration and Section 5.3, plus 729 variable schedules with rational iteration. Blocked optimized runs that skip assertions. Cleared all 22 strict module diagnostics and checked the companion script. |
 
+## Section 5.5
+
+[Lesson and references](../../chapter-05/5.05-fixed-points-and-equilibria.md) · [Tests](../../chapter-05/code/check_section_5_05.py) · [Evidence](../../chapter-05/validation/section-5.05.json)
+
+Reviewed eleven subsections and eight solutions. Verified both payment conventions, zero-rate cases, stability, the fourth balance of 3917.56784 and the first negative close at period 82. Checked the deviation argument against Stanford, payment timing against OpenStax, conditioning against Fundamentals of Numerical Computation and rational conversion against Python 3.12.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-151 · Sensitivity | Distinguished the large absolute derivative near zero from the unit relative condition number for nonzero end payments. Added two examples with the same absolute change. |
+| B2-152 · Equilibrium classification | A rate of −1e−20 was classified as repelling because its growth factor rounded to one. Use the rate sign and compute the fixed point with fractions. Verified 24 invariant updates and both zero-rate cases. |
+| B2-153 · Deviation path | The old calculation returned zero for an opening balance of 3 at rate 1e−20 and overflowed at an exact fixed point. Preserved the unrounded equilibrium and used Section 5.4 for large powers. Checked 90 schedules at 13 horizons against rational iteration and both earlier sections. Rejected optimized test runs and cleared 18 strict module diagnostics. |
+
 ## Chapter 5 baseline
 
 [Runtime results](runtime-ch05.json) · [Strict diagnostics](strict-ch05.txt)
 
-All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there were 118. After 5.3 there were 106. After 5.4 there are 84 in Sections 5.5–5.10. Those six sections await detailed review. Sections 5.1–5.4 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
+All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there were 118. After 5.3 there were 106. After 5.4 there were 84. After 5.5 there are 66 in Sections 5.6–5.10. Those five sections await detailed review. Sections 5.1–5.5 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
 
 ```sh
 for script in chapter-05/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-05/code/*5_0[1234].py
+python -m mypy --strict chapter-05/code/*5_0[12345].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-05/code/section_*.py
 ```
 

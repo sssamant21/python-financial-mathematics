@@ -55,7 +55,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pass](../../chapter-05/code/check_section_5_02.py) | Pass | [Revised and checked](README.md#section-52) |
 | 5.3 | [First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md) | [Pass](../../chapter-05/code/check_section_5_03.py) | Pass | [Revised and checked](README.md#section-53) |
 | 5.4 | [Closed Forms from Repeated Substitution](../../chapter-05/5.04-closed-forms-from-repeated-substitution.md) | [Pass](../../chapter-05/code/check_section_5_04.py) | Pass | [Revised and checked](README.md#section-54) |
-| 5.5 | [Fixed Points and Equilibria](../../chapter-05/5.05-fixed-points-and-equilibria.md) | [Pass](../../chapter-05/code/check_section_5_05.py) | 18 | Pending |
+| 5.5 | [Fixed Points and Equilibria](../../chapter-05/5.05-fixed-points-and-equilibria.md) | [Pass](../../chapter-05/code/check_section_5_05.py) | Pass | [Revised and checked](README.md#section-55) |
 | 5.6 | [Convergence and Stability](../../chapter-05/5.06-convergence-and-stability.md) | [Pass](../../chapter-05/code/check_section_5_06.py) | 27 | Pending |
 | 5.7 | [Variable Rates and Payment Schedules](../../chapter-05/5.07-variable-rates-and-payment-schedules.md) | [Pass](../../chapter-05/code/check_section_5_07.py) | 13 | Pending |
 | 5.8 | [Withdrawal and Depletion Boundaries](../../chapter-05/5.08-withdrawal-and-depletion-boundaries.md) | [Pass](../../chapter-05/code/check_section_5_08.py) | 9 | Pending |
