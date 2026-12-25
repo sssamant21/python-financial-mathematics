@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 76 of 215 sections.** No chapter has final approval. Next is [8.2, Power, Sum, and Constant Rules](../../chapter-08/8.02-power-sum-and-constant-rules.md).
+**Detailed review covers 77 of 215 sections.** No chapter has final approval. Next is [8.3, Product and Quotient Rules](../../chapter-08/8.03-product-and-quotient-rules.md).
 
 ## Section 1.1
 
@@ -1066,14 +1066,26 @@ Reviewed nine numbered parts, both numerical notes and ten worked answers. Check
 | B2-230 · Range | A large quantity gave NaN profit and large inputs produced infinite quadratic values. Evaluate the profit polynomial with exact rational coefficients and reject out-of-range results. |
 | B2-231 · Verification | A centered estimate at the absolute-value corner is zero despite unequal one-sided slopes. Tested that distinction, 1,640 quadratic differences, 501 profit scenarios and 24 independent 120-digit PV checks. |
 
+## Section 8.2
+
+[Lesson and references](../../chapter-08/8.02-power-sum-and-constant-rules.md) · [Tests](../../chapter-08/code/check_section_8_02.py) · [Execution evidence](../../chapter-08/validation/section-8.02.json)
+
+Reviewed ten parts, two numerical notes and ten solutions. Checked the rules and marginal interpretation against OpenStax and verified the worked quartic and finite-change identities algebraically.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-232 · Derivation | Separated the degree-zero case, covered degree one with an empty sum and clarified that component differentiability is sufficient for the sum rule. |
+| B2-233 · Revenue boundary | The previous implementation lost positive revenue just below 500 and positive marginal revenue just below 250. Used exact fractions with the stated decimal price rule and tested adjacent floats. |
+| B2-234 · Coverage | Checked 1,066 polynomial values and slopes, 501 quantities and 500 one-unit changes. Replayed all 64 polynomial and 50 cost range cases. Cleared 39 diagnostics. |
+
 ## Chapter 8 baseline
 
 [Linux runtime evidence](runtime-ch08.json) · [Strict diagnostics](strict-ch08.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. After 8.1 there are 457 in Sections 8.2–8.10, which await detailed review. Section 8.1 and its checker passed strict mypy. The change removed 52 local diagnostics and 24 in callers of shared helpers. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there are 418 in Sections 8.3–8.10, which await detailed review. Sections 8.1–8.2 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-08/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-08/code/*8_01.py
+    python -m mypy --strict chapter-08/code/*8_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_*.py
 
 ## Remaining gates

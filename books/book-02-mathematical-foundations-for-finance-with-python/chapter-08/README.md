@@ -1,6 +1,6 @@
 # Chapter 08 — Derivatives and Differentiation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Section 8.1.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 8.1–8.2.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -9,7 +9,7 @@
 | Section | Title | Status |
 |---|---|---|
 | 8.1 | [The Derivative as a Limit](8.01-the-derivative-as-a-limit.md) | Draft — examples validated |
-| 8.2 | [Power, Sum, and Constant Rules](8.02-power-sum-and-constant-rules.md) | Draft — Linux checks passed, detailed review pending |
+| 8.2 | [Power, Sum, and Constant Rules](8.02-power-sum-and-constant-rules.md) | Draft — examples validated |
 | 8.3 | [Product and Quotient Rules](8.03-product-and-quotient-rules.md) | Draft — Linux checks passed, detailed review pending |
 | 8.4 | [The Chain Rule](8.04-the-chain-rule.md) | Draft — Linux checks passed, detailed review pending |
 | 8.5 | [Exponential and Logarithmic Derivatives](8.05-exponential-and-logarithmic-derivatives.md) | Draft — Linux checks passed, detailed review pending |
@@ -63,6 +63,7 @@
 
 - [Polynomial differentiation and marginal analysis lab](code/section_8_02.py)
 - [Reference checks](code/check_section_8_02.py)
+- [Runtime evidence](validation/section-8.02.json)
 
 ## Section 8.1 companion material
 
