@@ -1,20 +1,27 @@
 """Independent reference checks for Section 8.9 comparator."""
 import math
+import json
+from fractions import Fraction
+from collections.abc import Callable
+
+if not __debug__:
+    raise RuntimeError("Run checks without optimization")
+
 from section_8_09 import (
     finite, compare_derivatives, step_ladder, accumulation_model,
     discounted_cash_flow_model, profit_model, ratio_model, run_demo)
 
-def close(a, b, rel_tol=1e-7, abs_tol=1e-7):
+def close(a: float, b: float, rel_tol: float = 1e-7, abs_tol: float = 1e-7) -> None:
     assert math.isclose(a, b, rel_tol=rel_tol, abs_tol=abs_tol), (a,b)
 
-def rejects(exc, function, *args):
+def rejects(exc: type[Exception], function: Callable[..., object], *args: object) -> None:
     try:
         function(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def check_error_fields_and_gates():
+def check_error_fields_and_gates() -> None:
     f=lambda x:x**3
     first=lambda x:3*x*x
     second=lambda x:6*x
@@ -30,9 +37,9 @@ def check_error_fields_and_gates():
             assert row["estimate"]==estimate
             assert row["signed_error"]==error and row["absolute_error"]==abs(error)
             assert row["pass"] is (abs(error)<=absolute+12*relative)
-        row=report["second_derivative"]
-        assert row["analytic"]==row["estimate"]==12
-        assert row["signed_error"]==row["absolute_error"]==0 and row["pass"]
+        second_row=report["second_derivative"]
+        assert second_row["analytic"]==second_row["estimate"]==12
+        assert second_row["signed_error"]==second_row["absolute_error"]==0 and second_row["pass"]
     boundary=compare_derivatives(f,first,2,0.25,abs_tol=0.0625,rel_tol=0)
     outside=compare_derivatives(f,first,2,0.25,abs_tol=math.nextafter(0.0625,0),rel_tol=0)
     assert boundary["first_derivatives"]["centered"]["pass"] is True
@@ -61,7 +68,7 @@ def check_error_fields_and_gates():
     first_only=compare_derivatives(f,first,2,0.25)
     assert "second_derivative" not in first_only
 
-def run():
+def run() -> None:
     check_error_fields_and_gates()
     f = lambda x:x**3
     d1 = lambda x:3*x*x
@@ -107,6 +114,30 @@ def run():
     close(kink["first_derivatives"]["centered"]["estimate"],0)
     assert kink["first_derivatives"]["forward"]["estimate"]==1
     assert kink["first_derivatives"]["backward"]["estimate"]==-1
+    # A rounded half-step must still give the exact slope for linear samples.
+    for multiple in range(2, 66):
+        h = multiple * math.ulp(0.)
+        linear = compare_derivatives(lambda z:z, lambda z:1, 0, h, abs_tol=0, rel_tol=0)
+        assert all(item_row["estimate"] == 1 and item_row["pass"]
+                   for item_row in linear["first_derivatives"].values())
+    full = run_demo(full=True)
+    assert json.loads(json.dumps(full, allow_nan=False)) == full
+    assert set(full) == {"profit", "profit_100", "ratio", "accumulation", "discounted_cash_flow"}
+    for name, model in full.items():
+        assert [r["step"] for r in model["comparisons"]] == [1e-2,1e-3,1e-4,1e-5,1e-6]
+        for comparison in model["comparisons"]:
+            if name in ("profit", "profit_100"):
+                assert comparison["x"] == (100 if name == "profit_100" else 160)
+                assert comparison["analytic_first"] == (30 if name == "profit_100" else 0)
+                assert comparison["second_derivative"]["analytic"] == -.5
+            for method in [*comparison["first_derivatives"].values(), comparison["second_derivative"]]:
+                reference = (comparison["second_derivative"]["analytic"]
+                             if method is comparison["second_derivative"] else comparison["analytic_first"])
+                difference = float(Fraction(method["estimate"]) - Fraction(reference))
+                assert method["signed_error"] == difference
+                assert method["absolute_error"] == abs(difference)
+                threshold = Fraction(comparison["abs_tol"]) + Fraction(comparison["rel_tol"])*abs(Fraction(reference))
+                assert method["pass"] == (abs(Fraction(difference)) <= threshold)
     print("PASS: Section 8.9 independent reference checks")
 
 if __name__ == "__main__":
