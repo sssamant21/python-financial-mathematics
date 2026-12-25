@@ -1,57 +1,50 @@
 """Section 4.7 — stable numerical evaluation for financial growth."""
 import math
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be int or float, excluding bool")
-    try:
-        result = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} is outside finite float range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
+from collections.abc import Iterable
 
-def log_change(simple_return):
-    r = finite(simple_return, "simple_return")
-    if r <= -1:
-        raise ValueError("simple return must exceed -1")
-    return math.log1p(r)
+from section_4_02 import finite as finite
+from section_4_03 import simple_return_from_log
+import section_4_04 as compounding
+import section_4_06 as returns_lab
 
-def simple_change(log_return):
-    return math.expm1(finite(log_return, "log_return"))
 
-def cumulative_log_change(returns):
-    return math.fsum(log_change(r) for r in returns)
+def log_change(simple_return: object) -> float:
+    return returns_lab.period_log_return(simple_return)
 
-def cumulative_simple_change(returns):
-    return math.expm1(cumulative_log_change(returns))
 
-def log_periodic_factor(nominal_rate, frequency, periods):
-    rate = finite(nominal_rate, "nominal_rate")
-    if type(frequency) is not int or frequency < 1:
-        raise ValueError("frequency must be a positive integer")
-    if type(periods) is not int or periods < 0:
-        raise ValueError("periods must be a nonnegative integer")
-    periodic_rate = rate / frequency
-    if periodic_rate <= -1:
-        raise ValueError("periodic factor must be positive")
-    result = periods * math.log1p(periodic_rate)
-    if not math.isfinite(result):
-        raise OverflowError("log accumulation exceeds float range")
-    return result
+def simple_change(log_return: object) -> float:
+    return simple_return_from_log(log_return)
 
-def effective_annual_rate(nominal_rate, frequency):
-    return math.expm1(log_periodic_factor(nominal_rate, frequency, frequency))
 
-def periodic_factor(nominal_rate, frequency, periods):
-    return math.exp(log_periodic_factor(nominal_rate, frequency, periods))
+def cumulative_log_change(returns: Iterable[object]) -> float:
+    return returns_lab.cumulative_log_return(returns)
 
-def continuous_ear(rate):
-    return math.expm1(finite(rate, "rate"))
 
-def continuous_from_ear(ear):
+def cumulative_simple_change(returns: Iterable[object]) -> float:
+    return simple_change(cumulative_log_change(returns))
+
+
+def log_periodic_factor(nominal_rate: object, frequency: object, periods: object) -> float:
+    n = compounding.periods_count(periods)
+    return n * compounding._log_period(nominal_rate, frequency)
+
+
+def effective_annual_rate(nominal_rate: object, frequency: object) -> float:
+    return simple_change(log_periodic_factor(nominal_rate, frequency, frequency))
+
+
+def periodic_factor(nominal_rate: object, frequency: object, periods: object) -> float:
+    return compounding.periodic_factor(nominal_rate, frequency, periods)
+
+
+def continuous_ear(rate: object) -> float:
+    return simple_change(rate)
+
+
+def continuous_from_ear(ear: object) -> float:
     return log_change(ear)
+
 
 if __name__ == "__main__":
     small = 1e-16
