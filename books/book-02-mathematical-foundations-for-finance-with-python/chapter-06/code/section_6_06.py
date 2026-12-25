@@ -1,93 +1,93 @@
 """Section 6.6: perpetuities, deferral, and exact tails."""
 import math
+from decimal import Context, Decimal, Overflow, localcontext
+from fractions import Fraction
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        result = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside finite float range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
+from section_6_02 import finite as finite, periods as periods
+from section_6_03 import perpetuity, perpetuity_tail
+from section_6_05 import growing_perpetuity as growing_perpetuity
+
+level_perpetuity = perpetuity
+level_tail = perpetuity_tail
+
+
+
+def _rounded(value: Fraction | Decimal) -> float:
+    result = float(value)
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise OverflowError("result outside usable float range")
     return result
 
-def periods(value):
-    if type(value) is not int:
-        raise TypeError("period count must be an integer")
-    if value < 0:
-        raise ValueError("period count must be nonnegative")
-    return value
 
-def level_perpetuity(payment, rate, timing="end"):
-    c, r = finite(payment, "payment"), finite(rate, "rate")
-    if r <= 0:
-        raise ValueError("level perpetuity requires rate > 0")
-    if timing not in ("end", "begin"):
-        raise ValueError("timing must be end or begin")
-    value = c / r * (1 + r if timing == "begin" else 1)
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite value")
-    return value
-
-def growing_perpetuity(first_payment, growth, rate):
-    c = finite(first_payment, "first_payment")
-    g, r = finite(growth, "growth"), finite(rate, "rate")
+def _inputs(payment: float, growth: float, rate: float) -> tuple[Fraction, Fraction, Fraction]:
+    c = Fraction(finite(payment, "payment"))
+    g = Fraction(finite(growth, "growth"))
+    r = Fraction(finite(rate, "rate"))
     if g <= -1 or r <= -1:
         raise ValueError("growth factors must be positive")
-    if c == 0:
+    return c, g, r
+
+
+def _remaining(payment: float, growth: float, rate: float, n: int,
+               grow_before_start: bool) -> float:
+    c, g, r = _inputs(payment, growth, rate)
+    periods(n)
+    if not c:
         return 0.0
     if r <= g:
-        raise ValueError("nonzero growing perpetuity requires rate > growth")
-    value = c / (r - g)
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite value")
-    return value
+        raise ValueError("nonzero perpetuity requires rate > growth")
+    # A deferred stream specifies the first actual payment. A tail uses C1.
+    ratio = (1 + g if grow_before_start else 1) / (1 + r)
+    base = c / (r - g)
+    bits = max(ratio.numerator.bit_length(), ratio.denominator.bit_length())
+    if bits * n <= 100_000:
+        return _rounded(base * ratio**n)
+    with localcontext(Context(prec=450)):
+        scale = Decimal(base.numerator) / Decimal(base.denominator)
+        factor = Decimal(ratio.numerator) / Decimal(ratio.denominator)
+        try:
+            result = scale * factor**n
+        except Overflow as exc:
+            raise OverflowError("deferred value exceeds working range") from exc
+        if not result:
+            raise OverflowError("nonzero tail below working range")
+        return _rounded(result)
 
-def deferred_level(payment, rate, deferred_periods):
-    m = periods(deferred_periods)
-    r = finite(rate, "rate")
-    value = level_perpetuity(payment, r) * math.exp(-m * math.log1p(r))
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite value")
-    return value
 
-def deferred_growing(first_payment_after_deferral, growth, rate, deferred_periods):
-    m = periods(deferred_periods)
-    r = finite(rate, "rate")
-    value = growing_perpetuity(first_payment_after_deferral, growth, r)
-    value *= math.exp(-m * math.log1p(r))
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite value")
-    return value
+def deferred_level(payment: float, rate: float, deferred_periods: int) -> float:
+    return level_tail(payment, rate, deferred_periods)
 
-def level_tail(payment, rate, completed_periods):
-    return deferred_level(payment, rate, completed_periods)
 
-def growing_tail(first_payment, growth, rate, completed_periods):
-    n = periods(completed_periods)
-    g, r = finite(growth, "growth"), finite(rate, "rate")
-    base = growing_perpetuity(first_payment, g, r)
-    value = base * math.exp(n * (math.log1p(g) - math.log1p(r)))
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite value")
-    return value
+def deferred_growing(first_payment_after_deferral: float, growth: float,
+                     rate: float, deferred_periods: int) -> float:
+    return _remaining(first_payment_after_deferral, growth, rate, deferred_periods, False)
 
-def finite_level_pv(payment, rate, n):
-    c, r = finite(payment, "payment"), finite(rate, "rate")
-    n = periods(n)
-    if r <= 0:
-        raise ValueError("rate must be positive")
-    return math.fsum(c * (1 + r)**(-k) for k in range(1, n + 1))
 
-def finite_growing_pv(first_payment, growth, rate, n):
-    c = finite(first_payment, "first_payment")
-    g, r = finite(growth, "growth"), finite(rate, "rate")
-    n = periods(n)
-    if g <= -1 or r <= -1:
-        raise ValueError("growth factors must be positive")
-    return math.fsum(c * (1 + g)**(k - 1) / (1 + r)**k
-                     for k in range(1, n + 1))
+def growing_tail(first_payment: float, growth: float, rate: float,
+                 completed_periods: int) -> float:
+    return _remaining(first_payment, growth, rate, completed_periods, True)
+
+
+def finite_level_pv(payment: float, rate: float, n: int) -> float:
+    return finite_growing_pv(payment, 0, rate, n)
+
+
+def finite_growing_pv(first_payment: float, growth: float, rate: float, n: int) -> float:
+    """Direct discounted-term accumulation for short verification schedules."""
+    c, g, r = _inputs(first_payment, growth, rate)
+    periods(n)
+    if not n or not c:
+        return 0.0
+    term = c / (1 + r)
+    ratio = (1 + g) / (1 + r)
+    if ratio == 1:
+        return _rounded(n * term)
+    total = Fraction(0)
+    for _ in range(n):
+        total += term
+        term *= ratio
+    return _rounded(total)
+
 
 if __name__ == "__main__":
     print("Level perpetuity:", level_perpetuity(100, 0.05))

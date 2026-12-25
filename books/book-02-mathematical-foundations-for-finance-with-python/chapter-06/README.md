@@ -1,6 +1,6 @@
 # Chapter 06 — Summation, Series, and Cash-Flow Derivations
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 6.1–6.5.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 6.1–6.6.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -13,7 +13,7 @@
 | 6.3 | [Infinite Geometric Series](6.03-infinite-geometric-series.md) | Draft — examples validated |
 | 6.4 | [Ordinary Annuities and Annuities Due](6.04-ordinary-annuities-and-annuities-due.md) | Draft — examples validated |
 | 6.5 | [Growing Payment Streams](6.05-growing-payment-streams.md) | Draft — examples validated |
-| 6.6 | [Perpetuities and Tail Conditions](6.06-perpetuities-and-tail-conditions.md) | Draft — Linux checks passed, detailed review pending |
+| 6.6 | [Perpetuities and Tail Conditions](6.06-perpetuities-and-tail-conditions.md) | Draft — examples validated |
 | 6.7 | [Truncation and Approximation Error](6.07-truncation-and-approximation-error.md) | Draft — Linux checks passed, detailed review pending |
 | 6.8 | [Zero Rates and Independent Verification](6.08-zero-rates-and-independent-verification.md) | Draft — Linux checks passed, detailed review pending |
 | 6.9 | [Chapter Project — Cash-Flow Series Derivation and Verification Engine](6.09-cash-flow-series-derivation-and-verification-engine.md) | Draft — Linux checks passed, detailed review pending |
@@ -43,6 +43,7 @@
 
 - [Perpetuities and tails lab](code/section_6_06.py)
 - [Reference checks](code/check_section_6_06.py)
+- [Runtime evidence](validation/section-6.06.json)
 
 ## Section 6.5 companion material
 
