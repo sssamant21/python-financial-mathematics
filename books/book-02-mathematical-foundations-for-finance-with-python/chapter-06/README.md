@@ -1,6 +1,6 @@
 # Chapter 06 — Summation, Series, and Cash-Flow Derivations
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Section 6.1.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 6.1–6.2.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -9,7 +9,7 @@
 | Section | Title | Status |
 |---|---|---|
 | 6.1 | [Summation and Product Notation](6.01-summation-and-product-notation.md) | Draft — examples validated |
-| 6.2 | [Finite Geometric Sums](6.02-finite-geometric-sums.md) | Draft — Linux checks passed, detailed review pending |
+| 6.2 | [Finite Geometric Sums](6.02-finite-geometric-sums.md) | Draft — examples validated |
 | 6.3 | [Infinite Geometric Series](6.03-infinite-geometric-series.md) | Draft — Linux checks passed, detailed review pending |
 | 6.4 | [Ordinary Annuities and Annuities Due](6.04-ordinary-annuities-and-annuities-due.md) | Draft — Linux checks passed, detailed review pending |
 | 6.5 | [Growing Payment Streams](6.05-growing-payment-streams.md) | Draft — Linux checks passed, detailed review pending |
@@ -63,6 +63,7 @@
 
 - [Finite geometric sums lab](code/section_6_02.py)
 - [Reference checks](code/check_section_6_02.py)
+- [Runtime evidence](validation/section-6.02.json)
 
 ## Section 6.1 companion material
 

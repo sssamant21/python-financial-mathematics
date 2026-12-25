@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 56 of 215 sections.** No chapter has final approval. Next is [6.2, Finite Geometric Sums](../../chapter-06/6.02-finite-geometric-sums.md).
+**Detailed review covers 57 of 215 sections.** No chapter has final approval. Next is [6.3, Infinite Geometric Series](../../chapter-06/6.03-infinite-geometric-series.md).
 
 ## Section 1.1
 
@@ -804,15 +804,27 @@ Reviewed all ten subsections and eight solutions. Verified bounds, reindexing, s
 | B2-170 · Precision | Both old paths lost a one-unit gain on 1e16 at 1e−16 after withdrawing the principal. Preserved exact input values through accumulation and tested offsetting scales, cancellation and range failures. |
 | B2-171 · Verification | Compared forward and backward methods against explicit decimal expansions for 729 schedules. Also matched Section 5.7 on the same grid. Rejected optimized execution and cleared 17 strict diagnostics. |
 
+## Section 6.2
+
+[Lesson and references](../../chapter-06/6.02-finite-geometric-sums.md) · [Tests](../../chapter-06/code/check_section_6_02.py) · [Execution evidence](../../chapter-06/validation/section-6.02.json)
+
+Reviewed all eleven subsections and eight answers. Verified the subtraction proof, indexing, zero-rate limit, payment timing and balances of 1367.248 and 1373.3688. Checked sums and annuity timing against OpenStax and small-rate functions against Python 3.12 documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-172 · Boundary definitions | Defined empty sums directly, clarified zero ratios and negative exponents, and illustrated reindexing and the sign of the timing difference. |
+| B2-173 · Intermediate range | Two-term sums overflowed at ±1e200. A fixed balance of one returned zero after 100 doublings and withdrawals. Combined coefficients before exponentiation and tested scaling, cancellation and true range failures. |
+| B2-174 · Precision and tests | The old tolerance could accept loss of the small-rate correction. Tested both signs at one million periods, 330 rational sums and 510 schedules with two methods against Section 6.1. Cleared 22 strict diagnostics and rejected optimized runs. |
+
 ## Chapter 6 baseline
 
 [Linux runtime evidence](runtime-ch06.json) · [Strict diagnostics](strict-ch06.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1, 212 remain in Sections 6.2–6.10, which await detailed review. Section 6.1 and its checker passed strict mypy 2.5.0. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there are 190 in Sections 6.3–6.10, which await detailed review. Sections 6.1–6.2 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
 
 ```sh
 for script in chapter-06/code/check_section_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-06/code/*6_01.py
+python -m mypy --strict chapter-06/code/*6_0[12].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/section_*.py
 ```
 
