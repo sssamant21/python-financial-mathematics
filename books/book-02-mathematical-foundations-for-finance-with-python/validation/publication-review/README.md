@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 57 of 215 sections.** No chapter has final approval. Next is [6.3, Infinite Geometric Series](../../chapter-06/6.03-infinite-geometric-series.md).
+**Detailed review covers 58 of 215 sections.** No chapter has final approval. Next is [6.4, Ordinary Annuities and Annuities Due](../../chapter-06/6.04-ordinary-annuities-and-annuities-due.md).
 
 ## Section 1.1
 
@@ -816,15 +816,27 @@ Reviewed all eleven subsections and eight answers. Verified the subtraction proo
 | B2-173 · Intermediate range | Two-term sums overflowed at ±1e200. A fixed balance of one returned zero after 100 doublings and withdrawals. Combined coefficients before exponentiation and tested scaling, cancellation and true range failures. |
 | B2-174 · Precision and tests | The old tolerance could accept loss of the small-rate correction. Tested both signs at one million periods, 330 rational sums and 510 schedules with two methods against Section 6.1. Cleared 22 strict diagnostics and rejected optimized runs. |
 
+## Section 6.3
+
+[Lesson and references](../../chapter-06/6.03-infinite-geometric-series.md) · [Tests](../../chapter-06/code/check_section_6_03.py) · [Execution evidence](../../chapter-06/validation/section-6.03.json)
+
+Reviewed all eleven subsections and eight solutions. Verified convergence, signed remainders, payment timing and the ten-payment split of 772.1735 plus 1227.8265. Checked OpenStax Calculus and Principles of Finance and Python decimal documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-175 · Proof and timing | Made the necessary term condition explicit, handled the empty prefix and zero ratio, supplied the four requested terms and derived the first omitted payment date. |
+| B2-176 · Range | A ratio of 1e−20 raised a domain error. Two scaled tails returned zero and an infinite sum returned infinity despite finite inputs. Reused Section 6.2 and applied scaling before float conversion. Explicitly reject unrepresentable results. |
+| B2-177 · Test coverage | Checked 264 partial sums, 1,056 signed remainder cases including expected underflow errors, 40 perpetuity values and 420 discounted tails using rational prefixes. Cleared 24 strict diagnostics and rejected optimized runs. |
+
 ## Chapter 6 baseline
 
 [Linux runtime evidence](runtime-ch06.json) · [Strict diagnostics](strict-ch06.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there are 190 in Sections 6.3–6.10, which await detailed review. Sections 6.1–6.2 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there are 166 in Sections 6.4–6.10, which await detailed review. Sections 6.1–6.3 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
 
 ```sh
 for script in chapter-06/code/check_section_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-06/code/*6_0[12].py
+python -m mypy --strict chapter-06/code/*6_0[123].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/section_*.py
 ```
 
