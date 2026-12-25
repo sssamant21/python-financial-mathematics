@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–7 and Sections 8.1–8.6, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–7 and Sections 8.1–8.7, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 8.4 | [The Chain Rule](../../chapter-08/8.04-the-chain-rule.md) | [Pass](../../chapter-08/code/check_section_8_04.py) | Pass | [Revised and checked](README.md#section-84) |
 | 8.5 | [Exponential and Logarithmic Derivatives](../../chapter-08/8.05-exponential-and-logarithmic-derivatives.md) | [Pass](../../chapter-08/code/check_section_8_05.py) | Pass | [Revised and checked](README.md#section-85) |
 | 8.6 | [Higher Derivatives and Curvature](../../chapter-08/8.06-higher-derivatives-and-curvature.md) | [Pass](../../chapter-08/code/check_section_8_06.py) | Pass | [Revised and checked](README.md#section-86) |
-| 8.7 | [Implicit Differentiation](../../chapter-08/8.07-implicit-differentiation.md) | [Pass](../../chapter-08/code/check_section_8_07.py) | 51 | Pending |
+| 8.7 | [Implicit Differentiation](../../chapter-08/8.07-implicit-differentiation.md) | [Pass](../../chapter-08/code/check_section_8_07.py) | Pass | [Revised and checked](README.md#section-87) |
 | 8.8 | [Numerical Derivatives and Step Selection](../../chapter-08/8.08-numerical-derivatives-and-step-selection.md) | [Pass](../../chapter-08/code/check_section_8_08.py) | 56 | Pending |
 | 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](../../chapter-08/8.09-analytic-and-numerical-derivative-comparator.md) | [Pass](../../chapter-08/code/check_section_8_09.py) | 65 | Pending |
 | 8.10 | [Exercises and Applied Problems](../../chapter-08/8.10-exercises-and-applied-problems.md) | [Pass](../../chapter-08/code/check_section_8_10.py) | 43 | Pending |
