@@ -1,6 +1,6 @@
 # Chapter 05 — Sequences and Recurrences
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.9.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.10.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -17,12 +17,13 @@
 | 5.7 | [Variable Rates and Payment Schedules](5.07-variable-rates-and-payment-schedules.md) | Draft — examples validated |
 | 5.8 | [Withdrawal and Depletion Boundaries](5.08-withdrawal-and-depletion-boundaries.md) | Draft — examples validated |
 | 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](5.09-contribution-and-withdrawal-recurrence-engine.md) | Draft — examples validated |
-| 5.10 | [Exercises and Applied Problems](5.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
+| 5.10 | [Exercises and Applied Problems](5.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 5.10 companion material
 
 - [Cumulative assessment calculations](code/section_5_10.py)
 - [Reference checks](code/check_section_5_10.py)
+- [Runtime evidence](validation/section-5.10.json)
 
 ## Section 5.9 companion material
 
@@ -80,6 +81,6 @@
 
 ## Validation status
 
-All ten reference scripts and three recurrence tests passed on Linux. [Chapter runtime results](../validation/publication-review/runtime-ch05.json) cover execution only. Independent review and canonical approval remain open.
+All ten teaching scripts, ten reference scripts and three recurrence tests passed on Linux. [Chapter runtime results](../validation/publication-review/runtime-ch05.json) cover execution only. All 21 Python files passed strict type checking. Windows execution, independent review and canonical approval remain open.
 
 **Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
