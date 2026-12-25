@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–6, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–6 and Section 7.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -71,16 +71,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 6.8 | [Zero Rates and Independent Verification](../../chapter-06/6.08-zero-rates-and-independent-verification.md) | [Pass](../../chapter-06/code/check_section_6_08.py) | Pass | [Revised and checked](README.md#section-68) |
 | 6.9 | [Chapter Project — Cash-Flow Series Derivation and Verification Engine](../../chapter-06/6.09-cash-flow-series-derivation-and-verification-engine.md) | [Pass](../../chapter-06/code/check_section_6_09.py) | Pass | [Revised and checked](README.md#section-69) |
 | 6.10 | [Exercises and Applied Problems](../../chapter-06/6.10-exercises-and-applied-problems.md) | [Pass](../../chapter-06/code/check_section_6_10.py) | Pass | [Revised and checked](README.md#section-610) |
-| 7.1 | [Limits and Approaching a Point](../../chapter-07/7.01-limits-and-approaching-a-point.md) | [Pending](../../chapter-07/code/check_section_7_01.py) | Pending | Pending |
-| 7.2 | [One-Sided Limits](../../chapter-07/7.02-one-sided-limits.md) | [Pending](../../chapter-07/code/check_section_7_02.py) | Pending | Pending |
-| 7.3 | [Continuity and Types of Discontinuity](../../chapter-07/7.03-continuity-and-types-of-discontinuity.md) | [Pending](../../chapter-07/code/check_section_7_03.py) | Pending | Pending |
-| 7.4 | [Limits at Infinity and Asymptotes](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md) | [Pending](../../chapter-07/code/check_section_7_04.py) | Pending | Pending |
-| 7.5 | [Exponential Limits and Continuous Compounding](../../chapter-07/7.05-exponential-limits-and-continuous-compounding.md) | [Pending](../../chapter-07/code/check_section_7_05.py) | Pending | Pending |
-| 7.6 | [Important Small-Change Limits](../../chapter-07/7.06-important-small-change-limits.md) | [Pending](../../chapter-07/code/check_section_7_06.py) | Pending | Pending |
-| 7.7 | [Intermediate Values and Root Existence](../../chapter-07/7.07-intermediate-values-and-root-existence.md) | [Pending](../../chapter-07/code/check_section_7_07.py) | Pending | Pending |
-| 7.8 | [Numerical Investigation versus Proof](../../chapter-07/7.08-numerical-investigation-versus-proof.md) | [Pending](../../chapter-07/code/check_section_7_08.py) | Pending | Pending |
-| 7.9 | [Chapter Project — Boundary and Continuity Investigation Lab](../../chapter-07/7.09-chapter-project-boundary-and-continuity-investigation-lab.md) | [Pending](../../chapter-07/code/check_section_7_09.py) | Pending | Pending |
-| 7.10 | [Exercises and Applied Problems](../../chapter-07/7.10-exercises-and-applied-problems.md) | [Pending](../../chapter-07/code/check_section_7_10.py) | Pending | Pending |
+| 7.1 | [Limits and Approaching a Point](../../chapter-07/7.01-limits-and-approaching-a-point.md) | [Pass](../../chapter-07/code/check_section_7_01.py) | Pass | [Revised and checked](README.md#section-71) |
+| 7.2 | [One-Sided Limits](../../chapter-07/7.02-one-sided-limits.md) | [Pass](../../chapter-07/code/check_section_7_02.py) | 13 | Pending |
+| 7.3 | [Continuity and Types of Discontinuity](../../chapter-07/7.03-continuity-and-types-of-discontinuity.md) | [Pass](../../chapter-07/code/check_section_7_03.py) | 20 | Pending |
+| 7.4 | [Limits at Infinity and Asymptotes](../../chapter-07/7.04-limits-at-infinity-and-asymptotes.md) | [Pass](../../chapter-07/code/check_section_7_04.py) | 29 | Pending |
+| 7.5 | [Exponential Limits and Continuous Compounding](../../chapter-07/7.05-exponential-limits-and-continuous-compounding.md) | [Pass](../../chapter-07/code/check_section_7_05.py) | 25 | Pending |
+| 7.6 | [Important Small-Change Limits](../../chapter-07/7.06-important-small-change-limits.md) | [Pass](../../chapter-07/code/check_section_7_06.py) | 27 | Pending |
+| 7.7 | [Intermediate Values and Root Existence](../../chapter-07/7.07-intermediate-values-and-root-existence.md) | [Pass](../../chapter-07/code/check_section_7_07.py) | 21 | Pending |
+| 7.8 | [Numerical Investigation versus Proof](../../chapter-07/7.08-numerical-investigation-versus-proof.md) | [Pass](../../chapter-07/code/check_section_7_08.py) | 20 | Pending |
+| 7.9 | [Chapter Project — Boundary and Continuity Investigation Lab](../../chapter-07/7.09-chapter-project-boundary-and-continuity-investigation-lab.md) | [Pass](../../chapter-07/code/check_section_7_09.py) | 26 | Pending |
+| 7.10 | [Exercises and Applied Problems](../../chapter-07/7.10-exercises-and-applied-problems.md) | [Pass](../../chapter-07/code/check_section_7_10.py) | 32 | Pending |
 | 8.1 | [The Derivative as a Limit](../../chapter-08/8.01-the-derivative-as-a-limit.md) | [Pending](../../chapter-08/code/check_section_8_01.py) | Pending | Pending |
 | 8.2 | [Power, Sum, and Constant Rules](../../chapter-08/8.02-power-sum-and-constant-rules.md) | [Pending](../../chapter-08/code/check_section_8_02.py) | Pending | Pending |
 | 8.3 | [Product and Quotient Rules](../../chapter-08/8.03-product-and-quotient-rules.md) | [Pending](../../chapter-08/code/check_section_8_03.py) | Pending | Pending |
