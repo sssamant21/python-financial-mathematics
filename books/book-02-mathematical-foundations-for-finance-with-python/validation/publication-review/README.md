@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 58 of 215 sections.** No chapter has final approval. Next is [6.4, Ordinary Annuities and Annuities Due](../../chapter-06/6.04-ordinary-annuities-and-annuities-due.md).
+**Detailed review covers 59 of 215 sections.** No chapter has final approval. Next is [6.5, Growing Payment Streams](../../chapter-06/6.05-growing-payment-streams.md).
 
 ## Section 1.1
 
@@ -828,15 +828,27 @@ Reviewed all eleven subsections and eight solutions. Verified convergence, signe
 | B2-176 · Range | A ratio of 1e−20 raised a domain error. Two scaled tails returned zero and an infinite sum returned infinity despite finite inputs. Reused Section 6.2 and applied scaling before float conversion. Explicitly reject unrepresentable results. |
 | B2-177 · Test coverage | Checked 264 partial sums, 1,056 signed remainder cases including expected underflow errors, 40 perpetuity values and 420 discounted tails using rational prefixes. Cleared 24 strict diagnostics and rejected optimized runs. |
 
+## Section 6.4
+
+[Lesson and references](../../chapter-06/6.04-ordinary-annuities-and-annuities-due.md) · [Tests](../../chapter-06/code/check_section_6_04.py) · [Execution evidence](../../chapter-06/validation/section-6.04.json)
+
+Reviewed all eleven subsections and eight solutions. Checked the payment dates and formulas against OpenStax, the expressions against Section 6.2 and numerical behavior against Python documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-178 · Present values | Direct discounting gives 288.3883 and 294.1561 at four decimal places. Replaced 288.3884 and 294.1562 and tested both rounded values. |
+| B2-179 · Payment domain | Distinguished signed repayment streams from loan advances. Explained negative rates, the zero-rate identity and both zero-period inverse cases. Verified 504 payment round trips. |
+| B2-180 · Intermediate range | A zero payment overflowed and a small immediate payment vanished. Applied scaling before float conversion. Verified 1,092 direct valuations, 546 Section 6.2 comparisons and four million-period checks. Cleared 21 strict diagnostics and rejected optimized runs. |
+
 ## Chapter 6 baseline
 
 [Linux runtime evidence](runtime-ch06.json) · [Strict diagnostics](strict-ch06.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there are 166 in Sections 6.4–6.10, which await detailed review. Sections 6.1–6.3 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there are 145 in Sections 6.5–6.10, which await detailed review. Sections 6.1–6.4 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
 
 ```sh
 for script in chapter-06/code/check_section_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-06/code/*6_0[123].py
+python -m mypy --strict chapter-06/code/*6_0[1234].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/section_*.py
 ```
 

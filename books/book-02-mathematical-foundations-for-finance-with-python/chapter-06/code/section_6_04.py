@@ -1,85 +1,77 @@
 """Section 6.4: ordinary annuities and annuities due."""
+from decimal import Context, Decimal, Overflow, localcontext
+from fractions import Fraction
 import math
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        x = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside finite float range") from exc
-    if not math.isfinite(x):
-        raise ValueError(f"{name} must be finite")
-    return x
+from section_6_02 import finite as finite, periods as periods
 
-def periods(value):
-    if type(value) is not int:
-        raise TypeError("periods must be an integer")
-    if value < 0:
-        raise ValueError("periods must be nonnegative")
-    return value
 
-def annuity_factor(rate, n, kind="pv"):
-    i = finite(rate, "rate")
-    n = periods(n)
-    if i <= -1:
-        raise ValueError("rate must exceed -1")
-    if kind not in ("pv", "fv"):
-        raise ValueError("kind must be pv or fv")
-    if n == 0:
-        return 0.0
-    if i == 0:
-        return float(n)
-    x = n * math.log1p(i)
-    value = (-math.expm1(-x) if kind == "pv" else math.expm1(x)) / i
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite annuity factor")
-    return value
-
-def annuity_value(payment, rate, n, kind="pv", timing="end"):
-    c = finite(payment, "payment")
-    i = finite(rate, "rate")
-    n = periods(n)
-    if timing not in ("end", "begin"):
-        raise ValueError("timing must be end or begin")
-    factor = annuity_factor(i, n, kind)
-    result = c * factor * (1 + i if timing == "begin" else 1)
-    if not math.isfinite(result):
-        raise OverflowError("nonfinite annuity value")
-    return result
-
-def payment_for_present_value(present_value, rate, n, timing="end"):
-    pv = finite(present_value, "present_value")
-    i = finite(rate, "rate")
-    n = periods(n)
-    if n == 0:
-        raise ValueError("cannot solve payment for zero periods")
-    if timing not in ("end", "begin"):
-        raise ValueError("timing must be end or begin")
-    factor = annuity_factor(i, n, "pv")
-    if timing == "begin":
-        factor *= 1 + i
-    result = pv / factor
-    if not math.isfinite(result):
-        raise OverflowError("nonfinite payment")
-    return result
-
-def direct_value(payment, rate, n, kind="pv", timing="end"):
-    """Independent finite-sum calculation for verification."""
-    c = finite(payment, "payment")
-    i = finite(rate, "rate")
-    n = periods(n)
-    if i <= -1:
+def _validate(rate: float, n: int, kind: str, timing: str) -> None:
+    periods(n)
+    if finite(rate, "rate") <= -1:
         raise ValueError("rate must exceed -1")
     if kind not in ("pv", "fv") or timing not in ("end", "begin"):
         raise ValueError("invalid valuation convention")
-    q = 1 + i
-    payment_times = range(1, n + 1) if timing == "end" else range(n)
-    exponents = ((-k if kind == "pv" else n - k) for k in payment_times)
-    value = math.fsum(c * q ** power for power in exponents)
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite direct value")
-    return value
+
+
+def _rounded(value: Decimal | Fraction) -> float:
+    result = float(value)
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise OverflowError("result outside usable float range")
+    return result
+
+
+def _calculate(amount: float, rate: float, n: int, kind: str,
+               timing: str, inverse: bool = False) -> float:
+    _validate(rate, n, kind, timing)
+    value = Decimal(finite(amount, "amount"))
+    if inverse and n == 0:
+        raise ValueError("no unique payment for zero periods")
+    if not n or not value:
+        return 0.0
+    # Scale or divide before rounding the factor to a float.
+    with localcontext(Context(prec=450)):
+        i = Decimal(rate)
+        q = 1 + i
+        try:
+            if not i:
+                factor = Decimal(n)
+            elif kind == "pv":
+                factor = (1 - q**(-n)) / i
+            else:
+                factor = (q**n - 1) / i
+            if timing == "begin":
+                factor *= q
+            return _rounded(value / factor if inverse else value * factor)
+        except Overflow as exc:
+            raise OverflowError("annuity exceeds working range") from exc
+
+
+def annuity_factor(rate: float, n: int, kind: str = "pv") -> float:
+    """Value of unit end payments."""
+    return _calculate(1, rate, n, kind, "end")
+
+
+def annuity_value(payment: float, rate: float, n: int, kind: str = "pv",
+                  timing: str = "end") -> float:
+    return _calculate(payment, rate, n, kind, timing)
+
+
+def payment_for_present_value(present_value: float, rate: float, n: int,
+                              timing: str = "end") -> float:
+    return _calculate(present_value, rate, n, "pv", timing, inverse=True)
+
+
+def direct_value(payment: float, rate: float, n: int, kind: str = "pv",
+                 timing: str = "end") -> float:
+    """Sum dated payments using exact fractions for short schedules."""
+    _validate(rate, n, kind, timing)
+    c = Fraction(finite(payment, "payment"))
+    q = 1 + Fraction(rate)
+    dates = range(1, n + 1) if timing == "end" else range(n)
+    horizon = 0 if kind == "pv" else n
+    return _rounded(sum((c * q**(horizon-k) for k in dates), Fraction(0)))
+
 
 if __name__ == "__main__":
     for timing in ("end", "begin"):

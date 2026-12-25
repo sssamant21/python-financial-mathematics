@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–5 and Sections 6.1–6.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–5 and Sections 6.1–6.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 6.1 | [Summation and Product Notation](../../chapter-06/6.01-summation-and-product-notation.md) | [Pass](../../chapter-06/code/check_section_6_01.py) | Pass | [Revised and checked](README.md#section-61) |
 | 6.2 | [Finite Geometric Sums](../../chapter-06/6.02-finite-geometric-sums.md) | [Pass](../../chapter-06/code/check_section_6_02.py) | Pass | [Revised and checked](README.md#section-62) |
 | 6.3 | [Infinite Geometric Series](../../chapter-06/6.03-infinite-geometric-series.md) | [Pass](../../chapter-06/code/check_section_6_03.py) | Pass | [Revised and checked](README.md#section-63) |
-| 6.4 | [Ordinary Annuities and Annuities Due](../../chapter-06/6.04-ordinary-annuities-and-annuities-due.md) | [Pass](../../chapter-06/code/check_section_6_04.py) | 21 | Pending |
+| 6.4 | [Ordinary Annuities and Annuities Due](../../chapter-06/6.04-ordinary-annuities-and-annuities-due.md) | [Pass](../../chapter-06/code/check_section_6_04.py) | Pass | [Revised and checked](README.md#section-64) |
 | 6.5 | [Growing Payment Streams](../../chapter-06/6.05-growing-payment-streams.md) | [Pass](../../chapter-06/code/check_section_6_05.py) | 20 | Pending |
 | 6.6 | [Perpetuities and Tail Conditions](../../chapter-06/6.06-perpetuities-and-tail-conditions.md) | [Pass](../../chapter-06/code/check_section_6_06.py) | 33 | Pending |
 | 6.7 | [Truncation and Approximation Error](../../chapter-06/6.07-truncation-and-approximation-error.md) | [Pass](../../chapter-06/code/check_section_6_07.py) | 31 | Pending |
