@@ -1,77 +1,102 @@
 """Section 7.5: exponential limits and continuous compounding."""
 import math
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        x = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside finite float range") from exc
-    if not math.isfinite(x):
-        raise ValueError(f"{name} must be finite")
-    return x
+from decimal import Context, Decimal, localcontext
+from section_7_02 import finite as finite
 
-def periodic_factor(nominal_rate, periods_per_year, years):
-    j = finite(nominal_rate, "nominal_rate")
+
+def _time(years: float) -> Decimal:
     t = finite(years, "years")
     if t < 0:
         raise ValueError("years must be nonnegative")
+    return Decimal(t)
+
+
+def _periodic(nominal_rate: float, periods_per_year: int, years: float
+              ) -> tuple[Decimal, Decimal]:
+    """Return log accumulation and the gap below continuous log accumulation."""
+    j = Decimal(finite(nominal_rate, "nominal_rate"))
+    t = _time(years)
     if type(periods_per_year) is not int:
         raise TypeError("periods_per_year must be an integer")
     if periods_per_year <= 0:
         raise ValueError("periods_per_year must be positive")
-    if 1+j/periods_per_year <= 0:
+    m = Decimal(periods_per_year)
+    if j <= m.copy_negate():
         raise ValueError("periodic base must be positive")
-    value = math.exp(periods_per_year*t*math.log1p(j/periods_per_year))
-    if not math.isfinite(value):
-        raise OverflowError("periodic accumulation overflow")
-    return value
+    if not j or not t:
+        return Decimal(0), Decimal(0)
+    u = j/m
+    if abs(u) < Decimal("0.01"):
+        # (u - ln(1+u))/u = u*(1/2 - u/3 + u**2/4 - ...).
+        series = Decimal(0)
+        for k in range(32, 1, -1):
+            series = Decimal(1)/k - u*series
+        gap = j*t*u*series
+        return j*t - gap, gap
+    log_factor = m*t*((m+j)/m).ln()
+    return log_factor, j*t - log_factor
 
-def continuous_factor(continuous_rate, years):
-    delta = finite(continuous_rate, "continuous_rate")
-    t = finite(years, "years")
-    if t < 0:
-        raise ValueError("years must be nonnegative")
-    value = math.exp(delta*t)
-    if not math.isfinite(value):
-        raise OverflowError("continuous accumulation overflow")
-    return value
 
-def effective_from_continuous(continuous_rate):
-    delta = finite(continuous_rate, "continuous_rate")
-    result = math.expm1(delta)
-    if not math.isfinite(result):
-        raise OverflowError("effective rate overflow")
+def _scaled_exp(exponent: Decimal, amount: float = 1.0) -> float:
+    if not amount:
+        return 0.0
+    # Even the smallest/largest nonzero float cannot offset these exponents.
+    if abs(exponent) > 2000:
+        raise OverflowError("result outside float range")
+    result = float(Decimal(amount)*exponent.exp())
+    if not math.isfinite(result) or not result:
+        raise OverflowError("result outside float range")
     return result
 
-def continuous_from_effective(effective_rate):
+
+def periodic_factor(nominal_rate: float, periods_per_year: int, years: float) -> float:
+    with localcontext(Context(prec=80)):
+        exponent, _ = _periodic(nominal_rate, periods_per_year, years)
+        return _scaled_exp(exponent)
+
+
+def continuous_factor(continuous_rate: float, years: float) -> float:
+    return present_value(1, -finite(continuous_rate, "continuous_rate"), years)
+
+
+def effective_from_continuous(continuous_rate: float) -> float:
+    result = math.expm1(finite(continuous_rate, "continuous_rate"))
+    if result <= -1:
+        raise OverflowError("effective rate rounds to -1")
+    return result
+
+
+def continuous_from_effective(effective_rate: float) -> float:
     rate = finite(effective_rate, "effective_rate")
     if rate <= -1:
         raise ValueError("effective rate must exceed -1")
     return math.log1p(rate)
 
-def continuous_discount(continuous_rate, years):
-    delta = finite(continuous_rate, "continuous_rate")
-    t = finite(years, "years")
-    if t < 0:
-        raise ValueError("years must be nonnegative")
-    value = math.exp(-delta*t)
-    if not math.isfinite(value):
-        raise OverflowError("discount factor overflow")
-    return value
 
-def present_value(amount, continuous_rate, years):
-    amount = finite(amount, "amount")
-    result = amount*continuous_discount(continuous_rate, years)
-    if not math.isfinite(result):
-        raise OverflowError("present value overflow")
-    return result
+def continuous_discount(continuous_rate: float, years: float) -> float:
+    return present_value(1, continuous_rate, years)
 
-def relative_error(nominal_rate, periods_per_year, years):
-    discrete = periodic_factor(nominal_rate, periods_per_year, years)
-    continuous = continuous_factor(nominal_rate, years)
-    return abs(discrete/continuous-1)
+
+def present_value(amount: float, continuous_rate: float, years: float) -> float:
+    cash = finite(amount, "amount")
+    delta = Decimal(finite(continuous_rate, "continuous_rate"))
+    with localcontext(Context(prec=80)):
+        return _scaled_exp(-delta*_time(years), cash)
+
+
+def relative_error(nominal_rate: float, periods_per_year: int, years: float) -> float:
+    with localcontext(Context(prec=80)):
+        _, gap = _periodic(nominal_rate, periods_per_year, years)
+        if not gap:
+            if nominal_rate and years:
+                raise OverflowError("relative error below float range")
+            return 0.0
+        result = -math.expm1(-float(gap))
+        if not result:
+            raise OverflowError("relative error below float range")
+        return result
+
 
 if __name__ == "__main__":
     for m in (1, 2, 4, 12, 365, 10000):

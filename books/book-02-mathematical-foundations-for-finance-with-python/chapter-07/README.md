@@ -1,6 +1,6 @@
 # Chapter 07 — Limits and Continuity
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.4.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.5.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -12,7 +12,7 @@
 | 7.2 | [One-Sided Limits](7.02-one-sided-limits.md) | Draft — examples validated |
 | 7.3 | [Continuity and Types of Discontinuity](7.03-continuity-and-types-of-discontinuity.md) | Draft — examples validated |
 | 7.4 | [Limits at Infinity and Asymptotes](7.04-limits-at-infinity-and-asymptotes.md) | Draft — examples validated |
-| 7.5 | [Exponential Limits and Continuous Compounding](7.05-exponential-limits-and-continuous-compounding.md) | Draft — Linux checks passed, detailed review pending |
+| 7.5 | [Exponential Limits and Continuous Compounding](7.05-exponential-limits-and-continuous-compounding.md) | Draft — examples validated |
 | 7.6 | [Important Small-Change Limits](7.06-important-small-change-limits.md) | Draft — Linux checks passed, detailed review pending |
 | 7.7 | [Intermediate Values and Root Existence](7.07-intermediate-values-and-root-existence.md) | Draft — Linux checks passed, detailed review pending |
 | 7.8 | [Numerical Investigation versus Proof](7.08-numerical-investigation-versus-proof.md) | Draft — Linux checks passed, detailed review pending |
@@ -48,6 +48,7 @@
 
 - [Continuous compounding lab](code/section_7_05.py)
 - [Reference checks](code/check_section_7_05.py)
+- [Runtime evidence](validation/section-7.05.json)
 
 ## Section 7.4 companion material
 
