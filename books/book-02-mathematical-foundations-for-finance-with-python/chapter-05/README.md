@@ -1,6 +1,6 @@
 # Chapter 05 — Sequences and Recurrences
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.6.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.7.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -14,7 +14,7 @@
 | 5.4 | [Closed Forms from Repeated Substitution](5.04-closed-forms-from-repeated-substitution.md) | Draft — examples validated |
 | 5.5 | [Fixed Points and Equilibria](5.05-fixed-points-and-equilibria.md) | Draft — examples validated |
 | 5.6 | [Convergence and Stability](5.06-convergence-and-stability.md) | Draft — examples validated |
-| 5.7 | [Variable Rates and Payment Schedules](5.07-variable-rates-and-payment-schedules.md) | Draft — Linux checks passed, detailed review pending |
+| 5.7 | [Variable Rates and Payment Schedules](5.07-variable-rates-and-payment-schedules.md) | Draft — examples validated |
 | 5.8 | [Withdrawal and Depletion Boundaries](5.08-withdrawal-and-depletion-boundaries.md) | Draft — Linux checks passed, detailed review pending |
 | 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](5.09-contribution-and-withdrawal-recurrence-engine.md) | Draft — Linux checks passed, detailed review pending |
 | 5.10 | [Exercises and Applied Problems](5.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
@@ -38,6 +38,7 @@
 
 - [Variable rates and payment schedules lab](code/section_5_07.py)
 - [Reference checks](code/check_section_5_07.py)
+- [Runtime evidence](validation/section-5.07.json)
 
 ## Section 5.6 companion material
 

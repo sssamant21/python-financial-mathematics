@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 51 of 215 sections.** No chapter has final approval. Next is [5.7, Variable Rates and Payment Schedules](../../chapter-05/5.07-variable-rates-and-payment-schedules.md).
+**Detailed review covers 52 of 215 sections.** No chapter has final approval. Next is [5.8, Withdrawal and Depletion Boundaries](../../chapter-05/5.08-withdrawal-and-depletion-boundaries.md).
 
 ## Section 1.1
 
@@ -733,15 +733,27 @@ Reviewed all eleven subsections and eight solutions. Verified the logarithmic in
 | B2-155 · Threshold calculation | The ratio of 1e−300 to 1e300 rounded to zero. Subtract logarithms and check both adjacent indices. Verified 1994 halvings, the near-one threshold at 6243314768165359 with a separate 180-digit check, and 96 rational reference cases. |
 | B2-156 · Scaling and tests | Reused Section 5.2 for scaled powers, checked 91 deviations, 91 shocks and 39 differences against Section 5.5. Rejected optimized checks and resolved 27 strict diagnostics. |
 
+## Section 5.7
+
+[Lesson and references](../../chapter-05/5.07-variable-rates-and-payment-schedules.md) · [Tests](../../chapter-05/code/check_section_5_07.py) · [Evidence](../../chapter-05/validation/section-5.07.json)
+
+Reviewed all eight subsections and eight worked solutions. Verified both weighted expansions, the 2.5544 timing difference and both ledger totals. Checked payment timing against OpenStax and input conversion against Python 3.12 documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-157 · Overdraft | At 1e16 and the next float above −1, withdrawing 1.5 produced zero despite insufficient funds. Carry rational balances and check before rounding. |
+| B2-158 · Reference calculation | The product formula lost a one-unit gain at a rate of 1e−16. Reused Section 5.4 and tested the order of returns. |
+| B2-159 · Reconciliation | Check the opening balance, row numbers and continuity. Tested 4,374 weighted balances, 1,458 reconciliations and Section 5.3 paths, and 729 Section 5.4 end balances. Cleared 13 strict diagnostics and rejected optimized checks. |
+
 ## Chapter 5 baseline
 
 [Runtime results](runtime-ch05.json) · [Strict diagnostics](strict-ch05.txt)
 
-All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there were 118. After 5.3 there were 106. After 5.4 there were 84. After 5.5 there were 66. After 5.6 there are 39 in Sections 5.7–5.10. Those four sections await detailed review. Sections 5.1–5.6 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
+All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there were 118. After 5.3 there were 106. After 5.4 there were 84. After 5.5 there were 66. After 5.6 there were 39. After 5.7 there are 26 in Sections 5.8–5.10. Those three sections await detailed review. Sections 5.1–5.7 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
 
 ```sh
 for script in chapter-05/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-05/code/*5_0[123456].py
+python -m mypy --strict chapter-05/code/*5_0[1234567].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-05/code/section_*.py
 ```
 
