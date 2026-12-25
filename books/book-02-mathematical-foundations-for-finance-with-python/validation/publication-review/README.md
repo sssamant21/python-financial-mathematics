@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 53 of 215 sections.** No chapter has final approval. Next is [5.9, Chapter Project — Contribution and Withdrawal Recurrence Engine](../../chapter-05/5.09-contribution-and-withdrawal-recurrence-engine.md).
+**Detailed review covers 54 of 215 sections.** No chapter has final approval. Next is [5.10, Exercises and Applied Problems](../../chapter-05/5.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -757,15 +757,27 @@ Reviewed all eleven subsections and eight solutions. Confirmed the 109.1305 thir
 | B2-161 · Rounding | A rate of −1e−20 allowed a full withdrawal of 1 from 1. Compare rational amounts before rounding for display. Checked 16 exact depletion schedules at positive and negative rates. |
 | B2-162 · Failure index | Float division could overflow or cross an integer. Use exact floor division and distinguish exhaustion from failure. Verified 410 integer boundaries and extreme ratios. Cleared nine strict diagnostics and rejected optimized test runs. |
 
+## Section 5.9
+
+[Project and references](../../chapter-05/5.09-contribution-and-withdrawal-recurrence-engine.md) · [Tests](../../chapter-05/code/check_section_5_09.py) · [Evidence](../../chapter-05/validation/section-5.09.json)
+
+Reviewed all ten subsections, three scenarios and eight worked answers. Verified both product formulas and the applied-flow identity. Checked timing against OpenStax and fraction and data class semantics against Python 3.12 documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-163 · Feasibility | The engine accepted a withdrawal of 1 from 1 after a loss at rate −1e−20. Carry rational values and decide before rounding. Matched 432 withdrawal-only cases against Section 5.8. |
+| B2-164 · Reference and timing | Replaced repeated float products with backward rational weights. Compared 1,458 unrestricted paths against Section 5.7 and checked 1,458 restricted results using only executed periods and flows. |
+| B2-165 · Ledger integrity | Recorded timing, protected rows from mutation and checked continuity, rejection status and closing balance. Tested altered results and the additional contribution of 50. Cleared 15 strict diagnostics and rejected optimized checks. |
+
 ## Chapter 5 baseline
 
 [Runtime results](runtime-ch05.json) · [Strict diagnostics](strict-ch05.txt)
 
-All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there were 118. After 5.3 there were 106. After 5.4 there were 84. After 5.5 there were 66. After 5.6 there were 39. After 5.7 there were 26. After 5.8 there are 17 in Sections 5.9–5.10. Those two sections await detailed review. Sections 5.1–5.8 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
+All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there were 118. After 5.3 there were 106. After 5.4 there were 84. After 5.5 there were 66. After 5.6 there were 39. After 5.7 there were 26. After 5.8 there were 17. After 5.9 two remain in Section 5.10, which awaits detailed review. Sections 5.1–5.9 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
 
 ```sh
 for script in chapter-05/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-05/code/*5_0[12345678].py
+python -m mypy --strict chapter-05/code/*5_0[123456789].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-05/code/section_*.py
 ```
 

@@ -1,6 +1,12 @@
 """Section 5.9: contribution and withdrawal recurrence engine."""
 from dataclasses import dataclass
 import math
+from collections.abc import Iterable, Mapping
+from fractions import Fraction
+from types import MappingProxyType
+
+Row = Mapping[str, float]
+
 
 @dataclass(frozen=True)
 class Period:
@@ -11,10 +17,11 @@ class Period:
 class EngineResult:
     initial: float
     closing: float
-    ledger: tuple
+    ledger: tuple[Row, ...]
     first_rejected: int | None
+    timing: str = "end"
 
-def finite(value, name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -23,9 +30,9 @@ def finite(value, name):
         raise ValueError(f"{name} outside finite range") from exc
     if not math.isfinite(x):
         raise ValueError(f"{name} must be finite")
-    return x
+    return value  # Preserve exact integers after checking display range.
 
-def normalize(periods):
+def normalize(periods: Iterable[Period]) -> tuple[Period, ...]:
     result = []
     for p in periods:
         if not isinstance(p, Period):
@@ -37,7 +44,15 @@ def normalize(periods):
         result.append(Period(rate, flow))
     return tuple(result)
 
-def run_engine(initial, periods, timing="end", allow_negative=True):
+def display(value: Fraction) -> float:
+    rounded = float(value)
+    if rounded == 0 and value:
+        raise OverflowError("nonzero value below display range")
+    return rounded
+
+
+def run_engine(initial: float, periods: Iterable[Period], timing: str = "end",
+               allow_negative: bool = True) -> EngineResult:
     opening = finite(initial, "initial")
     if timing not in ("end", "begin"):
         raise ValueError("timing must be end or begin")
@@ -45,65 +60,76 @@ def run_engine(initial, periods, timing="end", allow_negative=True):
         raise TypeError("allow_negative must be bool")
     if not allow_negative and opening < 0:
         raise ValueError("negative initial balance")
-    periods = normalize(periods)
-    balance, ledger, rejected = opening, [], None
-    for index, period in enumerate(periods, 1):
+    balance = Fraction(opening)
+    ledger: list[Row] = []
+    rejected = None
+    for index, period in enumerate(normalize(periods), 1):
         start = balance
-        q = 1 + period.rate
-        requested = period.cash_flow
+        rate = Fraction(period.rate)
+        requested = Fraction(period.cash_flow)
+        available = start * (1 + rate) if timing == "end" else start
+        accepted = allow_negative or available + requested >= 0
+        applied = requested if accepted else Fraction(0)
         if timing == "end":
-            interest = start * period.rate
-            available = start * q
-            if not math.isfinite(available):
-                raise OverflowError("nonfinite available balance")
-            feasible = allow_negative or requested >= 0 or available + requested >= 0
-            applied = requested if feasible else 0.0
-            balance = available + applied
+            interest = start * rate
         else:
-            available = start
-            feasible = allow_negative or requested >= 0 or available + requested >= 0
-            applied = requested if feasible else 0.0
-            # Reject immediately before growth; no interest is credited
-            # for an unprocessed period.
-            interest = (start + applied) * period.rate if feasible else 0.0
-            balance = (start + applied) * q if feasible else start
-        if not math.isfinite(balance) or not math.isfinite(interest):
-            raise OverflowError("nonfinite period result")
-        rounding_adjustment = math.fsum((balance,-start,-applied,-interest))
-        ledger.append({
-            "period": index, "opening": start, "rate": period.rate,
-            "requested": requested, "applied": applied,
-            "interest": interest, "closing": balance,
-            "accepted": feasible,
-            "rounding_adjustment": rounding_adjustment,
-        })
-        if not feasible:
+            interest = (start + applied) * rate if accepted else Fraction(0)
+        balance = start + interest + applied
+        before, after, earned = display(start), display(balance), display(interest)
+        residual = Fraction(after) - Fraction(before) - Fraction(earned) - applied
+        row: dict[str, float] = {
+            "period": index, "opening": before, "rate": period.rate,
+            "requested": period.cash_flow, "applied": period.cash_flow if accepted else 0,
+            "interest": earned, "closing": after, "accepted": accepted,
+            "rounding_adjustment": float(residual),
+        }
+        ledger.append(MappingProxyType(row))
+        if not accepted:
             rejected = index
             break
-    return EngineResult(opening, balance, tuple(ledger), rejected)
+    return EngineResult(display(Fraction(opening)), display(balance), tuple(ledger),
+                        rejected, timing)
 
-def reconcile(result):
-    """Return balance change and rounded interest/flow/adjustment components."""
-    change = result.closing - result.initial
-    components = math.fsum(row["interest"] for row in result.ledger)
-    components += math.fsum(row["applied"] for row in result.ledger)
-    components = math.fsum((components,math.fsum(row.get("rounding_adjustment",0.0) for row in result.ledger)))
-    return change, components
 
-def closed_form_reference(initial, periods, timing="end"):
-    """Independent product/sum reference for unrestricted schedules."""
-    start = finite(initial, "initial")
+def reconcile(result: EngineResult) -> tuple[float, float]:
+    """Check ledger continuity and return observed and component changes."""
+    previous = result.initial
+    total = Fraction(0)
+    for n, row in enumerate(result.ledger, 1):
+        if row["period"] != n or row["opening"] != previous:
+            raise ValueError("broken ledger sequence")
+        failed = n == result.first_rejected
+        if failed and n != len(result.ledger):
+            raise ValueError("rows after rejection")
+        if row["accepted"] != (not failed) or row["applied"] != (0 if failed else row["requested"]):
+            raise ValueError("inconsistent payment status")
+        if failed and result.timing == "begin" and row["interest"] != 0:
+            raise ValueError("growth after opening rejection")
+        for key in ("interest", "applied", "rounding_adjustment"):
+            total += Fraction(row[key])
+        previous = row["closing"]
+    if previous != result.closing or (result.first_rejected is not None
+            and not 1 <= result.first_rejected <= len(result.ledger)):
+        raise ValueError("inconsistent result")
+    return float(Fraction(result.closing) - Fraction(result.initial)), float(total)
+
+
+def closed_form_reference(initial: float, periods: Iterable[Period],
+                          timing: str = "end") -> float:
+    """Accumulate payment weights backward for unrestricted schedules."""
+    start = Fraction(finite(initial, "initial"))
     if timing not in ("end", "begin"):
         raise ValueError("timing must be end or begin")
-    periods = normalize(periods)
-    factors = tuple(1 + p.rate for p in periods)
-    result = start * math.prod(factors)
-    for k, period in enumerate(periods):
-        result += period.cash_flow * math.prod(
-            factors[k + 1:] if timing == "end" else factors[k:])
-    if not math.isfinite(result):
-        raise OverflowError("nonfinite reference balance")
-    return result
+    weight, total = Fraction(1), Fraction(0)
+    for period in reversed(normalize(periods)):
+        factor = 1 + Fraction(period.rate)
+        if timing == "begin":
+            weight *= factor
+        total += Fraction(period.cash_flow) * weight
+        if timing == "end":
+            weight *= factor
+    return display(start * weight + total)
+
 
 if __name__ == "__main__":
     scenario = (Period(0.02, 100), Period(-0.01, -50), Period(0.03, 0))

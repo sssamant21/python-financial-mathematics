@@ -59,7 +59,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 5.6 | [Convergence and Stability](../../chapter-05/5.06-convergence-and-stability.md) | [Pass](../../chapter-05/code/check_section_5_06.py) | Pass | [Revised and checked](README.md#section-56) |
 | 5.7 | [Variable Rates and Payment Schedules](../../chapter-05/5.07-variable-rates-and-payment-schedules.md) | [Pass](../../chapter-05/code/check_section_5_07.py) | Pass | [Revised and checked](README.md#section-57) |
 | 5.8 | [Withdrawal and Depletion Boundaries](../../chapter-05/5.08-withdrawal-and-depletion-boundaries.md) | [Pass](../../chapter-05/code/check_section_5_08.py) | Pass | [Revised and checked](README.md#section-58) |
-| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](../../chapter-05/5.09-contribution-and-withdrawal-recurrence-engine.md) | [Pass](../../chapter-05/code/check_section_5_09.py) | 15 | Pending |
+| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](../../chapter-05/5.09-contribution-and-withdrawal-recurrence-engine.md) | [Pass](../../chapter-05/code/check_section_5_09.py) | Pass | [Revised and checked](README.md#section-59) |
 | 5.10 | [Exercises and Applied Problems](../../chapter-05/5.10-exercises-and-applied-problems.md) | [Pass](../../chapter-05/code/check_section_5_10.py) | 2 | Pending |
 | 6.1 | [Summation and Product Notation](../../chapter-06/6.01-summation-and-product-notation.md) | [Pending](../../chapter-06/code/check_section_6_01.py) | Pending | Pending |
 | 6.2 | [Finite Geometric Sums](../../chapter-06/6.02-finite-geometric-sums.md) | [Pending](../../chapter-06/code/check_section_6_02.py) | Pending | Pending |

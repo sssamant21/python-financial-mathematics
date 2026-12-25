@@ -1,6 +1,6 @@
 # Chapter 05 — Sequences and Recurrences
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.8.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.9.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -16,7 +16,7 @@
 | 5.6 | [Convergence and Stability](5.06-convergence-and-stability.md) | Draft — examples validated |
 | 5.7 | [Variable Rates and Payment Schedules](5.07-variable-rates-and-payment-schedules.md) | Draft — examples validated |
 | 5.8 | [Withdrawal and Depletion Boundaries](5.08-withdrawal-and-depletion-boundaries.md) | Draft — examples validated |
-| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](5.09-contribution-and-withdrawal-recurrence-engine.md) | Draft — Linux checks passed, detailed review pending |
+| 5.9 | [Chapter Project — Contribution and Withdrawal Recurrence Engine](5.09-contribution-and-withdrawal-recurrence-engine.md) | Draft — examples validated |
 | 5.10 | [Exercises and Applied Problems](5.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 ## Section 5.10 companion material
@@ -28,6 +28,7 @@
 
 - [Contribution and withdrawal recurrence engine](code/section_5_09.py)
 - [Reference checks](code/check_section_5_09.py)
+- [Runtime evidence](validation/section-5.09.json)
 
 ## Section 5.8 companion material
 
