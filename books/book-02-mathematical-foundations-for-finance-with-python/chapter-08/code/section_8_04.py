@@ -1,11 +1,12 @@
 """Section 8.4: chain rule and financial sensitivity."""
 import math
+from collections.abc import Callable
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 from fractions import Fraction
 from section_8_01 import _scaled_pv
 from section_8_01 import centered_difference as _centered_difference
 
-def finite(value, name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -16,14 +17,14 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def chain_derivative(outer_derivative, inner, inner_derivative, x):
+def chain_derivative(outer_derivative: Callable[[float], float], inner: Callable[[float], float], inner_derivative: Callable[[float], float], x: float) -> float:
     if not all(callable(fn) for fn in (outer_derivative, inner, inner_derivative)):
         raise TypeError("all function arguments must be callable")
     x = finite(x, "x")
     result = finite(outer_derivative(finite(inner(x), "inner(x)")), "outer derivative") * finite(inner_derivative(x), "inner derivative")
     return finite(result, "chain derivative")
 
-def nested_power_derivative(x):
+def nested_power_derivative(x: float) -> float:
     x = finite(x, "x")
     if x == 0:
         return x
@@ -36,23 +37,23 @@ def nested_power_derivative(x):
         raise OverflowError("nested derivative overflow")
     return result
 
-def rate_from_factor(z):
+def rate_from_factor(z: float) -> float:
     return 0.03+0.002*finite(z, "factor")
 
-def _variable_rate_inputs(amount, years, factor):
+def _variable_rate_inputs(amount: float, years: float, factor: float) -> tuple[float, float, float]:
     c, t, z = finite(amount, "amount"), finite(years, "years"), finite(factor, "factor")
     if c < 0 or t < 0:
         raise ValueError("amount and years must be nonnegative")
     # Retain the public affine-rate helper's two binary64 roundings.
     return c, t, rate_from_factor(z)
 
-def variable_rate_pv(amount, years, factor):
+def variable_rate_pv(amount: float, years: float, factor: float) -> float:
     c, t, rate = _variable_rate_inputs(amount, years, factor)
     if c == 0 or t == 0:
         return c
     return _scaled_pv(Fraction(c), -Fraction(t)*Fraction(rate))
 
-def variable_rate_pv_derivative(amount, years, factor):
+def variable_rate_pv_derivative(amount: float, years: float, factor: float) -> float:
     t = finite(years, "years")
     c, t, rate = _variable_rate_inputs(amount, t, factor)
     if c == 0 or t == 0:
@@ -61,10 +62,10 @@ def variable_rate_pv_derivative(amount, years, factor):
     coefficient = -Fraction(t)*Fraction(c)*Fraction(0.002)
     return _scaled_pv(coefficient, -Fraction(t)*Fraction(rate))
 
-def nominal_rate(z):
+def nominal_rate(z: float) -> float:
     return 0.04+0.001*finite(z, "factor")
 
-def _discrete_inputs(principal, periods_per_year, years, factor):
+def _discrete_inputs(principal: float, periods_per_year: int, years: float, factor: float) -> tuple[float, float, float]:
     p, t, z = finite(principal, "principal"), finite(years, "years"), finite(factor, "factor")
     if type(periods_per_year) is not int or periods_per_year < 1:
         raise ValueError("periods_per_year must be a positive integer")
@@ -83,18 +84,18 @@ def _discrete_inputs(principal, periods_per_year, years, factor):
         raise ValueError("compounding base must be positive")
     return p, t, base
 
-def _discrete_result(value):
+def _discrete_result(value: Fraction | Decimal) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
         raise ValueError("FV result outside finite float range") from exc
     return finite(result, "FV result")
 
-def _scaled_discrete(coefficient, base, exponent):
+def _scaled_discrete(coefficient: Fraction, base: float, exponent: Fraction) -> float:
     if base == 1 or exponent == 0:
         return _discrete_result(coefficient)
     with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(value):
+        def dec(value: Fraction) -> Decimal:
             return Decimal(value.numerator)/Decimal(value.denominator)
         log_power = dec(exponent)*Decimal.from_float(base).ln()
         # Nonzero coefficients here lie between 2^-2158 and 2^2039.
@@ -105,14 +106,14 @@ def _scaled_discrete(coefficient, base, exponent):
             return 0.0
         return _discrete_result(dec(coefficient)*log_power.exp())
 
-def discrete_future_value(principal, periods_per_year, years, factor):
+def discrete_future_value(principal: float, periods_per_year: int, years: float, factor: float) -> float:
     p, t, base = _discrete_inputs(principal, periods_per_year, years, factor)
     if p == 0 or t == 0:
         return p
     exponent = Fraction(periods_per_year)*Fraction(t)
     return _scaled_discrete(Fraction(p), base, exponent)
 
-def discrete_future_value_derivative(principal, periods_per_year, years, factor):
+def discrete_future_value_derivative(principal: float, periods_per_year: int, years: float, factor: float) -> float:
     p, t, base = _discrete_inputs(principal, periods_per_year, years, factor)
     if p == 0 or t == 0:
         return p*t*0.001
@@ -120,7 +121,7 @@ def discrete_future_value_derivative(principal, periods_per_year, years, factor)
     coefficient = Fraction(p)*Fraction(t)*Fraction(0.001)
     return _scaled_discrete(coefficient, base, exponent)
 
-def price(t):
+def price(t: float) -> float:
     t = finite(t, "time")
     if t <= -50:
         raise ValueError("price model requires t > -50")
@@ -134,13 +135,13 @@ def price(t):
         raise OverflowError("price overflow")
     return result
 
-def log_price_growth(t):
+def log_price_growth(t: float) -> float:
     t = finite(t, "time")
     if t <= -50:
         raise ValueError("price model requires t > -50")
     return 0.06/(1+0.02*t)
 
-def centered_difference(function, x, step=1e-4):
+def centered_difference(function: Callable[[float], float], x: float, step: float = 1e-4) -> float:
     # Retain this entry point's callable-before-controls validation precedence.
     if not callable(function):
         raise TypeError("function must be callable")

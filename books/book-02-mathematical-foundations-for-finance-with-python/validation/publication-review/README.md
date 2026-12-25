@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 78 of 215 sections.** No chapter has final approval. Next is [8.4, The Chain Rule](../../chapter-08/8.04-the-chain-rule.md).
+**Detailed review covers 79 of 215 sections.** No chapter has final approval. Next is [8.5, Exponential and Logarithmic Derivatives](../../chapter-08/8.05-exponential-and-logarithmic-derivatives.md).
 
 ## Section 1.1
 
@@ -1090,14 +1090,26 @@ Reviewed nine numbered parts, four numerical notes and ten solutions. Checked di
 | B2-236 · Revenue precision | Immediately below 400 units the old result was about 1.14 × 10⁻¹¹ versus 6.82 × 10⁻¹² from the stated price rule. Used exact fractional coefficients and tested adjacent floats. |
 | B2-237 · Coverage | Passed 1,025 rational derivative comparisons, 401 quantities, 400 unit changes and 115 range and callback cases. Cleared 56 diagnostics. |
 
+## Section 8.4
+
+[Lesson and references](../../chapter-08/8.04-the-chain-rule.md) · [Tests](../../chapter-08/code/check_section_8_04.py) · [Execution evidence](../../chapter-08/validation/section-8.04.json)
+
+Reviewed ten numbered parts, six numerical notes and ten answers. Checked the chain rule and exponential and logarithmic compositions against OpenStax. Reconciled conventions with Sections 7.5 and 7.6.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-238 · Derivation | Defined the remainder at zero explicitly and justified the inner increment limit. Added a constant-inner-function test. |
+| B2-239 · Financial interpretation | Compared a 20-basis-point move with local PV sensitivity, computed monthly FV and sensitivity for a 10-basis-point factor loading and clarified fractional accrual. |
+| B2-240 · Coverage | Passed 513 expanded polynomial comparisons, 130 composite derivatives, 128 financial checks with 120-digit references and 377 supplementary checks. Cleared 47 diagnostics. |
+
 ## Chapter 8 baseline
 
 [Linux runtime evidence](runtime-ch08.json) · [Strict diagnostics](strict-ch08.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there are 362 in Sections 8.4–8.10, which await detailed review. Sections 8.1–8.3 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there are 315 in Sections 8.5–8.10, which await detailed review. Sections 8.1–8.4 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-08/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-08/code/*8_0[123].py
+    python -m mypy --strict chapter-08/code/*8_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_*.py
 
 ## Remaining gates
