@@ -1,6 +1,6 @@
 # Chapter 08 — Derivatives and Differentiation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 8.1–8.9.
+**Manuscript status:** All ten sections are drafts. Detailed review covers all ten sections.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -17,12 +17,13 @@
 | 8.7 | [Implicit Differentiation](8.07-implicit-differentiation.md) | Draft — examples validated |
 | 8.8 | [Numerical Derivatives and Step Selection](8.08-numerical-derivatives-and-step-selection.md) | Draft — examples validated |
 | 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](8.09-analytic-and-numerical-derivative-comparator.md) | Draft — examples validated |
-| 8.10 | [Exercises and Applied Problems](8.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
+| 8.10 | [Exercises and Applied Problems](8.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 8.10 companion material
 
 - [Chapter assessment lab](code/section_8_10.py)
 - [Independent acceptance checks](code/check_section_8_10.py)
+- [Runtime evidence](validation/section-8.10.json)
 
 ## Section 8.9 companion material
 
@@ -80,6 +81,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch08.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
+All ten labs and all ten [reference scripts](../validation/publication-review/runtime-ch08.json) passed on Linux. [Strict type checks](../validation/publication-review/strict-ch08.txt) passed for all 20 teaching and reference files. Windows execution, independent review and canonical approval remain pending.
 
 **Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

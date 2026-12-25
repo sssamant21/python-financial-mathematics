@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 84 of 215 sections.** No chapter has final approval. Next is [8.10, Exercises and Applied Problems](../../chapter-08/8.10-exercises-and-applied-problems.md).
+**Detailed review covers 85 of 215 sections.** No chapter has final approval. Next is [9.1, Absolute and Relative Sensitivity](../../chapter-09/9.01-absolute-and-relative-sensitivity.md).
 
 ## Section 1.1
 
@@ -1162,15 +1162,26 @@ Reviewed eleven numbered parts and ten tasks. Checked formulas against Driscoll 
 | B2-254 · Experiment coverage | Added --full for both profit points and five steps. Replaced placeholders with measured results. 92 of 125 estimates met the default tolerances. Retained the 33 misses to illustrate truncation and cancellation. |
 | B2-255 · Reporting | Clarified time domains and second-order tolerance units. Checked JSON round trips and error fields. Passed 235 supplementary checks and rejected both optimized modes. Cleared 65 local diagnostics. |
 
+## Section 8.10
+
+[Lesson and references](../../chapter-08/8.10-exercises-and-applied-problems.md) · [Tests](../../chapter-08/code/check_section_8_10.py) · [Execution evidence](../../chapter-08/validation/section-8.10.json)
+
+Reviewed all 25 exercises and solutions across four parts. Checked the chain rule against OpenStax Calculus Volume 3 §4.5 and convergence against Driscoll and Braun §5.5.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-256 · Assessment coverage | Exercise 24 now contrasts fixed and rate-dependent payments. Verified the total derivative by a centered difference. Clarified the starting rate for Exercise 11 and the expansion assumed in Exercise 20. |
+| B2-257 · Verification protocol | Exercise 25 now gives a three-step comparison with explicit tolerances. Confirmed the coarse step misses and both smaller steps pass using Section 8.9. |
+| B2-258 · Regression coverage | Checked all 201 integer quantities, 12 cash-flow results and 202 supplementary predicates. Both optimized modes rejected. Verified all ten section evidence records against local file hashes. |
+
 ## Chapter 8 baseline
 
 [Linux runtime evidence](runtime-ch08.json) · [Strict diagnostics](strict-ch08.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there were 315. After 8.5 there were 274. After 8.6 there were 215. After 8.7 there were 164. After 8.8 there were 106. After 8.9 there are 41 in Section 8.10, which awaits detailed review. Sections 8.1–8.9 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 533 strict diagnostics. Section 8.1 removed 52 local diagnostics and 24 in callers of shared helpers, leaving 457. After 8.2 there were 418. After 8.3 there were 362. After 8.4 there were 315. After 8.5 there were 274. After 8.6 there were 215. After 8.7 there were 164. After 8.8 there were 106. After 8.9 there were 41. Section 8.10 cleared the remaining 41. All ten labs ran on Linux and all 20 teaching and reference files passed strict mypy. Windows and independent review remain pending.
 
-    for script in chapter-08/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-08/code/*8_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_*.py
+    for script in chapter-08/code/section_8_*.py chapter-08/code/check_section_8_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_8_*.py chapter-08/code/check_section_8_*.py
 
 ## Remaining gates
 
