@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 5.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 46 of 215 sections.** No chapter has final approval. Next is [5.2, Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md).
+**Detailed review covers 47 of 215 sections.** No chapter has final approval. Next is [5.3, First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md).
 
 ## Section 1.1
 
@@ -673,15 +673,27 @@ Reviewed 5.1.1–5.1.10 and all eight worked solutions against the [earlier cove
 | B2-140 · Range and timing | A two-period grid with step 10³⁰⁸ returned infinity. Validate finite increasing grids. Direct powers caused overflow and division by zero for 1100-period discounts with representable answers. Discount backward and use controlled decimal intermediates. Verified both extremes and a cancellation case. |
 | B2-141 · Independent checks | Compared 48 balances, four discounted sums and 765 grid points with exact rational values. Verified rejection of optimized modes after reproducing false success under -O. Resolved all 17 teaching module diagnostics. |
 
+## Section 5.2
+
+[Lesson and sources](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) · [Tests](../../chapter-05/code/check_section_5_02.py) · [Execution evidence](../../chapter-05/validation/section-5.02.json)
+
+Reviewed 5.2.1–5.2.9 and all eight worked answers against the [earlier coverage map](../coverage-chapter-05.md). Checked finite sums against OpenStax Precalculus §§11.2 and 11.4, annuity timing against Principles of Finance §8.2 and small changes against Python 3.12 math documentation. Verified both sum derivations, term indices and the zero-rate limit.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-142 · Definitions and timing | Corrected the increasing contribution example and distinguished constant signed differences from equal magnitudes. Specified empty sums, zero ratios, alternating signs, the opening balance and the extra period earned by beginning payments. |
+| B2-143 · Intermediate range | A one-term sum starting at 10³⁰⁸ returned infinity. A first term of 10⁻³⁰⁰ doubled 1100 times overflowed before scaling. Used rational arithmetic and wider decimal intermediates. Tested small deposits, zero principal and genuinely unrepresentable outputs. |
+| B2-144 · Independent checks | Verified 840 term and sum comparisons and 147 deposit valuations against fraction recurrences. Matched 147 balances from Section 5.1. Tested the interest correction on one million payments at ±10⁻¹⁶. Verified refusal under -O and -OO after reproducing false success. Resolved 24 strict diagnostics. |
+
 ## Chapter 5 baseline
 
 [Runtime results](runtime-ch05.json) · [Strict diagnostics](strict-ch05.txt)
 
-All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there are 142 in Sections 5.2–5.10. Those nine sections await detailed review. Section 5.1 and its checker pass strict mypy 2.5.0. Windows execution and independent review remain open.
+All ten reference scripts and three recurrence tests passed on Linux. The ten teaching modules began with 159 strict diagnostics. After 5.1 there were 142. After 5.2 there are 118 in Sections 5.3–5.10. Those eight sections await detailed review. Sections 5.1 and 5.2 and their checkers pass strict mypy 2.5.0. Windows execution and independent review remain open.
 
 ```sh
 for script in chapter-05/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-05/code/*5_01.py
+python -m mypy --strict chapter-05/code/*5_0[12].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-05/code/section_*.py
 ```
 

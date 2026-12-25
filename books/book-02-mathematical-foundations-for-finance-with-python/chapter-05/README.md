@@ -1,6 +1,6 @@
 # Chapter 05 — Sequences and Recurrences
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Section 5.1.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 5.1–5.2.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -9,7 +9,7 @@
 | Section | Title | Status |
 |---|---|---|
 | 5.1 | [Sequences and Time Indexing](5.01-sequences-and-time-indexing.md) | Draft — examples validated |
-| 5.2 | [Arithmetic and Geometric Sequences](5.02-arithmetic-and-geometric-sequences.md) | Draft — Linux checks passed, detailed review pending |
+| 5.2 | [Arithmetic and Geometric Sequences](5.02-arithmetic-and-geometric-sequences.md) | Draft — examples validated |
 | 5.3 | [First-Order Balance Recurrences](5.03-first-order-balance-recurrences.md) | Draft — Linux checks passed, detailed review pending |
 | 5.4 | [Closed Forms from Repeated Substitution](5.04-closed-forms-from-repeated-substitution.md) | Draft — Linux checks passed, detailed review pending |
 | 5.5 | [Fixed Points and Equilibria](5.05-fixed-points-and-equilibria.md) | Draft — Linux checks passed, detailed review pending |
@@ -63,6 +63,7 @@
 
 - [Arithmetic and geometric sequence lab](code/section_5_02.py)
 - [Reference checks](code/check_section_5_02.py)
+- [Runtime evidence](validation/section-5.02.json)
 
 ## Section 5.1 companion material
 

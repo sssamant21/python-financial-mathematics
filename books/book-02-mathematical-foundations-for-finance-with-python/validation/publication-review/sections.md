@@ -52,7 +52,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](../../chapter-04/4.09-growth-and-rate-conversion-explorer.md) | [Pass](../../chapter-04/code/check_section_4_09.py) | Pass | [Revised and checked](README.md#section-49) |
 | 4.10 | [Exercises and Applied Problems](../../chapter-04/4.10-exercises-and-applied-problems.md) | [Pass](../../chapter-04/code/check_section_4_10.py) | Pass | [Revised and checked](README.md#section-410) |
 | 5.1 | [Sequences and Time Indexing](../../chapter-05/5.01-sequences-and-time-indexing.md) | [Pass](../../chapter-05/code/check_section_5_01.py) | Pass | [Revised and checked](README.md#section-51) |
-| 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pass](../../chapter-05/code/check_section_5_02.py) | 24 | Pending |
+| 5.2 | [Arithmetic and Geometric Sequences](../../chapter-05/5.02-arithmetic-and-geometric-sequences.md) | [Pass](../../chapter-05/code/check_section_5_02.py) | Pass | [Revised and checked](README.md#section-52) |
 | 5.3 | [First-Order Balance Recurrences](../../chapter-05/5.03-first-order-balance-recurrences.md) | [Pass](../../chapter-05/code/check_section_5_03.py) | 12 | Pending |
 | 5.4 | [Closed Forms from Repeated Substitution](../../chapter-05/5.04-closed-forms-from-repeated-substitution.md) | [Pass](../../chapter-05/code/check_section_5_04.py) | 22 | Pending |
 | 5.5 | [Fixed Points and Equilibria](../../chapter-05/5.05-fixed-points-and-equilibria.md) | [Pass](../../chapter-05/code/check_section_5_05.py) | 18 | Pending |
