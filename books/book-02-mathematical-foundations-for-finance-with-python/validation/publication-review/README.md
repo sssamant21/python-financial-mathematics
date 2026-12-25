@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 66 of 215 sections.** No chapter has final approval. Next is [7.2, One-Sided Limits](../../chapter-07/7.02-one-sided-limits.md).
+**Detailed review covers 67 of 215 sections.** No chapter has final approval. Next is [7.3, Continuity and Types of Discontinuity](../../chapter-07/7.03-continuity-and-types-of-discontinuity.md).
 
 ## Section 1.1
 
@@ -936,14 +936,26 @@ Reviewed ten parts and eight worked answers. Checked domain assumptions, limit l
 | B2-200 · Sampling | Sampling 3 with step 1 incorrectly returned 4 at the hole. A large step also produced infinity. Evaluate the original function and reject invalid samples. |
 | B2-201 · Annuity accuracy | A million payments at 1e−16 lost 0.00005. Two payments at 1e200 overflowed unnecessarily. Used a decimal recurrence and fallback. Passed 1,056 rational comparisons and four million-period checks. |
 
+## Section 7.2
+
+[Lesson and references](../../chapter-07/7.02-one-sided-limits.md) · [Tests](../../chapter-07/code/check_section_7_02.py) · [Execution evidence](../../chapter-07/validation/section-7.02.json)
+
+Reviewed eleven parts and eight worked answers. Checked the directional definitions and two-sided criterion against OpenStax and floating-point neighbors against Python documentation.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-202 · Domains | Required arbitrarily close domain inputs on the requested side. Explained the two-sided criterion and proved the square-root endpoint result with δ = ε². |
+| B2-203 · Thresholds | Distinguished the real-input fee function from whole-cent transactions. Checked the exact cutoffs and adjacent floats at 5 and 1,000. |
+| B2-204 · Lab | Two-sided sampling failed for the square root at zero and accepted nonfinite coordinates and results. Added directional sampling and range checks. Passed 320 exact samples and 40 endpoint checks, cleared 13 diagnostics and protected tests from disabled assertions. |
+
 ## Chapter 7 baseline
 
 [Linux runtime evidence](runtime-ch07.json) · [Strict diagnostics](strict-ch07.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there are 213 in Sections 7.2–7.10, which await detailed review. Section 7.1 and its checker passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there are 200 in Sections 7.3–7.10, which await detailed review. Sections 7.1–7.2 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-07/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-07/code/*7_01.py
+    python -m mypy --strict chapter-07/code/*7_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-07/code/section_*.py
 
 ## Remaining gates
