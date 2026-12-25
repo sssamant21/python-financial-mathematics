@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 59 of 215 sections.** No chapter has final approval. Next is [6.5, Growing Payment Streams](../../chapter-06/6.05-growing-payment-streams.md).
+**Detailed review covers 60 of 215 sections.** No chapter has final approval. Next is [6.6, Perpetuities and Tail Conditions](../../chapter-06/6.06-perpetuities-and-tail-conditions.md).
 
 ## Section 1.1
 
@@ -840,15 +840,27 @@ Reviewed all eleven subsections and eight solutions. Checked the payment dates a
 | B2-179 · Payment domain | Distinguished signed repayment streams from loan advances. Explained negative rates, the zero-rate identity and both zero-period inverse cases. Verified 504 payment round trips. |
 | B2-180 · Intermediate range | A zero payment overflowed and a small immediate payment vanished. Applied scaling before float conversion. Verified 1,092 direct valuations, 546 Section 6.2 comparisons and four million-period checks. Cleared 21 strict diagnostics and rejected optimized runs. |
 
+## Section 6.5
+
+[Lesson and references](../../chapter-06/6.05-growing-payment-streams.md) · [Tests](../../chapter-06/code/check_section_6_05.py) · [Execution evidence](../../chapter-06/validation/section-6.05.json)
+
+Reviewed all eleven subsections and eight solutions. Confirmed payment timing and the finite and infinite conditions using the geometric formulas, NYU Stern’s present value material and Python documentation. Verified the ordinary present value of 280.3067 and exact decimal future value of 324.49.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-181 · Signed streams | Explained divergence using magnitudes, the zero-payment exception and the immediate first payment. Completed the finite-sum derivation. |
+| B2-182 · Range and precision | An intermediate present value overflowed even though the future value rounds to 200. Evaluate each date directly. Fixed disappearing immediate payments and nonfinite perpetuity results. Checked adjacent rates and three million-period cases. |
+| B2-183 · Verification | Compared 1,800 valuations with rational cash-flow sums, 360 with Section 6.4 and six perpetuities with Section 6.3. Cleared 20 strict diagnostics and rejected optimized runs. |
+
 ## Chapter 6 baseline
 
 [Linux runtime evidence](runtime-ch06.json) · [Strict diagnostics](strict-ch06.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there are 145 in Sections 6.5–6.10, which await detailed review. Sections 6.1–6.4 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there were 145. After 6.5 there are 125 in Sections 6.6–6.10, which await detailed review. Sections 6.1–6.5 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
 
 ```sh
 for script in chapter-06/code/check_section_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-06/code/*6_0[1234].py
+python -m mypy --strict chapter-06/code/*6_0[12345].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/section_*.py
 ```
 
