@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 71 of 215 sections.** No chapter has final approval. Next is [7.7, Intermediate Values and Root Existence](../../chapter-07/7.07-intermediate-values-and-root-existence.md).
+**Detailed review covers 72 of 215 sections.** No chapter has final approval. Next is [7.8, Numerical Investigation versus Proof](../../chapter-07/7.08-numerical-investigation-versus-proof.md).
 
 ## Section 1.1
 
@@ -996,14 +996,26 @@ Reviewed twelve parts and ten answers. Checked trigonometric and integral founda
 | B2-215 · Range | Reproduced overflow for the exponential quotient at 710 and power quotient at h = 10²⁰⁰ with exponent 2. Delayed rounding, reused the annuity implementation and guarded the linear estimate. |
 | B2-216 · Test coverage | Added a cosine quotient and independent 140-digit calculations using series and direct powers. Passed 800 quotient comparisons and 240 discount checks for both signs from magnitude 10⁻¹ through 10⁻⁴⁰. Cleared 27 diagnostics. |
 
+## Section 7.7
+
+[Lesson and references](../../chapter-07/7.07-intermediate-values-and-root-existence.md) · [Tests](../../chapter-07/code/check_section_7_07.py) · [Execution evidence](../../chapter-07/validation/section-7.07.json)
+
+Reviewed ten parts and ten answers. Checked IVT and bond pricing against OpenStax, the four midpoint rows by substitution, the width bound by repeated halving and the 5% yield by factoring.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-217 · Interpretation | Distinguished input tolerance from residual units. Added a jump counterexample and explicit cash-flow sign assumptions. |
+| B2-218 · Solver | Adjacent floats raised an error even when the original bracket met tolerance. Check the actual midpoint radius before refinement. Verified 606 cases with exact targets across directions and tolerances, plus stagnation and invalid cases. |
+| B2-219 · Financial arithmetic | A one-payment residual at yield 10⁻¹⁷ rounded to zero and large yields overflowed an intermediate power. Discount backward with rational arithmetic and guard profit range. Passed 65 direct residual and 25 known-yield checks. Cleared 21 diagnostics. |
+
 ## Chapter 7 baseline
 
 [Linux runtime evidence](runtime-ch07.json) · [Strict diagnostics](strict-ch07.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there were 151. After 7.5 there were 126. After 7.6 there are 99 in Sections 7.7–7.10, which await detailed review. Sections 7.1–7.6 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there were 151. After 7.5 there were 126. After 7.6 there were 99. After 7.7 there are 78 in Sections 7.8–7.10, which await detailed review. Sections 7.1–7.7 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-07/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-07/code/*7_0[123456].py
+    python -m mypy --strict chapter-07/code/*7_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-07/code/section_*.py
 
 ## Remaining gates

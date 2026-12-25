@@ -1,6 +1,6 @@
 # Chapter 07 — Limits and Continuity
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.6.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.7.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -14,7 +14,7 @@
 | 7.4 | [Limits at Infinity and Asymptotes](7.04-limits-at-infinity-and-asymptotes.md) | Draft — examples validated |
 | 7.5 | [Exponential Limits and Continuous Compounding](7.05-exponential-limits-and-continuous-compounding.md) | Draft — examples validated |
 | 7.6 | [Important Small-Change Limits](7.06-important-small-change-limits.md) | Draft — examples validated |
-| 7.7 | [Intermediate Values and Root Existence](7.07-intermediate-values-and-root-existence.md) | Draft — Linux checks passed, detailed review pending |
+| 7.7 | [Intermediate Values and Root Existence](7.07-intermediate-values-and-root-existence.md) | Draft — examples validated |
 | 7.8 | [Numerical Investigation versus Proof](7.08-numerical-investigation-versus-proof.md) | Draft — Linux checks passed, detailed review pending |
 | 7.9 | [Chapter Project — Boundary and Continuity Investigation Lab](7.09-chapter-project-boundary-and-continuity-investigation-lab.md) | Draft — Linux checks passed, detailed review pending |
 | 7.10 | [Exercises and Applied Problems](7.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
@@ -38,6 +38,7 @@
 
 - [IVT and bisection lab](code/section_7_07.py)
 - [Reference checks](code/check_section_7_07.py)
+- [Runtime evidence](validation/section-7.07.json)
 
 ## Section 7.6 companion material
 
