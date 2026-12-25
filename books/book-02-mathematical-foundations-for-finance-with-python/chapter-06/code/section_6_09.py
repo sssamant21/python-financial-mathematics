@@ -1,18 +1,19 @@
 """Chapter 6 project: finite cash-flow valuation and independent verification."""
 import math
 
-def number(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        result = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} exceeds float range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
+from fractions import Fraction
 
-def inputs(first_payment, growth, rate, periods, timing, kind):
+from section_6_02 import finite
+
+from section_6_05 import growing_perpetuity, growing_value
+from section_6_06 import growing_tail
+from section_6_08 import direct_value
+
+number = finite
+
+
+def inputs(first_payment: float, growth: float, rate: float, periods: int,
+           timing: str, kind: str) -> tuple[float, float, float, int]:
     c, g, r = number(first_payment, "first_payment"), number(growth, "growth"), number(rate, "rate")
     if g <= -1 or r <= -1:
         raise ValueError("growth and discount rates must exceed -1")
@@ -24,35 +25,21 @@ def inputs(first_payment, growth, rate, periods, timing, kind):
         raise ValueError("invalid valuation convention")
     return c, g, r, periods
 
-def closed_form(first_payment, growth, rate, periods, kind="pv", timing="end"):
-    c, g, r, n = inputs(first_payment, growth, rate, periods, timing, kind)
-    if n == 0 or c == 0:
-        return 0.0
-    x = math.log1p(g) - math.log1p(r)
-    factor = float(n) if x == 0 else math.expm1(n*x) / math.expm1(x)
-    pv = c / (1+r) * factor
-    result = pv if kind == "pv" else pv * math.exp(n*math.log1p(r))
-    if timing == "begin":
-        result *= 1+r
-    if not math.isfinite(result):
-        raise OverflowError("closed form overflowed")
-    return result
 
-def direct_sum(first_payment, growth, rate, periods, kind="pv", timing="end"):
-    c, g, r, n = inputs(first_payment, growth, rate, periods, timing, kind)
-    logg, logr = math.log1p(g), math.log1p(r)
-    values = []
-    for k in range(n):
-        t = k + (1 if timing == "end" else 0)
-        exponent = k*logg + ((-t) if kind == "pv" else (n-t))*logr
-        values.append(c*math.exp(exponent))
-    result = math.fsum(values)
-    if not math.isfinite(result):
-        raise OverflowError("direct sum overflowed")
-    return result
+def closed_form(first_payment: float, growth: float, rate: float, periods: int,
+                kind: str = "pv", timing: str = "end") -> float:
+    return growing_value(first_payment, growth, rate, periods, kind, timing)
 
-def verify(first_payment, growth, rate, periods, timing="end", rel_tol=1e-10, abs_tol=1e-9):
-    r = number(rate, "rate")
+
+def direct_sum(first_payment: float, growth: float, rate: float, periods: int,
+               kind: str = "pv", timing: str = "end") -> float:
+    return direct_value(first_payment, growth, rate, periods, kind, timing)
+
+
+def verify(first_payment: float, growth: float, rate: float, periods: int,
+           timing: str = "end", rel_tol: float = 1e-10,
+           abs_tol: float = 1e-9) -> dict[str, float]:
+    _, _, r, _ = inputs(first_payment, growth, rate, periods, timing, "pv")
     rel_tol, abs_tol = number(rel_tol, "relative tolerance"), number(abs_tol, "absolute tolerance")
     if rel_tol < 0 or abs_tol < 0:
         raise ValueError("tolerances must be nonnegative")
@@ -63,39 +50,37 @@ def verify(first_payment, growth, rate, periods, timing="end", rel_tol=1e-10, ab
         if not math.isclose(analytic, enumerated, rel_tol=rel_tol, abs_tol=abs_tol):
             raise AssertionError(f"{kind} formula and cash flows differ: {analytic}, {enumerated}")
         results[kind] = analytic
-    expected_fv = results["pv"] * math.exp(periods*math.log1p(r))
-    if not math.isclose(results["fv"], expected_fv, rel_tol=rel_tol, abs_tol=abs_tol):
-        raise AssertionError("PV/FV reconciliation failed")
+    # Compare at time n without converting the accumulation factor to float.
+    if first_payment and periods:
+        factor: Fraction = (1 + Fraction(r)) ** periods
+        expected = Fraction(results["pv"]) * factor
+        actual = Fraction(results["fv"])
+        tolerance = max(Fraction(abs_tol), Fraction(rel_tol) * max(abs(actual), abs(expected)))
+        if abs(actual - expected) > tolerance:
+            raise AssertionError("PV/FV reconciliation failed")
     return results
 
-def perpetuity(first_payment, growth, rate):
-    c, g, r, _ = inputs(first_payment, growth, rate, 0, "end", "pv")
-    if c == 0:
-        return 0.0
-    if r <= g:
-        raise ValueError("nonzero perpetuity requires discount rate > growth")
-    value = c/(r-g)
-    if not math.isfinite(value):
-        raise OverflowError("perpetuity overflowed")
-    return value
 
-def tail(first_payment, growth, rate, completed_periods):
-    c, g, r, n = inputs(first_payment, growth, rate, completed_periods, "end", "pv")
-    total = perpetuity(c, g, r)
-    value = total*math.exp(n*(math.log1p(g)-math.log1p(r)))
-    if not math.isfinite(value):
-        raise OverflowError("tail overflowed")
-    return value
+def perpetuity(first_payment: float, growth: float, rate: float) -> float:
+    return growing_perpetuity(first_payment, growth, rate)
 
-def sample_report():
+
+def tail(first_payment: float, growth: float, rate: float, completed_periods: int) -> float:
+    return growing_tail(first_payment, growth, rate, completed_periods)
+
+
+def sample_report() -> None:
     for timing in ("end", "begin"):
         for growth, rate in ((0, 0), (0, 0.05), (0.02, 0.05), (0.05, 0.05)):
             results = verify(100, growth, rate, 5, timing)
-            print(f"timing={timing} growth={growth} rate={rate} n=5 PV={results['pv']:.8f} FV={results['fv']:.8f} PASS")
+            pv = direct_sum(100, growth, rate, 5, "pv", timing)
+            fv = direct_sum(100, growth, rate, 5, "fv", timing)
+            print(f"first=100 timing={timing} growth={growth} rate={rate} n=5 PV={results['pv']:.8f} FV={results['fv']:.8f} direct_PV={pv:.8f} direct_FV={fv:.8f} PASS")
     total = perpetuity(100, 0.02, 0.05)
     first_five = closed_form(100, 0.02, 0.05, 5)
     remainder = tail(100, 0.02, 0.05, 5)
-    assert math.isclose(first_five+remainder, total, rel_tol=1e-11)
+    if not math.isclose(first_five + remainder, total, rel_tol=1e-11):
+        raise AssertionError("tail reconciliation failed")
     print(f"growing perpetuity: total={total:.8f}, first5={first_five:.8f}, tail={remainder:.8f} PASS")
 
 if __name__ == "__main__":

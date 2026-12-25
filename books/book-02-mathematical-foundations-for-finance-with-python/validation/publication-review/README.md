@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 6.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 63 of 215 sections.** No chapter has final approval. Next is [6.9, Chapter Project — Cash-Flow Series Derivation and Verification Engine](../../chapter-06/6.09-cash-flow-series-derivation-and-verification-engine.md).
+**Detailed review covers 64 of 215 sections.** No chapter has final approval. Next is [6.10, Exercises and Applied Problems](../../chapter-06/6.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -888,15 +888,27 @@ Reviewed eleven subsections and eight answers. Checked the binomial expansion an
 | B2-191 · Independent verification | A zero stream overflowed and an out-of-range direct result returned infinity. Used rational payment and weight updates independently of the decimal formulas from Sections 6.4 and 6.5. |
 | B2-192 · Coverage | Checked 1,440 growing and 480 level valuations, 720 timing identities, 720 present/future reconciliations and four million-period cases. Cleared 16 strict diagnostics and blocked optimized tests. |
 
+## Section 6.9
+
+[Project and references](../../chapter-06/6.09-cash-flow-series-derivation-and-verification-engine.md) · [Tests](../../chapter-06/code/check_section_6_09.py) · [Execution evidence](../../chapter-06/validation/section-6.09.json)
+
+Reviewed eight numbered parts and eight extension prompts with solution guidance. Checked timing and series foundations against OpenStax and comparison tolerances against Python documentation. Optional extensions remain learner tasks.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-193 · Derivation | Derived the quotient and tail, distinguished zero payments from divergence and explained the sign reversal for the minimum horizon. |
+| B2-194 · Range failures | Reproduced overflow for zero streams and for FV of 1,100 end payments of 100 at −50% interest. Used separate decimal valuations and rational checks. FV rounds to 200 even though PV exceeds float range. |
+| B2-195 · Report and tests | Printed both paths as specified. Checked 168 original scenarios, 400 forward and backward balance cases, 800 scaling comparisons and 60 tail identities. Cleared 23 diagnostics and guarded against disabled assertions. |
+
 ## Chapter 6 baseline
 
 [Linux runtime evidence](runtime-ch06.json) · [Strict diagnostics](strict-ch06.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there were 145. After 6.5 there were 125. After 6.6 there were 92. After 6.7 there were 61. After 6.8 there are 45 in Sections 6.9–6.10, which await detailed review. Sections 6.1–6.8 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 229 strict diagnostics. After 6.1 there were 212. After 6.2 there were 190. After 6.3 there were 166. After 6.4 there were 145. After 6.5 there were 125. After 6.6 there were 92. After 6.7 there were 61. After 6.8 there were 45. After 6.9 there are 22 in Section 6.10, which awaits detailed review. Sections 6.1–6.9 and their checkers passed strict mypy 2.5.0. Windows and independent review remain pending.
 
 ```sh
 for script in chapter-06/code/check_section_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-06/code/*6_0[12345678].py
+python -m mypy --strict chapter-06/code/*6_0[123456789].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-06/code/section_*.py
 ```
 
