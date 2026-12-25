@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 7.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 73 of 215 sections.** No chapter has final approval. Next is [7.9, Chapter Project — Boundary and Continuity Investigation Lab](../../chapter-07/7.09-chapter-project-boundary-and-continuity-investigation-lab.md).
+**Detailed review covers 74 of 215 sections.** No chapter has final approval. Next is [7.10, Exercises and Applied Problems](../../chapter-07/7.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -1020,14 +1020,26 @@ Reviewed eleven parts and ten answers. Checked oscillation and continuity agains
 | B2-221 · Valuation | At rate 10⁻¹⁶ over 10¹⁶ periods the direct path returned 1000 instead of about 367.88. At 100% over 1100 periods, one path overflowed and the other erased a representable value. Preserved the base increment and scaled the payment before conversion. |
 | B2-222 · Independent checks | Compared both paths to exact fractions in 560 checks. Tested range boundaries and confirmed the bond bracket contains 1/20. Cleared 20 diagnostics. |
 
+## Section 7.9
+
+[Project and references](../../chapter-07/7.09-chapter-project-boundary-and-continuity-investigation-lab.md) · [Tests](../../chapter-07/code/check_section_7_09.py) · [Execution evidence](../../chapter-07/validation/section-7.09.json)
+
+Reviewed five cases, eight answers and gates A1–A8. Checked IVT and periodic bond valuation against OpenStax and adjacent floats against Python documentation. Reproduced both outputs in a clean directory with site packages disabled.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-223 · Boundary sampling | Documented cancellation at the next float above 3, guarded raw overflow, tested adjacent fee inputs and verified 50 signed reciprocal pairs against the divergence proof. |
+| B2-224 · Annuity reference | The previous reference lost 0.00005 at a million periods and rate 10⁻¹⁶. Reused the decimal recurrence and stable formula. Passed 1,056 exact-rational comparisons and four million-period checks. |
+| B2-225 · Yield audit | Separated IVT existence from strict-decrease uniqueness. Recorded tolerance and verified 64 brackets against 1/20 using the Section 7.7 solver. Cleared 26 diagnostics. |
+
 ## Chapter 7 baseline
 
 [Linux runtime evidence](runtime-ch07.json) · [Strict diagnostics](strict-ch07.txt)
 
-All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there were 151. After 7.5 there were 126. After 7.6 there were 99. After 7.7 there were 78. After 7.8 there are 58 in Sections 7.9–7.10, which await detailed review. Sections 7.1–7.8 and their checkers passed strict mypy. Windows and independent review remain pending.
+All ten reference scripts passed. The ten teaching modules started with 228 strict diagnostics. After 7.1 there were 213. After 7.2 there were 200. After 7.3 there were 180. After 7.4 there were 151. After 7.5 there were 126. After 7.6 there were 99. After 7.7 there were 78. After 7.8 there were 58. After 7.9 there are 32 in Section 7.10, which awaits detailed review. Sections 7.1–7.9 and their checkers passed strict mypy. Windows and independent review remain pending.
 
     for script in chapter-07/code/check_section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-07/code/*7_0[12345678].py
+    python -m mypy --strict chapter-07/code/*7_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-07/code/section_*.py
 
 ## Remaining gates
