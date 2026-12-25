@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–6 and Sections 7.1–7.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–7, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 7.7 | [Intermediate Values and Root Existence](../../chapter-07/7.07-intermediate-values-and-root-existence.md) | [Pass](../../chapter-07/code/check_section_7_07.py) | Pass | [Revised and checked](README.md#section-77) |
 | 7.8 | [Numerical Investigation versus Proof](../../chapter-07/7.08-numerical-investigation-versus-proof.md) | [Pass](../../chapter-07/code/check_section_7_08.py) | Pass | [Revised and checked](README.md#section-78) |
 | 7.9 | [Chapter Project — Boundary and Continuity Investigation Lab](../../chapter-07/7.09-chapter-project-boundary-and-continuity-investigation-lab.md) | [Pass](../../chapter-07/code/check_section_7_09.py) | Pass | [Revised and checked](README.md#section-79) |
-| 7.10 | [Exercises and Applied Problems](../../chapter-07/7.10-exercises-and-applied-problems.md) | [Pass](../../chapter-07/code/check_section_7_10.py) | 32 | Pending |
+| 7.10 | [Exercises and Applied Problems](../../chapter-07/7.10-exercises-and-applied-problems.md) | [Pass](../../chapter-07/code/check_section_7_10.py) | Pass | [Revised and checked](README.md#section-710) |
 | 8.1 | [The Derivative as a Limit](../../chapter-08/8.01-the-derivative-as-a-limit.md) | [Pending](../../chapter-08/code/check_section_8_01.py) | Pending | Pending |
 | 8.2 | [Power, Sum, and Constant Rules](../../chapter-08/8.02-power-sum-and-constant-rules.md) | [Pending](../../chapter-08/code/check_section_8_02.py) | Pending | Pending |
 | 8.3 | [Product and Quotient Rules](../../chapter-08/8.03-product-and-quotient-rules.md) | [Pending](../../chapter-08/code/check_section_8_03.py) | Pending | Pending |

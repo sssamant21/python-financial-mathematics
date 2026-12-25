@@ -1,6 +1,6 @@
 # Chapter 07 — Limits and Continuity
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.9.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 7.1–7.10.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -17,12 +17,13 @@
 | 7.7 | [Intermediate Values and Root Existence](7.07-intermediate-values-and-root-existence.md) | Draft — examples validated |
 | 7.8 | [Numerical Investigation versus Proof](7.08-numerical-investigation-versus-proof.md) | Draft — examples validated |
 | 7.9 | [Chapter Project — Boundary and Continuity Investigation Lab](7.09-chapter-project-boundary-and-continuity-investigation-lab.md) | Draft — examples validated |
-| 7.10 | [Exercises and Applied Problems](7.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
+| 7.10 | [Exercises and Applied Problems](7.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 7.10 companion material
 
 - [Chapter review assessment lab](code/section_7_10.py)
 - [Reference checks](code/check_section_7_10.py)
+- [Runtime evidence](validation/section-7.10.json)
 
 ## Section 7.9 companion material
 
@@ -80,6 +81,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch07.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
+All ten labs and all ten [reference scripts](../validation/publication-review/runtime-ch07.json) passed on Linux. All 20 files passed [strict type checking](../validation/publication-review/strict-ch07.txt). Windows execution, independent review and canonical approval remain pending.
 
 **Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
