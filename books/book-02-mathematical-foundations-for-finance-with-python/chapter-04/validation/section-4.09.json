@@ -1,0 +1,101 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "4.9",
+  "title": "Chapter Project \u2014 Growth and Rate Conversion Explorer",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python section_4_09.py periodic --principal 10000 --nominal-rate 0.06 --frequency 12 --periods 36",
+      "stdout": {
+        "convention": "periodic",
+        "principal": 10000.0,
+        "nominal_annual_rate": 0.06,
+        "periods_per_year": 12,
+        "completed_periods": 36,
+        "years": 3.0,
+        "future_value": 11966.805248234194,
+        "recovered_present_value": 10000.0,
+        "effective_annual_rate": 0.06167781186449957,
+        "equivalent_continuous_annual_rate": 0.059850498132468885
+      },
+      "return_code": 0
+    },
+    {
+      "command": "python section_4_09.py continuous --principal 10000 --continuous-rate 0.059850498132468885 --years 3",
+      "stdout": {
+        "convention": "continuous",
+        "principal": 10000.0,
+        "continuous_annual_rate": 0.059850498132468885,
+        "years": 3.0,
+        "future_value": 11966.805248234194,
+        "recovered_present_value": 10000.0,
+        "effective_annual_rate": 0.06167781186449957,
+        "relative_fv_sensitivity_to_10bp": 0.003,
+        "exact_relative_fv_change_for_10bp": 0.003004504503377026
+      },
+      "return_code": 0
+    },
+    {
+      "command": "python section_4_09.py continuous --principal 10000 --continuous-rate 0.06 --years 3",
+      "stdout": {
+        "convention": "continuous",
+        "principal": 10000.0,
+        "continuous_annual_rate": 0.06,
+        "years": 3.0,
+        "future_value": 11972.173631218102,
+        "recovered_present_value": 10000.0,
+        "effective_annual_rate": 0.06183654654535962,
+        "relative_fv_sensitivity_to_10bp": 0.003,
+        "exact_relative_fv_change_for_10bp": 0.003004504503377026
+      },
+      "return_code": 0
+    },
+    {
+      "command": "python section_4_09.py convert --ear 0.05 --frequency 12",
+      "stdout": {
+        "effective_annual_rate": 0.05,
+        "periods_per_year": 12,
+        "nominal_annual_rate": 0.04888948540377963,
+        "continuous_annual_rate": 0.04879016416943201
+      },
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_4_09.py",
+      "stdout": "PASS: Section 4.9 reference checks",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_growth_recovery_boundaries.py",
+      "stdout": "",
+      "stderr": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "decimal_precision": 100,
+    "decimal_comparisons": 67,
+    "cli_success_cases": 4,
+    "cli_error_cases": 7,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "manuscript_examples_passed": 4
+  },
+  "sha256": {
+    "4.09-growth-and-rate-conversion-explorer.md": "3c118aef7ea79f39dd9dba9fa244c6845a87bf8c2016334a2c4534073e4caace",
+    "code/section_4_02.py": "a06a5b842992e2f343536142737613c9a59dafb7173ac5fd3362ed1f66eee698",
+    "code/section_4_04.py": "cc9679c01913ad224d948c9c9b42cd9718cda2c8557d421d8541488b14c2a7bb",
+    "code/check_growth_recovery_boundaries.py": "845b28631540d03381268e6c3c3f1afdd7f42986621b60ab32c5cbf1ed3d432a",
+    "code/check_section_4_09.py": "8389586e9230c995564ecae161b764e1fba812f2547e3b1cca1b694f3ba4fb42",
+    "code/section_4_09.py": "2ff52866609539ba26a6fb23464c5bf9306cf6c7f2c03df55413885c5c4ed6e3"
+  },
+  "scope_limits": [
+    "Binary64 approximations on Linux. Finite tests supplement mathematical proofs."
+  ]
+}

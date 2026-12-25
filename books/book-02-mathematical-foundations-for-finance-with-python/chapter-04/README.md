@@ -18,7 +18,7 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 | 4.6 | [Products and Additive Log Changes](4.06-products-and-additive-log-changes.md) | Draft — examples validated |
 | 4.7 | [Stable Evaluation Near Zero](4.07-stable-numerical-evaluation.md) | Draft — examples validated |
 | 4.8 | [Growth Assumptions and Model Limits](4.08-numerical-conditioning-and-model-limits.md) | Draft — examples validated |
-| 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](4.09-growth-and-rate-conversion-explorer.md) | Draft — Linux checks passed, detailed review pending |
+| 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](4.09-growth-and-rate-conversion-explorer.md) | Draft — examples validated |
 | 4.10 | [Exercises and Applied Problems](4.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 **Draft manuscript sections:** 10/10.
@@ -32,6 +32,7 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 
 - [Growth and rate conversion CLI](code/section_4_09.py)
 - [Reference checks](code/check_section_4_09.py)
+- [Runtime evidence](validation/section-4.09.json)
 
 ## Section 4.8 companion material
 

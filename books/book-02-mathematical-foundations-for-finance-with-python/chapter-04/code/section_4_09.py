@@ -3,109 +3,130 @@ import argparse
 import json
 import math
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be a number, excluding bool")
-    try:
-        result = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} exceeds finite float range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
+from typing import TypedDict
 
-def nonnegative(value, name):
+from section_4_02 import finite as finite
+import section_4_04 as rates
+
+
+class PeriodicReport(TypedDict):
+    convention: str
+    principal: float
+    nominal_annual_rate: float
+    periods_per_year: int
+    completed_periods: int
+    years: float
+    future_value: float
+    recovered_present_value: float
+    effective_annual_rate: float
+    equivalent_continuous_annual_rate: float
+
+
+class ContinuousReport(TypedDict):
+    convention: str
+    principal: float
+    continuous_annual_rate: float
+    years: float
+    future_value: float
+    recovered_present_value: float
+    effective_annual_rate: float
+    relative_fv_sensitivity_to_10bp: float | None
+    exact_relative_fv_change_for_10bp: float | None
+
+
+class ConversionReport(TypedDict):
+    effective_annual_rate: float
+    periods_per_year: int
+    nominal_annual_rate: float
+    continuous_annual_rate: float
+
+
+def nonnegative(value: object, name: str) -> float:
     result = finite(value, name)
     if result < 0:
         raise ValueError(f"{name} must be nonnegative")
     return result
 
-def frequency_value(value):
-    if type(value) is not int:
-        raise TypeError("frequency must be an integer")
-    if value < 1:
-        raise ValueError("frequency must be positive")
-    return value
 
-def periods_value(value):
-    if type(value) is not int:
-        raise TypeError("periods must be an integer")
-    if value < 0:
-        raise ValueError("periods must be nonnegative")
-    return value
+def frequency_value(value: object) -> int:
+    return rates.positive_frequency(value)
 
-def periodic_log_factor(nominal_rate, frequency, periods):
-    j = finite(nominal_rate, "nominal_rate")
-    m = frequency_value(frequency)
-    n = periods_value(periods)
-    i = j / m
-    if i <= -1:
-        raise ValueError("periodic accumulation factor must be positive")
-    result = n * math.log1p(i)
-    if not math.isfinite(result):
-        raise OverflowError("log factor exceeds finite float range")
-    return result
 
-def periodic_result(principal, nominal_rate, frequency, periods):
-    p = nonnegative(principal, "principal")
-    log_factor = periodic_log_factor(nominal_rate, frequency, periods)
+def periods_value(value: object) -> int:
+    return rates.periods_count(value)
+
+
+def periodic_log_factor(nominal_rate: object, frequency: object, periods: object) -> float:
+    return periods_value(periods) * rates._log_period(nominal_rate, frequency)
+
+
+def _balances(p: float, log_factor: float) -> tuple[float, float]:
     factor = math.exp(log_factor)
     if factor == 0:
         raise OverflowError("growth factor underflow prevents present-value recovery")
+    if not math.isfinite(factor):
+        raise OverflowError("growth factor overflow")
     future = p * factor
-    if not math.isfinite(future):
-        raise OverflowError("future value exceeds finite float range")
-    m = frequency_value(frequency)
+    recovered = future / factor
+    if not math.isfinite(future) or not math.isclose(recovered, p, rel_tol=1e-12, abs_tol=0):
+        raise OverflowError("future value outside reliable present-value recovery range")
+    return future, recovered
+
+
+def periodic_result(principal: object, nominal_rate: object, frequency: object,
+                    periods: object) -> PeriodicReport:
+    p = nonnegative(principal, "principal")
+    j = finite(nominal_rate, "nominal_rate")
+    m, n = frequency_value(frequency), periods_value(periods)
+    future, recovered = _balances(p, periodic_log_factor(j, m, n))
     return {
         "convention": "periodic",
         "principal": p,
-        "nominal_annual_rate": float(nominal_rate),
+        "nominal_annual_rate": j,
         "periods_per_year": m,
-        "completed_periods": periods,
-        "years": periods / m,
+        "completed_periods": n,
+        "years": n / m,
         "future_value": future,
-        "recovered_present_value": future / factor,
-        "effective_annual_rate": math.expm1(periodic_log_factor(nominal_rate, m, m)),
-        "equivalent_continuous_annual_rate": m * math.log1p(float(nominal_rate) / m),
+        "recovered_present_value": recovered,
+        "effective_annual_rate": rates.effective_annual_rate(j, m),
+        "equivalent_continuous_annual_rate": rates.continuous_from_nominal(j, m),
     }
 
-def continuous_result(principal, continuous_rate, years):
+
+def continuous_result(principal: object, continuous_rate: object, years: object) -> ContinuousReport:
     p = nonnegative(principal, "principal")
     r = finite(continuous_rate, "continuous_rate")
     t = nonnegative(years, "years")
-    factor = math.exp(r * t)
-    if factor == 0:
-        raise OverflowError("growth factor underflow prevents present-value recovery")
-    future = p * factor
-    if not math.isfinite(future):
-        raise OverflowError("future value exceeds finite float range")
+    future, recovered = _balances(p, r*t)
+    shock = t * .001
+    if p and t and not shock:
+        raise OverflowError("relative sensitivity underflow")
     return {
         "convention": "continuous",
         "principal": p,
         "continuous_annual_rate": r,
         "years": t,
         "future_value": future,
-        "recovered_present_value": future / factor,
-        "effective_annual_rate": math.expm1(r),
-        "relative_fv_sensitivity_to_10bp": t * 0.001,
-        "exact_relative_fv_change_for_10bp": math.expm1(t * 0.001),
+        "recovered_present_value": recovered,
+        "effective_annual_rate": rates.effective_from_continuous(r),
+        "relative_fv_sensitivity_to_10bp": shock if p else None,
+        "exact_relative_fv_change_for_10bp": math.expm1(shock) if p else None,
     }
 
-def convert_result(effective_annual_rate, frequency):
+
+def convert_result(effective_annual_rate: object, frequency: object) -> ConversionReport:
     ear = finite(effective_annual_rate, "effective_annual_rate")
     m = frequency_value(frequency)
-    if ear <= -1:
-        raise ValueError("effective annual rate must exceed -1")
-    log_factor = math.log1p(ear)
     return {
         "effective_annual_rate": ear,
         "periods_per_year": m,
-        "nominal_annual_rate": m * math.expm1(log_factor / m),
-        "continuous_annual_rate": log_factor,
+        "nominal_annual_rate": rates.nominal_from_effective(ear, m),
+        "continuous_annual_rate": rates.continuous_from_effective(ear),
     }
 
-def parser():
-    p = argparse.ArgumentParser(description="Growth and Rate Conversion Explorer")
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Growth and Rate Conversion Explorer. Rates are annual decimal fractions, time in years, amounts in currency units.")
     sub = p.add_subparsers(dest="mode", required=True)
     periodic = sub.add_parser("periodic")
     periodic.add_argument("--principal", type=float, required=True)
@@ -121,9 +142,10 @@ def parser():
     convert.add_argument("--frequency", type=int, required=True)
     return p
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     p = parser()
     args = p.parse_args(argv)
+    result: PeriodicReport | ContinuousReport | ConversionReport
     try:
         if args.mode == "periodic":
             result = periodic_result(args.principal, args.nominal_rate,
