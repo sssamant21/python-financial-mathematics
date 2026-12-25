@@ -45,7 +45,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 4.2 | [Natural Exponential and Logarithm](../../chapter-04/4.02-natural-exponential-and-logarithm.md) | [Pass](../../chapter-04/code/check_section_4_02.py) | Pass | [Revised and checked](README.md#section-42) |
 | 4.3 | [Logarithm Rules and Their Domains](../../chapter-04/4.03-logarithm-rules-and-their-domains.md) | [Pass](../../chapter-04/code/check_section_4_03.py) | Pass | [Revised and checked](README.md#section-43) |
 | 4.4 | [Discrete and Continuous Compounding](../../chapter-04/4.04-discrete-and-continuous-compounding.md) | [Pass](../../chapter-04/code/check_section_4_04.py) | Pass | [Revised and checked](README.md#section-44) |
-| 4.5 | [Solving for Time and Growth Rate](../../chapter-04/4.05-solving-for-time-and-growth-rate.md) | [Pass](../../chapter-04/code/check_section_4_05.py) | 28 | Pending |
+| 4.5 | [Solving for Time and Growth Rate](../../chapter-04/4.05-solving-for-time-and-growth-rate.md) | [Pass](../../chapter-04/code/check_section_4_05.py) | Pass | [Revised and checked](README.md#section-45) |
 | 4.6 | [Products and Additive Log Changes](../../chapter-04/4.06-products-and-additive-log-changes.md) | [Pass](../../chapter-04/code/check_section_4_06.py) | 18 | Pending |
 | 4.7 | [Stable Evaluation Near Zero](../../chapter-04/4.07-stable-numerical-evaluation.md) | [Pass](../../chapter-04/code/check_section_4_07.py) | 22 | Pending |
 | 4.8 | [Growth Assumptions and Model Limits](../../chapter-04/4.08-numerical-conditioning-and-model-limits.md) | [Pass](../../chapter-04/code/check_section_4_08.py) | 30 | Pending |

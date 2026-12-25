@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 4.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 39 of 215 sections.** No chapter has final approval. Next is [4.5, Solving for Time and Growth Rate](../../chapter-04/4.05-solving-for-time-and-growth-rate.md).
+**Detailed review covers 40 of 215 sections.** No chapter has final approval. Next is [4.6, Products and Additive Log Changes](../../chapter-04/4.06-products-and-additive-log-changes.md).
 
 ## Section 1.1
 
@@ -575,15 +575,27 @@ Reviewed 4.4.1–4.4.11 and all eight answers against the [earlier coverage map]
 | B2-119 · Range errors | Discounting 1e−300 at −50% annually over 1100 periods divided by zero. Growing 1e300 with exponent −800 returned zero. Reused Section 4.2 scaling, preserved the gap near the periodic boundary and rejected EAR rounding to −1. Checked three extreme balances against Decimal. |
 | B2-120 · Test coverage | Removed the absolute tolerance that masked tiny rates. Verified 75 conversion comparisons at 100-digit precision, added invalid input checks and reproduced false success with -O. Verified refusal under -O and -OO. All 37 section type diagnostics resolved. |
 
+## Section 4.5
+
+[Lesson and sources](../../chapter-04/4.05-solving-for-time-and-growth-rate.md) · [Tests](../../chapter-04/code/check_section_4_05.py) · [Execution evidence](../../chapter-04/validation/section-4.05.json)
+
+Reviewed 4.5.1–4.5.10 and all eight solutions against the [earlier coverage map](../coverage-sections-04-01-06.md). Checked exponential inversion against OpenStax Precalculus 2e §4.6 and numerical methods against Python 3.12 math and decimal documentation. Derived the inverses, checked unreachable and nonunique cases, verified neighboring balances for Exercises 2 and 8, and checked both the rounded monthly observation and Exercise 7's exact EAR formula.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-121 · First posting | The old logarithmic comparison returned 3 for 10000 growing to 10609 at 3%, exactly reached at 2. Check the actual inequality using outward decimal rounding and binary search. Verified 300 thresholds and an adjacent float above equality. |
+| B2-122 · Inversion and domains | Corrected the log ratio for 1 to 1e−16 from −36.7368 to −36.8414. Reject rates rounding to −1, nominal overflow and fractional completed postings. Distinguished all times from unreachable targets at zero growth. |
+| B2-123 · Test sensitivity | Removed the absolute tolerance that could mask tiny rates. Verified 16 comparisons against 100-digit Decimal calculations for four small signed changes (COV-13). Reproduced false success with -O and verified refusal under both optimized modes. Resolved 28 strict diagnostics. |
+
 ## Chapter 4 baseline
 
 [Runtime results](runtime-ch04.json) · [Strict diagnostics](strict-ch04.txt)
 
-Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there were 199. After 4.4 there are 162 in Sections 4.5–4.10, which await detailed review.
+Ten section scripts and five recovery tests passed on Linux. The ten teaching modules started with 259 strict diagnostics. After 4.1 there were 237. After 4.2 there were 215. After 4.3 there were 199. After 4.4 there were 162. After 4.5 there are 134 in Sections 4.6–4.10, which await detailed review.
 
 ```sh
 for script in chapter-04/code/check_*.py; do python -B "$script" || exit 1; done
-python -m mypy --strict chapter-04/code/*4_0[1234].py
+python -m mypy --strict chapter-04/code/*4_0[12345].py
 python -m mypy --strict --no-incremental --python-version 3.12 chapter-04/code/section_*.py
 ```
 
