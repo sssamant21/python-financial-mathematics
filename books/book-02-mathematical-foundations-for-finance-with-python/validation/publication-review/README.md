@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 118 of 215 sections.** No chapter has final approval. Next is [12.4, Linear Systems and Elimination](../../chapter-12/12.04-linear-systems-and-elimination.md).
+**Detailed review covers 119 of 215 sections.** No chapter has final approval. Next is [12.5, Rank and Existence of Solutions](../../chapter-12/12.05-rank-and-existence-of-solutions.md).
 
 ## Section 1.1
 
@@ -1607,15 +1607,27 @@ Reviewed ten numbered parts and sixteen worked answers. Verified transpose and d
 | B2-356 · Portfolio assessment | Added the direct weighted product and factor scaling to the lab. Checked both exposure paths against RATE 0.7 and CREDIT 2.2 and verified the scaled columns. |
 | B2-357 · Derivation and coverage | Derived the transpose-of-product identity and verified a nonzero vector in the example matrix’s null space. Added tests for reordered, negative and zero column scales and disabled assertions. |
 
+## Section 12.4
+
+[Lesson and references](../../chapter-12/12.04-linear-systems-and-elimination.md) · [Checks](../../chapter-12/code/check_section_12_04.py) · [Execution evidence](../../chapter-12/validation/section-12.04.json)
+
+Reviewed eleven numbered parts and sixteen worked answers. Checked the NumPy and LAPACK solver references and the Python rational arithmetic contract. Passed nine V317 arithmetic cases and 1,342 V318 checks including 432 comparisons against Cramer’s rule and eight financial label permutations. Both worked systems gave zero residuals.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-358 · Equation orientation | Explained why the instrument table must be transposed. Added a nonsymmetric test with shuffled targets to expose accidental transposition. Required ordered input sequences. |
+| B2-359 · Pivot interpretation | Distinguished singularity after pivot search from rejection of a nonzero pivot. Tested the threshold and neighboring floats, invalid tolerances and singular systems with consistent and inconsistent targets. |
+| B2-360 · Residual interpretation | Defined the norms and zero-denominator convention. Demonstrated unit solution error with a relative residual of 5 × 10⁻¹¹. Required exact zero residuals for both worked examples and rejected disabled assertions. |
+
 ## Chapter 12 baseline
 
 [Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
 
-All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.3 cleared 22, 17 and 25 errors respectively. All three checkers pass strict typing. Sections 12.4–12.10 have 276 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.4 cleared 22, 17, 25 and 26 errors respectively. All four checkers pass strict typing. Sections 12.5–12.10 have 250 outstanding diagnostics and await detailed review.
 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-12/code/*section_12_0[123].py
+    python -m mypy --strict chapter-12/code/*section_12_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
 
 ## Remaining gates

@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–11 and Sections 12.1–12.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–11 and Sections 12.1–12.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 12.1 | [Matrices and Dimensions](../../chapter-12/12.01-matrices-and-dimensions.md) | [Pass](../../chapter-12/code/check_section_12_01.py) | Pass | [Revised and checked](README.md#section-121) |
 | 12.2 | [Matrix Multiplication and Transformations](../../chapter-12/12.02-matrix-multiplication-and-transformations.md) | [Pass](../../chapter-12/code/check_section_12_02.py) | Pass | [Revised and checked](README.md#section-122) |
 | 12.3 | [Transpose, Identity, and Diagonal Matrices](../../chapter-12/12.03-transpose-identity-and-diagonal-matrices.md) | [Pass](../../chapter-12/code/check_section_12_03.py) | Pass | [Revised and checked](README.md#section-123) |
-| 12.4 | [Linear Systems and Elimination](../../chapter-12/12.04-linear-systems-and-elimination.md) | [Pass](../../chapter-12/code/check_section_12_04.py) | 26 | Pending |
+| 12.4 | [Linear Systems and Elimination](../../chapter-12/12.04-linear-systems-and-elimination.md) | [Pass](../../chapter-12/code/check_section_12_04.py) | Pass | [Revised and checked](README.md#section-124) |
 | 12.5 | [Rank and Existence of Solutions](../../chapter-12/12.05-rank-and-existence-of-solutions.md) | [Pass](../../chapter-12/code/check_section_12_05.py) | 30 | Pending |
 | 12.6 | [Inverse and Determinant](../../chapter-12/12.06-inverse-and-determinant.md) | [Pass](../../chapter-12/code/check_section_12_06.py) | 36 | Pending |
 | 12.7 | [Condition Numbers and Perturbations](../../chapter-12/12.07-condition-numbers-and-perturbations.md) | [Pass](../../chapter-12/code/check_section_12_07.py) | 64 | Pending |
