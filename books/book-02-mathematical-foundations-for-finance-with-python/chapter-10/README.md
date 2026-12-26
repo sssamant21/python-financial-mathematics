@@ -1,6 +1,6 @@
 # Chapter 10 — Integration and Continuous Cash Flows
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 10.1–10.9. See the [earlier Linux run](../validation/full-runtime-engine-2026-11-23/README.md) for historical evidence.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 10.1–10.10. See the [earlier Linux run](../validation/full-runtime-engine-2026-11-23/README.md) for historical evidence.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -17,12 +17,13 @@
 | 10.7 | [Numerical Quadrature](10.07-numerical-quadrature.md) | Draft — examples validated |
 | 10.8 | [Discrete versus Continuous Payments](10.08-discrete-versus-continuous-payments.md) | Draft — examples validated |
 | 10.9 | [Chapter Project — Continuous Cash-Flow Valuation Engine](10.09-continuous-cash-flow-valuation-engine.md) | Draft — examples validated |
-| 10.10 | [Exercises and Applied Problems](10.10-exercises-and-applied-problems.md) | Draft — Parts A–F and [report/navigation crosswalk](../validation/ch10-report-navigation-2026-11-23/README.md) recorded. Detailed review pending |
+| 10.10 | [Exercises and Applied Problems](10.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 10.10 companion material
 
 - [Integrated exercises and applied problems lab](code/section_10_10.py)
 - [Independent reference checks](code/check_section_10_10.py)
+- [Runtime evidence](validation/section-10.10.json)
 
 ## Section 10.9 companion material
 
@@ -80,6 +81,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) found 2 remaining errors in Section 10.10. Windows execution, independent review and canonical approval remain pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) passed for all ten teaching modules and ten reference scripts. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 10.10, Exercises and Applied Problems](10.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 11.1, Vectors, Components, and Labels](../chapter-11/11.01-vectors-components-and-labels.md) · [Section tracker](../validation/publication-review/sections.md)

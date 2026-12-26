@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 104 of 215 sections.** No chapter has final approval. Next is [10.10, Exercises and Applied Problems](../../chapter-10/10.10-exercises-and-applied-problems.md).
+**Detailed review covers 105 of 215 sections.** No chapter has final approval. Next is [11.1, Vectors, Components, and Labels](../../chapter-11/11.01-vectors-components-and-labels.md).
 
 ## Section 1.1
 
@@ -1420,15 +1420,26 @@ Reviewed twelve numbered parts and fourteen solutions. Verified the linear momen
 | B2-314 · Custom models | An overridden payment rate produced numerical PV 2 and analytical PV 1. Restrict closed forms to built-in models. Test both stream and curve overrides on the numerical path. |
 | B2-315 · Reconciliation and sensitivity | Added worked component totals, the dated-payment derivative and a one-basis-point interpretation. Checked the centered estimate against time-weighted moments and the affine estimate against the series. |
 
+## Section 10.10
+
+[Lesson and references](../../chapter-10/10.10-exercises-and-applied-problems.md) · [Checks](../../chapter-10/code/check_section_10_10.py) · [Execution evidence](../../chapter-10/validation/section-10.10.json)
+
+Reviewed 20 exercises, six applied tasks and the 100-point rubric. Checked the Simpson grid and improper integral criteria against OpenStax §§7.6–7.7. Confirmed the Chapter 11 index and first lesson targets. Windows and independent review remain pending.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-316 · Payment timing | Explained why a fixed nominal total alone cannot ensure convergence. Checked three payment conventions on four grids for a constant stream. |
+| B2-317 · Worked answers | Supplied the requested three-integral model and numerical table. The maximum discrepancy was 3.21961 × 10⁻¹⁰ currency units. Verified the hundredth-year threshold and the divergence boundary. |
+| B2-318 · Assessment coverage | Replaced sign-only validation with quantitative tests for both sensitivities and added the affine stream in Exercise 9. Used separate 80-digit product series for the present values and time-weighted moments. Typed the report and checker. |
+
 ## Chapter 10 baseline
 
 [Linux runtime evidence](runtime-ch10.json) · [Strict diagnostics](strict-ch10.txt)
 
-All ten reference scripts passed. Sections 10.1–10.9 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331. Section 10.4 cleared 49, leaving 282. Section 10.5 cleared 69 locally, one in 10.8 and five in 10.9, leaving 207. Section 10.6 cleared 38, leaving 169. Section 10.7 cleared 25 locally, one in 10.9 and three in 10.10, leaving 140. Section 10.8 cleared 37 locally and one in 10.9, leaving 102. Section 10.9 cleared 94 locally and six in 10.10, leaving two in Section 10.10. Detailed review of that section remains open.
+All ten reference scripts passed. Sections 10.1–10.10 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331. Section 10.4 cleared 49, leaving 282. Section 10.5 cleared 69 locally, one in 10.8 and five in 10.9, leaving 207. Section 10.6 cleared 38, leaving 169. Section 10.7 cleared 25 locally, one in 10.9 and three in 10.10, leaving 140. Section 10.8 cleared 37 locally and one in 10.9, leaving 102. Section 10.9 cleared 94 locally and six in 10.10, leaving two in Section 10.10. Section 10.10 cleared the last two. All 20 files pass strict checking.
 
     for script in chapter-10/code/check_section_10_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-10/code/*section_10_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/section_10_*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/*section_10_*.py
 
 ## Remaining gates
 
