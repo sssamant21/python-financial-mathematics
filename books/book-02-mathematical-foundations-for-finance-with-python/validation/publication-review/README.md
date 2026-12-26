@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 91 of 215 sections.** No chapter has final approval. Next is [9.7, Kinks and One-Sided Sensitivities](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md).
+**Detailed review covers 92 of 215 sections.** No chapter has final approval. Next is [9.8, Sensitivity Reports and Scenario Revaluation](../../chapter-09/9.08-sensitivity-reports-and-scenario-revaluation.md).
 
 ## Section 1.1
 
@@ -1255,14 +1255,26 @@ Reviewed twelve numbered parts and twelve worked solutions. Compared the continu
 | B2-275 · Curve interpretation | Derived the node sensitivity using the chain rule and worked through opposite one- and two-year shocks. Verified six parallel scenarios against Section 9.5 and uniform spot bumps. |
 | B2-276 · Missing derivative checks | Passed 12 centered differences, 144 high-precision comparisons and 400 supplementary checks. Both optimized modes rejected. Cleared 61 strict diagnostics. |
 
+## Section 9.7
+
+[Lesson and references](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md) · [Tests](../../chapter-09/code/check_section_9_07.py) · [Execution evidence](../../chapter-09/validation/section-9.07.json)
+
+Reviewed twelve numbered parts and twelve worked solutions. Checked intrinsic value against the Options Industry Council, derived one-sided limits directly and verified the discounted example against the lab.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-277 · Endpoint | Restricted ordinary derivatives to interior points, explained the extension at zero and corrected Solution 12. Tested right slopes and rejection of a negative sample. |
+| B2-278 · Direction and step size | Distinguished the negative-direction derivative from a left slope. Reproduced strike crossing and rounding of the sampling grid. |
+| B2-279 · Branch coverage | Passed 264 exact rational payoff comparisons, 792 call and put difference reports, five cap/floor reports and 423 supplementary checks. Both optimized modes rejected. Strict typing passed for all 14 modules and checks through 9.7. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Sections 9.1–9.6. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234. Section 9.6 cleared 61, leaving 173 in Sections 9.7–9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.7. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234. Section 9.6 cleared 61, leaving 173. Section 9.7 cleared 45 locally and three calls in Section 9.10, leaving 125 in Sections 9.8–9.10. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_0[123456].py
+    python -m mypy --strict chapter-09/code/*9_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates
