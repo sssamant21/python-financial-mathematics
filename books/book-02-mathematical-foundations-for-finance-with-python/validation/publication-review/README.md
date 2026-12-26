@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 112 of 215 sections.** No chapter has final approval. Next is [11.8, Shape, Broadcasting, and Alignment Checks](../../chapter-11/11.08-shape-broadcasting-and-alignment-checks.md).
+**Detailed review covers 113 of 215 sections.** No chapter has final approval. Next is [11.9, Chapter Project — Vectorized Portfolio Exposure Calculator](../../chapter-11/11.09-chapter-project-vectorized-portfolio-exposure-calculator.md).
 
 ## Section 1.1
 
@@ -1525,15 +1525,27 @@ Reviewed ten numbered parts and fourteen solutions. Checked NAV and leverage con
 | B2-338 · Applied assessment | Replaced hard-coded long/short position values with shuffled holdings. Tested 72 feed cases and verified the three expected breaches by name and scope. |
 | B2-339 · Input and policy checks | Enforced ordered inputs and asset axes. Documented the shared absolute cap, supported tolerance and conceptual limits outside the checker. |
 
+## Section 11.8
+
+[Lesson and references](../../chapter-11/11.08-shape-broadcasting-and-alignment-checks.md) · [Checks](../../chapter-11/code/check_section_11_08.py) · [Execution evidence](../../chapter-11/validation/section-11.08.json)
+
+Reviewed ten numbered parts and fourteen answers. Checked broadcasting and matrix multiplication against NumPy documentation and compared all 116,281 ordered shape pairs of rank zero through four with dimensions zero through three against NumPy 2.3.5. All 25,471 compatible and 90,810 incompatible pairs matched. The evidence includes the optional NumPy comparison script. The lab and checker retain standard-library dependencies only. All ten V299 checks passed.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-340 · Axis checks | Added declared date and asset axes. A square matrix with identical row and column identifiers now fails when its axes are declared in reverse. Actual feed metadata remains a caller responsibility. |
+| B2-341 · Ambiguous sequences | Rejected unordered, text and byte inputs before converting labels, shapes and matrix rows. Tested ragged rows, duplicate axes, booleans and nonfinite data. |
+| B2-342 · Return calculation | Distinguished elementwise multiplication from matrix multiplication, documented repeated starting weights and matched the worked solution to the lab’s weight reordering. Passed 36 valuation cases and 72 matrix orderings. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.7 cleared 13, 28, 25, 33, 26, 17 and 34 errors respectively. All seven checkers pass strict typing. The remaining three sections have 93 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.8 cleared 13, 28, 25, 33, 26, 17, 34 and 34 errors respectively. All eight checkers pass strict typing. The remaining two sections have 59 outstanding diagnostics and await detailed review.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_0[1234567].py
+    python -m mypy --strict chapter-11/code/*section_11_0[12345678].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates
