@@ -1,6 +1,6 @@
 # Chapter 09 — Financial Sensitivity and Taylor Approximation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 9.1–9.4.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 9.1–9.5.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -12,7 +12,7 @@
 | 9.2 | [Elasticity](9.02-elasticity.md) | Draft — examples validated |
 | 9.3 | [First-Order Taylor Approximation](9.03-first-order-taylor-approximation.md) | Draft — examples validated |
 | 9.4 | [Second-Order Taylor Approximation](9.04-second-order-taylor-approximation.md) | Draft — examples validated |
-| 9.5 | [Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) | Draft — Linux checks passed, detailed review pending |
+| 9.5 | [Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) | Draft — examples validated |
 | 9.6 | [Discounted-Value Sensitivity](9.06-discounted-value-sensitivity.md) | Draft — Linux checks passed, detailed review pending |
 | 9.7 | [Kinks and One-Sided Sensitivities](9.07-kinks-and-one-sided-sensitivities.md) | Draft — Linux checks passed, detailed review pending |
 | 9.8 | [Sensitivity Reports and Scenario Revaluation](9.08-sensitivity-reports-and-scenario-revaluation.md) | Draft — Linux checks passed, detailed review pending |
@@ -48,6 +48,7 @@
 
 - [Taylor remainder and error bounds lab](code/section_9_05.py)
 - [Independent reference checks](code/check_section_9_05.py)
+- [Runtime evidence](validation/section-9.05.json)
 
 ## Section 9.4 companion material
 
@@ -77,4 +78,4 @@
 
 All ten [reference scripts](../validation/publication-review/runtime-ch09.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 9.5, Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 9.6, Discounted-Value Sensitivity](9.06-discounted-value-sensitivity.md) · [Section tracker](../validation/publication-review/sections.md)

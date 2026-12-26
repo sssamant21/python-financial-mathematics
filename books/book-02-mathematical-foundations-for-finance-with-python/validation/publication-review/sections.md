@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8 and Sections 9.1–9.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8 and Sections 9.1–9.5, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 9.2 | [Elasticity](../../chapter-09/9.02-elasticity.md) | [Pass](../../chapter-09/code/check_section_9_02.py) | Pass | [Revised and checked](README.md#section-92) |
 | 9.3 | [First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md) | [Pass](../../chapter-09/code/check_section_9_03.py) | Pass | [Revised and checked](README.md#section-93) |
 | 9.4 | [Second-Order Taylor Approximation](../../chapter-09/9.04-second-order-taylor-approximation.md) | [Pass](../../chapter-09/code/check_section_9_04.py) | Pass | [Revised and checked](README.md#section-94) |
-| 9.5 | [Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md) | [Pass](../../chapter-09/code/check_section_9_05.py) | 31 | Pending |
+| 9.5 | [Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md) | [Pass](../../chapter-09/code/check_section_9_05.py) | Pass | [Revised and checked](README.md#section-95) |
 | 9.6 | [Discounted-Value Sensitivity](../../chapter-09/9.06-discounted-value-sensitivity.md) | [Pass](../../chapter-09/code/check_section_9_06.py) | 61 | Pending |
 | 9.7 | [Kinks and One-Sided Sensitivities](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md) | [Pass](../../chapter-09/code/check_section_9_07.py) | 45 | Pending |
 | 9.8 | [Sensitivity Reports and Scenario Revaluation](../../chapter-09/9.08-sensitivity-reports-and-scenario-revaluation.md) | [Pass](../../chapter-09/code/check_section_9_08.py) | 75 | Pending |

@@ -1,0 +1,55 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "9.5",
+  "title": "Remainder and Error Bounds",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_9_05.py",
+      "stdout": "{\n  \"polynomial\": {\n    \"exact\": 9.261,\n    \"linear\": 9.2,\n    \"quadratic\": 9.26,\n    \"quadratic_remainder\": 0.0010000000000000002,\n    \"quadratic_bound\": 0.0010000000000000002\n  },\n  \"single_10bp\": {\n    \"baseline_value\": 8187.307530779819,\n    \"first_derivative\": -40936.53765389909,\n    \"second_derivative\": 204682.68826949547,\n    \"exact_change\": -40.83436666567314,\n    \"linear_change\": -40.936537653899094,\n    \"quadratic_change\": -40.834196309764344,\n    \"linear_error\": 0.10217098822595652,\n    \"quadratic_error\": -0.00017035590879121667,\n    \"linear_bound\": 0.10234134413474774,\n    \"quadratic_bound\": 0.00017056890689124622,\n    \"linear_bound_utilization\": 0.9983354145850682,\n    \"quadratic_bound_utilization\": 0.998751248959077\n  },\n  \"single_minus_10bp\": {\n    \"baseline_value\": 8187.307530779819,\n    \"first_derivative\": -40936.53765389909,\n    \"second_derivative\": 204682.68826949547,\n    \"exact_change\": 41.039049780365254,\n    \"linear_change\": 40.936537653899094,\n    \"quadratic_change\": 41.038878998033844,\n    \"linear_error\": 0.10251212646616154,\n    \"quadratic_error\": 0.00017078233141379684,\n    \"linear_bound\": 0.1028543322570023,\n    \"quadratic_bound\": 0.00017142388709500385,\n    \"linear_bound_utilization\": 0.9966729083420065,\n    \"quadratic_bound_utilization\": 0.9962574895944842\n  },\n  \"portfolio_50bp\": {\n    \"baseline_value\": 1111.5069249405317,\n    \"first_derivative\": -2126.934905965831,\n    \"second_derivative\": 4157.79086801643,\n    \"exact_change\": -10.582872958870686,\n    \"linear_change\": -10.634674529829155,\n    \"quadratic_change\": -10.58270214397895,\n    \"linear_error\": 0.0518015709584692,\n    \"quadratic_error\": -0.0001708148917361776,\n    \"linear_bound\": 0.051972385850205374,\n    \"quadratic_bound\": 0.00017123964150245058,\n    \"linear_bound_utilization\": 0.9967133528903502,\n    \"quadratic_bound_utilization\": 0.9975195593581824\n  }\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_9_05.py",
+      "stdout": "PASS: Section 9.5 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "exact_polynomial_cases": 257,
+    "portfolio_scenarios": 36,
+    "decimal_bounds": 72,
+    "utilizations": 72,
+    "section_94_errors": 72,
+    "invalid_downward_bounds_rejected": 2,
+    "supplementary": [
+      {
+        "command": "python -B code/check_section_05_polynomial_contracts.py",
+        "passed": 120,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_05_complete_reports.py",
+        "passed": 220,
+        "return_code": 0
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "9.05-remainder-and-error-bounds.md": "948604736db12a99cd61c39ee31237ac9ce326eb39cd0e668ecb83a30864fcfc",
+    "code/section_9_05.py": "7e62454c52b41e385e12a872abcbb2b470bc4791ff61027b881356436badc46a",
+    "code/check_section_9_05.py": "f6a983ca4323eda9add618dd537408ea4e0af8888ae7f8873a8025ac5e396785",
+    "code/section_9_04.py": "d40f55ee3f1d75a2d05a6a4e3ca29ca1816570f73ddd3ab2d1aee2a4eb33c6cd",
+    "code/check_section_05_polynomial_contracts.py": "2886650b01b9e764795eb51c12f74390032f707b14b692cf7951934c2d7efa5a",
+    "code/check_section_05_complete_reports.py": "2ef541e3f45c3c3cd3d487a9823faa97b436c081829155d5020bb8395caade08"
+  }
+}

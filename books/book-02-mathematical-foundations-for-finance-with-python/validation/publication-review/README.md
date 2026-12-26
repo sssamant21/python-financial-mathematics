@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 89 of 215 sections.** No chapter has final approval. Next is [9.5, Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md).
+**Detailed review covers 90 of 215 sections.** No chapter has final approval. Next is [9.6, Discounted-Value Sensitivity](../../chapter-09/9.06-discounted-value-sensitivity.md).
 
 ## Section 1.1
 
@@ -1231,14 +1231,26 @@ Reviewed ten numbered parts and ten worked answers. Checked Taylor remainders ag
 | B2-269 · Derivation and examples | Matched coefficients, bounded the remainder in both shock directions and recorded six shocks and a two-payment revaluation. |
 | B2-270 · Coverage | Passed 289 cubic identities, 315 comparisons at 110-digit precision, 54 remainder bounds, 18 single-payment versus portfolio checks and 539 supplementary checks. Both optimized modes rejected. Cleared 56 diagnostics. |
 
+## Section 9.5
+
+[Lesson and references](../../chapter-09/9.05-remainder-and-error-bounds.md) · [Tests](../../chapter-09/code/check_section_9_05.py) · [Execution evidence](../../chapter-09/validation/section-9.05.json)
+
+Reviewed thirteen numbered parts and ten worked solutions. Checked Lagrange remainders against OpenStax Calculus Volume 2 §6.3 and the small-change function against Python math.expm1.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-271 · Shock direction | Compared both shock directions and rejected two bounds based on the wrong endpoint. Clarified the absolute contributions needed for signed portfolios. |
+| B2-272 · Tolerance | Added a uniform bound over a ten-basis-point interval and distinguished mathematical guarantees from rounded reports. Checked twelve displayed numbers against the CLI. |
+| B2-273 · Coverage | Passed 257 exact polynomial cases, 72 bounds at 110-digit precision, 72 utilization checks, 72 Section 9.4 error comparisons and 340 supplementary checks. Both optimized modes rejected. Cleared 31 diagnostics. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Sections 9.1–9.4. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265 in Sections 9.5–9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.5. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234 in Sections 9.6–9.10. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_0[1234].py
+    python -m mypy --strict chapter-09/code/*9_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates
