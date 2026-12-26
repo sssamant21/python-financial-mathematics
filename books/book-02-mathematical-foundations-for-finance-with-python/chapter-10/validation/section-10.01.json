@@ -1,0 +1,928 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "10.1",
+  "title": "Accumulation and Riemann Sums",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_10_01.py",
+      "stdout": "{\n  \"linear\": {\n    \"interval\": [\n      0.0,\n      2.0\n    ],\n    \"exact\": 240.0,\n    \"rows\": [\n      {\n        \"n\": 2,\n        \"mesh\": 1.0,\n        \"left\": 220.0,\n        \"right\": 260.0,\n        \"midpoint\": 240.0,\n        \"left_absolute_error\": 20.0,\n        \"right_absolute_error\": 20.0,\n        \"midpoint_absolute_error\": 0.0\n      },\n      {\n        \"n\": 4,\n        \"mesh\": 0.5,\n        \"left\": 230.0,\n        \"right\": 250.0,\n        \"midpoint\": 240.0,\n        \"left_absolute_error\": 10.0,\n        \"right_absolute_error\": 10.0,\n        \"midpoint_absolute_error\": 0.0\n      },\n      {\n        \"n\": 8,\n        \"mesh\": 0.25,\n        \"left\": 235.0,\n        \"right\": 245.0,\n        \"midpoint\": 240.0,\n        \"left_absolute_error\": 5.0,\n        \"right_absolute_error\": 5.0,\n        \"midpoint_absolute_error\": 0.0\n      },\n      {\n        \"n\": 16,\n        \"mesh\": 0.125,\n        \"left\": 237.5,\n        \"right\": 242.5,\n        \"midpoint\": 240.0,\n        \"left_absolute_error\": 2.5,\n        \"right_absolute_error\": 2.5,\n        \"midpoint_absolute_error\": 0.0\n      }\n    ]\n  },\n  \"quadratic\": {\n    \"interval\": [\n      0.0,\n      1.0\n    ],\n    \"exact\": 0.3333333333333333,\n    \"rows\": [\n      {\n        \"n\": 2,\n        \"mesh\": 0.5,\n        \"left\": 0.125,\n        \"right\": 0.625,\n        \"midpoint\": 0.3125,\n        \"left_absolute_error\": 0.20833333333333331,\n        \"right_absolute_error\": 0.2916666666666667,\n        \"midpoint_absolute_error\": 0.020833333333333315\n      },\n      {\n        \"n\": 4,\n        \"mesh\": 0.25,\n        \"left\": 0.21875,\n        \"right\": 0.46875,\n        \"midpoint\": 0.328125,\n        \"left_absolute_error\": 0.11458333333333331,\n        \"right_absolute_error\": 0.13541666666666669,\n        \"midpoint_absolute_error\": 0.005208333333333315\n      },\n      {\n        \"n\": 8,\n        \"mesh\": 0.125,\n        \"left\": 0.2734375,\n        \"right\": 0.3984375,\n        \"midpoint\": 0.33203125,\n        \"left_absolute_error\": 0.059895833333333315,\n        \"right_absolute_error\": 0.06510416666666669,\n        \"midpoint_absolute_error\": 0.0013020833333333148\n      },\n      {\n        \"n\": 16,\n        \"mesh\": 0.0625,\n        \"left\": 0.302734375,\n        \"right\": 0.365234375,\n        \"midpoint\": 0.3330078125,\n        \"left_absolute_error\": 0.030598958333333315,\n        \"right_absolute_error\": 0.031901041666666685,\n        \"midpoint_absolute_error\": 0.00032552083333331483\n      },\n      {\n        \"n\": 32,\n        \"mesh\": 0.03125,\n        \"left\": 0.31787109375,\n        \"right\": 0.34912109375,\n        \"midpoint\": 0.333251953125,\n        \"left_absolute_error\": 0.015462239583333315,\n        \"right_absolute_error\": 0.015787760416666685,\n        \"midpoint_absolute_error\": 8.138020833331483e-05\n      }\n    ]\n  },\n  \"nonuniform\": 240.0\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_10_01.py",
+      "stdout": "PASS: Section 10.1 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "partitions": 128,
+    "exact_comparisons": 1152,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "supplementary": "V-225 replay with local chapter paths and file enumeration replacing the Git inventory. Test predicates unchanged.",
+    "passed": 111,
+    "rows": [
+      {
+        "name": "CLI keys",
+        "kind": "schema",
+        "actual": [
+          "linear",
+          "nonuniform",
+          "quadratic"
+        ],
+        "expected": "['linear', 'nonuniform', 'quadratic']",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear keys",
+        "kind": "schema",
+        "actual": [
+          "exact",
+          "interval",
+          "rows"
+        ],
+        "expected": "['exact', 'interval', 'rows']",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.interval length",
+        "kind": "schema",
+        "actual": 2,
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.interval.0",
+        "kind": "numeric",
+        "actual": 0.0,
+        "expected": "0.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.interval.1",
+        "kind": "numeric",
+        "actual": 2.0,
+        "expected": "2.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.exact",
+        "kind": "numeric",
+        "actual": 240.0,
+        "expected": "240.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows length",
+        "kind": "schema",
+        "actual": 4,
+        "expected": "4",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.n",
+        "kind": "numeric",
+        "actual": 2,
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.mesh",
+        "kind": "numeric",
+        "actual": 1.0,
+        "expected": "1.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.left",
+        "kind": "numeric",
+        "actual": 220.0,
+        "expected": "220.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.right",
+        "kind": "numeric",
+        "actual": 260.0,
+        "expected": "260.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.midpoint",
+        "kind": "numeric",
+        "actual": 240.0,
+        "expected": "240.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.left_absolute_error",
+        "kind": "numeric",
+        "actual": 20.0,
+        "expected": "20.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.right_absolute_error",
+        "kind": "numeric",
+        "actual": 20.0,
+        "expected": "20.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.0.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.0,
+        "expected": "0.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.n",
+        "kind": "numeric",
+        "actual": 4,
+        "expected": "4",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.mesh",
+        "kind": "numeric",
+        "actual": 0.5,
+        "expected": "0.5",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.left",
+        "kind": "numeric",
+        "actual": 230.0,
+        "expected": "230.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.right",
+        "kind": "numeric",
+        "actual": 250.0,
+        "expected": "250.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.midpoint",
+        "kind": "numeric",
+        "actual": 240.0,
+        "expected": "240.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.left_absolute_error",
+        "kind": "numeric",
+        "actual": 10.0,
+        "expected": "10.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.right_absolute_error",
+        "kind": "numeric",
+        "actual": 10.0,
+        "expected": "10.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.1.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.0,
+        "expected": "0.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.n",
+        "kind": "numeric",
+        "actual": 8,
+        "expected": "8",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.mesh",
+        "kind": "numeric",
+        "actual": 0.25,
+        "expected": "0.25",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.left",
+        "kind": "numeric",
+        "actual": 235.0,
+        "expected": "235.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.right",
+        "kind": "numeric",
+        "actual": 245.0,
+        "expected": "245.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.midpoint",
+        "kind": "numeric",
+        "actual": 240.0,
+        "expected": "240.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.left_absolute_error",
+        "kind": "numeric",
+        "actual": 5.0,
+        "expected": "5.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.right_absolute_error",
+        "kind": "numeric",
+        "actual": 5.0,
+        "expected": "5.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.2.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.0,
+        "expected": "0.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.n",
+        "kind": "numeric",
+        "actual": 16,
+        "expected": "16",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.mesh",
+        "kind": "numeric",
+        "actual": 0.125,
+        "expected": "0.125",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.left",
+        "kind": "numeric",
+        "actual": 237.5,
+        "expected": "237.5",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.right",
+        "kind": "numeric",
+        "actual": 242.5,
+        "expected": "242.5",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.midpoint",
+        "kind": "numeric",
+        "actual": 240.0,
+        "expected": "240.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.left_absolute_error",
+        "kind": "numeric",
+        "actual": 2.5,
+        "expected": "2.5",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.right_absolute_error",
+        "kind": "numeric",
+        "actual": 2.5,
+        "expected": "2.5",
+        "passed": true
+      },
+      {
+        "name": "CLI.linear.rows.3.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.0,
+        "expected": "0.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic keys",
+        "kind": "schema",
+        "actual": [
+          "exact",
+          "interval",
+          "rows"
+        ],
+        "expected": "['exact', 'interval', 'rows']",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.interval length",
+        "kind": "schema",
+        "actual": 2,
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.interval.0",
+        "kind": "numeric",
+        "actual": 0.0,
+        "expected": "0.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.interval.1",
+        "kind": "numeric",
+        "actual": 1.0,
+        "expected": "1.0",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.exact",
+        "kind": "numeric",
+        "actual": 0.3333333333333333,
+        "expected": "0.3333333333333333",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows length",
+        "kind": "schema",
+        "actual": 5,
+        "expected": "5",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.n",
+        "kind": "numeric",
+        "actual": 2,
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.mesh",
+        "kind": "numeric",
+        "actual": 0.5,
+        "expected": "0.5",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.left",
+        "kind": "numeric",
+        "actual": 0.125,
+        "expected": "0.125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.right",
+        "kind": "numeric",
+        "actual": 0.625,
+        "expected": "0.625",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.midpoint",
+        "kind": "numeric",
+        "actual": 0.3125,
+        "expected": "0.3125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.left_absolute_error",
+        "kind": "numeric",
+        "actual": 0.20833333333333331,
+        "expected": "0.20833333333333331",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.right_absolute_error",
+        "kind": "numeric",
+        "actual": 0.2916666666666667,
+        "expected": "0.2916666666666667",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.0.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.020833333333333315,
+        "expected": "0.020833333333333315",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.n",
+        "kind": "numeric",
+        "actual": 4,
+        "expected": "4",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.mesh",
+        "kind": "numeric",
+        "actual": 0.25,
+        "expected": "0.25",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.left",
+        "kind": "numeric",
+        "actual": 0.21875,
+        "expected": "0.21875",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.right",
+        "kind": "numeric",
+        "actual": 0.46875,
+        "expected": "0.46875",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.midpoint",
+        "kind": "numeric",
+        "actual": 0.328125,
+        "expected": "0.328125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.left_absolute_error",
+        "kind": "numeric",
+        "actual": 0.11458333333333331,
+        "expected": "0.11458333333333331",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.right_absolute_error",
+        "kind": "numeric",
+        "actual": 0.13541666666666669,
+        "expected": "0.13541666666666669",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.1.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.005208333333333315,
+        "expected": "0.005208333333333315",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.n",
+        "kind": "numeric",
+        "actual": 8,
+        "expected": "8",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.mesh",
+        "kind": "numeric",
+        "actual": 0.125,
+        "expected": "0.125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.left",
+        "kind": "numeric",
+        "actual": 0.2734375,
+        "expected": "0.2734375",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.right",
+        "kind": "numeric",
+        "actual": 0.3984375,
+        "expected": "0.3984375",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.midpoint",
+        "kind": "numeric",
+        "actual": 0.33203125,
+        "expected": "0.33203125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.left_absolute_error",
+        "kind": "numeric",
+        "actual": 0.059895833333333315,
+        "expected": "0.059895833333333315",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.right_absolute_error",
+        "kind": "numeric",
+        "actual": 0.06510416666666669,
+        "expected": "0.06510416666666669",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.2.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.0013020833333333148,
+        "expected": "0.0013020833333333148",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.n",
+        "kind": "numeric",
+        "actual": 16,
+        "expected": "16",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.mesh",
+        "kind": "numeric",
+        "actual": 0.0625,
+        "expected": "0.0625",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.left",
+        "kind": "numeric",
+        "actual": 0.302734375,
+        "expected": "0.302734375",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.right",
+        "kind": "numeric",
+        "actual": 0.365234375,
+        "expected": "0.365234375",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.midpoint",
+        "kind": "numeric",
+        "actual": 0.3330078125,
+        "expected": "0.3330078125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.left_absolute_error",
+        "kind": "numeric",
+        "actual": 0.030598958333333315,
+        "expected": "0.030598958333333315",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.right_absolute_error",
+        "kind": "numeric",
+        "actual": 0.031901041666666685,
+        "expected": "0.031901041666666685",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.3.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 0.00032552083333331483,
+        "expected": "0.00032552083333331483",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4 keys",
+        "kind": "schema",
+        "actual": [
+          "left",
+          "left_absolute_error",
+          "mesh",
+          "midpoint",
+          "midpoint_absolute_error",
+          "n",
+          "right",
+          "right_absolute_error"
+        ],
+        "expected": "['left', 'left_absolute_error', 'mesh', 'midpoint', 'midpoint_absolute_error', 'n', 'right', 'right_absolute_error']",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.n",
+        "kind": "numeric",
+        "actual": 32,
+        "expected": "32",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.mesh",
+        "kind": "numeric",
+        "actual": 0.03125,
+        "expected": "0.03125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.left",
+        "kind": "numeric",
+        "actual": 0.31787109375,
+        "expected": "0.31787109375",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.right",
+        "kind": "numeric",
+        "actual": 0.34912109375,
+        "expected": "0.34912109375",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.midpoint",
+        "kind": "numeric",
+        "actual": 0.333251953125,
+        "expected": "0.333251953125",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.left_absolute_error",
+        "kind": "numeric",
+        "actual": 0.015462239583333315,
+        "expected": "0.015462239583333315",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.right_absolute_error",
+        "kind": "numeric",
+        "actual": 0.015787760416666685,
+        "expected": "0.015787760416666685",
+        "passed": true
+      },
+      {
+        "name": "CLI.quadratic.rows.4.midpoint_absolute_error",
+        "kind": "numeric",
+        "actual": 8.138020833331483e-05,
+        "expected": "8.138020833331483e-05",
+        "passed": true
+      },
+      {
+        "name": "CLI.nonuniform",
+        "kind": "numeric",
+        "actual": 240.0,
+        "expected": "240.0",
+        "passed": true
+      },
+      {
+        "name": "nonuniform left value",
+        "kind": "nonuniform source",
+        "actual": 0.171875,
+        "expected": "11/64",
+        "passed": true
+      },
+      {
+        "name": "nonuniform left callback samples",
+        "kind": "callback contract",
+        "actual": [
+          0.0,
+          0.25,
+          0.75
+        ],
+        "expected": "[0.0, 0.25, 0.75]",
+        "passed": true
+      },
+      {
+        "name": "nonuniform right value",
+        "kind": "nonuniform source",
+        "actual": 0.546875,
+        "expected": "35/64",
+        "passed": true
+      },
+      {
+        "name": "nonuniform right callback samples",
+        "kind": "callback contract",
+        "actual": [
+          0.25,
+          0.75,
+          1.0
+        ],
+        "expected": "[0.25, 0.75, 1.0]",
+        "passed": true
+      },
+      {
+        "name": "nonuniform midpoint value",
+        "kind": "nonuniform source",
+        "actual": 0.3203125,
+        "expected": "41/128",
+        "passed": true
+      },
+      {
+        "name": "nonuniform midpoint callback samples",
+        "kind": "callback contract",
+        "actual": [
+          0.125,
+          0.5,
+          0.875
+        ],
+        "expected": "[0.125, 0.5, 0.875]",
+        "passed": true
+      },
+      {
+        "name": "exercise1 rate times years",
+        "kind": "exercise source",
+        "actual": 200.0,
+        "expected": "200",
+        "passed": true
+      },
+      {
+        "name": "exercise3-5 left",
+        "kind": "exercise source",
+        "actual": 2.0,
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "name": "exercise3-5 right",
+        "kind": "exercise source",
+        "actual": 6.0,
+        "expected": "6",
+        "passed": true
+      },
+      {
+        "name": "exercise3-5 midpoint",
+        "kind": "exercise source",
+        "actual": 4.0,
+        "expected": "4",
+        "passed": true
+      },
+      {
+        "name": "finite partition nodes",
+        "kind": "finite range",
+        "actual": [
+          0.0,
+          2.5e+307,
+          5e+307,
+          7.5e+307,
+          1e+308
+        ],
+        "expected": "[0.0, 2.5e+307, 5e+307, 7.5e+307, 1e+308]",
+        "passed": true
+      },
+      {
+        "name": "complete cancellation finite terms",
+        "kind": "finite range",
+        "actual": 0.0,
+        "expected": "0",
+        "passed": true
+      },
+      {
+        "name": "complete cancellation overflowing products",
+        "kind": "explicit support extension",
+        "actual": 0.0,
+        "expected": "0",
+        "passed": true
+      },
+      {
+        "name": "true total overflow guarded",
+        "kind": "output policy",
+        "actual": "ValueError",
+        "expected": "ValueError",
+        "passed": true
+      },
+      {
+        "name": "unreportable absolute error guarded",
+        "kind": "output policy",
+        "actual": "ValueError",
+        "expected": "ValueError",
+        "passed": true
+      },
+      {
+        "name": "renderable runbook",
+        "kind": "markup",
+        "actual": true,
+        "expected": "True",
+        "passed": true
+      }
+    ]
+  },
+  "sha256": {
+    "10.01-accumulation-and-riemann-sums.md": "031a96cdcac737c3748c8f24b8cd7f3b8bca06141f4a4f90d95cb8bb884202da",
+    "code/section_10_01.py": "cdb382532e6b49f227ba3269faf3a37898433914d93f6b40e0eaf2ca99595baa",
+    "code/check_section_10_01.py": "efaf7bb8529951d74b13a25a1fbb1c7064b1e2fc5b8e67fb94bb0d335397175e"
+  }
+}

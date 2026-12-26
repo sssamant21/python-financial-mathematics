@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 95 of 215 sections.** No chapter has final approval. Next is [10.1, Accumulation and Riemann Sums](../../chapter-10/10.01-accumulation-and-riemann-sums.md).
+**Detailed review covers 96 of 215 sections.** No chapter has final approval. Next is [10.2, Definite and Indefinite Integrals](../../chapter-10/10.02-definite-and-indefinite-integrals.md).
 
 ## Section 1.1
 
@@ -1311,6 +1311,28 @@ All ten reference scripts passed. Detailed review covers Sections 9.1–9.10. Th
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/*section_9_*.py
+
+## Section 10.1
+
+[Lesson and references](../../chapter-10/10.01-accumulation-and-riemann-sums.md) · [Checks](../../chapter-10/code/check_section_10_01.py) · [Execution evidence](../../chapter-10/validation/section-10.01.json)
+
+Reviewed ten numbered parts and fourteen solutions. Checked the integral definition against OpenStax §5.2 and float conversion against Python 3.12 fractions. Replayed 111 V-225 checks using local paths and the downloaded file list in place of the historical Git inventory.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-289 · Mesh and weights | Illustrated why increasing the interval count can leave a fixed error. Derived affine midpoint exactness for unequal intervals and showed the effect of incorrect weights. |
+| B2-290 · Financial interpretation | Distinguished net undiscounted receipts from present value and corrected Exercise 14 to account for zero rates. Specified equal intervals and the quarter-year assumption. |
+| B2-291 · Empty reports | Reproduced an empty table with invalid inputs. Added callable, interval and count checks, guarded extreme integer conversion and accumulated rational products without storing all terms. Passed 1,152 exact comparisons across 128 partitions, three functions and three rules. Both optimized modes rejected. |
+
+## Chapter 10 baseline
+
+[Linux runtime evidence](runtime-ch10.json) · [Strict diagnostics](strict-ch10.txt)
+
+All ten reference scripts passed. Section 10.1 and its reference checker passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410 in Sections 10.2–10.10. Detailed review of those sections remains open.
+
+    for script in chapter-10/code/check_section_10_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-10/code/*section_10_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/section_10_*.py
 
 ## Remaining gates
 
