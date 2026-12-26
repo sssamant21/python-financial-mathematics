@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–10 and Sections 11.1–11.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–10 and Sections 11.1–11.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -113,7 +113,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 10.10 | [Exercises and Applied Problems](../../chapter-10/10.10-exercises-and-applied-problems.md) | [Pass](../../chapter-10/code/check_section_10_10.py) | Pass | [Revised and checked](README.md#section-1010) |
 | 11.1 | [Vectors, Components, and Labels](../../chapter-11/11.01-vectors-components-and-labels.md) | [Pass](../../chapter-11/code/check_section_11_01.py) | Pass | [Revised and checked](README.md#section-111) |
 | 11.2 | [Vector Addition and Scalar Multiplication](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md) | [Pass](../../chapter-11/code/check_section_11_02.py) | Pass | [Revised and checked](README.md#section-112) |
-| 11.3 | [Inner Products and Valuation](../../chapter-11/11.03-inner-products-and-valuation.md) | [Pass](../../chapter-11/code/check_section_11_03.py) | 25 | Pending |
+| 11.3 | [Inner Products and Valuation](../../chapter-11/11.03-inner-products-and-valuation.md) | [Pass](../../chapter-11/code/check_section_11_03.py) | Pass | [Revised and checked](README.md#section-113) |
 | 11.4 | [Norms and Distances](../../chapter-11/11.04-norms-and-distances.md) | [Pass](../../chapter-11/code/check_section_11_04.py) | 33 | Pending |
 | 11.5 | [Orthogonality and Angles](../../chapter-11/11.05-orthogonality-and-angles.md) | [Pass](../../chapter-11/code/check_section_11_05.py) | 26 | Pending |
 | 11.6 | [Projection onto a Direction](../../chapter-11/11.06-projection-onto-a-direction.md) | [Pass](../../chapter-11/code/check_section_11_06.py) | 17 | Pending |

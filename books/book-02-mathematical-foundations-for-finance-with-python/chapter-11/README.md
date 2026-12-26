@@ -1,6 +1,6 @@
 # Chapter 11 — Vectors and Financial Quantities
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 11.1–11.2. See the [earlier Linux run](../validation/full-runtime-vector-2026-11-28/README.md) and [earlier label and unit checks](../validation/ch11-labels-lab-2026-11-23/README.md).
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 11.1–11.3. See the [earlier Linux run](../validation/full-runtime-vector-2026-11-28/README.md) and [earlier label and unit checks](../validation/ch11-labels-lab-2026-11-23/README.md).
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | 11.1 | [Vectors, Components, and Labels](11.01-vectors-components-and-labels.md) | Draft — examples validated |
 | 11.2 | [Vector Addition and Scalar Multiplication](11.02-vector-addition-and-scalar-multiplication.md) | Draft — examples validated |
-| 11.3 | [Inner Products and Valuation](11.03-inner-products-and-valuation.md) | Draft — [scoped runtime recorded](../validation/ch11-valuation-crosswalk-2026-11-28/README.md) |
+| 11.3 | [Inner Products and Valuation](11.03-inner-products-and-valuation.md) | Draft — examples validated |
 | 11.4 | [Norms and Distances](11.04-norms-and-distances.md) | Draft — [scoped runtime recorded](../validation/ch11-norm-range-2026-11-28/README.md) |
 | 11.5 | [Orthogonality and Angles](11.05-orthogonality-and-angles.md) | Draft — [scoped runtime recorded](../validation/ch11-angle-contracts-2026-11-28/README.md) |
 | 11.6 | [Projection onto a Direction](11.06-projection-onto-a-direction.md) | Draft — [scoped runtime recorded](../validation/ch11-projection-contracts-2026-11-28/README.md) |
@@ -58,6 +58,7 @@
 
 - [Inner products and valuation lab](code/section_11_03.py)
 - [Independent reference checks](code/check_section_11_03.py)
+- [Runtime evidence](validation/section-11.03.json)
 
 ## Section 11.2 companion material
 
@@ -73,6 +74,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch11.json) and three projection tests passed on Linux. [Strict type checking](../validation/publication-review/strict-ch11.txt) found 228 remaining errors in Sections 11.3–11.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch11.json) and three projection tests passed on Linux. [Strict type checking](../validation/publication-review/strict-ch11.txt) found 203 remaining errors in Sections 11.4–11.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 11.3, Inner Products and Valuation](11.03-inner-products-and-valuation.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 11.4, Norms and Distances](11.04-norms-and-distances.md) · [Section tracker](../validation/publication-review/sections.md)

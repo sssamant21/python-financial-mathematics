@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 107 of 215 sections.** No chapter has final approval. Next is [11.3, Inner Products and Valuation](../../chapter-11/11.03-inner-products-and-valuation.md).
+**Detailed review covers 108 of 215 sections.** No chapter has final approval. Next is [11.4, Norms and Distances](../../chapter-11/11.04-norms-and-distances.md).
 
 ## Section 1.1
 
@@ -1465,15 +1465,27 @@ Reviewed twelve numbered parts and fourteen solutions. Checked arithmetic agains
 | B2-323 · Exposure aggregation | Distinguished USD 250,000 gross before combining desks from USD 190,000 after combining by asset. Explained signed-total invariance under permutation and the effect of scaling a short exposure. |
 | B2-324 · Floating-point identities | Demonstrated a unit lost to cancellation, checked the stressed positions and reported the observed distributive residual. Exact checks protect labels and metadata. |
 
+## Section 11.3
+
+[Lesson and references](../../chapter-11/11.03-inner-products-and-valuation.md) · [Checks](../../chapter-11/code/check_section_11_03.py) · [Execution evidence](../../chapter-11/validation/section-11.03.json)
+
+Reviewed twelve numbered parts and fourteen solutions. Checked the geometry against Kuttler §4.7. Passed 144 signed and 144 gross valuations, 36 weighted returns, four factor scenarios and all 25 supplemental V285 checks.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-325 · Inputs | Rejected bare strings and byte buffers that previously became labels or numeric byte values. Checked operand types before accessing unit metadata in every financial wrapper. |
+| B2-326 · Geometry | Added proofs of symmetry, linearity and positive definiteness. Distinguished a zero signed value from zero risk using USD 200 of gross exposure. |
+| B2-327 · Financial assumptions | Derived the beginning-weight return, separated linear P&L from actual repricing and clarified factor scaling and product units. Verified 1.5% and USD 200 under reordered inputs. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Section 11.1 cleared 13 and Section 11.2 cleared 28. Both checkers pass strict typing. The remaining eight sections have 228 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1, 11.2 and 11.3 cleared 13, 28 and 25 errors respectively. All three checkers pass strict typing. The remaining seven sections have 203 outstanding diagnostics and await detailed review.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_0[12].py
+    python -m mypy --strict chapter-11/code/*section_11_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates
