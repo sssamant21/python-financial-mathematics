@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 121 of 215 sections.** No chapter has final approval. Next is [12.7, Condition Numbers and Perturbations](../../chapter-12/12.07-condition-numbers-and-perturbations.md).
+**Detailed review covers 122 of 215 sections.** No chapter has final approval. Next is [12.8, Residuals and Financial Interpretation](../../chapter-12/12.08-residuals-and-financial-interpretation.md).
 
 ## Section 1.1
 
@@ -1643,15 +1643,27 @@ Reviewed eleven numbered parts and eighteen worked answers. Checked the NumPy de
 | B2-365 · Numerical guard | Distinguished singularity from rejection of a nonzero determinant. Exposed the same tolerance parameter for the solver and inverse, checked the threshold and adjacent floats, and illustrated equal determinants with different conditioning. |
 | B2-366 · Input and verification | Required ordered inputs and tested immutable copies, invalid labels and nonfinite targets. Rejected disabled assertions. Documented the direct solve and the effect of row scaling during elimination. |
 
+## Section 12.7
+
+[Lesson and references](../../chapter-12/12.07-condition-numbers-and-perturbations.md) · [Checks](../../chapter-12/code/check_section_12_07.py) · [Execution evidence](../../chapter-12/validation/section-12.07.json)
+
+Reviewed twelve numbered parts and twenty worked answers. Verified the norm conventions against NumPy and LAPACK. Passed nine condition arithmetic cases, six perturbation cases and the V328 worked-answer checks. Compared condition numbers, relative solution changes and bounds against NumPy 2.3.5 on all 496 nonsingular two-by-two matrices with integer entries from −2 to 2. The evidence includes the optional comparison script for use from the chapter code directory.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-367 · Warning threshold | Compared the unrounded condition number with 1,000. Tested values just below, at and above the threshold, including a below-threshold value displayed as 1,000. |
+| B2-368 · Perturbation bounds | Derived both inequalities, distinguished the fixed-matrix experiment and compared observed relative changes of 0.01 and 10 with bounds of 0.018 and 20.001. Explained the determinant cutoff and the choice of norm. |
+| B2-369 · Input validation | Rejected unordered data and malformed norm inputs. Tested mismatched factors, a zero baseline and a shift lost to rounding. Prevented checks with disabled assertions. |
+
 ## Chapter 12 baseline
 
 [Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
 
-All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.6 cleared 22, 17, 25, 26, 30 and 36 errors respectively. All six checkers pass strict typing. Sections 12.7–12.10 have 184 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.7 cleared 22, 17, 25, 26, 30, 36 and 64 errors respectively. All seven checkers pass strict typing. Sections 12.8–12.10 have 120 outstanding diagnostics and await detailed review.
 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-12/code/*section_12_0[123456].py
+    python -m mypy --strict chapter-12/code/*section_12_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
 
 ## Remaining gates

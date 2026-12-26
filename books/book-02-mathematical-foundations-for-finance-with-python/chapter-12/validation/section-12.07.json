@@ -1,0 +1,112 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "12.7",
+  "title": "Condition Numbers and Perturbations",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_12_07.py",
+      "return_code": 0,
+      "report": {
+        "well_conditioned": {
+          "condition_number_inf": 3.0,
+          "before": {
+            "positions": {
+              "BOND_A": 2.0,
+              "BOND_B": 1.0
+            },
+            "residual": {
+              "RATE": 0.0,
+              "CREDIT": 0.0
+            },
+            "gross": 3.0,
+            "net": 3.0
+          },
+          "after": {
+            "positions": {
+              "BOND_A": 2.01,
+              "BOND_B": 0.98
+            },
+            "residual": {
+              "RATE": 4.440892098500626e-16,
+              "CREDIT": 2.220446049250313e-16
+            },
+            "gross": 2.9899999999999998,
+            "net": 2.9899999999999998
+          },
+          "relative_target_change_inf": 0.006000000000000005,
+          "relative_position_change_inf": 0.010000000000000009,
+          "worst_case_bound": 0.018000000000000016,
+          "bound_satisfied": true,
+          "high_sensitivity_warning": false,
+          "runtime_certified": false
+        },
+        "nearly_dependent": {
+          "condition_number_inf": 40004.00010000441,
+          "before": {
+            "positions": {
+              "HEDGE_A": 0.9999999999977796,
+              "HEDGE_B": 1.0000000000022204
+            },
+            "residual": {
+              "RATE": 0.0,
+              "CREDIT": 2.4454688061851366e-29
+            },
+            "gross": 2.0,
+            "net": 2.0
+          },
+          "after": {
+            "positions": {
+              "HEDGE_A": -9.00000000000222,
+              "HEDGE_B": 11.00000000000222
+            },
+            "residual": {
+              "RATE": 0.0,
+              "CREDIT": 2.4454688061851366e-29
+            },
+            "gross": 20.00000000000444,
+            "net": 2.0
+          },
+          "relative_target_change_inf": 0.0004999750012498824,
+          "relative_position_change_inf": 9.999999999977796,
+          "worst_case_bound": 20.000999999999998,
+          "bound_satisfied": true,
+          "high_sensitivity_warning": true,
+          "runtime_certified": false
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_12_07.py",
+      "stdout": "PASS: Section 12.7 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "worked_solutions_reviewed": 20,
+    "numpy_version": "2.3.5",
+    "numpy_matrices": 496,
+    "numpy_script": "from itertools import product\nimport numpy as np\nfrom section_12_07 import Matrix2,Vector2,perturbation_study\ndef vec(x):\n    return Vector2((\"R\",\"C\"),x,\"standardized_exposure\")\nb = (2,-1)\ndelta = (0.125,-0.25)\nn = 0\nfor a,b1,c,d in product(range(-2,3),repeat=4):\n    if a*d == b1*c:\n        continue\n    rows = ((a,b1),(c,d))\n    m = Matrix2((\"R\",\"C\"),(\"A\",\"B\"),rows,\"standardized_sensitivity\")\n    study = perturbation_study(m,vec(b),vec(delta))\n    k = np.linalg.cond(rows,np.inf)\n    x = np.linalg.solve(rows,b)\n    dx = np.linalg.solve(rows,delta)\n    ratio = np.linalg.norm(dx,np.inf)/np.linalg.norm(x,np.inf)\n    assert study[\"bound_satisfied\"]\n    np.testing.assert_allclose([study[\"condition_number_inf\"],study[\"relative_position_change_inf\"],study[\"worst_case_bound\"]],[k,ratio,k/8],rtol=1e-12,atol=1e-14)\n    n += 1\nprint(np.__version__,n)\n",
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 12.1 through 12.7 and their checkers",
+    "supplementary_commands": [
+      "python -B validation/ch12-condition-arithmetic-2026-11-29/review.txt",
+      "python -B validation/ch12-condition-crosswalk-2026-11-29/review.txt",
+      "python -B validation/ch12-perturbation-arithmetic-2026-11-29/review.txt"
+    ],
+    "supplementary_results": "source SHA256 52d0939181e6090866d83b47c6ab14d8cde86468d4018bb262730d881356789e\nPASS ordinary condition\nPASS tiny identity condition\nPASS large row norm condition\nPASS ordinary solve\nPASS tiny coefficient solve\nPASS rounded residual\nPASS inverse nonzero underflow\nPASS solution nonzero underflow\nPASS singular\nSUMMARY 9 0\nsource SHA256 52d0939181e6090866d83b47c6ab14d8cde86468d4018bb262730d881356789e\ndecimal worked answers 6\u201316 pass\nwell_conditioned {'condition_number_inf': 3.0, 'before': {'positions': {'BOND_A': 2.0, 'BOND_B': 1.0}, 'residual': {'RATE': 0.0, 'CREDIT': 0.0}, 'gross': 3.0, 'net': 3.0}, 'after': {'positions': {'BOND_A': 2.01, 'BOND_B': 0.98}, 'residual': {'RATE': 4.440892098500626e-16, 'CREDIT': 2.220446049250313e-16}, 'gross': 2.9899999999999998, 'net': 2.9899999999999998}, 'relative_target_change_inf': 0.006000000000000005, 'relative_position_change_inf': 0.010000000000000009, 'worst_case_bound': 0.018000000000000016, 'bound_satisfied': True, 'high_sensitivity_warning': False, 'runtime_certified': False}\nnearly_dependent {'condition_number_inf': 40004.00010000441, 'before': {'positions': {'HEDGE_A': 0.9999999999977796, 'HEDGE_B': 1.0000000000022204}, 'residual': {'RATE': 0.0, 'CREDIT': 2.4454688061851366e-29}, 'gross': 2.0, 'net': 2.0}, 'after': {'positions': {'HEDGE_A': -9.00000000000222, 'HEDGE_B': 11.00000000000222}, 'residual': {'RATE': 0.0, 'CREDIT': 2.4454688061851366e-29}, 'gross': 20.00000000000444, 'net': 2.0}, 'relative_target_change_inf': 0.0004999750012498824, 'relative_position_change_inf': 9.999999999977796, 'worst_case_bound': 20.000999999999998, 'bound_satisfied': True, 'high_sensitivity_warning': True, 'runtime_certified': False}\nidentity and singular source checks; residual counterexample algebra: residual norm 1e-10, forward error norm 1\nPASS selected exact algebra and native report\nsource SHA256 52d0939181e6090866d83b47c6ab14d8cde86468d4018bb262730d881356789e\nPASS ordinary\nPASS rounded away shift\nPASS rounded up shift\nPASS position difference overflow\nPASS rounded position change\nPASS zero base\nSUMMARY 6 0\n"
+  },
+  "sha256": {
+    "12.07-condition-numbers-and-perturbations.md": "62e3345088dedb15c16a690a3eaee9cfa5ed6ab0ef9a0b8916d02e5b9552b8e4",
+    "code/section_12_07.py": "52d0939181e6090866d83b47c6ab14d8cde86468d4018bb262730d881356789e",
+    "code/check_section_12_07.py": "b9f31b3423a5bed228b5bc062c58f240ffc42f6c33788cb56545e623235c1fb6"
+  }
+}
