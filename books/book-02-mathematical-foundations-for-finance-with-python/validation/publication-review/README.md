@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 90 of 215 sections.** No chapter has final approval. Next is [9.6, Discounted-Value Sensitivity](../../chapter-09/9.06-discounted-value-sensitivity.md).
+**Detailed review covers 91 of 215 sections.** No chapter has final approval. Next is [9.7, Kinks and One-Sided Sensitivities](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md).
 
 ## Section 1.1
 
@@ -1243,14 +1243,26 @@ Reviewed thirteen numbered parts and ten worked solutions. Checked Lagrange rema
 | B2-272 · Tolerance | Added a uniform bound over a ten-basis-point interval and distinguished mathematical guarantees from rounded reports. Checked twelve displayed numbers against the CLI. |
 | B2-273 · Coverage | Passed 257 exact polynomial cases, 72 bounds at 110-digit precision, 72 utilization checks, 72 Section 9.4 error comparisons and 340 supplementary checks. Both optimized modes rejected. Cleared 31 diagnostics. |
 
+## Section 9.6
+
+[Lesson and references](../../chapter-09/9.06-discounted-value-sensitivity.md) · [Tests](../../chapter-09/code/check_section_9_06.py) · [Execution evidence](../../chapter-09/validation/section-9.06.json)
+
+Reviewed twelve numbered parts and twelve worked solutions. Compared the continuous-rate formulas with the CFA Institute discussions of portfolio convexity and curve risk linked in the lesson.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-274 · Numerical description | Corrected the description of high-precision subtraction and checked the two-payment portfolio against the CLI. |
+| B2-275 · Curve interpretation | Derived the node sensitivity using the chain rule and worked through opposite one- and two-year shocks. Verified six parallel scenarios against Section 9.5 and uniform spot bumps. |
+| B2-276 · Missing derivative checks | Passed 12 centered differences, 144 high-precision comparisons and 400 supplementary checks. Both optimized modes rejected. Cleared 61 strict diagnostics. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Sections 9.1–9.5. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234 in Sections 9.6–9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.6. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234. Section 9.6 cleared 61, leaving 173 in Sections 9.7–9.10. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_0[12345].py
+    python -m mypy --strict chapter-09/code/*9_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates

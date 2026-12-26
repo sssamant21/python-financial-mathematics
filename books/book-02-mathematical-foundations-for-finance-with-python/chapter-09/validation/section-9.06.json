@@ -1,0 +1,64 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "9.6",
+  "title": "Discounted-Value Sensitivity",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_9_06.py",
+      "stdout": "{\n  \"single\": {\n    \"value\": 8187.307530779819,\n    \"first\": -40936.53765389909,\n    \"second\": 204682.68826949547,\n    \"duration\": 5.0,\n    \"convexity\": 25.0,\n    \"cash_flow_derivatives\": [\n      0.8187307530779818\n    ],\n    \"value_weights\": [\n      1.0\n    ]\n  },\n  \"single_10bp\": {\n    \"shock\": 0.001,\n    \"exact_change\": -40.83436666567314,\n    \"linear_change\": -40.936537653899094,\n    \"quadratic_change\": -40.834196309764344,\n    \"linear_error\": 0.10217098822595652,\n    \"quadratic_error\": -0.00017035590879121667\n  },\n  \"portfolio\": {\n    \"value\": 1111.5069249405317,\n    \"first\": -2126.934905965831,\n    \"second\": 4157.79086801643,\n    \"duration\": 1.9135597433004092,\n    \"convexity\": 3.740679229901228,\n    \"cash_flow_derivatives\": [\n      0.9607894391523232,\n      0.9231163463866358\n    ],\n    \"value_weights\": [\n      0.08644025669959077,\n      0.9135597433004092\n    ]\n  },\n  \"parallel_50bp\": {\n    \"shock\": 0.005,\n    \"exact_change\": -10.582872958870686,\n    \"linear_change\": -10.634674529829155,\n    \"quadratic_change\": -10.58270214397895,\n    \"linear_error\": 0.0518015709584692,\n    \"quadratic_error\": -0.0001708148917361776\n  },\n  \"spot_curve\": {\n    \"value\": 1111.988522651056,\n    \"spot_derivatives\": [\n      -96.56054162575664,\n      -2030.8559620505987\n    ],\n    \"parallel_first\": -2127.416503676355\n  },\n  \"nonparallel\": {\n    \"exact_change\": 3.9733339125767553,\n    \"linear_change\": 3.9651513824754407,\n    \"linear_error\": 0.008182530101314386\n  }\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_9_06.py",
+      "stdout": "PASS: Section 9.6 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "decimal_comparisons": 144,
+    "centered_differences": 12,
+    "section_95_scenarios": 6,
+    "supplementary": [
+      {
+        "command": "python -B code/check_section_06_baseline_reports.py",
+        "passed": 141,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_06_parallel_reports.py",
+        "passed": 112,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_06_spot_curve_reports.py",
+        "passed": 73,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_06_spot_shock_reports.py",
+        "passed": 74,
+        "return_code": 0
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "9.06-discounted-value-sensitivity.md": "37e592fa3857b57bda68f7df3110f84486d5abb68f185de3ea1ea8308e41917a",
+    "code/section_9_06.py": "b419c62928546126ea834ba670421752df1a6354176e8a432f51b4bb984b9088",
+    "code/check_section_9_06.py": "8b106b8e690cea207d6d9eef64e56c6ce3c31491c642a5aea068164eba0bc9c2",
+    "code/section_9_05.py": "7e62454c52b41e385e12a872abcbb2b470bc4791ff61027b881356436badc46a",
+    "code/check_section_06_baseline_reports.py": "133a19d2dbc83d5bb9f5ab10e367c752f10707327c3320576c36c17e97044279",
+    "code/check_section_06_parallel_reports.py": "76b7d09c826321a0653194a926dfb9647c17ce4a053a1fcfeb373cd049b3eff6",
+    "code/check_section_06_spot_curve_reports.py": "8ffccefcfbcf7635fd16409eeb7eccd58c6de238ec49ba218ada917fe34873df",
+    "code/check_section_06_spot_shock_reports.py": "91bc8958131760e0ddba3e23c22fca8db0a43f068e25e43f9e705fabc548a71c"
+  }
+}
