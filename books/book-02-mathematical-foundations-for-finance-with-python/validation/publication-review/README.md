@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 101 of 215 sections.** No chapter has final approval. Next is [10.7, Numerical Quadrature](../../chapter-10/10.07-numerical-quadrature.md).
+**Detailed review covers 102 of 215 sections.** No chapter has final approval. Next is [10.8, Discrete versus Continuous Payments](../../chapter-10/10.08-discrete-versus-continuous-payments.md).
 
 ## Section 1.1
 
@@ -1384,14 +1384,26 @@ Reviewed twelve numbered parts, fourteen solutions and five growth scenarios. Ch
 | B2-305 · Target horizons | Verified that 153.5 and 59.91 years fall short. Rounded up to 153.51 and 59.92 years and checked twelve float thresholds against their predecessors. |
 | B2-306 · Assessment | Distinguished valuation dates and supplied all finite amounts, tails and whole-year targets. Passed 88 comparisons at 110-digit precision and rejected both optimized modes. |
 
+## Section 10.7
+
+[Lesson and references](../../chapter-10/10.07-numerical-quadrature.md) · [Checks](../../chapter-10/code/check_section_10_07.py) · [Execution evidence](../../chapter-10/validation/section-10.07.json)
+
+Reviewed eleven numbered parts and fourteen solutions. Checked the three rules and error bounds against OpenStax §7.6. Passed 972 Simpson comparisons against exact integrals of polynomials of degree at most three, including reversed intervals.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-307 · Bounds and endpoints | Specified the orientation for error bounds and distinguished one-sided jump values from improper endpoints that require separate treatment. |
+| B2-308 · Refinement | Defined the signed error convention and reproduced a missed triangle of area 1/16 for all three rules on both coarse grids. |
+| B2-309 · Applied lab | Checked 15 valuations and 12 error estimates against an 80-term series at 100-digit precision. Compared Simpson at 128 with midpoint at 16,384. Typed the reports and rejected both optimized checker modes. |
+
 ## Chapter 10 baseline
 
 [Linux runtime evidence](runtime-ch10.json) · [Strict diagnostics](strict-ch10.txt)
 
-All ten reference scripts passed. Sections 10.1–10.6 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331. Section 10.4 cleared 49, leaving 282. Section 10.5 cleared 69 locally, one in 10.8 and five in 10.9, leaving 207. Section 10.6 cleared 38, leaving 169 in Sections 10.7–10.10. Detailed review of those sections remains open.
+All ten reference scripts passed. Sections 10.1–10.7 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331. Section 10.4 cleared 49, leaving 282. Section 10.5 cleared 69 locally, one in 10.8 and five in 10.9, leaving 207. Section 10.6 cleared 38, leaving 169. Section 10.7 cleared 25 locally, one in 10.9 and three in 10.10, leaving 140 in Sections 10.8–10.10. Detailed review of those sections remains open.
 
     for script in chapter-10/code/check_section_10_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-10/code/*section_10_0[123456].py
+    python -m mypy --strict chapter-10/code/*section_10_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/section_10_*.py
 
 ## Remaining gates
