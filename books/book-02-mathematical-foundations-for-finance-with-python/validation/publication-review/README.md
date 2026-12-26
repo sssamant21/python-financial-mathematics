@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 8.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 85 of 215 sections.** No chapter has final approval. Next is [9.1, Absolute and Relative Sensitivity](../../chapter-09/9.01-absolute-and-relative-sensitivity.md).
+**Detailed review covers 86 of 215 sections.** No chapter has final approval. Next is [9.2, Elasticity](../../chapter-09/9.02-elasticity.md).
 
 ## Section 1.1
 
@@ -1182,6 +1182,28 @@ All ten reference scripts passed. The ten teaching modules started with 533 stri
 
     for script in chapter-08/code/section_8_*.py chapter-08/code/check_section_8_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-08/code/section_8_*.py chapter-08/code/check_section_8_*.py
+
+## Section 9.1
+
+[Lesson and references](../../chapter-09/9.01-absolute-and-relative-sensitivity.md) · [Tests](../../chapter-09/code/check_section_9_01.py) · [Execution evidence](../../chapter-09/validation/section-9.01.json)
+
+Reviewed eleven numbered parts and ten worked answers. Checked signed elasticity conventions against OpenStax Economics §5.1, linearization against Calculus Volume 3 §4.4 and small changes against Python math.expm1. Reconciled the zero-rate example with Section 9.2.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-259 · Zero baselines | At zero input the algebraic ratio is zero for a nonzero differentiable output, while a fractional input change is undefined. Added a zero-rate regression and derived the elasticity limit. |
+| B2-260 · Interpretation | Distinguished unscaled slopes from magnitudes. Quantified the exact one-basis-point, four-basis-point and demand changes and the portfolio interaction term. |
+| B2-261 · Coverage | Passed 72 shock and eight demand comparisons at 100-digit precision, 186 portfolio cases and 180 supplementary checks including printed answers. Both optimized modes rejected. |
+
+## Chapter 9 baseline
+
+[Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
+
+All ten reference scripts passed. Detailed review covers Section 9.1 only. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400 in Sections 9.2–9.10. Windows testing and independent review remain pending.
+
+    for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-09/code/*9_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates
 

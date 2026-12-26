@@ -1,6 +1,6 @@
 # Chapter 09 — Financial Sensitivity and Taylor Approximation
 
-**Manuscript status:** 10/10 sections published as Draft. Runtime execution and independent editorial review pending.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Section 9.1.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -8,16 +8,16 @@
 
 | Section | Title | Status |
 |---|---|---|
-| 9.1 | [Absolute and Relative Sensitivity](9.01-absolute-and-relative-sensitivity.md) | Draft — runtime validation pending |
-| 9.2 | [Elasticity](9.02-elasticity.md) | Draft — runtime validation pending |
-| 9.3 | [First-Order Taylor Approximation](9.03-first-order-taylor-approximation.md) | Draft — runtime validation pending |
-| 9.4 | [Second-Order Taylor Approximation](9.04-second-order-taylor-approximation.md) | Draft — runtime validation pending |
-| 9.5 | [Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) | Draft — runtime validation pending |
-| 9.6 | [Discounted-Value Sensitivity](9.06-discounted-value-sensitivity.md) | Draft — runtime validation pending |
-| 9.7 | [Kinks and One-Sided Sensitivities](9.07-kinks-and-one-sided-sensitivities.md) | Draft — runtime validation pending |
-| 9.8 | [Sensitivity Reports and Scenario Revaluation](9.08-sensitivity-reports-and-scenario-revaluation.md) | Draft — runtime validation pending |
-| 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](9.09-valuation-sensitivity-and-approximation-report-project.md) | Draft — runtime validation pending |
-| 9.10 | [Exercises and Applied Problems](9.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 9.1 | [Absolute and Relative Sensitivity](9.01-absolute-and-relative-sensitivity.md) | Draft — examples validated |
+| 9.2 | [Elasticity](9.02-elasticity.md) | Draft — Linux checks passed, detailed review pending |
+| 9.3 | [First-Order Taylor Approximation](9.03-first-order-taylor-approximation.md) | Draft — Linux checks passed, detailed review pending |
+| 9.4 | [Second-Order Taylor Approximation](9.04-second-order-taylor-approximation.md) | Draft — Linux checks passed, detailed review pending |
+| 9.5 | [Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) | Draft — Linux checks passed, detailed review pending |
+| 9.6 | [Discounted-Value Sensitivity](9.06-discounted-value-sensitivity.md) | Draft — Linux checks passed, detailed review pending |
+| 9.7 | [Kinks and One-Sided Sensitivities](9.07-kinks-and-one-sided-sensitivities.md) | Draft — Linux checks passed, detailed review pending |
+| 9.8 | [Sensitivity Reports and Scenario Revaluation](9.08-sensitivity-reports-and-scenario-revaluation.md) | Draft — Linux checks passed, detailed review pending |
+| 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](9.09-valuation-sensitivity-and-approximation-report-project.md) | Draft — Linux checks passed, detailed review pending |
+| 9.10 | [Exercises and Applied Problems](9.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
 ## Section 9.10 companion material
 
@@ -68,9 +68,10 @@
 
 - [Absolute and relative sensitivity lab](code/section_9_01.py)
 - [Independent reference checks](code/check_section_9_01.py)
+- [Runtime evidence](validation/section-9.01.json)
 
 ## Validation status
 
-Draft source and reference checks are published. Runtime execution, independent code review, mathematical review, and canonical approval are pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch09.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next review** — [Section 9.2, Elasticity](9.02-elasticity.md) · [Section tracker](../validation/publication-review/sections.md)

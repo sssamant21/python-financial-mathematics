@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8 and Section 9.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -91,16 +91,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 8.8 | [Numerical Derivatives and Step Selection](../../chapter-08/8.08-numerical-derivatives-and-step-selection.md) | [Pass](../../chapter-08/code/check_section_8_08.py) | Pass | [Revised and checked](README.md#section-88) |
 | 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](../../chapter-08/8.09-analytic-and-numerical-derivative-comparator.md) | [Pass](../../chapter-08/code/check_section_8_09.py) | Pass | [Revised and checked](README.md#section-89) |
 | 8.10 | [Exercises and Applied Problems](../../chapter-08/8.10-exercises-and-applied-problems.md) | [Pass](../../chapter-08/code/check_section_8_10.py) | Pass | [Revised and checked](README.md#section-810) |
-| 9.1 | [Absolute and Relative Sensitivity](../../chapter-09/9.01-absolute-and-relative-sensitivity.md) | [Pending](../../chapter-09/code/check_section_9_01.py) | Pending | Pending |
-| 9.2 | [Elasticity](../../chapter-09/9.02-elasticity.md) | [Pending](../../chapter-09/code/check_section_9_02.py) | Pending | Pending |
-| 9.3 | [First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md) | [Pending](../../chapter-09/code/check_section_9_03.py) | Pending | Pending |
-| 9.4 | [Second-Order Taylor Approximation](../../chapter-09/9.04-second-order-taylor-approximation.md) | [Pending](../../chapter-09/code/check_section_9_04.py) | Pending | Pending |
-| 9.5 | [Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md) | [Pending](../../chapter-09/code/check_section_9_05.py) | Pending | Pending |
-| 9.6 | [Discounted-Value Sensitivity](../../chapter-09/9.06-discounted-value-sensitivity.md) | [Pending](../../chapter-09/code/check_section_9_06.py) | Pending | Pending |
-| 9.7 | [Kinks and One-Sided Sensitivities](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md) | [Pending](../../chapter-09/code/check_section_9_07.py) | Pending | Pending |
-| 9.8 | [Sensitivity Reports and Scenario Revaluation](../../chapter-09/9.08-sensitivity-reports-and-scenario-revaluation.md) | [Pending](../../chapter-09/code/check_section_9_08.py) | Pending | Pending |
-| 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](../../chapter-09/9.09-valuation-sensitivity-and-approximation-report-project.md) | [Pending](../../chapter-09/code/check_section_9_09.py) | Pending | Pending |
-| 9.10 | [Exercises and Applied Problems](../../chapter-09/9.10-exercises-and-applied-problems.md) | [Pending](../../chapter-09/code/check_section_9_10.py) | Pending | Pending |
+| 9.1 | [Absolute and Relative Sensitivity](../../chapter-09/9.01-absolute-and-relative-sensitivity.md) | [Pass](../../chapter-09/code/check_section_9_01.py) | Pass | [Revised and checked](README.md#section-91) |
+| 9.2 | [Elasticity](../../chapter-09/9.02-elasticity.md) | [Pass](../../chapter-09/code/check_section_9_02.py) | 33 | Pending |
+| 9.3 | [First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md) | [Pass](../../chapter-09/code/check_section_9_03.py) | 46 | Pending |
+| 9.4 | [Second-Order Taylor Approximation](../../chapter-09/9.04-second-order-taylor-approximation.md) | [Pass](../../chapter-09/code/check_section_9_04.py) | 56 | Pending |
+| 9.5 | [Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md) | [Pass](../../chapter-09/code/check_section_9_05.py) | 31 | Pending |
+| 9.6 | [Discounted-Value Sensitivity](../../chapter-09/9.06-discounted-value-sensitivity.md) | [Pass](../../chapter-09/code/check_section_9_06.py) | 61 | Pending |
+| 9.7 | [Kinks and One-Sided Sensitivities](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md) | [Pass](../../chapter-09/code/check_section_9_07.py) | 45 | Pending |
+| 9.8 | [Sensitivity Reports and Scenario Revaluation](../../chapter-09/9.08-sensitivity-reports-and-scenario-revaluation.md) | [Pass](../../chapter-09/code/check_section_9_08.py) | 75 | Pending |
+| 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](../../chapter-09/9.09-valuation-sensitivity-and-approximation-report-project.md) | [Pass](../../chapter-09/code/check_section_9_09.py) | 47 | Pending |
+| 9.10 | [Exercises and Applied Problems](../../chapter-09/9.10-exercises-and-applied-problems.md) | [Pass](../../chapter-09/code/check_section_9_10.py) | 6 | Pending |
 | 10.1 | [Accumulation and Riemann Sums](../../chapter-10/10.01-accumulation-and-riemann-sums.md) | [Pending](../../chapter-10/code/check_section_10_01.py) | Pending | Pending |
 | 10.2 | [Definite and Indefinite Integrals](../../chapter-10/10.02-definite-and-indefinite-integrals.md) | [Pending](../../chapter-10/code/check_section_10_02.py) | Pending | Pending |
 | 10.3 | [The Fundamental Theorem of Calculus](../../chapter-10/10.03-fundamental-theorem-of-calculus.md) | [Pending](../../chapter-10/code/check_section_10_03.py) | Pending | Pending |
