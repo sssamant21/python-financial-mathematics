@@ -1,6 +1,6 @@
 # Chapter 12 — Matrices and Linear Systems
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.4.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.5.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -12,7 +12,7 @@
 | 12.2 | [Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) | Draft — examples validated |
 | 12.3 | [Transpose, Identity, and Diagonal Matrices](12.03-transpose-identity-and-diagonal-matrices.md) | Draft — examples validated |
 | 12.4 | [Linear Systems and Elimination](12.04-linear-systems-and-elimination.md) | Draft — examples validated |
-| 12.5 | [Rank and Existence of Solutions](12.05-rank-and-existence-of-solutions.md) | Draft — Linux script passed, detailed review pending |
+| 12.5 | [Rank and Existence of Solutions](12.05-rank-and-existence-of-solutions.md) | Draft — examples validated |
 | 12.6 | [Inverse and Determinant](12.06-inverse-and-determinant.md) | Draft — Linux script passed, detailed review pending |
 | 12.7 | [Condition Numbers and Perturbations](12.07-condition-numbers-and-perturbations.md) | Draft — Linux script passed, detailed review pending |
 | 12.8 | [Residuals and Financial Interpretation](12.08-residuals-and-financial-interpretation.md) | Draft — Linux script passed, detailed review pending |
@@ -48,6 +48,7 @@
 
 - [Rank and existence classification lab](code/section_12_05.py)
 - [Independent reference checks](code/check_section_12_05.py)
+- [Runtime evidence](validation/section-12.05.json)
 
 ## Section 12.4 companion material
 
@@ -75,6 +76,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 250 remaining errors in Sections 12.5–12.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 220 remaining errors in Sections 12.6–12.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 12.5, Rank and Existence of Solutions](12.05-rank-and-existence-of-solutions.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 12.6, Inverse and Determinant](12.06-inverse-and-determinant.md) · [Section tracker](../validation/publication-review/sections.md)
