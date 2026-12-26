@@ -1,9 +1,10 @@
 """Section 9.4: second-order Taylor approximation and rate convexity."""
 import math
+from collections.abc import Iterable
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,7 +15,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def taylor_change(first, second, shock, order=2):
+def taylor_change(first: float, second: float, shock: float, order: int = 2) -> float:
     d1, d2, h = finite(first,"first"), finite(second,"second"), finite(shock,"shock")
     if type(order) is not int:
         raise TypeError("order must be a built-in integer")
@@ -30,7 +31,7 @@ def taylor_change(first, second, shock, order=2):
         raise ValueError("Taylor change outside finite float range")
     return result
 
-def _single_report(exact):
+def _single_report(exact: Fraction | Decimal) -> float:
     try:
         result = float(exact)
     except OverflowError as exc:
@@ -39,7 +40,7 @@ def _single_report(exact):
         raise ValueError("single-flow report outside finite float range")
     return result
 
-def _single_amount(coefficient, exponent, zero=0.0):
+def _single_amount(coefficient: Fraction, exponent: Fraction, zero: float = 0.0) -> float:
     if coefficient == 0:
         return zero
     if exponent > 10000:
@@ -49,10 +50,10 @@ def _single_amount(coefficient, exponent, zero=0.0):
     if exponent == 0:
         return _single_report(coefficient)
     with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
         return _single_report(dec(coefficient)*dec(exponent).exp())
 
-def single_cash_flow(cash, years, rate):
+def single_cash_flow(cash: float, years: float, rate: float) -> dict[str, float]:
     c, t, r = finite(cash,"cash"), finite(years,"years"), finite(rate,"rate")
     if c <= 0 or t < 0:
         raise ValueError("cash must be positive and years nonnegative")
@@ -66,7 +67,7 @@ def single_cash_flow(cash, years, rate):
     convexity = _single_report(T*T)
     return {"value":v,"first":first,"second":second,"duration":t,"convexity":convexity}
 
-def cash_flow_portfolio(cash_flows, rate):
+def cash_flow_portfolio(cash_flows: Iterable[tuple[float, float]], rate: float) -> dict[str, float]:
     """Report complete positive-flow sums; per-leg normalized fields are unused.
 
     All five final fields must be finite and the rounded total value positive.
@@ -77,7 +78,7 @@ def cash_flow_portfolio(cash_flows, rate):
     if not flows:
         raise ValueError("at least one cash flow is required")
     with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):
+        def dec(x: Fraction) -> Decimal:
             q = Fraction(x)
             return Decimal(q.numerator)/Decimal(q.denominator)
         v = first = second = Decimal(0)
@@ -106,7 +107,7 @@ def cash_flow_portfolio(cash_flows, rate):
                 "duration":_single_report(-first/v),
                 "convexity":_single_report(second/v)}
 
-def single_shock(cash, years, rate, shock):
+def single_shock(cash: float, years: float, rate: float, shock: float) -> dict[str, float]:
     """Complete six-field report,requiring an eligible baseline single report.
 
     Errors are latent exact changes minus latent Taylor changes,then rounded.
@@ -116,7 +117,7 @@ def single_shock(cash, years, rate, shock):
     single_cash_flow(cash,years,rate)  # retained explicit baseline prerequisite
     C,T,R,H = map(Fraction,(float(cash),float(years),float(rate),h))
     with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
         baseline = dec(C)*dec(-T*R).exp()
         shifted_exponent = -T*(R+H)
         if shifted_exponent > 10000:
@@ -131,7 +132,7 @@ def single_shock(cash, years, rate, shock):
                 "linear_error":_single_report(exact-linear),
                 "quadratic_error":_single_report(exact-quadratic)}
 
-def portfolio_shock(cash_flows, rate, shock):
+def portfolio_shock(cash_flows: Iterable[tuple[float, float]], rate: float, shock: float) -> dict[str, float]:
     """Complete collective report,requiring an eligible aggregate baseline.
 
     Per-leg normalized fields and positive rounded per-leg values are unused.
@@ -142,7 +143,7 @@ def portfolio_shock(cash_flows, rate, shock):
     cash_flow_portfolio(flows,r)  # retained aggregate prerequisite
     R,H = map(Fraction,(r,h))
     with localcontext(Context(prec=1300,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
         exact = linear = quadratic = Decimal(0)
         for cash, years in flows:
             C,T = map(Fraction,(float(cash),float(years)))

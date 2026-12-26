@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 88 of 215 sections.** No chapter has final approval. Next is [9.4, Second-Order Taylor Approximation](../../chapter-09/9.04-second-order-taylor-approximation.md).
+**Detailed review covers 89 of 215 sections.** No chapter has final approval. Next is [9.5, Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md).
 
 ## Section 1.1
 
@@ -1219,14 +1219,26 @@ Reviewed twelve numbered parts and ten worked answers. Checked the remainder aga
 | B2-266 · Assumptions and error bound | Distinguished zero horizon from strict convexity. Used the lower endpoint rate for a two-direction curvature bound. Clarified common-rate duration and feasible revenue quantities. |
 | B2-267 · Experiment | Recorded the four requested shocks and tested three actual halvings separately. Passed 802 rational revenue comparisons, 54 high-precision scenarios and 435 supplementary checks. Both optimized modes rejected. Cleared 46 diagnostics. |
 
+## Section 9.4
+
+[Lesson and references](../../chapter-09/9.04-second-order-taylor-approximation.md) · [Tests](../../chapter-09/code/check_section_9_04.py) · [Execution evidence](../../chapter-09/validation/section-9.04.json)
+
+Reviewed ten numbered parts and ten worked answers. Checked Taylor remainders against OpenStax Calculus Volume 2 §6.3 and curvature against Volume 1 §4.5. Reconciled the ten-basis-point example with Section 9.3.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-268 · Convexity | Clarified the interval condition for concavity and the zero-horizon exception. Tested immediate payments and showed a large shock that reverses the quadratic prediction. |
+| B2-269 · Derivation and examples | Matched coefficients, bounded the remainder in both shock directions and recorded six shocks and a two-payment revaluation. |
+| B2-270 · Coverage | Passed 289 cubic identities, 315 comparisons at 110-digit precision, 54 remainder bounds, 18 single-payment versus portfolio checks and 539 supplementary checks. Both optimized modes rejected. Cleared 56 diagnostics. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Sections 9.1–9.3. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321 in Sections 9.4–9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.4. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265 in Sections 9.5–9.10. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_0[123].py
+    python -m mypy --strict chapter-09/code/*9_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates
