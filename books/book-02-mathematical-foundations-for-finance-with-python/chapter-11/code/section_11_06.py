@@ -5,46 +5,88 @@ import math
 from fractions import Fraction
 from decimal import Decimal, Context, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value,name):
+from collections.abc import Sequence
+from typing import TypedDict
+
+
+class Assessment(TypedDict):
+    projection_coefficient_USD: float
+    signed_scalar_projection_USD: float
+    projected_exposures_USD: dict[str, float]
+    residual_exposures_USD: dict[str, float]
+    residual_norm_USD: float
+    relative_residual_norm: float
+    residual_dot_direction: float
+    pythagorean_squared_error: float
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
-        x=float(value)
+        result=float(value)
     except OverflowError as exc:
         raise ValueError(f"{name} outside float range") from exc
-    if not math.isfinite(x):
+    if not math.isfinite(result):
         raise ValueError(f"{name} must be finite")
-    return x
+    return result
 
-@dataclass(frozen=True)
+def _require_sequence(items: object) -> None:
+    if not isinstance(items, Sequence) or isinstance(items, (str, bytes, bytearray, memoryview)):
+        raise TypeError("supply an ordered sequence such as a list or tuple")
+
+
+def _labels(items: Sequence[str]) -> tuple[str, ...]:
+    _require_sequence(items)
+    labels = tuple(items)
+    if not labels or any(type(key) is not str or not key.strip() for key in labels):
+        raise ValueError("labels must be nonempty strings")
+    if len(set(labels)) != len(labels):
+        raise ValueError("duplicate labels")
+    return labels
+
+
+@dataclass(frozen=True, init=False)
 class Vector:
-    labels: tuple
-    values: tuple
+    labels: tuple[str, ...]
+    values: tuple[float, ...]
     unit: str
-    axis: str="asset"
-    def __post_init__(self):
-        labels=tuple(self.labels)
-        values=tuple(self.values)
-        if not labels or len(labels)!=len(values):
-            raise ValueError("labels and values must have equal positive length")
-        if any(type(k) is not str or not k.strip() for k in labels):
-            raise ValueError("labels must be nonempty strings")
-        if len(set(labels))!=len(labels):
-            raise ValueError("duplicate labels")
-        if type(self.unit) is not str or not self.unit.strip():
-            raise ValueError("unit required")
-        if type(self.axis) is not str or not self.axis.strip():
-            raise ValueError("axis required")
-        object.__setattr__(self,"labels",labels)
-        object.__setattr__(self,"values",tuple(finite(v,"component") for v in values))
-    def align(self,labels):
-        target=tuple(labels)
-        if len(target)!=len(self.labels) or len(set(target))!=len(target) or set(target)!=set(self.labels):
-            raise ValueError("labels must be a complete unique permutation")
-        mapping=dict(zip(self.labels,self.values))
-        return Vector(target,tuple(mapping[k] for k in target),self.unit,self.axis)
+    axis: str
 
-def _report(value,name):
+    def __init__(self, labels: Sequence[str], values: Sequence[float],
+                 unit: str, axis: str = "asset") -> None:
+        keys = _labels(labels)
+        _require_sequence(values)
+        components = tuple(values)
+        if len(keys) != len(components):
+            raise ValueError("labels and values must have equal lengths")
+        if type(unit) is not str or not unit.strip():
+            raise ValueError("unit must be nonempty")
+        if type(axis) is not str or not axis.strip():
+            raise ValueError("axis must be nonempty")
+        object.__setattr__(self, "labels", keys)
+        object.__setattr__(self, "values", tuple(finite(v, "component") for v in components))
+        object.__setattr__(self, "unit", unit)
+        object.__setattr__(self, "axis", axis)
+
+    def align(self, labels: Sequence[str]) -> "Vector":
+        target = _labels(labels)
+        if set(target) != set(self.labels):
+            raise ValueError("missing or unexpected labels")
+        mapping = dict(zip(self.labels, self.values, strict=True))
+        return Vector(target, tuple(mapping[k] for k in target), self.unit, self.axis)
+
+
+class Projection(TypedDict):
+    coefficient: float
+    scalar_projection: float
+    projection: Vector
+    residual: Vector
+
+
+def _report(value: Fraction | Decimal, name: str) -> float:
     try:
         result=float(value)
     except OverflowError as exc:
@@ -53,7 +95,7 @@ def _report(value,name):
         raise ValueError(f"{name} outside reportable float range")
     return result
 
-def projection(vector,direction):
+def projection(vector: Vector, direction: Vector) -> Projection:
     if not isinstance(vector,Vector) or not isinstance(direction,Vector):
         raise TypeError("expected Vector")
     if vector.axis!=direction.axis or direction.unit!="dimensionless":
@@ -61,23 +103,25 @@ def projection(vector,direction):
     aligned=direction.align(vector.labels)
     x=tuple(map(Fraction,vector.values))
     d=tuple(map(Fraction,aligned.values))
-    norm_squared=sum(v*v for v in d)
+    norm_squared=sum((v*v for v in d), Fraction(0))
     if not norm_squared:
         raise ValueError("zero direction")
-    dot=sum(a*b for a,b in zip(x,d))
+    dot=sum((a*b for a,b in zip(x,d)), Fraction(0))
     coefficient=dot/norm_squared
     exact_projection=tuple(coefficient*v for v in d)
     exact_residual=tuple(a-b for a,b in zip(x,exact_projection))
     squared_scalar=dot*dot/norm_squared
     with localcontext(Context(prec=100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         magnitude=(Decimal(squared_scalar.numerator)/Decimal(squared_scalar.denominator)).sqrt()
-    signed_length=_report(-magnitude if dot<0 else magnitude,"scalar projection")
+    # Unary minus on Decimal could round again in the caller's context.
+    signed = magnitude.copy_negate() if dot < 0 else magnitude
+    signed_length = _report(signed, "scalar projection")
     projected=Vector(vector.labels,tuple(_report(v,"projection component") for v in exact_projection),vector.unit,vector.axis)
     residual=Vector(vector.labels,tuple(_report(v,"residual component") for v in exact_residual),vector.unit,vector.axis)
     return {"coefficient":_report(coefficient,"projection coefficient"),"scalar_projection":signed_length,
             "projection":projected,"residual":residual}
 
-def assessment():
+def assessment() -> Assessment:
     exposure=Vector(("ALPHA","BETA","GAMMA"),(100,50,-20),"USD")
     direction=Vector(("GAMMA","ALPHA","BETA"),(0,1,1),"dimensionless")
     result=projection(exposure,direction)

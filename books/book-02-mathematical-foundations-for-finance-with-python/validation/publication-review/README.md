@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 110 of 215 sections.** No chapter has final approval. Next is [11.6, Projection onto a Direction](../../chapter-11/11.06-projection-onto-a-direction.md).
+**Detailed review covers 111 of 215 sections.** No chapter has final approval. Next is [11.7, Portfolio Weights and Exposure Constraints](../../chapter-11/11.07-portfolio-weights-and-exposure-constraints.md).
 
 ## Section 1.1
 
@@ -1501,15 +1501,27 @@ Reviewed eleven numbered parts and fourteen answers. Checked the geometry agains
 | B2-332 · Rescaling | The original comparison measured the angle with a vector’s own double. Retained that control and checked the rescaled first vector against the original second vector across 16 scale and label combinations. |
 | B2-333 · Input and numerical limits | Rejected ambiguous containers, distinguished algebraic zero-vector orthogonality from direction checks and tested tolerance boundaries and near-parallel rounding. |
 
+## Section 11.6
+
+[Lesson and references](../../chapter-11/11.06-projection-onto-a-direction.md) · [Checks](../../chapter-11/code/check_section_11_06.py) · [Execution evidence](../../chapter-11/validation/section-11.06.json)
+
+Reviewed nine numbered parts and fourteen answers. Used the perpendicular direction to check 600 planar projections with exact rational arithmetic. Verified the squared-error increase for 1,200 alternative coefficients and replayed all 13 V293 checks.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-334 · Decimal rounding | At caller precision two the negative signed length changed from approximately −4.949747 to −4.9. Used context-independent sign reversal and passed six tests with rounding traps enabled. |
+| B2-335 · Zero direction | Distinguished projection onto the zero subspace from a nonunique coefficient and an undefined signed length. Derived the least-squares error gap and explained the effect of reversing direction. |
+| B2-336 · Alignment and diagnostics | Rejected ambiguous containers, verified 108 order and scaling cases and supplied the worked decomposition with both residual checks and units. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.5 cleared 13, 28, 25, 33 and 26 errors respectively. All five checkers pass strict typing. The remaining five sections have 144 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.6 cleared 13, 28, 25, 33, 26 and 17 errors respectively. All six checkers pass strict typing. The remaining four sections have 127 outstanding diagnostics and await detailed review.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_0[12345].py
+    python -m mypy --strict chapter-11/code/*section_11_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates
