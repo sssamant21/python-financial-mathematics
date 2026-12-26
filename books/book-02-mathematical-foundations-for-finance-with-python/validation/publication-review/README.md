@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 120 of 215 sections.** No chapter has final approval. Next is [12.6, Inverse and Determinant](../../chapter-12/12.06-inverse-and-determinant.md).
+**Detailed review covers 121 of 215 sections.** No chapter has final approval. Next is [12.7, Condition Numbers and Perturbations](../../chapter-12/12.07-condition-numbers-and-perturbations.md).
 
 ## Section 1.1
 
@@ -1631,15 +1631,27 @@ Reviewed ten numbered parts and eighteen worked answers. Checked rank and consis
 | B2-362 · Rank and scaling | Defined independence and explained the augmented rank criterion. Distinguished exact rank from the normalized pivot estimate and compared the threshold with Section 12.4. Tested equality and the adjacent smaller tolerance. |
 | B2-363 · Input and test reliability | Required ordered inputs, checked immutable snapshots, duplicate labels, invalid units and out-of-range tolerances. Rejected execution with disabled assertions. |
 
+## Section 12.6
+
+[Lesson and references](../../chapter-12/12.06-inverse-and-determinant.md) · [Checks](../../chapter-12/code/check_section_12_06.py) · [Execution evidence](../../chapter-12/validation/section-12.06.json)
+
+Reviewed eleven numbered parts and eighteen worked answers. Checked the NumPy determinant, inverse and solve references. Passed eleven V323 arithmetic cases and 14,695 V324 checks including 625 integer matrices, 4,464 systems with known solutions and eight financial label permutations. The worked allocation reproduced both targets exactly.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-364 · Inverse units | Corrected the unconditional inverse sensitivity tag. Verified dimensionless and reciprocal unit handling, exchanged axes and double inversion with a nonsymmetric example. |
+| B2-365 · Numerical guard | Distinguished singularity from rejection of a nonzero determinant. Exposed the same tolerance parameter for the solver and inverse, checked the threshold and adjacent floats, and illustrated equal determinants with different conditioning. |
+| B2-366 · Input and verification | Required ordered inputs and tested immutable copies, invalid labels and nonfinite targets. Rejected disabled assertions. Documented the direct solve and the effect of row scaling during elimination. |
+
 ## Chapter 12 baseline
 
 [Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
 
-All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.5 cleared 22, 17, 25, 26 and 30 errors respectively. All five checkers pass strict typing. Sections 12.6–12.10 have 220 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.6 cleared 22, 17, 25, 26, 30 and 36 errors respectively. All six checkers pass strict typing. Sections 12.7–12.10 have 184 outstanding diagnostics and await detailed review.
 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-12/code/*section_12_0[12345].py
+    python -m mypy --strict chapter-12/code/*section_12_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
 
 ## Remaining gates

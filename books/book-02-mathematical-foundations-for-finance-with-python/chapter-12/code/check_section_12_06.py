@@ -1,18 +1,52 @@
 """Independent reference checks for Book 02 Section 12.6."""
+from collections.abc import Callable
 import math
-from section_12_06 import Matrix2,Vector2,finite,determinant,inverse,solve_exposures,assessment
+from section_12_06 import Rows,Matrix2,Vector2,finite,determinant,inverse,solve_exposures,assessment
 
-def close(a,b):
+def close(a: float,b: float) -> None:
     assert math.isclose(a,b,rel_tol=1e-11,abs_tol=1e-10),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception],fn: Callable[..., object],*args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def run():
+def check_contract() -> None:
+    eq, ids = ("RATE","CREDIT"), ("A","B")
+    unit = "standardized_sensitivity"
+    rows = [[1,2],[0,1]]
+    a = Matrix2(eq,ids,rows,unit)
+    rows[0][0] = 9
+    inv = inverse(a)
+    assert inv.rows == ((1,-2),(0,1))
+    assert (inv.row_labels,inv.column_labels) == (ids,eq)
+    assert inv.unit == "inverse_standardized_sensitivity" and inverse(inv) == a
+    assert inverse(Matrix2(eq,ids,rows,"dimensionless")).unit == "dimensionless"
+    rejects(ValueError,inverse,Matrix2(eq,ids,rows,"USD"))
+    rejects(TypeError,Matrix2,set(eq),ids,rows,unit)
+    rejects(TypeError,Matrix2,eq,"AB",rows,unit)
+    rejects(TypeError,Matrix2,eq,ids,(b"12",b"34"),unit)
+    rejects(TypeError,Vector2,eq,{1,2},"standardized_exposure")
+    rejects(ValueError,Vector2,eq,(1,math.inf),"standardized_exposure")
+    target = Vector2(eq,(1,0.5),"standardized_exposure")
+    edge = Matrix2(eq,ids,((1,0),(0,0.5)),unit)
+    assert determinant(edge) == 0.5
+    for tol in (0.5,math.nextafter(0.5,1),0,-1,1,math.nan,math.inf):
+        rejects(ValueError,inverse,edge,tol)
+        rejects(ValueError,solve_exposures,edge,target,tol)
+    below = math.nextafter(0.5,0)
+    assert inverse(edge,below).rows == ((1,0),(0,2))
+    assert solve_exposures(edge,target,below)["quantities"] == {"A":1,"B":1}
+    rejects(ValueError,solve_exposures,Matrix2(eq,ids,((1,2),(2,4)),unit),target)
+    rejects(TypeError,solve_exposures,edge,target,True)
+
+
+def run() -> None:
+    if not __debug__:
+        raise RuntimeError("Run checks without -O or -OO")
+    check_contract()
     report=assessment()
     close(report["determinant"],-3)
     for row,expected in zip(report["inverse"],((1/3,1/3),(1/3,-2/3))):
@@ -41,7 +75,7 @@ def run():
     rejects(ValueError,Matrix2,("RATE","CREDIT"),("A","B"),((1,2),(3,)),"standardized_sensitivity")
     rejects(ValueError,Matrix2,("RATE","CREDIT"),("A","B"),((1,float("nan")),(3,4)),"standardized_sensitivity")
     rejects(TypeError,finite,True,"entry")
-    def matrix(rows):
+    def matrix(rows: Rows) -> Matrix2:
         return Matrix2(("E1","E2"),("X","Y"),rows,"standardized_sensitivity")
     assert determinant(matrix(((1e308,1e308),(1e308,1e308))))==0
     rejects(ValueError,determinant,matrix(((1e-200,0),(0,1e-200))))
