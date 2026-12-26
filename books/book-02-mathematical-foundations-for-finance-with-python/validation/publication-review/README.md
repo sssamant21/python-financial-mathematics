@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 113 of 215 sections.** No chapter has final approval. Next is [11.9, Chapter Project — Vectorized Portfolio Exposure Calculator](../../chapter-11/11.09-chapter-project-vectorized-portfolio-exposure-calculator.md).
+**Detailed review covers 114 of 215 sections.** No chapter has final approval. Next is [11.10, Exercises and Applied Problems](../../chapter-11/11.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -1537,15 +1537,27 @@ Reviewed ten numbered parts and fourteen answers. Checked broadcasting and matri
 | B2-341 · Ambiguous sequences | Rejected unordered, text and byte inputs before converting labels, shapes and matrix rows. Tested ragged rows, duplicate axes, booleans and nonfinite data. |
 | B2-342 · Return calculation | Distinguished elementwise multiplication from matrix multiplication, documented repeated starting weights and matched the worked solution to the lab’s weight reordering. Passed 36 valuation cases and 72 matrix orderings. |
 
+## Section 11.9
+
+[Lesson and references](../../chapter-11/11.09-chapter-project-vectorized-portfolio-exposure-calculator.md) · [Checks](../../chapter-11/code/check_section_11_09.py) · [Execution evidence](../../chapter-11/validation/section-11.09.json)
+
+Reviewed nine numbered parts and sixteen answers. Verified the NAV definition against Investor.gov and checked the cash example in the lesson. All nine V302 checks passed.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-343 · Cash reconciliation | Added separate optional signed cash with zero modeled return. Tested five cases. The original USD 40,000 gap falls to USD 15,000 with USD 25,000 of independently supplied cash. |
+| B2-344 · Scenario interpretation | Explained why simple price returns give exact price P&L for fixed share quantities. Distinguished NAV contributions from total portfolio return and aligned the workflow with the actual calculations. |
+| B2-345 · Input and policy checks | Enforced asset axes and ordered inputs. Checked 432 scenario results across 216 feed orderings against integer-cent calculations and documented passing and failing policies. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.8 cleared 13, 28, 25, 33, 26, 17, 34 and 34 errors respectively. All eight checkers pass strict typing. The remaining two sections have 59 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.9 cleared 13, 28, 25, 33, 26, 17, 34, 34 and 28 errors respectively. All nine checkers pass strict typing. Section 11.10 has 31 outstanding diagnostics and await detailed review.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_0[12345678].py
+    python -m mypy --strict chapter-11/code/*section_11_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates

@@ -1,6 +1,6 @@
 # Chapter 11 — Vectors and Financial Quantities
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 11.1–11.8. See the [earlier Linux run](../validation/full-runtime-vector-2026-11-28/README.md) and [earlier label and unit checks](../validation/ch11-labels-lab-2026-11-23/README.md).
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 11.1–11.9. See the [earlier Linux run](../validation/full-runtime-vector-2026-11-28/README.md) and [earlier label and unit checks](../validation/ch11-labels-lab-2026-11-23/README.md).
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -16,7 +16,7 @@
 | 11.6 | [Projection onto a Direction](11.06-projection-onto-a-direction.md) | Draft — examples validated |
 | 11.7 | [Portfolio Weights and Exposure Constraints](11.07-portfolio-weights-and-exposure-constraints.md) | Draft — examples validated |
 | 11.8 | [Shape, Broadcasting, and Alignment Checks](11.08-shape-broadcasting-and-alignment-checks.md) | Draft — examples validated |
-| 11.9 | [Chapter Project — Vectorized Portfolio Exposure Calculator](11.09-chapter-project-vectorized-portfolio-exposure-calculator.md) | Draft — [scoped runtime recorded](../validation/ch11-capstone-arithmetic-2026-11-28/README.md) |
+| 11.9 | [Chapter Project — Vectorized Portfolio Exposure Calculator](11.09-chapter-project-vectorized-portfolio-exposure-calculator.md) | Draft — examples validated |
 | 11.10 | [Exercises and Applied Problems](11.10-exercises-and-applied-problems.md) | Draft — Linux script passed, detailed review pending |
 
 ## Section 11.10 companion material
@@ -28,6 +28,7 @@
 
 - [Vectorized portfolio exposure calculator lab](code/section_11_09.py)
 - [Independent reference checks](code/check_section_11_09.py)
+- [Runtime evidence](validation/section-11.09.json)
 
 ## Section 11.8 companion material
 
@@ -79,6 +80,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch11.json) and three projection tests passed on Linux. [Strict type checking](../validation/publication-review/strict-ch11.txt) found 59 remaining errors in Sections 11.9–11.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch11.json) and three projection tests passed on Linux. [Strict type checking](../validation/publication-review/strict-ch11.txt) found 31 remaining errors in Section 11.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 11.9, Chapter Project — Vectorized Portfolio Exposure Calculator](11.09-chapter-project-vectorized-portfolio-exposure-calculator.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 11.10, Exercises and Applied Problems](11.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
