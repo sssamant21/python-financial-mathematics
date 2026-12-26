@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 114 of 215 sections.** No chapter has final approval. Next is [11.10, Exercises and Applied Problems](../../chapter-11/11.10-exercises-and-applied-problems.md).
+**Detailed review covers 115 of 215 sections.** No chapter has final approval. Next is [12.1, Matrices and Dimensions](../../chapter-12/12.01-matrices-and-dimensions.md).
 
 ## Section 1.1
 
@@ -1549,16 +1549,27 @@ Reviewed nine numbered parts and sixteen answers. Verified the NAV definition ag
 | B2-344 · Scenario interpretation | Explained why simple price returns give exact price P&L for fixed share quantities. Distinguished NAV contributions from total portfolio return and aligned the workflow with the actual calculations. |
 | B2-345 · Input and policy checks | Enforced asset axes and ordered inputs. Checked 432 scenario results across 216 feed orderings against integer-cent calculations and documented passing and failing policies. |
 
+## Section 11.10
+
+[Lesson and references](../../chapter-11/11.10-exercises-and-applied-problems.md) · [Checks](../../chapter-11/code/check_section_11_10.py) · [Execution evidence](../../chapter-11/validation/section-11.10.json)
+
+Reviewed twelve foundation solutions, twelve applied solutions, six reasoning answers and the lab rubric. Checked Python norm and NumPy broadcasting rules against the linked documentation. Reproduced all ten V305 arithmetic tests. No student grading or independent approval is implied.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-346 · Assumptions and status | Identified asset order, fixed quantities and rebalancing. Verified the two row returns of 50 and 110 basis points. Corrected the premature publication claim. |
+| B2-347 · Financial alignment | Rejected unordered inputs and incompatible axes. All 216 feed orderings produced the same labeled results and limit decisions. |
+| B2-348 · Acceptance checks | Prevented false passes with disabled assertions, normalized norm overflow handling and added geometry and exposure checks. Cleared 31 teaching diagnostics and annotated the supplemental tests. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.9 cleared 13, 28, 25, 33, 26, 17, 34, 34 and 28 errors respectively. All nine checkers pass strict typing. Section 11.10 has 31 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. All 269 are resolved. Strict typing passed for all ten teaching modules, ten checkers and the supplemental projection tests.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/*.py
 
 ## Remaining gates
 

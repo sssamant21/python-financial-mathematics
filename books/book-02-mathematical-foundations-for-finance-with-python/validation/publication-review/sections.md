@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–10 and Sections 11.1–11.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–11, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 11.7 | [Portfolio Weights and Exposure Constraints](../../chapter-11/11.07-portfolio-weights-and-exposure-constraints.md) | [Pass](../../chapter-11/code/check_section_11_07.py) | Pass | [Revised and checked](README.md#section-117) |
 | 11.8 | [Shape, Broadcasting, and Alignment Checks](../../chapter-11/11.08-shape-broadcasting-and-alignment-checks.md) | [Pass](../../chapter-11/code/check_section_11_08.py) | Pass | [Revised and checked](README.md#section-118) |
 | 11.9 | [Chapter Project — Vectorized Portfolio Exposure Calculator](../../chapter-11/11.09-chapter-project-vectorized-portfolio-exposure-calculator.md) | [Pass](../../chapter-11/code/check_section_11_09.py) | Pass | [Revised and checked](README.md#section-119) |
-| 11.10 | [Exercises and Applied Problems](../../chapter-11/11.10-exercises-and-applied-problems.md) | [Pass](../../chapter-11/code/check_section_11_10.py) | 31 | Pending |
+| 11.10 | [Exercises and Applied Problems](../../chapter-11/11.10-exercises-and-applied-problems.md) | [Pass](../../chapter-11/code/check_section_11_10.py) | Pass | [Revised and checked](README.md#section-1110) |
 | 12.1 | [Matrices and Dimensions](../../chapter-12/12.01-matrices-and-dimensions.md) | [Pending](../../chapter-12/code/check_section_12_01.py) | Pending | Pending |
 | 12.2 | [Matrix Multiplication and Transformations](../../chapter-12/12.02-matrix-multiplication-and-transformations.md) | [Pending](../../chapter-12/code/check_section_12_02.py) | Pending | Pending |
 | 12.3 | [Transpose, Identity, and Diagonal Matrices](../../chapter-12/12.03-transpose-identity-and-diagonal-matrices.md) | [Pending](../../chapter-12/code/check_section_12_03.py) | Pending | Pending |
