@@ -1,0 +1,65 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "9.2",
+  "title": "Elasticity",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_9_02.py",
+      "stdout": "Constant elasticity: {'quantity': 4.47213595499958, 'derivative': -0.33541019662496846, 'elasticity': -1.5}\nLinear demand at 10: {'quantity': 80.0, 'derivative': -2.0, 'elasticity': -0.25, 'revenue': 800.0, 'revenue_derivative': 60.0}\nLinear demand at 25: {'quantity': 50.0, 'derivative': -2.0, 'elasticity': -1.0, 'revenue': 1250.0, 'revenue_derivative': 0.0}\nIncome elasticity: 0.7\nDiscounted rate elasticity: -0.2\nMidpoint arc elasticity: -0.7333333333333333",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_9_02.py",
+      "stdout": "PASS: Section 9.2 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "linear_prices": 49,
+    "arc_pairs": 1176,
+    "arc_comparisons": 2352,
+    "discount_rate_comparisons": 12,
+    "centered_steps": [
+      1,
+      0.1,
+      0.01,
+      0.001
+    ],
+    "supplementary": [
+      {
+        "command": "python -B code/check_section_02_centered_contracts.py",
+        "passed": 48,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_02_rational_elasticities.py",
+        "passed": 44,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_02_model_contracts.py",
+        "passed": 94,
+        "return_code": 0
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "9.02-elasticity.md": "6796494a3ec3c99ab2372b4e671339d0dcec16f03f8988fb143b9a9c60a95ee1",
+    "code/section_9_02.py": "9c08d0f44914be512c52fda2c1dee641d65f3174d43b2399692ee3169608e133",
+    "code/check_section_9_02.py": "5ad17c9705debe0f98175e57af433b1b26254eb6c1c7076dfa868886425b1942",
+    "code/section_9_01.py": "5b232b1849263437fc8e8b9c00c124d769d13b842d63708435e48ca5a2662a4a",
+    "code/check_section_02_centered_contracts.py": "da37f4d1695196834b42e8e62fd19315de8480c6cc4a7947fec5b9762c2faa4f",
+    "code/check_section_02_rational_elasticities.py": "559ccfd9df84e5b0e660d7b7ef0fb9e578bd5e5860bf49689cab3807b5653ab4",
+    "code/check_section_02_model_contracts.py": "3391684d193511eb2da152701892560fa14447aa3b85d6fb5155a89725c51901"
+  }
+}

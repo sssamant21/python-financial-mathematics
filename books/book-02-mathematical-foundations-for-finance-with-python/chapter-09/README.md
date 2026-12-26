@@ -1,6 +1,6 @@
 # Chapter 09 — Financial Sensitivity and Taylor Approximation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Section 9.1.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 9.1–9.2.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -9,7 +9,7 @@
 | Section | Title | Status |
 |---|---|---|
 | 9.1 | [Absolute and Relative Sensitivity](9.01-absolute-and-relative-sensitivity.md) | Draft — examples validated |
-| 9.2 | [Elasticity](9.02-elasticity.md) | Draft — Linux checks passed, detailed review pending |
+| 9.2 | [Elasticity](9.02-elasticity.md) | Draft — examples validated |
 | 9.3 | [First-Order Taylor Approximation](9.03-first-order-taylor-approximation.md) | Draft — Linux checks passed, detailed review pending |
 | 9.4 | [Second-Order Taylor Approximation](9.04-second-order-taylor-approximation.md) | Draft — Linux checks passed, detailed review pending |
 | 9.5 | [Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) | Draft — Linux checks passed, detailed review pending |
@@ -63,6 +63,7 @@
 
 - [Elasticity lab](code/section_9_02.py)
 - [Independent reference checks](code/check_section_9_02.py)
+- [Runtime evidence](validation/section-9.02.json)
 
 ## Section 9.1 companion material
 
@@ -74,4 +75,4 @@
 
 All ten [reference scripts](../validation/publication-review/runtime-ch09.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 9.2, Elasticity](9.02-elasticity.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 9.3, First-Order Taylor Approximation](9.03-first-order-taylor-approximation.md) · [Section tracker](../validation/publication-review/sections.md)

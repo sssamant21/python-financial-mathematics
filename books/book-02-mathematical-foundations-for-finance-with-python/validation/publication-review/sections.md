@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8 and Section 9.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8 and Sections 9.1–9.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 8.9 | [Chapter Project — Analytic and Numerical Derivative Comparator](../../chapter-08/8.09-analytic-and-numerical-derivative-comparator.md) | [Pass](../../chapter-08/code/check_section_8_09.py) | Pass | [Revised and checked](README.md#section-89) |
 | 8.10 | [Exercises and Applied Problems](../../chapter-08/8.10-exercises-and-applied-problems.md) | [Pass](../../chapter-08/code/check_section_8_10.py) | Pass | [Revised and checked](README.md#section-810) |
 | 9.1 | [Absolute and Relative Sensitivity](../../chapter-09/9.01-absolute-and-relative-sensitivity.md) | [Pass](../../chapter-09/code/check_section_9_01.py) | Pass | [Revised and checked](README.md#section-91) |
-| 9.2 | [Elasticity](../../chapter-09/9.02-elasticity.md) | [Pass](../../chapter-09/code/check_section_9_02.py) | 33 | Pending |
+| 9.2 | [Elasticity](../../chapter-09/9.02-elasticity.md) | [Pass](../../chapter-09/code/check_section_9_02.py) | Pass | [Revised and checked](README.md#section-92) |
 | 9.3 | [First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md) | [Pass](../../chapter-09/code/check_section_9_03.py) | 46 | Pending |
 | 9.4 | [Second-Order Taylor Approximation](../../chapter-09/9.04-second-order-taylor-approximation.md) | [Pass](../../chapter-09/code/check_section_9_04.py) | 56 | Pending |
 | 9.5 | [Remainder and Error Bounds](../../chapter-09/9.05-remainder-and-error-bounds.md) | [Pass](../../chapter-09/code/check_section_9_05.py) | 31 | Pending |

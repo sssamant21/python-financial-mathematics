@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 86 of 215 sections.** No chapter has final approval. Next is [9.2, Elasticity](../../chapter-09/9.02-elasticity.md).
+**Detailed review covers 87 of 215 sections.** No chapter has final approval. Next is [9.3, First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md).
 
 ## Section 1.1
 
@@ -1195,14 +1195,26 @@ Reviewed eleven numbered parts and ten worked answers. Checked signed elasticity
 | B2-260 · Interpretation | Distinguished unscaled slopes from magnitudes. Quantified the exact one-basis-point, four-basis-point and demand changes and the portfolio interaction term. |
 | B2-261 · Coverage | Passed 72 shock and eight demand comparisons at 100-digit precision, 186 portfolio cases and 180 supplementary checks including printed answers. Both optimized modes rejected. |
 
+## Section 9.2
+
+[Lesson and references](../../chapter-09/9.02-elasticity.md) · [Tests](../../chapter-09/code/check_section_9_02.py) · [Execution evidence](../../chapter-09/validation/section-9.02.json)
+
+Reviewed ten numbered parts and ten worked answers against OpenStax Principles of Economics §§5.1, 5.3 and 5.4. Reconciled the zero-rate policy with Section 9.1.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-262 · Interpretation | Distinguished slope from magnitude, proved the revenue maximum and showed why stationarity alone is insufficient. Added a cross-price calculation. |
+| B2-263 · Midpoint derivation | Derived the secant formula. Verified all 1,176 distinct pairs of integer prices 1–49 in both directions against exact midpoint point elasticities. |
+| B2-264 · Coverage | Checked 49 linear-demand prices, 12 rate comparisons, four centered steps and 186 supplementary predicates. Cleared 33 diagnostics and rejected both optimized modes. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Section 9.1 only. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400 in Sections 9.2–9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.2. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367 in Sections 9.3–9.10. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_01.py
+    python -m mypy --strict chapter-09/code/*9_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates
