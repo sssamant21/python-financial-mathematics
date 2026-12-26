@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–8 and Sections 9.1–9.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 9.7 | [Kinks and One-Sided Sensitivities](../../chapter-09/9.07-kinks-and-one-sided-sensitivities.md) | [Pass](../../chapter-09/code/check_section_9_07.py) | Pass | [Revised and checked](README.md#section-97) |
 | 9.8 | [Sensitivity Reports and Scenario Revaluation](../../chapter-09/9.08-sensitivity-reports-and-scenario-revaluation.md) | [Pass](../../chapter-09/code/check_section_9_08.py) | Pass | [Revised and checked](README.md#section-98) |
 | 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](../../chapter-09/9.09-valuation-sensitivity-and-approximation-report-project.md) | [Pass](../../chapter-09/code/check_section_9_09.py) | Pass | [Revised and checked](README.md#section-99) |
-| 9.10 | [Exercises and Applied Problems](../../chapter-09/9.10-exercises-and-applied-problems.md) | [Pass](../../chapter-09/code/check_section_9_10.py) | 2 | Pending |
+| 9.10 | [Exercises and Applied Problems](../../chapter-09/9.10-exercises-and-applied-problems.md) | [Pass](../../chapter-09/code/check_section_9_10.py) | Pass | [Revised and checked](README.md#section-910) |
 | 10.1 | [Accumulation and Riemann Sums](../../chapter-10/10.01-accumulation-and-riemann-sums.md) | [Pending](../../chapter-10/code/check_section_10_01.py) | Pending | Pending |
 | 10.2 | [Definite and Indefinite Integrals](../../chapter-10/10.02-definite-and-indefinite-integrals.md) | [Pending](../../chapter-10/code/check_section_10_02.py) | Pending | Pending |
 | 10.3 | [The Fundamental Theorem of Calculus](../../chapter-10/10.03-fundamental-theorem-of-calculus.md) | [Pending](../../chapter-10/code/check_section_10_03.py) | Pending | Pending |

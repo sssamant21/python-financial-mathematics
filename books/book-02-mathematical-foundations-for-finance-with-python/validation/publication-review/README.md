@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 94 of 215 sections.** No chapter has final approval. Next is [9.10, Exercises and Applied Problems](../../chapter-09/9.10-exercises-and-applied-problems.md).
+**Detailed review covers 95 of 215 sections.** No chapter has final approval. Next is [10.1, Accumulation and Riemann Sums](../../chapter-10/10.01-accumulation-and-riemann-sums.md).
 
 ## Section 1.1
 
@@ -1265,7 +1265,7 @@ Reviewed twelve numbered parts and twelve worked solutions. Checked intrinsic va
 |---|---|
 | B2-277 · Endpoint | Restricted ordinary derivatives to interior points, explained the extension at zero and corrected Solution 12. Tested right slopes and rejection of a negative sample. |
 | B2-278 · Direction and step size | Distinguished the negative-direction derivative from a left slope. Reproduced strike crossing and rounding of the sampling grid. |
-| B2-279 · Branch coverage | Passed 264 exact rational payoff comparisons, 792 call and put difference reports, five cap/floor reports and 423 supplementary checks. Both optimized modes rejected. Strict typing passed for all 14 modules and checks through 9.9. |
+| B2-279 · Branch coverage | Passed 264 exact rational payoff comparisons, 792 call and put difference reports, five cap/floor reports and 423 supplementary checks. Both optimized modes rejected. Strict typing passed for all 14 modules and checks through 9.7. |
 
 ## Section 9.8
 
@@ -1277,7 +1277,7 @@ Reviewed eleven numbered parts and twelve worked solutions. Checked the small-ch
 |---|---|
 | B2-280 · Worked results | Reconciled signed changes and full values for opposite parallel shocks. Verified the distinct spot baseline and expanded three derivations. |
 | B2-281 · Reproducibility | Fixed the error column markup and identified which inputs must accompany the spot JSON. Demonstrated currency tolerances and tested equality, the adjacent lower float and omitted limits. |
-| B2-282 · Test coverage | Passed 399 value comparisons with 110-digit arithmetic, 42 tolerance flags, 63 scenario comparisons with Section 9.6 and 665 supplementary checks. Both optimized modes rejected. Strict typing passed for 16 files through 9.9. |
+| B2-282 · Test coverage | Passed 399 value comparisons with 110-digit arithmetic, 42 tolerance flags, 63 scenario comparisons with Section 9.6 and 665 supplementary checks. Both optimized modes rejected. Strict typing passed for 16 files through 9.8. |
 
 ## Section 9.9
 
@@ -1291,15 +1291,26 @@ Reviewed twelve numbered parts, twelve worked solutions and five optional extens
 | B2-284 · Bounds | Documented the numerical allowance, corrected table markup and added all nine rows. Verified 36 error and bound fields with 110-digit arithmetic. Using the baseline for the −100 bp bounds failed both inequalities. |
 | B2-285 · Coverage | Passed 36 comparisons with Section 9.8 and 660 supplementary checks. Rejected both optimized modes. Strict typing passed for 18 files through Section 9.9. |
 
+## Section 9.10
+
+[Exercises and applied assessment](../../chapter-09/9.10-exercises-and-applied-problems.md) · [Tests](../../chapter-09/code/check_section_9_10.py) · [Execution evidence](../../chapter-09/validation/section-9.10.json)
+
+Reviewed 24 exercises and all six tasks of the applied assessment. Reconciled normalization with Section 9.1 and checked the seven-shock subset of Section 9.9. All ten teaching scripts and ten reference scripts passed on Linux. Four supplementary suites passed 349 checks.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-286 · Error budget | Verified with rational arithmetic that the six-decimal step 0.046415 meets the limit and 0.046416 exceeds it. Distinguished point elasticity from fractional sensitivity per input unit. |
+| B2-287 · Worked assessment | Added full revaluations, estimates, errors, bounds and a cubic counterexample. All 14 bounds pass without an allowance. The export example matched the reference JSON byte for byte. |
+| B2-288 · Assessment guards | Enforced the seven specified shocks and zero control. Empty and duplicated grids failed as expected. Both scripts reject optimized execution. Fixed the last two chapter diagnostics. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Sections 9.1–9.9. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234. Section 9.6 cleared 61, leaving 173. Section 9.7 cleared 45 locally and three calls in Section 9.10, leaving 125. Section 9.8 cleared 75, leaving 50. Section 9.9 cleared 47 locally and one in Section 9.10, leaving two in Section 9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.10. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321. Section 9.4 cleared 56, leaving 265. Section 9.5 cleared 31, leaving 234. Section 9.6 cleared 61, leaving 173. Section 9.7 cleared 45 locally and three calls in Section 9.10, leaving 125. Section 9.8 cleared 75, leaving 50. Section 9.9 cleared 47 locally and one in Section 9.10, leaving two in Section 9.10. Both are now resolved. Strict checking passed for all 20 teaching and reference files. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/*section_9_*.py
 
 ## Remaining gates
 
