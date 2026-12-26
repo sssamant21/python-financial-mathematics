@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 116 of 215 sections.** No chapter has final approval. Next is [12.2, Matrix Multiplication and Transformations](../../chapter-12/12.02-matrix-multiplication-and-transformations.md).
+**Detailed review covers 117 of 215 sections.** No chapter has final approval. Next is [12.3, Transpose, Identity, and Diagonal Matrices](../../chapter-12/12.03-transpose-identity-and-diagonal-matrices.md).
 
 ## Section 1.1
 
@@ -1583,15 +1583,27 @@ Reviewed eight numbered parts and fourteen worked solutions. Verified array and 
 | B2-350 · Axis and factor validation | Checked declared axes even for square matrices with identical labels and added an optional independent factor list. Without it, omitted factors can still go undetected. |
 | B2-351 · Input and test reliability | Required ordered sequences, tested immutable snapshots and rejected optimized execution of the checker. Documented upstream metadata and timing checks. |
 
+## Section 12.2
+
+[Lesson and references](../../chapter-12/12.02-matrix-multiplication-and-transformations.md) · [Checks](../../chapter-12/code/check_section_12_02.py) · [Execution evidence](../../chapter-12/validation/section-12.02.json)
+
+Reviewed nine numbered parts and fourteen worked answers. Verified matrix and elementwise products against NumPy documentation and ran the example with NumPy 2.3.5. All seven V311 arithmetic cases and 2,903 V312 checks passed across 288 label-order combinations. Both calculation paths agreed within tolerance for BASE (7.3) and STRESS (−0.8).
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-352 · Reverse product | Assigned both square maps the same coordinate space so the assessment can compute and check AB and BA with the same labeled inputs. |
+| B2-353 · Ordered inputs | Rejected sets, text and byte rows before copying ordered inputs. Checked immutable snapshots and made the checker reject optimized execution. |
+| B2-354 · Scenario mapping | Worked out the asset-by-scenario product and the sign reversal when factor labels are ignored. Tested reordered and missing factor rows, duplicate columns and output axes. Clarified that shared omissions require an external schema. |
+
 ## Chapter 12 baseline
 
 [Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
 
-All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Section 12.1 cleared 22 errors and its checker passes strict typing. Sections 12.2–12.10 have 318 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1 and 12.2 cleared 22 and 17 errors respectively. Both checkers pass strict typing. Sections 12.3–12.10 have 301 outstanding diagnostics and await detailed review.
 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-12/code/*section_12_01.py
+    python -m mypy --strict chapter-12/code/*section_12_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
 
 ## Remaining gates

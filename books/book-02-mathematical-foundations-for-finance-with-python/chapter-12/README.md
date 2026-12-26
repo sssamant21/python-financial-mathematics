@@ -1,6 +1,6 @@
 # Chapter 12 — Matrices and Linear Systems
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Section 12.1.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.2.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -9,7 +9,7 @@
 | Section | Title | Status |
 |---|---|---|
 | 12.1 | [Matrices and Dimensions](12.01-matrices-and-dimensions.md) | Draft — examples validated |
-| 12.2 | [Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) | Draft — Linux script passed, detailed review pending |
+| 12.2 | [Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) | Draft — examples validated |
 | 12.3 | [Transpose, Identity, and Diagonal Matrices](12.03-transpose-identity-and-diagonal-matrices.md) | Draft — Linux script passed, detailed review pending |
 | 12.4 | [Linear Systems and Elimination](12.04-linear-systems-and-elimination.md) | Draft — Linux script passed, detailed review pending |
 | 12.5 | [Rank and Existence of Solutions](12.05-rank-and-existence-of-solutions.md) | Draft — Linux script passed, detailed review pending |
@@ -63,6 +63,7 @@
 
 - [Matrix multiplication lab](code/section_12_02.py)
 - [Independent reference checks](code/check_section_12_02.py)
+- [Runtime evidence](validation/section-12.02.json)
 
 ## Section 12.1 companion material
 
@@ -72,6 +73,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 318 remaining errors in Sections 12.2–12.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 301 remaining errors in Sections 12.3–12.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 12.2, Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 12.3, Transpose, Identity, and Diagonal Matrices](12.03-transpose-identity-and-diagonal-matrices.md) · [Section tracker](../validation/publication-review/sections.md)
