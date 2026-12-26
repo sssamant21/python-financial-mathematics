@@ -1,6 +1,6 @@
 # Chapter 10 — Integration and Continuous Cash Flows
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 10.1–10.2. See the [earlier Linux run](../validation/full-runtime-engine-2026-11-23/README.md) for historical evidence.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 10.1–10.3. See the [earlier Linux run](../validation/full-runtime-engine-2026-11-23/README.md) for historical evidence.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | 10.1 | [Accumulation and Riemann Sums](10.01-accumulation-and-riemann-sums.md) | Draft — examples validated |
 | 10.2 | [Definite and Indefinite Integrals](10.02-definite-and-indefinite-integrals.md) | Draft — examples validated |
-| 10.3 | [The Fundamental Theorem of Calculus](10.03-fundamental-theorem-of-calculus.md) | Draft — scoped lab/source crosswalk and candidate runtime recorded. Detailed review pending |
+| 10.3 | [The Fundamental Theorem of Calculus](10.03-fundamental-theorem-of-calculus.md) | Draft — examples validated |
 | 10.4 | [Substitution and Integration by Parts](10.04-substitution-and-integration-by-parts.md) | Draft — scoped lab/source crosswalk and candidate runtime recorded. Detailed review pending |
 | 10.5 | [Discounting Continuous Payment Streams](10.05-discounting-continuous-payment-streams.md) | Draft — scoped lab/source crosswalk and candidate runtime recorded. Detailed review pending |
 | 10.6 | [Improper Integrals and Infinite Horizons](10.06-improper-integrals-and-infinite-horizons.md) | Draft — scoped lab/source/report/proof and candidate runtime recorded. Detailed review pending |
@@ -58,6 +58,7 @@
 
 - [Fundamental Theorem of Calculus lab](code/section_10_03.py)
 - [Independent reference checks](code/check_section_10_03.py)
+- [Runtime evidence](validation/section-10.03.json)
 
 ## Section 10.2 companion material
 
@@ -73,6 +74,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) found 383 remaining errors in Sections 10.3–10.10. Windows execution, independent review and canonical approval remain pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) found 331 remaining errors in Sections 10.4–10.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 10.3, The Fundamental Theorem of Calculus](10.03-fundamental-theorem-of-calculus.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 10.4, Substitution and Integration by Parts](10.04-substitution-and-integration-by-parts.md) · [Section tracker](../validation/publication-review/sections.md)

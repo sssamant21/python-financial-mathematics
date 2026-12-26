@@ -1,9 +1,10 @@
 """Section 10.3: Fundamental Theorem of Calculus."""
 import json
 import math
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 
-def finite(value,name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,13 +15,13 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def _polynomial_coefficients(coefficients):
+def _polynomial_coefficients(coefficients: Iterable[float]) -> list[Fraction]:
     values = [Fraction(finite(c,"coefficient")) for c in coefficients]
     if not values:
         raise ValueError("at least one coefficient required")
     return values
 
-def _polynomial_report(value, name):
+def _polynomial_report(value: Fraction, name: str) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -29,54 +30,54 @@ def _polynomial_report(value, name):
         raise ValueError("nonfinite " + name)
     return result
 
-def _polynomial_value_exact(coeff,x):
+def _polynomial_value_exact(coeff: list[Fraction], x: Fraction) -> Fraction:
     return sum((c*x**i for i,c in enumerate(coeff) if c), Fraction(0))
 
-def _polynomial_accumulation_exact(coeff,left,right):
+def _polynomial_accumulation_exact(coeff: list[Fraction], left: Fraction, right: Fraction) -> Fraction:
     if left == right:
         return Fraction(0)
     return sum((c*(right**i-left**i)/i
                 for i,c in enumerate(coeff,1) if c), Fraction(0))
 
-def polynomial_value(coefficients,x):
+def polynomial_value(coefficients: Iterable[float], x: float) -> float:
     t = Fraction(finite(x,"x"))
     coeff = _polynomial_coefficients(coefficients)
     return _polynomial_report(_polynomial_value_exact(coeff,t),"polynomial")
 
-def polynomial_accumulation(coefficients,a,b):
+def polynomial_accumulation(coefficients: Iterable[float], a: float, b: float) -> float:
     left,right = Fraction(finite(a,"a")),Fraction(finite(b,"b"))
     coeff = _polynomial_coefficients(coefficients)
     return _polynomial_report(_polynomial_accumulation_exact(coeff,left,right),"accumulation")
 
-def balance(initial,coefficients,start,time):
+def balance(initial: float, coefficients: Iterable[float], start: float, time: float) -> float:
     value = Fraction(finite(initial,"initial"))
     a,b = Fraction(finite(start,"start")),Fraction(finite(time,"time"))
     coeff = _polynomial_coefficients(coefficients)
     return _polynomial_report(value+_polynomial_accumulation_exact(coeff,a,b),"balance")
 
-def endpoint_derivative(coefficients,lower,upper,lower_rate,upper_rate):
+def endpoint_derivative(coefficients: Iterable[float], lower: float, upper: float, lower_rate: float, upper_rate: float) -> float:
     a,b = Fraction(finite(lower,"lower")),Fraction(finite(upper,"upper"))
     ap,bp = Fraction(finite(lower_rate,"lower_rate")),Fraction(finite(upper_rate,"upper_rate"))
     coeff = _polynomial_coefficients(coefficients)
     result = _polynomial_value_exact(coeff,b)*bp-_polynomial_value_exact(coeff,a)*ap
     return _polynomial_report(result,"endpoint derivative")
 
-def _rolling_arguments(coefficients,time,window):
+def _rolling_arguments(coefficients: Iterable[float], time: float, window: float) -> tuple[list[Fraction], Fraction, Fraction]:
     t,w = Fraction(finite(time,"time")),Fraction(finite(window,"window"))
     if w<=0:
         raise ValueError("window must be positive")
     return _polynomial_coefficients(coefficients),t,w
 
-def rolling_accumulation(coefficients,time,window=1):
+def rolling_accumulation(coefficients: Iterable[float], time: float, window: float=1) -> float:
     coeff,t,w = _rolling_arguments(coefficients,time,window)
     return _polynomial_report(_polynomial_accumulation_exact(coeff,t-w,t),"rolling accumulation")
 
-def rolling_derivative(coefficients,time,window=1):
+def rolling_derivative(coefficients: Iterable[float], time: float, window: float=1) -> float:
     coeff,t,w = _rolling_arguments(coefficients,time,window)
     result = _polynomial_value_exact(coeff,t)-_polynomial_value_exact(coeff,t-w)
     return _polynomial_report(result,"rolling derivative")
 
-def centered_derivative(function,x,step=1e-5):
+def centered_derivative(function: Callable[[float], float], x: float, step: float=1e-5) -> float:
     if not callable(function):
         raise TypeError("function must be callable")
     t,h=finite(x,"x"),finite(step,"step")

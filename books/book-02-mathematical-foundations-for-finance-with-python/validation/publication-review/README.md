@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 97 of 215 sections.** No chapter has final approval. Next is [10.3, The Fundamental Theorem of Calculus](../../chapter-10/10.03-fundamental-theorem-of-calculus.md).
+**Detailed review covers 98 of 215 sections.** No chapter has final approval. Next is [10.4, Substitution and Integration by Parts](../../chapter-10/10.04-substitution-and-integration-by-parts.md).
 
 ## Section 1.1
 
@@ -1336,14 +1336,26 @@ Reviewed eleven numbered parts and fourteen solutions. Checked antiderivatives a
 | B2-293 · Worked results | Stated the balance assumption and contrasted the growing stream’s undiscounted amount with its present value. Derived the midpoint bound and verified all four sample estimates and reversed sums. |
 | B2-294 · Test coverage | Passed 405 comparisons against exact rational Simpson integration of cubics, 81 initial conditions and 40 exponential cases at 110-digit precision. Both optimized modes rejected. |
 
+## Section 10.3
+
+[Lesson and references](../../chapter-10/10.03-fundamental-theorem-of-calculus.md) · [Checks](../../chapter-10/code/check_section_10_03.py) · [Execution evidence](../../chapter-10/validation/section-10.03.json)
+
+Reviewed twelve numbered parts and fourteen solutions. Checked both parts against OpenStax §5.3. Replayed 73 checks from V-231 through V-233 with local paths.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-295 · Theorem assumptions | Stated endpoint continuity and one-sided derivatives, supplied both proof arguments and separated interval additivity from antiderivative existence in Exercise 13. |
+| B2-296 · Moving limits | Worked through the derivative of 26 and the rolling amount of 675 with growth of 50 per year. Added a declining positive rate and distinguished jumps in rates from lump sums. |
+| B2-297 · Independent checks | Compared 81 cubics against rational Simpson integration and exact five-point differentiation of quartics. Passed 972 accumulation, balance and endpoint comparisons and 486 rolling comparisons. Verified three misleading centered quotients at the jump and rejected both optimized modes. |
+
 ## Chapter 10 baseline
 
 [Linux runtime evidence](runtime-ch10.json) · [Strict diagnostics](strict-ch10.txt)
 
-All ten reference scripts passed. Sections 10.1–10.2 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383 in Sections 10.3–10.10. Detailed review of those sections remains open.
+All ten reference scripts passed. Sections 10.1–10.3 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331 in Sections 10.4–10.10. Detailed review of those sections remains open.
 
     for script in chapter-10/code/check_section_10_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-10/code/*section_10_0[12].py
+    python -m mypy --strict chapter-10/code/*section_10_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/section_10_*.py
 
 ## Remaining gates
