@@ -1,10 +1,20 @@
 """Section 10.5: discounting continuous payment streams."""
 import json
 import math
+from collections.abc import Callable
+from typing import TypedDict
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value,name):
+class Assessment(TypedDict):
+    scenarios: list[dict[str, float]]
+    parallel_rate_derivative_at_5pct: float
+    variable_curve_pv: float
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -15,13 +25,13 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def horizon(value):
+def horizon(value: float) -> float:
     t=finite(value,"horizon")
     if t<0:
         raise ValueError("horizon must be nonnegative")
     return t
 
-def _exponential_integral(c,k,t):
+def _exponential_integral(c: Fraction, k: Fraction, t: Fraction) -> float:
     # Inputs are exact fractions of validated finite floats. Preserve the full
     # growth-minus-discount difference and scale before final float reporting.
     if not c or not t:
@@ -38,7 +48,7 @@ def _exponential_integral(c,k,t):
         if high>10000:
             raise ValueError("nonfinite exponential integral")
         with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-            def decimal(value):
+            def decimal(value: Fraction) -> Decimal:
                 return Decimal(value.numerator)/Decimal(value.denominator)
             tail=Decimal(1) if gap>10000 else Decimal(1)-(-decimal(gap)).exp()
             magnitude=abs(decimal(c/k))*decimal(high).exp()*tail
@@ -47,20 +57,20 @@ def _exponential_integral(c,k,t):
         raise ValueError("nonfinite exponential integral")
     return result
 
-def exponential_integral(scale,exponent,T):
+def exponential_integral(scale: float, exponent: float, T: float) -> float:
     c,k,t=finite(scale,"scale"),finite(exponent,"exponent"),horizon(T)
     return _exponential_integral(Fraction(c),Fraction(k),Fraction(t))
 
-def constant_pv(payment_rate,rate,T):
+def constant_pv(payment_rate: float, rate: float, T: float) -> float:
     return exponential_integral(payment_rate,-finite(rate,"rate"),T)
 
-def growing_pv(initial_rate,growth,discount,T):
+def growing_pv(initial_rate: float, growth: float, discount: float, T: float) -> float:
     c=finite(initial_rate,"initial_rate")
     g,r=finite(growth,"growth"),finite(discount,"discount")
     t=horizon(T)
     return _exponential_integral(Fraction(c),Fraction(g)-Fraction(r),Fraction(t))
 
-def _moment_report(value):
+def _moment_report(value: Decimal) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -69,10 +79,10 @@ def _moment_report(value):
         raise ValueError("nonfinite time-weighted result")
     return result
 
-def _fraction_decimal(value):
+def _fraction_decimal(value: Fraction) -> Decimal:
     return Decimal(value.numerator)/Decimal(value.denominator)
 
-def _moment_decimal(x):
+def _moment_decimal(x: Fraction) -> Decimal:
     if x < -10000:
         raise ValueError("nonfinite time-weighted result")
     if x > 10000:
@@ -89,7 +99,7 @@ def _moment_decimal(x):
         raise ValueError("moment series did not converge")
     return (1-(1+value)*(-value).exp())/(value*value)
 
-def time_weighted_factor(rate,T):
+def time_weighted_factor(rate: float, T: float) -> float:
     r, t = Fraction(finite(rate,"rate")), Fraction(horizon(T))
     if not t:
         return 0.0
@@ -97,7 +107,7 @@ def time_weighted_factor(rate,T):
         result = _fraction_decimal(t*t)*_moment_decimal(r*t)
         return _moment_report(result)
 
-def _pv_report(value):
+def _pv_report(value: Decimal | Fraction) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -106,12 +116,12 @@ def _pv_report(value):
         raise ValueError("nonfinite present value")
     return result
 
-def linear_pv(intercept,slope,rate,T):
+def linear_pv(intercept: float, slope: float, rate: float, T: float) -> float:
     a,b = Fraction(finite(intercept,"intercept")),Fraction(finite(slope,"slope"))
     r,t = Fraction(finite(rate,"rate")),Fraction(horizon(T))
     return _linear_pv(a,b,r,t)
 
-def _linear_pv(a,b,r,t):
+def _linear_pv(a: Fraction, b: Fraction, r: Fraction, t: Fraction) -> float:
     """Complete linear PV for validated exact rational inputs (internal)."""
     if not t or not (a or b):
         return 0.0
@@ -132,7 +142,7 @@ def _linear_pv(a,b,r,t):
                      -_fraction_decimal(exponential)*(-_fraction_decimal(exponent)).exp())
         return _pv_report(numerator/_fraction_decimal(denominator))
 
-def _midpoint_grid(t,n):
+def _midpoint_grid(t: float, n: int) -> tuple[list[float], Fraction]:
     width=Fraction(t)/n
     samples=[]
     # Validate every rounded point before executing caller code. A collapsed
@@ -145,7 +155,7 @@ def _midpoint_grid(t,n):
         samples.append(sample)
     return samples,width
 
-def midpoint_integral(function,T,n=2000):
+def midpoint_integral(function: Callable[[float], float], T: float, n: int=2000) -> float:
     if not callable(function):
         raise TypeError("function must be callable")
     t=horizon(T)
@@ -164,7 +174,7 @@ def midpoint_integral(function,T,n=2000):
         raise ValueError("nonfinite quadrature")
     return result
 
-def variable_curve_pv(payment_rate,base_rate,slope,T,n=2000):
+def variable_curve_pv(payment_rate: Callable[[float], float], base_rate: float, slope: float, T: float, n: int=2000) -> float:
     if not callable(payment_rate):
         raise TypeError("payment_rate must be callable")
     r,k=Fraction(finite(base_rate,"base_rate")),Fraction(finite(slope,"slope"))
@@ -174,7 +184,7 @@ def variable_curve_pv(payment_rate,base_rate,slope,T,n=2000):
     if not t:
         return 0.0
     samples,width=_midpoint_grid(t,n)
-    terms={}
+    terms: dict[Fraction, Fraction] = {}
     for sample in samples:
         x=Fraction(sample)
         coefficient=Fraction(finite(payment_rate(sample),"payment rate"))*width
@@ -198,7 +208,7 @@ def variable_curve_pv(payment_rate,base_rate,slope,T,n=2000):
             raise ValueError("curve cancellation below retained precision")
         return _pv_report(total)
 
-def growing_pv_rate_derivative(initial_rate,growth,discount,T):
+def growing_pv_rate_derivative(initial_rate: float, growth: float, discount: float, T: float) -> float:
     c,g,r=(Fraction(finite(v,name)) for v,name in
            ((initial_rate,"initial_rate"),(growth,"growth"),(discount,"discount")))
     t=Fraction(horizon(T))
@@ -210,9 +220,9 @@ def growing_pv_rate_derivative(initial_rate,growth,discount,T):
         value=-_fraction_decimal(c*t*t)*_moment_decimal((r-g)*t)
         return _moment_report(value)
 
-def assessment():
+def assessment() -> Assessment:
     c,g,T=1000,0.02,4
-    rows=[]
+    rows: list[dict[str, float]] = []
     for r in (-0.01,0,0.02,0.05,0.08):
         exact=growing_pv(c,g,r,T)
         numerical=midpoint_integral(lambda t:c*math.exp((g-r)*t),T)

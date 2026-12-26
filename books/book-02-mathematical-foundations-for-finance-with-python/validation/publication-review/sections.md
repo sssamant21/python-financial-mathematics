@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9 and Sections 10.1–10.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9 and Sections 10.1–10.5, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -105,11 +105,11 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 10.2 | [Definite and Indefinite Integrals](../../chapter-10/10.02-definite-and-indefinite-integrals.md) | [Pass](../../chapter-10/code/check_section_10_02.py) | Pass | [Revised and checked](README.md#section-102) |
 | 10.3 | [The Fundamental Theorem of Calculus](../../chapter-10/10.03-fundamental-theorem-of-calculus.md) | [Pass](../../chapter-10/code/check_section_10_03.py) | Pass | [Revised and checked](README.md#section-103) |
 | 10.4 | [Substitution and Integration by Parts](../../chapter-10/10.04-substitution-and-integration-by-parts.md) | [Pass](../../chapter-10/code/check_section_10_04.py) | Pass | [Revised and checked](README.md#section-104) |
-| 10.5 | [Discounting Continuous Payment Streams](../../chapter-10/10.05-discounting-continuous-payment-streams.md) | [Pass](../../chapter-10/code/check_section_10_05.py) | 69 | Pending |
+| 10.5 | [Discounting Continuous Payment Streams](../../chapter-10/10.05-discounting-continuous-payment-streams.md) | [Pass](../../chapter-10/code/check_section_10_05.py) | Pass | [Revised and checked](README.md#section-105) |
 | 10.6 | [Improper Integrals and Infinite Horizons](../../chapter-10/10.06-improper-integrals-and-infinite-horizons.md) | [Pass](../../chapter-10/code/check_section_10_06.py) | 38 | Pending |
 | 10.7 | [Numerical Quadrature](../../chapter-10/10.07-numerical-quadrature.md) | [Pass](../../chapter-10/code/check_section_10_07.py) | 25 | Pending |
-| 10.8 | [Discrete versus Continuous Payments](../../chapter-10/10.08-discrete-versus-continuous-payments.md) | [Pass](../../chapter-10/code/check_section_10_08.py) | 38 | Pending |
-| 10.9 | [Chapter Project — Continuous Cash-Flow Valuation Engine](../../chapter-10/10.09-continuous-cash-flow-valuation-engine.md) | [Pass](../../chapter-10/code/check_section_10_09.py) | 101 | Pending |
+| 10.8 | [Discrete versus Continuous Payments](../../chapter-10/10.08-discrete-versus-continuous-payments.md) | [Pass](../../chapter-10/code/check_section_10_08.py) | 37 | Pending |
+| 10.9 | [Chapter Project — Continuous Cash-Flow Valuation Engine](../../chapter-10/10.09-continuous-cash-flow-valuation-engine.md) | [Pass](../../chapter-10/code/check_section_10_09.py) | 96 | Pending |
 | 10.10 | [Exercises and Applied Problems](../../chapter-10/10.10-exercises-and-applied-problems.md) | [Pass](../../chapter-10/code/check_section_10_10.py) | 11 | Pending |
 | 11.1 | [Vectors, Components, and Labels](../../chapter-11/11.01-vectors-components-and-labels.md) | [Pending](../../chapter-11/code/check_section_11_01.py) | Pending | Pending |
 | 11.2 | [Vector Addition and Scalar Multiplication](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md) | [Pending](../../chapter-11/code/check_section_11_02.py) | Pending | Pending |

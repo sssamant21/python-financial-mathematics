@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 99 of 215 sections.** No chapter has final approval. Next is [10.5, Discounting Continuous Payment Streams](../../chapter-10/10.05-discounting-continuous-payment-streams.md).
+**Detailed review covers 100 of 215 sections.** No chapter has final approval. Next is [10.6, Improper Integrals and Infinite Horizons](../../chapter-10/10.06-improper-integrals-and-infinite-horizons.md).
 
 ## Section 1.1
 
@@ -1360,14 +1360,26 @@ Reviewed eleven numbered parts, fourteen solutions and the five-rate assessment.
 | B2-299 · Assessment | Supplied the missing numerical comparison and justified an absolute tolerance of 0.00001 currency units using the midpoint bound. All five cases passed. |
 | B2-300 · Coverage | Passed 66 comparisons with an independently integrated 80-term exponential series at 100-digit precision, including rates near zero and the series cutoff. Rejected both optimized modes. |
 
+## Section 10.5
+
+[Lesson and references](../../chapter-10/10.05-discounting-continuous-payment-streams.md) · [Checks](../../chapter-10/code/check_section_10_05.py) · [Execution evidence](../../chapter-10/validation/section-10.05.json)
+
+Reviewed twelve numbered parts, fourteen solutions and the applied project. Checked the continuous income formula against Applied Calculus I §4.7. Replayed 186 checks across six historical suites using current sources and local paths.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-301 · Assumptions | Separated the mesh condition from integrability, justified differentiation at fixed cash flows and handled the zero horizon. |
+| B2-302 · Worked project | Supplied all five flat-rate results, a midpoint tolerance, centered sensitivity comparison and variable-curve refinement check. |
+| B2-303 · Coverage | Passed 112 comparisons with 80-term integrated series at 100-digit precision, including signed streams and adjacent growth and discount rates. Both optimized modes rejected. |
+
 ## Chapter 10 baseline
 
 [Linux runtime evidence](runtime-ch10.json) · [Strict diagnostics](strict-ch10.txt)
 
-All ten reference scripts passed. Sections 10.1–10.4 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331. Section 10.4 cleared 49, leaving 282 in Sections 10.5–10.10. Detailed review of those sections remains open.
+All ten reference scripts passed. Sections 10.1–10.5 and their reference checkers passed strict typing. The teaching modules began with 430 errors. Section 10.1 cleared 20, leaving 410. Section 10.2 cleared 27, leaving 383. Section 10.3 cleared 52, leaving 331. Section 10.4 cleared 49, leaving 282. Section 10.5 cleared 69 locally, one in 10.8 and five in 10.9, leaving 207 in Sections 10.6–10.10. Detailed review of those sections remains open.
 
     for script in chapter-10/code/check_section_10_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-10/code/*section_10_0[1234].py
+    python -m mypy --strict chapter-10/code/*section_10_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/section_10_*.py
 
 ## Remaining gates
