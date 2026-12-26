@@ -4,65 +4,113 @@ import json
 import math
 from fractions import Fraction
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
+from collections.abc import Sequence
+from typing import TypedDict
+
+
+class Evaluation(TypedDict):
+    factors: tuple[str, ...]
+    instruments: tuple[str, ...]
+    sensitivities: tuple[tuple[float, ...], ...]
+    units: dict[str, str]
+    positions: dict[str, float]
+    target: dict[str, float]
+    achieved: dict[str, float]
+    residual_target_minus_actual: dict[str, float]
+    absolute_residual: dict[str, float]
+    tolerances: dict[str, float]
+    factor_pass: dict[str, bool]
+    accepted: bool
+    residual_inf: float
+    relative_target_residual_inf: float | None
+    normwise_backward_error_inf: float | None
+    runtime_certified: bool
+
+
+class Assessment(TypedDict):
+    exact: Evaluation
+    imperfect: Evaluation
+    independent_review_completed: bool
+
+
+def finite(x: float, name: str) -> float:
+    if type(x) not in (int,float):
+        raise TypeError(f"{name} must be numeric (bool excluded)")
     try:
-        result=float(value)
+        value=float(x)
     except OverflowError as exc:
         raise ValueError(f"{name} outside float range") from exc
-    if not math.isfinite(result):
+    if not math.isfinite(value):
         raise ValueError(f"{name} must be finite")
-    return result
+    return value
 
-def labels_checked(values,name):
-    labels=tuple(values)
-    if not labels or any(type(x) is not str or not x.strip() for x in labels):
-        raise ValueError(f"{name}: nonempty string labels required")
-    if len(set(labels))!=len(labels):
-        raise ValueError(f"{name}: duplicate labels")
+def _require_sequence(items: object) -> None:
+    if not isinstance(items, Sequence) or isinstance(items, (str, bytes, bytearray, memoryview)):
+        raise TypeError("supply an ordered sequence such as a list or tuple")
+
+
+def _labels(items: Sequence[str]) -> tuple[str, ...]:
+    _require_sequence(items)
+    labels = tuple(items)
+    if not labels or any(type(key) is not str or not key.strip() for key in labels):
+        raise ValueError("labels must be nonempty strings")
+    if len(set(labels)) != len(labels):
+        raise ValueError("duplicate labels")
     return labels
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, init=False)
 class Vector:
-    labels: tuple
-    values: tuple
+    labels: tuple[str, ...]
+    values: tuple[float, ...]
     unit: str
-    def __post_init__(self):
-        labels=labels_checked(self.labels,"vector labels")
-        values=tuple(self.values)
-        if len(labels)!=len(values):
-            raise ValueError("vector length mismatch")
-        if type(self.unit) is not str or not self.unit.strip():
+
+    def __init__(self, labels: Sequence[str], values: Sequence[float], unit: str) -> None:
+        keys = _labels(labels)
+        _require_sequence(values)
+        components = tuple(finite(v, "vector component") for v in values)
+        if len(keys) != len(components):
+            raise ValueError("vector shape mismatch")
+        if type(unit) is not str or not unit.strip():
             raise ValueError("unit required")
-        object.__setattr__(self,"labels",labels)
-        object.__setattr__(self,"values",tuple(finite(v,"vector value") for v in values))
-    def align(self,labels):
-        target=labels_checked(labels,"target labels")
-        if len(target)!=len(self.labels) or set(target)!=set(self.labels):
-            raise ValueError("factor labels mismatch")
-        lookup=dict(zip(self.labels,self.values))
-        return Vector(target,tuple(lookup[label] for label in target),self.unit)
+        object.__setattr__(self, "labels", keys)
+        object.__setattr__(self, "values", components)
+        object.__setattr__(self, "unit", unit)
 
-@dataclass(frozen=True)
+    def align(self, labels: Sequence[str]) -> "Vector":
+        target = _labels(labels)
+        if set(target) != set(self.labels):
+            raise ValueError("vector labels mismatch")
+        lookup = dict(zip(self.labels, self.values, strict=True))
+        return Vector(target, tuple(lookup[k] for k in target), self.unit)
+
+
+@dataclass(frozen=True, init=False)
 class ExposureMatrix:
-    factors: tuple
-    instruments: tuple
-    rows: tuple
+    factors: tuple[str, ...]
+    instruments: tuple[str, ...]
+    rows: tuple[tuple[float, ...], ...]
     unit: str
-    def __post_init__(self):
-        factors=labels_checked(self.factors,"factors")
-        instruments=labels_checked(self.instruments,"instruments")
-        rows=tuple(tuple(row) for row in self.rows)
-        if len(rows)!=len(factors) or any(len(row)!=len(instruments) for row in rows):
-            raise ValueError("ragged or mismatched matrix")
-        if self.unit!="standardized_sensitivity":
-            raise ValueError("matrix unit mismatch")
-        object.__setattr__(self,"factors",factors)
-        object.__setattr__(self,"instruments",instruments)
-        object.__setattr__(self,"rows",tuple(tuple(finite(v,"matrix entry") for v in row) for row in rows))
 
-def evaluate(matrix,positions,target,tolerances):
+    def __init__(self, factors: Sequence[str], instruments: Sequence[str],
+                 rows: Sequence[Sequence[float]], unit: str) -> None:
+        equations, unknowns = _labels(factors), _labels(instruments)
+        _require_sequence(rows)
+        data = []
+        for row in rows:
+            _require_sequence(row)
+            data.append(tuple(finite(x, "matrix entry") for x in row))
+        if len(data) != len(equations) or any(len(row) != len(unknowns) for row in data):
+            raise ValueError("ragged or mismatched coefficient matrix")
+        if type(unit) is not str or unit != "standardized_sensitivity":
+            raise ValueError("matrix unit mismatch")
+        object.__setattr__(self, "factors", equations)
+        object.__setattr__(self, "instruments", unknowns)
+        object.__setattr__(self, "rows", tuple(data))
+        object.__setattr__(self, "unit", unit)
+
+
+def evaluate(matrix: ExposureMatrix, positions: Vector, target: Vector, tolerances: Vector) -> Evaluation:
     if not isinstance(matrix,ExposureMatrix) or not all(isinstance(v,Vector) for v in (positions,target,tolerances)):
         raise TypeError("expected ExposureMatrix and Vector operands")
     if (positions.unit,target.unit,tolerances.unit)!=("quantity","standardized_exposure","standardized_exposure"):
@@ -75,9 +123,9 @@ def evaluate(matrix,positions,target,tolerances):
     rows=tuple(tuple(Fraction(v) for v in row) for row in matrix.rows)
     quantities=tuple(map(Fraction,p.values))
     targets=tuple(map(Fraction,b.values))
-    achieved_exact=tuple(sum(a*x for a,x in zip(row,quantities)) for row in rows)
+    achieved_exact=tuple(sum((a*x for a,x in zip(row,quantities)), Fraction()) for row in rows)
     residual_exact=tuple(t-y for t,y in zip(targets,achieved_exact))
-    def report(value,name):
+    def report(value: Fraction, name: str) -> float:
         try:
             result=finite(float(value),name)
         except OverflowError as exc:
@@ -90,13 +138,18 @@ def evaluate(matrix,positions,target,tolerances):
     abs_residual=tuple(abs(v) for v in residual_exact)
     residual_inf=max(abs_residual)
     target_inf=max(map(abs,targets))
-    matrix_inf=max(sum(map(abs,row)) for row in rows)
+    matrix_inf=max(sum(map(abs,row),Fraction()) for row in rows)
     positions_inf=max(map(abs,quantities))
     denominator=matrix_inf*positions_inf+target_inf
-    relative_target=residual_inf/target_inf if target_inf else (0.0 if residual_inf==0 else None)
-    backward=residual_inf/denominator if denominator else (0.0 if residual_inf==0 else None)
+    relative_target=residual_inf/target_inf if target_inf else (Fraction() if residual_inf==0 else None)
+    backward=residual_inf/denominator if denominator else (Fraction() if residual_inf==0 else None)
     passed={label:abs_residual[i]<=Fraction(limits.values[i]) for i,label in enumerate(matrix.factors)}
-    return {"positions":dict(zip(matrix.instruments,p.values)),
+    return {"factors":matrix.factors, "instruments":matrix.instruments,
+            "sensitivities":matrix.rows,
+            "units":{"positions":p.unit,"sensitivities":matrix.unit,"exposures":b.unit,
+                     "tolerances":limits.unit},
+            "absolute_residual":dict(zip(matrix.factors, map(abs,residual))),
+            "positions":dict(zip(matrix.instruments,p.values)),
             "target":dict(zip(matrix.factors,b.values)),
             "achieved":dict(zip(matrix.factors,achieved)),
             "residual_target_minus_actual":dict(zip(matrix.factors,residual)),
@@ -107,7 +160,7 @@ def evaluate(matrix,positions,target,tolerances):
             "normwise_backward_error_inf":report(backward,"backward error") if backward is not None else None,
             "runtime_certified":False}
 
-def assessment():
+def assessment() -> Assessment:
     a=ExposureMatrix(("RATE","CREDIT"),("BOND_A","BOND_B"),((2,1),(1,-1)),"standardized_sensitivity")
     b=Vector(("CREDIT","RATE"),(1,5),"standardized_exposure")
     limits=Vector(("CREDIT","RATE"),(0.10,0.15),"standardized_exposure")

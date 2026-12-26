@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–11 and Sections 12.1–12.7, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–11 and Sections 12.1–12.8, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 12.5 | [Rank and Existence of Solutions](../../chapter-12/12.05-rank-and-existence-of-solutions.md) | [Pass](../../chapter-12/code/check_section_12_05.py) | Pass | [Revised and checked](README.md#section-125) |
 | 12.6 | [Inverse and Determinant](../../chapter-12/12.06-inverse-and-determinant.md) | [Pass](../../chapter-12/code/check_section_12_06.py) | Pass | [Revised and checked](README.md#section-126) |
 | 12.7 | [Condition Numbers and Perturbations](../../chapter-12/12.07-condition-numbers-and-perturbations.md) | [Pass](../../chapter-12/code/check_section_12_07.py) | Pass | [Revised and checked](README.md#section-127) |
-| 12.8 | [Residuals and Financial Interpretation](../../chapter-12/12.08-residuals-and-financial-interpretation.md) | [Pass](../../chapter-12/code/check_section_12_08.py) | 28 | Pending |
+| 12.8 | [Residuals and Financial Interpretation](../../chapter-12/12.08-residuals-and-financial-interpretation.md) | [Pass](../../chapter-12/code/check_section_12_08.py) | Pass | [Revised and checked](README.md#section-128) |
 | 12.9 | [Chapter Project — Exposure Matching Linear Solver](../../chapter-12/12.09-chapter-project-exposure-matching-linear-solver.md) | [Pass](../../chapter-12/code/check_section_12_09.py) | 51 | Pending |
 | 12.10 | [Exercises and Applied Problems](../../chapter-12/12.10-exercises-and-applied-problems.md) | [Pass](../../chapter-12/code/check_section_12_10.py) | 41 | Pending |
 | 13.1 | [Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md) | [Pending](../../chapter-13/code/check_section_13_01.py) | Pending | Pending |
