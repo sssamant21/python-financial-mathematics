@@ -1,6 +1,6 @@
 # Chapter 09 — Financial Sensitivity and Taylor Approximation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 9.1–9.7.
+**Manuscript status:** All ten sections are drafts. Detailed review covers Sections 9.1–9.8.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -15,7 +15,7 @@
 | 9.5 | [Remainder and Error Bounds](9.05-remainder-and-error-bounds.md) | Draft — examples validated |
 | 9.6 | [Discounted-Value Sensitivity](9.06-discounted-value-sensitivity.md) | Draft — examples validated |
 | 9.7 | [Kinks and One-Sided Sensitivities](9.07-kinks-and-one-sided-sensitivities.md) | Draft — examples validated |
-| 9.8 | [Sensitivity Reports and Scenario Revaluation](9.08-sensitivity-reports-and-scenario-revaluation.md) | Draft — Linux checks passed, detailed review pending |
+| 9.8 | [Sensitivity Reports and Scenario Revaluation](9.08-sensitivity-reports-and-scenario-revaluation.md) | Draft — examples validated |
 | 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](9.09-valuation-sensitivity-and-approximation-report-project.md) | Draft — Linux checks passed, detailed review pending |
 | 9.10 | [Exercises and Applied Problems](9.10-exercises-and-applied-problems.md) | Draft — Linux checks passed, detailed review pending |
 
@@ -33,6 +33,7 @@
 
 - [Sensitivity report and scenario revaluation lab](code/section_9_08.py)
 - [Independent reference checks](code/check_section_9_08.py)
+- [Runtime evidence](validation/section-9.08.json)
 
 ## Section 9.7 companion material
 
@@ -80,4 +81,4 @@
 
 All ten [reference scripts](../validation/publication-review/runtime-ch09.json) passed on Linux. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 9.8, Sensitivity Reports and Scenario Revaluation](9.08-sensitivity-reports-and-scenario-revaluation.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 9.9, Chapter Project — Valuation Sensitivity and Approximation Report](9.09-valuation-sensitivity-and-approximation-report-project.md) · [Section tracker](../validation/publication-review/sections.md)
