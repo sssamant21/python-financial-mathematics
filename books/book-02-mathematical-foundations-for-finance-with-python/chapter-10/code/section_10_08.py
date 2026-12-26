@@ -1,14 +1,32 @@
 """Section 10.8: discrete versus continuous payments."""
+import argparse
+from collections.abc import Iterable, Sequence
+from typing import TypedDict
 import json
 import math
 from section_10_05 import constant_pv
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
+class Comparison(TypedDict):
+    continuous_pv: float
+    scenarios: list[dict[str, float]]
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+class Assessment(TypedDict):
+    status: str
+    rate: float
+    payment_rate: float
+    horizon: float
+    report: Comparison
+
+
 MAX_SCHEDULE_PAYMENTS=10000
 MAX_PAYMENT_COUNT_BITS=4096
 
-def finite(x,name):
+def finite(x: float, name: str) -> float:
     if type(x) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -19,26 +37,26 @@ def finite(x,name):
         raise ValueError(f"{name} must be finite")
     return v
 
-def valid_horizon(T):
+def valid_horizon(T: float) -> float:
     t=finite(T,"horizon")
     if t<0:
         raise ValueError("horizon must be nonnegative")
     return t
 
-def valid_count(n):
+def valid_count(n: int) -> int:
     if type(n) is not int or n<=0:
         raise ValueError("n must be a positive integer")
     return n
 
-def continuous_pv(payment_rate,rate,horizon):
+def continuous_pv(payment_rate: float, rate: float, horizon: float) -> float:
     c,r,t=finite(payment_rate,"payment_rate"),finite(rate,"rate"),valid_horizon(horizon)
     # Share the complete scaled exponential integral, preserving this API's
     # validated signed payment rate and nonnegative horizon contract.
     return constant_pv(c,r,t)
 
-def schedule_pv(payments,rate):
+def schedule_pv(payments: Iterable[Sequence[float]], rate: float) -> float:
     r=Fraction(finite(rate,"rate"))
-    grouped={}
+    grouped: dict[Fraction, Fraction] = {}
     # Validate all bounded rows before exponential arithmetic. Exact equal-time
     # groups cancel before any overflowing discounted component is formed.
     for index,payment in enumerate(payments):
@@ -54,7 +72,7 @@ def schedule_pv(payments,rate):
         grouped[exponent]=grouped.get(exponent,Fraction(0))+amount
     return _discounted_sum(grouped)
 
-def _discounted_sum(grouped):
+def _discounted_sum(grouped: dict[Fraction, Fraction]) -> float:
     """Complete sum for validated rational exponent/coefficient groups (internal)."""
     grouped={e:a for e,a in grouped.items() if a}
     if not grouped:
@@ -81,10 +99,10 @@ def _discounted_sum(grouped):
         raise ValueError("nonfinite PV")
     return result
 
-def _payment_decimal(value):
+def _payment_decimal(value: Fraction) -> Decimal:
     return Decimal(value.numerator)/Decimal(value.denominator)
 
-def _decay_average(x):
+def _decay_average(x: Decimal) -> Decimal:
     # (1-exp(-x))/x on x>=0,including its continuous value at0.
     if not x:
         return Decimal(1)
@@ -101,7 +119,7 @@ def _decay_average(x):
         raise ValueError("payment series did not converge")
     return (1-(-x).exp())/x
 
-def equal_payment_pv(payment_rate,rate,horizon,n,timing="end"):
+def equal_payment_pv(payment_rate: float, rate: float, horizon: float, n: int, timing: str = "end") -> float:
     c,r,t=finite(payment_rate,"payment_rate"),finite(rate,"rate"),valid_horizon(horizon)
     n=valid_count(n)
     if timing not in ("begin","mid","end"):
@@ -131,7 +149,7 @@ def equal_payment_pv(payment_rate,rate,horizon,n,timing="end"):
         raise ValueError("nonfinite PV")
     return result
 
-def timing_ratio(rate,horizon,n,timing="end"):
+def timing_ratio(rate: float, horizon: float, n: int, timing: str = "end") -> float:
     r,t=finite(rate,"rate"),valid_horizon(horizon)
     n=valid_count(n)
     if timing not in ("begin","mid","end"):
@@ -152,7 +170,7 @@ def timing_ratio(rate,horizon,n,timing="end"):
         raise ValueError("nonfinite ratio")
     return result
 
-def comparison(payment_rate=1200,rate=0.06,horizon=2):
+def comparison(payment_rate: float = 1200, rate: float = 0.06, horizon: float = 2) -> Comparison:
     c,r,t=finite(payment_rate,"payment_rate"),finite(rate,"rate"),valid_horizon(horizon)
     total=Fraction(c)*Fraction(t)
     try:nominal_total=float(total)
@@ -162,7 +180,7 @@ def comparison(payment_rate=1200,rate=0.06,horizon=2):
     reference=continuous_pv(c,r,t)
     rows=[]
     for n in (2,8,24,730):
-        row={"n":n,"payment_amount":float(total/n),"nominal_total":nominal_total}
+        row: dict[str, float] = {"n":n,"payment_amount":float(total/n),"nominal_total":nominal_total}
         for timing in ("begin","mid","end"):
             value=equal_payment_pv(c,r,t,n,timing)
             row[timing+"_pv"]=value
@@ -171,5 +189,26 @@ def comparison(payment_rate=1200,rate=0.06,horizon=2):
     return {"continuous_pv":reference,"scenarios":rows,
             "runtime_certified":False,"independent_review_completed":False}
 
-if __name__=="__main__":
-    print(json.dumps(comparison(),indent=2,allow_nan=False))
+def applied_assessment() -> list[Assessment]:
+    """Preserve the original comparison format for callers of comparison()."""
+    results: list[Assessment] = []
+    for rate in (0.06, 0.0, -0.02):
+        report = comparison(1200, rate, 2)
+        # The fixed assessment has positive continuous PV at all three rates.
+        reference = report["continuous_pv"]
+        for row in report["scenarios"]:
+            for timing in ("begin", "mid", "end"):
+                delta = row[timing + "_difference"]
+                row[timing + "_absolute_difference"] = abs(delta)
+                row[timing + "_relative_difference"] = delta / reference
+        results.append({"status": "Draft", "rate": rate, "payment_rate": 1200,
+                        "horizon": 2, "report": report})
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assessment", action="store_true",
+                        help="Show all three rates with absolute and relative differences")
+    output = applied_assessment() if parser.parse_args().assessment else comparison()
+    print(json.dumps(output, indent=2, allow_nan=False))

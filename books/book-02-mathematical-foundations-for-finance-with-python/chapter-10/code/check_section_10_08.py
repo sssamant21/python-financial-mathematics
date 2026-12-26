@@ -1,20 +1,25 @@
 """Independent reference checks for Section 10.8."""
 import math
+from collections.abc import Callable
+from decimal import Decimal, localcontext
 from section_10_08 import (
-    finite,continuous_pv,schedule_pv,equal_payment_pv,timing_ratio,comparison)
+    finite,continuous_pv,schedule_pv,equal_payment_pv,timing_ratio,comparison,applied_assessment)
 
-def close(a,b,rel_tol=1e-10,abs_tol=1e-9):
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
+
+def close(a: float, b: float, rel_tol: float = 1e-10, abs_tol: float = 1e-9) -> None:
     assert math.isclose(a,b,rel_tol=rel_tol,abs_tol=abs_tol),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[..., object], *args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def check_continuous_complete_scale():
-    from decimal import Decimal,localcontext
+def check_continuous_complete_scale() -> None:
     import section_10_08 as lab
     from unittest.mock import patch
     with localcontext() as ctx:
@@ -27,13 +32,13 @@ def check_continuous_complete_scale():
     assert continuous_pv(1e-308,-1.,710.)==growth
     assert continuous_pv(0.,-1e308,1e308)==0.
     assert continuous_pv(1e-308,1e308,1.)==0.  # Declared final-underflow policy.
-    with patch.object(lab,"constant_pv",wraps=lab.constant_pv) as shared:
+    from section_10_05 import constant_pv
+    with patch.object(lab,"constant_pv",wraps=constant_pv) as shared:
         continuous_pv(1200.,.06,2.)
         shared.assert_called_once_with(1200.,.06,2.)
 
 
-def check_equal_payment_complete_scale():
-    from decimal import Decimal,localcontext
+def check_equal_payment_complete_scale() -> None:
     import section_10_08 as lab
     with localcontext() as ctx:
         ctx.prec=1800
@@ -52,8 +57,7 @@ def check_equal_payment_complete_scale():
         rejects(ValueError,equal_payment_pv,1.,.1,1.,1<<4096,timing)
 
 
-def check_schedule_complete_scale():
-    from decimal import Decimal,localcontext
+def check_schedule_complete_scale() -> None:
     import itertools
     assert schedule_pv([(0.,1e308),(1.,1e308),(2.,-1e308),(3.,-1e308),(4.,3.)],0.)==3.
     assert schedule_pv([(10001.,1e308),(10001.,-1e308),(0.,3.)],-1.)==3.
@@ -69,8 +73,7 @@ def check_schedule_complete_scale():
     rejects(ValueError,schedule_pv,itertools.repeat((0.,1.)),0.)
 
 
-def check_ratio_complete_range_and_report():
-    from decimal import Decimal,localcontext
+def check_ratio_complete_range_and_report() -> None:
     for rate in (710.,1500.):
         with localcontext() as ctx:
             ctx.prec=2200
@@ -86,7 +89,46 @@ def check_ratio_complete_range_and_report():
     rejects(ValueError,comparison,1e308,1.,2.)
 
 
-def run():
+def check_assessment() -> None:
+    cases = applied_assessment()
+    assert [case["rate"] for case in cases] == [0.06, 0.0, -0.02]
+    with localcontext() as ctx:
+        ctx.prec = 90
+        for case in cases:
+            assert case["status"] == "Draft"
+            assert case["payment_rate"] == 1200 and case["horizon"] == 2
+            r = Decimal.from_float(case["rate"])
+            reference = 1200*(1-(-2*r).exp())/r if r else Decimal(2400)
+            report = case["report"]
+            assert report["continuous_pv"] == float(reference)
+            assert [row["n"] for row in report["scenarios"]] == [2, 8, 24, 730]
+            for row in report["scenarios"]:
+                n = int(row["n"])
+                assert row["payment_amount"] == 2400/n and row["nominal_total"] == 2400
+                for j, timing in enumerate(("begin", "mid", "end")):
+                    # Actual dates in years are (2i+j)/n over this two-year horizon.
+                    pv = sum(((-r*(2*i+j)/n).exp() for i in range(n)), Decimal(0))*2400/n
+                    assert row[timing+"_pv"] == float(pv)
+                    delta = pv-reference
+                    close(row[timing+"_difference"], float(delta), 0, 1e-12)
+                    close(row[timing+"_absolute_difference"], float(abs(delta)), 0, 1e-12)
+                    close(row[timing+"_relative_difference"], float(delta/reference), 0, 5e-16)
+                    assert timing_ratio(float(r), 2, n, timing) == float(pv/reference)
+                if r:
+                    assert row["mid_pv"] < float(reference) < max(row["begin_pv"], row["end_pv"])
+    for timing in ("begin", "mid", "end"):
+        assert equal_payment_pv(10, 0.1, 0, 4, timing) == 0
+        assert timing_ratio(0.1, 0, 4, timing) == 1
+        for rate in (-0.06, 0.06):
+            assert equal_payment_pv(-10, rate, 2, 4, timing) == -equal_payment_pv(10, rate, 2, 4, timing)
+            errors = [abs(timing_ratio(rate, 2, n, timing)-1) for n in (64, 128)]
+            close(errors[0]/errors[1], 4 if timing == "mid" else 2, 0.001)
+    dates = [(i/2, 500.0) for i in range(1, 5)]
+    assert schedule_pv(dates, 0.06) == equal_payment_pv(1000, 0.06, 2, 4)
+
+
+def run() -> None:
+    check_assessment()
     check_ratio_complete_range_and_report()
     check_schedule_complete_scale()
     check_equal_payment_complete_scale()
