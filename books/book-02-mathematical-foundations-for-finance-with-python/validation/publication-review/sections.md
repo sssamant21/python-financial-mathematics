@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9 and Sections 10.1–10.8, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9 and Sections 10.1–10.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -109,8 +109,8 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 10.6 | [Improper Integrals and Infinite Horizons](../../chapter-10/10.06-improper-integrals-and-infinite-horizons.md) | [Pass](../../chapter-10/code/check_section_10_06.py) | Pass | [Revised and checked](README.md#section-106) |
 | 10.7 | [Numerical Quadrature](../../chapter-10/10.07-numerical-quadrature.md) | [Pass](../../chapter-10/code/check_section_10_07.py) | Pass | [Revised and checked](README.md#section-107) |
 | 10.8 | [Discrete versus Continuous Payments](../../chapter-10/10.08-discrete-versus-continuous-payments.md) | [Pass](../../chapter-10/code/check_section_10_08.py) | Pass | [Revised and checked](README.md#section-108) |
-| 10.9 | [Chapter Project — Continuous Cash-Flow Valuation Engine](../../chapter-10/10.09-continuous-cash-flow-valuation-engine.md) | [Pass](../../chapter-10/code/check_section_10_09.py) | 94 | Pending |
-| 10.10 | [Exercises and Applied Problems](../../chapter-10/10.10-exercises-and-applied-problems.md) | [Pass](../../chapter-10/code/check_section_10_10.py) | 8 | Pending |
+| 10.9 | [Chapter Project — Continuous Cash-Flow Valuation Engine](../../chapter-10/10.09-continuous-cash-flow-valuation-engine.md) | [Pass](../../chapter-10/code/check_section_10_09.py) | Pass | [Revised and checked](README.md#section-109) |
+| 10.10 | [Exercises and Applied Problems](../../chapter-10/10.10-exercises-and-applied-problems.md) | [Pass](../../chapter-10/code/check_section_10_10.py) | 2 | Pending |
 | 11.1 | [Vectors, Components, and Labels](../../chapter-11/11.01-vectors-components-and-labels.md) | [Pending](../../chapter-11/code/check_section_11_01.py) | Pending | Pending |
 | 11.2 | [Vector Addition and Scalar Multiplication](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md) | [Pending](../../chapter-11/code/check_section_11_02.py) | Pending | Pending |
 | 11.3 | [Inner Products and Valuation](../../chapter-11/11.03-inner-products-and-valuation.md) | [Pending](../../chapter-11/code/check_section_11_03.py) | Pending | Pending |

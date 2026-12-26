@@ -1,19 +1,86 @@
 """Independent checks for Section 10.9 valuation engine."""
 import math
+from collections.abc import Callable
+from decimal import Decimal, localcontext
+from section_10_09 import Assessment
 from section_10_09 import (Stream,Curve,finite,analytic_pv,numerical_pv,
                            discrete_pv,portfolio_pv,parallel_shift_derivative,assessment,exponential_integral,weighted_integral,simpson)
 
-def close(a,b,rel_tol=1e-8,abs_tol=1e-7):
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
+
+def close(a: float, b: float, rel_tol: float = 1e-8, abs_tol: float = 1e-7) -> None:
     assert math.isclose(a,b,rel_tol=rel_tol,abs_tol=abs_tol),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[..., object], *args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def run():
+def moment(r: Decimal, slope: Decimal, power: int) -> Decimal:
+    """Integrate t**power times the discount series over [0,4]."""
+    previous, current = Decimal(0), Decimal(1)
+    total = Decimal(0)
+    for k in range(90):
+        degree = k + power + 1
+        total += current * 4**degree / degree
+        previous, current = current, -(r*current + slope*previous)/(k+1)
+    return total
+
+
+def check_reference(report: Assessment) -> None:
+    with localcontext() as ctx:
+        ctx.prec = 100
+        for portfolio, base, k in ((report["flat_numeric"], "0.05", "0"),
+                                   (report["affine_numeric"], "0.03", "0.005")):
+            r, slope = Decimal(base), Decimal(k)
+            net = r - Decimal("0.02")
+            m0, m1 = moment(r, slope, 0), moment(r, slope, 1)
+            components = [1000*m0, 200*m0 + 50*m1, 150*moment(net, slope, 0)]
+            lump = 500*(-2*r-2*slope).exp()
+            for value, expected in zip(portfolio["continuous_components"], components, strict=True):
+                close(value, float(expected), 0, 3e-11)
+            close(portfolio["discrete"], float(lump), 0, 1e-12)
+            total = float(sum(components, lump))
+            close(portfolio["total"], total, 0, 3e-11)
+            if not slope:
+                close(report["flat_analytic_total"], total, 0, 2e-12)
+                derivative = -(1200*m1 + 50*moment(r, slope, 2)
+                               + 150*moment(net, slope, 1) + 2*lump)
+                close(report["flat_parallel_rate_derivative"], float(derivative), 0, 0.0002)
+            else:
+                grid = report["affine_refinement"]
+                error = abs(grid["fine_total"] - total)
+                assert error < abs(grid["coarse_total"] - total)
+                close(grid["estimated_fine_error"], error, 0, 2e-12)
+
+
+def check_contracts() -> None:
+    class Double(Stream):
+        def rate(self, t: float) -> float:
+            return 2 * super().rate(t)
+
+    class HalfRate(Curve):
+        def discount(self, t: float, shift: float = 0.0) -> float:
+            return math.exp(-(self.base/2 + shift)*t)
+
+    stream, curve = Stream("constant", 1), Curve(0)
+    rejects(ValueError, numerical_pv, stream, curve, 0, 2, math.nan)
+    rejects(TypeError, numerical_pv, stream, curve, 0, 2, True)
+    rejects(TypeError, analytic_pv, Double("constant", 1), curve, 1)
+    rejects(TypeError, analytic_pv, stream, HalfRate(0.1), 1)
+    assert numerical_pv(Double("constant", 1), curve, 1) == 2
+    close(numerical_pv(stream, HalfRate(0.1), 1), -math.expm1(-0.05)/0.05)
+    mixed = portfolio_pv([stream], [(0, -5), (3, 100)], Curve(0.05), 0)
+    assert mixed["continuous_components"] == [0.0]
+    close(mixed["total"], 100*math.exp(-0.15)-5)
+
+
+def run() -> None:
+    check_contracts()
     close(exponential_integral(1e308,-1,2),8.646647167633874e307,rel_tol=2e-15,abs_tol=0.)
     close(exponential_integral(1e-308,1,710),2.233994766161711,rel_tol=2e-15,abs_tol=0.)
     close(exponential_integral(1e308,-1e308,1e308),1.,rel_tol=2e-15,abs_tol=0.)
@@ -89,6 +156,7 @@ def run():
     rejects(TypeError,finite,True,"value")
     rejects(ValueError,finite,float("nan"),"value")
     report=assessment()
+    check_reference(report)
     assert report["flat_absolute_reconciliation"]<1e-6
     assert report["simpson_panels"]==512 and report["parallel_shift_bump"]==.0001
     assert report["affine_refinement"]["coarse_panels"]==256
