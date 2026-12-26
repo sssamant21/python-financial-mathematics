@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 115 of 215 sections.** No chapter has final approval. Next is [12.1, Matrices and Dimensions](../../chapter-12/12.01-matrices-and-dimensions.md).
+**Detailed review covers 116 of 215 sections.** No chapter has final approval. Next is [12.2, Matrix Multiplication and Transformations](../../chapter-12/12.02-matrix-multiplication-and-transformations.md).
 
 ## Section 1.1
 
@@ -1570,6 +1570,29 @@ All ten section reference scripts passed, all ten labs emitted JSON objects and 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/*.py
+
+## Section 12.1
+
+[Lesson and references](../../chapter-12/12.01-matrices-and-dimensions.md) · [Checks](../../chapter-12/code/check_section_12_01.py) · [Execution evidence](../../chapter-12/validation/section-12.01.json)
+
+Reviewed eight numbered parts and fourteen worked solutions. Verified array and multiplication rules against the linked NumPy documentation and executed the example with NumPy 2.3.5. All seven V308 arithmetic cases and 384 V309 checks passed, including 72 permutations of matrix rows, weights and factor columns.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-349 · Orientation | Distinguished row and column products from NumPy one-dimensional output. Tested explicit singleton dimensions and the RATE and CREDIT exposures of 0.7 and 2.2. |
+| B2-350 · Axis and factor validation | Checked declared axes even for square matrices with identical labels and added an optional independent factor list. Without it, omitted factors can still go undetected. |
+| B2-351 · Input and test reliability | Required ordered sequences, tested immutable snapshots and rejected optimized execution of the checker. Documented upstream metadata and timing checks. |
+
+## Chapter 12 baseline
+
+[Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
+
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Section 12.1 cleared 22 errors and its checker passes strict typing. Sections 12.2–12.10 have 318 outstanding diagnostics and await detailed review.
+
+    for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
+    for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-12/code/*section_12_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
 
 ## Remaining gates
 

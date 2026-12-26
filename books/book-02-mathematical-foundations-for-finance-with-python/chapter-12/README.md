@@ -1,6 +1,6 @@
 # Chapter 12 — Matrices and Linear Systems
 
-**Manuscript status:** 10/10 sections published as Draft. Runtime validation and independent editorial review pending.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Section 12.1.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -8,16 +8,16 @@
 
 | Section | Title | Status |
 |---|---|---|
-| 12.1 | [Matrices and Dimensions](12.01-matrices-and-dimensions.md) | Draft — runtime validation pending |
-| 12.2 | [Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) | Draft — runtime validation pending |
-| 12.3 | [Transpose, Identity, and Diagonal Matrices](12.03-transpose-identity-and-diagonal-matrices.md) | Draft — runtime validation pending |
-| 12.4 | [Linear Systems and Elimination](12.04-linear-systems-and-elimination.md) | Draft — runtime validation pending |
-| 12.5 | [Rank and Existence of Solutions](12.05-rank-and-existence-of-solutions.md) | Draft — runtime validation pending |
-| 12.6 | [Inverse and Determinant](12.06-inverse-and-determinant.md) | Draft — runtime validation pending |
-| 12.7 | [Condition Numbers and Perturbations](12.07-condition-numbers-and-perturbations.md) | Draft — runtime validation pending |
-| 12.8 | [Residuals and Financial Interpretation](12.08-residuals-and-financial-interpretation.md) | Draft — runtime validation pending |
-| 12.9 | [Chapter Project — Exposure Matching Linear Solver](12.09-chapter-project-exposure-matching-linear-solver.md) | Draft — runtime validation pending |
-| 12.10 | [Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 12.1 | [Matrices and Dimensions](12.01-matrices-and-dimensions.md) | Draft — examples validated |
+| 12.2 | [Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) | Draft — Linux script passed, detailed review pending |
+| 12.3 | [Transpose, Identity, and Diagonal Matrices](12.03-transpose-identity-and-diagonal-matrices.md) | Draft — Linux script passed, detailed review pending |
+| 12.4 | [Linear Systems and Elimination](12.04-linear-systems-and-elimination.md) | Draft — Linux script passed, detailed review pending |
+| 12.5 | [Rank and Existence of Solutions](12.05-rank-and-existence-of-solutions.md) | Draft — Linux script passed, detailed review pending |
+| 12.6 | [Inverse and Determinant](12.06-inverse-and-determinant.md) | Draft — Linux script passed, detailed review pending |
+| 12.7 | [Condition Numbers and Perturbations](12.07-condition-numbers-and-perturbations.md) | Draft — Linux script passed, detailed review pending |
+| 12.8 | [Residuals and Financial Interpretation](12.08-residuals-and-financial-interpretation.md) | Draft — Linux script passed, detailed review pending |
+| 12.9 | [Chapter Project — Exposure Matching Linear Solver](12.09-chapter-project-exposure-matching-linear-solver.md) | Draft — Linux script passed, detailed review pending |
+| 12.10 | [Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) | Draft — Linux script passed, detailed review pending |
 
 ## Section 12.10 companion material
 
@@ -68,9 +68,10 @@
 
 - [Matrices and dimensions lab](code/section_12_01.py)
 - [Independent reference checks](code/check_section_12_01.py)
+- [Runtime evidence](validation/section-12.01.json)
 
 ## Validation status
 
-Draft source; runtime and independent review pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 318 remaining errors in Sections 12.2–12.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next review** — [Section 12.2, Matrix Multiplication and Transformations](12.02-matrix-multiplication-and-transformations.md) · [Section tracker](../validation/publication-review/sections.md)
