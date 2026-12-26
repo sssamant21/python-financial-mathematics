@@ -1,6 +1,6 @@
 # Chapter 10 — Integration and Continuous Cash Flows
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 10.1–10.5. See the [earlier Linux run](../validation/full-runtime-engine-2026-11-23/README.md) for historical evidence.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 10.1–10.6. See the [earlier Linux run](../validation/full-runtime-engine-2026-11-23/README.md) for historical evidence.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -13,7 +13,7 @@
 | 10.3 | [The Fundamental Theorem of Calculus](10.03-fundamental-theorem-of-calculus.md) | Draft — examples validated |
 | 10.4 | [Substitution and Integration by Parts](10.04-substitution-and-integration-by-parts.md) | Draft — examples validated |
 | 10.5 | [Discounting Continuous Payment Streams](10.05-discounting-continuous-payment-streams.md) | Draft — examples validated |
-| 10.6 | [Improper Integrals and Infinite Horizons](10.06-improper-integrals-and-infinite-horizons.md) | Draft — scoped lab/source/report/proof and candidate runtime recorded. Detailed review pending |
+| 10.6 | [Improper Integrals and Infinite Horizons](10.06-improper-integrals-and-infinite-horizons.md) | Draft — examples validated |
 | 10.7 | [Numerical Quadrature](10.07-numerical-quadrature.md) | Draft — [finance/report/lab crosswalk](../validation/ch10-finance-oracle-2026-11-22/README.md) and full candidate runtime recorded. Detailed review pending |
 | 10.8 | [Discrete versus Continuous Payments](10.08-discrete-versus-continuous-payments.md) | Draft — [timing/report/lab crosswalk](../validation/ch10-timing-lab-2026-11-22/README.md) and full candidate runtime recorded. Detailed review pending |
 | 10.9 | [Chapter Project — Continuous Cash-Flow Valuation Engine](10.09-continuous-cash-flow-valuation-engine.md) | Draft — [scoped assessment crosswalk](../validation/ch10-engine-assessment-2026-11-23/README.md) and V273 runtime recorded. Detailed review pending |
@@ -43,6 +43,7 @@
 
 - [Improper integrals and infinite horizons lab](code/section_10_06.py)
 - [Independent reference checks](code/check_section_10_06.py)
+- [Runtime evidence](validation/section-10.06.json)
 
 ## Section 10.5 companion material
 
@@ -76,6 +77,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) found 207 remaining errors in Sections 10.6–10.10. Windows execution, independent review and canonical approval remain pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) found 169 remaining errors in Sections 10.7–10.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 10.6, Improper Integrals and Infinite Horizons](10.06-improper-integrals-and-infinite-horizons.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 10.7, Numerical Quadrature](10.07-numerical-quadrature.md) · [Section tracker](../validation/publication-review/sections.md)
