@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 111 of 215 sections.** No chapter has final approval. Next is [11.7, Portfolio Weights and Exposure Constraints](../../chapter-11/11.07-portfolio-weights-and-exposure-constraints.md).
+**Detailed review covers 112 of 215 sections.** No chapter has final approval. Next is [11.8, Shape, Broadcasting, and Alignment Checks](../../chapter-11/11.08-shape-broadcasting-and-alignment-checks.md).
 
 ## Section 1.1
 
@@ -1513,15 +1513,27 @@ Reviewed nine numbered parts and fourteen answers. Used the perpendicular direct
 | B2-335 · Zero direction | Distinguished projection onto the zero subspace from a nonunique coefficient and an undefined signed length. Derived the least-squares error gap and explained the effect of reversing direction. |
 | B2-336 · Alignment and diagnostics | Rejected ambiguous containers, verified 108 order and scaling cases and supplied the worked decomposition with both residual checks and units. |
 
+## Section 11.7
+
+[Lesson and references](../../chapter-11/11.07-portfolio-weights-and-exposure-constraints.md) · [Checks](../../chapter-11/code/check_section_11_07.py) · [Execution evidence](../../chapter-11/validation/section-11.07.json)
+
+Reviewed ten numbered parts and fourteen solutions. Checked NAV and leverage conventions against Investor.gov and the MOSEK Portfolio Optimization Cookbook. Verified 2,197 allocations against independent integer calculations in quarter-NAV units and replayed all nine V296 checks.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-337 · Denominator and scope | Explained negative and zero net risky value, derived gross and net exposures, and tested cash-inclusive and risky-only budgets separately. |
+| B2-338 · Applied assessment | Replaced hard-coded long/short position values with shuffled holdings. Tested 72 feed cases and verified the three expected breaches by name and scope. |
+| B2-339 · Input and policy checks | Enforced ordered inputs and asset axes. Documented the shared absolute cap, supported tolerance and conceptual limits outside the checker. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.6 cleared 13, 28, 25, 33, 26 and 17 errors respectively. All six checkers pass strict typing. The remaining four sections have 127 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Sections 11.1–11.7 cleared 13, 28, 25, 33, 26, 17 and 34 errors respectively. All seven checkers pass strict typing. The remaining three sections have 93 outstanding diagnostics and await detailed review.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_0[123456].py
+    python -m mypy --strict chapter-11/code/*section_11_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates
