@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9 and Section 10.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–9 and Sections 10.1–10.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -102,7 +102,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 9.9 | [Chapter Project — Valuation Sensitivity and Approximation Report](../../chapter-09/9.09-valuation-sensitivity-and-approximation-report-project.md) | [Pass](../../chapter-09/code/check_section_9_09.py) | Pass | [Revised and checked](README.md#section-99) |
 | 9.10 | [Exercises and Applied Problems](../../chapter-09/9.10-exercises-and-applied-problems.md) | [Pass](../../chapter-09/code/check_section_9_10.py) | Pass | [Revised and checked](README.md#section-910) |
 | 10.1 | [Accumulation and Riemann Sums](../../chapter-10/10.01-accumulation-and-riemann-sums.md) | [Pass](../../chapter-10/code/check_section_10_01.py) | Pass | [Revised and checked](README.md#section-101) |
-| 10.2 | [Definite and Indefinite Integrals](../../chapter-10/10.02-definite-and-indefinite-integrals.md) | [Pass](../../chapter-10/code/check_section_10_02.py) | 27 | Pending |
+| 10.2 | [Definite and Indefinite Integrals](../../chapter-10/10.02-definite-and-indefinite-integrals.md) | [Pass](../../chapter-10/code/check_section_10_02.py) | Pass | [Revised and checked](README.md#section-102) |
 | 10.3 | [The Fundamental Theorem of Calculus](../../chapter-10/10.03-fundamental-theorem-of-calculus.md) | [Pass](../../chapter-10/code/check_section_10_03.py) | 52 | Pending |
 | 10.4 | [Substitution and Integration by Parts](../../chapter-10/10.04-substitution-and-integration-by-parts.md) | [Pass](../../chapter-10/code/check_section_10_04.py) | 49 | Pending |
 | 10.5 | [Discounting Continuous Payment Streams](../../chapter-10/10.05-discounting-continuous-payment-streams.md) | [Pass](../../chapter-10/code/check_section_10_05.py) | 69 | Pending |

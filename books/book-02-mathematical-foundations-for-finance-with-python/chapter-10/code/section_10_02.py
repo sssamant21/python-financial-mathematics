@@ -1,10 +1,11 @@
 """Section 10.2: definite and indefinite integrals."""
 import json
 import math
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value,name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -15,13 +16,13 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def _polynomial_coefficients(coefficients):
+def _polynomial_coefficients(coefficients: Iterable[float]) -> list[Fraction]:
     values = [Fraction(finite(a, "coefficient")) for a in coefficients]
     if not values:
         raise ValueError("at least one coefficient required")
     return values
 
-def _polynomial_report(value, name):
+def _polynomial_report(value: Fraction, name: str) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -30,7 +31,7 @@ def _polynomial_report(value, name):
         raise ValueError("nonfinite " + name)
     return result
 
-def polynomial_antiderivative(coefficients,t,constant=0):
+def polynomial_antiderivative(coefficients: Iterable[float], t: float, constant: float=0) -> float:
     x = Fraction(finite(t, "t"))
     c = Fraction(finite(constant, "constant"))
     values = _polynomial_coefficients(coefficients)
@@ -38,7 +39,7 @@ def polynomial_antiderivative(coefficients,t,constant=0):
                       for power,a in enumerate(values,1) if a), Fraction(0))
     return _polynomial_report(result, "antiderivative")
 
-def polynomial_definite(coefficients,a,b):
+def polynomial_definite(coefficients: Iterable[float], a: float, b: float) -> float:
     left,right = Fraction(finite(a,"a")),Fraction(finite(b,"b"))
     values = _polynomial_coefficients(coefficients)
     if left == right:
@@ -48,7 +49,7 @@ def polynomial_definite(coefficients,a,b):
                  Fraction(0))
     return _polynomial_report(result, "integral")
 
-def exponential_definite(scale,growth,a,b):
+def exponential_definite(scale: float, growth: float, a: float, b: float) -> float:
     c,k,left,right=(finite(v,name) for v,name in
                     ((scale,"scale"),(growth,"growth"),(a,"a"),(b,"b")))
     if c == 0 or left == right:
@@ -66,7 +67,7 @@ def exponential_definite(scale,growth,a,b):
     if hi < -10000:
         return 0.0
     with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def decimal(value):
+        def decimal(value: Fraction) -> Decimal:
             return Decimal(value.numerator)/Decimal(value.denominator)
         tail = Decimal(1) if gap > 10000 else Decimal(1)-(-decimal(gap)).exp()
         magnitude = abs(decimal(Fraction(c)/Fraction(k)))*decimal(hi).exp()*tail
@@ -76,7 +77,7 @@ def exponential_definite(scale,growth,a,b):
         raise ValueError("nonfinite integral")
     return result
 
-def midpoint_sum(function,a,b,n):
+def midpoint_sum(function: Callable[[float], float], a: float, b: float, n: int) -> float:
     if not callable(function):
         raise TypeError("function must be callable")
     left,right=finite(a,"a"),finite(b,"b")
