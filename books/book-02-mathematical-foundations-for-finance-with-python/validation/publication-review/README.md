@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 10.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 105 of 215 sections.** No chapter has final approval. Next is [11.1, Vectors, Components, and Labels](../../chapter-11/11.01-vectors-components-and-labels.md).
+**Detailed review covers 106 of 215 sections.** No chapter has final approval. Next is [11.2, Vector Addition and Scalar Multiplication](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md).
 
 ## Section 1.1
 
@@ -1440,6 +1440,29 @@ All ten reference scripts passed. Sections 10.1–10.10 and their reference chec
 
     for script in chapter-10/code/check_section_10_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-10/code/*section_10_*.py
+
+## Section 11.1
+
+[Lesson and references](../../chapter-11/11.01-vectors-components-and-labels.md) · [Checks](../../chapter-11/code/check_section_11_01.py) · [Execution evidence](../../chapter-11/validation/section-11.01.json)
+
+Reviewed eleven numbered parts, fourteen solutions and the two-feed assessment. Verified the aligned USD 650 and invalid positional USD 1,200 totals. The weighted simple return is 1.4% under the stated assumptions. Confirmed the next lesson target and checked the references for ordered coordinates and frozen records.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-319 · Input order | The constructor accepted a bare string as labels and converted byte codes into quantities. Require ordered sequences, reject ambiguous containers and validate target labels before matching. Tested 36 order pairs across three holdings scenarios. |
+| B2-320 · Product range | A nonzero position could silently become zero. Reject products that round to zero from nonzero inputs. Checked overflow, the smallest positive float, signed holdings and true zero positions. |
+| B2-321 · Interpretation | Distinguished missing from zero holdings, specified the return period and weight convention, documented timestamp limitations and replaced the general math catalog with a vector reference. |
+
+## Chapter 11 baseline
+
+[Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
+
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Section 11.1 cleared 13 and its checker also passes. The other nine sections have 256 outstanding diagnostics and await detailed review.
+
+    for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
+    for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-11/code/*section_11_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates
 
