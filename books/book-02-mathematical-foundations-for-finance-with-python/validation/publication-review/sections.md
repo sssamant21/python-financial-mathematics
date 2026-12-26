@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–10 and Sections 11.1–11.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–10 and Sections 11.1–11.5, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 11.2 | [Vector Addition and Scalar Multiplication](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md) | [Pass](../../chapter-11/code/check_section_11_02.py) | Pass | [Revised and checked](README.md#section-112) |
 | 11.3 | [Inner Products and Valuation](../../chapter-11/11.03-inner-products-and-valuation.md) | [Pass](../../chapter-11/code/check_section_11_03.py) | Pass | [Revised and checked](README.md#section-113) |
 | 11.4 | [Norms and Distances](../../chapter-11/11.04-norms-and-distances.md) | [Pass](../../chapter-11/code/check_section_11_04.py) | Pass | [Revised and checked](README.md#section-114) |
-| 11.5 | [Orthogonality and Angles](../../chapter-11/11.05-orthogonality-and-angles.md) | [Pass](../../chapter-11/code/check_section_11_05.py) | 26 | Pending |
+| 11.5 | [Orthogonality and Angles](../../chapter-11/11.05-orthogonality-and-angles.md) | [Pass](../../chapter-11/code/check_section_11_05.py) | Pass | [Revised and checked](README.md#section-115) |
 | 11.6 | [Projection onto a Direction](../../chapter-11/11.06-projection-onto-a-direction.md) | [Pass](../../chapter-11/code/check_section_11_06.py) | 17 | Pending |
 | 11.7 | [Portfolio Weights and Exposure Constraints](../../chapter-11/11.07-portfolio-weights-and-exposure-constraints.md) | [Pass](../../chapter-11/code/check_section_11_07.py) | 34 | Pending |
 | 11.8 | [Shape, Broadcasting, and Alignment Checks](../../chapter-11/11.08-shape-broadcasting-and-alignment-checks.md) | [Pass](../../chapter-11/code/check_section_11_08.py) | 34 | Pending |
