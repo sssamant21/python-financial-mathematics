@@ -1,9 +1,25 @@
 """Book 02 Section 9.3: first-order Taylor approximation."""
 import math
+from collections.abc import Callable, Iterable
+from typing import TypedDict
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+class ChangeReport(TypedDict):
+    baseline_value: float
+    exact_change: float
+    linear_change: float
+    linear_value: float
+    signed_error: float
+    absolute_error: float
+    relative_change_error: float | None
+
+
+class ShockRow(ChangeReport):
+    shock: float
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,7 +30,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def _report_fraction(exact):
+def _report_fraction(exact: Fraction) -> float:
     try:
         result = float(exact)
     except OverflowError as exc:
@@ -23,14 +39,14 @@ def _report_fraction(exact):
         raise ValueError("Taylor report outside finite float range")
     return result
 
-def linear_taylor(value, derivative, shock):
+def linear_taylor(value: float, derivative: float, shock: float) -> float:
     v, d, h = finite(value,"value"), finite(derivative,"derivative"), finite(shock,"shock")
     exact = Fraction(v)+Fraction(d)*Fraction(h)
     if exact == 0:
         return v+d*h
     return _report_fraction(exact)
 
-def compare_change(function, derivative, baseline, shock):
+def compare_change(function: Callable[[float], float], derivative: Callable[[float], float], baseline: float, shock: float) -> ChangeReport:
     if not callable(function) or not callable(derivative):
         raise TypeError("function and derivative must be callable")
     x, h = finite(baseline,"baseline"), finite(shock,"shock")
@@ -48,7 +64,7 @@ def compare_change(function, derivative, baseline, shock):
             "signed_error":_report_fraction(error), "absolute_error":_report_fraction(abs(error)),
             "relative_change_error":None if exact == 0 else _report_fraction(abs(error)/abs(exact))}
 
-def discount_value(cash_flow, years, rate):
+def discount_value(cash_flow: float, years: float, rate: float) -> float:
     c, t, r = finite(cash_flow,"cash_flow"), finite(years,"years"), finite(rate,"rate")
     if c <= 0 or t < 0:
         raise ValueError("cash_flow must be positive and years nonnegative")
@@ -67,7 +83,7 @@ def discount_value(cash_flow, years, rate):
         raise ValueError("discounted value outside finite float range")
     return result
 
-def discount_shock(cash_flow, years, rate, shock):
+def discount_shock(cash_flow: float, years: float, rate: float, shock: float) -> ChangeReport:
     c, t, r, h = (finite(v,n) for v,n in
                   ((cash_flow,"cash_flow"),(years,"years"),
                    (rate,"rate"),(shock,"shock")))
@@ -81,13 +97,13 @@ def discount_shock(cash_flow, years, rate, shock):
                 "signed_error":0.0, "absolute_error":0.0,
                 "relative_change_error":None}
     with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
-        def report(value):
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
+        def report(value: Decimal) -> float:
             result = float(value)
             if not math.isfinite(result):
                 raise ValueError("shock report outside finite float range")
             return result
-        def amount(coefficient, exponent):
+        def amount(coefficient: Decimal, exponent: Fraction) -> float:
             if coefficient == 0:
                 return float(coefficient)
             if exponent > 10000:
@@ -118,7 +134,7 @@ def discount_shock(cash_flow, years, rate, shock):
             "signed_error":error, "absolute_error":abs(error),
             "relative_change_error":relative}
 
-def discount_step_ladder(cash_flow, years, rate, steps):
+def discount_step_ladder(cash_flow: float, years: float, rate: float, steps: Iterable[float]) -> list[ShockRow]:
     c, t, r = (finite(v,n) for v,n in
                ((cash_flow,"cash_flow"),(years,"years"),(rate,"rate")))
     if c <= 0 or t < 0:
@@ -126,7 +142,7 @@ def discount_step_ladder(cash_flow, years, rate, steps):
     return [{"shock":finite(h,"shock"),
              **discount_shock(c,t,r,h)} for h in steps]
 
-def revenue(quantity):
+def revenue(quantity: float) -> float:
     q = finite(quantity,"quantity")
     if q < 0:
         raise ValueError("quantity must be nonnegative")
@@ -135,7 +151,7 @@ def revenue(quantity):
     Q = Fraction(q)
     return _report_fraction(40*Q-Q*Q/10)
 
-def revenue_derivative(quantity):
+def revenue_derivative(quantity: float) -> float:
     q = finite(quantity,"quantity")
     if q < 0:
         raise ValueError("quantity must be nonnegative")

@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 9.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 87 of 215 sections.** No chapter has final approval. Next is [9.3, First-Order Taylor Approximation](../../chapter-09/9.03-first-order-taylor-approximation.md).
+**Detailed review covers 88 of 215 sections.** No chapter has final approval. Next is [9.4, Second-Order Taylor Approximation](../../chapter-09/9.04-second-order-taylor-approximation.md).
 
 ## Section 1.1
 
@@ -1207,14 +1207,26 @@ Reviewed ten numbered parts and ten worked answers against OpenStax Principles o
 | B2-263 · Midpoint derivation | Derived the secant formula. Verified all 1,176 distinct pairs of integer prices 1–49 in both directions against exact midpoint point elasticities. |
 | B2-264 · Coverage | Checked 49 linear-demand prices, 12 rate comparisons, four centered steps and 186 supplementary predicates. Cleared 33 diagnostics and rejected both optimized modes. |
 
+## Section 9.3
+
+[Lesson and references](../../chapter-09/9.03-first-order-taylor-approximation.md) · [Tests](../../chapter-09/code/check_section_9_03.py) · [Execution evidence](../../chapter-09/validation/section-9.03.json)
+
+Reviewed twelve numbered parts and ten worked answers. Checked the remainder against OpenStax Calculus Volume 2 §6.3 and exponential changes against Python math.expm1.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-265 · Discount example | Corrected the 10-basis-point change to −40.834367 and the signed error to 0.102171. Tested both printed values. |
+| B2-266 · Assumptions and error bound | Distinguished zero horizon from strict convexity. Used the lower endpoint rate for a two-direction curvature bound. Clarified common-rate duration and feasible revenue quantities. |
+| B2-267 · Experiment | Recorded the four requested shocks and tested three actual halvings separately. Passed 802 rational revenue comparisons, 54 high-precision scenarios and 435 supplementary checks. Both optimized modes rejected. Cleared 46 diagnostics. |
+
 ## Chapter 9 baseline
 
 [Linux runtime evidence](runtime-ch09.json) · [Strict diagnostics](strict-ch09.txt)
 
-All ten reference scripts passed. Detailed review covers Sections 9.1–9.2. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367 in Sections 9.3–9.10. Windows testing and independent review remain pending.
+All ten reference scripts passed. Detailed review covers Sections 9.1–9.3. The teaching modules began with 449 strict diagnostics. Section 9.1 cleared 48 locally and one in Section 9.2, leaving 400. Section 9.2 cleared another 33, leaving 367. Section 9.3 cleared 46, leaving 321 in Sections 9.4–9.10. Windows testing and independent review remain pending.
 
     for script in chapter-09/code/check_section_9_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-09/code/*9_0[12].py
+    python -m mypy --strict chapter-09/code/*9_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-09/code/section_*.py
 
 ## Remaining gates
