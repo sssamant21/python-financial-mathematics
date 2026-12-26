@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 11.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 106 of 215 sections.** No chapter has final approval. Next is [11.2, Vector Addition and Scalar Multiplication](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md).
+**Detailed review covers 107 of 215 sections.** No chapter has final approval. Next is [11.3, Inner Products and Valuation](../../chapter-11/11.03-inner-products-and-valuation.md).
 
 ## Section 1.1
 
@@ -1453,15 +1453,27 @@ Reviewed eleven numbered parts, fourteen solutions and the two-feed assessment. 
 | B2-320 · Product range | A nonzero position could silently become zero. Reject products that round to zero from nonzero inputs. Checked overflow, the smallest positive float, signed holdings and true zero positions. |
 | B2-321 · Interpretation | Distinguished missing from zero holdings, specified the return period and weight convention, documented timestamp limitations and replaced the general math catalog with a vector reference. |
 
+## Section 11.2
+
+[Lesson and references](../../chapter-11/11.02-vector-addition-and-scalar-multiplication.md) · [Checks](../../chapter-11/code/check_section_11_02.py) · [Execution evidence](../../chapter-11/validation/section-11.02.json)
+
+Reviewed twelve numbered parts and fourteen solutions. Checked arithmetic against Kuttler §4.2 and Python floating-point guidance. Across 36 order pairs, verified 180 linear combinations and 72 sums and differences with a separate 120-digit decimal calculation. Replayed the earlier V281 suite with local paths and current sources. All 283 checks passed.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-322 · Input validation | Bare text and binary buffers could become character labels and integer byte values. Enforced the ordered input contract from Section 11.1 and tested snapshot and alignment behavior. |
+| B2-323 · Exposure aggregation | Distinguished USD 250,000 gross before combining desks from USD 190,000 after combining by asset. Explained signed-total invariance under permutation and the effect of scaling a short exposure. |
+| B2-324 · Floating-point identities | Demonstrated a unit lost to cancellation, checked the stressed positions and reported the observed distributive residual. Exact checks protect labels and metadata. |
+
 ## Chapter 11 baseline
 
 [Linux runtime evidence](runtime-ch11.json) · [Strict diagnostics](strict-ch11.txt)
 
-All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Section 11.1 cleared 13 and its checker also passes. The other nine sections have 256 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed, all ten labs emitted JSON objects and the supplemental projection script passed three tests. The teaching modules began with 269 strict errors. Section 11.1 cleared 13 and Section 11.2 cleared 28. Both checkers pass strict typing. The remaining eight sections have 228 outstanding diagnostics and await detailed review.
 
     for script in chapter-11/code/check_*.py; do python -B "$script" || exit 1; done
     for script in chapter-11/code/section_11_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-11/code/*section_11_01.py
+    python -m mypy --strict chapter-11/code/*section_11_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-11/code/section_11_*.py
 
 ## Remaining gates
