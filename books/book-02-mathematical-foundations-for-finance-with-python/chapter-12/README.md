@@ -1,6 +1,6 @@
 # Chapter 12 — Matrices and Linear Systems
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.9.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.10.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -17,12 +17,13 @@
 | 12.7 | [Condition Numbers and Perturbations](12.07-condition-numbers-and-perturbations.md) | Draft — examples validated |
 | 12.8 | [Residuals and Financial Interpretation](12.08-residuals-and-financial-interpretation.md) | Draft — examples validated |
 | 12.9 | [Chapter Project — Exposure Matching Linear Solver](12.09-chapter-project-exposure-matching-linear-solver.md) | Draft — examples validated |
-| 12.10 | [Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) | Draft — Linux script passed, detailed review pending |
+| 12.10 | [Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 12.10 companion material
 
 - [Cumulative assessment lab](code/section_12_10.py)
 - [Independent reference checks](code/check_section_12_10.py)
+- [Runtime evidence](validation/section-12.10.json)
 
 ## Section 12.9 companion material
 
@@ -80,6 +81,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 41 remaining errors in Section 12.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) and 22 supplemental scripts passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) passed for all 20 Python files. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 12.10, Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 13.1, Span and Linear Combinations](../chapter-13/13.01-span-and-linear-combinations.md) · [Section tracker](../validation/publication-review/sections.md)

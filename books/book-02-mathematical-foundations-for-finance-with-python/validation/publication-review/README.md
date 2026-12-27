@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 124 of 215 sections.** No chapter has final approval. Next is [12.10, Exercises and Applied Problems](../../chapter-12/12.10-exercises-and-applied-problems.md).
+**Detailed review covers 125 of 215 sections.** No chapter has final approval. Next is [13.1, Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md).
 
 ## Section 1.1
 
@@ -1679,16 +1679,27 @@ Reviewed eleven numbered parts and twenty answers. Verified pivoting and conditi
 | B2-374 · Audit record | Added ordered axes, sensitivity values, units, draft status and the condition result. Explained the diagnostic status of rejected quantities and verified 16 input orderings. |
 | B2-375 · Boundary coverage | Verified an actual rounding residual of 2⁻⁵⁴ at zero and equal tolerances alongside the existing injected case. Rejected unordered inputs and disabled assertions. |
 
+## Section 12.10
+
+[Lesson and references](../../chapter-12/12.10-exercises-and-applied-problems.md) · [Checks](../../chapter-12/code/check_section_12_10.py) · [Execution evidence](../../chapter-12/validation/section-12.10.json)
+
+Reviewed all forty answers in five parts, the lab and the completion criteria. Checked the LAPACK references and reran the eight arithmetic cases and V336 numerical checks. The script embedded in the section evidence runs from the chapter code directory. Both Sections 12.9 and 12.10 matched 4,464 known allocations across 496 nonsingular integer matrices. Both rejected 129 singular matrices. With a test limit of 5 and zero factor tolerances, the assessment accepted 3,024 cases and rejected 1,440.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-376 · Matrix interpretation | Distinguished numerical symmetry from the exchange of factor and instrument axes. Clarified when to evaluate supplied positions and when to solve for new quantities. |
+| B2-377 · Decision evidence | Included sensitivities, ordered axes, targets, tolerances, condition limit and the condition decision. Verified equality and adjacent lower limits independently and together. |
+| B2-378 · Input and checker reliability | Required ordered sequences and tested 16 orderings on a nonsymmetric system. Rejected optimized checker execution. Resolved 41 remaining teaching diagnostics. |
+
 ## Chapter 12 baseline
 
 [Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
 
-All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.9 cleared 22, 17, 25, 26, 30, 36, 64, 28 and 51 errors respectively. All nine checkers pass strict typing. Section 12.10 has 41 outstanding diagnostics and awaits detailed review.
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. All 340 are resolved. The ten teaching modules and ten checkers pass strict typing. All 22 supplemental scripts listed in the runtime evidence passed.
 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-12/code/*section_12_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/*.py
 
 ## Remaining gates
 

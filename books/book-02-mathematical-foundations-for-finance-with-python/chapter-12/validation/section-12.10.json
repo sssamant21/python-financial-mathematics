@@ -1,0 +1,142 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "12.10",
+  "title": "Exercises and Applied Problems",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_12_10.py",
+      "return_code": 0,
+      "report": {
+        "reference": {
+          "factors": [
+            "RATE",
+            "CREDIT"
+          ],
+          "instruments": [
+            "BOND_A",
+            "BOND_B"
+          ],
+          "sensitivities": [
+            [
+              2.0,
+              1.0
+            ],
+            [
+              1.0,
+              -1.0
+            ]
+          ],
+          "target": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "factor_tolerances": {
+            "RATE": 0.15,
+            "CREDIT": 0.1
+          },
+          "condition_limit": 1000.0,
+          "condition_pass": true,
+          "positions": {
+            "BOND_A": 2.0,
+            "BOND_B": 1.0
+          },
+          "achieved": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "residual": {
+            "RATE": 0.0,
+            "CREDIT": 0.0
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": true
+          },
+          "condition_number_inf": 3.0,
+          "decision": "ACCEPT",
+          "reason": "accepted",
+          "runtime_certified": false
+        },
+        "fragile": {
+          "factors": [
+            "RATE",
+            "CREDIT"
+          ],
+          "instruments": [
+            "HEDGE_A",
+            "HEDGE_B"
+          ],
+          "sensitivities": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0001
+            ]
+          ],
+          "target": {
+            "RATE": 2.0,
+            "CREDIT": 2.0001
+          },
+          "factor_tolerances": {
+            "RATE": 0.01,
+            "CREDIT": 0.01
+          },
+          "condition_limit": 1000.0,
+          "condition_pass": false,
+          "positions": {
+            "HEDGE_A": 0.9999999999977796,
+            "HEDGE_B": 1.0000000000022204
+          },
+          "achieved": {
+            "RATE": 2.0,
+            "CREDIT": 2.0001
+          },
+          "residual": {
+            "RATE": 0.0,
+            "CREDIT": 2.4454688061851366e-29
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": true
+          },
+          "condition_number_inf": 40004.00010000441,
+          "decision": "REJECT",
+          "reason": "condition_guardrail_exceeded",
+          "runtime_certified": false
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_12_10.py",
+      "stdout": "PASS: Section 12.10 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "worked_solutions_reviewed": 40,
+    "label_order_combinations": 16,
+    "known_solutions": 4464,
+    "grid_result": "{'singular': 129, 'accepted': 3024, 'rejected': 1440}",
+    "grid_script": "from section_12_10 import assess\nfrom itertools import product\nfrom fractions import Fraction as F\nfrom section_12_09 import ExposureSystem,Vector,evaluate,NumericalFailure\neq,ids=(\"R\",\"C\"),(\"X\",\"Y\")\nt=Vector(eq,(0,0),\"standardized_exposure\")\ncounts=dict(singular=0,accepted=0,rejected=0)\nfor a,b,c,d in product(range(-2,3),repeat=4):\n    det=a*d-b*c\n    m=ExposureSystem(eq,ids,((a,b),(c,d)),\"standardized_sensitivity\")\n    if det==0:\n        try:evaluate(m,t,t)\n        except NumericalFailure: counts[\"singular\"]+=1\n        else:raise AssertionError(\"singular\")\n        try:assess(m.rows,eq,ids,eq,t.values,eq,t.values)\n        except ValueError:pass\n        else:raise AssertionError(\"singular assessment\")\n        continue\n    k=F(max(abs(a)+abs(b),abs(c)+abs(d))*max(abs(d)+abs(b),abs(c)+abs(a)),abs(det))\n    for x,y in product((-1,0,1),repeat=2):\n        rhs=Vector(eq[::-1],(c*x+d*y,a*x+b*y),t.unit)\n        r=evaluate(m,rhs,t,condition_limit=5)\n        assert r[\"positions\"]=={\"X\":x,\"Y\":y} and r[\"residual_inf\"]==0\n        assert r[\"condition_number_inf\"]==float(k) and r[\"condition_pass\"]==(k<=5)\n        assert r[\"decision\"]==(\"ACCEPT\" if k<=5 else \"REJECT\")\n        check=assess(m.rows,eq,ids,rhs.labels,rhs.values,eq,t.values,5)\n        for field in (\"positions\",\"target\",\"achieved\",\"factor_pass\",\"condition_number_inf\",\"condition_pass\",\"decision\",\"reason\"):\n            assert check[field]==r[field]\n        assert check[\"residual\"]==r[\"residual_target_minus_actual\"]\n        counts[\"accepted\" if k<=5 else \"rejected\"]+=1\nprint(counts)\n",
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Success: no issues found in 20 source files",
+    "supplementary_results": "source SHA256 5b087468a237dad7f4fef2c44b685f6d19a6def643008271698e400bfeb6d4bc\nPASS ordinary\nPASS large solve and condition\nPASS tiny solve and condition\nPASS solution underflow\nPASS rounded residual\nPASS large report\nPASS rounded condition guardrail\nPASS ordinary report\nSUMMARY 8 0\nsection_12_10.py 5b087468a237dad7f4fef2c44b685f6d19a6def643008271698e400bfeb6d4bc\nsection_12_08.py d951fcc51731699324157db34f4a2787a480472b3035370dce4dd655da47565d\nPASS independent numerical worked answers and native reference/fragile/residual reports\n"
+  },
+  "sha256": {
+    "12.10-exercises-and-applied-problems.md": "256a912ba73d82f13287f749841b450d3fb9f586e3c5913ee105a0f3ffec1331",
+    "code/section_12_10.py": "5b087468a237dad7f4fef2c44b685f6d19a6def643008271698e400bfeb6d4bc",
+    "code/check_section_12_10.py": "e344ac38d91cacdd8516d739cd14f80760d2e711fba2414b639891c11ef8caf9"
+  }
+}
