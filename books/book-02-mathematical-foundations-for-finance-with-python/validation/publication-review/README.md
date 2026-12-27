@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 130 of 215 sections.** No chapter has final approval. Next is [13.6, QR Factorization and Stable Solvers](../../chapter-13/13.06-qr-factorization-and-stable-solvers.md).
+**Detailed review covers 131 of 215 sections.** No chapter has final approval. Next is [13.7, Weighted Least Squares and Units](../../chapter-13/13.07-weighted-least-squares-and-units.md).
 
 ## Section 1.1
 
@@ -1761,15 +1761,29 @@ Reviewed all 12 parts and 20 answers. Checked projection and minimum-norm conven
 | B2-392 · Numerical range | A residual of 1.5e154 overflowed before halving its square. A residual of 1e−200 produced a zero objective. Rational intermediates preserve representable results and reject unreportable outputs. |
 | B2-393 · Input assumptions | A shared unit flag could not represent mismatched declarations. Added independent target and limit declarations, ordered input checks and regression tests. |
 
+## Section 13.6
+
+[Lesson](../../chapter-13/13.06-qr-factorization-and-stable-solvers.md) · [Tests](../../chapter-13/code/check_section_13_06.py) · [Evidence](../../chapter-13/validation/section-13.06.json)
+
+Reviewed all ten parts and 20 answers. Verified reduced dimensions, reflection and least-squares conventions against the university notes and NumPy. Derived the triangular equations and checked the residual sign against 13.5. Exhausted 729 three-by-two matrices over {−1, 0, 1}. Cross products gave independent reference residuals and objectives for 624 full-rank cases. Rejected 105 dependent cases at tolerance 1e−30. Compared 26 one-column solutions to 13.5. Both optimized modes refuse to run the checker.
+
+Additional Linux comparison with NumPy 2.3.5 used default_rng(136), drawing 100 standard normal matrices and targets in sequence for each shape (2,2), (3,2), (5,3), (8,4). Compared each position vector to numpy.linalg.lstsq with rcond=None. Maximum Euclidean difference divided by max(1, reference norm) was below 7e−15. All scaled stationarity values were below 1e−12.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-394 · Reflection | The sign at zero was ambiguous and the example used normal equations alone. Defined the zero-leading convention and worked through reduced QR and back substitution. |
+| B2-395 · Rank and scale | A global cutoff rejected independent diagonal entries 1 and 1e−14. A tolerance of 1e−30 admitted duplicate columns. Separate exact dependence from the pivot test after column scaling. |
+| B2-396 · Range and diagnostics | A residual of 1.5e154 overflowed before halving its square. A residual of 1e−200 gave zero loss. Use high-precision reflections and rational diagnostics at returned positions. Report column scales, tolerance, scaled stationarity and gradient underflow. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. All five checkers pass strict typing. Sections 13.6–13.10 have 80 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. All six checkers pass strict typing. Sections 13.7–13.10 have 52 outstanding diagnostics and await detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[12345].py
+    python -m mypy --strict chapter-13/code/*section_13_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates
