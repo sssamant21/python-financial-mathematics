@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 142 of 215 sections.** No chapter has final approval. Next is [14.8, Decomposition Validation and Interpretation](../../chapter-14/14.08-decomposition-validation-and-interpretation.md).
+**Detailed review covers 143 of 215 sections.** No chapter has final approval. Next is [14.9, Chapter Project — Quadratic Exposure and Decomposition Lab](../../chapter-14/14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md).
 
 ## Section 1.1
 
@@ -1939,14 +1939,30 @@ Checked all 1,323 combinations of integer magnitudes from 0 through 20 with rank
 
 With default_rng(147), drew 100 standard normal matrices per shape (4,7), (7,4), (5,5) and centered columns. Compared descending sample covariance eigenvalues with squared singular values divided by n−1, padding with zeros, using relative tolerance 1e−12 and absolute tolerance 1e−13. All 300 passed. Three supplemental scripts passed and both optimized modes refused the section checker.
 
+## Section 14.8
+
+[Lesson](../../chapter-14/14.08-decomposition-validation-and-interpretation.md) · [Checker](../../chapter-14/code/check_section_14_08.py) · [Integration](../../chapter-14/code/check_diagnostic_integration.py) · [Evidence](../../chapter-14/validation/section-14.08.json)
+
+Reviewed all 11 parts, 20 answers and four assessment cases. Verified [Python tolerance semantics](https://docs.python.org/3/library/math.html#math.isclose), [matrix norms](https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html) and [SVD conventions](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html). The two tolerance and range probes passed, including equality at 1e−10 and the adjacent larger float. Both optimized modes refused the section checker.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-430 · Structural checks | A negative Cholesky diagonal and reciprocal SVD vector rescaling both passed the original checker. Added lower-triangular and sign checks, both SVD Gram errors, both triplet equations, factor-order consistency and eigenpair residuals. |
+| B2-431 · Compression | A rank-two candidate could match the expected error of 2. Check the known truncated matrix, independently compute the spectral residual norm and distinguish deliberate loss from reconstruction roundoff. |
+| B2-432 · Assessment coverage | Added relative errors with a stated floor, worked input condition numbers and a separate interpretation risk per example. All four matrix condition numbers matched NumPy within relative tolerance 1e−14. |
+
+The integration script detected eight corruptions. Separately scaled the first left and right SVD vectors by reciprocal powers of two with exponents −25 through 25. All 50 nonidentity changes failed validation despite zero reconstruction error. The identity control passed.
+
+With NumPy 2.3.5 default_rng(148), drew 50 pairs of independent standard normal matrices for each shape (2,2), (3,2), (2,5) and each binary exponent −900, −400, 0, 400, 900, in that order. Scaled both matrices by the same power of two. All 750 Frobenius errors matched 100-digit Decimal calculations within 2.19e−16 relative error against a 1e−14 limit.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. Section 14.7 cleared 15 directly and three downstream. Its checker passes. The remaining 21 diagnostics span Sections 14.8–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus ten supplementary checks passed. The 14.8 rerun adds the diagnostic and final spectral integration scripts to the previous 18 checks. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. Section 14.7 cleared 15 directly and three downstream. Its checker passes. Section 14.8 cleared 13 and its checker passes. The remaining eight diagnostics span Sections 14.9–14.10, which await detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[1234567].py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[12345678].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates

@@ -1,8 +1,8 @@
 {
   "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
   "python_version": "3.12.16",
-  "passed": 18,
-  "required": 18,
+  "passed": 20,
+  "required": 20,
   "success": true,
   "commands": [
     {
@@ -16,6 +16,18 @@
       "return_code": 0,
       "stdout": "",
       "stderr": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "command": "python -B code/check_diagnostic_integration.py",
+      "return_code": 0,
+      "stdout": "PASS: four computed-helper calls and eight corrupted-output detections\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_final_spectral_integration.py",
+      "return_code": 0,
+      "stdout": "PASS: final assessment four helper calls and five corrupted-output detections\n",
+      "stderr": ""
     },
     {
       "command": "python -B code/check_near_repeated_eigenpairs.py",
@@ -741,16 +753,31 @@
       "report": {
         "eigen_reconstruction_error": 6.473657049138938e-16,
         "eigen_orthogonality_error": 3.1401849173675503e-16,
+        "eigenpair_max_residual": 0.0,
         "cholesky_reconstruction_error": 4.440892098500626e-16,
         "cholesky_solve_residual": 0.0,
+        "cholesky_structure_valid": true,
         "svd_reconstruction_error": 0.0,
+        "svd_left_orthogonality_error": 0.0,
+        "svd_right_orthogonality_error": 0.0,
+        "svd_triplet_max_residual": 0.0,
+        "svd_values_consistent": true,
         "svd_singular_values": [
           3.0,
           2.0
         ],
         "svd_condition_number": 1.5,
         "low_rank_frobenius_error": 2.0,
+        "low_rank_spectral_error": 2.0,
+        "low_rank_expected_matrix_error": 0.0,
         "low_rank_retained_squared_energy_fraction": 0.8,
+        "scale_floor": 1e-15,
+        "relative_errors": {
+          "eigen": 2.0471501066083614e-16,
+          "cholesky": 7.73060086859169e-17,
+          "svd": 0.0,
+          "low_rank": 0.4472135954999579
+        },
         "calculation_source": "computed_teaching_helpers",
         "runtime_certified": false,
         "independent_review_completed": false
@@ -966,6 +993,8 @@
   "sha256": {
     "code/check_cholesky_tiny_norm.py": "c19d9c9de12b6102c0a9073e66221701dcd800819498d7c771b4d559bcb8c404",
     "code/check_decomposition_boundaries.py": "64ca71261f618fade74521bd944b37a556149180fbac0e4d6d0bc642a50efcbf",
+    "code/check_diagnostic_integration.py": "737fe31aaed5cbf83dc2a3ddf0174c73d63480f2333ec62a7d091996f3a1cfc1",
+    "code/check_final_spectral_integration.py": "6791d91056e7580b4fc18cfd42568cfe5cf1490b098142f02d37d65966a7e3a1",
     "code/check_near_repeated_eigenpairs.py": "3983e3986f2abf67ae25b10b0ac43e8d0d98e403f8ced598a562551a916189dd",
     "code/check_near_spd_cholesky.py": "712fa2c6435af9d75aaa22efa41edf93eb69272dc710804c8c333695f333ea9e",
     "code/check_section_14_01.py": "6b1fe814af80ca51b08ab536567e9fe42a4b95b612c359b1595950c1db5efa2a",
@@ -975,7 +1004,7 @@
     "code/check_section_14_05.py": "0c4dfd8067340533b0e89fdcbee138273f0d32b5bb92b8b4d73c8fd0c3aa73c9",
     "code/check_section_14_06.py": "766561c3ede6419695f0ea875b13df44b0a4dc8c2c3bf44ed604af654341d70d",
     "code/check_section_14_07.py": "f38033567938ea610ad812f7ea64ab55687b7a82104a9bab60f28e79e2819c3e",
-    "code/check_section_14_08.py": "fea757d50246d7b173953d8faa670079ddf80f71196645b7c2bea30e8c4dd355",
+    "code/check_section_14_08.py": "3c1bafa23d01dc117cebf35bc8c6e6c772f229cdb71a5d574381bca93fd1ff2f",
     "code/check_section_14_09.py": "b5220d63af628e6ca518819b00470f7f9942f24c737cacc84ff892e7abf4640d",
     "code/check_section_14_10.py": "83dd830fa66a31be041801ac07c75bdbc537096bfd857a9401782cc75b892746",
     "code/check_spectral_report_range.py": "390bf676c54fec78a486358972f0b99743b0df59ffe82715fe1101fac5fd9613",
@@ -989,7 +1018,7 @@
     "code/section_14_05.py": "8881c029ad241710d4ae475e683754f545f7b9ace0338080b942478215cbe599",
     "code/section_14_06.py": "1b4a534a5894526cad4ee1e96bab882b62a169fa3b8412eb2162fe0ffe420f5e",
     "code/section_14_07.py": "72feda683fb2cd891578c603eb957b58aaf639add4354b933b45b650c7b0a472",
-    "code/section_14_08.py": "bb21d85825b340c0bca78eae5beb825463398d64bdea5766adc3d2fce575af02",
+    "code/section_14_08.py": "fa1ffe8bd71dda7d7d47db15af070f3d5e412b3c6f3b6954a92ee7ebbf76a9d8",
     "code/section_14_09.py": "58fdc59b264690a6df651ae81efb7743c169d9319afcab57c212041d7b83ce64",
     "code/section_14_10.py": "2b8fe0d9ee225d859e9d0e89e065011bc6fe08595da477d5c70c6e09084f10d9"
   }

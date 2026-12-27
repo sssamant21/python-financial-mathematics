@@ -3,12 +3,14 @@ from copy import deepcopy
 import math
 from unittest.mock import patch
 import section_14_08 as report
+from check_section_14_08 import validate as check_report
 from section_14_01 import eigenpairs_symmetric_2x2
 from section_14_05 import solve_2x2
 from section_14_06 import diagonal_exposure_svd
 from section_14_07 import low_rank_diagonal_exposure
 
 def validate(value):
+    check_report(value)
     for key in ("eigen_reconstruction_error","eigen_orthogonality_error",
                 "cholesky_reconstruction_error","cholesky_solve_residual","svd_reconstruction_error"):
         assert abs(value[key]) <= 1e-12,key
@@ -50,7 +52,26 @@ def run():
             pass
         else:
             raise AssertionError("undetected wrong Cholesky factor")
-    print("PASS: four computed-helper calls and five corrupted-output detections")
+    # Preserve reconstruction while violating other factor requirements.
+    negative = solve_2x2(((4,2),(2,3)),(6,5))
+    negative["factorization"]["factor"] = ((-2.,0.),(-1.,math.sqrt(2)))
+    scaled = diagonal_exposure_svd(3,2,(6,4,5))
+    scaled["left_singular_directions"] = ((2.,0.,0.),(0.,1.,0.))
+    scaled["right_singular_directions"] = ((0.5,0.),(0.,1.))
+    wrong = low_rank_diagonal_exposure(4,2,1)
+    # Same Frobenius residual of 2, but the candidate has rank two.
+    wrong["approximation"] = ((2.,0.),(0.,2.),(0.,0.))
+    for name,changed in (("solve_2x2",negative), ("diagonal_exposure_svd",scaled),
+                         ("low_rank_diagonal_exposure",wrong)):
+        with patch.object(report,name,return_value=changed):
+            value = report.assessment()
+            try:
+                check_report(value)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("missed structural fault in "+name)
+    print("PASS: four computed-helper calls and eight corrupted-output detections")
 
 if __name__=="__main__":
     run()
