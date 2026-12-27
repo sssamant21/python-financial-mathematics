@@ -1,11 +1,27 @@
 """Book 02 Chapter 13 closing assessment: reference calculations."""
 import json
+from typing import TypedDict
 from section_13_06 import assessment as qr_assessment
 from section_13_07 import assessment as weighted_assessment
 from section_13_08 import assessment as ridge_assessment
 from section_13_09 import assessment as project_assessment
 
-def assessment():
+
+class Assessment(TypedDict):
+    chapter: str
+    section: str
+    qr_positions: dict[str, float]
+    qr_objective: float
+    weighted_position: float
+    weighted_objective: float
+    ridge_positions: dict[str, float]
+    ridge_total_objective: float
+    project_decision: str
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def assessment() -> Assessment:
     qr=qr_assessment()["reference"]
     weighted=weighted_assessment()["reference"]
     ridge=ridge_assessment()["reference"]

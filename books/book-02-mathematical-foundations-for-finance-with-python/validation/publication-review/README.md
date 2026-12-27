@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 134 of 215 sections.** No chapter has final approval. Next is [13.10, Exercises and Applied Problems](../../chapter-13/13.10-exercises-and-applied-problems.md).
+**Detailed review covers 135 of 215 sections.** No chapter has final approval. Next is [14.1, Eigenvalues and Eigenvectors](../../chapter-14/14.01-eigenvalues-and-eigenvectors.md).
 
 ## Section 1.1
 
@@ -1815,16 +1815,27 @@ Compared 300 additional systems with NumPy 2.3.5 reduced SVD. Using default_rng(
 | B2-404 · Scaling and units | Dividing 1e−200 by 1e200 silently lost a target. Reject unreportable transformations, check original column rank and validate separate unit declarations. |
 | B2-405 · Reproducibility | Record ordered labels, sensitivities, target, scales, limits and pivot tolerance. Added a feasible alternative to the rejected reference solution, conversion tests and reordered inputs. |
 
+## Section 13.10
+
+[Assessment](../../chapter-13/13.10-exercises-and-applied-problems.md) · [Tests](../../chapter-13/code/check_section_13_10.py) · [Evidence](../../chapter-13/validation/section-13.10.json)
+
+Reviewed all 35 questions and solutions plus the integrated capstone. Exercises 1–10 project onto (1,2), giving squared lengths 289/5 and 1/5. Exercises 11–20 give gradient 5q−17 and two-instrument residual (−1,−1,1)/3. Exercises 21–30 give weighted loss 1/16 and ridge loss 5/8 + 25/8. Exercises 31–35 separate risk acceptance, model omissions, numerical rank and reproducibility.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-406 · QR and conditioning | Specified reduced QR and derived the exact full-column-rank 2-norm identity. Checked against Driscoll and Braun [§3.2](https://fncbook.com/normaleqns/) and [§3.3](https://fncbook.com/qr/). |
+| B2-407 · Capstone solution | Added the missing worked solution, declared factor order and applied inclusive limits. The feasible alternative costs 11/64 versus the rejected minimum of 1/6. |
+| B2-408 · Assessment coverage | The previous checker tested duplicate columns only through QR and omitted conversion. Tested the analyzer against the rational plane projection for every integer target triple in [−2,6]³ and all 729 RATE conversions by 1000. Checked both rejection paths and prevented false passes under -O and -OO. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. Section 13.7 cleared 21 directly and one more in 13.10. Section 13.8 cleared 18 directly and one more in 13.10. Section 13.9 cleared eight directly and one more in 13.10. All nine checkers pass strict typing. Section 13.10 has two outstanding diagnostics and awaits detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. Section 13.7 cleared 21 directly and one more in 13.10. Section 13.8 cleared 18 directly and one more in 13.10. Section 13.9 cleared eight directly and one more in 13.10. Section 13.10 cleared the last two module errors. Including its checker, the final run went from 19 diagnostics to zero across all 20 files with mypy 2.5.0.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/*.py
 
 ## Remaining gates
 
