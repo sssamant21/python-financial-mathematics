@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–12, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–12 and Section 13.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -131,16 +131,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 12.8 | [Residuals and Financial Interpretation](../../chapter-12/12.08-residuals-and-financial-interpretation.md) | [Pass](../../chapter-12/code/check_section_12_08.py) | Pass | [Revised and checked](README.md#section-128) |
 | 12.9 | [Chapter Project — Exposure Matching Linear Solver](../../chapter-12/12.09-chapter-project-exposure-matching-linear-solver.md) | [Pass](../../chapter-12/code/check_section_12_09.py) | Pass | [Revised and checked](README.md#section-129) |
 | 12.10 | [Exercises and Applied Problems](../../chapter-12/12.10-exercises-and-applied-problems.md) | [Pass](../../chapter-12/code/check_section_12_10.py) | Pass | [Revised and checked](README.md#section-1210) |
-| 13.1 | [Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md) | [Pending](../../chapter-13/code/check_section_13_01.py) | Pending | Pending |
-| 13.2 | [Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md) | [Pending](../../chapter-13/code/check_section_13_02.py) | Pending | Pending |
-| 13.3 | [Column Space and Null Space](../../chapter-13/13.03-column-space-and-null-space.md) | [Pending](../../chapter-13/code/check_section_13_03.py) | Pending | Pending |
-| 13.4 | [Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md) | [Pending](../../chapter-13/code/check_section_13_04.py) | Pending | Pending |
-| 13.5 | [Least-Squares Objectives](../../chapter-13/13.05-least-squares-objectives.md) | [Pending](../../chapter-13/code/check_section_13_05.py) | Pending | Pending |
-| 13.6 | [QR Factorization and Stable Solvers](../../chapter-13/13.06-qr-factorization-and-stable-solvers.md) | [Pending](../../chapter-13/code/check_section_13_06.py) | Pending | Pending |
-| 13.7 | [Weighted Least Squares and Units](../../chapter-13/13.07-weighted-least-squares-and-units.md) | [Pending](../../chapter-13/code/check_section_13_07.py) | Pending | Pending |
-| 13.8 | [Rank Deficiency and Regularization](../../chapter-13/13.08-rank-deficiency-and-regularization.md) | [Pending](../../chapter-13/code/check_section_13_08.py) | Pending | Pending |
-| 13.9 | [Chapter Project — Least-Squares Replication Analyzer](../../chapter-13/13.09-chapter-project-least-squares-replication-analyzer.md) | [Pending](../../chapter-13/code/check_section_13_09.py) | Pending | Pending |
-| 13.10 | [Exercises and Applied Problems](../../chapter-13/13.10-exercises-and-applied-problems.md) | [Pending](../../chapter-13/code/check_section_13_10.py) | Pending | Pending |
+| 13.1 | [Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md) | [Pass](../../chapter-13/code/check_section_13_01.py) | Pass | [Revised and checked](README.md#section-131) |
+| 13.2 | [Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md) | [Pass](../../chapter-13/code/check_section_13_02.py) | 20 | Pending |
+| 13.3 | [Column Space and Null Space](../../chapter-13/13.03-column-space-and-null-space.md) | [Pass](../../chapter-13/code/check_section_13_03.py) | 30 | Pending |
+| 13.4 | [Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md) | [Pass](../../chapter-13/code/check_section_13_04.py) | 22 | Pending |
+| 13.5 | [Least-Squares Objectives](../../chapter-13/13.05-least-squares-objectives.md) | [Pass](../../chapter-13/code/check_section_13_05.py) | 19 | Pending |
+| 13.6 | [QR Factorization and Stable Solvers](../../chapter-13/13.06-qr-factorization-and-stable-solvers.md) | [Pass](../../chapter-13/code/check_section_13_06.py) | 17 | Pending |
+| 13.7 | [Weighted Least Squares and Units](../../chapter-13/13.07-weighted-least-squares-and-units.md) | [Pass](../../chapter-13/code/check_section_13_07.py) | 21 | Pending |
+| 13.8 | [Rank Deficiency and Regularization](../../chapter-13/13.08-rank-deficiency-and-regularization.md) | [Pass](../../chapter-13/code/check_section_13_08.py) | 18 | Pending |
+| 13.9 | [Chapter Project — Least-Squares Replication Analyzer](../../chapter-13/13.09-chapter-project-least-squares-replication-analyzer.md) | [Pass](../../chapter-13/code/check_section_13_09.py) | 18 | Pending |
+| 13.10 | [Exercises and Applied Problems](../../chapter-13/13.10-exercises-and-applied-problems.md) | [Pass](../../chapter-13/code/check_section_13_10.py) | 6 | Pending |
 | 14.1 | [Eigenvalues and Eigenvectors](../../chapter-14/14.01-eigenvalues-and-eigenvectors.md) | [Pending](../../chapter-14/code/check_section_14_01.py) | Pending | Pending |
 | 14.2 | [Symmetric Matrices and Spectral Decomposition](../../chapter-14/14.02-symmetric-matrices-and-spectral-decomposition.md) | [Pending](../../chapter-14/code/check_section_14_02.py) | Pending | Pending |
 | 14.3 | [Quadratic Forms](../../chapter-14/14.03-quadratic-forms.md) | [Pending](../../chapter-14/code/check_section_14_03.py) | Pending | Pending |

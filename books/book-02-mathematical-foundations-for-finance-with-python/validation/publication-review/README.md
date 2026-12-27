@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 125 of 215 sections.** No chapter has final approval. Next is [13.1, Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md).
+**Detailed review covers 126 of 215 sections.** No chapter has final approval. Next is [13.2, Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md).
 
 ## Section 1.1
 
@@ -1700,6 +1700,29 @@ All ten section reference scripts passed and all ten labs emitted JSON objects. 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/*.py
+
+## Section 13.1
+
+[Lesson and references](../../chapter-13/13.01-span-and-linear-combinations.md) · [Checks](../../chapter-13/code/check_section_13_01.py) · [Execution evidence](../../chapter-13/validation/section-13.01.json)
+
+Reviewed eleven numbered parts and twenty worked answers. Checked span and column-space definitions against MIT linear algebra materials and nonnegative combinations against Boyd and Vandenberghe. Compared 2,025 matrix and target combinations with independently enumerated attainable sets. All membership, uniqueness and long-only checks passed.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-379 · Span classification | A rank-one matrix with zero second row accepted a nonzero second target of 1e−20. Test both augmented minors exactly on represented floats. Nonzero determinants now retain uniqueness even when a sensitivity warning fires. |
+| B2-380 · Long-only feasibility | An identity system accepted a quantity of −1e−12. Check signs before rounding and use the direction of each nonzero generator for collinear columns. Tested opposite rays and the zero target. |
+| B2-381 · Numerical range | A diagonal system scaled by 1e−200 raised division by zero. Rational products now handle tiny and large scales. Reject unreportable quantities and unordered inputs. |
+
+## Chapter 13 baseline
+
+[Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
+
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Section 13.1 cleared 20 errors and its checker passes strict typing. Sections 13.2–13.10 have 171 outstanding diagnostics and await detailed review.
+
+    for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
+    for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-13/code/*section_13_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates
 
