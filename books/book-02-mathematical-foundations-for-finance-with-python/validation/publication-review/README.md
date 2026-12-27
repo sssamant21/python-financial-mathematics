@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 131 of 215 sections.** No chapter has final approval. Next is [13.7, Weighted Least Squares and Units](../../chapter-13/13.07-weighted-least-squares-and-units.md).
+**Detailed review covers 132 of 215 sections.** No chapter has final approval. Next is [13.8, Rank Deficiency and Regularization](../../chapter-13/13.08-rank-deficiency-and-regularization.md).
 
 ## Section 1.1
 
@@ -1775,15 +1775,29 @@ Additional Linux comparison with NumPy 2.3.5 used default_rng(136), drawing 100 
 | B2-395 · Rank and scale | A global cutoff rejected independent diagonal entries 1 and 1e−14. A tolerance of 1e−30 admitted duplicate columns. Separate exact dependence from the pivot test after column scaling. |
 | B2-396 · Range and diagnostics | A residual of 1.5e154 overflowed before halving its square. A residual of 1e−200 gave zero loss. Use high-precision reflections and rational diagnostics at returned positions. Report column scales, tolerance, scaled stationarity and gradient underflow. |
 
+## Section 13.7
+
+[Lesson](../../chapter-13/13.07-weighted-least-squares-and-units.md) · [Tests](../../chapter-13/code/check_section_13_07.py) · [Evidence](../../chapter-13/validation/section-13.07.json)
+
+Reviewed 12 parts and 20 answers. Checked the transformed objective, weighted gradient, Hessian, rank condition and inverse-variance interpretation against the linked numerical and statistical references. Confirmed losses of 0.0625 at 3.25, 0.085 at 3.4 and 0.065 at the only feasible position, 3.20.
+
+Used the perpendicular direction in standardized coordinates for 24 nonzero sensitivity pairs and 25 targets over integers from −2 to 2 with four scale pairs from {1,2}. All 2,400 cases passed. Reversed factor order and converted both factors by 8 and 1/4 in all cases. Compared 600 unit-scale cases to Section 13.5. Both optimized modes refuse to run the checker.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-397 · Statistical interpretation | Distinguished error covariance from correlation among columns. Derived the gradient and clarified the role of square-root weights. |
+| B2-398 · Unit consistency | The conversion check retained the old label. Updated it and added separate optional unit declarations, mismatch tests and explicit hard-limit conversion. |
+| B2-399 · Numerical range and limits | Unit scales rejected CREDIT at 0.2 after rounding. A residual of 1e−200 produced zero loss. Use rational intermediates through limit comparisons, handle extreme ratios and reject unreportable outputs. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. All six checkers pass strict typing. Sections 13.7–13.10 have 52 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. Section 13.7 cleared 21 directly and one more in 13.10. All seven checkers pass strict typing. Sections 13.8–13.10 have 30 outstanding diagnostics and await detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[123456].py
+    python -m mypy --strict chapter-13/code/*section_13_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates
