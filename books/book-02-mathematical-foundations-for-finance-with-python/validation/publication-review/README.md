@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 138 of 215 sections.** No chapter has final approval. Next is [14.4, Positive Definite and Semidefinite Matrices](../../chapter-14/14.04-positive-definite-and-semidefinite-matrices.md).
+**Detailed review covers 139 of 215 sections.** No chapter has final approval. Next is [14.5, Cholesky Factorization](../../chapter-14/14.05-cholesky-factorization.md).
 
 ## Section 1.1
 
@@ -1879,14 +1879,28 @@ Reviewed all 12 parts, 20 answers and the assessment. The diagonal contributions
 
 Used all integer tuples (a,b,d,x,y) in [−3,3]⁵ with rows (a,b),(b,d). In all 16,807 cases the scalar, polynomial, product, gradient and Hessian matched direct integer arithmetic, and Section 14.2 agreed on the scalar and product. Summing eigenvalues times squared projections with math.fsum gave maximum absolute error 2.85e−14 or less against a 1e−12 limit. Four additional scripts checked cancellation, output range, directional derivatives and cross-section agreement. Both optimized modes refused the checker.
 
+## Section 14.4
+
+[Lesson](../../chapter-14/14.04-positive-definite-and-semidefinite-matrices.md) · [Checker](../../chapter-14/code/check_section_14_04.py) · [Evidence](../../chapter-14/validation/section-14.04.json)
+
+Reviewed all 12 parts, five examples, 20 answers and the applied assessment. Verified the spectral and principal-minor tests, covariance null direction, singular quadratic optimization cases and positive-pivot Cholesky condition. Consulted [MIT Lecture 25](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-25-symmetric-matrices-and-positive-definiteness/), [NumPy eigvalsh](https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigvalsh.html) and [NumPy Cholesky](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-418 · Tolerance boundary | With diagonal 9 and coupling 6, a computed 3.0000000000000004 incorrectly exceeded the inclusive threshold 3. Count positive roots of both shifted matrices using exact rational comparisons on represented entries. Preserve numerical eigenvalues. |
+| B2-419 · Input and reporting | An off-diagonal mismatch of 1e−14 against zero was silently averaged. Enforced the documented symmetric input domain after float conversion and propagated the determinant underflow flag. |
+| B2-420 · Singular cases | Proved why positive pivots preclude singularity, illustrated why nonnegative leading minors alone fail for PSD and contrasted unbounded and nonunique minima. |
+
+Independently evaluated (a+d ± √((a−d)²+4b²))/2 using 80-digit Decimal arithmetic for all integer triples (a,b,d) in [−5,5]³. Checked signs and labels at tolerances 0, 0.5, 1, 2, 3, 5 and 10. All 9,317 reports agreed, including trace, determinant and consistency with 14.2’s raw spectrum. The checker also ran 1,386 boundary iterations using equal diagonals and analytic roots, including repeated endpoints. Three supplementary scripts passed. Both optimized modes refused the checker.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. The remaining 91 diagnostics span Sections 14.4–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. The remaining 87 diagnostics span Sections 14.5–14.10, which await detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[123].py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[1234].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates

@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–13 and Sections 14.1–14.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–13 and Sections 14.1–14.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 14.1 | [Eigenvalues and Eigenvectors](../../chapter-14/14.01-eigenvalues-and-eigenvectors.md) | [Pass](../../chapter-14/code/check_section_14_01.py) | Pass | [Revised and checked](README.md#section-141) |
 | 14.2 | [Symmetric Matrices and Spectral Decomposition](../../chapter-14/14.02-symmetric-matrices-and-spectral-decomposition.md) | [Pass](../../chapter-14/code/check_section_14_02.py) | Pass | [Revised and checked](README.md#section-142) |
 | 14.3 | [Quadratic Forms](../../chapter-14/14.03-quadratic-forms.md) | [Pass](../../chapter-14/code/check_section_14_03.py) | Pass | [Revised and checked](README.md#section-143) |
-| 14.4 | [Positive Definite and Semidefinite Matrices](../../chapter-14/14.04-positive-definite-and-semidefinite-matrices.md) | [Pass](../../chapter-14/code/check_section_14_04.py) | 4 | Pending |
+| 14.4 | [Positive Definite and Semidefinite Matrices](../../chapter-14/14.04-positive-definite-and-semidefinite-matrices.md) | [Pass](../../chapter-14/code/check_section_14_04.py) | Pass | [Revised and checked](README.md#section-144) |
 | 14.5 | [Cholesky Factorization](../../chapter-14/14.05-cholesky-factorization.md) | [Pass](../../chapter-14/code/check_section_14_05.py) | 24 | Pending |
 | 14.6 | [Singular Value Decomposition](../../chapter-14/14.06-singular-value-decomposition.md) | [Pass](../../chapter-14/code/check_section_14_06.py) | 17 | Pending |
 | 14.7 | [Low-Rank Approximation](../../chapter-14/14.07-low-rank-approximation.md) | [Pass](../../chapter-14/code/check_section_14_07.py) | 15 | Pending |
