@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 127 of 215 sections.** No chapter has final approval. Next is [13.3, Column Space and Null Space](../../chapter-13/13.03-column-space-and-null-space.md).
+**Detailed review covers 128 of 215 sections.** No chapter has final approval. Next is [13.4, Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md).
 
 ## Section 1.1
 
@@ -1725,15 +1725,27 @@ Reviewed all 12 parts and 20 answers against the pivot argument and the linked M
 | B2-383 · Arithmetic and labels | Elimination overflowed at scale 1e308 and two tiny products rounded away before summation. Use rational intermediates, round totals once, check range and require ordered inputs. |
 | B2-384 · Exposure dimension and allocation | Two factors bound dimension from above. Exercise 14 now uses three nonzero quantities (1, 1, ½). Both allocations yield (5, 1), but only this one meets the example cap on A. |
 
+## Section 13.3
+
+[Lesson](../../chapter-13/13.03-column-space-and-null-space.md) · [Tests](../../chapter-13/code/check_section_13_03.py) · [Evidence](../../chapter-13/validation/section-13.03.json)
+
+Reviewed 11 parts and 20 answers. Checked the free-variable construction and affine solution family against MIT and distinguished the pivot cutoff from NumPy’s SVD threshold. Verified 21 allocations against the target from Section 13.2. Checked all 729 two-by-three matrices over {−1, 0, 1} by minors, exact kernel residuals and independent free coordinates. Compared nine targets per matrix to a collinearity test (6,561 checks). Both optimized modes now fail explicitly.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-385 · False neutrality | The second unit vector for diagonal entries 1 and 1e−14 was reported as a null vector despite a nonzero residual. Exact rational row reduction now determines the basis for represented inputs. Report estimates and rounded coefficients separately. |
+| B2-386 · Missing membership test | The assessment checked rank alone. Added augmented-system checks for (3, 6), (3, 7) and a one-step floating-point perturbation of (3, 6). Explained the contradiction and long-only interval. |
+| B2-387 · Arithmetic and input validation | Reused Section 13.2 ordered input checks and exact product accumulation. Tested overflow cancellation, out-of-range basis entries, invalid targets and unordered labels. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Both checkers pass strict typing. Sections 13.3–13.10 have 151 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. All three checkers pass strict typing. Sections 13.4–13.10 have 121 outstanding diagnostics and await detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[12].py
+    python -m mypy --strict chapter-13/code/*section_13_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates
