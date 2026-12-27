@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–13 and Sections 14.1–14.8, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–13 and Sections 14.1–14.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -149,7 +149,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 14.6 | [Singular Value Decomposition](../../chapter-14/14.06-singular-value-decomposition.md) | [Pass](../../chapter-14/code/check_section_14_06.py) | Pass | [Revised and checked](README.md#section-146) |
 | 14.7 | [Low-Rank Approximation](../../chapter-14/14.07-low-rank-approximation.md) | [Pass](../../chapter-14/code/check_section_14_07.py) | Pass | [Revised and checked](README.md#section-147) |
 | 14.8 | [Decomposition Validation and Interpretation](../../chapter-14/14.08-decomposition-validation-and-interpretation.md) | [Pass](../../chapter-14/code/check_section_14_08.py) | Pass | [Revised and checked](README.md#section-148) |
-| 14.9 | [Chapter Project — Quadratic Exposure and Decomposition Lab](../../chapter-14/14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md) | [Pass](../../chapter-14/code/check_section_14_09.py) | 4 | Pending |
+| 14.9 | [Chapter Project — Quadratic Exposure and Decomposition Lab](../../chapter-14/14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md) | [Pass](../../chapter-14/code/check_section_14_09.py) | Pass | [Revised and checked](README.md#section-149) |
 | 14.10 | [Exercises and Applied Problems](../../chapter-14/14.10-exercises-and-applied-problems.md) | [Pass](../../chapter-14/code/check_section_14_10.py) | 4 | Pending |
 | 15.1 | [Functions of Several Variables](../../chapter-15/15.01-functions-of-several-variables.md) | [Pending](../../chapter-15/code/check_section_15_01.py) | Pending | Pending |
 | 15.2 | [Partial Derivatives](../../chapter-15/15.02-partial-derivatives.md) | [Pending](../../chapter-15/code/check_section_15_02.py) | Pending | Pending |

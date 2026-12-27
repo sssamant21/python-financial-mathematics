@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 143 of 215 sections.** No chapter has final approval. Next is [14.9, Chapter Project — Quadratic Exposure and Decomposition Lab](../../chapter-14/14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md).
+**Detailed review covers 144 of 215 sections.** No chapter has final approval. Next is [14.10, Exercises and Applied Problems](../../chapter-14/14.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -1955,14 +1955,28 @@ The integration script detected eight corruptions. Separately scaled the first l
 
 With NumPy 2.3.5 default_rng(148), drew 50 pairs of independent standard normal matrices for each shape (2,2), (3,2), (2,5) and each binary exponent −900, −400, 0, 400, 900, in that order. Scaled both matrices by the same power of two. All 750 Frobenius errors matched 100-digit Decimal calculations within 2.19e−16 relative error against a 1e−14 limit.
 
+## Section 14.9
+
+[Project](../../chapter-14/14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md) · [Checker](../../chapter-14/code/check_section_14_09.py) · [Evidence](../../chapter-14/validation/section-14.09.json)
+
+Reviewed all 11 parts, six learning outcomes and twenty applied answers. The exact decimal-input variance is 21/625 and the annualized volatility is approximately 18.33%. Checked [portfolio variance](https://docs.mosek.com/portfolio-cookbook/markowitz.html), [Cholesky](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html) and [minimum-norm least squares](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-433 · Pivots | Distinguished the pivots 0.04 and 0.0875 from their square roots, supplied both substitutions and tied the definiteness decision to the actual covariance input. |
+| B2-434 · Factor verification | A nonzero upper entry passed the old checker. Enforced triangular structure and verified the returned factor, forward intermediate and backward solution against the original system. |
+| B2-435 · Compression | Added the missing target shortfall, norm and objective to the report. Distinguished loss 4 from the shortfall √41 and the fixed positions (2,2) from the minimum-norm compressed solution (2,0). |
+
+Compared 26 fields with NumPy 2.3.5 using absolute and relative tolerances 1e−14. Used eigvalsh, cholesky, solve, lstsq with rcond=None, and reduced SVD truncated to one component. All four eigenvector sign combinations passed. Four injected report errors failed as expected. The checker exercised 48 portfolio bounds. Three supplementary JSON and cross-section probes passed. Both optimized modes refused the checker.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus ten supplementary checks passed. The 14.8 rerun adds the diagnostic and final spectral integration scripts to the previous 18 checks. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. Section 14.7 cleared 15 directly and three downstream. Its checker passes. Section 14.8 cleared 13 and its checker passes. The remaining eight diagnostics span Sections 14.9–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus ten supplementary checks passed. The 14.8 rerun adds the diagnostic and final spectral integration scripts to the previous 18 checks. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. Section 14.7 cleared 15 directly and three downstream. Its checker passes. Section 14.8 cleared 13 and its checker passes. Section 14.9 cleared four and its checker passes. The remaining four diagnostics are in Section 14.10, which awaits detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[12345678].py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[123456789].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates
