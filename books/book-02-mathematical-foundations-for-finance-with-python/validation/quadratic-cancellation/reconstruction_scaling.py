@@ -4,6 +4,7 @@ from pathlib import Path
 import math,sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"chapter-14/code"))
 from section_14_02 import decompose
+absolute_results = []
 for exponent in (-20,0,20):
     k=2.**exponent
     a=((k,2*k),(2*k,5*k))
@@ -16,8 +17,12 @@ for exponent in (-20,0,20):
         budget=max(absolute,relative*math.sqrt(float(n2)))
         oracle=e2<=max(F(absolute)**2,F(relative)**2*n2)
         assert (err<=budget)==oracle
-        assert oracle==(exponent<=0 if absolute else relative==2.**-52)
-    print(exponent,err,"absolute pass:",exponent<=0,"relative loose/tight: pass/fail")
+        if absolute:
+            absolute_results.append(oracle)
+        else:
+            assert oracle == (relative == 2.**-52)
+        print(exponent, err, budget, oracle)
+assert absolute_results[0] and not absolute_results[-1]
 
 # Norm of [[3s,0],[0,4s]] is exactly 5s, including s=0.
 # Absolute floor 5 ulps at unity, relative factor one ulp at unity.
@@ -35,7 +40,8 @@ for s, expected in [(0,5),(.5,5),(1,5),(2,10)]:
     print("scale",s,"actual residual",err,"budget in units of 2^-52",expected)
 
 # Same mixed policy at both scales; compare squared budgets without sqrt.
-for k,want in [(.5,True),(2.,False)]:
+decisions = []
+for k in (.125, .5, 2.):
     a=((k,2*k),(2*k,5*k))
     out=decompose(a)
     rec=out["reconstructed_matrix"]
@@ -44,6 +50,9 @@ for k,want in [(.5,True),(2.,False)]:
     relative2=34*F(k)**2*F(rel)**2
     assert (relative2>F(u)**2)==(k==2.)
     observed=out["reconstruction_error_frobenius"]
-    assert e2>0 and (e2<=max(F(u)**2,relative2))==want
+    want = e2<=max(F(u)**2,relative2)
+    decisions.append(want)
     assert (observed<=max(u,rel*math.sqrt(34)*k))==want
     print("mixed budget: scale",k,"residual",observed,"accepted",want)
+
+assert decisions[0] and not decisions[-1]

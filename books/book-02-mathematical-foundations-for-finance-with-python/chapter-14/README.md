@@ -1,13 +1,13 @@
 # Chapter 14 — Eigenvalues, Quadratic Forms, and Matrix Decompositions
 
-**Status** — All ten sections remain drafts. Detailed review covers 14.1. All 17 [checks and ten labs](../validation/publication-review/runtime-ch14.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch14.txt) reports 112 errors across 14.2–14.10. Windows execution, independent review and canonical approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 14.1–14.2. All 18 [checks and ten labs](../validation/publication-review/runtime-ch14.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch14.txt) reports 105 errors across 14.3–14.10. Windows execution, independent review and canonical approval remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|
 | 14.1 | [Eigenvalues and Eigenvectors](14.01-eigenvalues-and-eigenvectors.md) | Draft — examples validated |
-| 14.2 | [Symmetric Matrices and Spectral Decomposition](14.02-symmetric-matrices-and-spectral-decomposition.md) | Draft — see scoped runtime above |
+| 14.2 | [Symmetric Matrices and Spectral Decomposition](14.02-symmetric-matrices-and-spectral-decomposition.md) | Draft — examples validated |
 | 14.3 | [Quadratic Forms](14.03-quadratic-forms.md) | Draft — see scoped runtime above |
 | 14.4 | [Positive Definite and Semidefinite Matrices](14.04-positive-definite-and-semidefinite-matrices.md) | Draft — see scoped runtime above |
 | 14.5 | [Cholesky Factorization](14.05-cholesky-factorization.md) | Draft — see scoped runtime above |
@@ -61,6 +61,7 @@
 
 - [Spectral decomposition Python lab](code/section_14_02.py)
 - [Independent reference checks](code/check_section_14_02.py)
+- [Linux runtime evidence](validation/section-14.02.json)
 
 ## Section 14.1 companion material
 
@@ -69,4 +70,4 @@
 
 - [Linux runtime evidence](validation/section-14.01.json)
 
-**Next review** — [14.2, Symmetric Matrices and Spectral Decomposition](../chapter-14/14.02-symmetric-matrices-and-spectral-decomposition.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [14.3, Quadratic Forms](14.03-quadratic-forms.md) · [Section tracker](../validation/publication-review/sections.md)

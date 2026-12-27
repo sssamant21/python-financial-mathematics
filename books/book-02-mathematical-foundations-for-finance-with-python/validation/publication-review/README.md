@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 136 of 215 sections.** No chapter has final approval. Next is [14.2, Symmetric Matrices and Spectral Decomposition](../../chapter-14/14.02-symmetric-matrices-and-spectral-decomposition.md).
+**Detailed review covers 137 of 215 sections.** No chapter has final approval. Next is [14.3, Quadratic Forms](../../chapter-14/14.03-quadratic-forms.md).
 
 ## Section 1.1
 
@@ -1851,14 +1851,28 @@ Reviewed all ten parts and twenty exercises. Factoring the reference polynomial 
 
 Compared descending values with reversed NumPy 2.3.5 eigh results for every integer triple (a,b,d) in [−5,5]³, plus 200 standard normal triples per power of two with exponents −400, −100, 0, 100 and 400 in that order using default_rng(1401). Rows were (a,b) and (b,d). Maximum absolute eigenvalue difference and maximum entry of AV−VΛ divided by the largest absolute input entry (one for zero) were below 6e−16. Maximum absolute entry of VᵀV−I was below 5e−16. Threshold 1e−13. Both optimized modes refused to run the section checker. These tests do not guarantee relative accuracy for tiny roots or stable directions under perturbations.
 
+## Section 14.2
+
+[Lesson](../../chapter-14/14.02-symmetric-matrices-and-spectral-decomposition.md) · [Checker](../../chapter-14/code/check_section_14_02.py) · [Evidence](../../chapter-14/validation/section-14.02.json)
+
+Reviewed all 11 parts, twenty answers and the applied assessment. The projectors sum with weights 3 and 1 to the stated matrix, yielding (4,2) and quadratic value 8. Checked the [MIT treatment of symmetric matrices](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-25-symmetric-matrices-and-positive-definiteness/) and [NumPy column convention](https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-412 · Interpretation | Distinguished orthogonality and uncorrelated factors from statistical independence. Explained the sign of spectral coordinates when the second eigenvector is reversed. |
+| B2-413 · Diagnostics | The lab tolerated asymmetry and lost 14.1’s determinant underflow flag. Exposed the adjustment norm and flag. Distinguished eigenpair residuals against the averaged input from reconstruction against the original. |
+| B2-414 · Regression assumptions | Two historical probes assumed particular rounding after 14.1 changed directions. Kept the original matrices, used Decimal norms and exact rational budget decisions, and added ((1,1),(1,5)), where mirroring the lower triangle falsely gives zero on this run. |
+
+Checked all 1,331 symmetric integer matrices with entries in [−5,5] against every integer vector in [−2,2]². Compared 33,275 direct products and scalar reports to exact integer arithmetic. With NumPy 2.3.5, set Q to the transposed vector array and z to Qᵀx. Checked Q(λ ⊙ z) and zᵀ(λ ⊙ z) against the same integers with absolute tolerance 1e−12. Maximum absolute errors were below 7.2e−15 and 2.9e−14. Checked the reported Frobenius norm against NumPy with relative tolerance 1e−14 and zero absolute tolerance. Both optimized modes refused the checker. Five additional validation probes passed, including cancellation, overflow and signed underflow. Run their recorded commands from chapter-14.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus seven supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. The remaining 112 diagnostics span Sections 14.2–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. The remaining 105 diagnostics span Sections 14.3–14.10, which await detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_01.py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[12].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates
