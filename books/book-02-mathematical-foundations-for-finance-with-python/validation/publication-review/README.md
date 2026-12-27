@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 139 of 215 sections.** No chapter has final approval. Next is [14.5, Cholesky Factorization](../../chapter-14/14.05-cholesky-factorization.md).
+**Detailed review covers 140 of 215 sections.** No chapter has final approval. Next is [14.6, Singular Value Decomposition](../../chapter-14/14.06-singular-value-decomposition.md).
 
 ## Section 1.1
 
@@ -1893,14 +1893,30 @@ Reviewed all 12 parts, five examples, 20 answers and the applied assessment. Ver
 
 Independently evaluated (a+d ± √((a−d)²+4b²))/2 using 80-digit Decimal arithmetic for all integer triples (a,b,d) in [−5,5]³. Checked signs and labels at tolerances 0, 0.5, 1, 2, 3, 5 and 10. All 9,317 reports agreed, including trace, determinant and consistency with 14.2’s raw spectrum. The checker also ran 1,386 boundary iterations using equal diagonals and analytic roots, including repeated endpoints. Three supplementary scripts passed. Both optimized modes refused the checker.
 
+## Section 14.5
+
+[Lesson](../../chapter-14/14.05-cholesky-factorization.md) · [Checker](../../chapter-14/code/check_section_14_05.py) · [Evidence](../../chapter-14/validation/section-14.05.json)
+
+Reviewed 11 parts, 20 answers and the assessment. Verified the leading minors 4 and 8, forward vector (3,√2), solution (1,1), determinant, quadratic identity and covariance transformation. Distinguished the unique triangular factor from orthogonal rotations of a general covariance factor. Consulted [NumPy Cholesky](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html), [SciPy triangular solves](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solve_triangular.html) and [MIT Lecture 25](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-25-symmetric-matrices-and-positive-definiteness/).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-421 · Pivot sign | The old helper accepted all entries equal to 2 and rejected all entries 3 with the bottom-right raised one float step. Compute the Schur complement exactly on represented inputs. Verified 576 boundary cases against 14.4. |
+| B2-422 · Solve and residual | Rounded intermediates obscured a nonzero residual. Use unit triangular solves with an exact diagonal scaling. Evaluate the norm at the returned solution. For diag(3,1) and (1,0) it is 2^−54. |
+| B2-423 · Report range | Flag determinant underflow, handle overflow as a range error and document raw reconstruction error separately from scale-aware acceptance. |
+
+Tested all 2,197 symmetric matrices with integer entries in [−6,6]. Section 14.4 and the principal-minor test agreed. Rejected 1,971 and verified all 226 SPD solutions at RHS (3,−2) against exact Cramer fractions rounded to float. Checked residual norms against rational squared residuals.
+
+NumPy 2.3.5 default_rng(145) generated 100 standard normal 2×2 matrices M per exponent −400, −100, 0, 100, 400, drawing a standard normal RHS after each matrix. Scaled MMᵀ+I and RHS by the same power of two and copied upper to lower. Against numpy.linalg.cholesky and solve, maximum relative Frobenius factor error was below 1.83e−16 and maximum solution error divided by max(1, reference norm) below 4.91e−16. Both passed 1e−13. Both optimized modes refused the checker.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. The remaining 87 diagnostics span Sections 14.5–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. The remaining 59 diagnostics span Sections 14.6–14.10, which await detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[1234].py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[12345].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates

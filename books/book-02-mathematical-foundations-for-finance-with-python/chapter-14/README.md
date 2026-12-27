@@ -1,6 +1,6 @@
 # Chapter 14 — Eigenvalues, Quadratic Forms, and Matrix Decompositions
 
-**Status** — All ten sections remain drafts. Detailed review covers 14.1–14.4. All 18 [checks and ten labs](../validation/publication-review/runtime-ch14.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch14.txt) reports 87 errors across 14.5–14.10. Windows execution, independent review and canonical approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 14.1–14.5. All 18 [checks and ten labs](../validation/publication-review/runtime-ch14.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch14.txt) reports 59 errors across 14.6–14.10. Windows execution, independent review and canonical approval remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -10,7 +10,7 @@
 | 14.2 | [Symmetric Matrices and Spectral Decomposition](14.02-symmetric-matrices-and-spectral-decomposition.md) | Draft — examples validated |
 | 14.3 | [Quadratic Forms](14.03-quadratic-forms.md) | Draft — examples validated |
 | 14.4 | [Positive Definite and Semidefinite Matrices](14.04-positive-definite-and-semidefinite-matrices.md) | Draft — examples validated |
-| 14.5 | [Cholesky Factorization](14.05-cholesky-factorization.md) | Draft — see scoped runtime above |
+| 14.5 | [Cholesky Factorization](14.05-cholesky-factorization.md) | Draft — examples validated |
 | 14.6 | [Singular Value Decomposition](14.06-singular-value-decomposition.md) | Draft — see scoped runtime above |
 | 14.7 | [Low-Rank Approximation](14.07-low-rank-approximation.md) | Draft — see scoped runtime above |
 | 14.8 | [Decomposition Validation and Interpretation](14.08-decomposition-validation-and-interpretation.md) | Draft — see scoped runtime above |
@@ -46,6 +46,7 @@
 
 - [Cholesky factorization Python lab](code/section_14_05.py)
 - [Independent reference checks](code/check_section_14_05.py)
+- [Linux runtime evidence](validation/section-14.05.json)
 
 ## Section 14.4 companion material
 
@@ -72,4 +73,4 @@
 
 - [Linux runtime evidence](validation/section-14.01.json)
 
-**Next review** — [14.5, Cholesky Factorization](14.05-cholesky-factorization.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [14.6, Singular Value Decomposition](14.06-singular-value-decomposition.md) · [Section tracker](../validation/publication-review/sections.md)
