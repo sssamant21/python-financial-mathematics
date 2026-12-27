@@ -1,6 +1,6 @@
 # Chapter 12 — Matrices and Linear Systems
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.8.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 12.1–12.9.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -16,7 +16,7 @@
 | 12.6 | [Inverse and Determinant](12.06-inverse-and-determinant.md) | Draft — examples validated |
 | 12.7 | [Condition Numbers and Perturbations](12.07-condition-numbers-and-perturbations.md) | Draft — examples validated |
 | 12.8 | [Residuals and Financial Interpretation](12.08-residuals-and-financial-interpretation.md) | Draft — examples validated |
-| 12.9 | [Chapter Project — Exposure Matching Linear Solver](12.09-chapter-project-exposure-matching-linear-solver.md) | Draft — Linux script passed, detailed review pending |
+| 12.9 | [Chapter Project — Exposure Matching Linear Solver](12.09-chapter-project-exposure-matching-linear-solver.md) | Draft — examples validated |
 | 12.10 | [Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) | Draft — Linux script passed, detailed review pending |
 
 ## Section 12.10 companion material
@@ -28,6 +28,7 @@
 
 - [Exposure matching solver capstone](code/section_12_09.py)
 - [Independent reference checks](code/check_section_12_09.py)
+- [Runtime evidence](validation/section-12.09.json)
 
 ## Section 12.8 companion material
 
@@ -79,6 +80,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 92 remaining errors in Sections 12.9–12.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) found 41 remaining errors in Section 12.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 12.9, Chapter Project — Exposure Matching Linear Solver](12.09-chapter-project-exposure-matching-linear-solver.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 12.10, Exercises and Applied Problems](12.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)

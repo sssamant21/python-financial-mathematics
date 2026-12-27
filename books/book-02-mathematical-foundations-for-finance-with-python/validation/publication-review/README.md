@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 12.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 123 of 215 sections.** No chapter has final approval. Next is [12.9, Chapter Project — Exposure Matching Linear Solver](../../chapter-12/12.09-chapter-project-exposure-matching-linear-solver.md).
+**Detailed review covers 124 of 215 sections.** No chapter has final approval. Next is [12.10, Exercises and Applied Problems](../../chapter-12/12.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -1667,15 +1667,27 @@ Reviewed twelve numbered parts and twenty worked answers. Checked the residual d
 | B2-371 · Interpretation | Explained signed exposures for negative targets and the zero-target conventions. Tested both signs at the limit and adjacent floats, including rejection before rounding. |
 | B2-372 · Audit record | Added ordered axes, sensitivity values, units and absolute residuals. Tested incompatible units, missing factors and unordered inputs. Documented the limited scope of acceptance and rejected disabled assertions. |
 
+## Section 12.9
+
+[Lesson and references](../../chapter-12/12.09-chapter-project-exposure-matching-linear-solver.md) · [Checks](../../chapter-12/code/check_section_12_09.py) · [Execution evidence](../../chapter-12/validation/section-12.09.json)
+
+Reviewed eleven numbered parts and twenty answers. Verified pivoting and condition estimation references against LAPACK. Passed eight solver cases, five reporting cases and the V334 worked-answer checks. The additional script in the evidence runs from the chapter code directory. Across all two-by-two integer matrices with entries from −2 to 2, all 129 singular matrices raised numerical failures. The remaining 496 matrices reproduced all 4,464 known allocations. With a test condition limit of 5 and zero factor tolerances, 3,024 passed and 1,440 were rejected as expected.
+
+| Finding | Resolution and evidence |
+|---|---|
+| B2-373 · Failure handling | Distinguished invalid input, a zero pivot, a small nonzero pivot and a completed policy rejection. Verified that the condition limit always applies and both failed checks remain visible. |
+| B2-374 · Audit record | Added ordered axes, sensitivity values, units, draft status and the condition result. Explained the diagnostic status of rejected quantities and verified 16 input orderings. |
+| B2-375 · Boundary coverage | Verified an actual rounding residual of 2⁻⁵⁴ at zero and equal tolerances alongside the existing injected case. Rejected unordered inputs and disabled assertions. |
+
 ## Chapter 12 baseline
 
 [Linux runtime evidence](runtime-ch12.json) · [Strict diagnostics](strict-ch12.txt)
 
-All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.8 cleared 22, 17, 25, 26, 30, 36, 64 and 28 errors respectively. All eight checkers pass strict typing. Sections 12.9–12.10 have 92 outstanding diagnostics and await detailed review.
+All ten section reference scripts passed and all ten labs emitted JSON objects. The ten teaching modules began with 340 strict errors. Sections 12.1–12.9 cleared 22, 17, 25, 26, 30, 36, 64, 28 and 51 errors respectively. All nine checkers pass strict typing. Section 12.10 has 41 outstanding diagnostics and awaits detailed review.
 
     for script in chapter-12/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-12/code/section_12_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-12/code/*section_12_0[12345678].py
+    python -m mypy --strict chapter-12/code/*section_12_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-12/code/section_12_*.py
 
 ## Remaining gates

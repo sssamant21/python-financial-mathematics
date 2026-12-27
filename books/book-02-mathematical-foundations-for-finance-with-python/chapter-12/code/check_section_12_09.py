@@ -1,24 +1,26 @@
 """Independent reference checks for Section 12.9 capstone."""
+from collections.abc import Callable, Sequence
+from itertools import permutations, product
 import math
 from unittest.mock import patch
-from section_12_09 import gaussian_solve
+from section_12_09 import NumericalFailure, Rows, gaussian_solve
 from section_12_09 import ExposureSystem,Vector,finite,evaluate,assessment
 
-def close(a,b,rel=1e-8,abs_tol=1e-8):
+def close(a: float,b: float,rel: float=1e-8,abs_tol: float=1e-8) -> None:
     assert math.isclose(a,b,rel_tol=rel,abs_tol=abs_tol),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception],fn: Callable[..., object],*args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def check_rejection_contract():
+def check_rejection_contract() -> None:
     system=ExposureSystem(("RATE","CREDIT"),("A","B"),((2,1),(1,-1)),"standardized_sensitivity")
     target=Vector(("RATE","CREDIT"),(5,1),"standardized_exposure")
     limits=Vector(("CREDIT","RATE"),(0.25,0.25),"standardized_exposure")
-    def imperfect(rows,rhs,tolerance):
+    def imperfect(rows: Rows,rhs: Sequence[float],tolerance: float) -> tuple[float,...]:
         # Inject an imperfect target solve while retaining actual inverse solves
         # used for condition estimation.
         return (1.75,1.0) if tuple(rhs)==(5,1) else gaussian_solve(rows,rhs,tolerance)
@@ -53,7 +55,48 @@ def check_rejection_contract():
     for condition,pivot in ((0.5,1e-12),(1000,0),(1000,1)):
         rejects(ValueError,evaluate,system,target,limits,condition,pivot)
 
-def run():
+def check_real_decisions() -> None:
+    factors, ids = ("R","C"), ("X","Y")
+    unit = "standardized_sensitivity"
+    exposure = "standardized_exposure"
+    target = Vector(factors,(1,1),exposure)
+    zero = Vector(factors,(0,0),exposure)
+    a = ExposureSystem(factors,ids,((3,0),(0,1)),unit)
+    # The reported 1/3 leaves a nonzero residual without any mock.
+    r = evaluate(a,target,zero)
+    assert r["residual_target_minus_actual"] == {"R":2**-54,"C":0}
+    assert r["reason"] == "factor_tolerance_exceeded" and r["condition_pass"]
+    both = evaluate(a,target,zero,2)
+    assert not both["condition_pass"] and both["factor_pass"] == {"R":False,"C":True}
+    assert both["reason"] == "condition_guardrail_exceeded" and both["decision"] == "REJECT"
+    assert evaluate(a,target,Vector(factors,(2**-54,0),exposure),3)["decision"] == "ACCEPT"
+    assert evaluate(a,zero,zero)["normwise_backward_error_inf"] == 0
+    rejects(TypeError, ExposureSystem, set(factors),ids,a.rows,unit)
+    rejects(TypeError, Vector, "RC",(1,2),exposure)
+    rejects(TypeError, gaussian_solve, a.rows,{1,2},1e-12)
+    rejects(TypeError, gaussian_solve, (b"12",b"34"),(1,2),1e-12)
+    rejects(NumericalFailure, gaussian_solve, ((1,2),(2,4)),(1,2),1e-12)
+    rejects(NumericalFailure, gaussian_solve, ((1,0),(0,1e-12)),(1,1),1e-12)
+    # Nonsymmetric system with a zero leading pivot in the original order.
+    rows = ((0,2),(1,3))
+    orders = tuple(permutations(range(2)))
+    for fi,ii,bi,ti in product(orders,repeat=4):
+        m = ExposureSystem(tuple(factors[i] for i in fi),tuple(ids[j] for j in ii),
+                           tuple(tuple(rows[i][j] for j in ii) for i in fi),unit)
+        b = Vector(tuple(factors[i] for i in bi),tuple((2,5)[i] for i in bi),exposure)
+        t = Vector(tuple(factors[i] for i in ti),tuple((0,0.1)[i] for i in ti),exposure)
+        result = evaluate(m,b,t)
+        assert result["positions"] == {"X":2,"Y":1}
+        assert result["factor_tolerances"] == {"R":0,"C":0.1}
+        assert result["condition_number_inf"] == 10
+        assert result["decision"] == "ACCEPT" and result["draft"]
+        assert result["sensitivities"] == m.rows
+
+
+def run() -> None:
+    if not __debug__:
+        raise RuntimeError("Run checks without -O or -OO")
+    check_real_decisions()
     check_rejection_contract()
     report=assessment()
     ref=report["reference"]
