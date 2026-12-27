@@ -1,0 +1,226 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "14.7",
+  "title": "Low-Rank Approximation",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_14_07.py",
+      "return_code": 0,
+      "report": {
+        "rank_0": {
+          "original": [
+            [
+              4.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "approximation": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "residual": [
+            [
+              4.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "singular_values": [
+            4.0,
+            2.0
+          ],
+          "requested_rank": 0,
+          "actual_rank": 0,
+          "frobenius_error": 4.47213595499958,
+          "spectral_error": 4.0,
+          "retained_squared_energy_fraction": 0.0,
+          "runtime_certified": false
+        },
+        "rank_1": {
+          "original": [
+            [
+              4.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "approximation": [
+            [
+              4.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "residual": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "singular_values": [
+            4.0,
+            2.0
+          ],
+          "requested_rank": 1,
+          "actual_rank": 1,
+          "frobenius_error": 2.0,
+          "spectral_error": 2.0,
+          "retained_squared_energy_fraction": 0.8,
+          "runtime_certified": false
+        },
+        "rank_2": {
+          "original": [
+            [
+              4.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "approximation": [
+            [
+              4.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "residual": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "singular_values": [
+            4.0,
+            2.0
+          ],
+          "requested_rank": 2,
+          "actual_rank": 2,
+          "frobenius_error": 0.0,
+          "spectral_error": 0.0,
+          "retained_squared_energy_fraction": 1.0,
+          "runtime_certified": false
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_14_07.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 14.7 independent reference checks\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/energy-underflow.py",
+      "return_code": 0,
+      "stdout": "1.0 0 0.0 0.0\n1.0 1 0.8 0.8\n1.0 2 1.0 1.0\n2.2227587494850775e-162 0 0.0 0.0\n2.2227587494850775e-162 1 0.8 0.8\n2.2227587494850775e-162 2 1.0 1.0\n2.778448436856347e-163 0 0.0 0.0\n2.778448436856347e-163 1 0.8 0.8\n2.778448436856347e-163 2 1.0 1.0\n2.409919865102884e-181 0 0.0 0.0\n2.409919865102884e-181 1 0.8 0.8\n2.409919865102884e-181 2 1.0 1.0\n5e-324 0 0.0 0.0\n5e-324 1 0.8 0.8\n5e-324 2 1.0 1.0\nscale 0x1.0000000000000p-600 reported shares [0.0, 0.8, 1.0]\nscale 0x0.0p+0 reported shares [null, null, null]\nrank zero normalized errors 2.23606797749979 2.0\nsubnormal units 2 1 Frobenius 2 spectral 2\nsubnormal units 2 2 Frobenius 3 spectral 2\nsubnormal units 3 4 Frobenius 5 spectral 4\nsubnormal units 0 1 Frobenius 1 spectral 1\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/energy-overflow.py",
+      "return_code": 0,
+      "stdout": "0 finite norm 1.7976931348623157e+308 share 0\n1 finite norm 1.7976931348623157e+308 share 0.5\n2 finite norm 0 share 1\n0 rejection: Frobenius error must be finite\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/tied-directions.py",
+      "return_code": 0,
+      "stdout": "coordinate and rotated solutions: rank one, both errors 2, squared energy 4/8\npositions (1, 0) coordinate loss (0, 0, 0) rotated loss (1, -1, 0)\npositions (1, 1) coordinate loss (0, 2, 0) rotated loss (0, 0, 0)\npositions (1, -1) coordinate loss (0, -2, 0) rotated loss (2, -2, 0)\nsecond magnitude 1.9999999999999998 retained axis 0 optimal error 1.9999999999999998\nsecond magnitude 2.0 retained axis 0 optimal error 2.0\nsecond magnitude 2.0000000000000004 retained axis 1 optimal error 2.0\nb 1.9999999999999998 exact 81129638414606681695789005144064/162259276829213345377179500806145 nearest 0.5000000000000001 reported 0.5000000000000001\nb 2.0 exact 1/2 nearest 0.5 reported 0.5\nb 2.0000000000000004 exact 20282409603651679431146506027009/40564819207303349855093757313025 nearest 0.5000000000000001 reported 0.5000000000000001\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "comparisons": {
+    "numpy": "2.3.5",
+    "seed": 147,
+    "rank_cases": 1323,
+    "portfolio_bounds": 64827,
+    "centered_pca": 300,
+    "adjacent_checks": 192
+  },
+  "strict_mypy": "2.5.0 passed sections 14.1 through 14.7 with checkers",
+  "sha256": {
+    "14.07-low-rank-approximation.md": "df5ceba1300ba31a7637a09f9e78cbf406e117dbe8464b88207db4af7d70edc2",
+    "code/section_14_07.py": "72feda683fb2cd891578c603eb957b58aaf639add4354b933b45b650c7b0a472",
+    "code/check_section_14_07.py": "f38033567938ea610ad812f7ea64ab55687b7a82104a9bab60f28e79e2819c3e",
+    "code/section_14_01.py": "b80ce852f89823bda6815811806e2f1885b9ee54d9e0187c9b6dd28cd7b1eff4",
+    "../validation/quadratic-cancellation/energy-underflow.py": "b68ced183b51a56791b4eec4d21fb9f5bb56bfc9543fce952927561e055be042",
+    "../validation/quadratic-cancellation/energy-overflow.py": "31c6f04ab1fc97f23e4d568ff26f19e1d3b79436d243aad76e2b8f56d9e1a38e",
+    "../validation/quadratic-cancellation/tied-directions.py": "54e7a5fa42d0c73c359cc0c9c68107556c19f1c3ee097d58901d4f8a087fe92f"
+  }
+}

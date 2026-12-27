@@ -2,18 +2,34 @@
 import json
 import math
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        result=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside float range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
+from fractions import Fraction
+from typing import TypedDict
+from section_14_01 import Pair, finite as finite
 
-def low_rank_diagonal_exposure(first,second,rank):
+Matrix = tuple[Pair, Pair, Pair]
+
+
+class Report(TypedDict):
+    original: Matrix
+    approximation: Matrix
+    residual: Matrix
+    singular_values: Pair
+    requested_rank: int
+    actual_rank: int
+    frobenius_error: float
+    spectral_error: float
+    retained_squared_energy_fraction: float | None
+    runtime_certified: bool
+
+
+class Assessment(TypedDict):
+    rank_0: Report
+    rank_1: Report
+    rank_2: Report
+    independent_review_completed: bool
+
+
+def low_rank_diagonal_exposure(first: float, second: float, rank: int) -> Report:
     """Best rank-k approximation of ((first,0),(0,second),(0,0)).
 
     Nonnegative diagonal magnitudes; special case, not a general SVD.
@@ -32,26 +48,21 @@ def low_rank_diagonal_exposure(first,second,rank):
     original=((first,0.0),(0.0,second),(0.0,0.0))
     approximation=((a1,0.0),(0.0,a2),(0.0,0.0))
     residual=((first-a1,0.0),(0.0,second-a2),(0.0,0.0))
-    # For extreme nonzero inputs, form the dimensionless energy ratio in
-    # scaled units to avoid overflow or underflow in intermediate squares.
-    scale=max(first,second)
-    divisor=scale if 0<scale<2.0**-510 or scale>=2.0**511 else 1.0
-    def energy(x,y):
-        u,v=x/divisor,y/divisor
-        return finite(math.fsum((u*u,v*v)),"squared energy")
-    squared_total=energy(first,second)
-    squared_kept=energy(a1,a2)
+    # Keep the represented magnitudes exact through division, even near a tie.
+    squared_total = Fraction(first)**2 + Fraction(second)**2
+    squared_kept = Fraction(a1)**2 + Fraction(a2)**2
     frobenius_error=finite(math.hypot(first-a1,second-a2),"Frobenius error")
     spectral_error=finite(max(abs(first-a1),abs(second-a2)),"spectral error")
-    retained_fraction=(squared_kept/squared_total if squared_total>0 else None)
+    retained_fraction=(float(squared_kept/squared_total) if squared_total>0 else None)
     return {"original":original,"approximation":approximation,
-            "residual":residual,"singular_values":tuple(sorted((first,second),reverse=True)),
+            "residual":residual,"singular_values":(max(first,second), min(first,second)),
             "requested_rank":rank,"actual_rank":sum(v>0 for v in (a1,a2)),
             "frobenius_error":frobenius_error,"spectral_error":spectral_error,
             "retained_squared_energy_fraction":retained_fraction,
             "runtime_certified":False}
 
-def assessment():
+
+def assessment() -> Assessment:
     return {"rank_0":low_rank_diagonal_exposure(4,2,0),
             "rank_1":low_rank_diagonal_exposure(4,2,1),
             "rank_2":low_rank_diagonal_exposure(4,2,2),
