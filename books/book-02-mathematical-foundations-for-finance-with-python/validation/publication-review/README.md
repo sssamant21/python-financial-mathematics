@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 135 of 215 sections.** No chapter has final approval. Next is [14.1, Eigenvalues and Eigenvectors](../../chapter-14/14.01-eigenvalues-and-eigenvectors.md).
+**Detailed review covers 136 of 215 sections.** No chapter has final approval. Next is [14.2, Symmetric Matrices and Spectral Decomposition](../../chapter-14/14.02-symmetric-matrices-and-spectral-decomposition.md).
 
 ## Section 1.1
 
@@ -1836,6 +1836,30 @@ All ten reference scripts passed and all ten labs emitted JSON objects. The teac
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/*.py
+
+## Section 14.1
+
+[Lesson](../../chapter-14/14.01-eigenvalues-and-eigenvectors.md) · [Checker](../../chapter-14/code/check_section_14_01.py) · [Evidence](../../chapter-14/validation/section-14.01.json)
+
+Reviewed all ten parts and twenty exercises. Factoring the reference polynomial gives 3 and 1. Direct multiplication verifies the common and spread directions. For comparable units and a covariance interpretation the variance ratio is 3 and the standard deviation ratio is √3. Checked [MIT Lecture 21](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-21-eigenvalues-and-eigenvectors/) and [NumPy’s ordering and vector layout](https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-409 · Null space | Corrected “zero eigenvector” and described collapse to the origin. The eigenspace contains zero, which cannot be an eigenvector. |
+| B2-410 · Direction pairing | For diag(1,1+2^−50) the cutoff returned reversed axes. Scale the diagonal difference and coupling separately from the common shift. Check sign-independent projectors even below the former cutoff. |
+| B2-411 · Determinant | With diagonal (1,1+2^−26) and coupling 1+2^−27 the original report gave zero instead of −2^−54. Round the exact determinant once, flag underflow, reject a lost nonzero root and average represented off-diagonals before rounding. |
+
+Compared descending values with reversed NumPy 2.3.5 eigh results for every integer triple (a,b,d) in [−5,5]³, plus 200 standard normal triples per power of two with exponents −400, −100, 0, 100 and 400 in that order using default_rng(1401). Rows were (a,b) and (b,d). Maximum absolute eigenvalue difference and maximum entry of AV−VΛ divided by the largest absolute input entry (one for zero) were below 6e−16. Maximum absolute entry of VᵀV−I was below 5e−16. Threshold 1e−13. Both optimized modes refused to run the section checker. These tests do not guarantee relative accuracy for tiny roots or stable directions under perturbations.
+
+## Chapter 14 baseline
+
+[Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
+
+Ten labs emitted JSON and ten section checks plus seven supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. The remaining 112 diagnostics span Sections 14.2–14.10, which await detailed review.
+
+    for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict --no-incremental chapter-14/code/*14_01.py
+    python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates
 

@@ -3,8 +3,29 @@ import json
 import math
 from fractions import Fraction
 
-def finite(value,name):
-    if type(value) not in (int,float):
+from collections.abc import Iterable
+from typing import TypedDict
+
+Pair = tuple[float, float]
+
+
+class Report(TypedDict):
+    eigenvalues: Pair
+    eigenvectors: tuple[Pair, Pair]
+    eigenpair_residual_norms: Pair
+    trace: float
+    determinant: float
+    determinant_underflow: bool
+    runtime_certified: bool
+
+
+class Assessment(TypedDict):
+    reference: Report
+    independent_review_completed: bool
+
+
+def finite(value: object, name: str) -> float:
+    if type(value) is not int and type(value) is not float:
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
         result=float(value)
@@ -14,7 +35,7 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def eigenpairs_symmetric_2x2(matrix):
+def eigenpairs_symmetric_2x2(matrix: Iterable[Iterable[object]]) -> Report:
     try:
         rows=tuple(tuple(row) for row in matrix)
     except TypeError as exc:
@@ -26,7 +47,12 @@ def eigenpairs_symmetric_2x2(matrix):
     scale=max(1.0,abs(a),abs(b),abs(c),abs(d))
     if abs(b-c)>1e-12*scale:
         raise ValueError("matrix must be symmetric")
-    off=(b+c)/2
+    off = float((Fraction(b) + Fraction(c)) / 2)
+    determinant_exact = Fraction(a)*Fraction(d) - Fraction(off)**2
+    try:
+        determinant = float(determinant_exact)
+    except OverflowError as exc:
+        raise ValueError("determinant outside float range") from exc
     # Scale first to limit overflow in the eigenvalue gap calculation.
     scale=max(abs(a),abs(off),abs(d))
     if scale==0:
@@ -43,20 +69,26 @@ def eigenpairs_symmetric_2x2(matrix):
                    "eigenvalue")
         # Exact arithmetic on represented entries prevents determinant product
         # overflow/underflow and cancellation before recovering the other root.
-        determinant_exact=Fraction(a)*Fraction(d)-Fraction(off)*Fraction(off)
         try:
             other=float(determinant_exact/Fraction(far)) if far else 0.0
         except OverflowError as exc:
             raise ValueError("eigenvalue outside float range") from exc
-        values=tuple(sorted((far,finite(other,"eigenvalue")),reverse=True))
-        if gap<=1e-14*max(1.0,abs(aa),abs(dd)):
-            vectors=((1.0,0.0),(0.0,1.0))
+        if determinant_exact and other == 0:
+            raise ValueError("nonzero eigenvalue rounds to zero")
+        values = (max(far, other), min(far, other))
+        # Remove the common diagonal shift before scaling the direction.
+        delta = Fraction(a) - Fraction(d)
+        size = max(abs(delta), abs(Fraction(off)))
+        if not size:
+            vectors = ((1.0, 0.0), (0.0, 1.0))
         else:
-            # For a symmetric matrix, a stable eigenvector can be selected
-            # from the larger component of (off, lambda-a) or (lambda-d, off).
-            x,y=(bb,0.5*(dd-aa+gap))
-            if abs(x)+abs(y)<abs(0.5*(aa-dd+gap))+abs(bb):
-                x,y=(0.5*(aa-dd+gap),bb)
+            difference = float(delta / size)
+            coupling = float(Fraction(off) / size)
+            length = math.hypot(difference, 2*coupling)
+            if difference >= 0:
+                x, y = 0.5*(length + difference), coupling
+            else:
+                x, y = coupling, 0.5*(length - difference)
             norm=math.hypot(x,y)
             if norm==0:
                 raise ValueError("could not construct eigenvector")
@@ -70,12 +102,13 @@ def eigenpairs_symmetric_2x2(matrix):
             (a*x+off*y)-eigenvalue*x,
             (off*x+d*y)-eigenvalue*y))
     return {"eigenvalues":values,"eigenvectors":vectors,
-            "eigenpair_residual_norms":tuple(residuals),
+            "eigenpair_residual_norms":(finite(residuals[0],"residual"), finite(residuals[1],"residual")),
             "trace":finite(a+d,"trace"),
-            "determinant":finite(a*d-off*off,"determinant"),
+            "determinant":determinant,
+            "determinant_underflow":bool(determinant_exact) and determinant == 0,
             "runtime_certified":False}
 
-def assessment():
+def assessment() -> Assessment:
     return {"reference":eigenpairs_symmetric_2x2(((2,1),(1,2))),
             "independent_review_completed":False}
 

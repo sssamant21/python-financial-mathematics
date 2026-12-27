@@ -21,7 +21,7 @@ def run():
             pass
         else:
             raise AssertionError("malformed iterator accepted")
-    # The unresolved-gap fallback has a small but nonzero reconstruction error.
+    # Rounding the rotated eigenbasis produces a tiny reconstruction error.
     # Decimal sums squared represented differences without float underflow.
     for scale in (1.0,1e-100,1e-200):
         off=scale*1e-15
