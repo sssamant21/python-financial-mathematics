@@ -1,6 +1,6 @@
 # Chapter 13 — Vector Spaces, Projections, and Least Squares
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 13.1–13.4.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 13.1–13.5.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -10,7 +10,7 @@
 | 13.2 | [Independence, Bases, and Dimension](13.02-independence-bases-and-dimension.md) | Draft — examples validated |
 | 13.3 | [Column Space and Null Space](13.03-column-space-and-null-space.md) | Draft — examples validated |
 | 13.4 | [Orthogonal Projection onto a Subspace](13.04-orthogonal-projection-onto-a-subspace.md) | Draft — examples validated |
-| 13.5 | [Least-Squares Objectives](13.05-least-squares-objectives.md) | Draft — Linux script passed, detailed review pending |
+| 13.5 | [Least-Squares Objectives](13.05-least-squares-objectives.md) | Draft — examples validated |
 | 13.6 | [QR Factorization and Stable Solvers](13.06-qr-factorization-and-stable-solvers.md) | Draft — Linux script passed, detailed review pending |
 | 13.7 | [Weighted Least Squares and Units](13.07-weighted-least-squares-and-units.md) | Draft — Linux script passed, detailed review pending |
 | 13.8 | [Rank Deficiency and Regularization](13.08-rank-deficiency-and-regularization.md) | Draft — Linux script passed, detailed review pending |
@@ -46,6 +46,7 @@
 
 - [Least-squares objectives lab](code/section_13_05.py)
 - [Independent reference checks](code/check_section_13_05.py)
+- [Runtime evidence](validation/section-13.05.json)
 
 ## Section 13.4 companion material
 
@@ -73,6 +74,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) found 99 remaining errors in Sections 13.5–13.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) found 80 remaining errors in Sections 13.6–13.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 13.5, Least-Squares Objectives](13.05-least-squares-objectives.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 13.6, QR Factorization and Stable Solvers](13.06-qr-factorization-and-stable-solvers.md) · [Section tracker](../validation/publication-review/sections.md)

@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 129 of 215 sections.** No chapter has final approval. Next is [13.5, Least-Squares Objectives](../../chapter-13/13.05-least-squares-objectives.md).
+**Detailed review covers 130 of 215 sections.** No chapter has final approval. Next is [13.6, QR Factorization and Stable Solvers](../../chapter-13/13.06-qr-factorization-and-stable-solvers.md).
 
 ## Section 1.1
 
@@ -1749,15 +1749,27 @@ Reviewed all 11 parts and 20 answers. Checked the line and column-space formulas
 | B2-389 · Range and ordering | Two target entries of 1e308 overflowed the intermediate sum along (1, 1). Scaling could also erase a small component. Use rational intermediates and reject unreportable outputs and unordered data. |
 | B2-390 · Feasibility | Explained the zero-residual case, the nearest-point proof and the distinction between the rejected minimizer and feasible quantities from 3.45 to 3.5. |
 
+## Section 13.5
+
+[Lesson](../../chapter-13/13.05-least-squares-objectives.md) · [Tests](../../chapter-13/code/check_section_13_05.py) · [Evidence](../../chapter-13/validation/section-13.05.json)
+
+Reviewed all 12 parts and 20 answers. Checked projection and minimum-norm conventions against MIT and NumPy. Derived the objective increment and verified the constrained minimum at 3.45 with loss 0.10625. Recovered each quadratic from objective samples at −1, 0 and 1 for 26 nonzero three-factor directions and 27 targets over {−1, 0, 1}. All 702 optima and losses passed. Compared exposures, residuals and decisions to Section 13.4 for the same cases. Both optimized modes refuse to run the checker.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-391 · Policy boundary | Rounding before subtraction failed CREDIT at 0.2. Compare limits and compute the gradient at the exact optimum for represented inputs. Test both adjacent lower limits. |
+| B2-392 · Numerical range | A residual of 1.5e154 overflowed before halving its square. A residual of 1e−200 produced a zero objective. Rational intermediates preserve representable results and reject unreportable outputs. |
+| B2-393 · Input assumptions | A shared unit flag could not represent mismatched declarations. Added independent target and limit declarations, ordered input checks and regression tests. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. All four checkers pass strict typing. Sections 13.5–13.10 have 99 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. All five checkers pass strict typing. Sections 13.6–13.10 have 80 outstanding diagnostics and await detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[1234].py
+    python -m mypy --strict chapter-13/code/*section_13_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates
