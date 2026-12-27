@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 133 of 215 sections.** No chapter has final approval. Next is [13.9, Chapter Project — Least-Squares Replication Analyzer](../../chapter-13/13.09-chapter-project-least-squares-replication-analyzer.md).
+**Detailed review covers 134 of 215 sections.** No chapter has final approval. Next is [13.10, Exercises and Applied Problems](../../chapter-13/13.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -1801,15 +1801,29 @@ Reviewed all 12 parts and 20 answers. Verified the Hessian, generalized penalty 
 | B2-401 · Policy decisions | With penalty 1e−16, subtracting rounded exposures passed zero limits. Evaluate the loss, gradient and limits before rounding. Record the exact common position and reject unreportable losses. |
 | B2-402 · Test coverage | A monotonic sweep could miss incorrect coefficients. Added independent determinant and QR comparisons, rank checks, inclusive boundary cases, adjacent lower limits, invalid units and optimized-mode guards. |
 
+## Section 13.9
+
+[Project](../../chapter-13/13.09-chapter-project-least-squares-replication-analyzer.md) · [Tests](../../chapter-13/code/check_section_13_09.py) · [Evidence](../../chapter-13/validation/section-13.09.json)
+
+Checked all ten project answers, the projection and gradient, agreement with 13.6, and the hard-limit decision. Independently derived the weighted projection using the plane normal. Checked 27 targets over {−1, 0, 1} and 27 scale triples over {0.5, 1, 2}, then repeated all 729 cases with conversion factors (8, 1/4, 2). Both optimized modes refuse to run the checker.
+
+Compared 300 additional systems with NumPy 2.3.5 reduced SVD. Using default_rng(139), drew 100 matrices and targets from the standard normal for each shape (3,2), (5,3), (8,4), drawing scale exponents uniformly from integers −2 through 2 after each target and using powers of two. Scaled both matrix and target by row division. Maximum Euclidean position error divided by max(1, reference norm) was below 7.2e−15. Objectives agreed within relative tolerance 1e−10 and absolute tolerance 1e−12.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-403 · Limit decisions | Multiplying the reported approximation of one third by 3 erased a residual of 2^−54. Evaluate limits before rounding at returned positions. Test zero, equality and the adjacent lower limit. |
+| B2-404 · Scaling and units | Dividing 1e−200 by 1e200 silently lost a target. Reject unreportable transformations, check original column rank and validate separate unit declarations. |
+| B2-405 · Reproducibility | Record ordered labels, sensitivities, target, scales, limits and pivot tolerance. Added a feasible alternative to the rejected reference solution, conversion tests and reordered inputs. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. Section 13.7 cleared 21 directly and one more in 13.10. Section 13.8 cleared 18 directly and one more in 13.10. All eight checkers pass strict typing. Sections 13.9–13.10 have 11 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. Section 13.5 cleared 19. Section 13.6 cleared 17 directly and its typed exports cleared ten diagnostics in 13.9 and one in 13.10. Section 13.7 cleared 21 directly and one more in 13.10. Section 13.8 cleared 18 directly and one more in 13.10. Section 13.9 cleared eight directly and one more in 13.10. All nine checkers pass strict typing. Section 13.10 has two outstanding diagnostics and awaits detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[12345678].py
+    python -m mypy --strict chapter-13/code/*section_13_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates

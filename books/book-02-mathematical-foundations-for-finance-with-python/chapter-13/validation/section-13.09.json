@@ -1,0 +1,125 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "13.9",
+  "title": "Chapter Project \u2014 Least-Squares Replication Analyzer",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_13_09.py",
+      "return_code": 0,
+      "report": {
+        "reference": {
+          "factors": [
+            "RATE",
+            "CREDIT",
+            "LIQUIDITY"
+          ],
+          "instruments": [
+            "BOND_A",
+            "BOND_B"
+          ],
+          "sensitivities": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0
+            ]
+          ],
+          "target": {
+            "RATE": 2.0,
+            "CREDIT": 3.0,
+            "LIQUIDITY": 6.0
+          },
+          "scales": {
+            "RATE": 1.0,
+            "CREDIT": 1.0,
+            "LIQUIDITY": 1.0
+          },
+          "hard_limits": {
+            "RATE": 0.4,
+            "CREDIT": 0.4,
+            "LIQUIDITY": 0.25
+          },
+          "positions": {
+            "BOND_A": 2.3333333333333335,
+            "BOND_B": 3.3333333333333335
+          },
+          "achieved": {
+            "RATE": 2.3333333333333335,
+            "CREDIT": 3.3333333333333335,
+            "LIQUIDITY": 5.666666666666667
+          },
+          "residual_target_minus_achieved": {
+            "RATE": -0.3333333333333335,
+            "CREDIT": -0.3333333333333335,
+            "LIQUIDITY": 0.33333333333333304
+          },
+          "standardized_residual": {
+            "RATE": -0.3333333333333335,
+            "CREDIT": -0.3333333333333335,
+            "LIQUIDITY": 0.33333333333333304
+          },
+          "weighted_objective": 0.16666666666666666,
+          "weighted_gradient": {
+            "BOND_A": 4.440892098500626e-16,
+            "BOND_B": 4.440892098500626e-16
+          },
+          "gradient_underflow": [],
+          "factor_units": {
+            "RATE": "standardized_exposure",
+            "CREDIT": "standardized_exposure",
+            "LIQUIDITY": "standardized_exposure"
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": true,
+            "LIQUIDITY": false
+          },
+          "decision": "REJECT",
+          "solver": "educational_householder_qr",
+          "relative_tolerance": 1e-12,
+          "runtime_certified": false
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_13_09.py",
+      "stdout": "PASS: Section 13.9 project acceptance checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "project_answers_reviewed": 10,
+    "weighted_cases": 729,
+    "unit_conversions": 729,
+    "numpy_svd_cases": 300,
+    "numpy_version": "2.3.5",
+    "seed": 139,
+    "max_scaled_position_error": 7.166999850325784e-15,
+    "threshold_cases": 3,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 13.1 through 13.9 and their checkers"
+  },
+  "sha256": {
+    "code/section_13_02.py": "0b465c30038a89b050a04fd794fc5107982c3699a3a0838a620469b4b480aefb",
+    "code/section_13_06.py": "4caf74a2352a240c15efcad5f850931c50a0ee6704191529222e64294f5f7025",
+    "13.09-chapter-project-least-squares-replication-analyzer.md": "ce455e23eb06758e3d6e7e086ddf9a45858c7316386b32c9e73ed7fd2ad086fd",
+    "code/section_13_09.py": "aeb783590894a255aedea6df5083df8ca4cd1a0201f533d32626651875791638",
+    "code/check_section_13_09.py": "33a2d556bb96686a01ce8bf2742bfc38ec60be6d63b2443e799cb260d29a0ada"
+  }
+}

@@ -1,6 +1,6 @@
 # Chapter 13 — Vector Spaces, Projections, and Least Squares
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 13.1–13.8.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 13.1–13.9.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -14,7 +14,7 @@
 | 13.6 | [QR Factorization and Stable Solvers](13.06-qr-factorization-and-stable-solvers.md) | Draft — examples validated |
 | 13.7 | [Weighted Least Squares and Units](13.07-weighted-least-squares-and-units.md) | Draft — examples validated |
 | 13.8 | [Rank Deficiency and Regularization](13.08-rank-deficiency-and-regularization.md) | Draft — examples validated |
-| 13.9 | [Chapter Project — Least-Squares Replication Analyzer](13.09-chapter-project-least-squares-replication-analyzer.md) | Draft — Linux script passed, detailed review pending |
+| 13.9 | [Chapter Project — Least-Squares Replication Analyzer](13.09-chapter-project-least-squares-replication-analyzer.md) | Draft — examples validated |
 | 13.10 | [Exercises and Applied Problems](13.10-exercises-and-applied-problems.md) | Draft — Linux script passed, detailed review pending |
 
 ## Section 13.10 companion material
@@ -26,6 +26,7 @@
 
 - [Replication analyzer project](code/section_13_09.py)
 - [Independent project acceptance checks](code/check_section_13_09.py)
+- [Runtime evidence](validation/section-13.09.json)
 
 ## Section 13.8 companion material
 
@@ -77,6 +78,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) found 11 remaining errors in Sections 13.9–13.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) found two remaining errors in Section 13.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 13.9, Chapter Project — Least-Squares Replication Analyzer](13.09-chapter-project-least-squares-replication-analyzer.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 13.10, Exercises and Applied Problems](13.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
