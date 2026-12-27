@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–12 and Section 13.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–12 and Sections 13.1–13.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 12.9 | [Chapter Project — Exposure Matching Linear Solver](../../chapter-12/12.09-chapter-project-exposure-matching-linear-solver.md) | [Pass](../../chapter-12/code/check_section_12_09.py) | Pass | [Revised and checked](README.md#section-129) |
 | 12.10 | [Exercises and Applied Problems](../../chapter-12/12.10-exercises-and-applied-problems.md) | [Pass](../../chapter-12/code/check_section_12_10.py) | Pass | [Revised and checked](README.md#section-1210) |
 | 13.1 | [Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md) | [Pass](../../chapter-13/code/check_section_13_01.py) | Pass | [Revised and checked](README.md#section-131) |
-| 13.2 | [Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md) | [Pass](../../chapter-13/code/check_section_13_02.py) | 20 | Pending |
+| 13.2 | [Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md) | [Pass](../../chapter-13/code/check_section_13_02.py) | Pass | [Revised and checked](README.md#section-132) |
 | 13.3 | [Column Space and Null Space](../../chapter-13/13.03-column-space-and-null-space.md) | [Pass](../../chapter-13/code/check_section_13_03.py) | 30 | Pending |
 | 13.4 | [Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md) | [Pass](../../chapter-13/code/check_section_13_04.py) | 22 | Pending |
 | 13.5 | [Least-Squares Objectives](../../chapter-13/13.05-least-squares-objectives.md) | [Pass](../../chapter-13/code/check_section_13_05.py) | 19 | Pending |

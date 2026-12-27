@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 126 of 215 sections.** No chapter has final approval. Next is [13.2, Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md).
+**Detailed review covers 127 of 215 sections.** No chapter has final approval. Next is [13.3, Column Space and Null Space](../../chapter-13/13.03-column-space-and-null-space.md).
 
 ## Section 1.1
 
@@ -1713,15 +1713,27 @@ Reviewed eleven numbered parts and twenty worked answers. Checked span and colum
 | B2-380 · Long-only feasibility | An identity system accepted a quantity of −1e−12. Check signs before rounding and use the direction of each nonzero generator for collinear columns. Tested opposite rays and the zero target. |
 | B2-381 · Numerical range | A diagonal system scaled by 1e−200 raised division by zero. Rational products now handle tiny and large scales. Reject unreportable quantities and unordered inputs. |
 
+## Section 13.2
+
+[Lesson](../../chapter-13/13.02-independence-bases-and-dimension.md) · [Tests](../../chapter-13/code/check_section_13_02.py) · [Evidence](../../chapter-13/validation/section-13.02.json)
+
+Reviewed all 12 parts and 20 answers against the pivot argument and the linked MIT and NumPy references. Checked rank and original pivot choices by minors for all 729 two-by-three matrices over {−1, 0, 1}. Verified 21 allocations in each of six column orders (126 comparisons). The checker rejects both optimized modes.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-382 · Basis selection | A diagonal matrix with entries 1 and 1e−14 lost its second direction. The rank and basis now use exact dependencies of represented floats. The separate numerical_rank field reports a scale-dependent estimate. |
+| B2-383 · Arithmetic and labels | Elimination overflowed at scale 1e308 and two tiny products rounded away before summation. Use rational intermediates, round totals once, check range and require ordered inputs. |
+| B2-384 · Exposure dimension and allocation | Two factors bound dimension from above. Exercise 14 now uses three nonzero quantities (1, 1, ½). Both allocations yield (5, 1), but only this one meets the example cap on A. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Section 13.1 cleared 20 errors and its checker passes strict typing. Sections 13.2–13.10 have 171 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Both checkers pass strict typing. Sections 13.3–13.10 have 151 outstanding diagnostics and await detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_01.py
+    python -m mypy --strict chapter-13/code/*section_13_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates

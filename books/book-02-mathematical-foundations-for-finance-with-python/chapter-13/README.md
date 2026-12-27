@@ -1,13 +1,13 @@
 # Chapter 13 — Vector Spaces, Projections, and Least Squares
 
-**Manuscript status** — All ten sections are drafts. Detailed review covers Section 13.1.
+**Manuscript status** — All ten sections are drafts. Detailed review covers Sections 13.1–13.2.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|
 | 13.1 | [Span and Linear Combinations](13.01-span-and-linear-combinations.md) | Draft — examples validated |
-| 13.2 | [Independence, Bases, and Dimension](13.02-independence-bases-and-dimension.md) | Draft — Linux script passed, detailed review pending |
+| 13.2 | [Independence, Bases, and Dimension](13.02-independence-bases-and-dimension.md) | Draft — examples validated |
 | 13.3 | [Column Space and Null Space](13.03-column-space-and-null-space.md) | Draft — Linux script passed, detailed review pending |
 | 13.4 | [Orthogonal Projection onto a Subspace](13.04-orthogonal-projection-onto-a-subspace.md) | Draft — Linux script passed, detailed review pending |
 | 13.5 | [Least-Squares Objectives](13.05-least-squares-objectives.md) | Draft — Linux script passed, detailed review pending |
@@ -61,6 +61,7 @@
 
 - [Basis and dimension lab](code/section_13_02.py)
 - [Independent reference checks](code/check_section_13_02.py)
+- [Runtime evidence](validation/section-13.02.json)
 
 ## Section 13.1 companion material
 
@@ -70,6 +71,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) found 171 remaining errors in Sections 13.2–13.10. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) found 151 remaining errors in Sections 13.3–13.10. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 13.2, Independence, Bases, and Dimension](13.02-independence-bases-and-dimension.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Section 13.3, Column Space and Null Space](13.03-column-space-and-null-space.md) · [Section tracker](../validation/publication-review/sections.md)
