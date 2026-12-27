@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 13.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 128 of 215 sections.** No chapter has final approval. Next is [13.4, Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md).
+**Detailed review covers 129 of 215 sections.** No chapter has final approval. Next is [13.5, Least-Squares Objectives](../../chapter-13/13.05-least-squares-objectives.md).
 
 ## Section 1.1
 
@@ -1737,15 +1737,27 @@ Reviewed 11 parts and 20 answers. Checked the free-variable construction and aff
 | B2-386 · Missing membership test | The assessment checked rank alone. Added augmented-system checks for (3, 6), (3, 7) and a one-step floating-point perturbation of (3, 6). Explained the contradiction and long-only interval. |
 | B2-387 · Arithmetic and input validation | Reused Section 13.2 ordered input checks and exact product accumulation. Tested overflow cancellation, out-of-range basis entries, invalid targets and unordered labels. |
 
+## Section 13.4
+
+[Lesson](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md) · [Tests](../../chapter-13/code/check_section_13_04.py) · [Evidence](../../chapter-13/validation/section-13.04.json)
+
+Reviewed all 11 parts and 20 answers. Checked the line and column-space formulas against MIT and the least-squares interpretation against NumPy. Confirmed the example target and redundant columns from Section 13.3. Independently computed residuals along the perpendicular direction for 48 nonzero integer directions and 49 targets in [−3, 3]² (2,352 cases). Checked permutations, sign, extreme scales, invalid shapes, labels and units. Both optimized modes refuse to run the checker.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-388 · Limit decisions | Subtracting rounded projections rejected CREDIT at 0.2 and accepted RATE one float below 0.4. Compare absolute rational residuals to represented limits before rounding. |
+| B2-389 · Range and ordering | Two target entries of 1e308 overflowed the intermediate sum along (1, 1). Scaling could also erase a small component. Use rational intermediates and reject unreportable outputs and unordered data. |
+| B2-390 · Feasibility | Explained the zero-residual case, the nearest-point proof and the distinction between the rejected minimizer and feasible quantities from 3.45 to 3.5. |
+
 ## Chapter 13 baseline
 
 [Linux runtime evidence](runtime-ch13.json) · [Strict diagnostics](strict-ch13.txt)
 
-All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. All three checkers pass strict typing. Sections 13.4–13.10 have 121 outstanding diagnostics and await detailed review.
+All ten reference scripts passed and all ten labs emitted JSON objects. The teaching modules began with 191 strict errors. Sections 13.1 and 13.2 each cleared 20 errors. Section 13.3 cleared 30. Section 13.4 cleared 22. All four checkers pass strict typing. Sections 13.5–13.10 have 99 outstanding diagnostics and await detailed review.
 
     for script in chapter-13/code/check_section_*.py; do python -B "$script" || exit 1; done
     for script in chapter-13/code/section_13_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-13/code/*section_13_0[123].py
+    python -m mypy --strict chapter-13/code/*section_13_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-13/code/section_13_*.py
 
 ## Remaining gates

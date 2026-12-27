@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–12 and Sections 13.1–13.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–12 and Sections 13.1–13.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -134,7 +134,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 13.1 | [Span and Linear Combinations](../../chapter-13/13.01-span-and-linear-combinations.md) | [Pass](../../chapter-13/code/check_section_13_01.py) | Pass | [Revised and checked](README.md#section-131) |
 | 13.2 | [Independence, Bases, and Dimension](../../chapter-13/13.02-independence-bases-and-dimension.md) | [Pass](../../chapter-13/code/check_section_13_02.py) | Pass | [Revised and checked](README.md#section-132) |
 | 13.3 | [Column Space and Null Space](../../chapter-13/13.03-column-space-and-null-space.md) | [Pass](../../chapter-13/code/check_section_13_03.py) | Pass | [Revised and checked](README.md#section-133) |
-| 13.4 | [Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md) | [Pass](../../chapter-13/code/check_section_13_04.py) | 22 | Pending |
+| 13.4 | [Orthogonal Projection onto a Subspace](../../chapter-13/13.04-orthogonal-projection-onto-a-subspace.md) | [Pass](../../chapter-13/code/check_section_13_04.py) | Pass | [Revised and checked](README.md#section-134) |
 | 13.5 | [Least-Squares Objectives](../../chapter-13/13.05-least-squares-objectives.md) | [Pass](../../chapter-13/code/check_section_13_05.py) | 19 | Pending |
 | 13.6 | [QR Factorization and Stable Solvers](../../chapter-13/13.06-qr-factorization-and-stable-solvers.md) | [Pass](../../chapter-13/code/check_section_13_06.py) | 17 | Pending |
 | 13.7 | [Weighted Least Squares and Units](../../chapter-13/13.07-weighted-least-squares-and-units.md) | [Pass](../../chapter-13/code/check_section_13_07.py) | 21 | Pending |
