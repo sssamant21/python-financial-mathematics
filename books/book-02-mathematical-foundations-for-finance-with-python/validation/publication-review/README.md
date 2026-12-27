@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 140 of 215 sections.** No chapter has final approval. Next is [14.6, Singular Value Decomposition](../../chapter-14/14.06-singular-value-decomposition.md).
+**Detailed review covers 141 of 215 sections.** No chapter has final approval. Next is [14.7, Low-Rank Approximation](../../chapter-14/14.07-low-rank-approximation.md).
 
 ## Section 1.1
 
@@ -1909,14 +1909,28 @@ Tested all 2,197 symmetric matrices with integer entries in [−6,6]. Section 14
 
 NumPy 2.3.5 default_rng(145) generated 100 standard normal 2×2 matrices M per exponent −400, −100, 0, 100, 400, drawing a standard normal RHS after each matrix. Scaled MMᵀ+I and RHS by the same power of two and copied upper to lower. Against numpy.linalg.cholesky and solve, maximum relative Frobenius factor error was below 1.83e−16 and maximum solution error divided by max(1, reference norm) below 4.91e−16. Both passed 1e−13. Both optimized modes refused the checker.
 
+## Section 14.6
+
+[Lesson](../../chapter-14/14.06-singular-value-decomposition.md) · [Checker](../../chapter-14/code/check_section_14_06.py) · [Evidence](../../chapter-14/validation/section-14.06.json)
+
+Reviewed all 11 parts, 20 answers and both assessment cases. The reference positions (2,2) give loss 12.5. Removing the second exposure leaves a family (2,t) with loss 20.5 and minimum norm at t=0. Checked [NumPy SVD](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html) and [pseudoinverse cutoff](https://numpy.org/doc/stable/reference/generated/numpy.linalg.pinv.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-424 · Dimensions and geometry | Corrected the lab dimensions to 3×2, the extra Gram zeros for wide matrices, and the image of the unit ball. Clarified that singular symmetric matrices still admit diagonalization. |
+| B2-425 · Truncation and factor order | Distinguished the original pseudoinverse from a truncated solve. Added explicit factor-order magnitudes and reconstruction. Updated the QR comparison to require the current dependent-column error. |
+| B2-426 · Rounding and range | A target of one at exposure three lost a residual of 2^−54. A residual of 1.5e154 overflowed before halving. Compute from represented positions with exact fractions, flag objective underflow and verify against Decimal arithmetic. |
+
+Used all integer triples (first, second, tolerance) from 0 through 4 and all integer target triples from −2 through 2. Across 15,625 cases, including 6,875 rank-zero, 5,000 rank-one and 3,750 rank-two cases, compared singular values and positions with NumPy 2.3.5 reduced SVD and pinv using rcond = tolerance / max(first,second,1). Position errors were zero. Maximum absolute residual and loss differences were below 1.12e−16 and 1.24e−32. The comparison threshold was 1e−13. Independently doubled map, target and tolerance in every case, preserving positions and rank and quadrupling the objective. Both optimized modes refused the checker. The Chapter 13 QR comparison passed.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. The remaining 59 diagnostics span Sections 14.6–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. The remaining 39 diagnostics span Sections 14.7–14.10, which await detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[12345].py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[123456].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates
