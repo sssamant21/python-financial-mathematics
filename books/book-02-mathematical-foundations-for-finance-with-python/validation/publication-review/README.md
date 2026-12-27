@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 137 of 215 sections.** No chapter has final approval. Next is [14.3, Quadratic Forms](../../chapter-14/14.03-quadratic-forms.md).
+**Detailed review covers 138 of 215 sections.** No chapter has final approval. Next is [14.4, Positive Definite and Semidefinite Matrices](../../chapter-14/14.04-positive-definite-and-semidefinite-matrices.md).
 
 ## Section 1.1
 
@@ -1865,14 +1865,28 @@ Reviewed all 11 parts, twenty answers and the applied assessment. The projectors
 
 Checked all 1,331 symmetric integer matrices with entries in [−5,5] against every integer vector in [−2,2]². Compared 33,275 direct products and scalar reports to exact integer arithmetic. With NumPy 2.3.5, set Q to the transposed vector array and z to Qᵀx. Checked Q(λ ⊙ z) and zᵀ(λ ⊙ z) against the same integers with absolute tolerance 1e−12. Maximum absolute errors were below 7.2e−15 and 2.9e−14. Checked the reported Frobenius norm against NumPy with relative tolerance 1e−14 and zero absolute tolerance. Both optimized modes refused the checker. Five additional validation probes passed, including cancellation, overflow and signed underflow. Run their recorded commands from chapter-14.
 
+## Section 14.3
+
+[Lesson](../../chapter-14/14.03-quadratic-forms.md) · [Checker](../../chapter-14/code/check_section_14_03.py) · [Evidence](../../chapter-14/validation/section-14.03.json)
+
+Reviewed all 12 parts, 20 answers and the assessment. The diagonal contributions 8 and 2 plus interaction 4 agree with the spectral sum 27/2 + 1/2. The gradient is (10,8), the Hessian is twice the matrix, and doubling the vector gives 56. Consulted [MIT on quadratic functions and derivatives](https://ocw.mit.edu/courses/15-084j-nonlinear-programming-spring-2004/8a2f7cda0c6c448c17e8a8272697f55c_lec4_quad_form.pdf), [MOSEK on portfolio variance](https://docs.mosek.com/portfolio-cookbook/markowitz.html) and [NumPy matrix multiplication](https://numpy.org/doc/stable/reference/generated/numpy.matmul.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-415 · Derivation | Proved the skew term vanishes, derived the gradient from the linear perturbation and identified directional curvature as twice the eigenvalue. |
+| B2-416 · Variance | Distinguished the population identity for fixed weights from an estimate. Reused the 14.9 inputs to verify estimated variance 0.0336 and annualized volatility 18.33%. |
+| B2-417 · Verification | Added the promised centered differences, Hessian checks, signed scaling and exact symmetry tests. Verified that changing the skew part alters the product but preserves the scalar using 14.2. |
+
+Used all integer tuples (a,b,d,x,y) in [−3,3]⁵ with rows (a,b),(b,d). In all 16,807 cases the scalar, polynomial, product, gradient and Hessian matched direct integer arithmetic, and Section 14.2 agreed on the scalar and product. Summing eigenvalues times squared projections with math.fsum gave maximum absolute error 2.85e−14 or less against a 1e−12 limit. Four additional scripts checked cancellation, output range, directional derivatives and cross-section agreement. Both optimized modes refused the checker.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. The remaining 105 diagnostics span Sections 14.3–14.10, which await detailed review.
+Ten labs emitted JSON and ten section checks plus eight supplementary checks passed. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. The remaining 91 diagnostics span Sections 14.4–14.10, which await detailed review.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[12].py
+    python -m mypy --strict --no-incremental chapter-14/code/*14_0[123].py
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
 
 ## Remaining gates
