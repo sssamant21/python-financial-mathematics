@@ -3,7 +3,7 @@ import math
 from fractions import Fraction as F
 from section_14_05 import cholesky_2x2, solve_2x2
 
-def run():
+def run() -> None:
     for scale in (1.0, 2.0**40, 2.0**-40):
         for delta in (2.0**-20, 2.0**-40, 2.0**-52):
             matrix = ((scale,scale),(scale,scale*(1+delta)))

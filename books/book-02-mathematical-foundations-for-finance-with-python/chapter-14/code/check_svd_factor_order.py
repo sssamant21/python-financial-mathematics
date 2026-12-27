@@ -2,7 +2,7 @@
 from decimal import Decimal, localcontext
 from section_14_06 import diagonal_exposure_svd
 
-def run():
+def run() -> None:
     count = 0
     for first,second in ((3,2),(2,3),(2,2),(3,0),(0,3),(0,0)):
         for tolerance in (0.0,2.0):

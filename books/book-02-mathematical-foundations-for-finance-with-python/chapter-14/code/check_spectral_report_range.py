@@ -3,11 +3,11 @@ from decimal import Decimal, localcontext
 import math
 from section_14_02 import decompose
 
-def run():
+def run() -> None:
     # Section 14.2 delegates to Section 14.1, so retain the corrected tiny roots.
     for sign in (1,-1):
         for small in (2.0**-60,2.0**-200,math.ulp(0.0)):
-            matrix=((sign,0),(0,sign*small))
+            matrix=((float(sign),0.),(0.,sign*small))
             result=decompose(matrix)
             assert result["eigenvalues"] == tuple(sorted((sign,sign*small),reverse=True))
             assert result["reconstructed_matrix"] == matrix

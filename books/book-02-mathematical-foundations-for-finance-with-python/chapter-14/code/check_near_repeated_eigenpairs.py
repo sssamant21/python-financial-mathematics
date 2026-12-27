@@ -2,7 +2,7 @@
 import math
 from section_14_01 import eigenpairs_symmetric_2x2
 
-def run():
+def run() -> None:
     for scale in (1.0, 1e100, 1e-100):
         for epsilon in (0.0, 2.0**-40, 2.0**-44, 2.0**-50):
             off = scale*epsilon

@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 144 of 215 sections.** No chapter has final approval. Next is [14.10, Exercises and Applied Problems](../../chapter-14/14.10-exercises-and-applied-problems.md).
+**Detailed review covers 145 of 215 sections.** No chapter has final approval. Next is [15.1, Functions of Several Variables](../../chapter-15/15.01-functions-of-several-variables.md).
 
 ## Section 1.1
 
@@ -1969,15 +1969,28 @@ Reviewed all 11 parts, six learning outcomes and twenty applied answers. The exa
 
 Compared 26 fields with NumPy 2.3.5 using absolute and relative tolerances 1e−14. Used eigvalsh, cholesky, solve, lstsq with rcond=None, and reduced SVD truncated to one component. All four eigenvector sign combinations passed. Four injected report errors failed as expected. The checker exercised 48 portfolio bounds. Three supplementary JSON and cross-section probes passed. Both optimized modes refused the checker.
 
+## Section 14.10
+
+[Assessment](../../chapter-14/14.10-exercises-and-applied-problems.md) · [Checker](../../chapter-14/code/check_section_14_10.py) · [Evidence](../../chapter-14/validation/section-14.10.json)
+
+Reviewed 20 exercises, five applied problems and the 100-point rubric. The assessment uses (1,2) rather than the reversed coordinates from 14.3, giving gradient (8,10) with the same quadratic value 14. Verified the next title against the master TOC. Checked [NumPy least squares](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html), [Cholesky](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html) and [SVD](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-436 · Compression | The checker accepted a rank-two matrix with the correct Frobenius error. Verify both matrices against the specified inputs and the known Frobenius minimizer. Report and check exposure loss and the operator bound. |
+| B2-437 · Applied problems | Added explicit tasks, the singular null direction, opposite quadratic signs, a portfolio losing its entire exposure and a numerical example of sensitivity to a rank cutoff. |
+| B2-438 · Assessment coverage | Verify returned eigenvectors up to sign, Cholesky structure, PSD and indefinite rejection, and the near-singular solve. Compare 13 additional fields across the project and assessment JSON. |
+
+Compared 21 fields with NumPy 2.3.5 using absolute and relative tolerances 1e−14. Used eigvalsh, direct quadratic arithmetic, det, cholesky, lstsq with rcond=None and reduced SVD truncated to one component. Four eigenvector sign combinations passed. The integration checker detected seven injected errors. Three supplemental scripts passed. Both optimized modes refused the section checker.
+
 ## Chapter 14 baseline
 
 [Linux runtime evidence](runtime-ch14.json) · [Strict diagnostics](strict-ch14.txt)
 
-Ten labs emitted JSON and ten section checks plus ten supplementary checks passed. The 14.8 rerun adds the diagnostic and final spectral integration scripts to the previous 18 checks. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. Section 14.7 cleared 15 directly and three downstream. Its checker passes. Section 14.8 cleared 13 and its checker passes. Section 14.9 cleared four and its checker passes. The remaining four diagnostics are in Section 14.10, which awaits detailed review.
+Ten labs emitted JSON and ten section checks plus ten supplementary checks passed. The 14.8 rerun adds the diagnostic and final spectral integration scripts to the previous 18 checks. Strict mypy 2.5.0 started at 133 teaching-module diagnostics. Section 14.1 removed 11 directly and ten downstream. Its checker passes too. Section 14.2 cleared six directly and one in 14.9. Its checker passes too. Section 14.3 cleared 14 module errors and its checker passes. Section 14.4 cleared four module errors and its checker passes. Section 14.5 cleared 24 directly and four downstream. Its checker passes. Section 14.6 cleared 17 directly and three downstream. Its checker passes. Section 14.7 cleared 15 directly and three downstream. Its checker passes. Section 14.8 cleared 13 and its checker passes. Section 14.9 cleared four and its checker passes. Section 14.10 cleared the last four module errors. The expanded final pass also addressed 25 diagnostics in its checker and 41 in the ten supplemental test files. Strict mypy now passes all 30 Python files. Windows testing and independent review remain open.
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --no-incremental chapter-14/code/*14_0[123456789].py
-    python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/section_14_*.py
+    python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/*.py
 
 ## Remaining gates
 
