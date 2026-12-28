@@ -26,7 +26,7 @@ Complete, validate, and push one numbered section before proceeding to the next.
 
 **Chapter 01 manuscript:** 15/15 sections, project, and companion solutions published as Draft; all 15 section reference-check scripts pass on the recorded Linux runtime. Canonical review remains pending.
 
-**Next:** Audit links, indexes, coverage and numerical findings; complete independent review and final-revision validation.
+**Release decision** — [Hold publication](validation/publication-review/final/README.md). The pinned Linux regression passed. Reconcile the coverage register and complete the outstanding editorial and release checks.
 
 ## Chapter Plan
 

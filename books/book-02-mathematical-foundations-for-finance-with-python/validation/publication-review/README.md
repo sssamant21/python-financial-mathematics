@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 215 of 215 sections.** All tracker rows record passing reference runs and type checks within the [tracker scope](sections.md). These results span multiple revisions. A single-revision book-wide regression and final approval remain open.
+**Detailed review covers 215 of 215 sections.** All tracker rows record passing reference runs and type checks within the [tracker scope](sections.md). These results span multiple revisions. The [single-revision regression and readiness assessment](final/README.md) records the Linux pass at b0e3827 and the decision to hold publication.
 
 ## Section 1.1
 
@@ -2845,4 +2845,4 @@ All 23 section tests passed normally and with -O and -OO. All 19 Chapter 21 scri
 
 ## Remaining gates
 
-Reconcile definitions and rate conventions across chapters, assess unit coverage and run full regression at a pinned revision. Check navigation, rendered formulas, keyboard accessibility, references, attribution, rights and editorial consistency before the readiness assessment. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
+The [pinned run](final/README.md) covers the section scripts, supplemental checks and selected cross-chapter benchmarks. Reconcile the historical coverage categories with the new evidence. Check navigation, rendered formulas, keyboard accessibility, references, attribution, rights and editorial consistency before the readiness assessment. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
