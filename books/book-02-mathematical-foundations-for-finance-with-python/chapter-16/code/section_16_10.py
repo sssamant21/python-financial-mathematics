@@ -43,19 +43,19 @@ def residuals(rate,rows):
 
 def loss(rate,rows=TRAIN):
     data=validate(rows)
-    return _rounded_calibration(sum(Fraction(v)**2 for v in residuals(rate,data))/2_000_000,"loss")
+    return _rounded_calibration(sum((Fraction(v)**2 for v in residuals(rate,data)), Fraction())/2_000_000,"loss")
 
 def gradient(rate,rows=TRAIN):
     data=validate(rows)
-    return _rounded_calibration(sum(Fraction(t)*Fraction(v)/1000 for (t,_),v in zip(data,residuals(rate,data))),"gradient")
+    return _rounded_calibration(sum((Fraction(t)*Fraction(v)/1000 for (t,_),v in zip(data,residuals(rate,data))), Fraction()),"gradient")
 
 def hessian(rows=TRAIN):
-    return _rounded_calibration(sum(Fraction(t)**2 for t,_ in validate(rows)),"hessian")
+    return _rounded_calibration(sum((Fraction(t)**2 for t,_ in validate(rows)), Fraction()),"hessian")
 
 def analytical_rate(rows=TRAIN):
     data=validate(rows)
-    denominator=sum(Fraction(t)**2 for t,_ in data)
-    numerator=sum(Fraction(t)*(Fraction(y)-1000)/1000 for t,y in data)
+    denominator=sum((Fraction(t)**2 for t,_ in data), Fraction())
+    numerator=sum((Fraction(t)*(Fraction(y)-1000)/1000 for t,y in data), Fraction())
     return _rounded_calibration(numerator/denominator,"analytical rate")
 
 def solve(start,method="newton",step=0.05,tol=1e-9,max_iterations=100):

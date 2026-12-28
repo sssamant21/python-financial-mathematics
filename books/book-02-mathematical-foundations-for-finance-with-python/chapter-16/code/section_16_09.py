@@ -45,20 +45,20 @@ def normalized_residuals(rate,rows=TRAIN):
 
 def objective(rate,rows=TRAIN):
     e=normalized_residuals(rate,rows)
-    return _rounded_calibration(sum(Fraction(v)**2 for v in e)/2,"objective")
+    return _rounded_calibration(sum((Fraction(v)**2 for v in e), Fraction())/2,"objective")
 
 def gradient(rate,rows=TRAIN):
     data=validate_rows(rows)
     e=normalized_residuals(rate,data)
-    return _rounded_calibration(sum(Fraction(t)*Fraction(v) for (t,_),v in zip(data,e)),"gradient")
+    return _rounded_calibration(sum((Fraction(t)*Fraction(v) for (t,_),v in zip(data,e)), Fraction()),"gradient")
 
 def curvature(rows=TRAIN):
-    return _rounded_calibration(sum(Fraction(t)**2 for t,_ in validate_rows(rows)),"curvature")
+    return _rounded_calibration(sum((Fraction(t)**2 for t,_ in validate_rows(rows)), Fraction()),"curvature")
 
 def analytical_rate(rows=TRAIN):
     data=validate_rows(rows)
-    denominator=sum(Fraction(t)**2 for t,_ in data)
-    numerator=sum(Fraction(t)*(Fraction(y)-1000)/1000 for t,y in data)
+    denominator=sum((Fraction(t)**2 for t,_ in data), Fraction())
+    numerator=sum((Fraction(t)*(Fraction(y)-1000)/1000 for t,y in data), Fraction())
     return _rounded_calibration(numerator/denominator,"analytical rate")
 
 def optimize(start,method="gradient_descent",step=0.05,
