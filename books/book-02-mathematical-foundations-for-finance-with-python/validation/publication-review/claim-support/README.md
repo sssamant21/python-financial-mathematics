@@ -1,8 +1,38 @@
 # Citation support review for Books 1 and 2
 
+## Second pass on 28 December 2026
+
+[Published changes](https://github.com/sssamant21/python-financial-mathematics/commit/8e74c720763df3dc4a023b77c1cfef9cace4a8ac) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/9d02611697edc3468863065db0ae91bc06bbc750) · [Current register](register.csv)
+
+The second pass examined 476 additional citation occurrences across 302 pages. A citation can support one claim while other statements on that page remain unchecked. This is an interim audit.
+
+| Evidence in this pass | Book 1 | Book 2 | Total |
+| --- | ---: | ---: | ---: |
+| Mathematical or financial source comparisons | 98 | 29 | 127 |
+| Python usage compared with documented behavior | 173 | 176 | 349 |
+| Total | 271 | 205 | 476 |
+
+[Pass 2 evidence](pass2.csv) records a book excerpt or code location, the cited URL, a source search phrase and the narrow finding. The register line is the data row number including the header. The automated comparison used topic and call patterns to select excerpts and checked that the associated passage appeared in the extracted source. Character offsets refer to whitespace-normalized NFKC text from that snapshot. Use the search phrase if a publisher changes layout. Formula formatting may be flattened. Repeated findings apply the same rule in more than one place. A match does not verify every precondition, implementation or exercise. The 164 companion-code locations refer to the [Book 2 files checked](https://github.com/sssamant21/python-financial-mathematics/tree/3ab18470bcebae4f114eebe559faf379fb0de040/books/book-02-mathematical-foundations-for-finance-with-python).
+
+### Findings and corrections
+
+- [Eight handbook references](provisions.csv) now open the applicable GIPS provision. The annualization discussion distinguishes a calculated annual equivalent from a report for less than a year. The fee discussion keeps transaction costs separate from management fees. The time-weighted examples split the return path at investor flows. Applicability of the standards depends on the portfolio and reporting context.
+- The Bank of England FAQ supports annual quotation with continuous compounding. The US Treasury FAQ supports the semiannual bond-equivalent convention. Matching frequencies alone cannot turn a par quote into a zero-coupon rate.
+- Decimal construction from a float preserves the float value. A decimal string can encode a different number. The local context governs arithmetic. Fraction inputs, integer square roots and stable logarithmic and exponential increments were checked against their respective documentation.
+- [Nineteen worked values](examples.csv) matched at the displayed precision. The [independent calculations](recalculate.py) use rational arithmetic and round only at comparison. A denotes Book 1 and B denotes Book 2. In A13.09 and B4.06, the same initial valuation and deposit lead to different returns because ending wealth is 144 and 152 respectively. Both are consistent.
+- [271 Book 2 section check scripts](book2-checks.csv) exited successfully with Python 3.12.16 on Linux in the complete book checkout. An initial code-only run lacked Chapter 1 manuscript and data fixtures. The recorded rerun included them. This check count includes supplemental scripts. It is separate from the number of numbered sections or independent tests.
+- [Deployment verification](deployment2.csv) matched all 602 HTML pages, two directory URLs and four assets. One initially stale page was fetched again at the clean URL and matched. All four named GIPS anchors were checked against the provision text.
+
+### Remaining review
+
+Of 2,218 occurrences, 1,024 still carry **Further review**. Another 55 have API name matches only, 40 are background sources and eight are bibliographic. The first pass’s 403 runtime-only entries and the 349 new usage comparisons do not establish all associated prose claims. Review the remaining cases by exact statement and assumptions, especially methodology claims linked only to general references.
+
+## First pass snapshot
+
+
 28 December 2026 · [Published changes](https://github.com/sssamant21/python-financial-mathematics/commit/5a139cb5b973d258d1e229c1421d3f47b643ed68) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/90a9cd28b013f5065ce923e3b7107e29e3877c32)
 
-**Partial review.** The [register](register.csv) indexes 2,218 third-party citations on 543 pages, including eight solution pages. Repository evidence, issue links and internal cross-references are outside these counts. Book 1 sections 21.17 and 21.18 use internal or repository references. An entry represents a citation occurrence, not an entire section or all claims associated with it.
+**Partial review.** The [register](https://github.com/sssamant21/python-financial-mathematics/blob/3ab18470bcebae4f114eebe559faf379fb0de040/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/claim-support/register.csv) indexes 2,218 third-party citations on 543 pages, including eight solution pages. Repository evidence, issue links and internal cross-references are outside these counts. Book 1 sections 21.17 and 21.18 use internal or repository references. An entry represents a citation occurrence, not an entire section or all claims associated with it.
 
 ## How to read the evidence
 
