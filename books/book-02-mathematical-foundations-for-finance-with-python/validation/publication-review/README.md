@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 210 of 215 sections.** No chapter has final approval. Next is [21.6, Optimization and Feasibility Module](../../chapter-21/21.06-optimization-and-feasibility-module.md).
+**Detailed review covers 211 of 215 sections.** No chapter has final approval. Next is [21.7, Continuous-Time Module and Scenario Report](../../chapter-21/21.07-continuous-time-module-and-scenario-report.md).
 
 ## Section 1.1
 
@@ -2802,6 +2802,14 @@ All 18 tests passed normally and with -O and -OO. Compared 240 outputs across 48
 Reviewed 20 exercises, five applied problems and 12 lab steps. Added the conditioning bound and a fixed-target perturbation example. Rejected unordered inputs and detected nonzero inputs or holdings lost to zero during conversion.
 
 All 21 tests passed normally and with -O and -OO. Exact elimination on all 625 two-by-two matrices with integer entries from −2 through 2 verified 496 solutions and their residuals and 129 singular rejections. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 258 to 224, including three removed from downstream callers.
+
+## Section 21.6
+
+[Lesson](../../chapter-21/21.06-optimization-and-feasibility-module.md) · [Section evidence](../../chapter-21/validation/section-21.06.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, five applied problems and 12 lab steps. Derived the boundary rule by completing the square, illustrated infeasible caps and checked tolerance comparisons against exact residuals. Added errors for inputs, positive weights and positive objectives that would silently round to zero.
+
+All 21 tests passed normally and with -O and -OO. An integer search over 17 candidate allocations per target verified 625 target pairs. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 224 to 179, including five fewer in downstream callers.
 
 ## Remaining gates
 

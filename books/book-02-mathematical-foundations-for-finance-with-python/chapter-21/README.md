@@ -1,6 +1,6 @@
 # Chapter 21 — Integrated Capstone: Financial Mathematics Foundations Toolkit
 
-**Draft.** Detailed review covers 5 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** Detailed review covers 6 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -9,7 +9,7 @@
 | 21.3 | [Cash-Flow and Rate Module](21.03-cash-flow-and-rate-module.md) | Linux checks passed · detailed review complete |
 | 21.4 | [Sensitivity and Approximation Module](21.04-sensitivity-and-approximation-module.md) | Linux checks passed · detailed review complete |
 | 21.5 | [Linear Algebra and Replication Module](21.05-linear-algebra-and-replication-module.md) | Linux checks passed · detailed review complete |
-| 21.6 | [Optimization and Feasibility Module](21.06-optimization-and-feasibility-module.md) | Linux checks passed · detailed review pending |
+| 21.6 | [Optimization and Feasibility Module](21.06-optimization-and-feasibility-module.md) | Linux checks passed · detailed review complete |
 | 21.7 | [Continuous-Time Module and Scenario Report](21.07-continuous-time-module-and-scenario-report.md) | Linux checks passed · detailed review pending |
 | 21.8 | [Testing, Documentation, and Transition to Book 03](21.08-testing-documentation-and-transition-to-book-03.md) | Linux checks passed · detailed review pending |
 | 21.9 | [Chapter Project — Financial Mathematics Foundations Toolkit](21.09-chapter-project-financial-mathematics-foundations-toolkit.md) | Linux checks passed · detailed review pending |
@@ -65,4 +65,4 @@
 - [Requirements catalog Python lab](code/section_21_01.py)
 - [Independent reference checks](code/check_section_21_01.py)
 
-**Next review** — [21.6, Optimization and Feasibility Module](21.06-optimization-and-feasibility-module.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [21.7, Continuous-Time Module and Scenario Report](21.07-continuous-time-module-and-scenario-report.md) · [Section tracker](../validation/publication-review/sections.md)
