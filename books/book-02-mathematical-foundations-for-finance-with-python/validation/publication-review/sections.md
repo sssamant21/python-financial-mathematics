@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Section 17.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -171,16 +171,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 16.8 | [Calibration Residuals and Validation](../../chapter-16/16.08-calibration-residuals-and-validation.md) | [Pass](../../chapter-16/code/check_section_16_08.py) | Pass | [Revised and checked](README.md#section-168) |
 | 16.9 | [Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) | [Pass](../../chapter-16/code/check_section_16_09.py) | Pass | [Revised and checked](README.md#section-169) |
 | 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pass](../../chapter-16/code/check_section_16_10.py) | Pass | [Revised and checked](README.md#section-1610) |
-| 17.1 | [Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) | [Pending](../../chapter-17/code/check_section_17_01.py) | Pending | Pending |
-| 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pending](../../chapter-17/code/check_section_17_02.py) | Pending | Pending |
-| 17.3 | [Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) | [Pending](../../chapter-17/code/check_section_17_03.py) | Pending | Pending |
-| 17.4 | [Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md) | [Pending](../../chapter-17/code/check_section_17_04.py) | Pending | Pending |
-| 17.5 | [Linear Programming](../../chapter-17/17.05-linear-programming.md) | [Pending](../../chapter-17/code/check_section_17_05.py) | Pending | Pending |
-| 17.6 | [Quadratic Programming](../../chapter-17/17.06-quadratic-programming.md) | [Pending](../../chapter-17/code/check_section_17_06.py) | Pending | Pending |
-| 17.7 | [Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md) | [Pending](../../chapter-17/code/check_section_17_07.py) | Pending | Pending |
-| 17.8 | [Feasibility and Independent Optimality Checks](../../chapter-17/17.08-feasibility-and-independent-optimality-checks.md) | [Pending](../../chapter-17/code/check_section_17_08.py) | Pending | Pending |
-| 17.9 | [Chapter Project — Constrained Allocation Decision Engine](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md) | [Pending](../../chapter-17/code/check_section_17_09.py) | Pending | Pending |
-| 17.10 | [Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md) | [Pending](../../chapter-17/code/check_section_17_10.py) | Pending | Pending |
+| 17.1 | [Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) | [Pass](../../chapter-17/code/check_section_17_01.py) | Pass | [Revised and checked](README.md#section-171) |
+| 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pass](../../chapter-17/code/check_section_17_02.py) | 27 | Pending |
+| 17.3 | [Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) | [Pass](../../chapter-17/code/check_section_17_03.py) | 21 | Pending |
+| 17.4 | [Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md) | [Pass](../../chapter-17/code/check_section_17_04.py) | 21 | Pending |
+| 17.5 | [Linear Programming](../../chapter-17/17.05-linear-programming.md) | [Pass](../../chapter-17/code/check_section_17_05.py) | 44 | Pending |
+| 17.6 | [Quadratic Programming](../../chapter-17/17.06-quadratic-programming.md) | [Pass](../../chapter-17/code/check_section_17_06.py) | 32 | Pending |
+| 17.7 | [Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md) | [Pass](../../chapter-17/code/check_section_17_07.py) | 25 | Pending |
+| 17.8 | [Feasibility and Independent Optimality Checks](../../chapter-17/17.08-feasibility-and-independent-optimality-checks.md) | [Pass](../../chapter-17/code/check_section_17_08.py) | 12 | Pending |
+| 17.9 | [Chapter Project — Constrained Allocation Decision Engine](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md) | [Pass](../../chapter-17/code/check_section_17_09.py) | 33 | Pending |
+| 17.10 | [Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md) | [Pass](../../chapter-17/code/check_section_17_10.py) | 17 | Pending |
 | 18.1 | [Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md) | [Pending](../../chapter-18/code/check_section_18_01.py) | Pending | Pending |
 | 18.2 | [Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md) | [Pending](../../chapter-18/code/check_section_18_02.py) | Pending | Pending |
 | 18.3 | [Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md) | [Pending](../../chapter-18/code/check_section_18_03.py) | Pending | Pending |

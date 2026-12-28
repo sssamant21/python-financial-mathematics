@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 165 of 215 sections.** No chapter has final approval. Next is [17.1, Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md).
+**Detailed review covers 166 of 215 sections.** No chapter has final approval. Next is [17.2, Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md).
 
 ## Section 1.1
 
@@ -2275,6 +2275,28 @@ Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 modul
     for script in chapter-16/code/check_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict chapter-16/code/*16_*.py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
+
+## Section 17.1
+
+[Lesson](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) · [Linux evidence](../../chapter-17/validation/section-17.01.json) · [Checker](../../chapter-17/code/check_section_17_01.py)
+
+Reviewed 20 solutions, 12 lab steps and the applied assessment against the linked convex optimization references and the Section 16.4 variance model. Strict mypy passed both files. Both optimized modes refuse disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-499 · Feasible geometry | Derived both cap bounds, distinguished infeasible trials from admissible solutions and clarified ambient and relative boundaries, including singleton portfolios. |
+| B2-500 · Constraint activity | Zero weights previously reported active bounds despite failing the budget. Separate exact activity, proximity and tolerance-based acceptance. Compare residuals before rounding. |
+| B2-501 · Capped variance | Derived the interval projection. Checked 1,369 cap pairs, including 707 exactly funded allocations against adjacent grid points and 662 infeasible cases. Explained binary64 limits at decimal caps. |
+
+## Chapter 17 baseline
+
+[Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
+
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. The remaining 232 are in Sections 17.2–17.10, whose detailed reviews remain pending.
+
+    for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-17/code/*17_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates
 

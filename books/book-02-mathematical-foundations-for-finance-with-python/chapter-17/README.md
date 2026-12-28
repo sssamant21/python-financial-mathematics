@@ -1,19 +1,19 @@
 # Chapter 17 — Constrained Optimization
 
-**Status:** 10/10 sections published as Draft — manuscript complete. Runtime validation and independent editorial review pending.
+**Status:** All ten sections remain drafts. Detailed review covers 17.1. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 232 teaching-module errors in 17.2–17.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
-| 17.1 | [Feasible Sets and Constraint Types](17.01-feasible-sets-and-constraint-types.md) | Draft — runtime validation pending |
-| 17.2 | [Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) | Draft — runtime validation pending |
-| 17.3 | [Inequality Constraints and KKT Conditions](17.03-inequality-constraints-and-kkt-conditions.md) | Draft — runtime validation pending |
-| 17.4 | [Active Constraints and Complementarity](17.04-active-constraints-and-complementarity.md) | Draft — runtime validation pending |
-| 17.5 | [Linear Programming](17.05-linear-programming.md) | Draft — runtime validation pending |
-| 17.6 | [Quadratic Programming](17.06-quadratic-programming.md) | Draft — runtime validation pending |
-| 17.7 | [Financial Allocation Assumptions](17.07-financial-allocation-assumptions.md) | Draft — runtime validation pending |
-| 17.8 | [Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) | Draft — runtime validation pending |
-| 17.9 | [Chapter Project — Constrained Allocation Decision Engine](17.09-chapter-project-constrained-allocation-decision-engine.md) | Draft — runtime validation pending |
-| 17.10 | [Exercises and Applied Problems](17.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 17.1 | [Feasible Sets and Constraint Types](17.01-feasible-sets-and-constraint-types.md) | Draft — examples validated |
+| 17.2 | [Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) | Draft — detailed review pending |
+| 17.3 | [Inequality Constraints and KKT Conditions](17.03-inequality-constraints-and-kkt-conditions.md) | Draft — detailed review pending |
+| 17.4 | [Active Constraints and Complementarity](17.04-active-constraints-and-complementarity.md) | Draft — detailed review pending |
+| 17.5 | [Linear Programming](17.05-linear-programming.md) | Draft — detailed review pending |
+| 17.6 | [Quadratic Programming](17.06-quadratic-programming.md) | Draft — detailed review pending |
+| 17.7 | [Financial Allocation Assumptions](17.07-financial-allocation-assumptions.md) | Draft — detailed review pending |
+| 17.8 | [Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) | Draft — detailed review pending |
+| 17.9 | [Chapter Project — Constrained Allocation Decision Engine](17.09-chapter-project-constrained-allocation-decision-engine.md) | Draft — detailed review pending |
+| 17.10 | [Exercises and Applied Problems](17.10-exercises-and-applied-problems.md) | Draft — detailed review pending |
 
 ## Section 17.10 companion material
 
@@ -65,4 +65,4 @@
 - [Feasible sets Python lab](code/section_17_01.py)
 - [Independent reference checks](code/check_section_17_01.py)
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next review** — [17.2, Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) · [Section tracker](../validation/publication-review/sections.md)
