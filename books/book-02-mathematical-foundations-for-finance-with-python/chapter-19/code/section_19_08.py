@@ -5,8 +5,8 @@ from section_19_02 import _scaled_exponential
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value,name):
-    if type(value) not in (int,float):
+def finite(value: object, name: str) -> float:
+    if not isinstance(value,(int,float)) or type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
         result=float(value)
@@ -238,7 +238,7 @@ def rk4_account(initial,rate,flow,years,steps):
         a=_rounded_balance(Fraction(a)+h*(rf*Fraction(a)+uf)*weight)
     return a
 
-def depletion_time(initial,rate,withdrawal):
+def depletion_time(initial: float, rate: float, withdrawal: float) -> float | None:
     a,r,w=(finite(v,n) for v,n in
            ((initial,"initial"),(rate,"rate"),(withdrawal,"withdrawal")))
     if a<0 or w<0:
@@ -246,7 +246,7 @@ def depletion_time(initial,rate,withdrawal):
     elapsed=_depletion_elapsed(a,r,w)
     return None if elapsed is None else _rounded_balance(elapsed)
 
-def _depletion_elapsed(a,r,w,*,for_order=False):
+def _depletion_elapsed(a: float, r: float, w: float, *, for_order: bool=False) -> Fraction | Decimal | None:
     """Crossing interval before float rounding, for validated inputs."""
     if a==0:
         return Fraction(0)

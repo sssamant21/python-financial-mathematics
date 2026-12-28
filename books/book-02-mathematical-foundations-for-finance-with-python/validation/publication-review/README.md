@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 187 of 215 sections.** No chapter has final approval. Next is [19.3, Linear First-Order Equations](../../chapter-19/19.03-linear-first-order-equations.md).
+**Detailed review covers 188 of 215 sections.** No chapter has final approval. Next is [19.4, Equilibria and Local Stability](../../chapter-19/19.04-equilibria-and-local-stability.md).
 
 ## Section 1.1
 
@@ -2560,14 +2560,28 @@ Reviewed 20 worked exercises, five applied problems and 12 lab steps. Checked [s
 
 Reran 36 integrated-growth, 25 logistic and 22 quadratic range checks. The logistic trajectory audit covered 54 trajectory entries and five composition checks and detected three incorrect variants.
 
+## Section 19.3
+
+[Lesson](../../chapter-19/19.03-linear-first-order-equations.md) · [Linux evidence](../../chapter-19/validation/section-19.03.json) · [Checker](../../chapter-19/code/check_section_19_03.py)
+
+Reviewed 20 exercises, five applied problems and 12 lab steps. Checked [integrating factors](https://tutorial.math.lamar.edu/classes/de/linear.aspx) and [small-argument functions](https://docs.python.org/3/library/math.html). The module and checker passed scoped strict mypy. The checker rejects optimized execution.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-565 · Domains and units | Distinguished accumulated principal from interest, supplied the zero-rate branch, specified the withdrawal helper domain and checked the crossing residual. Compared 48 depletion cases against 120-digit references. |
+| B2-566 · Numerical comparisons | Added the missing negative near-zero case and explicit Euler errors. Checked both small rates and all three Euler values independently using Decimal and rational arithmetic. |
+| B2-567 · Piecewise flows | Replaced a self-comparison with a global integrating-factor calculation. Verified 216 schedules at 120-digit reference precision and reported the balance at the switch. |
+
+The range audit passed 27 checks. The continuity audit checked nine prefixes and 18 continuity samples and detected three incorrect variants.
+
 ## Chapter 19 baseline
 
 [Linux runtime evidence](runtime-ch19.json) · [Strict diagnostics](strict-ch19.txt)
 
-All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. The remaining 240 are in Sections 19.3–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1 and 19.2. The chapter command includes all teaching modules.
+All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. The remaining 196 are in Sections 19.4–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1–19.3. The chapter command includes all teaching modules.
 
     for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[12].py
+    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/section*.py
 
 ## Remaining gates
