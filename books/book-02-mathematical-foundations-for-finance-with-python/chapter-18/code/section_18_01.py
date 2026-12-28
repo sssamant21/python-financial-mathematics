@@ -4,8 +4,41 @@ import math
 from decimal import Context, Decimal, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow, localcontext
 from fractions import Fraction
 
-def finite(value,name):
-    if type(value) not in (int,float):
+from typing import TypedDict
+
+
+class Errors(TypedDict):
+    absolute: float
+    relative: float | None
+
+
+class Estimate(TypedDict):
+    estimate: float
+    errors: Errors
+
+
+class Approximation(TypedDict):
+    exact: float  # Legacy field name for the rounded math.exp reference.
+    first_order: float
+    error: Errors
+
+
+class Assessment(TypedDict):
+    present_value_reference: float
+    period_specification_error: Estimate
+    rate_unit_error: Estimate
+    simple_interest_model_error: Estimate
+    discount_truncation_error: Estimate
+    approximation: Approximation
+    cancellation: dict[str, float]
+    binary_float_example: float
+    rounded_cents: str
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def finite(value: object, name: str) -> float:
+    if not isinstance(value,(float,int)) or type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
         x=float(value)
@@ -15,7 +48,7 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return x
 
-def _round_result(value,name):
+def _round_result(value: Fraction | Decimal, name: str) -> float:
     try:
         result=float(value)
     except OverflowError as exc:
@@ -24,7 +57,7 @@ def _round_result(value,name):
         raise ValueError(f"{name} outside floating-point range")
     return result
 
-def present_value(payment,rate,periods):
+def present_value(payment: float, rate: float, periods: float) -> float:
     c,r,n=(finite(v,name) for v,name in
            ((payment,"payment"),(rate,"rate"),(periods,"periods")))
     if c<0 or r<=-1 or n<0:
@@ -38,7 +71,7 @@ def present_value(payment,rate,periods):
         value=Decimal(c)*(1+Decimal(r))**(-Decimal(n))
     return _round_result(value,"present value")
 
-def errors(reference,estimate):
+def errors(reference: float, estimate: float) -> Errors:
     y=finite(reference,"reference")
     z=finite(estimate,"estimate")
     delta=abs(Fraction(z)-Fraction(y))
@@ -46,7 +79,7 @@ def errors(reference,estimate):
             "relative":None if y==0 else _round_result(
                 delta/abs(Fraction(y)),"relative error")}
 
-def exponential_approximation(x):
+def exponential_approximation(x: float) -> Approximation:
     x=finite(x,"x")
     try:
         exact=math.exp(x)
@@ -58,7 +91,7 @@ def exponential_approximation(x):
     return {"exact":exact,"first_order":first_order,
             "error":errors(exact,first_order)}
 
-def cancellation_demo(x=1e-12):
+def cancellation_demo(x: float = 1e-12) -> dict[str, float]:
     x=finite(x,"x")
     try:
         direct=math.exp(x)-1
@@ -71,21 +104,22 @@ def cancellation_demo(x=1e-12):
         raise ValueError("exponential change outside floating-point range")
     return {"x":x,"direct":direct,"stable":stable}
 
-def money_cents(value):
+def money_cents(value: float) -> str:
     v=finite(value,"value")
     # A finite binary64 can need 309 integer digits and two cent digits.
     with localcontext(Context(prec=311,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         return str(Decimal(str(v)).quantize(Decimal("0.01")))
 
-def assessment():
+def assessment() -> Assessment:
     reference=present_value(1000,0.05,2)
-    wrong_period=present_value(1000,0.05,3)
-    wrong_rate=present_value(1000,5,2)
+    def scenario(estimate: float) -> Estimate:
+        return {"estimate":estimate, "errors":errors(reference,estimate)}
+
     return {"present_value_reference":reference,
-            "period_specification_error":{"estimate":wrong_period,
-                                          "errors":errors(reference,wrong_period)},
-            "rate_unit_error":{"estimate":wrong_rate,
-                               "errors":errors(reference,wrong_rate)},
+            "period_specification_error":scenario(present_value(1000,0.05,3)),
+            "rate_unit_error":scenario(present_value(1000,5,2)),
+            "simple_interest_model_error":scenario(1000/(1+2*0.05)),
+            "discount_truncation_error":scenario(1000*(1-2*0.05)),
             "approximation":exponential_approximation(0.1),
             "cancellation":cancellation_demo(),
             "binary_float_example":0.1+0.2,

@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17 and Section 18.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -181,16 +181,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 17.8 | [Feasibility and Independent Optimality Checks](../../chapter-17/17.08-feasibility-and-independent-optimality-checks.md) | [Pass](../../chapter-17/code/check_section_17_08.py) | Pass | [Revised and checked](README.md#section-178) |
 | 17.9 | [Chapter Project — Constrained Allocation Decision Engine](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md) | [Pass](../../chapter-17/code/check_section_17_09.py) | Pass | [Revised and checked](README.md#section-179) |
 | 17.10 | [Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md) | [Pass](../../chapter-17/code/check_section_17_10.py) | Pass | [Revised and checked](README.md#section-1710) |
-| 18.1 | [Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md) | [Pending](../../chapter-18/code/check_section_18_01.py) | Pending | Pending |
-| 18.2 | [Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md) | [Pending](../../chapter-18/code/check_section_18_02.py) | Pending | Pending |
-| 18.3 | [Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md) | [Pending](../../chapter-18/code/check_section_18_03.py) | Pending | Pending |
-| 18.4 | [Newton and Safeguarded Root Finding](../../chapter-18/18.04-newton-and-safeguarded-root-finding.md) | [Pending](../../chapter-18/code/check_section_18_04.py) | Pending | Pending |
-| 18.5 | [Multiple Roots and Cash-Flow Equations](../../chapter-18/18.05-multiple-roots-and-cash-flow-equations.md) | [Pending](../../chapter-18/code/check_section_18_05.py) | Pending | Pending |
-| 18.6 | [Interpolation and Extrapolation](../../chapter-18/18.06-interpolation-and-extrapolation.md) | [Pending](../../chapter-18/code/check_section_18_06.py) | Pending | Pending |
-| 18.7 | [Numerical Differentiation and Integration](../../chapter-18/18.07-numerical-differentiation-and-integration.md) | [Pending](../../chapter-18/code/check_section_18_07.py) | Pending | Pending |
-| 18.8 | [Stopping Rules and Diagnostics](../../chapter-18/18.08-stopping-rules-and-diagnostics.md) | [Pending](../../chapter-18/code/check_section_18_08.py) | Pending | Pending |
-| 18.9 | [Chapter Project — Financial Numerical Solver and Diagnostics](../../chapter-18/18.09-chapter-project-financial-numerical-solver-and-diagnostics.md) | [Pending](../../chapter-18/code/check_section_18_09.py) | Pending | Pending |
-| 18.10 | [Exercises and Applied Problems](../../chapter-18/18.10-exercises-and-applied-problems.md) | [Pending](../../chapter-18/code/check_section_18_10.py) | Pending | Pending |
+| 18.1 | [Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md) | [Pass](../../chapter-18/code/check_section_18_01.py) | Pass | [Revised and checked](README.md#section-181) |
+| 18.2 | [Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md) | [Pass](../../chapter-18/code/check_section_18_02.py) | 23 | Pending |
+| 18.3 | [Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md) | [Pass](../../chapter-18/code/check_section_18_03.py) | 21 | Pending |
+| 18.4 | [Newton and Safeguarded Root Finding](../../chapter-18/18.04-newton-and-safeguarded-root-finding.md) | [Pass](../../chapter-18/code/check_section_18_04.py) | 26 | Pending |
+| 18.5 | [Multiple Roots and Cash-Flow Equations](../../chapter-18/18.05-multiple-roots-and-cash-flow-equations.md) | [Pass](../../chapter-18/code/check_section_18_05.py) | 36 | Pending |
+| 18.6 | [Interpolation and Extrapolation](../../chapter-18/18.06-interpolation-and-extrapolation.md) | [Pass](../../chapter-18/code/check_section_18_06.py) | 32 | Pending |
+| 18.7 | [Numerical Differentiation and Integration](../../chapter-18/18.07-numerical-differentiation-and-integration.md) | [Pass](../../chapter-18/code/check_section_18_07.py) | 64 | Pending |
+| 18.8 | [Stopping Rules and Diagnostics](../../chapter-18/18.08-stopping-rules-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_08.py) | 27 | Pending |
+| 18.9 | [Chapter Project — Financial Numerical Solver and Diagnostics](../../chapter-18/18.09-chapter-project-financial-numerical-solver-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_09.py) | 39 | Pending |
+| 18.10 | [Exercises and Applied Problems](../../chapter-18/18.10-exercises-and-applied-problems.md) | [Pass](../../chapter-18/code/check_section_18_10.py) | 41 | Pending |
 | 19.1 | [Differential Models and Initial Conditions](../../chapter-19/19.01-differential-models-and-initial-conditions.md) | [Pending](../../chapter-19/code/check_section_19_01.py) | Pending | Pending |
 | 19.2 | [Separable Equations](../../chapter-19/19.02-separable-equations.md) | [Pending](../../chapter-19/code/check_section_19_02.py) | Pending | Pending |
 | 19.3 | [Linear First-Order Equations](../../chapter-19/19.03-linear-first-order-equations.md) | [Pending](../../chapter-19/code/check_section_19_03.py) | Pending | Pending |

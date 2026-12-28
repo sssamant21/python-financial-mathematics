@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 175 of 215 sections.** No chapter has final approval. Next is [18.1, Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md).
+**Detailed review covers 176 of 215 sections.** No chapter has final approval. Next is [18.2, Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md).
 
 ## Section 1.1
 
@@ -2404,6 +2404,28 @@ Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teachin
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/*section_17_*.py
+
+## Section 18.1
+
+[Lesson](../../chapter-18/18.01-error-taxonomy.md) · [Linux evidence](../../chapter-18/validation/section-18.01.json) · [Checker](../../chapter-18/code/check_section_18_01.py)
+
+Reviewed 20 answers, 12 steps and the assessment. Checked [stability](https://fncbook.com/stability/), [expm1](https://docs.python.org/3/library/math.html#math.expm1) and [decimal rounding](https://docs.python.org/3/library/decimal.html). Both files passed strict mypy and the checker rejects both optimized modes. Reran the Taylor, exponential range, PV range and cents suites.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-529 · Exponential example | Corrected the exponential at 0.1 to 1.105170918 and the absolute discrepancy to 0.005170918. Replaced the circular cancellation check with 120 signed inputs checked at 100-digit precision. |
+| B2-530 · Rate convention | Distinguished effective interest from discount on face value. Reconciled the rounded output with the implied payment and tested 280 integer-period values against exact fractions. |
+| B2-531 · Assessment coverage | Added simple interest and discount truncation alongside period and input errors. Verified all four estimates and discrepancies and documented separate controls. |
+
+## Chapter 18 baseline
+
+[Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
+
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. The remaining 309 are in Sections 18.2–18.10, whose detailed reviews remain pending.
+
+    for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-18/code/*18_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
 
 ## Remaining gates
 
