@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 161 of 215 sections.** No chapter has final approval. Next is [16.7, Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md).
+**Detailed review covers 162 of 215 sections.** No chapter has final approval. Next is [16.8, Calibration Residuals and Validation](../../chapter-16/16.08-calibration-residuals-and-validation.md).
 
 ## Section 1.1
 
@@ -2218,14 +2218,26 @@ Reviewed 20 answers, 12 steps and the assessment using the Wisconsin and Illinoi
 | B2-485 · Curvature updates | Derived the inverse secant relation and Wolfe bound. Checked symmetry, positive definiteness and the inverse secant equation on 144 exact two-dimensional examples starting from identity. The teaching solver remains scalar. |
 | B2-486 · Calibration | Corrected the nonzero-residual claim with the full least-squares Hessian and an affine counterexample. Reused Section 16.5 range checks and reran the Newton and secant boundary suites. |
 
+## Section 16.7
+
+[Lesson](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md) · [Linux evidence](../../chapter-16/validation/section-16.07.json) · [Checker](../../chapter-16/code/check_section_16_07.py)
+
+Reviewed 20 answers, 12 steps and the assessment. Checked the coordinate transformation by the chain rule and compared the descent discussion with Stanford EE364a. Both files pass strict mypy. Both optimized modes refuse disabled checks.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-487 · Scaling | Derived the mapped step and gradient units, qualified the stability interval and worked a rate/spread conversion. Passed four transforms, twelve curvature checks and six mode runs. |
+| B2-488 · Candidate selection | A lone maximum could be selected. Require positive curvature and gradient tolerance. Verified three stationary roots and 65 starts against 80-digit references, then reversed the grid. The negative root has an independent analytic proof. |
+| B2-489 · Range and comparison | A start at 1e30 overflowed the trial polynomial. Compare exact stored-input values and isolate out-of-range starting losses. Verified mixed pools, nonfinite trials and all-rejected pools. |
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. The remaining 207 diagnostics span 16.7–16.10.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. Section 16.7 cleared 38. The remaining 169 diagnostics span 16.8–16.10.
 
     for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_0[123456].py
+    python -m mypy --strict chapter-16/code/*16_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates

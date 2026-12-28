@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15 and Sections 16.1–16.6, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15 and Sections 16.1–16.7, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -167,7 +167,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 16.4 | [Convex Sets and Convex Objectives](../../chapter-16/16.04-convex-sets-and-convex-objectives.md) | [Pass](../../chapter-16/code/check_section_16_04.py) | Pass | [Revised and checked](README.md#section-164) |
 | 16.5 | [Gradient Descent](../../chapter-16/16.05-gradient-descent.md) | [Pass](../../chapter-16/code/check_section_16_05.py) | Pass | [Revised and checked](README.md#section-165) |
 | 16.6 | [Newton and Quasi-Newton Methods](../../chapter-16/16.06-newton-and-quasi-newton-methods.md) | [Pass](../../chapter-16/code/check_section_16_06.py) | Pass | [Revised and checked](README.md#section-166) |
-| 16.7 | [Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md) | [Pass](../../chapter-16/code/check_section_16_07.py) | 38 | Pending |
+| 16.7 | [Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md) | [Pass](../../chapter-16/code/check_section_16_07.py) | Pass | [Revised and checked](README.md#section-167) |
 | 16.8 | [Calibration Residuals and Validation](../../chapter-16/16.08-calibration-residuals-and-validation.md) | [Pass](../../chapter-16/code/check_section_16_08.py) | 50 | Pending |
 | 16.9 | [Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) | [Pass](../../chapter-16/code/check_section_16_09.py) | 49 | Pending |
 | 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pass](../../chapter-16/code/check_section_16_10.py) | 70 | Pending |
