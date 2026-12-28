@@ -8,16 +8,17 @@ Build the algebra, calculus, linear algebra, optimization, and numerical reasoni
 
 The complete curriculum is maintained in [Master Table of Contents v1.0](MASTER-TOC.md), following Book 01's chapter/numbered-section structure, chapter projects, exercises, companion solutions, and editorial workflow.
 
-**Curriculum:** 21 chapters · 215 planned numbered sections.  
+**Curriculum:** 21 chapters · 215 numbered sections.
+
 **Draft manuscripts:** 215/215 numbered sections across Chapters 1–21.
 **Canonical chapters:** 0/21.  
-**Current status:** Chapters 01–21 are complete in draft. Earlier evidence includes [candidate Linux checks passed at 930684b](validation/full-runtime-930684b/README.md); final-revision validation and independent editorial review pending. Latest: [21.10 — Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md).
+**Current status** — Detailed draft review covers all 215 sections. See the [review record](validation/publication-review/README.md) for test scope and outstanding release gates. The final section is [21.10 — Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md).
 
 ## Validation Progress
 
 Follow the [publication review](validation/publication-review/README.md) for section-level findings, tests and open checks.
 
-Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. The initial runtime pass succeeded on a defined snapshot; independent review and final-revision validation remain pending.
+Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. Historical records describe their own source revisions. Independent review and publication approval remain open.
 
 ## Writing Workflow
 

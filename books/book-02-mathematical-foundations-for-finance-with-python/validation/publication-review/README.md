@@ -2080,7 +2080,7 @@ At 60 points the checker compared 240 Hessian entries and 180 corrections with 9
 
 [Lesson](../../chapter-15/15.07-multivariable-taylor-approximation.md) · [Checker](../../chapter-15/code/check_section_15_07.py) · [Evidence](../../chapter-15/validation/section-15.07.json)
 
-Reviewed all 20 answers, the assessment, mixed terms, units and the signed error convention. Checked the [Stony Brook Taylor series lecture](https://www.ams.stonybrook.edu/~jiao/teaching/ams527/lectures/04_TaylorSeries.pdf). Future-value results agree with 15.6.
+Reviewed all 20 answers, the assessment, mixed terms, units and the signed error convention. The original review used the Stony Brook Taylor series lecture. The current manuscript links to the [Wayne State multivariate Taylor expansion](https://neuron.eng.wayne.edu/auth/ece3040/lectures/lecture8.pdf#page=24). Future-value results agree with 15.6.
 
 | Finding | Evidence and resolution |
 |---|---|
