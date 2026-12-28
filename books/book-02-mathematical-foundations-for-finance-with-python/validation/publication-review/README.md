@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 179 of 215 sections.** No chapter has final approval. Next is [18.5, Multiple Roots and Cash-Flow Equations](../../chapter-18/18.05-multiple-roots-and-cash-flow-equations.md).
+**Detailed review covers 180 of 215 sections.** No chapter has final approval. Next is [18.6, Interpolation and Extrapolation](../../chapter-18/18.06-interpolation-and-extrapolation.md).
 
 ## Section 1.1
 
@@ -2453,14 +2453,26 @@ Reviewed 20 answers, 12 steps and both financial equations against [NIST](https:
 | B2-539 · Termination | Checked exact represented widths, rounded midpoint bounds, terminal zeros and adjacent endpoints. Audited 256 quadratic runs with analytical and zero derivatives. |
 | B2-540 · Financial precision | Reused Section 18.3 residuals and rounded complete derivatives. Checked signs, derivatives, root enclosure and bounds in 72 financial solves against 100-digit references. |
 
+## Section 18.5
+
+[Lesson](../../chapter-18/18.05-multiple-roots-and-cash-flow-equations.md) · [Linux evidence](../../chapter-18/validation/section-18.05.json) · [Checker](../../chapter-18/code/check_section_18_05.py)
+
+Reviewed 20 solutions, 12 lab steps and the assessment. Checked [Descartes’ sign rule](https://mathworld.wolfram.com/DescartesSignRule.html) and verified the factored rate polynomial and three required-return values. Both files passed strict mypy. The checker rejects both optimized modes. Reran the root-scan and final valuation integration suites.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-541 · Domain and root count | Extended the substitution to zero initial flows, excluded zero discount factors and proved conventional uniqueness. Tested a two-sign-change stream with no real root. |
+| B2-542 · Refinement | Fixed premature exhaustion and stagnation by using Section 18.3. Checked both root enclosures for 136 two-root streams and retained final intervals and traces. |
+| B2-543 · Assessment | Added the rate polynomial, decision profile and repeated-root hit and miss reports. Verified 17 off-grid double roots and the merging policy for close rates. |
+
 ## Chapter 18 baseline
 
 [Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. The remaining 239 are in Sections 18.5–18.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. The remaining 202 are in Sections 18.6–18.10, whose detailed reviews remain pending.
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-18/code/*18_0[1234].py
+    python -m mypy --strict chapter-18/code/*18_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
 
 ## Remaining gates
