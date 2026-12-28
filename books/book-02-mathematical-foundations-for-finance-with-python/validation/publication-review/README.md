@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 213 of 215 sections.** No chapter has final approval. Next is [21.9, Chapter Project — Financial Mathematics Foundations Toolkit](../../chapter-21/21.09-chapter-project-financial-mathematics-foundations-toolkit.md).
+**Detailed review covers 214 of 215 sections.** No chapter has final approval. Next is [21.10, Exercises and Applied Problems](../../chapter-21/21.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -2826,6 +2826,14 @@ All 21 tests passed normally and with -O and -OO. A rational series with a tail 
 Reviewed 20 exercises, five applied problems and 12 lab steps. Added explicit acceptance criteria to the four cases missing them and exercised all six catalog cases separately from plan creation. Added module benchmarks, a documentation example and a two-outcome sampling example for the planned Book 03. Independent review remains open.
 
 All 21 tests passed normally and with -O and -OO. Supplemental checks passed all 23 splitting and 33 rate-equivalence observations. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 131 to 103.
+
+## Section 21.9
+
+[Lesson](../../chapter-21/21.09-chapter-project-financial-mathematics-foundations-toolkit.md) · [Section evidence](../../chapter-21/validation/section-21.09.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, 12 project steps, five analytic benchmarks and the 100-point rubric. Fixed three false acceptances involving modified validation rules, fabricated sensitivity estimates and incorrect replication holdings paired with consistent residuals. Aligned exact checks with the represented calculations and tested the allocation objective against the exact ratio 1/200.
+
+All 27 tests passed normally and with -O and -OO. Supplemental checks passed all 23 splitting and 33 rate-equivalence observations. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 103 to 12. All ten receipt checks and both account boundary scripts passed. The two account scripts rejected 14 altered endpoints.
 
 ## Remaining gates
 
