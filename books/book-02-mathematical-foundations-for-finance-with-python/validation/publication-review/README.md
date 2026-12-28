@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 156 of 215 sections.** No chapter has final approval. Next is [16.2, Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md).
+**Detailed review covers 157 of 215 sections.** No chapter has final approval. Next is [16.3, Second-Order Classification](../../chapter-16/16.03-second-order-classification.md).
 
 ## Section 1.1
 
@@ -2156,14 +2156,28 @@ Reviewed all 20 worked answers, 12 lab steps and the assessment. Checked [convex
 
 Passed 144 weighted cases with 90-digit references, common weight rescaling and two neighboring rates per case. Both optimized modes reject disabled checks.
 
+## Section 16.2
+
+[Lesson](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md) · [Linux evidence](../../chapter-16/validation/section-16.02.json) · [Checker](../../chapter-16/code/check_section_16_02.py)
+
+Reviewed all 20 answers, 12 lab steps and the applied assessment. Coordinate slices establish necessity in the interior. For a constrained minimum the directional derivative must be nonnegative along feasible rays. The cubic and saddle give counterexamples to sufficiency. Checked the [normal equations and conditioning](https://fncbook.com/normaleqns/) and derived the loss increment by expansion.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-472 · Residuals and uniqueness | Distinguished coupled residuals from the separable objective. Derived the factor of two, showed orthogonality at a nonzero residual and replaced a navigation question with a rank-deficient fit. |
+| B2-473 · Rate accuracy | Added the one-basis-point change and exact rational checks for the stored rate. A loose zero comparison previously accepted a rounded-away gradient. |
+| B2-474 · Runtime checks | Both optimized modes previously allowed assertions to be skipped. The checker now refuses them. Out-of-range scalar and separable squares raise the same ValueError as other invalid results. |
+
+Verified original residuals and both partials at 289 half-integer grid points using 578 centered differences. The derivative boundary suite passed with the existing requested-step convention. Strict mypy passed the teaching module and checker.
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. The remaining 423 module diagnostics span 16.2–16.10. Detailed review of those sections remains pending.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. The remaining 384 diagnostics span 16.3–16.10.
 
     for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_01.py
+    python -m mypy --strict chapter-16/code/*16_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates

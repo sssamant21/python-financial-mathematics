@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15 and Section 16.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15 and Sections 16.1–16.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -162,7 +162,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | [Pass](../../chapter-15/code/check_section_15_09.py) | Pass | [Revised and checked](README.md#section-159) |
 | 15.10 | [Exercises and Applied Problems](../../chapter-15/15.10-exercises-and-applied-problems.md) | [Pass](../../chapter-15/code/check_section_15_10.py) | Pass | [Revised and checked](README.md#section-1510) |
 | 16.1 | [Objectives and Decision Variables](../../chapter-16/16.01-objectives-and-decision-variables.md) | [Pass](../../chapter-16/code/check_section_16_01.py) | Pass | [Revised and checked](README.md#section-161) |
-| 16.2 | [Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md) | [Pass](../../chapter-16/code/check_section_16_02.py) | 39 | Pending |
+| 16.2 | [Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md) | [Pass](../../chapter-16/code/check_section_16_02.py) | Pass | [Revised and checked](README.md#section-162) |
 | 16.3 | [Second-Order Classification](../../chapter-16/16.03-second-order-classification.md) | [Pass](../../chapter-16/code/check_section_16_03.py) | 55 | Pending |
 | 16.4 | [Convex Sets and Convex Objectives](../../chapter-16/16.04-convex-sets-and-convex-objectives.md) | [Pass](../../chapter-16/code/check_section_16_04.py) | 44 | Pending |
 | 16.5 | [Gradient Descent](../../chapter-16/16.05-gradient-descent.md) | [Pass](../../chapter-16/code/check_section_16_05.py) | 35 | Pending |
