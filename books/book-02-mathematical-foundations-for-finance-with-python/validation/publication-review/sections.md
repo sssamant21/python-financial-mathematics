@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–14 and Sections 15.1–15.8, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–14 and Sections 15.1–15.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -159,8 +159,8 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 15.6 | [Hessians and Mixed Partials](../../chapter-15/15.06-hessians-and-mixed-partials.md) | [Pass](../../chapter-15/code/check_section_15_06.py) | Pass | [Revised and checked](README.md#section-156) |
 | 15.7 | [Multivariable Taylor Approximation](../../chapter-15/15.07-multivariable-taylor-approximation.md) | [Pass](../../chapter-15/code/check_section_15_07.py) | Pass | [Revised and checked](README.md#section-157) |
 | 15.8 | [Level Sets and Sensitivity Interpretation](../../chapter-15/15.08-level-sets-and-sensitivity-interpretation.md) | [Pass](../../chapter-15/code/check_section_15_08.py) | Pass | [Revised and checked](README.md#section-158) |
-| 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | [Pass](../../chapter-15/code/check_section_15_09.py) | 57 | Pending |
-| 15.10 | [Exercises and Applied Problems](../../chapter-15/15.10-exercises-and-applied-problems.md) | [Pass](../../chapter-15/code/check_section_15_10.py) | 7 | Pending |
+| 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | [Pass](../../chapter-15/code/check_section_15_09.py) | Pass | [Revised and checked](README.md#section-159) |
+| 15.10 | [Exercises and Applied Problems](../../chapter-15/15.10-exercises-and-applied-problems.md) | [Pass](../../chapter-15/code/check_section_15_10.py) | 6 | Pending |
 | 16.1 | [Objectives and Decision Variables](../../chapter-16/16.01-objectives-and-decision-variables.md) | [Pending](../../chapter-16/code/check_section_16_01.py) | Pending | Pending |
 | 16.2 | [Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md) | [Pending](../../chapter-16/code/check_section_16_02.py) | Pending | Pending |
 | 16.3 | [Second-Order Classification](../../chapter-16/16.03-second-order-classification.md) | [Pending](../../chapter-16/code/check_section_16_03.py) | Pending | Pending |

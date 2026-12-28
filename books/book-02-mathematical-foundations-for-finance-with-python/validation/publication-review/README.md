@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 153 of 215 sections.** No chapter has final approval. Next is [15.9, Chapter Project — Multi-Input Valuation Sensitivity Engine](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md).
+**Detailed review covers 154 of 215 sections.** No chapter has final approval. Next is [15.10, Exercises and Applied Problems](../../chapter-15/15.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -2104,15 +2104,29 @@ Reviewed all 20 answers, the assessment, gradient geometry, units, constraints a
 
 Passed 150 maturity and revaluation cases and 201 fully invested weight pairs against 90-digit references, including short positions. All four supplemental scripts passed for boundaries, maturity range, minimum variance and vertical tangents. Optimized modes reject disabled assertions.
 
+## Section 15.9
+
+[Project](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) · [Checker](../../chapter-15/code/check_section_15_09.py) · [Evidence](../../chapter-15/validation/section-15.09.json)
+
+Reviewed all 12 lab steps and 20 answers, the two gradients, Jacobian, both Hessians, signed and absolute errors and consistency with Section 15.3. Consulted [MIT second derivatives and Hessian matrices](https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/mit18_s096iap23_lec12.pdf). Signed aggregate errors are −8.684615 and −0.906409.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-463 · Valuation dates | The sum combines a future amount with a current discounted amount. Explained the common valuation date needed for economic interpretation. Added the scenario comparison and step-specific units. |
+| B2-464 · Small changes | A principal increment of 1e−16 at the reference point gave two zero changes. The engine preserves increments and evaluates small exponential changes separately before rounding. |
+| B2-465 · Derivative range and validation | Dividing a rounded half-principal level by the smallest positive principal lost a derivative of 0.5. Squaring a horizon of 1e200 also overflowed before scaling by 1e−300. Compute sensitivities before rounding and validate quadratic form entries, including booleans. |
+
+Passed a 324-case grid plus nine targeted path checks against 90-digit references. The three supplemental scripts passed, including 18 Jacobian comparisons and 18 Hessian entries. The one-ulp cancellation demonstration remains an intentional illustration of finite-difference limitations. Both optimized checker modes reject disabled assertions.
+
 ## Chapter 15 baseline
 
 [Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
 
-All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. Section 15.7 cleared 30 and one downstream in 15.10. Its checker passes. Section 15.8 cleared 41 and one downstream in 15.10. Its checker passes. The remaining 64 module diagnostics span 15.9–15.10. Detailed review of those sections remains pending.
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. Section 15.7 cleared 30 and one downstream in 15.10. Its checker passes. Section 15.8 cleared 41 and one downstream in 15.10. Its checker passes. Section 15.9 cleared 57 and one downstream in 15.10. Its checker passes. The remaining six module diagnostics are in 15.10, which awaits detailed review.
 
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
-    python -m mypy --strict chapter-15/code/*15_0[12345678].py
+    python -m mypy --strict chapter-15/code/*15_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
 
 ## Remaining gates
