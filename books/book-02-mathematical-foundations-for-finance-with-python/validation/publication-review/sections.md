@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–19, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–20, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -201,16 +201,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 19.8 | [Validation and Discrete-Time Comparison](../../chapter-19/19.08-validation-and-discrete-time-comparison.md) | [Pass](../../chapter-19/code/check_section_19_08.py) | Pass | [Revised and checked](README.md#section-198) |
 | 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](../../chapter-19/19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | [Pass](../../chapter-19/code/check_section_19_09.py) | Pass | [Revised and checked](README.md#section-199) |
 | 19.10 | [Exercises and Applied Problems](../../chapter-19/19.10-exercises-and-applied-problems.md) | [Pass](../../chapter-19/code/check_section_19_10.py) | Pass | [Revised and checked](README.md#section-1910) |
-| 20.1 | [Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md) | [Pending](../../chapter-20/code/check_section_20_01.py) | Pending | Pending |
-| 20.2 | [Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md) | [Pending](../../chapter-20/code/check_section_20_02.py) | Pending | Pending |
-| 20.3 | [Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md) | [Pending](../../chapter-20/code/check_section_20_03.py) | Pending | Pending |
-| 20.4 | [Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md) | [Pending](../../chapter-20/code/check_section_20_04.py) | Pending | Pending |
-| 20.5 | [Floating-Point Tolerances](../../chapter-20/20.05-floating-point-tolerances.md) | [Pending](../../chapter-20/code/check_section_20_05.py) | Pending | Pending |
-| 20.6 | [Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md) | [Pending](../../chapter-20/code/check_section_20_06.py) | Pending | Pending |
-| 20.7 | [Reproducibility and Evidence](../../chapter-20/20.07-reproducibility-and-evidence.md) | [Pending](../../chapter-20/code/check_section_20_07.py) | Pending | Pending |
-| 20.8 | [Review Findings and Release Gates](../../chapter-20/20.08-review-findings-and-release-gates.md) | [Pending](../../chapter-20/code/check_section_20_08.py) | Pending | Pending |
-| 20.9 | [Chapter Project — Mathematical Model Validation Dossier](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md) | [Pending](../../chapter-20/code/check_section_20_09.py) | Pending | Pending |
-| 20.10 | [Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md) | [Pending](../../chapter-20/code/check_section_20_10.py) | Pending | Pending |
+| 20.1 | [Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md) | [Pass](../../chapter-20/code/check_section_20_01.py) | Pass | [Revised and checked](README.md#section-201) |
+| 20.2 | [Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md) | [Pass](../../chapter-20/code/check_section_20_02.py) | 69 | Pending |
+| 20.3 | [Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md) | [Pass](../../chapter-20/code/check_section_20_03.py) | 70 | Pending |
+| 20.4 | [Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md) | [Pass](../../chapter-20/code/check_section_20_04.py) | 47 | Pending |
+| 20.5 | [Floating-Point Tolerances](../../chapter-20/20.05-floating-point-tolerances.md) | [Pass](../../chapter-20/code/check_section_20_05.py) | 56 | Pending |
+| 20.6 | [Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md) | [Pass](../../chapter-20/code/check_section_20_06.py) | 63 | Pending |
+| 20.7 | [Reproducibility and Evidence](../../chapter-20/20.07-reproducibility-and-evidence.md) | [Pass](../../chapter-20/code/check_section_20_07.py) | 50 | Pending |
+| 20.8 | [Review Findings and Release Gates](../../chapter-20/20.08-review-findings-and-release-gates.md) | [Pass](../../chapter-20/code/check_section_20_08.py) | 36 | Pending |
+| 20.9 | [Chapter Project — Mathematical Model Validation Dossier](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md) | [Pass](../../chapter-20/code/check_section_20_09.py) | 31 | Pending |
+| 20.10 | [Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md) | [Pass](../../chapter-20/code/check_section_20_10.py) | 23 | Pending |
 | 21.1 | [Capstone Requirements and Assumptions](../../chapter-21/21.01-capstone-requirements-and-assumptions.md) | [Pending](../../chapter-21/code/check_section_21_01.py) | Pending | Pending |
 | 21.2 | [Architecture and Module Interfaces](../../chapter-21/21.02-architecture-and-module-interfaces.md) | [Pending](../../chapter-21/code/check_section_21_02.py) | Pending | Pending |
 | 21.3 | [Cash-Flow and Rate Module](../../chapter-21/21.03-cash-flow-and-rate-module.md) | [Pending](../../chapter-21/code/check_section_21_03.py) | Pending | Pending |

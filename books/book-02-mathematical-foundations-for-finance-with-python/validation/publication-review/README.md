@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 195 of 215 sections.** No chapter has final approval. Next is [20.1, Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md).
+**Detailed review covers 196 of 215 sections.** No chapter has final approval. Next is [20.2, Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md).
 
 ## Section 1.1
 
@@ -2676,6 +2676,16 @@ All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 tea
 
     for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/*section_19_*.py
+
+## Section 20.1
+
+[Lesson](../../chapter-20/20.01-model-validation-and-software-verification.md) · [Evidence](../../chapter-20/validation/section-20.01.json) · [Linux output and hashes](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed the derivation, signed sensitivity, 20 exercises, five applications and 12 lab steps. Checked the Federal Reserve letter for supersession, DLMF §4.2 for the exponential and Python math for the tolerance distinction. Added worked answers and separated caller responsibility for units from numeric guards.
+
+The original factor-first calculation lost representable payments at both signs of exponent 800 and failed on zero payments with large growth. Reused the Chapter 20 scaled helper, aligned the additive tolerance and replaced the same-library reference with 144 series cases including range failures. Checked monthly equivalence, additivity, rate ordering, invalid inputs and assertion guards.
+
+All ten checkers and nine standalone modules exited successfully on Linux. Section 20.10 uses the project module. The Section 20.7 default run generates a synthetic manifest only. Strict mypy fell from 521 to 467 diagnostics, including 22 in the shared account helper outside the section rows. Section 20.1 and the valuation helper pass. Sections 20.2–20.10 still await detailed review.
 
 ## Remaining gates
 
