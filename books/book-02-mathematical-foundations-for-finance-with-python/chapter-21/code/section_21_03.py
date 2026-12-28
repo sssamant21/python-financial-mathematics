@@ -7,10 +7,12 @@ from numbers import Real
 def _finite(x, name):
     if isinstance(x, bool) or not isinstance(x, Real):
         raise TypeError(f"{name} must be a real number, excluding bool")
-    try: x = float(x)
+    try: converted = float(x)
     except OverflowError as exc: raise ValueError(f"{name} exceeds float range") from exc
-    if not math.isfinite(x): raise ValueError(f"{name} must be finite")
-    return x
+    if not math.isfinite(converted): raise ValueError(f"{name} must be finite")
+    if converted == 0 and x != 0:
+        raise ValueError(f"{name} underflows during float conversion")
+    return converted
 
 def _rounded(value, name):
     try: result = float(value)

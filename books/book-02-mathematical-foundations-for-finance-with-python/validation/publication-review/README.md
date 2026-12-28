@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 205 of 215 sections.** No chapter has final approval. Next is [21.1, Capstone Requirements and Assumptions](../../chapter-21/21.01-capstone-requirements-and-assumptions.md).
+**Detailed review covers 206 of 215 sections.** No chapter has final approval. Next is [21.2, Architecture and Module Interfaces](../../chapter-21/21.02-architecture-and-module-interfaces.md).
 
 ## Section 1.1
 
@@ -2762,6 +2762,14 @@ The effective-rate test previously checked a literal calculation without invokin
 ## Chapter 20 regression
 
 All ten reference scripts and nine standalone labs passed on Linux. The assessment uses the Section 20.9 implementation. The [chapter run log](runtime-ch20.json) records script output and source hashes. The assessment evidence lists 446 passing cases across 14 supplemental scripts. These include repeated checks and do not represent 446 unique financial scenarios. The final 12 diagnostics were resolved. [Strict mypy](strict-ch20.txt) passed for the 19 section files. Supplemental audit scripts were outside that type-checking scope. Windows and independent review remain open.
+
+## Section 21.1
+
+[Lesson](../../chapter-21/21.01-capstone-requirements-and-assumptions.md) · [Section evidence](../../chapter-21/validation/section-21.01.json) · [Linux runs](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 examples, five applications, 12 steps and the mapping of F1–F8 to A1–A7. Checked the Federal Reserve supersession statement and Python math and unittest references. Added seven typed execution fields and screened blank records. Verified 128 presence combinations within 16 catalog tests. A documented failed execution still leaves approval pending.
+
+The Section 21.3 input guard now rejects conversion of nonzero inputs to zero. Five additional checks include 144 independent power-of-two cases, each valued whole and split, and a constrained two-weight optimum. Full module reviews remain pending. All 19 section scripts passed on Linux. Strict diagnostics fell from 434 to 407 across those files. The supplemental integration script is outside this type-checking scope.
 
 ## Remaining gates
 
