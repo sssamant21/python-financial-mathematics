@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 211 of 215 sections.** No chapter has final approval. Next is [21.7, Continuous-Time Module and Scenario Report](../../chapter-21/21.07-continuous-time-module-and-scenario-report.md).
+**Detailed review covers 212 of 215 sections.** No chapter has final approval. Next is [21.8, Testing, Documentation, and Transition to Book 03](../../chapter-21/21.08-testing-documentation-and-transition-to-book-03.md).
 
 ## Section 1.1
 
@@ -2810,6 +2810,14 @@ All 21 tests passed normally and with -O and -OO. Exact elimination on all 625 t
 Reviewed 20 exercises, five applied problems and 12 lab steps. Derived the boundary rule by completing the square, illustrated infeasible caps and checked tolerance comparisons against exact residuals. Added errors for inputs, positive weights and positive objectives that would silently round to zero.
 
 All 21 tests passed normally and with -O and -OO. An integer search over 17 candidate allocations per target verified 625 target pairs. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 224 to 179, including five fewer in downstream callers.
+
+## Section 21.7
+
+[Lesson](../../chapter-21/21.07-continuous-time-module-and-scenario-report.md) · [Section evidence](../../chapter-21/validation/section-21.07.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, five applied problems and 12 lab steps. Expanded the integrating-factor derivation and depletion example. Rejected nonzero inputs lost to zero during conversion and recorded compounding and flow conventions in each scenario.
+
+All 21 tests passed normally and with -O and -OO. A rational series with a tail bound verified 60 scenarios. Additional tests covered extreme exponents, midpoint rounding, decimal context isolation and JSON reports. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 179 to 131, including four fewer in downstream callers.
 
 ## Remaining gates
 
