@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 150 of 215 sections.** No chapter has final approval. Next is [15.6, Hessians and Mixed Partials](../../chapter-15/15.06-hessians-and-mixed-partials.md).
+**Detailed review covers 151 of 215 sections.** No chapter has final approval. Next is [15.7, Multivariable Taylor Approximation](../../chapter-15/15.07-multivariable-taylor-approximation.md).
 
 ## Section 1.1
 
@@ -2062,15 +2062,29 @@ Reviewed all 20 answers, both example maps, the assessment, units and compositio
 
 Across 25 input pairs all 100 analytical entries matched 90-digit centered references at relative tolerance 1e−13. Both lab steps passed 200 component comparisons with relative and absolute tolerances 1e−8. The checker rejects both optimized modes.
 
+## Section 15.6
+
+[Lesson](../../chapter-15/15.06-hessians-and-mixed-partials.md) · [Checker](../../chapter-15/code/check_section_15_06.py) · [Evidence](../../chapter-15/validation/section-15.06.json)
+
+Reviewed all 20 answers, the assessment, mixed partial symmetry, quadratic forms, curvature and units. Consulted [MIT matrix calculus notes](https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/mit18_s096iap23_lec1.pdf). The rate-time example gives 49.732691 at first order and 56.377531 at second order versus 56.663325 on revaluation, consistent with the first output of 15.5.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-454 · Index order | The general formula reversed the differentiation order used in the two-variable definition. Made row i explicitly differentiate gradient component i. Added the determinant classification and units for each curvature term. |
+| B2-455 · Zero principal | With both rate and horizon at 1e300 the old fallback evaluated an overflowing exponential even at zero principal. The shared calculation returns zero before exponentiation. |
+| B2-456 · Premature rounding | At principal 1, rate −800 and time 1, the rounded Hessian vanished. A rate increment of −1e100 still gives a representable quadratic correction. The lab now combines exact input coefficients before scaling and rounding. This stress test checks arithmetic only. |
+
+At 60 points the checker compared 240 Hessian entries and 180 corrections with 90-digit centered differences. Both covariance scripts and the 18-entry cross-section Hessian benchmark passed. Optimized modes reject disabled assertions.
+
 ## Chapter 15 baseline
 
 [Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
 
-All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. The remaining 203 module diagnostics span 15.6–15.10. Detailed review of those sections remains pending.
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. The remaining 137 module diagnostics span 15.7–15.10. Detailed review of those sections remains pending.
 
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
-    python -m mypy --strict chapter-15/code/*15_0[12345].py
+    python -m mypy --strict chapter-15/code/*15_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
 
 ## Remaining gates

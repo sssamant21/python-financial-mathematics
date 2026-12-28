@@ -1,6 +1,6 @@
 # Chapter 15 — Multivariable Calculus
 
-**Status** — All ten sections remain drafts. Detailed review covers 15.1–15.5. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 203 teaching-module errors across 15.6–15.10. Windows execution, independent review and approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 15.1–15.6. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 137 teaching-module errors across 15.7–15.10. Windows execution, independent review and approval remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -11,7 +11,7 @@
 | 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — examples validated |
 | 15.4 | [Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) | Draft — examples validated |
 | 15.5 | [Jacobians of Vector Functions](15.05-jacobians-of-vector-functions.md) | Draft — examples validated |
-| 15.6 | [Hessians and Mixed Partials](15.06-hessians-and-mixed-partials.md) | Draft — see scoped runtime above |
+| 15.6 | [Hessians and Mixed Partials](15.06-hessians-and-mixed-partials.md) | Draft — examples validated |
 | 15.7 | [Multivariable Taylor Approximation](15.07-multivariable-taylor-approximation.md) | Draft — see scoped runtime above |
 | 15.8 | [Level Sets and Sensitivity Interpretation](15.08-level-sets-and-sensitivity-interpretation.md) | Draft — see scoped runtime above |
 | 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | Draft — see scoped runtime above |
@@ -41,6 +41,7 @@
 
 - [Hessians and mixed partials Python lab](code/section_15_06.py)
 - [Independent reference checks](code/check_section_15_06.py)
+- [Linux runtime evidence](validation/section-15.06.json)
 
 ## Section 15.5 companion material
 
@@ -72,4 +73,4 @@
 - [Independent reference checks](code/check_section_15_01.py)
 - [Linux runtime evidence](validation/section-15.01.json)
 
-**Next review** — [15.6, Hessians and Mixed Partials](15.06-hessians-and-mixed-partials.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [15.7, Multivariable Taylor Approximation](15.07-multivariable-taylor-approximation.md) · [Section tracker](../validation/publication-review/sections.md)
