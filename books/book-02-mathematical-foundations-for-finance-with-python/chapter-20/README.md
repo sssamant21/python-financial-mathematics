@@ -1,6 +1,6 @@
 # Chapter 20 — Testing and Validating Mathematical Models
 
-**Draft.** Detailed review covers 7 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** Detailed review covers 8 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -11,7 +11,7 @@
 | 20.5 | [Floating-Point Tolerances](20.05-floating-point-tolerances.md) | Linux checks passed · detailed review complete |
 | 20.6 | [Property and Metamorphic Checks](20.06-property-and-metamorphic-checks.md) | Linux checks passed · detailed review complete |
 | 20.7 | [Reproducibility and Evidence](20.07-reproducibility-and-evidence.md) | Linux checks passed · detailed review complete |
-| 20.8 | [Review Findings and Release Gates](20.08-review-findings-and-release-gates.md) | Linux checks passed · detailed review pending |
+| 20.8 | [Review Findings and Release Gates](20.08-review-findings-and-release-gates.md) | Linux checks passed · detailed review complete |
 | 20.9 | [Chapter Project — Mathematical Model Validation Dossier](20.09-chapter-project-mathematical-model-validation-dossier.md) | Linux checks passed · detailed review pending |
 | 20.10 | [Exercises and Applied Problems](20.10-exercises-and-applied-problems.md) | Linux checks passed · detailed review pending |
 
@@ -65,4 +65,4 @@
 - [Model verification Python lab](code/section_20_01.py)
 - [Independent reference checks](code/check_section_20_01.py)
 
-**Next review** — [20.8, Review Findings and Release Gates](20.08-review-findings-and-release-gates.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [20.9, Chapter Project — Mathematical Model Validation Dossier](20.09-chapter-project-mathematical-model-validation-dossier.md) · [Section tracker](../validation/publication-review/sections.md)

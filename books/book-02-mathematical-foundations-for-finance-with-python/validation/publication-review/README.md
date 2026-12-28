@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 202 of 215 sections.** No chapter has final approval. Next is [20.8, Review Findings and Release Gates](../../chapter-20/20.08-review-findings-and-release-gates.md).
+**Detailed review covers 203 of 215 sections.** No chapter has final approval. Next is [20.9, Chapter Project — Mathematical Model Validation Dossier](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md).
 
 ## Section 1.1
 
@@ -2734,6 +2734,14 @@ The 26 unit tests passed normally and with -O and -OO. The demonstration also ra
 Reviewed 20 exercises, 12 steps and five applications. Checked Python JSON duplicate handling, elapsed timing and Git porcelain status against their documentation. Corrected the authorship claim. Rejected duplicate keys and conversion to spurious zero. Schema version 2 records elapsed time and UTC start, ties the reference to the fixed bytes and separates comparison from worker exit.
 
 All 13 unit tests passed normally and with -O and -OO. A disposable repository exercised 29 provenance checks including a changed script returning 99 with exit zero. The recorder detected both the change and failed comparison. Ten preflight and ten publication checks passed. All 19 chapter scripts ran successfully on Linux. Strict diagnostics fell from 140 to 90. The fixture cannot certify authenticity, durability or independent replay.
+
+## Section 20.8
+
+[Lesson](../../chapter-20/20.08-review-findings-and-release-gates.md) · [Checklist evidence](../../chapter-20/validation/section-20.08.json) · [Linux output](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 exercises, 12 lab steps and five applications. Verified the discounting discrepancy with exact fractions. Checked the scope of NIST combinatorial testing, Federal Reserve SR 26-2 and Python unittest subtests. The four-record teaching checklist now distinguishes pending and failed statuses, requires an explicit tests outcome and separates a reported pass from record completeness. It never grants approval.
+
+All 18 tests passed normally and with -O and -OO, including 3,888 state and outcome combinations. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 90 to 54. The automated checks do not authenticate references or replace independent review.
 
 ## Remaining gates
 
