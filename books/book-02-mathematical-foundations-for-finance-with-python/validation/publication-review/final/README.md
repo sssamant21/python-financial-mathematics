@@ -1,6 +1,6 @@
 # Book 2 publication-readiness assessment
 
-**28 December 2026 · Hold publication.** The Linux regression passed at [b0e3827](https://github.com/sssamant21/python-financial-mathematics/commit/b0e38277319daecf364b82b97a64164069c5acfe). All 215 sections have a detailed review entry. The remaining release work includes coverage decisions, final source and rights review, and inspection of the publication build. No chapter has canonical approval.
+**28 December 2026 · Hold publication.** The Linux regression passed at [b0e3827](https://github.com/sssamant21/python-financial-mathematics/commit/b0e38277319daecf364b82b97a64164069c5acfe). All 215 sections have a detailed review entry. All 90 historical categories have a documented assessment. The [editorial and attribution report](editorial.md) identifies the remaining rights and production decisions. No chapter has canonical approval.
 
 ## Results at the tested revision
 
@@ -44,8 +44,8 @@ The revision adds 56 forward links, 15 reverse links and the missing Chapter 21 
 
 ## Release decision and next work
 
-1. Reconcile [90 historical coverage categories](coverage.csv) against the latest section evidence, starting with the numerical contracts and independent benchmarks in the [remediation queue](../../substantive-coverage-index.md#remediation-order). The [register](../../gap-remediation-register.md) lists partial work for 38 categories. The other 52 require consultation of their maps and follow-ups. This is a list of review obligations, not a defect count. No category is closed on runtime results alone.
-2. Complete source support, attribution, licensing and editorial checks. Inspect the actual publication renderer for equations, tables, links, contrast and keyboard access. Static conversion does not establish visual or accessibility acceptance.
+1. Consult the [reconciled register](coverage.csv) for each original question, its requested evidence, relevant sections and current assessment. The [editorial report](editorial.md) explains the classifications. Earlier maps and the 38 partial entries in the [historical register](../../gap-remediation-register.md) remain intact.
+2. Confirm authorship, rights and intended distribution terms with the owner. Inspect the publication build for equation layout, tables, links, contrast and keyboard access. Static conversion alone cannot establish visual or accessibility acceptance.
 3. Follow the [initial release scope](../../RELEASE-SCOPE.md). Supported-platform execution including Windows and independent external review remain deferred and open. No external sign-off is claimed.
 4. Retest any subsequent content or code revisions and record the authorized release decision against the selected revision. Keep publication on hold until that decision.
 

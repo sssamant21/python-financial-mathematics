@@ -65,4 +65,4 @@
 - [Feasible sets Python lab](code/section_17_01.py)
 - [Independent reference checks](code/check_section_17_01.py)
 
-**Next review** — [18.1, Error Taxonomy](../chapter-18/18.01-error-taxonomy.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [18.1, Error Taxonomy](../chapter-18/18.01-error-taxonomy.md) · [Section tracker](../validation/publication-review/sections.md)

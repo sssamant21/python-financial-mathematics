@@ -65,4 +65,4 @@
 - [Error taxonomy Python lab](code/section_18_01.py)
 - [Independent reference checks](code/check_section_18_01.py)
 
-**Next review** — [19.1, Differential Models and Initial Conditions](../chapter-19/19.01-differential-models-and-initial-conditions.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [19.1, Differential Models and Initial Conditions](../chapter-19/19.01-differential-models-and-initial-conditions.md) · [Section tracker](../validation/publication-review/sections.md)

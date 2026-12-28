@@ -67,4 +67,4 @@
 
 [Chapter regression evidence](validation/section-20.10.json) · [Strict type checks](../validation/publication-review/strict-ch20.txt)
 
-**Next review** — [21.1, Capstone Requirements and Assumptions](../chapter-21/21.01-capstone-requirements-and-assumptions.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [21.1, Capstone Requirements and Assumptions](../chapter-21/21.01-capstone-requirements-and-assumptions.md) · [Section tracker](../validation/publication-review/sections.md)

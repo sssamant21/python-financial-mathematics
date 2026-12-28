@@ -80,4 +80,4 @@
 
 - [Linux runtime evidence](validation/section-14.01.json)
 
-**Next review** — [15.1, Functions of Several Variables](../chapter-15/15.01-functions-of-several-variables.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [15.1, Functions of Several Variables](../chapter-15/15.01-functions-of-several-variables.md) · [Section tracker](../validation/publication-review/sections.md)

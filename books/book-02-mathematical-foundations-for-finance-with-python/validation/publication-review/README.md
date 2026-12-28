@@ -2845,4 +2845,4 @@ All 23 section tests passed normally and with -O and -OO. All 19 Chapter 21 scri
 
 ## Remaining gates
 
-The [pinned run](final/README.md) covers the section scripts, supplemental checks and selected cross-chapter benchmarks. Reconcile the historical coverage categories with the new evidence. Check navigation, rendered formulas, keyboard accessibility, references, attribution, rights and editorial consistency before the readiness assessment. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
+The [pinned run](final/README.md) covers the section scripts, supplemental checks and selected cross-chapter benchmarks. The [reconciliation](final/coverage.csv) preserves all 90 historical questions. The [editorial report](final/editorial.md) records the additional tests, attribution checks and unresolved owner decisions. Inspect the production rendering, including keyboard access, before release. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.

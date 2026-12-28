@@ -66,6 +66,6 @@
 - [Independent reference checks](code/check_section_16_01.py)
 - [Linux runtime evidence](validation/section-16.01.json)
 
-**Next review** — [17.1, Feasible Sets and Constraint Types](../chapter-17/17.01-feasible-sets-and-constraint-types.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [17.1, Feasible Sets and Constraint Types](../chapter-17/17.01-feasible-sets-and-constraint-types.md) · [Section tracker](../validation/publication-review/sections.md)
 
 Calibration evidence: [§16.8 rounding at par](../validation/residual168-report.txt), [§16.9 normalized objective](../validation/scale169-after.txt), and [§16.10 stationary fit with nonzero loss](../validation/exercise1610-after.txt).

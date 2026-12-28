@@ -65,4 +65,4 @@
 - [Requirements catalog Python lab](code/section_21_01.py)
 - [Independent reference checks](code/check_section_21_01.py)
 
-**Next review** — [Book-wide regression and publication gates](../validation/publication-review/README.md#remaining-gates) · [Section tracker](../validation/publication-review/sections.md)
+**Release status** — [Book-wide regression and publication gates](../validation/publication-review/README.md#remaining-gates) · [Section tracker](../validation/publication-review/sections.md)

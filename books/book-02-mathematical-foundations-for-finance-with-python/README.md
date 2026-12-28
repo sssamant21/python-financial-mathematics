@@ -20,39 +20,39 @@ Follow the [publication review](validation/publication-review/README.md) for sec
 
 Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. Historical records describe their own source revisions. Independent review and publication approval remain open.
 
-## Writing Workflow
+## Sources, credits and corrections
 
-Complete, validate, and push one numbered section before proceeding to the next. Finish all sections, the project, exercises, and companion solutions for Chapter 01 before beginning Chapter 02. Update progress indexes with actual publication and review status; planned content must not be counted as completed.
+This draft uses educational examples with stated assumptions. Real investment, accounting and risk decisions require data and controls beyond the examples. Each numbered section retains its references. See the [editorial and attribution record](validation/publication-review/final/editorial.md) for the scope of AI-assisted review, source checks and rights questions.
 
-**Chapter 01 manuscript:** 15/15 sections, project, and companion solutions published as Draft; all 15 section reference-check scripts pass on the recorded Linux runtime. Canonical review remains pending.
+To report an error or copyright concern, use the [repository issue tracker](https://github.com/sssamant21/python-financial-mathematics/issues). Include the section, passage or file, the relevant source and the correction requested. Omit personal or confidential information.
 
-**Release decision** — [Hold publication](validation/publication-review/final/README.md). The pinned Linux regression passed. Reconcile the coverage register and complete the outstanding editorial and release checks.
+**Release decision** — [Hold publication](validation/publication-review/final/README.md). The Linux regression passed and all [90 historical categories](validation/publication-review/final/coverage.csv) have evidence assessments. Production review and owner decisions remain open.
 
 ## Chapter Plan
 
 | Chapter | Title | Status |
 |---|---|---|
-| 01 | [Mathematical Language, Notation, and Reasoning](chapter-01/README.md) | 15/15 sections published as Draft |
-| 02 | [Algebra and Equations for Financial Models](chapter-02/README.md) | 10/10 sections published as Draft |
-| 03 | [Functions and Financial Relationships](chapter-03/README.md) | 10/10 sections published as Draft |
-| 04 | [Exponential and Logarithmic Functions](chapter-04/README.md) | 10/10 sections published as Draft |
-| 05 | [Sequences, Recurrences, and Financial Growth](chapter-05/README.md) | 10/10 sections published as Draft |
-| 06 | [Summation, Series, and Cash-Flow Derivations](chapter-06/README.md) | 10/10 sections published as Draft |
-| 07 | [Limits and Continuity](chapter-07/README.md) | 10/10 sections published as Draft |
-| 08 | [Derivatives and Differentiation](chapter-08/README.md) | 10/10 sections published as Draft |
-| 09 | [Financial Sensitivity and Taylor Approximation](chapter-09/README.md) | 10/10 sections published as Draft |
-| 10 | [Integration and Continuous Cash Flows](chapter-10/README.md) | 10/10 sections published as Draft |
-| 11 | [Vectors and Financial Quantities](chapter-11/README.md) | 10/10 sections published as Draft |
-| 12 | [Matrices and Linear Systems](chapter-12/README.md) | 10/10 sections published as Draft |
-| 13 | [Vector Spaces, Projections, and Least Squares](chapter-13/README.md) | 10/10 sections published as Draft |
-| 14 | [Eigenvalues, Quadratic Forms, and Matrix Decompositions](chapter-14/README.md) | 10/10 sections published as Draft — editorial review pending |
-| 15 | [Multivariable Calculus](chapter-15/README.md) | 10/10 sections published as Draft |
-| 16 | [Unconstrained Optimization and Convexity](chapter-16/README.md) | 10/10 sections published as Draft — manuscript complete |
-| 17 | [Constrained Optimization](chapter-17/README.md) | 10/10 sections published as Draft — manuscript complete |
-| 18 | [Numerical Methods and Computational Reliability](chapter-18/README.md) | 10/10 sections published as Draft |
-| 19 | [Differential Equations and Continuous-Time Models](chapter-19/README.md) | 10/10 sections published as Draft |
-| 20 | [Testing and Validating Mathematical Models](chapter-20/README.md) | 10/10 sections published as Draft |
-| 21 | [Integrated Capstone: Financial Mathematics Foundations Toolkit](chapter-21/README.md) | 10/10 sections published as Draft |
+| 01 | [Mathematical Language, Notation, and Reasoning](chapter-01/README.md) | 15/15 draft sections |
+| 02 | [Algebra and Equations for Financial Models](chapter-02/README.md) | 10/10 draft sections |
+| 03 | [Functions and Financial Relationships](chapter-03/README.md) | 10/10 draft sections |
+| 04 | [Exponential and Logarithmic Functions](chapter-04/README.md) | 10/10 draft sections |
+| 05 | [Sequences, Recurrences, and Financial Growth](chapter-05/README.md) | 10/10 draft sections |
+| 06 | [Summation, Series, and Cash-Flow Derivations](chapter-06/README.md) | 10/10 draft sections |
+| 07 | [Limits and Continuity](chapter-07/README.md) | 10/10 draft sections |
+| 08 | [Derivatives and Differentiation](chapter-08/README.md) | 10/10 draft sections |
+| 09 | [Financial Sensitivity and Taylor Approximation](chapter-09/README.md) | 10/10 draft sections |
+| 10 | [Integration and Continuous Cash Flows](chapter-10/README.md) | 10/10 draft sections |
+| 11 | [Vectors and Financial Quantities](chapter-11/README.md) | 10/10 draft sections |
+| 12 | [Matrices and Linear Systems](chapter-12/README.md) | 10/10 draft sections |
+| 13 | [Vector Spaces, Projections, and Least Squares](chapter-13/README.md) | 10/10 draft sections |
+| 14 | [Eigenvalues, Quadratic Forms, and Matrix Decompositions](chapter-14/README.md) | 10/10 draft sections — editorial review pending |
+| 15 | [Multivariable Calculus](chapter-15/README.md) | 10/10 draft sections |
+| 16 | [Unconstrained Optimization and Convexity](chapter-16/README.md) | 10/10 draft sections |
+| 17 | [Constrained Optimization](chapter-17/README.md) | 10/10 draft sections |
+| 18 | [Numerical Methods and Computational Reliability](chapter-18/README.md) | 10/10 draft sections |
+| 19 | [Differential Equations and Continuous-Time Models](chapter-19/README.md) | 10/10 draft sections |
+| 20 | [Testing and Validating Mathematical Models](chapter-20/README.md) | 10/10 draft sections |
+| 21 | [Integrated Capstone: Financial Mathematics Foundations Toolkit](chapter-21/README.md) | 10/10 draft sections |
 
 ## Editorial Requirement
 

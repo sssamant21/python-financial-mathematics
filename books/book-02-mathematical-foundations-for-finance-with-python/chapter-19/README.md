@@ -65,4 +65,4 @@
 - [Differential models Python lab](code/section_19_01.py)
 - [Independent reference checks](code/check_section_19_01.py)
 
-**Next review** — [20.1, Model Validation and Software Verification](../chapter-20/20.01-model-validation-and-software-verification.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [20.1, Model Validation and Software Verification](../chapter-20/20.01-model-validation-and-software-verification.md) · [Section tracker](../validation/publication-review/sections.md)

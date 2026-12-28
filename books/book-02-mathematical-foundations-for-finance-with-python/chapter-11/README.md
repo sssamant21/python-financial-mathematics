@@ -83,4 +83,4 @@
 
 All ten [section checks and labs](../validation/publication-review/runtime-ch11.json) and three projection tests passed on Linux. [Strict type checking](../validation/publication-review/strict-ch11.txt) passed for all 21 Python files. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [Section 12.1, Matrices and Dimensions](../chapter-12/12.01-matrices-and-dimensions.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [Section 12.1, Matrices and Dimensions](../chapter-12/12.01-matrices-and-dimensions.md) · [Section tracker](../validation/publication-review/sections.md)

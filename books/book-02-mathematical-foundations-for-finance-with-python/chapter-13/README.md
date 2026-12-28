@@ -81,4 +81,4 @@
 
 All ten [section checks and labs](../validation/publication-review/runtime-ch13.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch13.txt) passed for all 20 Python files. Windows execution, independent review and canonical approval remain pending.
 
-**Next review** — [14.1, Eigenvalues and Eigenvectors](../chapter-14/14.01-eigenvalues-and-eigenvectors.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [14.1, Eigenvalues and Eigenvectors](../chapter-14/14.01-eigenvalues-and-eigenvectors.md) · [Section tracker](../validation/publication-review/sections.md)

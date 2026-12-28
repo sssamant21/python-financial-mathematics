@@ -77,4 +77,4 @@
 - [Independent reference checks](code/check_section_15_01.py)
 - [Linux runtime evidence](validation/section-15.01.json)
 
-**Next review** — [16.1, Objectives and Decision Variables](../chapter-16/16.01-objectives-and-decision-variables.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next chapter** — [16.1, Objectives and Decision Variables](../chapter-16/16.01-objectives-and-decision-variables.md) · [Section tracker](../validation/publication-review/sections.md)
