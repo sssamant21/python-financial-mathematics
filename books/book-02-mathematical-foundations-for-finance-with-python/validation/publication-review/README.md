@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 199 of 215 sections.** No chapter has final approval. Next is [20.5, Floating-Point Tolerances](../../chapter-20/20.05-floating-point-tolerances.md).
+**Detailed review covers 200 of 215 sections.** No chapter has final approval. Next is [20.6, Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md).
 
 ## Section 1.1
 
@@ -2710,6 +2710,14 @@ Reproduced intermediate overflow for a representable net payment and a false pas
 Reviewed 20 exercises, 12 steps and five applications. Distinguished effective period rates from continuous rates and the zero-rate limit from the excluded endpoint. Checked Python numeric types, adjacent floats and unittest exception checks against the linked documentation.
 
 A nonzero rational input could round to zero before scaling. The guard now rejects that conversion while retaining signed output underflow. Tightened the near-zero test to distinguish a small rate from zero. All 17 unit tests passed in normal, -O and -OO modes, including 144 scenarios with both outputs compared to exact rational recurrences. The separate discrete range audit passed 64 cases. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 306 to 259. Longer horizons retain the stated accuracy limitations.
+
+## Section 20.5
+
+[Lesson](../../chapter-20/20.05-floating-point-tolerances.md) · [Evidence and vector audit](../../chapter-20/validation/section-20.05.json) · [Linux output](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 exercises, 12 steps and five applications. Checked the symmetric maximum against Python math.isclose, binary representation against the Python tutorial and the discount example against DLMF §4.2. Distinguished the decimal threshold in exercise 7 from the represented binary threshold.
+
+Rejected nonzero inputs rounded to zero, including negative tolerances. Removed intermediate rounding from relative error reporting. A 2,500-digit decimal reference checked 144 error pairs and 864 decisions. The 25 unit tests passed normally and under -O and -OO. Six vector and scaled-residual cases and all 19 chapter scripts passed on Linux. Strict diagnostics fell from 259 to 203. The illustrative monetary budget requires separate justification for actual use.
 
 ## Remaining gates
 
