@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 163 of 215 sections.** No chapter has final approval. Next is [16.9, Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md).
+**Detailed review covers 164 of 215 sections.** No chapter has final approval. Next is [16.10, Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -2242,14 +2242,26 @@ Reviewed all 20 answers, 12 steps and the assessment against the linked NIST wei
 | B2-491 · Rounding and holdout | Reported the analytical gradient separately from rounded-price diagnostics. Illustrated a failed predeclared error threshold and distinguished maturity holdout from forward testing. |
 | B2-492 · Identifiability | Qualified the nonlinear rank claim with an injective cubic whose derivative vanishes at zero. Rechecked 11 parameter cases for the linear sum model. |
 
+## Section 16.9
+
+[Project](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) · [Linux evidence](../../chapter-16/validation/section-16.09.json) · [Checker](../../chapter-16/code/check_section_16_09.py)
+
+Reviewed all 20 answers, 12 steps and provisional criteria. Compared methods with Stanford EE364a and derived the scalar paths independently. Both files pass strict mypy and the checker refuses disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-493 · Completeness | Empty starts previously passed. Require the documented observations and six method/start pairs. Empty, shortened and duplicate start sets now fail. |
+| B2-494 · Solver evidence | A nonfinite reported loss previously passed. Replay all updates and validate the first stopping index. Tested 12 corrupted report variants, incomplete evidence, holdout perturbation and budget exhaustion. |
+| B2-495 · Convergence | Distinguished stagnation and convergent oscillation. Verified all 61 history records against exact rational reference paths. Separated the expected holdout discrepancy from business acceptance. |
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. Section 16.7 cleared 38. Section 16.8 cleared 50 directly and 15 downstream with explicit Fraction sums and typed shared helpers. The remaining 104 diagnostics span 16.9–16.10.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. Section 16.7 cleared 38. Section 16.8 cleared 50 directly and 15 downstream with explicit Fraction sums and typed shared helpers. Section 16.9 cleared 42. The remaining 62 diagnostics are in 16.10.
 
     for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_0[12345678].py
+    python -m mypy --strict chapter-16/code/*16_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates
