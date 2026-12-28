@@ -1,13 +1,13 @@
 # Chapter 18 — Numerical Methods and Computational Reliability
 
-**Status:** All ten sections remain drafts. Detailed review covers 18.1–18.3. All ten [section checks and labs](../validation/publication-review/runtime-ch18.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch18.txt) reports 265 teaching-module errors in 18.4–18.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 18.1–18.4. All ten [section checks and labs](../validation/publication-review/runtime-ch18.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch18.txt) reports 239 teaching-module errors in 18.5–18.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
 | 18.1 | [Error Taxonomy](18.01-error-taxonomy.md) | Draft — examples validated |
 | 18.2 | [Floating-Point Arithmetic and Cancellation](18.02-floating-point-arithmetic-and-cancellation.md) | Draft — examples validated |
 | 18.3 | [Bracketing and Bisection](18.03-bracketing-and-bisection.md) | Draft — examples validated |
-| 18.4 | [Newton and Safeguarded Root Finding](18.04-newton-and-safeguarded-root-finding.md) | Draft — detailed review pending |
+| 18.4 | [Newton and Safeguarded Root Finding](18.04-newton-and-safeguarded-root-finding.md) | Draft — examples validated |
 | 18.5 | [Multiple Roots and Cash-Flow Equations](18.05-multiple-roots-and-cash-flow-equations.md) | Draft — detailed review pending |
 | 18.6 | [Interpolation and Extrapolation](18.06-interpolation-and-extrapolation.md) | Draft — detailed review pending |
 | 18.7 | [Numerical Differentiation and Integration](18.07-numerical-differentiation-and-integration.md) | Draft — detailed review pending |
@@ -65,4 +65,4 @@
 - [Error taxonomy Python lab](code/section_18_01.py)
 - [Independent reference checks](code/check_section_18_01.py)
 
-**Next review** — [18.4, Newton and Safeguarded Root Finding](18.04-newton-and-safeguarded-root-finding.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [18.5, Multiple Roots and Cash-Flow Equations](18.05-multiple-roots-and-cash-flow-equations.md) · [Section tracker](../validation/publication-review/sections.md)

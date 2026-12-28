@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17 and Sections 18.1–18.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17 and Sections 18.1–18.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 18.1 | [Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md) | [Pass](../../chapter-18/code/check_section_18_01.py) | Pass | [Revised and checked](README.md#section-181) |
 | 18.2 | [Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md) | [Pass](../../chapter-18/code/check_section_18_02.py) | Pass | [Revised and checked](README.md#section-182) |
 | 18.3 | [Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md) | [Pass](../../chapter-18/code/check_section_18_03.py) | Pass | [Revised and checked](README.md#section-183) |
-| 18.4 | [Newton and Safeguarded Root Finding](../../chapter-18/18.04-newton-and-safeguarded-root-finding.md) | [Pass](../../chapter-18/code/check_section_18_04.py) | 26 | Pending |
+| 18.4 | [Newton and Safeguarded Root Finding](../../chapter-18/18.04-newton-and-safeguarded-root-finding.md) | [Pass](../../chapter-18/code/check_section_18_04.py) | Pass | [Revised and checked](README.md#section-184) |
 | 18.5 | [Multiple Roots and Cash-Flow Equations](../../chapter-18/18.05-multiple-roots-and-cash-flow-equations.md) | [Pass](../../chapter-18/code/check_section_18_05.py) | 36 | Pending |
 | 18.6 | [Interpolation and Extrapolation](../../chapter-18/18.06-interpolation-and-extrapolation.md) | [Pass](../../chapter-18/code/check_section_18_06.py) | 32 | Pending |
 | 18.7 | [Numerical Differentiation and Integration](../../chapter-18/18.07-numerical-differentiation-and-integration.md) | [Pass](../../chapter-18/code/check_section_18_07.py) | 64 | Pending |
