@@ -1,6 +1,6 @@
 # Chapter 19 — Differential Equations and Continuous-Time Models
 
-**Status:** All ten sections remain drafts. Detailed review covers 19.1–19.4. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) reports 169 teaching-module errors across 19.5–19.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 19.1–19.5. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) reports 143 teaching-module errors across 19.6–19.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -8,7 +8,7 @@
 | 19.2 | [Separable Equations](19.02-separable-equations.md) | Draft — examples validated |
 | 19.3 | [Linear First-Order Equations](19.03-linear-first-order-equations.md) | Draft — examples validated |
 | 19.4 | [Equilibria and Local Stability](19.04-equilibria-and-local-stability.md) | Draft — examples validated |
-| 19.5 | [Euler Time Stepping](19.05-euler-time-stepping.md) | Draft — detailed review pending |
+| 19.5 | [Euler Time Stepping](19.05-euler-time-stepping.md) | Draft — examples validated |
 | 19.6 | [Runge-Kutta and Adaptive Solvers](19.06-runge-kutta-and-adaptive-solvers.md) | Draft — detailed review pending |
 | 19.7 | [Depletion, Events, and Boundary Rules](19.07-depletion-events-and-boundary-rules.md) | Draft — detailed review pending |
 | 19.8 | [Validation and Discrete-Time Comparison](19.08-validation-and-discrete-time-comparison.md) | Draft — detailed review pending |
@@ -65,4 +65,4 @@
 - [Differential models Python lab](code/section_19_01.py)
 - [Independent reference checks](code/check_section_19_01.py)
 
-**Next review** — [19.5, Euler Time Stepping](19.05-euler-time-stepping.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [19.6, Runge-Kutta and Adaptive Solvers](19.06-runge-kutta-and-adaptive-solvers.md) · [Section tracker](../validation/publication-review/sections.md)

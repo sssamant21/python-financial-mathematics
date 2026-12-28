@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.4. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 189 of 215 sections.** No chapter has final approval. Next is [19.5, Euler Time Stepping](../../chapter-19/19.05-euler-time-stepping.md).
+**Detailed review covers 190 of 215 sections.** No chapter has final approval. Next is [19.6, Runge-Kutta and Adaptive Solvers](../../chapter-19/19.06-runge-kutta-and-adaptive-solvers.md).
 
 ## Section 1.1
 
@@ -2586,14 +2586,28 @@ Reviewed 20 exercises, five applied problems and 12 lab steps. Checked [Taylor r
 | B2-569 · Threshold range | Reproduced a nonzero equilibrium rounding to zero. Reject underflow and evaluate account direction before rounding. Checked 90 threshold and neighboring-float cases plus signed underflow and overflow controls. |
 | B2-570 · Phase lines | Added directions for both nonhyperbolic examples, logistic saturation and withdrawals. Verified 96 mean-reversion cases against 120-digit weighted balances, 24 half-life identities and 22 existing range checks. |
 
+## Section 19.5
+
+[Lesson](../../chapter-19/19.05-euler-time-stepping.md) · [Linux evidence](../../chapter-19/validation/section-19.05.json) · [Checker](../../chapter-19/code/check_section_19_05.py)
+
+Reviewed 20 exercises, five applied problems and 12 lab steps. Compared the [Stanford workbook](https://mc.stanford.edu/cgi-bin/images/e/e3/Darve_cme102_matlab.pdf#page=26) boundedness criterion with strict decay. Both section files passed scoped strict mypy. The checker rejects optimized execution.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-571 · Error order | Stated the Taylor assumptions, distinguished scaled and unscaled defects and derived the finite-horizon global bound. |
+| B2-572 · Diagnostics | Added signed errors and refinement ratios, specified the initial conditions and checked 120 constant-flow runs against rational geometric sums. |
+| B2-573 · Stability and positivity | Added five decay trajectories and distinguished positive, nonnegative, bounded and decaying sequences. Checked 183 boundary and adjacent cases plus a rounded unit factor. |
+
+The additional audits passed 34 analytical boundary checks, 21 grid and range checks and 20 forcing cases. The coupled RK4 audit detected three incorrect variants. Section 19.6 still awaits detailed review.
+
 ## Chapter 19 baseline
 
 [Linux runtime evidence](runtime-ch19.json) · [Strict diagnostics](strict-ch19.txt)
 
-All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. Section 19.4 cleared 27. The remaining 169 are in Sections 19.5–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1–19.4. The chapter command includes all teaching modules.
+All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. Section 19.4 cleared 27. Section 19.5 cleared 26. The remaining 143 are in Sections 19.6–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1–19.5. The chapter command includes all teaching modules.
 
     for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[1234].py
+    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/section*.py
 
 ## Remaining gates
