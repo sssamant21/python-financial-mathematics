@@ -1,11 +1,11 @@
 # Chapter 17 — Constrained Optimization
 
-**Status:** All ten sections remain drafts. Detailed review covers 17.1. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 232 teaching-module errors in 17.2–17.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 17.1–17.2. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 205 teaching-module errors in 17.3–17.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
 | 17.1 | [Feasible Sets and Constraint Types](17.01-feasible-sets-and-constraint-types.md) | Draft — examples validated |
-| 17.2 | [Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) | Draft — detailed review pending |
+| 17.2 | [Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) | Draft — examples validated |
 | 17.3 | [Inequality Constraints and KKT Conditions](17.03-inequality-constraints-and-kkt-conditions.md) | Draft — detailed review pending |
 | 17.4 | [Active Constraints and Complementarity](17.04-active-constraints-and-complementarity.md) | Draft — detailed review pending |
 | 17.5 | [Linear Programming](17.05-linear-programming.md) | Draft — detailed review pending |
@@ -65,4 +65,4 @@
 - [Feasible sets Python lab](code/section_17_01.py)
 - [Independent reference checks](code/check_section_17_01.py)
 
-**Next review** — [17.2, Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [17.3, Inequality Constraints and KKT Conditions](17.03-inequality-constraints-and-kkt-conditions.md) · [Section tracker](../validation/publication-review/sections.md)

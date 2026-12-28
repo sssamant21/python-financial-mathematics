@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Section 17.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Sections 17.1–17.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -172,7 +172,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 16.9 | [Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) | [Pass](../../chapter-16/code/check_section_16_09.py) | Pass | [Revised and checked](README.md#section-169) |
 | 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pass](../../chapter-16/code/check_section_16_10.py) | Pass | [Revised and checked](README.md#section-1610) |
 | 17.1 | [Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) | [Pass](../../chapter-17/code/check_section_17_01.py) | Pass | [Revised and checked](README.md#section-171) |
-| 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pass](../../chapter-17/code/check_section_17_02.py) | 27 | Pending |
+| 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pass](../../chapter-17/code/check_section_17_02.py) | Pass | [Revised and checked](README.md#section-172) |
 | 17.3 | [Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) | [Pass](../../chapter-17/code/check_section_17_03.py) | 21 | Pending |
 | 17.4 | [Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md) | [Pass](../../chapter-17/code/check_section_17_04.py) | 21 | Pending |
 | 17.5 | [Linear Programming](../../chapter-17/17.05-linear-programming.md) | [Pass](../../chapter-17/code/check_section_17_05.py) | 44 | Pending |

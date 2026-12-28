@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 166 of 215 sections.** No chapter has final approval. Next is [17.2, Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md).
+**Detailed review covers 167 of 215 sections.** No chapter has final approval. Next is [17.3, Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md).
 
 ## Section 1.1
 
@@ -2288,14 +2288,26 @@ Reviewed 20 solutions, 12 lab steps and the applied assessment against the linke
 | B2-500 · Constraint activity | Zero weights previously reported active bounds despite failing the budget. Separate exact activity, proximity and tolerance-based acceptance. Compare residuals before rounding. |
 | B2-501 · Capped variance | Derived the interval projection. Checked 1,369 cap pairs, including 707 exactly funded allocations against adjacent grid points and 662 infeasible cases. Explained binary64 limits at decimal caps. |
 
+## Section 17.2
+
+[Lesson](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) · [Linux evidence](../../chapter-17/validation/section-17.02.json) · [Checker](../../chapter-17/code/check_section_17_02.py)
+
+Reviewed all 20 solutions, 12 lab steps and the assessment. Cross-checked the sensitivity sign with [Stanford EE364a](https://web.stanford.edu/class/ee364a/lectures/duality.pdf). Both files pass strict mypy. Both optimized modes refuse disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-502 · Tangent directions | Qualified the Jacobian null-space characterization. Added a curved constraint where the constraint Hessian supplies all tangent curvature. |
+| B2-503 · Sensitivity | Derived the sign under the plus convention and the finite-change correction. Replaced the hard-coded curvature with a variance calculation. Verified 129 centered budget differences. |
+| B2-504 · Precision | Round each weight once and reject nonzero results rounded to zero. Compared weights, multipliers, variance and residuals against 261 exact rational systems, including zero, signed and extreme budgets. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. The remaining 232 are in Sections 17.2–17.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. The remaining 205 are in Sections 17.3–17.10, whose detailed reviews remain pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_01.py
+    python -m mypy --strict chapter-17/code/*17_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates
