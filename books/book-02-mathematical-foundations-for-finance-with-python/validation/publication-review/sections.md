@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–14 and Sections 15.1–15.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–14 and Sections 15.1–15.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -154,9 +154,9 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 15.1 | [Functions of Several Variables](../../chapter-15/15.01-functions-of-several-variables.md) | [Pass](../../chapter-15/code/check_section_15_01.py) | Pass | [Revised and checked](README.md#section-151) |
 | 15.2 | [Partial Derivatives](../../chapter-15/15.02-partial-derivatives.md) | [Pass](../../chapter-15/code/check_section_15_02.py) | Pass | [Revised and checked](README.md#section-152) |
 | 15.3 | [Total Differentials and the Chain Rule](../../chapter-15/15.03-total-differentials-and-the-chain-rule.md) | [Pass](../../chapter-15/code/check_section_15_03.py) | Pass | [Revised and checked](README.md#section-153) |
-| 15.4 | [Gradients and Directional Derivatives](../../chapter-15/15.04-gradients-and-directional-derivatives.md) | [Pass](../../chapter-15/code/check_section_15_04.py) | 37 | Pending |
+| 15.4 | [Gradients and Directional Derivatives](../../chapter-15/15.04-gradients-and-directional-derivatives.md) | [Pass](../../chapter-15/code/check_section_15_04.py) | Pass | [Revised and checked](README.md#section-154) |
 | 15.5 | [Jacobians of Vector Functions](../../chapter-15/15.05-jacobians-of-vector-functions.md) | [Pass](../../chapter-15/code/check_section_15_05.py) | 48 | Pending |
-| 15.6 | [Hessians and Mixed Partials](../../chapter-15/15.06-hessians-and-mixed-partials.md) | [Pass](../../chapter-15/code/check_section_15_06.py) | 67 | Pending |
+| 15.6 | [Hessians and Mixed Partials](../../chapter-15/15.06-hessians-and-mixed-partials.md) | [Pass](../../chapter-15/code/check_section_15_06.py) | 66 | Pending |
 | 15.7 | [Multivariable Taylor Approximation](../../chapter-15/15.07-multivariable-taylor-approximation.md) | [Pass](../../chapter-15/code/check_section_15_07.py) | 30 | Pending |
 | 15.8 | [Level Sets and Sensitivity Interpretation](../../chapter-15/15.08-level-sets-and-sensitivity-interpretation.md) | [Pass](../../chapter-15/code/check_section_15_08.py) | 41 | Pending |
 | 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | [Pass](../../chapter-15/code/check_section_15_09.py) | 57 | Pending |
