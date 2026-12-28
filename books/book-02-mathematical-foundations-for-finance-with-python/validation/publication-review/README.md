@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 214 of 215 sections.** No chapter has final approval. Next is [21.10, Exercises and Applied Problems](../../chapter-21/21.10-exercises-and-applied-problems.md).
+**Detailed review covers 215 of 215 sections.** All tracker rows record passing reference runs and type checks within the [tracker scope](sections.md). These results span multiple revisions. A single-revision book-wide regression and final approval remain open.
 
 ## Section 1.1
 
@@ -2835,6 +2835,14 @@ Reviewed 20 exercises, 12 project steps, five analytic benchmarks and the 100-po
 
 All 27 tests passed normally and with -O and -OO. Supplemental checks passed all 23 splitting and 33 rate-equivalence observations. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 103 to 12. All ten receipt checks and both account boundary scripts passed. The two account scripts rejected 14 altered endpoints.
 
+## Section 21.10
+
+[Exercises](../../chapter-21/21.10-exercises-and-applied-problems.md) · [Solutions](../../chapter-21/solutions/21.10-solutions-and-reference-implementations.md) · [Evidence](../../chapter-21/validation/section-21.10.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 58 prompt and answer pairs and 12 lab steps. Clarified rate boundaries, floating-point splitting, tolerance units and the five-result submission. The worked submission originally compared the current output to an older snapshot with different metadata. Retained the original snapshot, checked the five benchmarks in both versions and compared the full current output to the current capture.
+
+All 23 section tests passed normally and with -O and -OO. All 19 Chapter 21 scripts passed on Linux and strict mypy diagnostics fell from 12 to zero. Supplemental checks covered numbering, signed errors, deliberate valuation errors, decision evidence, report replay, account endpoints, splitting, rate equivalence and module contracts. Independent sign-off remains open.
+
 ## Remaining gates
 
-Continue section by section, including projects, solution companions and tests. Reconcile definitions and rate conventions across chapters, assess unit coverage and run full regression at a pinned revision. Check navigation, rendered formulas, keyboard accessibility, references, attribution, rights and editorial consistency before the readiness assessment. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
+Reconcile definitions and rate conventions across chapters, assess unit coverage and run full regression at a pinned revision. Check navigation, rendered formulas, keyboard accessibility, references, attribution, rights and editorial consistency before the readiness assessment. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.

@@ -1,6 +1,6 @@
 # Chapter 21 — Integrated Capstone: Financial Mathematics Foundations Toolkit
 
-**Draft.** Detailed review covers 9 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** Detailed review covers 10 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 21.7 | [Continuous-Time Module and Scenario Report](21.07-continuous-time-module-and-scenario-report.md) | Linux checks passed · detailed review complete |
 | 21.8 | [Testing, Documentation, and Transition to Book 03](21.08-testing-documentation-and-transition-to-book-03.md) | Linux checks passed · detailed review complete |
 | 21.9 | [Chapter Project — Financial Mathematics Foundations Toolkit](21.09-chapter-project-financial-mathematics-foundations-toolkit.md) | Linux checks passed · detailed review complete |
-| 21.10 | [Exercises and Applied Problems](21.10-exercises-and-applied-problems.md) | Linux checks passed · detailed review pending |
+| 21.10 | [Exercises and Applied Problems](21.10-exercises-and-applied-problems.md) | Linux checks passed · detailed review complete |
 
 ## Section 21.10 companion material
 
@@ -65,4 +65,4 @@
 - [Requirements catalog Python lab](code/section_21_01.py)
 - [Independent reference checks](code/check_section_21_01.py)
 
-**Next review** — [21.10, Exercises and Applied Problems](21.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [Book-wide regression and publication gates](../validation/publication-review/README.md#remaining-gates) · [Section tracker](../validation/publication-review/sections.md)
